@@ -1,0 +1,284 @@
+{
+  "privacy": {
+    "title": "Privatlivspolitik",
+    "lead": "Westara er bygget, så husstandens finansielle data forbliver private – andre husstande kan ikke se dine data, og vi sælger dem aldrig. Denne meddelelse forklarer behandlingen af personoplysninger på det offentlige website (www) og i SaaS-produktet (app) i henhold til artikel 13 og 14 i GDPR.",
+    "lastUpdatedLabel": "Senest opdateret",
+    "sections": [
+      {
+        "heading": "1. Dataansvarlig",
+        "body": "Den dataansvarlige for behandling af personoplysninger i SaaS-tilbuddet og på marketingwebsitet er:\n\n{{operatorName}}, indehavere {{partnersJoin:og}}\n{{addressLines}}\nE-mail: {{email}}\nTelefon: {{phone}}\n\nTegningsberettigede selskabsdeltagere: {{partners}}.\nRetlig form: {{legalForm}} (selskabsdeltagerne hæfter solidarisk efter tysk ret)."
+      },
+      {
+        "heading": "2. Omfang",
+        "body": "Denne politik dækker det offentlige marketingwebsite (f.eks. westara.io / www.westara.io) og SaaS-produktet (f.eks. app.westara.io), hvor vi optræder som dataansvarlig.\n\nSelf-hosted / Sovereign-udrulninger gemmer data på instansoperatørens server. Denne operatør er dér yderligere eller primært dataansvarlig; denne politik gælder for sådanne instanser kun, hvor vi selv behandler data (f.eks. valgfri telemetri, som du udtrykkeligt slår til — slået fra som standard)."
+      },
+      {
+        "heading": "3. Hvilke data vi behandler",
+        "body": "Afhængigt af brugen kan følgende kategorier forekomme:",
+        "bullets": [
+          "Kontodata: e-mail, visningsnavn, hashede adgangskoder, sessions-/godkendelsesmetadata, valgfrie profil- og onboardingfelter",
+          "Sessions- og sikkerhedsdata: Ved hvert login gemmer vi et sessions-id, tidspunktet for login og for seneste aktivitet, en enhedsbetegnelse (f.eks. „Firefox · macOS“) og det omtrentlige sted (by og land), som vores hostingudbyder udleder af din IP-adresse. Selve IP-adressen gemmer vi ikke til dette. Under „Konto og sikkerhed“ ser du dine aktive sessioner og kan logge ét apparat eller alle andre ud. Logger du ind fra en ny enhed eller et nyt land, sender vi dig en sikkerhedsmail.",
+          "Indhold i appen (særligt følsomt): husstandsbudget, faktisk forbrug og indtægt, portefølje-/transaktionsdata, kontantpositioner, Bitcoin-saldi (kun watch-only / zpub — ingen private nøgler), som du indtaster eller importerer",
+          "Integrationshemmeligheder: API-nøgler til valgfrie tjenester (f.eks. markedsdata, xAI, eToro-læsenøgler) — gemt krypteret",
+          "Betalings- og faktureringsdata: via Stripe (vi gemmer ikke fulde kortnumre); fakturametadata til erhvervs- og skattemæssige formål",
+          "Kommunikation: support-/feedbackbeskeder, som du sender til os; ved udtrykkeligt samtykke også registrering og levering af valgfrie noter (undervisning, produkt, nyheder); feedback, som du sender i appen, med den side, det kom fra, og dit ønske om et svar",
+          "Tekniske data: IP-adresse, tidsstempler, user-agent, adgangs-/fejllogge i det omfang, der er nødvendigt for drift og sikkerhed",
+          "Websitepræferencer: sprog og tema (nødvendige cookies / local storage)",
+          "Valgfri webanalyse: måling af brug og ydeevne kun med samtykke (se Cookies)",
+          "Tilmeldingens oprindelse: Opretter du en konto via et link på vores website, gemmer vi sammen med din konto, hvilket link og hvilken kampagne du kom fra (valgt plan, linkets placering, kampagneparametre). Formål: at måle, hvor godt vores website og kampagner virker. Retsgrundlag: art. 6, stk. 1, litra f, GDPR; du kan gøre indsigelse (art. 21 GDPR). Opbevaring: 12 måneder fra tilmeldingen.",
+          "AI-kontekst: til Spørg Westara og AI-indsigter, den kontekst der er forberedt til forespørgslen; til de automatiske AI-indsigter i Overblik, kun typen af note, en standardkategori, måneden og beregnede værdier (se afsnit 10); til andre automatiske AI-funktioner, de data opgaven kræver (f.eks. posteringstekster, kategorier); aldrig en fuld eksport af din husstands- eller porteføljebillede. Westara lægger aldrig nøgler eller et udtræk af boksen i indholdet af en AI-forespørgsel. Det, du selv skriver eller indsætter, går uændret til AI-udbyderen. IBAN'er, vi genkender, fjerner vi først; det lykkes ikke i alle tilfælde",
+          "Bankimport / open banking (AIS): kun hvis du aktivt forbinder; AISP'en ser de rå banklinjer til læsningen; Westara gemmer derefter kontolisten, IBAN og kontohaver, hvor banken leverer dem, saldi og bogførte poster via finAPI GmbH eller BANKSapi Technology GmbH",
+          "Mægler-API (eToro): kun hvis du indsætter læsenøgler på et depot — nøgler krypteret, handler og kontant-/krypto-øjebliksbilleder i dit arbejdsområde; skrivenøgler afvises. Ikke PSD2 AIS",
+          "Mæglerskinne (WealthAPI): leveret, styret af miljøvariabel, ikke PSD2 AIS — samme åbenhed som eToro; refresh krypteret; skrivning og ordrer afvises",
+          "Mægler-API (Interactive Brokers): kun hvis du indsætter et Flex Web Service-token og et forespørgsels-id på et depot — token krypteret, handler og kontant-øjebliksbilleder i dit arbejdsområde; ikke PSD2 AIS og ikke MCP. Ordrer afvises"
+        ]
+      },
+      {
+        "heading": "4. Skærpet omhu for husstands- og finansdata",
+        "body": "Husstandsbudgetter, transaktioner, porteføljer og tilknyttet indhold er økonomisk og personligt særligt følsomme. Vi udviser skærpet omhu:",
+        "bullets": [
+          "Dine konto- og finansdata krypteres under overførsel (TLS) og gemmes krypteret hos vores hosting- og databaseudbydere. Den anonyme besøgsstatistik (Umami) driver vi på vores egen server; den indeholder ingen konto- eller finansdata.",
+          "Tenant-isolation og row-level security, hvor det er gennemført",
+          "Ingen brug af disse indholdsdata til reklame, profilering for tredjeparter eller salg",
+          "Medarbejderadgang kun ved legitim support og kun i nødvendigt omfang",
+          "Bitcoin: udelukkende uden forvaring (non-custodial, watch-only / zpub); vi hverken anmoder om eller gemmer private nøgler eller seed-sætninger"
+        ]
+      },
+      {
+        "heading": "5. Formål og retsgrundlag",
+        "body": "Vi behandler kun data, hvor et retsgrundlag finder anvendelse:",
+        "bullets": [
+          "Art. 6(1)(b) GDPR — opfyldelse af en aftale og prækontraktuelle skridt (konto, app-funktioner, abonnement, support, dataeksport); forespørgsler via din egen xAI-nøgle (se afsnit 10); behandling og, hvis du ønsker det, besvarelse af din feedback (lit. b og f).",
+          "Visning og administration af dine aktive sessioner samt sikkerhedsmails ved nye logins (art. 6, stk. 1, litra b, GDPR; supplerende litra f, beskyttelse af din konto mod uautoriseret adgang)",
+          "Art. 6(1)(c) GDPR — retlige forpligtelser (f.eks. erhvervs- og skatteretlig opbevaring af fakturaer)",
+          "Art. 6, stk. 1, litra f, GDPR — legitime interesser i sikker drift, forebyggelse af misbrug, fejlanalyse og produktforbedring i aggregeret/anonymiseret form (afvejet mod dine rettigheder; minimal logning); automatiske AI-funktioner såsom formulering af noterne „Nyt for dig“ i Overblik (indsigelse efter art. 21 GDPR for hvert medlem i appen under Integrationer → AI) og sortering af nye banktransaktioner eller den daglige opsummering af din følgeliste (indsigelse efter art. 21 GDPR for husstanden til legal@westara.io)",
+          "Art. 6(1)(a) GDPR — samtykke, navnlig til valgfrie analysecookies, valgfrie e-mailnoter (undervisning, produkt, nyheder) efter double opt-in, valgfrie AI-funktioner og frivillige integrationer, hvor de ikke allerede er nødvendige for aftalen; tilbagekaldelse til enhver tid med virkning for fremtiden"
+        ]
+      },
+      {
+        "heading": "6. Hosting, modtagere og databehandlere",
+        "body": "Logo.dev. Vi henter virksomhedslogoer til dine beholdninger fra Logo.dev (Logodev, Inc., USA) via vores egen server og gemmer dem midlertidigt. Der sendes ingen personoplysninger om dig, herunder din IP-adresse, til Logo.dev.\n\nVi bruger nøje udvalgte tjenesteudbydere. Hvor de behandler personoplysninger på vores vegne, støtter vi os på databehandleraftaler efter Art. 28 GDPR eller udbydernes standard-DPA'er og fører et internt register over de databehandlere, der er i brug. Typiske modtagere:",
+        "bullets": [
+          "Vercel Inc. — hosting og levering af website/app (edge/CDN); valgfri Web Analytics og Speed Insights kun med samtykke",
+          "Neon, Inc. — PostgreSQL-database til SaaS-produktet; produktionsdata hostes i EU (typisk AWS eu-central-1 / Frankfurt eller en anden konfigureret EU-region)",
+          "Stripe, Inc. / Stripe Payments Europe Limited — kortbetalinger og abonnementer (delvist selvstændig dataansvarlig for betalingsdata)",
+          "Resend (afsendelse af e-mails) — Til afsendelse af e-mails anvender vi Resend, Plus Five Five, Inc., 2261 Market Street #5039, San Francisco, CA 94114, USA. Herigennem sender vi transaktionsmails (f.eks. login, bekræftelser, kontomeddelelser; Art. 6(1)(b) GDPR) og – kun med dit samtykke – vores nyhedsbrev, som er de valgfrie noter i afsnit 21 (Art. 6(1)(a) GDPR). Der behandles e-mailadresse, eventuelt navn og tekniske afsendelsesdata. Der er indgået en databehandleraftale med Resend (Art. 28 GDPR); overførsler til USA sker på grundlag af Europa-Kommissionens afgørelse om tilstrækkeligt beskyttelsesniveau vedrørende EU-U.S. Data Privacy Framework (Art. 45 GDPR), som Resend er certificeret under, samt supplerende EU's standardkontraktbestemmelser (Art. 46(2)(c) GDPR; gennemførelsesafgørelse (EU) 2021/914). Behandlingen foregår overvejende i USA; efter aftalens ophør sletter Resend dataene inden for 90 dage.",
+          "xAI — AI-funktioner: når du bruger Spørg Westara eller AI-indsigter, og automatisk ved visse AI-funktioner (f.eks. formulering af noterne „Nyt for dig“ i Overblik, sortering af nye banktransaktioner, den daglige watchlist-opsummering); kun de data, der er nødvendige for den enkelte opgave. Hvert medlem kan for sig selv gøre indsigelse mod de automatiske AI-indsigter i Overblik i appen under Integrationer → AI; mod de øvrige automatiske funktioner via legal@westara.io, hvorefter vi slår dem fra for hele husstanden.",
+          "xAI (egen nøgle) — kun hvis du selv gemmer en xAI-API-nøgle: Vi videresender forespørgsler, der kun indeholder data, som du selv fører i Westara, til xAI på din vegne. xAI handler her ikke som vores databehandler; din egen aftale med xAI og dennes vilkår gælder, også for opbevaring.",
+          "Sentry (Functional Software, Inc.) — overvågning af applikationsfejl; hændelser renses; ingen session replay",
+          "Google LLC — valgfrit Google-login kun på Cloud (SaaS); udbyderen ser, at du bruger Westara",
+          "Apple Inc. — valgfrit Sign in with Apple kun på Cloud (SaaS); Hide My Email kan dele en videresendelsesadresse i stedet for din postkasse",
+          "finAPI GmbH eller BANKSapi Technology GmbH (AISP'er under BaFins tilsyn, EØS) — valgfri PSD2-banklæsning kun, hvis du forbinder den, og abonnementet giver adgang til den; AISP'en ser de rå banklinjer til læsningen; filimport (CSV/CAMT) bruger ikke en AISP",
+          "eToro — valgfri depotforbindelse (kun læsenøgler), hvis du sætter den op; eToro forbliver ansvarlig for mæglerkontoen; vi gemmer de returnerede porteføljedata",
+          "WealthAPI — leveret, miljøstyret mæglerskinne (ikke PSD2 AIS), hvis du forbinder den; refresh gemt krypteret; skrivning og ordrer afvises; vi gemmer de returnerede porteføljedata",
+          "PostHog (produktanalyse) — For at forbedre Westara analyserer vi brugen af appen, f.eks. hvilke funktioner der bruges. Hertil anvender vi PostHog, PostHog, Inc., 2261 Market St., #4008, San Francisco, CA 94114, USA, med datalagring i EU (Frankfurt). Vi overfører kun pseudonyme brugshændelser med en pseudonymiseret (hashet) identifikator – ingen e-mailadresse, intet navn, ingen IP-adresse og intet indhold af posteringer. Retsgrundlaget er vores legitime interesse i en velfungerende, brugervenlig app (Art. 6(1)(f) GDPR). Der er indgået en databehandleraftale med PostHog (Art. 28 GDPR); for eventuel adgang fra USA gælder EU's standardkontraktbestemmelser (Art. 46 GDPR). Dataene slettes efter 12 måneder, eller tidligere hvis din konto slettes. Du kan til enhver tid gøre indsigelse mod denne analyse (Art. 21 GDPR) pr. e-mail til legal@westara.io."
+        ]
+      },
+      {
+        "heading": "7. Internationale overførsler (navnlig USA / xAI)",
+        "body": "Nogle udbydere er etableret eller bruger underdatabehandlere i USA eller andre tredjelande uden for EØS. Hvor en tilstrækkelighedsafgørelse ikke finder anvendelse, støtter vi os på passende garantier efter Art. 46 GDPR — navnlig EU's standardkontraktbestemmelser (SCC) — samt supplerende tekniske og organisatoriske foranstaltninger (kryptering, adgangsbegrænsning, dataminimering).\n\nVores AI-udbyder (xAI) behandler data i USA. Data sendes dertil, når du bruger Spørg Westara eller AI-indsigter, og automatisk ved visse AI-funktioner, f.eks. formulering af noterne „Nyt for dig“ i Overblik, sortering af nye banktransaktioner eller den daglige opsummering af din watchlist. Til hver opgave sender vi kun de data, den kræver — aldrig en fuld eksport af din husstands-, budget- eller porteføljebillede. Posteringstekster og modtagernavne kan indgå. Hvert medlem kan for sig selv gøre indsigelse mod de automatiske AI-indsigter i Overblik i appen under Integrationer → AI; mod de øvrige automatiske AI-funktioner kan du til enhver tid gøre indsigelse ved at skrive til legal@westara.io, så slår vi dem fra for din husstand. Med egen nøgle videresender vi på din vegne under din egen aftale med xAI. Oplysninger om underdatabehandlere fremgår af udbydernes DPA'er.\n\nFejlovervågning (Sentry) kan indebære en amerikansk databehandler; hændelser renses, og session replay anvendes ikke.\n\nValgfrit login med Google eller Apple på Cloud (SaaS) er en overførsel til en amerikansk identitetsudbyder, kun når du vælger den knap. Self-hosted / Sovereign tilbyder ikke socialt login.\n\nValgfrie mægler-API'er (eToro, WealthAPI) kalder udbyderens offentlige API, når du forbinder. Mægleren eller skinnen forbliver selvstændigt ansvarlig for den konto og kan bruge infrastruktur uden for EØS efter sine egne vilkår."
+      },
+      {
+        "heading": "8. Bankimport, open banking (AIS) og mægler-API'er",
+        "body": "Den primære bankimport er en fil, som du uploader (CSV/CAMT). Filimport bruger ikke en AISP — det er en privat vej uden licenseret læser. Valgfri live-læsning (PSD2 AIS) bruger finAPI GmbH eller BANKSapi Technology GmbH, licenserede udbydere af kontooplysningstjenester (AISP'er) i EØS under tilsyn af BaFin, kun på dit initiativ og med bankens godkendelse, og kun når abonnementet giver adgang til den.\n\nWestara er ikke en AISP. Vi har ikke PSD2-certifikater, udfører ikke stærk kundeautentifikation hos din bank og gemmer ikke adgangskoder til netbank, PIN-koder eller TAN-koder. Den AISP, der udfører læsningen (finAPI GmbH eller BANKSapi Technology GmbH), ser de rå banklinjer, der er nødvendige for den læsning. Når du har godkendt adgangen hos banken, modtager og gemmer vi i dit tenant-arbejdsområde: kontolisten og metadata (herunder IBAN og kontohavers navn, hvor banken leverer dem), saldi og bogførte poster (modpart og betalingsmeddelelse). Lister i produktet viser de sidste fire cifre; du kan eksportere eller slette dine data. Betalingskonti lander i Faktisk. Når banken på samme login også viser et værdipapirdepot, lander positioner og handler i Bevægelser, ikke i Faktisk. Det første live-udtræk dækker ca. 90 dage; senere udtræk tilføjer kun nye dage.\n\nLive Open Banking på Cloud eller på en Self-hosted / Sovereign-installation er ikke en „Westara-blind“ vej: AISP'en ser stadig de rå linjer, og Westara gemmer stadig den godkendte liste, saldi og bogførte poster. Self-hosted / Sovereign forbliver filbaseret, medmindre du selv tilslutter live-AIS.\n\nHvis du afbryder banken i appen, stopper nye udtræk, og live-loginnet tilbagekaldes. Gemte poster i Faktisk, rækker i Bevægelser og Westara-konti forbliver, medmindre du vælger den valgfrie sletning af importerede Open Banking-rækker på de konti, eller indtil du sletter dem i appen, eller indtil du sletter din Westara-konto. Filimport forbliver tilgængelig.\n\nDen AISP, der udfører læsningen (finAPI GmbH eller BANKSapi Technology GmbH), er selvstændigt ansvarlig for bankgrænsefladen og samtykket under sin AISP-licens. Behandling af data, der leveres ind i Westara, følger de aftale- og privatlivsvilkår, der er aftalt med udbyderen (herunder Art. 28 GDPR, hvor udbyderen optræder som databehandler). Husstandsmedlemmer, som du inviterer, kan se de samme bøger i henhold til husstandens deling.\n\nValgfri mæglerforbindelse (eToro) er ikke PSD2 AIS. Du indsætter læsenøgler (Public / Private) fra eToro på et depot. Skrivenøgler afvises og gemmes aldrig. Vi krypterer læsenøglerne og kalder eToros offentlige API på dit initiativ. Vi gemmer de returnerede handler, kontant-øjebliksbilleder og krypto-wallet-øjebliksbilleder i dit arbejdsområde til Bevægelser og Positioner. eToro forbliver selvstændigt ansvarlig for mæglerkontoen. Afbrydelse sletter altid de gemte nøgler og stopper yderligere udtræk. Importerede eToro-rækker forbliver, medmindre du vælger den valgfrie sletning på det depot. Nøgler og rå eToro-historik sendes ikke til xAI. CSV-import forbliver tilgængelig og bruger samme rækkeidentitet.\n\nValgfri mæglerskinne (WealthAPI) er leveret, styret af miljøvariabel og er ikke PSD2 AIS — samme åbenhed som eToro. Refresh-tokens gemmes krypteret. Skriveadgang og ordrer afvises. Afbrydelse sletter altid det gemte refresh-token og stopper yderligere udtræk. Importerede rækker forbliver, medmindre du vælger den valgfrie sletning på det depot. WealthAPI forbliver selvstændigt ansvarlig for mæglerforbindelsen.\n\nBANKSapi Technology GmbH er en anden licenseret EØS-AISP bag den samme adapter; den tilbydes kun, når operatører slår den til.\n\nTypisk dataflow: appen kører på Vercel; bøgerne gemmes i Neon i EU (typisk Frankfurt). Du uploader enten en fil (ingen AISP) eller forbinder AIS (finAPI GmbH eller BANKSapi Technology GmbH ser de rå linjer). Spørg Westara og de automatiske AI-funktioner sender de data, hver opgave kræver, til xAI. Kursudbydere leverer markeringer."
+      },
+      {
+        "heading": "Typisk dataflow",
+        "body": "Cloud-bøger ligger i EU. Det er residens plus en husstandskonvolut for resterende IBAN'er, kontohavernavne, kontonoter og bogføringsmodtager, når konvolutten er slået til. Det er ikke et løfte om, at ingen kan læse bøgerne, og det er ikke immunitet mod lovlig adgang fra udlandet. Self-hosted / Sovereign er det eneste løfte om manglende adgang: vi driver ikke den database.",
+        "bullets": [
+          "App (Vercel) — website og captain-app",
+          "Bøger (Neon, EU, typisk Frankfurt) — tenant-arbejdsområde; resterende IBAN'er / kontohaver / noter / modtager forseglet med en nøgle pr. husstand, når konvolutten er slået til",
+          "Filimport (CSV / CAMT) — privat vej; ingen AISP",
+          "Valgfri live-AIS — finAPI GmbH eller BANKSapi Technology GmbH ser de rå banklinjer",
+          "Spørg Westara og automatiske AI-funktioner — de data, hver opgave kræver, til xAI; posteringstekster og modtagernavne kan indgå",
+          "Kursudbydere — kun markeringer"
+        ]
+      },
+      {
+        "heading": "9. Cookies og lignende teknologier (TDDDG)",
+        "body": "På marketingwebsitet gemmer vi:",
+        "bullets": [
+          "Nødvendige: sprogpræference (captain-locale-preference) og visningstilstand (captain-theme-preference / local storage) — nødvendige for den oplevelse, du anmoder om; § 25(2) TDDDG / Art. 6(1)(f) eller (b) GDPR",
+          "Valgfrie (kun samtykke): Vercel Web Analytics og Speed Insights — måling af rækkevidde og ydeevne; § 25(1) TDDDG / Art. 6(1)(a) GDPR. Valgfrie analysecookies indlæses ikke uden samtykke",
+          "Vi gemmer dit valg lokalt (captain.marketing.cookie-consent) som essential eller all; du kan ændre det til enhver tid via Cookie-indstillinger i banneret eller sidefoden"
+        ]
+      },
+      {
+        "heading": "10. AI-funktioner",
+        "body": "AI-chathjælp og AI-indsigter afhænger af abonnementet. Når du bruger dem, sendes den kontekst, der er forberedt til spørgsmålet, til vores AI-partner (xAI). Vi sender aldrig en fuld eksport af din husstands- eller porteføljebillede.\n\nAutomatiske AI-indsigter i Overblik („Nyt for dig“).\nWestara beregner ud fra dine data i den aktuelt valgte visning (Mig, én person eller Alle) op til tre korte noter, for eksempel hvor meget en udgiftskategori lå over din plan i sidste måned, hvad din abonnementer koster om året, eller hvor stor en andel af dine investeringer din største depotposition udgør. Denne beregning foretager vores applikation selv, uden AI. Kun for at de færdigberegnede noter kan formuleres som en sætning, sender vi højst én gang dagligt pr. visning disse oplysninger til xAI: typen af note, navnet på en standardkategori, måneden og de beregnede beløb eller procentværdier. Posteringer, navne på betalingsmodtagere, aftaler, værdipapirer eller personer, selvoprettede kategorinavne og kontooplysninger sender vi ikke til dette formål. Kategorier, der kan afsløre helbred, religion, politisk overbevisning, fagforeningsmæssigt tilhørsforhold eller seksualliv, bruger vi ikke til disse noter. I visningen „Alle“ vedrører noterne data for alle medlemmer, som visningen omfatter.\n\nRetsgrundlaget er vores legitime interesse i at præsentere dine egne tal forståeligt for dig (art. 6, stk. 1, litra f, GDPR). Du kan til enhver tid gøre indsigelse (art. 21 GDPR), og det kan hvert medlem gøre for sig selv direkte i appen med kontakten „Automatiske AI-indsigter“ under Integrationer → AI. Så viser vi fortsat noterne, men kun som faste tekstbidder, og sender intet til xAI for dem. din indsigelse gælder også for dine data i visningen „Alle“ hos andre medlemmer af din husstand. Denne kontakt gælder kun noterne i Overblik, ikke de øvrige automatiske funktioner i næste afsnit. Du formulerede sætninger mellemlagrer vi i dit arbejdsområde og erstatter dem ved næste opdatering; de slettes sammen med din konto.\n\nØvrige automatiske AI-funktioner.\nSortering af nye banktransaktioner, forslag til budgetregler og til tilknytning af forbundne bankkonti, fordeling af resterende kvitteringslinjer og den daglige opsummering af din watchlist sender de data, den enkelte opgave kræver; posteringstekster og modtagernavne kan indgå. Retsgrundlaget er ligeledes art. 6, stk. 1, litra f, GDPR. Disse funktioner er én indstilling for hele husstanden: Gør du indsigelse via legal@westara.io, slår vi dem fra for din husstand.\n\nEgen xAI-nøgle.\nHvis du gemmer en egen xAI-API-nøgle, bruger vi den kun til forespørgsler med data, som du selv fører i Westara (ikke andre husstandsmedlemmers data og ikke konti, du har markeret som fælles eller partner). Alle andre forespørgsler går aldrig via din egen nøgle. For forespørgsler via din nøgle gælder din egen aftale med xAI (se afsnit 6); retsgrundlaget er art. 6, stk. 1, litra b, GDPR.\n\nAI-genereret tekst markerer vi som sådan i appen. Se Hjælp (Grok / privatliv) for mere. Du kan rydde chathistorikken i appen, hvor funktionen tillader det. AI-output er kun uforpligtende hjælp — ikke finansiel rådgivning, investeringsrådgivning, skatterådgivning, juridisk rådgivning eller forsikringsrådgivning."
+      },
+      {
+        "heading": "11. Opbevaring",
+        "body": "Vi opbevarer kun personoplysninger, så længe det er nødvendigt til formålene:",
+        "bullets": [
+          "Konto og app-indhold: så længe kontoen findes, og funktionerne kræver det",
+          "Sessions- og sikkerhedsdata: så længe sessionen er aktiv, derefter 30 dage efter logud eller seneste aktivitet",
+          "Registrering af sendte sikkerhedsmails: højst 90 dage",
+          "Efter sletning af kontoen: sletning eller anonymisering inden for driftsmæssige frister (typisk inden for 30 dage), medmindre lovpligtig opbevaring gælder",
+          "Fakturaer og betalingsbilag: typisk 6–10 år efter erhvervs- og skatteret",
+          "Sikkerheds- og adgangslogge: kortvarigt (sædvanligvis dage til få uger), medmindre en hændelse kræver længere opbevaring",
+          "Open Banking-posteringer (AIS): forbliver i app-indholdet, efter at du har afbrudt banken, medmindre du senere bekræfter en særskilt sletning af importerede Open Banking-rækker på de konti, eller indtil du sletter linjerne i appen eller sletter kontoen",
+          "eToro-læsenøgler: slettes ved Afbryd. Importerede eToro-rækker forbliver, medmindre du vælger den valgfrie sletning på det depot",
+          "WealthAPI-refresh: slettes ved Afbryd. Importerede WealthAPI-rækker forbliver, medmindre du vælger den valgfrie sletning på det depot",
+          "IBKR Flex-token: slettes ved Afbryd. Importerede IBKR-rækker forbliver, medmindre du vælger den valgfrie sletning på det depot",
+          "Cookie-samtykke: indtil det tilbagekaldes, eller local storage ryddes",
+          "Samtykke til valgfrie noter: beviset (tidspunkt, version af ordlyden, kilde, status), så længe kontoen findes, og derefter inden for driftsmæssige frister, hvor vi skal godtgøre lovligheden",
+          "Feedback fra appen: indtil det er behandlet, højst 12 måneder",
+          "Offentlige hjælpesider: kun artiklen og ja eller nej, plus et hash af IP-adressen i stedet for selve adressen. En ny stemme på samme artikel erstatter den gamle.",
+          "Cache for AI-noter: indtil næste opdatering, senest ved sletning af kontoen"
+        ]
+      },
+      {
+        "heading": "12. Dine rettigheder",
+        "body": "Efter GDPR har du ret til:",
+        "bullets": [
+          "Indsigt (Art. 15)",
+          "Berigtigelse (Art. 16)",
+          "Sletning (Art. 17)",
+          "Begrænsning af behandling (Art. 18)",
+          "Dataportabilitet (Art. 20) — struktureret, almindeligt anvendt, maskinlæsbart format",
+          "Indsigelse mod behandling baseret på legitime interesser (Art. 21)",
+          "Tilbagekaldelse af samtykke med virkning for fremtiden (Art. 7(3))"
+        ]
+      },
+      {
+        "heading": "13. Udøvelse af dine rettigheder",
+        "body": "Eksport- og slettefunktioner findes i kontoindstillingerne i produktet, hvor det er muligt. Du kan også kontakte os på {{email}}. Vi svarer inden for de lovbestemte frister (typisk inden for en måned). Vi kan anmode om passende bevis for identitet."
+      },
+      {
+        "heading": "14. Klage til en tilsynsmyndighed",
+        "body": "Du kan indgive en klage til en tilsynsmyndighed, navnlig i den medlemsstat, hvor du har sædvanligt opholdssted, dit arbejdssted eller stedet for den påståede overtrædelse. For den dataansvarliges sæde i Hessen (Tyskland) omfatter den kompetente myndighed:\n\nDen hessiske kommissær for databeskyttelse og informationsfrihed (HBDI)\nGustav-Stresemann-Ring 1\n65189 Wiesbaden\nTyskland\nhttps://datenschutz.hessen.de"
+      },
+      {
+        "heading": "15. Intet salg til reklame",
+        "body": "Vi sælger ikke dine personoplysninger til tredjeparter til reklame. Husstands- og porteføljeindhold behandles for at levere tjenesten til dig — ikke for at opbygge reklameprofiler og ikke for at sælge til datamæglere."
+      },
+      {
+        "heading": "16. Pligt til at afgive data og følger af ikke at afgive dem",
+        "body": "Uden visse data (f.eks. e-mail og godkendelse) kan vi ikke stille en konto eller en aftale til rådighed. Valgfrie data (AI, bankimport, analysecookies) er ikke nødvendige for grundlæggende gratis brug af marketingwebsitet. Hvis du ikke afgiver valgfrie data, begrænses kun de pågældende valgfrie funktioner."
+      },
+      {
+        "heading": "17. Automatiserede afgørelser",
+        "body": "Vi træffer ikke udelukkende automatiserede afgørelser efter Art. 22 GDPR, der har retsvirkning eller tilsvarende betydelig virkning. AI-output er kun hjælp og er ikke bindende finansiel eller juridisk rådgivning."
+      },
+      {
+        "heading": "18. Brud på persondatasikkerheden",
+        "body": "Ved et brud på persondatasikkerheden underretter vi den kompetente tilsynsmyndighed i henhold til Art. 33 GDPR og — hvor det kræves — berørte personer i henhold til Art. 34 GDPR, hvis bruddet sandsynligvis medfører en høj risiko for dine rettigheder og friheder."
+      },
+      {
+        "heading": "19. Konsekvensanalyse vedrørende databeskyttelse (DPIA)",
+        "body": "For behandling af særligt følsomme husstands- og finansdata i SaaS-sammenhæng fører vi en konsekvensanalyse vedrørende databeskyttelse (Art. 35 GDPR) og opdaterer den, når behandlingen ændres væsentligt, hvor risikoen for fysiske personers rettigheder og friheder sandsynligvis er høj. Resultaterne indgår i tekniske og organisatoriske foranstaltninger. Et resumé kan udleveres på anmodning til adressen under Juridiske oplysninger, hvor forretningshemmeligheder ikke er til hinder for udlevering."
+      },
+      {
+        "heading": "20. Self-hosted / Sovereign",
+        "body": "Self-hosted / Sovereign er en alternativ udrulning af den samme app, selvhostet fra kildekoden (teknisk opsætning i dag; et driftsklart Docker-image og Start9-pakken er undervejs). Bøger, som Westara ikke hoster, bliver på din server — den tilstand er løftet om manglende adgang for disse bøger. Valgfrie udgående forbindelser (livekurser, AIS, AI) er dit valg; live-AIS på en hjemmeserver deler stadig rå banklinjer med AISP'en. Operatøren af instansen er sædvanligvis den primære dataansvarlige for indholdsdata, der er gemt dér. Vores ansvar er begrænset til den software, vi stiller til rådighed, og — i det omfang de findes — valgfrie tjenester, som vi driver, og som du bevidst tilslutter."
+      },
+      {
+        "heading": "21. Valgfrie noter pr. e-mail",
+        "body": "Hvis du udtrykkeligt giver samtykke, sender vi dig lejlighedsvis noter om familieformue, produktet og undervisning til din konto-e-mailadresse. Disse noter er nyhedsbrevet i denne erklæring. Der er ikke et andet samtykke til det. din konto fungerer også uden dette samtykke; afkrydsningsfeltet er ikke forudafkrydset. Vi sender noterne først, når du har bekræftet, at e-mailadressen tilhører dig: er din adresse endnu ikke bekræftet, sker det via bekræftelseslinket i e-mailen til kontobekræftelse, som derefter indeholder en henvisning til din tilmelding; er din adresse allerede bekræftet via dette link, er dit flueben i den konto, du er logget ind på, tilstrækkeligt (double opt-in). Er adressen markeret som bekræftet uden dette link, sender vi én e-mail med et bekræftelseslink, og noterne begynder først efter dette klik. Som bevis for dit samtykke gemmer vi dit bruger-id, tidspunktet, stedet for tilmeldingen i appen, versionen og ordlyden af den viste samtykketekst samt bekræftelsesmåden (art. 7, stk. 1, GDPR), så længe du modtager noterne og derefter indtil forældelsesfristen for mulige krav udløber (som regel tre år til årets udgang). Transaktionsmails (bekræftelse, login, fakturaer, sikkerhed, invitationer) og Radar-underretninger er uafhængige heraf. Du kan til enhver tid tilbagekalde dit samtykke i profilen eller via afmeldingslinket i en sådan e-mail med virkning for fremtiden. Disse noter indeholder ikke beløb fra husstand og portefølje."
+      }
+    ],
+    "footnote": "Formelle udbyderoplysninger står under Juridiske oplysninger. Ved modstrid har Juridiske oplysninger, denne politik og gældende ret forrang. Senest opdateret: {{policyVersion}}."
+  },
+  "terms": {
+    "title": "Vilkår for brug",
+    "lead": "Disse vilkår regulerer brugen af Westaras website og SaaS-produktet mellem dig og udbyderen.",
+    "lastUpdatedLabel": "Senest opdateret",
+    "sections": [
+      {
+        "heading": "1. Udbyder og omfang",
+        "body": "Udbyderen er {{operatorName}}, Inhaber {{partnersJoin:und}}, {{addressComma}} (varemærke: Westara; retlig form: {{legalForm}}). Disse vilkår gælder for det offentlige website og cloud-SaaS-tilbuddet. Self-hosted / Sovereign-installationer kan være underlagt særskilte licensvilkår; operatøren af instansen er dér ansvarlig for driften."
+      },
+      {
+        "heading": "2. Beskrivelse af tjenesten",
+        "body": "Westara stiller softwareværktøjer til rådighed til et privat overblik over husstandsbudget, forbrug og investeringsaktiver (f.eks. depot, kontanter, Bitcoin, hvor det er slået til). Funktionerne afhænger af det valgte abonnement, som beskrevet på abonnementssiden og på kontoen. Vi kan ændre funktioner af en gyldig grund (f.eks. sikkerhed, lovændring, teknisk udvikling); det medfører ingen ekstra omkostninger for dig, og vi informerer dig klart og forståeligt. Hvis en ændring påvirker din adgang eller anvendeligheden mere end ubetydeligt, informerer vi dig i god tid forinden på et varigt medium; du kan da opsige aftalen uden omkostninger inden for 30 dage efter modtagelsen af informationen eller efter ændringen, alt efter hvad der er senest."
+      },
+      {
+        "heading": "3. Ingen finans-, investerings-, skatte- eller juridisk rådgivning",
+        "body": "Westara er software til at organisere og vise dine data. Vi yder ikke investeringsrådgivning, porteføljeforvaltning, skatterådgivning eller juridisk rådgivning. Nøgletal, diagrammer, alarmer og AI-output er uforpligtende hjælp og erstatter ikke professionel rådgivning. Beslutningerne forbliver din. Igen: AI- og produktoutput er ikke en anbefaling om at købe, sælge eller beholde finansielle instrumenter eller kryptoaktiver."
+      },
+      {
+        "heading": "4. Bitcoin og krypto — ingen forvaring (non-custody)",
+        "body": "Hvor Bitcoin- eller kryptofunktioner er slået til, tjener de udelukkende til overblik (f.eks. watch-only via zpub eller manuelle saldi). Vi har ikke private nøgler, seed-sætninger eller kryptoaktiver i forvaring og kan ikke godkende, sende eller omgøre on-chain-transaktioner. Du er alene ansvarlig for sikkerheden af dine wallets og nøgler."
+      },
+      {
+        "heading": "5. Registrering og konto",
+        "body": "En konto er påkrævet til appen. Du skal give korrekte oplysninger, holde legitimationsoplysninger fortrolige og underrette os om misbrug. Registrering kan være begrænset eller kun efter invitation under tidlig adgang. Du er ansvarlig for lovligheden af data, som du importerer eller indtaster (herunder bank- og mæglerdata)."
+      },
+      {
+        "heading": "6. Abonnementer, priser og betaling",
+        "body": "Gratis og betalte abonnementer er tilgængelige. Priserne for nye aftaler står på abonnementssiden og er slutpriser. Som lille virksomhed i henhold til § 19 UStG opkræver vi ikke moms og angiver derfor ingen moms.\n\nFor et løbende abonnement gælder den pris, der blev aftalt ved aftalens indgåelse. En prisstigning for din løbende abonnement får kun virkning, hvis du udtrykkeligt accepterer den (f.eks. ved at klikke på »Accepter ny pris«). Tavshed eller fortsat brug anses ikke for accept. Accepterer du ikke, fortsætter dit abonnement til den hidtidige pris; vi kan i så fald kun opsige det ordinært med en måneds varsel til udløbet af den pågældende faktureringsperiode. Prisnedsættelser giver vi videre til dig.\n\nGrundlæggerpris. For abonnementer på Solo eller Familie, der indgås til og med den 31. december 2026, gælder de priser, der ved indgåelsen var angivet for dette abonnement (månedligt og årligt), som grundlæggerpris, så længe abonnementet løber uden afbrydelse. Et skift mellem månedlig og årlig fakturering inden for samme abonnement berører ikke grundlæggerprisen; der gælder da grundlæggerprisen for den nye faktureringsperiode. Ved skift til et andet abonnement, ved abonnementets ophør (også ved opsigelse eller skift til det gratis abonnement) eller ved overdragelse bortfalder grundlæggerprisen; derefter gælder de priser, der gælder på det tidspunkt. En mislykket betaling, der betales, inden abonnementet ophører på grund af den, anses ikke for en afbrydelse. Ændringer af medlemmerne i et Familie-abonnement berører ikke grundlæggerprisen.\n\nFakturering sker via Stripe (kort). Opgraderinger, nedgraderinger og opsigelser styres på kontoen, hvor det er slået til.\n\nÆndringer af betalte abonnementer (f.eks. Solo og Familie) startes på kontoen. Ved kortbetaling (Stripe) gælder mål-abonnementets funktioner, når du bekræfter; ubrugt tid på det hidtidige abonnement afregnes forholdsmæssigt: ved en opgradering mod den resterende betaling for den løbende periode; ved en nedgradering som tilgodehavende på næste faktura. Et abonnementsskift tilbagebetaler ikke til det oprindelige betalingsmiddel (kort). Et skift til Solo forudsætter, at husstanden overholder Solo-pladsgrænsen (én person).\n\nDen lovbestemte fortrydelsesret (punkt 9) berøres ikke og er ikke en ret til forholdsmæssig tilbagebetaling midt i perioden ved skift af abonnement."
+      },
+      {
+        "heading": "7. Prøveperioder",
+        "body": "Hvor en gratis prøveperiode (f.eks. 34 dage) tilbydes, gælder betingelserne på abonnementssiden. Efter prøveperioden kan betalte funktioner ophøre, medmindre et betalt abonnement begynder. „Uden kreditkort“ gælder kun, hvor det udtrykkeligt er annonceret og gennemført."
+      },
+      {
+        "heading": "8. Løbetid, automatisk fornyelse og opsigelse",
+        "body": "Brug af Gratis kan ophøre når som helst ved sletning af kontoen. Betalte månedlige kortabonnementer (Stripe) løber i den valgte periode og fornyes automatisk med samme periode, som aftalt ved betaling og i det omfang loven tillader det, indtil du opsiger. Efter den aftalte løbetid fortsætter årsabonnementer på ubestemt tid og kan derefter opsiges når som helst med en måneds varsel; forudbetalte beløb for tiden efter kontraktens ophør tilbagebetaler vi forholdsmæssigt.\n\nOpsigelse: ved kortbetaling kan du sædvanligvis opsige når som helst med virkning ved udgangen af den løbende periode via knappen „Opsig aftaler her“ på vores websted eller på kontoen. Efter gyldig opsigelse ophører den betalte adgang, når den betalte periode udløber; indtil da forbliver de bestilte funktioner tilgængelige, medmindre andet er aftalt. Opsigelse ved periodens udgang giver ikke ret til forholdsmæssig tilbagebetaling af forudbetalte beløb, bortset fra et årsabonnement efter den aftalte løbetid. Ekstraordinær opsigelse med væsentlig grund berøres ikke. Ved betaling og i visningen af abonnement og konto angives automatisk fornyelse, hvor den gælder."
+      },
+      {
+        "heading": "9. Fortrydelsesret (forbrugere i EU/EØS)",
+        "body": "Hvis du er forbruger i EU/EØS, har du som udgangspunkt fortrydelsesret ved fjernsalgsaftaler og aftaler indgået uden for fast forretningssted. Et abonnementsskift under et løbende abonnement (f.eks. Familie til Solo) er ikke en fortrydelse og giver ikke ret til tilbagebetaling til det oprindelige betalingsmiddel.",
+        "bullets": [
+          "Fortrydelsesfrist: 14 dage fra den dag, aftalen indgås",
+          "Udøves ved en utvetydig erklæring (f.eks. e-mail til adressen under Juridiske oplysninger eller standardformularen nedenfor) inden fristens udløb",
+          "Virkninger af fortrydelse: vi tilbagebetaler alle betalinger uden unødigt ophold og senest 14 dage efter modtagelsen af fortrydelsen med samme betalingsmiddel, medmindre andet er udtrykkeligt aftalt; tilbagebetalingen er vederlagsfri for dig",
+          "Tidlig opfyldelse af digitalt indhold / digitale tjenester (§ 356(5) BGB): fortrydelsesretten ophører ved en aftale om levering af digitalt indhold, der ikke leveres på et fysisk medium, hvis vi er begyndt at opfylde, efter at du (1) udtrykkeligt har anmodet om, at vi påbegynder opfyldelsen inden fortrydelsesfristens udløb, og (2) har anerkendt, at du dermed mister fortrydelsesretten, når opfyldelsen er påbegyndt. Vi indhenter begge elementer i produktets betaling som én samlet, aktiv bekræftelse (afkrydsningsfelt) og gemmer dem med tidsstempel og versionsmarkering til aftalesagen (herunder Stripe-metadata, hvor Stripe anvendes). Uden den bekræftelse påbegynder vi ikke den digitale opfyldelse før tid alene fordi aftalen er indgået"
+        ]
+      },
+      {
+        "heading": "10. Standardfortrydelsesformular",
+        "body": "Til: {{operatorName}}, {{addressComma}}, e-mail: {{email}}\n\nJeg/vi fortryder hermed den af mig/os indgåede aftale om følgende ydelse: Westara SaaS-abonnement. Bestilt den / modtaget den: ___. Navn på forbruger(e): ___. Adresse på forbruger(e): ___. Dato: ___. Underskrift af forbruger(e) (kun ved meddelelse på papir): ___."
+      },
+      {
+        "heading": "11. Acceptabel brug",
+        "body": "Du får en simpel, ikke-overdragelig ret til at bruge Westara efter formålet under dit abonnement. Du må ikke misbruge tjenesten, omgå sikkerheden, indføre skadelig software, køre automatiserede masseforespørgsler ud over den tiltænkte brug eller krænke tredjemands rettigheder. Du er ansvarlig for lovligheden af data, som du importerer, og for overholdelse af gældende finans- og databeskyttelsesregler i din ansvarssfære."
+      },
+      {
+        "heading": "12. Tilgængelighed",
+        "body": "Vi tilstræber høj tilgængelighed, men garanterer ikke uafbrudt adgang eller en fast SLA, medmindre det er særskilt skriftligt aftalt. Vedligeholdelse, force majeure og udfald hos infrastrukturudbydere kan medføre afbrydelser. For selvhostede installationer er driften dit ansvar."
+      },
+      {
+        "heading": "13. Ansvar",
+        "body": "Vi hæfter ubegrænset for forsæt og grov uagtsomhed, for skade på liv, legeme eller helbred og efter den tyske produktansvarslov. Ved simpel uagtsomhed hæfter vi kun for tilsidesættelse af væsentlige kontraktpligter (kardinalpligter), begrænset til den forudsigelige, aftaletypiske skade. Ansvar for tabt fortjeneste, indirekte skader og datatab er udelukket i det omfang, loven tillader det, undtagen hvor skaden er forvoldt forsætligt eller ved grov uagtsomhed. Du bør selv opbevare regelmæssige eksporter og sikkerhedskopier."
+      },
+      {
+        "heading": "14. Dataeksport og sletning ved aftalens ophør",
+        "body": "Du har en aftaleret, før og ved ophør af kontoen, til at eksportere dine personoplysninger og finansielt indhold i appen i et struktureret, almindeligt anvendt, maskinlæsbart format, hvor det er teknisk tilgængeligt i appen eller på anmodning til {{email}}.\n\nEfter sletning af kontoen sletter eller anonymiserer vi din indholds- og kontodata inden for driftsmæssige frister (typisk inden for 30 dage), medmindre lovpligtig opbevaring gælder (navnlig fakturadata, typisk 6–10 år). Privatlivspolitikken gælder derudover."
+      },
+      {
+        "heading": "15. Privatliv",
+        "body": "Vores privatlivspolitik gælder derudover. Databehandlere, internationale overførsler, cookies og den registreredes rettigheder er beskrevet dér. Privatlivspolitikken er en del af disse vilkår, for så vidt den vedrører behandling i henhold til aftalen."
+      },
+      {
+        "heading": "16. Ændringer af disse vilkår",
+        "body": "Vi kan opdatere disse vilkår af gyldige grunde (f.eks. lovændringer, nye funktioner, sikkerhedskrav). Vi informerer dig om væsentlige ændringer på en passende måde (f.eks. e-mail eller meddelelse i appen) med et rimeligt varsel og angiver det planlagte ikrafttrædelsestidspunkt. Ændringer af prisen eller af kernen i den aftalte ydelse får kun virkning over for forbrugere med deres udtrykkelige samtykke; tavshed eller fortsat brug anses ikke for samtykke. Rent fordelagtige ændringer og redaktionelle præciseringer uden indholdsmæssig ændring kan træde i kraft efter forudgående varsel. Enhver anden ændring, der er ufordelagtig for dig, får kun virkning med din udtrykkelige samtykke. Accepterer du ikke en ændring, kan vi opsige aftalen ordinært med en måneds varsel til udløbet af den pågældende faktureringsperiode; forudbetalte beløb for tiden derefter tilbagebetaler vi forholdsmæssigt."
+      },
+      {
+        "heading": "17. Afsluttende bestemmelser",
+        "body": "Lovgivningen i Forbundsrepublikken Tyskland finder anvendelse, med udelukkelse af FN's CISG. Ufravigelige forbrugerbeskyttelsesregler i dit bopælsland berøres ikke. Værneting for købmænd er Frankfurt am Main, hvor det er tilladt. Hvis en klausul er ugyldig, forbliver resten i kraft. Den tyske udgave af disse vilkår er juridisk bindende; udgaver på andre sprog er til orientering.\n\nKontakt: {{email}}\nTelefon: {{phone}}"
+      }
+    ],
+    "footnote": "Senest opdateret: {{policyVersion}}. Udbyderoplysninger under Juridiske oplysninger. Ændringer i denne udgave: For løbende abonnementer gælder den pris, der blev aftalt ved indgåelsen; prisstigninger får kun virkning med din udtrykkelige accept (punkt 6). Ændringer af prisen eller kerneydelsen kræver din udtrykkelige samtykke (punkt 16). Desuden nyt: grundlæggerprisen (punkt 6, stk. 3); ændring af funktioner kun af en gyldig grund, med ret til gratis opsigelse ved mere end ubetydelig forringelse (punkt 2); andre ufordelagtige ændringer kun med din udtrykkelige samtykke og, hvis du ikke accepterer, opsigelse fra vores side kun med en måneds varsel (punkt 16); den tyske udgave er bindende (punkt 17). Opsigelse af betalte kortabonnementer sker via knappen „Opsig aftaler her“ på vores websted eller på kontoen (punkt 8). Efter den aftalte løbetid fortsætter årsabonnementer på ubestemt tid og kan opsiges med en måneds varsel; forudbetalte beløb for tiden derefter tilbagebetales forholdsmæssigt (punkt 8)."
+  },
+  "imprintSections": [
+    {
+      "heading": "Selskabsdeltagernes hæftelse",
+      "body": "{{legalForm}} er et civilretligt selskab efter tysk ret (Gesellschaft bürgerlichen Rechts). Selskabsdeltagerne ({{partners}}) hæfter solidarisk (gesamtschuldnerisch) for selskabets forpligtelser med deres personlige formue, i det omfang loven foreskriver det."
+    },
+    {
+      "heading": "Indholdsansvar (§ 18(2) MStV / mellemstatslig medietraktat)",
+      "body": "Ansvarlig for journalistisk / redaktionelt indhold i henhold til § 18(2) MStV (den tyske mellemstatslige medietraktat):\n\n{{partners}}\n{{addressLines}}"
+    },
+    {
+      "heading": "Tvistbilæggelse / forbrugerklage",
+      "body": "Europa-Kommissionen lukkede platformen for online tvistbilæggelse (ODR) den 20. juli 2025. Henvisning til eller deltagelse via den platform er derfor ikke længere mulig.\n\nVi er hverken forpligtede eller villige til at deltage i tvistbilæggelse ved et forbrugerklagenævn."
+    },
+    {
+      "heading": "Gældende ret",
+      "body": "{{jurisdiction}}. Værneting og yderligere kontraktregler fremgår af vilkårene for brug (AGB), hvor de finder anvendelse. Udbyderens adresse: {{addressComma}}."
+    }
+  ],
+  "privacyCta": "Start en gratis Solo-prøve — uden kreditkort"
+}

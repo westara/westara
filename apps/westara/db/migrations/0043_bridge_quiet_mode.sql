@@ -1,0 +1,1 @@
+ALTER TABLE "user_settings" ADD COLUMN IF NOT EXISTS "bridge_quiet_mode" boolean DEFAULT true NOT NULL;

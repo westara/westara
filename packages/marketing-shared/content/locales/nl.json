@@ -1,0 +1,493 @@
+{
+  "brand": {
+    "name": "Westara",
+    "tagline": "Westara Software — portefeuille en vermogensbeheer, SaaS | Duitsland",
+    "badge": "Uw persoonlijke vermogensbeheerder",
+    "headline": "Beleggingen, huishouden, geld - één blik.",
+    "subtitle": "Nog steeds schakelen tussen bankapps en spreadsheets?\nEén privé ochtendoverzicht van alles.",
+    "trustStrip": "Achter uw inlog",
+    "footerTagline": "Software · Cloud SaaS · Duitsland",
+    "freePlanLine": "Gratis: een rustig ochtendoverzicht van portefeuille, Bitcoin en huishoudbudget.",
+    "headerCta": "Gratis testen",
+    "signInCta": "Inloggen",
+    "seePlansCta": "Bekijk tarieven",
+    "bullets": [
+      "Rekeningen, portefeuille en Bitcoin — één ochtendoverzicht",
+      "Vermogen in uw basisvaluta — live saldi worden omgerekend; historie, kostprijs en budgetten behouden hun oorspronkelijke bedragen",
+      "Importeren of zelf vastleggen — Westara brengt alles samen in uw privéoverzicht"
+    ],
+    "softwareName": "Westara Software",
+    "seoTitle": "Westara — SaaS-platform voor portefeuille en vermogensbeheer | Duitsland",
+    "metaDescription": "Westara is Duitse SaaS voor portefeuille en vermogensbeheer: rekeningen, beleggingen, Bitcoin, budget en uitgaven in één privéoverzicht. Gemaakt in Duitsland.",
+    "alreadyHaveAccount": "Heeft u al een account?",
+    "footerCopyright": "© {year} Westara"
+  },
+  "nav": {
+    "product": "Product",
+    "plans": "Tarieven",
+    "help": "Hulp",
+    "howItWorks": "Hoe het werkt",
+    "security": "Beveiliging",
+    "pricing": "Tarieven",
+    "navAria": "Website van Westara Software",
+    "footerAria": "Voettekst",
+    "privacy": "Privacy",
+    "imprint": "Colofon",
+    "terms": "Voorwaarden",
+    "footerCancelContracts": "Contracten hier opzeggen",
+    "cookieSettings": "Cookie-instellingen",
+    "language": "Taal",
+    "languageSwitchTo": "Taal wijzigen naar {code}",
+    "languageMenuAria": "Taal, {current}",
+    "languageListAria": "Kies een taal",
+    "theme": "Weergave",
+    "themeDark": "Nacht",
+    "themeLight": "Dag",
+    "themeSystem": "Auto",
+    "openMenu": "Menu openen",
+    "closeMenu": "Menu sluiten",
+    "menuAria": "Sitemenu",
+    "skipToContent": "Naar de inhoud",
+    "sourcesAria": "Rekeningbronnen",
+    "heatmapAria": "Voorbeeld van de beweging van posities",
+    "homeBack": "← Start",
+    "featureColumn": "Functie",
+    "languageChangeFailed": "De taal kon niet worden gewijzigd. Probeer het opnieuw.",
+    "appLanguagesNote": "In de Westara-app kunt u kiezen voor Engels, Duits, Spaans, Frans, Italiaans, Portugees, Nederlands, Deens, Pools, Grieks en Russisch.",
+    "backToTop": "Naar boven",
+    "footerProductColumn": "Product",
+    "footerLegalColumn": "Juridisch",
+    "footerContact": "Contact",
+    "footerSecurity": "Beveiliging",
+    "footerHome": "Overzicht",
+    "footerBrand": "Perskit"
+  },
+  "landing": {
+    "hero": {
+      "seeHowItWorks": "Zo werkt het",
+      "microLine": "Optionele tweestapsverificatie",
+      "mergeLine": "Eén helder overzicht voordat de dag begint.",
+      "secondaryCta": "Zelf hosten",
+      "trialLine": "",
+      "proofPointsAria": "Wat het overzicht dekt",
+      "proofPoints": [
+        "Het huishoudbudget bijhouden",
+        "Beleggingen volgen",
+        "Terugkerende abonnementen zien",
+        "Uitgaven automatisch categoriseren"
+      ]
+    },
+    "oneSystem": {
+      "title": "Uw ochtendoverzicht",
+      "subtitle": "Beleggingen, geld en budget — samen, voordat de dag begint.",
+      "destinationMeta": "Alles op één plek"
+    },
+    "paths": {
+      "title": "In drie stappen",
+      "subtitle": "Van een leeg scherm naar een helder ochtendoverzicht",
+      "portfolio": {
+        "title": "Beleggingen",
+        "description": "Importeren en bijhouden — zie de mix en vraag waarom een cijfer bewoog."
+      },
+      "household": {
+        "title": "Huishouden",
+        "description": "Jaarplan en werkelijke uitgaven — helder op zich, met of zonder portefeuille."
+      },
+      "steps": [
+        {
+          "title": "Maak uw account aan",
+          "body": "Korte registratie en één e-mailbevestiging"
+        },
+        {
+          "title": "Breng uw cijfers in",
+          "body": "Importeer beleggingen, leg uitgaven vast — of beide, in willekeurige volgorde"
+        },
+        {
+          "title": "Open uw ochtendoverzicht",
+          "body": "Geld, beleggingen, Bitcoin en budget in één privéweergave"
+        }
+      ],
+      "proofLabel": "Beleggingen en huishouden — wanneer u wilt",
+      "footnote": "Begin met beleggingen, huishouden of beide — het overzicht verbindt ze zodra u zover bent"
+    },
+    "privacyVault": {
+      "title": "Achter uw inlog.",
+      "subtitle": "Achter uw inlog, met optionele tweestapsverificatie.",
+      "pillars": [
+        {
+          "id": "yours",
+          "title": "Uw inlog, uw gegevens",
+          "description": "Portefeuille, uitgaven en saldi blijven op uw account. Anderen zien alleen wat u deelt."
+        },
+        {
+          "id": "eu",
+          "title": "Achter uw inlog",
+          "description": "Achter uw inlog. Andere huishoudens zien uw cijfers nooit."
+        },
+        {
+          "id": "ai-choice",
+          "title": "AI alleen wanneer u kiest",
+          "description": "Hulp via chat is optioneel. Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
+        }
+      ],
+      "helpLink": "Hoe we uw gegevens beschermen",
+      "footnote": "Geen financieel advies · Exporteer of verwijder uw gegevens wanneer u wilt"
+    },
+    "howItWorks": {
+      "title": "In drie stappen",
+      "subtitle": "Van een leeg scherm naar een helder ochtendoverzicht",
+      "steps": [
+        {
+          "title": "Maak uw account aan",
+          "body": "Korte registratie en één e-mailbevestiging"
+        },
+        {
+          "title": "Breng uw cijfers in",
+          "body": "Importeer beleggingen, leg uitgaven vast — of beide, in willekeurige volgorde"
+        },
+        {
+          "title": "Open uw ochtendoverzicht",
+          "body": "Geld, beleggingen, Bitcoin en budget in één privéweergave"
+        }
+      ]
+    },
+    "finalCta": {
+      "headline": "Klaar voor een helder beeld van uw vermogen?",
+      "trialLine": "Volledig overzicht gratis · bankimport en AI inbegrepen",
+      "subtitle": "Start gratis. Upgrade wanneer u bankimport en AI wilt die het werk meehelpt.",
+      "button": "Gratis starten",
+      "trustLine": "Achter uw inlog",
+      "plansLink": "Vergelijk alle tarieven"
+    },
+    "socialProof": {
+      "title": "Wat mensen zeggen",
+      "subtitle": "Voor wie duidelijkheid wilde, zonder nóg een spreadsheet.",
+      "quotes": [
+        {
+          "text": "Eindelijk zie ik effecten, betaalrekening en bitcoin bij elkaar — zonder Excel.",
+          "attribution": "Een van de eerste gebruikers, Duitsland"
+        },
+        {
+          "text": "Wij gebruiken alleen het huishoudbudget. Jaarplan en werkelijke cijfers — eindelijk in onze eigen woorden.",
+          "attribution": "Een van de eerste gebruikers, Oostenrijk"
+        },
+        {
+          "text": "Salaris in euro’s, rekening in dollars, een beetje bitcoin — één getal dat ik elke ochtend vertrouw.",
+          "attribution": "Een van de eerste gebruikers, Zwitserland"
+        }
+      ],
+      "trustLine": "Alleen met uw inloggegevens · geen financieel advies"
+    },
+    "aiHelp": {
+      "title": "AI die het werk meehelpt",
+      "subtitle": "Cijfers uitleggen, imports ordenen, vragen beantwoorden — als u het vraagt. Altijd optioneel.",
+      "pillars": [
+        {
+          "id": "explain",
+          "title": "Leg mijn cijfers uit",
+          "description": "Rustige antwoorden over ochtendoverzicht, budget en posities — waarom iets bewoog."
+        },
+        {
+          "id": "sort",
+          "title": "Minder handmatig ordenen",
+          "description": "Bankimport en categorieën met AI-hulp — minder tijd in spreadsheets."
+        }
+      ],
+      "footnote": "Geen financieel advies · U bepaalt wanneer AI aan staat · Solo en Gezin voor volledige hulp",
+      "surface": {
+        "eyebrow": "Inzicht",
+        "question": "Waarom stegen de uitgaven deze maand?",
+        "lines": [
+          "Boodschappen en vervoer lagen boven het plan.",
+          "Het inkomen volgde het plan — de maand staat nog in de plus.",
+          "Stel desgewenst een vervolgvraag op het budgetscherm."
+        ],
+        "promptLabel": "Vraag het Westara…",
+        "promptHint": "bijv. Waar kan ik op bezuinigen zonder het plan te schaden?"
+      },
+      "sectionEyebrow": "AI"
+    }
+  },
+  "accountSourceChips": ["Banktegoed", "Portefeuille", "Bitcoin-klaar"],
+  "bridgePreview": {
+    "eyebrow": "Uw ochtendoverzicht",
+    "title": "Vermogen en beleggingen",
+    "subtitle": "Wat er ’s nachts bewoog — rustig en op één plek.",
+    "heroMergedCaption": "Eén helder overzicht voordat de dag begint.",
+    "ariaLabel": "Voorbeeld van gezinsvermogen: aandelen, banktegoed, Bitcoin en totalen in meerdere valuta’s",
+    "heatmapAria": "Voorbeeld van de beweging van posities",
+    "sourcesAria": "Rekeningbronnen",
+    "allocationAria": "Voorbeeldverdeling per activaklasse",
+    "homeCurrencyBadge": "Basis EUR",
+    "totalLabel": "Totaal",
+    "netWorth": "Vermogen",
+    "equities": "Aandelen",
+    "cash": "Geld",
+    "bitcoin": "Bitcoin",
+    "allocation": {
+      "equity": "Aandelen",
+      "us_equity": "Amerikaanse beurs",
+      "eu_equity": "Europese beurs",
+      "bitcoin": "Bitcoin",
+      "cash": "Bank en liquide middelen"
+    },
+    "holdingsEyebrow": "Posities",
+    "holdingsTitle": "Grootste posities",
+    "holdingsSubtitle": "Naar gewicht — de grootste namen",
+    "holdingsAria": "Voorbeeld van de grootste posities naar gewicht",
+    "holdingsOther": "Overig"
+  },
+  "householdPreview": {
+    "eyebrow": "Huishoudelijke uitgaven",
+    "title": "Uitgaven deze maand",
+    "subtitle": "Inkomen, rekeningen en dagelijkse kosten — hoe de maand loopt.",
+    "caption": "Voorbeeld — de uwe wordt bijgewerkt zodra u uitgaven vastlegt.",
+    "ariaLabel": "Voorbeeld van het huishoudbudget: inkomen, uitgaven en categorieën",
+    "planUsedAria": "Plan: {label}",
+    "categoriesTitle": "Per categorie",
+    "kpis": {
+      "income": "Inkomen",
+      "spent": "Uitgegeven",
+      "net": "Over deze maand",
+      "planUsed": "Plan gebruikt",
+      "planned": "Plan"
+    },
+    "mood": {
+      "title": "Op schema",
+      "message": "De uitgaven lopen in de pas met uw plan."
+    },
+    "categories": {
+      "rent": "Huur",
+      "groceries": "Boodschappen",
+      "transport": "Vervoer",
+      "childcare": "Kinderopvang en school"
+    }
+  },
+  "helpUi": {
+    "searchPlaceholder": "Zoek in de hulp…",
+    "searchAriaLabel": "Zoek hulpartikelen",
+    "clearSearchAria": "Zoekopdracht wissen",
+    "clearSearchLabel": "Wissen",
+    "resultOne": "1 resultaat",
+    "resultMany": "{count} resultaten",
+    "topicsSummary": "{answers} antwoorden · {topics} onderwerpen",
+    "noMatchesTitle": "Geen treffers",
+    "noMatchesHint": "Probeer: valuta, ticker, import, koersen of export.",
+    "resourcesHeading": "Meer hulp en contact",
+    "trustLine": "Achter uw inlog",
+    "allTopicsLabel": "Alles",
+    "topicsNavAria": "Hulponderwerpen",
+    "suggestedQueries": ["budget", "import", "privacy"],
+    "header": {
+      "eyebrow": "Support",
+      "title": "Hulp en veelgestelde vragen",
+      "description": "Antwoorden over sparen, budgetten, uitgaven, imports en privacy — zonder inloggen.",
+      "getStartedFree": "Gratis starten",
+      "signIn": "Inloggen"
+    }
+  },
+  "grokPrivacy": {
+    "title": "Wat de chathulp ziet",
+    "summary": "Chathulp (AI) is inbegrepen bij Solo en Gezin, niet bij Gratis.",
+    "dpaLine": "Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring.",
+    "bullets": [
+      "Vragen over beleggingen: welke aandelen u heeft en hoe ze presteren — niet uw totale vermogen, banksaldo of Bitcoin in de chat",
+      "Vragen over uitgaven: plan en werkelijk alleen voor het geopende scherm",
+      "Ingebouwde tips werken ook zonder chat of bij het bereiken van de limiet"
+    ],
+    "footnote": "Geen financieel advies. Als u privédetails in de chat typt, kunnen latere berichten die bevatten — u kunt de chat altijd wissen."
+  },
+  "cookieConsent": {
+    "title": "Cookies en analyse",
+    "body": "Noodzakelijke cookies voor taal en weergave. Optionele analyse (Vercel Web Analytics en Speed Insights) alleen met uw toestemming — die helpt ons de site te verbeteren. Bijzonderheden staan in het privacybeleid.",
+    "acceptAll": "Alles accepteren",
+    "essentialOnly": "Alleen noodzakelijk",
+    "privacyLink": "Privacy",
+    "settingsLink": "Cookie-instellingen",
+    "ariaLabel": "Toestemming voor cookies"
+  },
+  "imprintChrome": {
+    "title": "Colofon",
+    "lead": "Wettelijke vermelding overeenkomstig § 5 van de Duitse wet digitale diensten (DDG) — identificatie van de aanbieder Westara GbR (merk: Westara Software) (SaaS voor portefeuille- en gezinsvermogensbeheer, Duitsland).",
+    "labels": {
+      "service": "Dienst / merk",
+      "operator": "Aanbieder",
+      "legalForm": "Rechtsvorm",
+      "partners": "Bevoegde vennoten (vertretungsberechtigte Gesellschafter)",
+      "address": "Adres",
+      "email": "E-mail",
+      "phone": "Telefoon",
+      "jurisdiction": "Toepasselijk recht",
+      "contact": "Contact",
+      "contentResponsibility": "Inhoudelijk verantwoordelijke (§ 18 Abs. 2 MStV)",
+      "jointLiability": "Aansprakelijkheid van de vennoten",
+      "disputeResolution": "Geschillenbeslechting / consumentenarbitrage"
+    },
+    "phonePending": "[TELEFON_NUMMER] — vóór productie vervangen door een echt Duits telefoonnummer (verplicht volgens § 5 DDG)",
+    "lastUpdatedLabel": "Bijgewerkt",
+    "footnote": "Westara is het productmerk van de genoemde vennootschap. Voor vragen over contract, privacy of support: de contactgegevens hierboven of de hulppagina."
+  },
+  "plansPage": {
+    "eyebrow": "Prijzen",
+    "title": "Tarieven in één oogopslag",
+    "subtitle": "Probeer Solo gratis, daarna Gratis met beperkingen.",
+    "trialLine": "Solo-proefperiode: 34 dagen, geen creditcard, één per nieuw huishouden. AI inbegrepen. Live banksync: binnenkort.",
+    "trustLine": "Achter uw inlog",
+    "teaserLine": "Solo: bankimport en AI · Gezin: toegang delen",
+    "comparisonTitle": "Tarieven vergelijken",
+    "comparisonIncluded": "Ja",
+    "comparisonNotIncluded": "—",
+    "comparisonComing": "Binnenkort",
+    "comparisonLimited": "Beperkt beschikbaar",
+    "comparisonUnlimited": "Onbeperkt",
+    "comparisonSolo": "Alleen u",
+    "comparisonMembers": "Tot {count} personen",
+    "footnote": "Eindprijzen. Er wordt geen btw in rekening gebracht op grond van § 19 van de Duitse btw-wet (UStG, kleineondernemersregeling). Thuis-serverversies bevatten alle functies; donaties zijn optioneel. Het betaalde tarief beheert u in uw account. Proefperiode, opzegging en herroeping: zie {terms}.",
+    "sovereignLine": "Dezelfde volledige app thuis — zonder abonnement.",
+    "sovereignBlockTitle": "Uw eigen server",
+    "sovereignBlockBody": "Zelf hosten vanaf de broncode (technische installatie); kant-en-klaar Docker-image en Start9 in de maak. Dezelfde volledige app, zonder betaalmuur. Geen air-gap: standaardkoersen bellen nog Yahoo en CoinGecko als de box clearnet heeft; live AIS deelt nog steeds ruwe regels met de AISP. Optionele donaties steunen het project. Help heeft het eerlijke installatiepad.",
+    "sovereignLink": "Zo host u zelf",
+    "faqTitle": "Veelgestelde vragen",
+    "helpLink": "Meer antwoorden in Hulp",
+    "ctaFree": "Gratis starten",
+    "ctaUpgrade": "Start gratis — upgrade later in uw account",
+    "plans": [
+      {
+        "slug": "free",
+        "planId": "saas_free",
+        "label": "Gratis",
+        "jobTitle": "Om te proberen",
+        "priceFallback": "€0",
+        "description": "Voor u alleen — portefeuille, vermogen in uw basisvaluta, Bitcoin en huishoudbudget. Historie, kostprijs en budgetten behouden hun oorspronkelijke bedragen.",
+        "badge": null,
+        "cta": "Gratis starten",
+        "includes": [
+          "Ochtendoverzicht — cash, beleggingen, huishouden",
+          "Huishoudbudget en realisatie",
+          "Bestandsimport · export"
+        ],
+        "notIncluded": "Geen live banksync of AI",
+        "recommended": false
+      },
+      {
+        "slug": "pro",
+        "planId": "saas_pro",
+        "label": "Solo",
+        "jobTitle": "Alleen voor u",
+        "priceFallback": "€12,99/mnd · €99/jr",
+        "description": "Meer beleggingen, bankimport met AI en chathulp — voor één persoon, zonder partneruitnodigingen.",
+        "badge": "Bankimport & AI",
+        "cta": "Gratis proberen",
+        "includes": [
+          "Alles van Gratis",
+          "AI-categorieën en AI-chat (Ask)",
+          "Jaarrapporten"
+        ],
+        "comingSoon": "Live banksync (Open Banking)",
+        "recommended": true,
+        "yearlySavingsLabel": "36 % besparen per jaar"
+      },
+      {
+        "slug": "family",
+        "planId": "saas_family",
+        "label": "Gezin",
+        "jobTitle": "Toegang delen met anderen",
+        "priceFallback": "€17,99/mnd · €139/jr",
+        "description": "Tot zes personen met een eigen login en een gedeeld ochtendoverzicht. Ik / persoon / Alle is een filter, geen gedeeld boek.",
+        "badge": "Gedeelde toegang",
+        "cta": "Kies Gezin",
+        "includes": [
+          "Alles van Solo",
+          "Mensen uitnodigen (tot 6)",
+          "Gedeeld ochtendoverzicht",
+          "Filter Ik / persoon / Alle — geen gedeeld boek"
+        ],
+        "recommended": false,
+        "yearlySavingsLabel": "35 % besparen per jaar"
+      }
+    ],
+    "comparisonRows": [
+      {
+        "id": "bank_open_banking",
+        "label": "Bankkoppeling (alleen-lezen)"
+      },
+      {
+        "id": "budget_intelligence",
+        "label": "Bankimport met AI"
+      },
+      {
+        "id": "max_ai_messages_month",
+        "label": "AI-credits / maand"
+      },
+      {
+        "id": "max_symbols",
+        "label": "Beleggingen"
+      },
+      {
+        "id": "max_household_members",
+        "label": "Personen"
+      },
+      {
+        "id": "household_invites",
+        "label": "Gedeeld ochtendoverzicht"
+      },
+      {
+        "id": "two_factor",
+        "label": "Inloggen in twee stappen (authenticator-app)"
+      }
+    ],
+    "faq": [
+      {
+        "id": "optionalModules",
+        "question": "Heb ik portefeuille én huishoudbudget nodig?",
+        "answer": "Nee. Gebruik één, beide, of alleen wat u nu nodig heeft. Het ochtendoverzicht toont wat u heeft ingesteld en groeit met u mee."
+      },
+      {
+        "id": "missingOnFree",
+        "question": "Wat ontbreekt op het gratis tarief?",
+        "answer": "Geen live banksync, geen AI-categorieën en geen AI-chat. Ochtendoverzicht, bestandsimport (CSV/CAMT), budget en export blijven beschikbaar."
+      },
+      {
+        "id": "multiCurrency",
+        "question": "Kan ik euro’s, dollars en andere valuta’s combineren?",
+        "answer": "Ja. Kies een basisvaluta: standaard EUR, of USD, CAD, GBP, CHF of BTC. Live saldi in deze valuta's worden omgerekend tot één vermogenscijfer; historie, kostprijs en budgetten behouden hun oorspronkelijke bedragen. Zuivere EUR-portefeuilles werken precies als voorheen."
+      },
+      {
+        "id": "bitcoin",
+        "question": "Ondersteunt Westara Bitcoin?",
+        "answer": "Ja. Bitcoin hoort bij het volledige vermogensbeeld, geen apart cryptotabblad. Volg wallet- of exchangesaldi, actuele koersen en gewicht naast rekeningen en aandelen; de sleutels blijven van u. Westara bewaart nooit uw Bitcoin."
+      },
+      {
+        "id": "privacy",
+        "question": "Wie kan mijn financiële gegevens zien?",
+        "answer": "Alleen u — met uw inloggegevens. Wij verkopen uw gegevens niet. Wij gebruiken uw financiële gegevens niet voor reclame, niet voor die van ons en niet voor die van anderen. Productnieuws per e-mail ontvangt u alleen als u daarmee instemt. Andere huishoudens zien uw cijfers nooit. Partners zien alleen wat u uitnodigt op Gezin. Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
+      },
+      {
+        "id": "proOrFamily",
+        "question": "Solo of Gezin — wat past bij mij?",
+        "answer": "Solo is voor één persoon: bankimport met AI, AI-chathulp en jaareinde-rapporten — u gebruikt het alleen. Gezin voegt tot 6 personen toe met een eigen login en een gedeeld ochtendoverzicht — partner, huisgenoot, volwassen kind of wie u vertrouwt. Ik / persoon / Alle is een filter, geen gedeeld boek."
+      },
+      {
+        "id": "whenPaid",
+        "question": "Wanneer heb ik een betaald tarief nodig?",
+        "answer": "U start gratis. Upgrade voor bankimport met AI, chathulp of gedeelde toegang met anderen. Solo: gratis proberen — geen creditcard."
+      },
+      {
+        "id": "trial",
+        "question": "Is er een gratis proefperiode op betaalde tarieven?",
+        "answer": "Ja, alleen voor Solo. 34 dagen Solo, zonder creditcard, één per nieuw huishouden. Gezin heeft geen gratis proefperiode; u kunt op elk moment in uw account overstappen op Gezin. Altijd opzeggen vanuit uw account."
+      },
+      {
+        "id": "cancel",
+        "question": "Kan ik altijd opzeggen?",
+        "answer": "Ja. Altijd opzeggen via uw account. U kunt uw gegevens altijd downloaden."
+      },
+      {
+        "id": "sovereign",
+        "question": "Kan ik Westara zelf hosten?",
+        "answer": "Ja — zelf hosten vanaf de broncode (technische installatie); een kant-en-klaar Docker-image en Start9 zijn in de maak. Dezelfde volledige app, geen abonnement of limieten; donaties optioneel. Optionele uitgaande verbindingen (koersen, AIS, AI) kiest u zelf; live AIS op een thuisserver deelt nog steeds ruwe regels met de AISP. Cloud-SaaS blijft voor de meeste mensen het eenvoudigst."
+      }
+    ],
+    "comparisonAiMessages": "{count} / maand"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "import": {
+    "brokers": {
+      "auto": {
+        "autoDetectLead": "Επιλέξτε χρηματιστή ή αποθέστε αρχείο CSV / JSON Westara — αναγνωρίζουμε αυτόματα Volksbank, Comdirect, Trade Republic, Robinhood και προσαρμοσμένες διατάξεις"
+      },
+      "robinhood": {
+        "label": "Robinhood",
+        "shortLabel": "Robinhood",
+        "hint": "Λογαριασμός → Αναφορές και αντίγραφα → δημιουργήστε CSV. Συχνά χρειάζεται περίπου 2 ώρες. Τα κρύπτο τα κατεβάζετε χωριστά",
+        "steps": {
+          "0": {
+            "label": "Λογαριασμός",
+            "detail": "Ανοίξτε τη Robinhood στο web ή στην εφαρμογή"
+          },
+          "1": {
+            "label": "Αναφορές και αντίγραφα",
+            "detail": "Λογαριασμός → Αναφορές και αντίγραφα → Νέα αναφορά"
+          },
+          "2": {
+            "label": "Περιμένετε το CSV",
+            "detail": "Συχνά περίπου 2 ώρες, μερικές φορές έως 24 ώρες. Τα κρύπτο είναι ξεχωριστό αρχείο"
+          },
+          "3": {
+            "label": "Ανεβάστε εδώ",
+            "detail": "Αφήστε το CSV εδώ"
+          }
+        }
+      }
+    },
+    "prep": {
+      "robinhoodMapped": "CSV Robinhood — {count} κινήσεις αντιστοιχίστηκαν",
+      "robinhoodMappedSkipped": "CSV Robinhood — {count} κινήσεις αντιστοιχίστηκαν, {skipped} γραμμές παραλείφθηκαν"
+    },
+    "validation": {
+      "robinhoodEuQuantity": "Αυτό το αρχείο Robinhood Europe δεν έχει στήλη ποσότητας. Προσθέστε Quantity ή Menge πριν την εισαγωγή. Η Westara δεν υπολογίζει την ποσότητα από το ποσό.",
+      "robinhoodNoRows": "Δεν αντιστοιχίστηκε καμία γραμμή Robinhood. Ελέγξτε ότι το αρχείο είναι CSV δραστηριότητας ή κρύπτο.",
+      "notRobinhoodFile": "Αυτό δεν είναι αρχείο Robinhood.",
+      "csvNeedsDateColumn": "Δεν βρέθηκε στήλη ημερομηνίας. Τα αρχεία χρηματιστηρίου χρειάζονται ημερομηνία, όπως Date ή Datum.",
+      "csvNeedsTypeColumn": "Δεν βρέθηκε στήλη τύπου. Τα αρχεία χρηματιστηρίου χρειάζονται τύπο όπως Αγορά, Πώληση ή Μέρισμα.",
+      "bankStatementFile": "Αυτό το αρχείο είναι κίνηση λογαριασμού. Ανοίξτε το στις Κινήσεις λογαριασμού."
+    },
+    "toasts": {
+      "resultNothingTitle": "Δεν εισήχθη τίποτα",
+      "resultUnknownAccount": "{count, plural, one {γραμμή παραλείφθηκε, άγνωστος λογαριασμός} other {γραμμές παραλείφθηκαν, άγνωστος λογαριασμός}}",
+      "resultMissingFx": "{count, plural, one {γραμμή παραλείφθηκε, χωρίς ισοτιμία} other {γραμμές παραλείφθηκαν, χωρίς ισοτιμία}}",
+      "resultErrors": "{count, plural, one {γραμμή δεν εισήχθη} other {γραμμές δεν εισήχθησαν}}"
+    },
+    "transactionAccounts": {
+      "sourceDepot": "Χαρτοφυλάκιο {number}",
+      "sourceCaption": "Από το αρχείο",
+      "confirmTarget": "{count} νέες κινήσεις στο {account}",
+      "confirmTargetOne": "1 νέα κίνηση στο {account}",
+      "confirmNoNew": "Καμία νέα κίνηση στο {account}",
+      "confirmChooseDepot": "Επιλέξτε χαρτοφυλάκιο — το αρχείο δεν ονομάζει ένα",
+      "showFileRows": "Γραμμές στο αρχείο",
+      "hideFileRows": "Απόκρυψη γραμμών"
+    },
+    "quickImport": {
+      "importToAccount": "Εισαγωγή {count} κινήσεων στο {account}",
+      "importToAccountOne": "Εισαγωγή 1 κίνησης στο {account}",
+      "importNoNew": "Καμία νέα κίνηση"
+    },
+    "yearEndAum": {
+      "helpLink": "Πώς λειτουργεί η εισαγωγή τέλους έτους",
+      "helpLinkAria": "Άνοιγμα βοήθειας για την εισαγωγή περιουσίας τέλους έτους"
+    },
+    "wizard": {
+      "unifiedDropTitle": "Αφήστε αρχείο χρηματιστηρίου ή τράπεζας",
+      "unifiedDropSubtitle": "Συναλλαγές χαρτοφυλακίου ή κινήσεις λογαριασμού — αυτόματη αναγνώριση",
+      "unifiedFormatLine": "CSV · CAMT XML · ZIP · Westara JSON",
+      "brokerDropHint": "Συναλλαγές χαρτοφυλακίου, προμήθειες και φόρος",
+      "bankDropHint": "Έξοδα και έσοδα",
+      "nothingNew": "Τίποτα νέο για εισαγωγή",
+      "alreadyInLogbook": "{count, plural, one {Αυτή η κίνηση είναι ήδη στο ημερολόγιο.} other {Αυτές οι # κινήσεις είναι ήδη στο ημερολόγιο.}}",
+      "autoRoute": {
+        "ambiguousTitle": "Πού ανήκει αυτό το αρχείο;",
+        "ambiguousDetail": "Δεν ήταν δυνατή η αυτόματη αναγνώριση για {fileName}. Επιλέξτε πώς να ανοίξει:",
+        "openAsBroker": "Κινήσεις χρηματιστηρίου",
+        "openAsBank": "Κίνηση λογαριασμού",
+        "unsupportedPdfTitle": "Τα αρχεία PDF δεν εισάγονται απευθείας",
+        "unsupportedPdfDetail": "Εξάγετε τις συναλλαγές ως CSV ή CAMT (XML) από την τράπεζα ή τον broker σας.",
+        "unsupportedSheetTitle": "Αποθηκεύστε πρώτα το φύλλο ως CSV",
+        "unsupportedSheetDetail": "Ανοίξτε το {fileName} στο Excel ή το Numbers, εξάγετέ το ως CSV και αφήστε το εδώ.",
+        "unsupportedOtherTitle": "Αυτός ο τύπος αρχείου δεν υποστηρίζεται",
+        "unsupportedOtherDetail": "Αφήστε ένα CSV broker, Westara JSON ή κίνηση λογαριασμού (CSV, CAMT XML ή ZIP).",
+        "showExportSteps": "Πώς να εξάγετε",
+        "dismiss": "Κλείσιμο"
+      },
+      "laneMismatch": {
+        "bankFile": "Αυτό το αρχείο είναι κίνηση λογαριασμού.",
+        "brokerFile": "Αυτό το αρχείο είναι κινήσεις χρηματιστηρίου.",
+        "bankDetail": "Τα έξοδα και τα έσοδα ανήκουν στην κίνηση λογαριασμού.",
+        "brokerDetail": "Οι συναλλαγές ανήκουν στις κινήσεις χρηματιστηρίου.",
+        "useBank": "Άνοιγμα ως κίνηση λογαριασμού",
+        "useBroker": "Άνοιγμα ως κινήσεις χρηματιστηρίου"
+      }
+    },
+    "api": {
+      "staleAsOf": "Για αυτόν τον λογαριασμό έχει ήδη αποθηκευτεί νεότερο υπόλοιπο μετρητών. Επιβεβαιώστε για αντικατάσταση με αυτή την παλαιότερη ημερομηνία."
+    },
+    "cash": {
+      "staleConfirm": "Για αυτόν τον λογαριασμό έχει ήδη αποθηκευτεί νεότερο υπόλοιπο μετρητών. Επιβεβαιώστε για αντικατάσταση με αυτή την παλαιότερη ημερομηνία.",
+      "staleTitle": "Αντικατάσταση νεότερου υπολοίπου;",
+      "staleCancel": "Διατήρηση νεότερου",
+      "staleForce": "Αντικατάσταση",
+      "openingPrevious": "προηγουμένως {amount} € @ {date}"
+    }
+  }
+}

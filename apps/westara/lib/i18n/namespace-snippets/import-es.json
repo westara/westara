@@ -1,0 +1,110 @@
+{
+  "import": {
+    "brokers": {
+      "auto": {
+        "autoDetectLead": "Elija un bróker o suelte un CSV / JSON de Westara — detectamos Volksbank, Comdirect, Trade Republic, Robinhood y formatos propios"
+      },
+      "robinhood": {
+        "label": "Robinhood",
+        "shortLabel": "Robinhood",
+        "hint": "Cuenta → Informes y extractos → genere un CSV. Suele tardar unas 2 horas. Las criptomonedas se descargan aparte",
+        "steps": {
+          "0": {
+            "label": "Cuenta",
+            "detail": "Abra Robinhood en la web o en la app"
+          },
+          "1": {
+            "label": "Informes y extractos",
+            "detail": "Cuenta → Informes y extractos → Generar informe"
+          },
+          "2": {
+            "label": "Espere el CSV",
+            "detail": "Suele tardar unas 2 horas, a veces hasta 24. Las criptomonedas van en otro archivo"
+          },
+          "3": {
+            "label": "Súbalo aquí",
+            "detail": "Suelte el CSV aquí"
+          }
+        }
+      }
+    },
+    "prep": {
+      "robinhoodMapped": "CSV de Robinhood — {count} movimientos asignados",
+      "robinhoodMappedSkipped": "CSV de Robinhood — {count} movimientos asignados, {skipped} filas omitidas"
+    },
+    "validation": {
+      "robinhoodEuQuantity": "Este archivo de Robinhood Europe no tiene columna de cantidad. Añada Quantity o Menge antes de importar. Westara no deduce la cantidad a partir del importe.",
+      "robinhoodNoRows": "No se asignó ninguna fila de Robinhood. Compruebe que el archivo es un CSV de actividad o de cripto.",
+      "notRobinhoodFile": "Este archivo no es de Robinhood.",
+      "csvNeedsDateColumn": "No hay columna de fecha. Los archivos del bróker necesitan una fecha, como Date o Datum.",
+      "csvNeedsTypeColumn": "No hay columna de tipo. Los archivos del bróker necesitan un tipo como Compra, Venta o Dividendo.",
+      "bankStatementFile": "Este archivo es un extracto bancario. Ábrelo en Extractos bancarios."
+    },
+    "toasts": {
+      "resultNothingTitle": "Nada importado",
+      "resultUnknownAccount": "{count, plural, one {fila omitida, cuenta desconocida} other {filas omitidas, cuenta desconocida}}",
+      "resultMissingFx": "{count, plural, one {fila omitida, sin tipo de cambio} other {filas omitidas, sin tipo de cambio}}",
+      "resultErrors": "{count, plural, one {fila no importada} other {filas no importadas}}"
+    },
+    "transactionAccounts": {
+      "sourceDepot": "Depósito {number}",
+      "sourceCaption": "Del archivo",
+      "confirmTarget": "{count} movimientos nuevos en {account}",
+      "confirmTargetOne": "1 movimiento nuevo en {account}",
+      "confirmNoNew": "Ningún movimiento nuevo en {account}",
+      "confirmChooseDepot": "Elige un depósito — el archivo no nombra uno",
+      "showFileRows": "Filas del archivo",
+      "hideFileRows": "Ocultar filas"
+    },
+    "quickImport": {
+      "importToAccount": "Importar {count} movimientos en {account}",
+      "importToAccountOne": "Importar 1 movimiento en {account}",
+      "importNoNew": "Ningún movimiento nuevo"
+    },
+    "yearEndAum": {
+      "helpLink": "Cómo funciona la importación de fin de año",
+      "helpLinkAria": "Abrir la ayuda sobre la importación del patrimonio de fin de año"
+    },
+    "wizard": {
+      "unifiedDropTitle": "Suelta cualquier archivo de bróker o banco",
+      "unifiedDropSubtitle": "Operaciones de depósito o extractos bancarios — detección automática",
+      "unifiedFormatLine": "CSV · CAMT XML · ZIP · Westara JSON",
+      "brokerDropHint": "Operaciones del depósito, comisiones e impuestos",
+      "bankDropHint": "Gastos e ingresos",
+      "nothingNew": "Nada nuevo para importar",
+      "alreadyInLogbook": "{count, plural, one {Esta operación ya está en el cuaderno.} other {Estas # operaciones ya están en el cuaderno.}}",
+      "autoRoute": {
+        "ambiguousTitle": "¿Dónde pertenece este archivo?",
+        "ambiguousDetail": "No se pudo detectar automáticamente {fileName}. Elige cómo abrirlo:",
+        "openAsBroker": "Actividad del bróker",
+        "openAsBank": "Extracto bancario",
+        "unsupportedPdfTitle": "Los archivos PDF no se pueden importar directamente",
+        "unsupportedPdfDetail": "Exporta los movimientos como CSV o CAMT (XML) desde tu banco o bróker.",
+        "unsupportedSheetTitle": "Guarda las hojas de cálculo como CSV primero",
+        "unsupportedSheetDetail": "Abre {fileName} en Excel o Numbers, expórtalo como CSV y suéltalo aquí.",
+        "unsupportedOtherTitle": "Este tipo de archivo no es compatible",
+        "unsupportedOtherDetail": "Suelta un CSV de bróker, Westara JSON o un extracto bancario (CSV, CAMT XML o ZIP).",
+        "showExportSteps": "Cómo exportar",
+        "dismiss": "Cerrar"
+      },
+      "laneMismatch": {
+        "bankFile": "Este archivo es un extracto bancario.",
+        "brokerFile": "Este archivo es actividad del bróker.",
+        "bankDetail": "Gastos e ingresos van en Extractos bancarios.",
+        "brokerDetail": "Las operaciones van en Actividad del bróker.",
+        "useBank": "Abrir como extractos",
+        "useBroker": "Abrir como actividad del bróker"
+      }
+    },
+    "api": {
+      "staleAsOf": "Ya hay un saldo de efectivo más reciente guardado para esta cuenta. Confirme para sobrescribirlo con esta fecha anterior."
+    },
+    "cash": {
+      "staleConfirm": "Ya hay un saldo de efectivo más reciente guardado para esta cuenta. Confirme para sobrescribirlo con esta fecha anterior.",
+      "staleTitle": "¿Sobrescribir un saldo más reciente?",
+      "staleCancel": "Mantener el más reciente",
+      "staleForce": "Sobrescribir",
+      "openingPrevious": "antes {amount} € @ {date}"
+    }
+  }
+}

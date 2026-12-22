@@ -1,0 +1,23 @@
+{
+  "name": "@captain/brand-shared",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./assets-shared": "./src/assets-shared.ts",
+    "./email-lockup-shared": "./src/email-lockup-shared.ts",
+    "./icon-policy-shared": "./src/icon-policy-shared.ts",
+    "./lockup-shared": "./src/lockup-shared.ts",
+    "./palettes-shared": "./src/palettes-shared.ts",
+    "./product-version-shared": "./src/product-version-shared.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "pnpm --filter westara exec vitest run --config vitest.packages.config.ts packages/brand-shared",
+    "typecheck": "pnpm -w typecheck:packages"
+  }
+}

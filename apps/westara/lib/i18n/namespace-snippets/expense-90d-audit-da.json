@@ -1,0 +1,25 @@
+{
+  "expense90dAudit": {
+    "title": "Bemærkelsesværdigt på 90 dage",
+    "why": "Hvorfor?",
+    "dismissAria": "Skjul denne note",
+    "reasons": {
+      "category_mover": "mere end de forrige 90 dage",
+      "spike": "over det sædvanlige beløb",
+      "new_recurring": "ensartet mellemrum og beløb"
+    },
+    "whyBody": {
+      "category_mover": "{current90} de seneste 90 dage. De forrige 90 dage var {previous90}. Forskel: {delta}.",
+      "spike": "{amount} denne måned. Sædvanligt beløb i de forrige 90 dage: {usual}.",
+      "new_recurring": "{count} posteringer dette kvartal, ca. {amount} i alt, med ensartet mellemrum og beløb."
+    },
+    "chips": {
+      "count": "{count}×"
+    },
+    "links": {
+      "category_mover": "Se posteringer",
+      "spike": "Åbn postering",
+      "new_recurring": "Kontrakter"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "planUpgradeRescue": {
+    "title": "Du nutzt deinen aktuellen Tarif gut",
+    "usageSymbols": "{used} von {limit} Anlagen genutzt",
+    "usageWatchlist": "{used} von {limit} Watchlist-Einträgen genutzt",
+    "benefitSolo": "Solo schaltet Bank-Import mit KI und KI-Chat-Hilfe frei",
+    "benefitFamily": "Familie ergänzt geteilten Zugang für bis zu sechs Personen",
+    "benefitAi": "Solo und Familie beinhalten KI-Einblicke, KI-Chat-Hilfe und Bank-Autopilot — ohne extra Einrichtung",
+    "benefitBudgetAi": "Solo und Familie beinhalten Bank-Import mit KI-Kategorisierung",
+    "benefitOpenBanking": "Solo und Familie beinhalten eine Live-Bankverbindung — Datei-Import bleibt möglich",
+    "cta": "Tarife ansehen",
+    "maybeLater": "Vielleicht später",
+    "maybeLaterAria": "Tarif-Hinweis ausblenden",
+    "trialLine": "Kostenlos testen — keine Kreditkarte nötig"
+  }
+}

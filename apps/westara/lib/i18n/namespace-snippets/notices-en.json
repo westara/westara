@@ -1,0 +1,91 @@
+{
+  "notices": {
+    "eyebrowAction": "Action",
+    "eyebrowHint": "Note",
+    "later": "Later",
+    "dismiss": "Close note",
+    "regionAction": "Action needed",
+    "regionHint": "Note",
+    "snoozed": "Moved to tomorrow.",
+    "dismissed": "Note hidden.",
+    "fixtureStatus": "This is a preview, nothing is sent.",
+    "actionFailed": "That did not work",
+    "sync": {
+      "title": "Sync failed",
+      "action": "Load again",
+      "openAction": "Open the account",
+      "sentence": "The last fetch from {name} failed.",
+      "sentencePlain": "The last fetch failed.",
+      "empty": {
+        "sentence": "The last fetch from {name} returned no data.",
+        "sentencePlain": "The last fetch returned no data."
+      }
+    },
+    "reauth": {
+      "title": "Access is ending",
+      "endedTitle": "Access has ended",
+      "action": "Renew the access",
+      "sentence": "Consent for {name} ends soon, and you renew access in the {provider} form.",
+      "sentencePlain": "Consent ends soon, and you renew access in the {provider} form.",
+      "neutral": {
+        "sentence": "Consent for {name} ends soon, and you renew the access.",
+        "sentencePlain": "Consent ends soon, and you renew the access."
+      },
+      "ended": {
+        "sentence": "Consent for {name} has ended, and you renew access in the {provider} form.",
+        "sentencePlain": "Consent has ended, and you renew access in the {provider} form."
+      },
+      "endedNeutral": {
+        "sentence": "Consent for {name} has ended, and you renew the access.",
+        "sentencePlain": "Consent has ended, and you renew the access."
+      }
+    },
+    "importReview": {
+      "title": "Import needs review",
+      "action": "Check the rows",
+      "sentence": "The file has rows you still need to check."
+    },
+    "payment": {
+      "title": "Payment is due",
+      "action": "Check the payment",
+      "sentence": "The latest payment for this subscription is open."
+    },
+    "btc": {
+      "title": "Bitcoin price is live",
+      "sentence": "The balance comes from the watch-only address, and the price is the rate for today."
+    },
+    "etoro": {
+      "title": "eToro reads only",
+      "sentence": "The key has read access, and Westara refuses write access."
+    },
+    "family": {
+      "title": "Family shares the overview",
+      "sentence": "Up to six own logins share the morning overview, and Solo stays one person.",
+      "link": "Open the tariffs"
+    },
+    "file": {
+      "title": "File is read",
+      "sentence": "The file is loaded and waiting for your review."
+    },
+    "budgetPace": {
+      "title": "Plan pace",
+      "sentence": "You have used about {spentPct} % of the expense plan while roughly {elapsedPct} % of the month has passed.",
+      "link": "Open Actuals"
+    },
+    "uncategorizedBacklog": {
+      "title": "Categorize bookings",
+      "sentence": "{count} expense lines are still Other or uncategorized.",
+      "link": "Review in Actuals"
+    },
+    "staleBookings": {
+      "title": "Refresh Actuals",
+      "sentence": "Your newest booking is about {days} days old.",
+      "link": "Import or sync"
+    },
+    "newRecurring": {
+      "title": "New repeat payee",
+      "sentence": "{payee} shows up repeatedly this quarter.",
+      "link": "View bookings"
+    }
+  }
+}

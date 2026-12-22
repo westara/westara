@@ -1,0 +1,152 @@
+{
+  "connections": {
+    "catalogLabel": "Banker og mæglere",
+    "category": {
+      "bank": "Bank",
+      "broker": "Mægler"
+    },
+    "action": {
+      "connect": "Forbind",
+      "connected": "Forbundet",
+      "coming": "Snart",
+      "unavailable": "Ikke tilgængelig",
+      "error": "Fejl",
+      "import": "CSV-import"
+    },
+    "value": {
+      "finapi": "Saldi, posteringer og depot, læst automatisk",
+      "banksapi": "En anden banklæser, når vi slår den til",
+      "etoro": "Depot, køb og udbytte automatisk",
+      "ibkr": "CSV-import af positioner, kontanter og udbytte",
+      "robinhood": "Positioner og kontanter fra CSV-filen"
+    },
+    "sandboxMeta": "Sandbox",
+    "trust": {
+      "readOnly": "Skrivebeskyttet",
+      "revocable": "Kan afbrydes når som helst",
+      "booksInFrankfurt": "Bag dit login"
+    },
+    "status": {
+      "lastSync": "Seneste sync {when}",
+      "accounts": "{count, plural, one {# konto} other {# konti}}",
+      "errors": "{count, plural, one {# fejl} other {# fejl}}",
+      "reconsentIn": "Samtykke igen om {days, plural, one {# dag} other {# dage}}",
+      "reconsentToday": "Samtykke igen i dag",
+      "reconsentOverdue": "Samtykke overskredet"
+    },
+    "menu": {
+      "more": "Flere handlinger for {provider}",
+      "docs": "Docs",
+      "privacy": "Privatliv",
+      "sync": "Synkroniser",
+      "disconnect": "Afbryd",
+      "renew": "Forny samtykke",
+      "addAccounts": "Tilføj konti"
+    },
+    "toast": {
+      "syncOk": "Synkroniseret",
+      "syncFailed": "Synk mislykkedes. Gemte data forbliver.",
+      "disconnectOk": "Afbrudt",
+      "disconnectFailed": "Afbrydelse blev ikke færdig",
+      "noDepot": "Tilføj først et depot"
+    },
+    "flow": {
+      "step": "Trin {current} af {total}",
+      "close": "Luk",
+      "back": "Tilbage",
+      "next": "Næste",
+      "aboutTitle": "Om {provider}",
+      "readOnly": "Adgangen er skrivebeskyttet.",
+      "passwordBank": "Du indtaster ikke dine bankloginoplysninger og TAN-koder i Westara. Du indtaster dem i formularen fra din bankforbindelse, drevet af en kontoinformationstjeneste under tilsyn af BaFin (hos nogle banker direkte på din banks side).",
+      "passwordBroker": "Du forbinder eToro med en API-nøgle med læserettigheder, som du selv opretter hos eToro. Westara afviser nøgler med skriverettigheder.",
+      "passwordFlex": "Et Flex-token kan ikke afgive ordrer.",
+      "passwordNone": "Der er ikke noget login her. Westara beder ikke om en adgangskode.",
+      "revocable": "Du kan afbryde når som helst. Gemte posteringer bliver, indtil du sletter dem.",
+      "consentTitle": "Hos {provider}: vælg alle konti",
+      "consentTitleKey": "Hos {provider}: indsæt læsenøglen",
+      "consentTitleFlex": "Hos {provider}: indsæt Flex-tokenet",
+      "consentTitleClosed": "Hos {provider}: stadig lukket her",
+      "consentContinue": "Videre til login",
+      "consentContinueKey": "Videre til læsenøglen",
+      "dataIntro": "Hvad der deles, og hvorfor",
+      "successTitle": "{count, plural, one {# konto fundet} other {# konti fundet}}",
+      "successEmpty": "Ingen konti på denne forbindelse endnu",
+      "addMore": "Tilføj flere konti?",
+      "errorTitle": "Det blev ikke færdigt",
+      "errorBody": "Udbyderen returnerede ikke et færdigt link. Du kan prøve igen.",
+      "tryAgain": "Prøv igen",
+      "reconsentTitle": "Samtykket skal fornyes",
+      "reconsentBody": "Godkendelsen udløber. Loginoplysninger og TAN-koder indtaster du i formularen fra din bankforbindelse, ikke i Westara.",
+      "renew": "Forny samtykke",
+      "consentContinueFlex": "Videre til Flex-token"
+    },
+    "about": {
+      "finapi": "Westara bruger en kontoinformationstjeneste under tilsyn af BaFin til banklogin. Loginoplysninger og TAN-koder indtaster du i formularen fra din bankforbindelse, ikke i Westara.",
+      "banksapi": "En anden kontoinformationstjeneste til bankkonti. Denne forbindelse er ikke åben her.",
+      "etoro": "eToro kan dele en skrivebeskyttet nøgle til dit rigtige depot. Skrivenøgler afvises.",
+      "ibkr": "Du kan importere en CSV-fil fra Interactive Brokers. Når Flex tilbydes, indsætter du Flex-tokenet. Et Flex-token kan ikke afgive ordrer.",
+      "robinhood": "Robinhood har ikke et offentligt læse-API. CSV-importen er tilgængelig. Et live-link findes ikke her."
+    },
+    "consent": {
+      "finapi": "På næste skærm vælger du din bank og derefter alle konti til Westara.",
+      "banksapi": "Der er ikke et login-trin, så længe denne forbindelse er lukket.",
+      "etoro": "Opret en skrivebeskyttet nøgle hos eToro, og indsæt den her. Den dækker dette depot.",
+      "ibkr": "Du uploader CSV-filen via Import. Flex-tokenet indsætter du her, når denne forbindelse tilbydes.",
+      "robinhood": "Der er ikke et login-trin. Filen importerer du via Import."
+    },
+    "scope": {
+      "finapi": {
+        "balances": "Saldi, så kontiene matcher banken",
+        "bookings": "Posteringer, så indtægter og udgifter lander i Westara",
+        "custody": "Depotbeholdning, så depotet følger med"
+      },
+      "banksapi": {
+        "balances": "Saldi, så kontiene matcher banken",
+        "bookings": "Posteringer, så indtægter og udgifter lander i Westara",
+        "custody": "Depotbeholdning, så depotet følger med"
+      },
+      "etoro": {
+        "positions": "Positioner, så depotet matcher eToro",
+        "trades": "Køb og salg, så logbogen fyldes",
+        "dividends": "Udbytte, så indtægten lander i depotet",
+        "cash": "Kontanter, så saldoen er synlig"
+      },
+      "ibkr": {
+        "positions": "Positioner fra Flex-rapporten",
+        "cash": "Kontanter fra Flex-rapporten",
+        "dividends": "Udbytte fra Flex-rapporten"
+      },
+      "robinhood": {
+        "positions": "Positioner fra CSV-filen",
+        "cash": "Kontanter fra CSV-filen"
+      }
+    },
+    "depotStep": {
+      "createTitle": "Opret {broker}-depot",
+      "chooseTitle": "Vælg depot til {broker}",
+      "etoroHint": "eToro-positioner synkroniseres til en depotkonto. Kontantsaldi tilføjes automatisk.",
+      "brokerHint": "{broker}-positioner synkroniseres til en depotkonto.",
+      "loading": "Indlæser konti…",
+      "targetLabel": "Depot",
+      "createNewOption": "+ Opret nyt depot",
+      "nameLabel": "Depotnavn",
+      "namePlaceholder": "f.eks. {broker}",
+      "currencyLabel": "Kontovaluta",
+      "ownerLabel": "Ejer",
+      "ownerPlaceholder": "Valgfri",
+      "deferredHint": "Depotkontoen oprettes automatisk, når du forbinder.",
+      "immediateHint": "Depotkontoen oprettes lige før login.",
+      "existingHint": "Positioner synkroniseres til {name}.",
+      "continueToKeys": "Fortsæt",
+      "createAndConnect": "Opret depot og forbind",
+      "createAndContinue": "Opret depot og fortsæt",
+      "continueToBroker": "Fortsæt til {broker}",
+      "summaryDepot": "Depot",
+      "summaryNewBadge": "Ny",
+      "changeDepot": "Skift",
+      "invalidName": "Indtast et depotnavn",
+      "createFailed": "Kunne ikke oprette depot",
+      "loadFailed": "Kunne ikke indlæse konti"
+    }
+  }
+}

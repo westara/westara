@@ -1,0 +1,278 @@
+{
+  "cash": {
+    "card": {
+      "title": "Gotówka",
+      "openOther": "Otwarte wypłaty: {count} · {amount}",
+      "split": "Podziel",
+      "done": "Wszystko podzielone",
+      "createWallet": "Utwórz portfel",
+      "emptyHint": "Brak portfela.",
+      "nothingOpen": "Nic do rozliczenia.",
+      "openFrom": "Do rozliczenia: {amount} z wypłaty z dnia {date}.",
+      "viewAll": "Zobacz wszystko",
+      "householdTotal": "Razem gospodarstwo",
+      "emptyFace": "Portfel",
+      "emptyText": "Nie masz jeszcze portfela.",
+      "firstExplainer": "Utworzony po wypłacie z {date}. Liczy się raz w majątku.",
+      "openOne": "{amount} do rozliczenia · wypłata {date}",
+      "openMany": "{count, plural, one {# wypłata do rozliczenia} few {# wypłaty do rozliczenia} many {# wypłat do rozliczenia} other {# wypłaty do rozliczenia}} · {amount}",
+      "noteOpen": "{count, plural, one {Zapisz wypłatę} few {Zapisz wypłaty} many {Zapisz wypłat} other {Zapisz wypłaty}}",
+      "assign": "Przypisz",
+      "openHint": "Już w budżecie jako wydana gotówka. Podział jest opcjonalny.",
+      "negativeHint": "Wydano więcej, niż jest w portfelu.",
+      "yourStand": "Twoje saldo",
+      "ownerWallet": "Portfel · {name}",
+      "settingsLink": "Ustawienia",
+      "depositOpen": "Wpłata {amount} · z którego portfela?",
+      "fxOnlyEur": "W majątku liczą się tylko portfele w EUR.",
+      "fxBadge": "Poza majątkiem"
+    },
+    "empty": {
+      "foundOne": "Znaleziono wypłatę: {count}. Utworzyć portfel?",
+      "foundOther": "Znaleziono wypłaty: {count}. Utworzyć portfel?",
+      "create": "Utwórz portfel",
+      "foundExistingOne": "Znaleziono wypłatę: {count}. Dodać do portfela?",
+      "foundExistingOther": "Znaleziono wypłaty: {count}. Dodać do portfela?",
+      "importExisting": "Dodaj"
+    },
+    "toast": {
+      "created": "Portfel utworzony",
+      "undo": "Cofnij",
+      "saving": "Zapisywanie …",
+      "saved": "Zapisano",
+      "error": "Nie udało się zapisać. Spróbuj ponownie.",
+      "createError": "Nie udało się utworzyć portfela. Spróbuj ponownie.",
+      "walletOwnOnly": "Wybierz tego domownika dla jego portfela albo księguj we własnym.",
+      "splitDisabled": "Dzielenie jest wyłączone"
+    },
+    "wallet": {
+      "defaultName": "Portfel {ownerLabel}"
+    },
+    "sheet": {
+      "title": "Wypłata {date} · {payee}",
+      "amountLabel": "Kwota",
+      "open": "otwarte: {amount}",
+      "presetsAria": "Wybierz kwotę",
+      "recent": "Ostatnie",
+      "more": "Więcej",
+      "less": "Mniej",
+      "notePlaceholder": "Notatka (opcjonalnie)",
+      "restInfo": "Reszta {amount} zostaje w portfelu",
+      "remain": "{amount} zostaje w portfelu",
+      "standLine": "{amount} w portfelu",
+      "fillAll": "Całość",
+      "fillAllAria": "Cała kwota {amount}",
+      "save": "Zapisz",
+      "addAnother": "+ Kolejna"
+    },
+    "validation": {
+      "overOpen": "Więcej niż otwarte",
+      "empty": "Wpisz kwotę",
+      "overBalance": "Więcej, niż jest w portfelu.",
+      "category": "Wybierz kategorię."
+    },
+    "categoryName": "Wydana gotówka",
+    "settings": {
+      "autoCategory": {
+        "label": "Automatycznie księguj wypłaty jako „{category}”",
+        "helper": "Tylko dla wypłat do rozliczenia, jeszcze niepodzielonych. Kwota jest odejmowana od portfela i nie liczy się podwójnie.",
+        "shortLabel": "Wypłaty trafiają do kategorii „{category}”",
+        "shortHint": "Otwarte wypłaty jako {category}",
+        "title": "Księguj automatycznie",
+        "body": "Otwarte wypłaty liczą się jako „{category}”."
+      },
+      "category": {
+        "label": "Kategoria",
+        "helper": "Stała kategoria systemowa, oddzielna od pozostałych."
+      },
+      "more": "Więcej ustawień",
+      "tin": {
+        "label": "Konto",
+        "change": "Zmień",
+        "changeAria": "Zmień konto",
+        "hint": "Wypłaty trafiają na to konto.",
+        "rule": "Rozpoznane po „{needle}”",
+        "ruleAs": "pokazane jako {title}",
+        "ruleNamed": "Rozpoznane po „{needle}”, pokazane jako {name}",
+        "row": "Wypłaty trafiają na konto portfela:",
+        "ruleLabel": "Rozpoznanie reguły, tekst księgowania:",
+        "title": "Konto",
+        "body": "Nowe wypłaty trafiają tutaj.",
+        "stay": "Już zaksięgowane kwoty zostają na poprzednim koncie."
+      },
+      "recognition": {
+        "title": "Rozpoznanie",
+        "body": "Tekst księgowania „{needle}” liczy się jako wypłata. Inne teksty zostają bez zmian.",
+        "bodyAs": "Tekst księgowania „{needle}” liczy się jako wypłata i pojawia się jako {title}. Słowa można zmienić w regule.",
+        "bodyArmed": "„{needle}” trafia do portfela. Inne teksty zostają bez zmian.",
+        "bodyIdle": "„{needle}” jest rozpoznany i liczy się jako wydatek. Inne teksty zostają bez zmian.",
+        "armAria": "Wyślij „{needle}” do portfela",
+        "disarmAria": "Zostaw „{needle}” jako wydatek",
+        "openAria": "Otwórz regułę „{needle}”"
+      },
+      "sectionTitle": "Wypłaty",
+      "texts": {
+        "idle": "Liczy się jako wydatek.",
+        "armed": "Trafia do portfela."
+      }
+    },
+    "page": {
+      "wallet": "Portfel",
+      "back": "Przegląd",
+      "expense": "Wydatek",
+      "editExpense": "Edytuj wydatek",
+      "changeCategory": "Zmień kategorię",
+      "category": "Kategoria",
+      "date": "Data",
+      "note": "Notatka",
+      "delete": "Usuń",
+      "deleted": "Wydatek usunięty.",
+      "history": "Historia",
+      "historyEmpty": "Brak operacji gotówkowych.",
+      "openTitle": "Wypłaty do rozliczenia",
+      "negativeHint": "Następna wypłata zostanie dodana do salda.",
+      "withdrawal": "Wypłata",
+      "member": "Członek",
+      "deleteConfirm": "Na pewno usunąć?",
+      "deletedDeposit": "Wpłata usunięta.",
+      "settingsTitle": "Ustawienia",
+      "autoTitle": "Zaksięgowano jako wydana gotówka",
+      "autoBooked": "{amount} z {date} zaksięgowano jako wydaną gotówkę",
+      "yourBookings": "Twoje księgowania",
+      "title": "Portfel",
+      "openRow": "Wypłata z {date}",
+      "historyTitle": "Historia",
+      "historyHint": "Dotknij wiersza, aby edytować",
+      "today": "Dziś",
+      "yesterday": "Wczoraj",
+      "statWithdrawals": "Wypłaty",
+      "statExpenses": "Wydatki",
+      "fxHint": "W {currency}. Bez przeliczenia, nie liczy się do majątku."
+    },
+    "walletLabel": "Portfel",
+    "accountRowLabel": "Portfel",
+    "viewAll": "Zobacz wszystko",
+    "actions": {
+      "split": "Podziel",
+      "view": "Zobacz",
+      "retry": "Spróbuj ponownie",
+      "expense": "Wydatek",
+      "done": "Gotowe",
+      "save": "Zapisz",
+      "cancel": "Anuluj",
+      "delete": "Usuń",
+      "undo": "Cofnij"
+    },
+    "errors": {
+      "loadFailed": "Nie udało się wczytać portfela.",
+      "saveFailed": "Nie zapisano. Spróbuj ponownie.",
+      "amountRequired": "Wpisz kwotę.",
+      "undoFailed": "Nie udało się cofnąć.",
+      "entryNotFound": "Ten wpis już nie istnieje."
+    },
+    "aria": {
+      "card": "Otwórz portfel, saldo {amount}",
+      "dismissExplainer": "Zamknij informację",
+      "back": "Wróć do przeglądu",
+      "splitPreset": "{amount} na {category}",
+      "remainingLive": "Pozostało {amount}, zostaje w kategorii Wydana gotówka",
+      "selected": "Wybrano",
+      "closeSheet": "Zamknij",
+      "chip": "Kategoria {category}",
+      "pickWallet": "{name}, saldo {amount}",
+      "negative": "Portfel na minusie, saldo {amount}",
+      "fxWallet": "Portfel w {currency}, poza majątkiem",
+      "noteOpen": "{count, plural, one {Zapisz jedną wypłatę} few {Zapisz # wypłaty} many {Zapisz # wypłat} other {Zapisz # wypłaty}}",
+      "assign": "{count, plural, one {Przypisz jedno księgowanie} few {Przypisz # księgowania} many {Przypisz # księgowań} other {Przypisz # księgowania}}"
+    },
+    "split": {
+      "title": "Podziel",
+      "subtitle": "Wypłata z {date} · {amount}",
+      "remaining": "Pozostało {amount}",
+      "remainingHelper": "zostaje w kategorii Wydana gotówka",
+      "restStays": "zostaje w portfelu",
+      "doneToast": "Podzielono. {amount} zaksięgowano jako wydatki.",
+      "donePrefix": "Podzielono ·",
+      "tooMuch": "Więcej niż kwota wypłaty.",
+      "step": "Krok {step} z {total}",
+      "addLine": "Kolejny wydatek",
+      "undo": "Cofnij podział",
+      "undoHelper": "Potem cała wypłata znów będzie do rozliczenia.",
+      "remainderOpen": "{amount} pozostaje do rozliczenia w kategorii Wydana gotówka.",
+      "chipsRecent": "Ostatnie",
+      "chipsAll": "Wszystkie kategorie"
+    },
+    "recategorize": {
+      "title": "Zmień kategorię",
+      "subtitle": "Wydatek z {date} · {amount}",
+      "savedToast": "Zmieniono kategorię."
+    },
+    "history": {
+      "type": {
+        "withdrawal": "Wypłata",
+        "deposit": "Wpłata na konto osobiste",
+        "expense": "Wydatek"
+      },
+      "splitTag": "Podzielono",
+      "opening": "Saldo początkowe",
+      "arrived": "Do portfela",
+      "left": "Z portfela",
+      "plug": "Wcześniejsze ruchy",
+      "running": "Saldo {amount}",
+      "openTag": "Do rozliczenia",
+      "emptyHint": "Wypłaty i wydatki są tutaj, najnowsze na górze.",
+      "filterLabel": "Filtruj historię",
+      "filterAll": "Wszystko",
+      "filterIn": "Wpływy",
+      "filterOut": "Wydatki",
+      "filterEmpty": "Nic w tym widoku.",
+      "showOlder": "Starsze dni",
+      "editAria": "{title}, {amount}. {stand}"
+    },
+    "edit": {
+      "title": "Edytuj wydatek",
+      "addTitle": "Dodaj wydatek",
+      "amount": "Kwota",
+      "category": "Kategoria",
+      "date": "Data",
+      "note": "Notatka",
+      "notePlaceholder": "Opcjonalnie",
+      "savedToast": "Zapisano.",
+      "deletedToast": "Usunięto wydatek."
+    },
+    "groups": {
+      "viewToggle": "Majątek według grup",
+      "viewToggleHelper": "Konta, portfel i aktywa rzeczowe w osobnych wierszach.",
+      "konten": "Konta",
+      "kontenSub": "połączone lub zaimportowane",
+      "wallet": "Portfel",
+      "walletSub": "Gotówka",
+      "sachwerte": "Aktywa rzeczowe",
+      "sachwerteSub": "Dom, samochód, kosztowności",
+      "sachwerteOff": "Liczy się po włączeniu",
+      "sachwerteTurnOn": "Włącz",
+      "sum": "Majątek = suma grup",
+      "viewTogglePerson": "Dotyczy tylko Ciebie.",
+      "fxExcluded": "{count, plural, one {# portfel w walucie obcej nieliczony} few {# portfele w walucie obcej nieliczone} many {# portfeli w walucie obcej nieliczonych} other {# portfela w walucie obcej nieliczone}}"
+    },
+    "deposit": {
+      "pickWallet": "Wybierz portfel",
+      "overspend": "Za mało gotówki. Portfel miałby {amount}.",
+      "after": "Po zaksięgowaniu {amount}",
+      "title": "Przypisz wpłatę",
+      "subtitle": "Wpłata z {date} · {amount}",
+      "helper": "Gotówka z portfela na konto osobiste. Nie liczy się jako przychód.",
+      "book": "Zaksięguj",
+      "bookAnyway": "Zaksięguj mimo to",
+      "bookedToast": "Wpłata zaksięgowana. Portfel: {amount}.",
+      "openRow": "Wpłata z {date}",
+      "noWalletOffer": "Znaleziono wpłatę {amount}. Utworzyć portfel?"
+    },
+    "allocation": {
+      "negativeHint": "Portfel na minusie, poza wykresem"
+    },
+    "partner": {
+      "ownOnly": "Tu trafiają tylko wypłaty z własnych kont."
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "import": {
+    "brokers": {
+      "auto": {
+        "autoDetectLead": "Kies een broker of sleep een CSV- of Westara-JSON-bestand — we herkennen Volksbank, Comdirect, Trade Republic, eToro, Robinhood en eigen indelingen"
+      },
+      "robinhood": {
+        "label": "Robinhood",
+        "shortLabel": "Robinhood",
+        "hint": "Rekening → Rapporten en overzichten → maak een CSV. Dat duurt vaak ongeveer 2 uur. Crypto download je apart",
+        "steps": {
+          "0": {
+            "label": "Rekening",
+            "detail": "Open Robinhood op het web of in de app"
+          },
+          "1": {
+            "label": "Rapporten en overzichten",
+            "detail": "Rekening → Rapporten en overzichten → Nieuw rapport"
+          },
+          "2": {
+            "label": "Wacht op de CSV",
+            "detail": "Vaak ongeveer 2 uur, soms tot 24 uur. Crypto is een apart bestand"
+          },
+          "3": {
+            "label": "Hier uploaden",
+            "detail": "Sleep de CSV hierheen"
+          }
+        }
+      }
+    },
+    "prep": {
+      "robinhoodMapped": "Robinhood-CSV — {count} transacties gekoppeld",
+      "robinhoodMappedSkipped": "Robinhood-CSV — {count} transacties gekoppeld, {skipped} rijen overgeslagen"
+    },
+    "validation": {
+      "robinhoodEuQuantity": "Dit Robinhood Europe-bestand heeft geen hoeveelheidskolom. Voeg Quantity of Menge toe voordat je importeert. Westara leidt de hoeveelheid niet af uit het bedrag.",
+      "robinhoodNoRows": "Geen Robinhood-rijen gekoppeld. Controleer of het bestand een activiteits- of crypto-CSV is.",
+      "notRobinhoodFile": "Dit is geen Robinhood-bestand.",
+      "csvNeedsDateColumn": "Geen datumkolom gevonden. Brokerbestanden hebben een datum nodig, zoals Date of Datum.",
+      "csvNeedsTypeColumn": "Geen typekolom gevonden. Brokerbestanden hebben een type nodig zoals Koop, Verkoop of Dividend.",
+      "bankStatementFile": "Dit bestand is een rekeningafschrift. Open het onder Rekeningafschriften."
+    },
+    "toasts": {
+      "resultNothingTitle": "Niets geïmporteerd",
+      "resultUnknownAccount": "{count, plural, one {regel overgeslagen, onbekende rekening} other {regels overgeslagen, onbekende rekening}}",
+      "resultMissingFx": "{count, plural, one {regel overgeslagen, geen wisselkoers} other {regels overgeslagen, geen wisselkoers}}",
+      "resultErrors": "{count, plural, one {regel niet geïmporteerd} other {regels niet geïmporteerd}}"
+    },
+    "transactionAccounts": {
+      "sourceDepot": "Depot {number}",
+      "sourceCaption": "Uit het bestand",
+      "confirmTarget": "{count} nieuwe boekingen op {account}",
+      "confirmTargetOne": "1 nieuwe boeking op {account}",
+      "confirmNoNew": "Geen nieuwe boekingen op {account}",
+      "confirmChooseDepot": "Kies een depot — het bestand noemt er geen",
+      "showFileRows": "Regels in het bestand",
+      "hideFileRows": "Regels verbergen"
+    },
+    "quickImport": {
+      "importToAccount": "{count} boekingen naar {account} importeren",
+      "importToAccountOne": "1 boeking naar {account} importeren",
+      "importNoNew": "Geen nieuwe boekingen"
+    },
+    "yearEndAum": {
+      "helpLink": "Hoe de jaareinde-import werkt",
+      "helpLinkAria": "Hulp openen over de import van jaareindevermogen"
+    },
+    "wizard": {
+      "unifiedDropTitle": "Sleep een broker- of bankbestand hierheen",
+      "unifiedDropSubtitle": "Depottransacties of rekeningafschriften — automatisch herkend",
+      "unifiedFormatLine": "CSV · CAMT XML · ZIP · Westara JSON",
+      "brokerDropHint": "Depottransacties, kosten en belasting",
+      "bankDropHint": "Uitgaven en inkomsten",
+      "nothingNew": "Niets nieuws om te importeren",
+      "alreadyInLogbook": "{count, plural, one {Deze transactie staat al in het logboek.} other {Deze # transacties staan al in het logboek.}}",
+      "autoRoute": {
+        "ambiguousTitle": "Waar hoort dit bestand bij?",
+        "ambiguousDetail": "Kon {fileName} niet automatisch herkennen. Kies hoe je het wilt openen:",
+        "openAsBroker": "Brokeractiviteit",
+        "openAsBank": "Rekeningafschrift",
+        "unsupportedPdfTitle": "PDF-bestanden kunnen niet direct worden geïmporteerd",
+        "unsupportedPdfDetail": "Exporteer transacties in plaats daarvan als CSV of CAMT (XML) bij je bank of broker.",
+        "unsupportedSheetTitle": "Sla spreadsheets eerst op als CSV",
+        "unsupportedSheetDetail": "Open {fileName} in Excel of Numbers, exporteer als CSV en sleep het bestand hierheen.",
+        "unsupportedOtherTitle": "Dit bestandstype wordt niet ondersteund",
+        "unsupportedOtherDetail": "Sleep een broker-CSV, Westara JSON of een rekeningafschrift (CSV, CAMT XML of ZIP).",
+        "showExportSteps": "Hoe exporteren",
+        "dismiss": "Sluiten"
+      },
+      "laneMismatch": {
+        "bankFile": "Dit bestand is een rekeningafschrift.",
+        "brokerFile": "Dit bestand is brokeractiviteit.",
+        "bankDetail": "Uitgaven en inkomsten horen bij Rekeningafschriften.",
+        "brokerDetail": "Depottransacties horen bij Brokeractiviteit.",
+        "useBank": "Openen als afschriften",
+        "useBroker": "Openen als brokeractiviteit"
+      }
+    },
+    "api": {
+      "staleAsOf": "Voor deze rekening is al een nieuwer kassaldo opgeslagen. Bevestig om het te overschrijven met deze oudere datum."
+    },
+    "cash": {
+      "staleConfirm": "Voor deze rekening is al een nieuwer kassaldo opgeslagen. Bevestig om het te overschrijven met deze oudere datum.",
+      "staleTitle": "Nieuwer saldo overschrijven?",
+      "staleCancel": "Nieuwer saldo houden",
+      "staleForce": "Overschrijven",
+      "openingPrevious": "eerder {amount} € @ {date}"
+    }
+  }
+}

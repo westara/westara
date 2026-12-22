@@ -1,0 +1,278 @@
+{
+  "cash": {
+    "card": {
+      "title": "Dinheiro",
+      "openOther": "{count} levantamentos em aberto · {amount}",
+      "split": "Dividir",
+      "done": "Tudo dividido",
+      "createWallet": "Criar carteira",
+      "emptyHint": "Ainda sem carteira.",
+      "nothingOpen": "Nada pendente.",
+      "openFrom": "Pendente: {amount} do levantamento de {date}.",
+      "viewAll": "Ver tudo",
+      "householdTotal": "Total do agregado",
+      "emptyFace": "Carteira",
+      "emptyText": "Ainda não há carteira.",
+      "firstExplainer": "Criada após o levantamento de {date}. Conta uma única vez no património.",
+      "openOne": "{amount} pendente · levantamento {date}",
+      "openMany": "{count, plural, one {# levantamento pendente} other {# levantamentos pendentes}} · {amount}",
+      "noteOpen": "{count, plural, one {Anotar o levantamento} other {Anotar os levantamentos}}",
+      "assign": "Atribuir",
+      "openHint": "Já está no orçamento como dinheiro gasto. Dividir é opcional.",
+      "negativeHint": "Gasto superior ao que está na carteira.",
+      "yourStand": "O teu saldo",
+      "ownerWallet": "Carteira · {name}",
+      "settingsLink": "Definições",
+      "depositOpen": "Depósito {amount} · de que carteira?",
+      "fxOnlyEur": "Só carteiras em EUR contam no património.",
+      "fxBadge": "Fora do património"
+    },
+    "empty": {
+      "foundOne": "{count} levantamento encontrado. Criar uma carteira?",
+      "foundOther": "{count} levantamentos encontrados. Criar uma carteira?",
+      "create": "Criar carteira",
+      "foundExistingOne": "{count} levantamento encontrado. Adicionar à carteira?",
+      "foundExistingOther": "{count} levantamentos encontrados. Adicionar à carteira?",
+      "importExisting": "Adicionar"
+    },
+    "toast": {
+      "created": "Carteira criada",
+      "undo": "Anular",
+      "saving": "A guardar …",
+      "saved": "Guardado",
+      "error": "Não foi possível guardar. Tente novamente.",
+      "createError": "Não foi possível criar a carteira. Tente novamente.",
+      "walletOwnOnly": "Escolhe esse membro para a carteira dele, ou lança na tua.",
+      "splitDisabled": "A divisão está desligada"
+    },
+    "wallet": {
+      "defaultName": "Carteira {ownerLabel}"
+    },
+    "sheet": {
+      "title": "Levantamento {date} · {payee}",
+      "amountLabel": "Montante",
+      "open": "em aberto: {amount}",
+      "presetsAria": "Escolher montante",
+      "recent": "Recentes",
+      "more": "Mais",
+      "less": "Menos",
+      "notePlaceholder": "Nota (opcional)",
+      "restInfo": "O resto, {amount}, fica na carteira",
+      "remain": "{amount} ficam na carteira",
+      "standLine": "{amount} na carteira",
+      "fillAll": "Tudo",
+      "fillAllAria": "Valor inteiro {amount}",
+      "save": "Guardar",
+      "addAnother": "+ Outro"
+    },
+    "validation": {
+      "overOpen": "Acima do valor em aberto",
+      "empty": "Introduza um montante",
+      "overBalance": "Mais do que há na carteira.",
+      "category": "Escolha uma categoria."
+    },
+    "categoryName": "Dinheiro gasto",
+    "settings": {
+      "autoCategory": {
+        "label": "Registar automaticamente os levantamentos como «{category}»",
+        "helper": "Só para levantamentos pendentes ainda não divididos. O valor é descontado da carteira e não conta duas vezes.",
+        "shortLabel": "Os levantamentos passam para a categoria «{category}»",
+        "shortHint": "Levantamentos em aberto como {category}",
+        "title": "Registar automaticamente",
+        "body": "Os levantamentos em aberto contam como «{category}»."
+      },
+      "category": {
+        "label": "Categoria",
+        "helper": "Categoria fixa do sistema, separada das restantes."
+      },
+      "more": "Mais definições",
+      "tin": {
+        "label": "Conta",
+        "change": "Alterar",
+        "changeAria": "Alterar a conta",
+        "hint": "Os levantamentos vão para esta conta.",
+        "rule": "Reconhecido em «{needle}»",
+        "ruleAs": "mostrado como {title}",
+        "ruleNamed": "Reconhecido em «{needle}», mostrado como {name}",
+        "row": "Os levantamentos vão para a conta da carteira:",
+        "ruleLabel": "Reconhecimento da regra, texto do lançamento:",
+        "title": "Conta",
+        "body": "Os novos levantamentos chegam aqui.",
+        "stay": "Os valores já registados ficam na conta anterior."
+      },
+      "recognition": {
+        "title": "Reconhecimento",
+        "body": "O texto «{needle}» conta como levantamento. Os outros textos ficam como estão.",
+        "bodyAs": "O texto «{needle}» conta como levantamento e aparece como {title}. As palavras mudam-se na regra.",
+        "bodyArmed": "«{needle}» vai para a carteira. Os outros textos ficam como estão.",
+        "bodyIdle": "«{needle}» está reconhecido e conta como despesa. Os outros textos ficam como estão.",
+        "armAria": "Enviar «{needle}» para a carteira",
+        "disarmAria": "Deixar «{needle}» como despesa",
+        "openAria": "Abrir a regra «{needle}»"
+      },
+      "sectionTitle": "Levantamentos",
+      "texts": {
+        "idle": "Conta como despesa.",
+        "armed": "Vai para a carteira."
+      }
+    },
+    "page": {
+      "wallet": "Carteira",
+      "back": "Visão geral",
+      "expense": "Despesa",
+      "editExpense": "Editar despesa",
+      "changeCategory": "Alterar categoria",
+      "category": "Categoria",
+      "date": "Data",
+      "note": "Nota",
+      "delete": "Eliminar",
+      "deleted": "Despesa eliminada.",
+      "history": "Histórico",
+      "historyEmpty": "Ainda não há movimentos em dinheiro.",
+      "openTitle": "Levantamentos pendentes",
+      "negativeHint": "O próximo levantamento é somado ao saldo.",
+      "withdrawal": "Levantamento",
+      "member": "Membro",
+      "deleteConfirm": "Eliminar mesmo?",
+      "deletedDeposit": "Depósito eliminado.",
+      "settingsTitle": "Definições",
+      "autoTitle": "Registado como dinheiro gasto",
+      "autoBooked": "{amount} a {date} registado como dinheiro gasto",
+      "yourBookings": "Os teus lançamentos",
+      "title": "Carteira",
+      "openRow": "Levantamento de {date}",
+      "historyTitle": "Histórico",
+      "historyHint": "Toque numa linha para editar",
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "statWithdrawals": "Levantamentos",
+      "statExpenses": "Despesas",
+      "fxHint": "Em {currency}. Não é convertido nem conta no património."
+    },
+    "walletLabel": "Carteira",
+    "accountRowLabel": "Carteira",
+    "viewAll": "Ver tudo",
+    "actions": {
+      "split": "Dividir",
+      "view": "Ver",
+      "retry": "Tentar novamente",
+      "expense": "Despesa",
+      "done": "Concluído",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "delete": "Eliminar",
+      "undo": "Anular"
+    },
+    "errors": {
+      "loadFailed": "Não foi possível carregar a carteira.",
+      "saveFailed": "Não guardado. Tente novamente.",
+      "amountRequired": "Introduza um valor.",
+      "undoFailed": "Não foi possível anular.",
+      "entryNotFound": "Esta entrada já não existe."
+    },
+    "aria": {
+      "card": "Abrir carteira, saldo {amount}",
+      "dismissExplainer": "Fechar aviso",
+      "back": "Voltar à visão geral",
+      "splitPreset": "{amount} para {category}",
+      "remainingLive": "Faltam {amount}, ficam em Dinheiro gasto",
+      "selected": "Selecionado",
+      "closeSheet": "Fechar",
+      "chip": "Categoria {category}",
+      "pickWallet": "{name}, saldo {amount}",
+      "negative": "Carteira em negativo, saldo {amount}",
+      "fxWallet": "Carteira em {currency}, fora do património",
+      "noteOpen": "{count, plural, one {Anotar um levantamento} other {Anotar # levantamentos}}",
+      "assign": "{count, plural, one {Atribuir um lançamento} other {Atribuir # lançamentos}}"
+    },
+    "split": {
+      "title": "Dividir",
+      "subtitle": "Levantamento de {date} · {amount}",
+      "remaining": "Faltam {amount}",
+      "remainingHelper": "fica em Dinheiro gasto",
+      "restStays": "fica na carteira",
+      "doneToast": "Dividido. {amount} registados como despesas.",
+      "donePrefix": "Dividido ·",
+      "tooMuch": "Superior ao valor do levantamento.",
+      "step": "Passo {step} de {total}",
+      "addLine": "Outra despesa",
+      "undo": "Anular divisão",
+      "undoHelper": "Depois, o levantamento inteiro volta a ficar pendente.",
+      "remainderOpen": "{amount} fica pendente em Dinheiro gasto.",
+      "chipsRecent": "Recentes",
+      "chipsAll": "Todas as categorias"
+    },
+    "recategorize": {
+      "title": "Alterar categoria",
+      "subtitle": "Despesa de {date} · {amount}",
+      "savedToast": "Categoria alterada."
+    },
+    "history": {
+      "type": {
+        "withdrawal": "Levantamento",
+        "deposit": "Depósito na conta à ordem",
+        "expense": "Despesa"
+      },
+      "splitTag": "Dividido",
+      "opening": "Saldo inicial",
+      "arrived": "Para a carteira",
+      "left": "Da carteira",
+      "plug": "Movimentos anteriores",
+      "running": "Saldo {amount}",
+      "openTag": "Pendente",
+      "emptyHint": "Levantamentos e despesas aparecem aqui, o mais recente primeiro.",
+      "filterLabel": "Filtrar o histórico",
+      "filterAll": "Tudo",
+      "filterIn": "Entradas",
+      "filterOut": "Saídas",
+      "filterEmpty": "Nada nesta vista.",
+      "showOlder": "Dias anteriores",
+      "editAria": "{title}, {amount}. {stand}"
+    },
+    "edit": {
+      "title": "Editar despesa",
+      "addTitle": "Adicionar despesa",
+      "amount": "Valor",
+      "category": "Categoria",
+      "date": "Data",
+      "note": "Nota",
+      "notePlaceholder": "Opcional",
+      "savedToast": "Guardado.",
+      "deletedToast": "Despesa eliminada."
+    },
+    "groups": {
+      "viewToggle": "Património por grupos",
+      "viewToggleHelper": "Contas, carteira e bens reais em linhas separadas.",
+      "konten": "Contas",
+      "kontenSub": "ligadas ou importadas",
+      "wallet": "Carteira",
+      "walletSub": "Dinheiro",
+      "sachwerte": "Bens reais",
+      "sachwerteSub": "Casa, carro, objetos de valor",
+      "sachwerteOff": "Conta quando ativado",
+      "sachwerteTurnOn": "Ativar",
+      "sum": "Património = soma dos grupos",
+      "viewTogglePerson": "Aplica-se só a si.",
+      "fxExcluded": "{count, plural, one {# carteira em moeda estrangeira não contada} other {# carteiras em moeda estrangeira não contadas}}"
+    },
+    "deposit": {
+      "pickWallet": "Escolher carteira",
+      "overspend": "Dinheiro insuficiente. A carteira ficaria em {amount}.",
+      "after": "Após registar {amount}",
+      "title": "Atribuir depósito",
+      "subtitle": "Depósito de {date} · {amount}",
+      "helper": "Dinheiro da carteira para a conta à ordem. Não conta como receita.",
+      "book": "Registar",
+      "bookAnyway": "Registar mesmo assim",
+      "bookedToast": "Depósito registado. Carteira: {amount}.",
+      "openRow": "Depósito de {date}",
+      "noWalletOffer": "Depósito de {amount} encontrado. Criar uma carteira?"
+    },
+    "allocation": {
+      "negativeHint": "Carteira negativa, fora do gráfico"
+    },
+    "partner": {
+      "ownOnly": "Aqui só aparecem levantamentos das suas próprias contas."
+    }
+  }
+}

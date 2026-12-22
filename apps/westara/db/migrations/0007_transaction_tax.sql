@@ -1,0 +1,1 @@
+ALTER TABLE "transactions" ADD COLUMN IF NOT EXISTS "tax" numeric(18, 2) DEFAULT '0';

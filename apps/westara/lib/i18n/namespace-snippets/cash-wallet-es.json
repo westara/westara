@@ -1,0 +1,278 @@
+{
+  "cash": {
+    "card": {
+      "title": "Efectivo",
+      "openOther": "{count} retiradas abiertas · {amount}",
+      "split": "Repartir",
+      "done": "Todo repartido",
+      "createWallet": "Crear monedero",
+      "emptyHint": "Aún no hay monedero.",
+      "nothingOpen": "Nada pendiente.",
+      "openFrom": "Pendiente: {amount} de la retirada del {date}.",
+      "viewAll": "Ver todo",
+      "householdTotal": "Total del hogar",
+      "emptyFace": "Monedero",
+      "emptyText": "Aún no hay monedero.",
+      "firstExplainer": "Creado tras la retirada del {date}. Cuenta una sola vez en el patrimonio.",
+      "openOne": "{amount} pendiente · retirada {date}",
+      "openMany": "{count, plural, one {# retirada pendiente} other {# retiradas pendientes}} · {amount}",
+      "noteOpen": "{count, plural, one {Anotar la retirada} other {Anotar las retiradas}}",
+      "assign": "Asignar",
+      "openHint": "Ya está en el presupuesto como efectivo. Repartir es opcional.",
+      "negativeHint": "Se ha gastado más de lo que hay en el monedero.",
+      "yourStand": "Tu saldo",
+      "ownerWallet": "Monedero · {name}",
+      "settingsLink": "Ajustes",
+      "depositOpen": "Depósito {amount} · ¿de qué monedero?",
+      "fxOnlyEur": "Solo los monederos en EUR cuentan en el patrimonio.",
+      "fxBadge": "Fuera del patrimonio"
+    },
+    "empty": {
+      "foundOne": "{count} retirada encontrada. ¿Crear un monedero?",
+      "foundOther": "{count} retiradas encontradas. ¿Crear un monedero?",
+      "create": "Crear monedero",
+      "foundExistingOne": "{count} retirada encontrada. ¿Pasarla al monedero?",
+      "foundExistingOther": "{count} retiradas encontradas. ¿Pasarlas al monedero?",
+      "importExisting": "Pasar al monedero"
+    },
+    "toast": {
+      "created": "Monedero creado",
+      "undo": "Deshacer",
+      "saving": "Guardando …",
+      "saved": "Guardado",
+      "error": "No se pudo guardar. Inténtelo de nuevo.",
+      "createError": "No se pudo crear el monedero. Inténtelo de nuevo.",
+      "walletOwnOnly": "Elija a ese miembro para su monedero, o apunte en el suyo.",
+      "splitDisabled": "Dividir está desactivado"
+    },
+    "wallet": {
+      "defaultName": "Monedero {ownerLabel}"
+    },
+    "sheet": {
+      "title": "Retirada {date} · {payee}",
+      "amountLabel": "Importe",
+      "open": "pendiente: {amount}",
+      "presetsAria": "Elegir importe rápido",
+      "recent": "Recientes",
+      "more": "Más",
+      "less": "Menos",
+      "notePlaceholder": "Nota (opcional)",
+      "restInfo": "El resto, {amount}, queda en el monedero",
+      "remain": "{amount} se quedan en el monedero",
+      "standLine": "{amount} en el monedero",
+      "fillAll": "Todo",
+      "fillAllAria": "Importe completo {amount}",
+      "save": "Guardar",
+      "addAnother": "+ Otro"
+    },
+    "validation": {
+      "overOpen": "Supera lo pendiente",
+      "empty": "Introduzca un importe",
+      "overBalance": "Más de lo que hay en el monedero.",
+      "category": "Elija una categoría."
+    },
+    "categoryName": "Efectivo gastado",
+    "settings": {
+      "autoCategory": {
+        "label": "Registrar automáticamente las retiradas como «{category}»",
+        "helper": "Solo para retiradas pendientes aún sin repartir. El importe se descuenta del monedero y no cuenta dos veces.",
+        "shortLabel": "Las retiradas pasan a la categoría «{category}»",
+        "shortHint": "Retiradas abiertas como {category}",
+        "title": "Registrar automáticamente",
+        "body": "Las retiradas abiertas cuentan como «{category}»."
+      },
+      "category": {
+        "label": "Categoría",
+        "helper": "Categoría fija del sistema, separada de las demás."
+      },
+      "more": "Más ajustes",
+      "tin": {
+        "label": "Cuenta",
+        "change": "Cambiar",
+        "changeAria": "Cambiar la cuenta",
+        "hint": "Los reintegros van a esta cuenta.",
+        "rule": "Reconocido en «{needle}»",
+        "ruleAs": "mostrado como {title}",
+        "ruleNamed": "Reconocido en «{needle}», mostrado como {name}",
+        "row": "Las retiradas van a la cuenta del monedero:",
+        "ruleLabel": "Reconocimiento de la regla, texto del apunte:",
+        "title": "Cuenta",
+        "body": "Las retiradas nuevas llegan aquí.",
+        "stay": "Los importes ya registrados se quedan en la cuenta anterior."
+      },
+      "recognition": {
+        "title": "Reconocimiento",
+        "body": "El texto «{needle}» cuenta como retirada. El resto del texto se queda igual.",
+        "bodyAs": "El texto «{needle}» cuenta como retirada y aparece como {title}. Las palabras se cambian en la regla.",
+        "bodyArmed": "«{needle}» va al monedero. El resto del texto se queda igual.",
+        "bodyIdle": "«{needle}» está reconocido y cuenta como gasto. El resto del texto se queda igual.",
+        "armAria": "Enviar «{needle}» al monedero",
+        "disarmAria": "Dejar «{needle}» como gasto",
+        "openAria": "Abrir la regla de «{needle}»"
+      },
+      "sectionTitle": "Retiradas",
+      "texts": {
+        "idle": "Cuenta como gasto.",
+        "armed": "Va al monedero."
+      }
+    },
+    "page": {
+      "wallet": "Monedero",
+      "back": "Resumen",
+      "expense": "Gasto",
+      "editExpense": "Editar gasto",
+      "changeCategory": "Cambiar categoría",
+      "category": "Categoría",
+      "date": "Fecha",
+      "note": "Nota",
+      "delete": "Eliminar",
+      "deleted": "Gasto eliminado.",
+      "history": "Historial",
+      "historyEmpty": "Aún no hay movimientos en efectivo.",
+      "openTitle": "Retiradas pendientes",
+      "negativeHint": "La próxima retirada se suma al saldo.",
+      "withdrawal": "Retirada",
+      "member": "Miembro",
+      "deleteConfirm": "¿Eliminar definitivamente?",
+      "deletedDeposit": "Ingreso eliminado.",
+      "settingsTitle": "Ajustes",
+      "autoTitle": "Registrado como efectivo gastado",
+      "autoBooked": "{amount} el {date} registrado como efectivo gastado",
+      "yourBookings": "Sus apuntes",
+      "title": "Monedero",
+      "openRow": "Retirada del {date}",
+      "historyTitle": "Historial",
+      "historyHint": "Toque una fila para editar",
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "statWithdrawals": "Retiradas",
+      "statExpenses": "Gastos",
+      "fxHint": "En {currency}. No se convierte ni cuenta en el patrimonio."
+    },
+    "walletLabel": "Monedero",
+    "accountRowLabel": "Monedero",
+    "viewAll": "Ver todo",
+    "actions": {
+      "split": "Repartir",
+      "view": "Ver",
+      "retry": "Reintentar",
+      "expense": "Gasto",
+      "done": "Listo",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "delete": "Eliminar",
+      "undo": "Deshacer"
+    },
+    "errors": {
+      "loadFailed": "No se pudo cargar el monedero.",
+      "saveFailed": "No se ha guardado. Inténtelo de nuevo.",
+      "amountRequired": "Introduzca un importe.",
+      "undoFailed": "No se ha podido deshacer.",
+      "entryNotFound": "Esta entrada ya no existe."
+    },
+    "aria": {
+      "card": "Abrir monedero, saldo {amount}",
+      "dismissExplainer": "Cerrar aviso",
+      "back": "Volver al resumen",
+      "splitPreset": "{amount} para {category}",
+      "remainingLive": "Quedan {amount}, quedan en Efectivo gastado",
+      "selected": "Seleccionado",
+      "closeSheet": "Cerrar",
+      "chip": "Categoría {category}",
+      "pickWallet": "{name}, saldo {amount}",
+      "negative": "Monedero en negativo, saldo {amount}",
+      "fxWallet": "Monedero en {currency}, fuera del patrimonio",
+      "noteOpen": "{count, plural, one {Anotar una retirada} other {Anotar # retiradas}}",
+      "assign": "{count, plural, one {Asignar un apunte} other {Asignar # apuntes}}"
+    },
+    "split": {
+      "title": "Repartir",
+      "subtitle": "Retirada del {date} · {amount}",
+      "remaining": "Quedan {amount}",
+      "remainingHelper": "queda en Efectivo gastado",
+      "restStays": "se queda en el monedero",
+      "doneToast": "Repartido. {amount} registrados como gastos.",
+      "donePrefix": "Repartido ·",
+      "tooMuch": "Supera el importe de la retirada.",
+      "step": "Paso {step} de {total}",
+      "addLine": "Otro gasto",
+      "undo": "Deshacer reparto",
+      "undoHelper": "Después, toda la retirada vuelve a quedar pendiente.",
+      "remainderOpen": "{amount} sigue pendiente en Efectivo gastado.",
+      "chipsRecent": "Recientes",
+      "chipsAll": "Todas las categorías"
+    },
+    "recategorize": {
+      "title": "Cambiar categoría",
+      "subtitle": "Gasto del {date} · {amount}",
+      "savedToast": "Categoría cambiada."
+    },
+    "history": {
+      "type": {
+        "withdrawal": "Retirada",
+        "deposit": "Ingreso en la cuenta corriente",
+        "expense": "Gasto"
+      },
+      "splitTag": "Repartido",
+      "opening": "Saldo inicial",
+      "arrived": "Al monedero",
+      "left": "Del monedero",
+      "plug": "Movimientos anteriores",
+      "running": "Saldo {amount}",
+      "openTag": "Pendiente",
+      "emptyHint": "Las retiradas y los gastos aparecen aquí, el más reciente primero.",
+      "filterLabel": "Filtrar el historial",
+      "filterAll": "Todo",
+      "filterIn": "Entradas",
+      "filterOut": "Salidas",
+      "filterEmpty": "Nada en esta vista.",
+      "showOlder": "Días anteriores",
+      "editAria": "{title}, {amount}. {stand}"
+    },
+    "edit": {
+      "title": "Editar gasto",
+      "addTitle": "Añadir gasto",
+      "amount": "Importe",
+      "category": "Categoría",
+      "date": "Fecha",
+      "note": "Nota",
+      "notePlaceholder": "Opcional",
+      "savedToast": "Guardado.",
+      "deletedToast": "Gasto eliminado."
+    },
+    "groups": {
+      "viewToggle": "Patrimonio por grupos",
+      "viewToggleHelper": "Cuentas, monedero y bienes reales en filas separadas.",
+      "konten": "Cuentas",
+      "kontenSub": "conectadas o importadas",
+      "wallet": "Monedero",
+      "walletSub": "Efectivo",
+      "sachwerte": "Bienes reales",
+      "sachwerteSub": "Vivienda, coche, objetos de valor",
+      "sachwerteOff": "Cuenta si está activado",
+      "sachwerteTurnOn": "Activar",
+      "sum": "Patrimonio = suma de los grupos",
+      "viewTogglePerson": "Solo se aplica a su perfil.",
+      "fxExcluded": "{count, plural, one {# monedero en divisa no contado} other {# monederos en divisa no contados}}"
+    },
+    "deposit": {
+      "pickWallet": "Elegir monedero",
+      "overspend": "No hay bastante efectivo. El monedero quedaría en {amount}.",
+      "after": "Tras contabilizar {amount}",
+      "title": "Asignar el ingreso",
+      "subtitle": "Ingreso del {date} · {amount}",
+      "helper": "Efectivo del monedero a la cuenta corriente. No cuenta como ingreso.",
+      "book": "Registrar",
+      "bookAnyway": "Registrar de todos modos",
+      "bookedToast": "Ingreso registrado. Monedero: {amount}.",
+      "openRow": "Ingreso del {date}",
+      "noWalletOffer": "Ingreso de {amount} encontrado. ¿Crear un monedero?"
+    },
+    "allocation": {
+      "negativeHint": "Monedero en negativo, fuera del gráfico"
+    },
+    "partner": {
+      "ownOnly": "Aquí solo aparecen las retiradas de sus propias cuentas."
+    }
+  }
+}

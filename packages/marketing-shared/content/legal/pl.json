@@ -1,0 +1,284 @@
+{
+  "privacy": {
+    "title": "Polityka prywatności",
+    "lead": "Westara jest zbudowana tak, aby dane finansowe gospodarstwa pozostały prywatne – inne gospodarstwa domowe nie widzą Państwa danych i nigdy ich nie sprzedajemy. Niniejsza informacja wyjaśnia przetwarzanie danych osobowych na publicznej stronie internetowej (www) i w produkcie SaaS (aplikacja) na podstawie Art. 13 i Art. 14 RODO.",
+    "lastUpdatedLabel": "Ostatnia aktualizacja",
+    "sections": [
+      {
+        "heading": "1. Administrator",
+        "body": "Administratorem odpowiedzialnym za przetwarzanie danych osobowych w ofercie SaaS i na stronie marketingowej jest:\n\n{{operatorName}}, wspólnicy {{partnersJoin:i}}\n{{addressLines}}\nE-mail: {{email}}\nTelefon: {{phone}}\n\nWspólnicy uprawnieni do reprezentacji: {{partners}}.\nForma prawna: {{legalForm}} (wspólnicy odpowiadają solidarnie według prawa niemieckiego)."
+      },
+      {
+        "heading": "2. Zakres",
+        "body": "Niniejsza polityka obejmuje publiczną stronę marketingową (np. westara.io / www.westara.io) oraz produkt SaaS (np. app.westara.io), gdy występujemy jako administrator.\n\nWdrożenia Self-hosted / Sovereign przechowują dane na serwerze operatora instancji. Operator ten jest tam dodatkowo albo przede wszystkim administratorem; niniejsza polityka dotyczy takich instancji tylko w zakresie, w jakim sami przetwarzamy dane (np. opcjonalna telemetria, którą Państwo wyraźnie włączają — domyślnie wyłączona)."
+      },
+      {
+        "heading": "3. Jakie dane przetwarzamy",
+        "body": "W zależności od korzystania mogą wystąpić następujące kategorie:",
+        "bullets": [
+          "Dane konta: adres e-mail, nazwa wyświetlana, zahaszowane hasła, metadane sesji i uwierzytelnienia, opcjonalne pola profilu i wprowadzenia",
+          "Dane sesji i bezpieczeństwa: przy każdym logowaniu zapisujemy identyfikator sesji, czas logowania i ostatniej aktywności, oznaczenie urządzenia (np. „Firefox · macOS“) oraz przybliżone miejsce (miasto i kraj), które nasz dostawca hostingu wyprowadza z Twojego adresu IP. Samego adresu IP w tym celu nie zapisujemy. W „Konto i bezpieczeństwo“ widzisz swoje aktywne sesje i możesz wylogować jedno urządzenie albo wszystkie pozostałe. Gdy logujesz się z nowego urządzenia albo z nowego kraju, wysyłamy Ci e-mail bezpieczeństwa.",
+          "Treści w aplikacji (szczególnie wrażliwe): budżet gospodarstwa, rzeczywiste wydatki i przychody, dane portfela i transakcji, pozycje gotówkowe, salda Bitcoin (wyłącznie do podglądu / zpub — bez kluczy prywatnych), które Państwo wprowadzają albo importują",
+          "Sekrety integracji: klucze API usług opcjonalnych (np. dane rynkowe, xAI, klucze odczytu eToro) — przechowywane w postaci zaszyfrowanej",
+          "Dane płatności i rozliczeń: za pośrednictwem Stripe (nie przechowujemy pełnych numerów kart); metadane faktur do celów handlowych i podatkowych",
+          "Komunikacja: wiadomości wsparcia i opinii, które Państwo nam wysyłają; za wyraźną zgodą także zapis i dostarczenie opcjonalnych informacji (edukacja, produkt, wiadomości); opinie, które Państwo wysyłają w aplikacji, ze stroną, z której pochodzą, oraz z Państwa życzeniem odpowiedzi",
+          "Dane techniczne: adres IP, znaczniki czasu, user agent, dzienniki dostępu i błędów w zakresie niezbędnym do działania i bezpieczeństwa",
+          "Preferencje strony: język i wygląd (niezbędne pliki cookie / pamięć lokalna)",
+          "Opcjonalna analityka strony: pomiar korzystania i wydajności wyłącznie za zgodą (zob. pliki cookie)",
+          "Źródło rejestracji: jeżeli Państwo zakładają konto za pośrednictwem linku z naszej strony, zapisujemy przy koncie Państwa, z jakiego linku i z jakiej kampanii pochodzi rejestracja (wybrany pakiet, położenie linku, parametry kampanii). Cel: mierzenie skuteczności naszej strony i kampanii. Podstawa prawna: art. 6 ust. 1 lit. f RODO; mogą Państwo wnieść sprzeciw (art. 21 RODO). Okres przechowywania: 12 miesięcy od rejestracji.",
+          "Kontekst AI: dla funkcji Zapytaj Westarę i analiz AI kontekst przygotowany do zapytania; dla automatycznych spostrzeżeń AI w Przeglądzie wyłącznie rodzaj uwagi, kategoria standardowa, miesiąc i obliczone wartości (zob. pkt 10); dla innych automatycznych funkcji AI dane potrzebne do danego zadania (np. opisy transakcji, kategorie); nigdy pełny eksport obrazu gospodarstwa ani portfela Państwa. Westara nigdy nie umieszcza kluczy ani eksportu sejfu w treści zapytania do AI. Treści samodzielnie wpisane lub wklejone trafiają do dostawcy AI w niezmienionej postaci. Rozpoznane numery IBAN usuwamy wcześniej; nie zawsze się to udaje",
+          "Import bankowy / open banking (AIS): wyłącznie gdy Państwo aktywnie połączą import; AISP widzi surowe linie bankowe na potrzeby odczytu; Westara następnie przechowuje listę kont, IBAN i posiadacza, o ile bank je przekazuje, salda oraz zaksięgowane linie za pośrednictwem finAPI GmbH lub BANKSapi Technology GmbH",
+          "API brokera (eToro): wyłącznie gdy Państwo wkleją klucze odczytu przy depozycie — klucze zaszyfrowane, transakcje oraz migawki gotówki i krypto w obszarze roboczym Państwa; klucze zapisu są odrzucane. To nie jest PSD2 AIS",
+          "Szyna brokerska (WealthAPI): udostępniona w produkcie, włączana przełącznikiem środowiska, nie jest PSD2 AIS — ta sama jawność co przy eToro; token odświeżenia zaszyfrowany; zapis i zlecenia odrzucone",
+          "API brokera (Interactive Brokers): wyłącznie gdy Państwo wkleją token Flex Web Service i identyfikator zapytania przy depozycie — token zaszyfrowany, transakcje i migawki gotówki w obszarze roboczym Państwa; to nie jest PSD2 AIS ani MCP. Zlecenia są odrzucane"
+        ]
+      },
+      {
+        "heading": "4. Podwyższona staranność wobec danych gospodarstwa i danych finansowych",
+        "body": "Budżety gospodarstwa, transakcje, portfele i powiązane treści są gospodarczo i osobiście szczególnie wrażliwe. Stosujemy podwyższoną staranność:",
+        "bullets": [
+          "Dane Państwa konta i dane finansowe są szyfrowane podczas przesyłania (TLS) i przechowywane w formie zaszyfrowanej u naszych dostawców hostingu i baz danych. Anonimowe statystyki odwiedzin (Umami) prowadzimy na własnym serwerze; nie zawierają one danych konta ani danych finansowych.",
+          "Izolacja tenantów (tenant isolation) oraz zabezpieczenia na poziomie wierszy, o ile są wdrożone",
+          "Brak wykorzystywania tych treści do reklamy, profilowania na rzecz osób trzecich ani sprzedaży",
+          "Dostęp personelu wyłącznie przy uzasadnionym wsparciu i tylko w niezbędnym zakresie",
+          "Bitcoin: wyłącznie bez powiernictwa (watch-only / zpub); nie żądamy ani nie przechowujemy kluczy prywatnych ani fraz seed"
+        ]
+      },
+      {
+        "heading": "5. Cele i podstawy prawne",
+        "body": "Przetwarzamy dane tylko wtedy, gdy istnieje podstawa prawna:",
+        "bullets": [
+          "Art. 6(1)(b) RODO — wykonanie umowy i czynności przedumowne (konto, funkcje aplikacji, subskrypcja, wsparcie, eksport danych); zapytania wysyłane z użyciem Państwa własnego klucza xAI (zob. pkt 10); przetwarzanie i, na życzenie, udzielenie odpowiedzi na Państwa opinię (lit. b i f).",
+          "Wyświetlanie i zarządzanie Twoimi aktywnymi sesjami oraz e-maile bezpieczeństwa przy nowych logowaniach (art. 6 ust. 1 lit. b RODO; dodatkowo lit. f, ochrona konta przed nieuprawnionym dostępem)",
+          "Art. 6(1)(c) RODO — obowiązki prawne (np. handlowe i podatkowe przechowywanie faktur)",
+          "Art. 6 ust. 1 lit. f RODO — prawnie uzasadnione interesy polegające na bezpiecznym działaniu, zapobieganiu nadużyciom, analizie błędów oraz ulepszaniu produktu w postaci zagregowanej lub zanonimizowanej (wyważone wobec praw Państwa; minimalne rejestrowanie); automatyczne funkcje AI, takie jak formułowanie uwag „Nowe dla Ciebie” w Przeglądzie (sprzeciw na podstawie art. 21 RODO przez każdego członka w aplikacji w sekcji Integracje → AI) oraz kategoryzacja nowych transakcji bankowych lub codzienne podsumowanie listy obserwowanych (sprzeciw na podstawie art. 21 RODO dla gospodarstwa domowego na adres legal@westara.io)",
+          "Art. 6(1)(a) RODO — zgoda, w szczególności na opcjonalne pliki cookie analityczne, opcjonalne informacje e-mail (edukacja, produkt, wiadomości) po double opt-in, opcjonalne funkcje AI oraz dobrowolne integracje, o ile nie są już wymagane do umowy; cofnięcie w każdym czasie ze skutkiem na przyszłość"
+        ]
+      },
+      {
+        "heading": "6. Hosting, odbiorcy i podmioty przetwarzające",
+        "body": "Logo.dev. Logotypy spółek z Państwa pozycji pobieramy z Logo.dev (Logodev, Inc., USA) przez nasz własny serwer i przechowujemy je w pamięci podręcznej. Do Logo.dev nie są przekazywane żadne Państwa dane osobowe, w tym adres IP.\n\nDo świadczenia usługi korzystamy ze starannie dobranych usługodawców. Gdy przetwarzają dane osobowe w naszym imieniu, opieramy się na umowach powierzenia według Art. 28 RODO albo na standardowych umowach powierzenia przetwarzania (DPA) dostawców i prowadzimy wewnętrzny rejestr stosowanych podmiotów przetwarzających. Typowi odbiorcy:",
+        "bullets": [
+          "Vercel Inc. — hosting i dostarczanie strony oraz aplikacji (edge/CDN); opcjonalne Web Analytics i Speed Insights wyłącznie za zgodą",
+          "Neon, Inc. — baza PostgreSQL produktu SaaS; dane produkcyjne są hostowane w UE (zazwyczaj AWS eu-central-1 / Frankfurt albo inny skonfigurowany region UE)",
+          "Stripe, Inc. / Stripe Payments Europe Limited — płatności kartą i subskrypcje (częściowo niezależny administrator danych płatniczych)",
+          "Resend (wysyłka e-maili) — Do wysyłki e-maili korzystamy z Resend, Plus Five Five, Inc., 2261 Market Street #5039, San Francisco, CA 94114, USA. Za jego pośrednictwem wysyłamy e-maile transakcyjne (np. logowanie, potwierdzenia, powiadomienia dotyczące konta; art. 6(1)(b) RODO) oraz – wyłącznie za Państwa zgodą – nasz newsletter, czyli opcjonalne informacje z sekcji 21 (art. 6(1)(a) RODO). Przetwarzane są adres e-mail, ewentualnie imię i nazwisko oraz techniczne dane wysyłki. Z Resend zawarliśmy umowę powierzenia przetwarzania danych (art. 28 RODO); przekazywanie danych do USA odbywa się na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony w ramach EU-U.S. Data Privacy Framework (art. 45 RODO), w ramach którego Resend posiada certyfikację, oraz uzupełniająco na podstawie standardowych klauzul umownych UE (art. 46(2)(c) RODO; decyzja wykonawcza (UE) 2021/914). Przetwarzanie odbywa się głównie w USA; po zakończeniu umowy Resend usuwa dane w ciągu 90 dni.",
+          "xAI — funkcje AI: gdy Państwo korzystają z Zapytaj Westarę lub analiz AI, a także automatycznie w przypadku niektórych funkcji AI (np. formułowanie uwag „Nowe dla Ciebie” w Przeglądzie, kategoryzacja nowych transakcji bankowych, codzienne podsumowanie listy obserwowanych); wyłącznie dane potrzebne do danego zadania. Każdy członek może we własnym zakresie sprzeciwić się automatycznym spostrzeżeniom AI w Przeglądzie w aplikacji w sekcji Integracje → AI; wobec pozostałych funkcji automatycznych sprzeciw można zgłosić na legal@westara.io, a wtedy wyłączymy je dla całego gospodarstwa domowego.",
+          "xAI (własny klucz) — tylko jeśli Państwo sami zapiszą klucz API xAI: zapytania zawierające wyłącznie dane, które Państwo sami prowadzą w aplikacji Westara, przekazujemy do xAI na Państwa polecenie. xAI nie działa przy tym jako nasz podmiot przetwarzający; obowiązuje Państwa własna umowa z xAI i jej warunki, także w zakresie przechowywania.",
+          "Sentry (Functional Software, Inc.) — monitorowanie błędów aplikacji; zdarzenia są oczyszczane; brak session replay",
+          "Google LLC — opcjonalne logowanie Google wyłącznie w chmurze (SaaS); dostawca widzi, że Państwo korzystają z Westara",
+          "Apple Inc. — opcjonalne Sign in with Apple wyłącznie w chmurze (SaaS); Hide My Email może udostępnić adres przekaźnikowy zamiast skrzynki Państwa",
+          "finAPI GmbH lub BANKSapi Technology GmbH (AISP nadzorowani przez BaFin, EOG) — opcjonalny odczyt bankowy PSD2 wyłącznie, gdy Państwo go połączą i pakiet go udostępnia; AISP widzi surowe linie bankowe na potrzeby odczytu; import z pliku (CSV/CAMT) nie korzysta z AISP",
+          "eToro — opcjonalne połączenie depotu (wyłącznie klucze odczytu), jeżeli Państwo je skonfigurują; eToro pozostaje odpowiedzialne za rachunek brokerski; przechowujemy zwrócone dane portfela",
+          "WealthAPI — udostępniona w produkcie, włączana przełącznikiem środowiska szyna brokerska (nie PSD2 AIS), jeżeli Państwo ją połączą; token odświeżenia przechowywany w postaci zaszyfrowanej; zapis i zlecenia odrzucone; przechowujemy zwrócone dane portfela",
+          "PostHog (analityka produktu) — Aby ulepszać Westara, analizujemy korzystanie z aplikacji, np. które funkcje są używane. Korzystamy w tym celu z PostHog, PostHog, Inc., 2261 Market St., #4008, San Francisco, CA 94114, USA, z przechowywaniem danych w UE (Frankfurt). Przekazujemy wyłącznie pseudonimowe zdarzenia użytkowania z spseudonimizowanym (zahashowanym) identyfikatorem – bez adresu e-mail, imienia i nazwiska, adresu IP i treści transakcji. Podstawą prawną jest nasz prawnie uzasadniony interes w działającej, przyjaznej dla użytkownika aplikacji (art. 6(1)(f) RODO). Z PostHog zawarliśmy umowę powierzenia przetwarzania danych (art. 28 RODO); w przypadku ewentualnego dostępu z USA obowiązują standardowe klauzule umowne UE (art. 46 RODO). Dane są usuwane po 12 miesiącach, a w razie usunięcia Państwa konta wcześniej. Mogą Państwo w każdej chwili wnieść sprzeciw wobec tej analizy (art. 21 RODO), pisząc na adres legal@westara.io."
+        ]
+      },
+      {
+        "heading": "7. Przekazywanie międzynarodowe (w szczególności USA / xAI)",
+        "body": "Niektórzy dostawcy mają siedzibę albo korzystają z dalszych podmiotów przetwarzających w Stanach Zjednoczonych lub w innych krajach trzecich poza EOG. Gdy nie stosuje się decyzji stwierdzającej odpowiedni stopień ochrony, opieramy przekazywanie na odpowiednich zabezpieczeniach według Art. 46 RODO — w szczególności na standardowych klauzulach umownych UE (SCC) — oraz na uzupełniających środkach technicznych i organizacyjnych (szyfrowanie, ograniczenie dostępu, minimalizacja danych).\n\nNasz dostawca AI (xAI) przetwarza dane w USA. Dane są tam przekazywane, gdy Państwo korzystają z Zapytaj Westarę lub analiz AI, a także automatycznie w przypadku niektórych funkcji AI, na przykład przy formułowaniu uwag „Nowe dla Ciebie” w Przeglądzie, przy kategoryzacji nowych transakcji bankowych lub na potrzeby codziennego podsumowania listy obserwowanych. Do każdego zadania wysyłamy tylko potrzebne dane — nigdy pełny eksport obrazu gospodarstwa, budżetu ani portfela Państwa. Mogą być zawarte opisy transakcji i nazwy odbiorców. Każdy członek może we własnym zakresie sprzeciwić się automatycznym spostrzeżeniom AI w Przeglądzie w aplikacji w sekcji Integracje → AI; wobec pozostałych automatycznych funkcji AI mogą Państwo w każdej chwili wnieść sprzeciw, pisząc na legal@westara.io, a wtedy wyłączymy je dla Państwa gospodarstwa domowego. W przypadku własnego klucza przekazujemy zapytania na Państwa polecenie w ramach Państwa własnej umowy z xAI. Szczegóły dalszych podmiotów przetwarzających wynikają z DPA dostawców.\n\nMonitorowanie błędów (Sentry) może obejmować podmiot przetwarzający w USA; zdarzenia są oczyszczane, a session replay nie jest używany.\n\nOpcjonalne logowanie Google lub Apple w chmurze (SaaS) jest przekazaniem do dostawcy tożsamości w USA, wyłącznie gdy Państwo wybiorą ten przycisk. Self-hosted / Sovereign nie oferuje logowania społecznościowego.\n\nOpcjonalne API brokerów (eToro, WealthAPI) wywołują publiczne API dostawcy, gdy Państwo je połączą. Broker albo szyna pozostaje niezależnie odpowiedzialny za ten rachunek i może korzystać z infrastruktury poza EOG, na własnych warunkach."
+      },
+      {
+        "heading": "8. Import bankowy, open banking (AIS) i API brokerów",
+        "body": "Podstawowy import bankowy to plik, który Państwo wgrywają (CSV/CAMT). Import z pliku nie korzysta z AISP — to ścieżka prywatna, bez licencjonowanego czytnika. Opcjonalny odczyt na żywo (PSD2 AIS) odbywa się przez finAPI GmbH lub BANKSapi Technology GmbH, licencjonowanych dostawców usługi informacji o rachunku (AISP) w EOG nadzorowanych przez BaFin, wyłącznie z inicjatywy Państwa i za autoryzacją banku, oraz tylko wtedy, gdy pakiet to udostępnia.\n\nWestara nie jest AISP. Nie posiadamy certyfikatów PSD2, nie przeprowadzamy silnego uwierzytelniania klienta w banku Państwa i nie przechowujemy haseł bankowości internetowej, PIN-ów ani TAN-ów. AISP, który wykonuje odczyt (finAPI GmbH lub BANKSapi Technology GmbH), widzi surowe linie bankowe potrzebne do tego odczytu. Po zatwierdzeniu przez Państwa dostępu w banku odbieramy i przechowujemy w obszarze roboczym tenanta: listę kont i metadane (w tym IBAN oraz imię i nazwisko posiadacza rachunku, o ile bank je przekazuje), salda oraz zaksięgowane linie (kontrahent i tytuł przelewu). Listy w produkcie pokazują cztery ostatnie cyfry; mogą Państwo wyeksportować albo usunąć swoje dane. Rachunki płatnicze trafiają do Rzeczywistych. Gdy bank na tym samym logowaniu udostępnia także rachunek papierów wartościowych, pozycje i transakcje trafiają do Ruchów, nie do Rzeczywistych. Pierwszy odczyt na żywo obejmuje około 90 dni; późniejsze odczyty dodają tylko nowe dni.\n\nOpen Banking na żywo w chmurze albo w instalacji self-hosted / Sovereign nie jest ścieżką „Westara-blind”: AISP nadal widzi surowe linie, a Westara nadal przechowuje zatwierdzoną listę, salda i zaksięgowane linie. Self-hosted / Sovereign pozostaje oparte na plikach, dopóki Państwo sami nie podepną AIS na żywo.\n\nOdłączenie banku w aplikacji zatrzymuje nowe odczyty i odwołuje logowanie na żywo. Zapisane Rzeczywiste, wiersze Ruchów i konta Westara pozostają, chyba że Państwo wybiorą opcjonalne wymazanie zaimportowanych wierszy Open Banking na tych kontach, albo do czasu usunięcia ich w aplikacji, albo do czasu usunięcia konta Westara. Import z pliku pozostaje dostępny.\n\nAISP, który wykonuje odczyt (finAPI GmbH lub BANKSapi Technology GmbH), jest niezależnie odpowiedzialny za interfejs bankowy i zgodę na podstawie własnej licencji AISP. Przetwarzanie danych dostarczonych do Westara odbywa się według warunków umownych i prywatności uzgodnionych z dostawcą (w tym Art. 28 RODO, gdy dostawca działa jako podmiot przetwarzający). Członkowie gospodarstwa, których Państwo zaproszą, mogą widzieć te same księgi stosownie do udostępnienia w gospodarstwie.\n\nOpcjonalne połączenie brokerskie (eToro) nie jest PSD2 AIS. Państwo wklejają klucze odczytu (Public / Private) z eToro przy depozycie. Klucze zapisu są odrzucane i nigdy nie są przechowywane. Szyfrujemy klucze odczytu i wywołujemy publiczne API eToro z inicjatywy Państwa. Przechowujemy zwrócone transakcje, migawki gotówki i migawki portfeli krypto w obszarze roboczym Państwa na potrzeby Ruchów i Pozycji. eToro pozostaje niezależnie odpowiedzialne za rachunek brokerski. Odłączenie zawsze usuwa zapisane klucze i zatrzymuje dalsze odczyty. Zaimportowane wiersze eToro pozostają, chyba że Państwo wybiorą opcjonalne wymazanie na tym depozycie. Klucze i surowa historia eToro nie są wysyłane do xAI. Import CSV pozostaje dostępny i używa tej samej tożsamości wiersza.\n\nOpcjonalna szyna brokerska (WealthAPI) jest udostępniona w produkcie, włączana przełącznikiem środowiska i nie jest PSD2 AIS — o tej samej jawności co eToro. Tokeny odświeżenia są przechowywane w postaci zaszyfrowanej. Zapis i zlecenia są odrzucane. Odłączenie zawsze usuwa zapisany token odświeżenia i zatrzymuje dalsze odczyty. Zaimportowane wiersze pozostają, chyba że Państwo wybiorą opcjonalne wymazanie na tym depozycie. WealthAPI pozostaje niezależnie odpowiedzialne za połączenie brokerskie.\n\nBANKSapi Technology GmbH jest drugim licencjonowanym AISP z EOG za tym samym adapterem; jest oferowany tylko wtedy, gdy operatorzy go włączą.\n\nTypowy przepływ danych: aplikacja działa na Vercel; księgi są przechowywane w Neon w UE (zazwyczaj Frankfurt). Państwo albo wgrywają plik (bez AISP), albo łączą AIS (finAPI GmbH lub BANKSapi Technology GmbH widzi surowe linie). Funkcja Zapytaj Westarę i automatyczne funkcje AI wysyłają do xAI dane potrzebne do danego zadania. Dostawcy kursów dostarczają oznaczenia."
+      },
+      {
+        "heading": "Typowy przepływ danych",
+        "body": "Księgi w chmurze są w UE. To rezydencja plus koperta gospodarstwa dla pozostałych IBAN, imion i nazwisk posiadaczy, notatek do kont oraz odbiorcy księgowania, gdy koperta jest włączona. To nie jest obietnica, że nikt nie może odczytać ksiąg, ani immunitet wobec zgodnego z prawem dostępu z zagranicy. Self-hosted / Sovereign jest jedyną obietnicą braku dostępu: nie prowadzimy tej bazy danych.",
+        "bullets": [
+          "Aplikacja (Vercel) — strona i aplikacja captain",
+          "Księgi (Neon, UE, zazwyczaj Frankfurt) — obszar roboczy tenanta; pozostałe IBAN / posiadacz / notatki / odbiorca zapieczętowane kluczem na gospodarstwo, gdy koperta jest włączona",
+          "Import z pliku (CSV / CAMT) — ścieżka prywatna; bez AISP",
+          "Opcjonalny AIS na żywo — finAPI GmbH lub BANKSapi Technology GmbH widzą surowe linie bankowe",
+          "Zapytaj Westarę i automatyczne funkcje AI — dane potrzebne do danego zadania, do xAI; mogą być zawarte opisy transakcji i nazwy odbiorców",
+          "Dostawcy kursów — wyłącznie oznaczenia"
+        ]
+      },
+      {
+        "heading": "9. Pliki cookie i podobne technologie (TDDDG)",
+        "body": "Na stronie marketingowej przechowujemy:",
+        "bullets": [
+          "Niezbędne: preferencja języka (captain-locale-preference) oraz tryb wyświetlania (captain-theme-preference / pamięć lokalna) — wymagane do wyglądu, o który Państwo proszą; § 25(2) TDDDG / Art. 6(1)(f) lub (b) RODO",
+          "Opcjonalne (wyłącznie za zgodą): Vercel Web Analytics i Speed Insights — pomiar zasięgu i wydajności; § 25(1) TDDDG / Art. 6(1)(a) RODO. Opcjonalne pliki cookie analityczne nie są ładowane bez zgody",
+          "Wybór przechowujemy lokalnie (captain.marketing.cookie-consent) jako niezbędne albo wszystkie; mogą Państwo zmienić go w każdej chwili przez Ustawienia plików cookie w banerze albo w stopce"
+        ]
+      },
+      {
+        "heading": "10. Funkcje AI",
+        "body": "Pomoc na czacie AI i analizy AI zależą od pakietu. Przy korzystaniu do naszego partnera AI (xAI) wysyłany jest kontekst przygotowany do pytania. Nie wysyłamy pełnego eksportu obrazu gospodarstwa ani portfela Państwa.\n\nAutomatyczne spostrzeżenia AI w Przeglądzie („Nowe dla Ciebie”).\nWestara oblicza na podstawie Państwa danych w aktualnie wybranym widoku (Ja, jedna osoba lub Wszyscy) do trzech krótkich uwag, na przykład o ile kategoria wydatków przekroczyła w ubiegłym miesiącu Państwa plan, ile rocznie kosztują Państwa subskrypcje lub jaki udział w Państwa inwestycjach ma największa pozycja w portfelu. Te obliczenia wykonuje sama nasza aplikacja, bez AI. Wyłącznie po to, aby gotowe, obliczone uwagi zostały sformułowane jako zdanie, wysyłamy do xAI najwyżej raz dziennie dla każdego widoku następujące informacje: rodzaj uwagi, nazwę kategorii standardowej, miesiąc oraz obliczone kwoty lub wartości procentowe. Nie wysyłamy w tym celu transakcji, nazw odbiorców płatności, umów, papierów wartościowych ani osób, samodzielnie utworzonych nazw kategorii ani danych kont. Do tych uwag nie wykorzystujemy kategorii, które mogą pozwalać na wnioskowanie o zdrowiu, religii, poglądach politycznych, przynależności do związków zawodowych lub życiu seksualnym. W widoku „Wszyscy” uwagi dotyczą danych wszystkich członków objętych tym widokiem.\n\nPodstawą prawną jest nasz prawnie uzasadniony interes w zrozumiałym przedstawieniu Państwu Państwa własnych liczb (art. 6 ust. 1 lit. f RODO). Mogą Państwo w każdej chwili wnieść sprzeciw (art. 21 RODO), przy czym każdy członek we własnym zakresie, bezpośrednio w aplikacji za pomocą przełącznika „Automatyczne spostrzeżenia AI” w sekcji Integracje → AI. Wtedy nadal pokazujemy uwagi, ale tylko jako stały tekst, i nic w tym celu nie wysyłamy do xAI. Państwa sprzeciw obejmuje także Państwa dane w widoku „Wszyscy” innych członków Państwa gospodarstwa domowego. Ten przełącznik dotyczy wyłącznie uwag w Przeglądzie, a nie innych funkcji automatycznych opisanych w następnym akapicie. Sformułowane zdania przechowujemy tymczasowo w Państwa przestrzeni roboczej i zastępujemy je przy następnej aktualizacji; są usuwane wraz z Państwa kontem.\n\nInne automatyczne funkcje AI.\nKategoryzacja nowych transakcji bankowych, propozycje reguł budżetowych i przypisania połączonych rachunków bankowych, przypisywanie pozostałych pozycji paragonów oraz codzienne podsumowanie listy obserwowanych wysyłają dane potrzebne do danego zadania; mogą być w nich zawarte opisy transakcji i nazwy odbiorców. Podstawą prawną jest również art. 6 ust. 1 lit. f RODO. Te funkcje stanowią jedno ustawienie dla całego gospodarstwa domowego: jeśli wniosą Państwo sprzeciw na legal@westara.io, wyłączymy je dla Państwa gospodarstwa domowego.\n\nWłasny klucz xAI.\nJeśli zapiszą Państwo własny klucz API xAI, używamy go wyłącznie do zapytań z danymi, które Państwo sami prowadzą w aplikacji Westara (nie z danymi innych członków gospodarstwa domowego i nie z kontami oznaczonymi przez Państwa jako wspólne lub partnera). Wszystkie inne zapytania nigdy nie korzystają z Państwa własnego klucza. Do zapytań wysyłanych z użyciem Państwa klucza ma zastosowanie Państwa własna umowa z xAI (zob. pkt 6); podstawą prawną jest art. 6 ust. 1 lit. b RODO.\n\nTeksty wygenerowane przez AI oznaczamy w aplikacji jako takie. Więcej informacji w Pomocy (Grok / prywatność). Mogą Państwo wyczyścić historię czatu w aplikacji, o ile funkcja na to pozwala. Wyniki AI są wyłącznie niewiążącą pomocą — nie poradą finansową, inwestycyjną, podatkową, prawną ani ubezpieczeniową."
+      },
+      {
+        "heading": "11. Okres przechowywania",
+        "body": "Przechowujemy dane osobowe tylko tak długo, jak jest to potrzebne do tych celów:",
+        "bullets": [
+          "Konto i treści aplikacji: dopóki konto istnieje i funkcje tego wymagają",
+          "Dane sesji i bezpieczeństwa: dopóki sesja jest aktywna, potem 30 dni od wylogowania lub ostatniej aktywności",
+          "Potwierdzenie wysłania e-maili bezpieczeństwa: najwyżej 90 dni",
+          "Po usunięciu konta: usunięcie albo anonimizacja w terminach operacyjnych (zazwyczaj w ciągu 30 dni), chyba że obowiązuje ustawowe przechowywanie",
+          "Faktury i zapisy płatności: zazwyczaj 6–10 lat według prawa handlowego i podatkowego",
+          "Dzienniki bezpieczeństwa i dostępu: krótko (zwykle od dni do kilku tygodni), chyba że incydent wymaga dłuższego przechowywania",
+          "Księgowania Open Banking (AIS): pozostają przy treściach aplikacji po odłączeniu banku, chyba że Państwo później potwierdzą osobne usunięcie zaimportowanych wierszy Open Banking na tych kontach, albo do czasu usunięcia linii w aplikacji lub usunięcia konta",
+          "Klucze odczytu eToro: usuwane przy odłączeniu. Zaimportowane wiersze eToro pozostają, chyba że Państwo wybiorą opcjonalne wymazanie na tym depozycie",
+          "Odświeżenie WealthAPI: usuwane przy odłączeniu. Zaimportowane wiersze WealthAPI pozostają, chyba że Państwo wybiorą opcjonalne wymazanie na tym depozycie",
+          "Token Flex IBKR: usuwany przy odłączeniu. Zaimportowane wiersze IBKR pozostają, chyba że Państwo wybiorą opcjonalne wymazanie na tym depozycie",
+          "Zgoda na pliki cookie: do cofnięcia albo wyczyszczenia pamięci lokalnej",
+          "Zgoda na opcjonalne informacje: zapis dowodowy (czas, wersja brzmienia, źródło, status), dopóki konto istnieje, a następnie w terminach operacyjnych, w których musimy wykazać zgodność z prawem",
+          "Opinie z aplikacji: do załatwienia, najwyżej 12 miesięcy",
+          "Publiczne strony pomocy: tylko artykuł oraz tak lub nie, plus skrót adresu IP zamiast samego adresu. Nowy głos przy tym samym artykule zastępuje poprzedni.",
+          "Pamięć podręczna uwag AI: do następnej aktualizacji, najpóźniej do usunięcia konta"
+        ]
+      },
+      {
+        "heading": "12. Państwa prawa",
+        "body": "Na podstawie RODO przysługuje Państwu prawo do:",
+        "bullets": [
+          "dostępu (Art. 15)",
+          "sprostowania (Art. 16)",
+          "usunięcia (Art. 17)",
+          "ograniczenia przetwarzania (Art. 18)",
+          "przenoszenia danych (Art. 20) — format ustrukturyzowany, powszechnie używany, nadający się do odczytu maszynowego",
+          "sprzeciwu wobec przetwarzania opartego na prawnie uzasadnionym interesie (Art. 21)",
+          "cofnięcia zgody ze skutkiem na przyszłość (Art. 7(3))"
+        ]
+      },
+      {
+        "heading": "13. Wykonywanie praw",
+        "body": "Eksport i usuwanie są dostępne w ustawieniach konta w produkcie, o ile jest to możliwe. Mogą Państwo także napisać do nas na {{email}}. Odpowiadamy w ustawowych terminach (zazwyczaj w ciągu miesiąca). Możemy poprosić o odpowiedni dowód tożsamości."
+      },
+      {
+        "heading": "14. Skarga do organu nadzorczego",
+        "body": "Mogą Państwo wnieść skargę do organu nadzorczego, w szczególności w państwie członkowskim, w którym Państwo mają miejsce zwykłego pobytu, miejsce pracy albo w którym doszło do domniemanego naruszenia. Dla siedziby administratora w Hesji (Niemcy) właściwy organ obejmuje:\n\nHeski Pełnomocnik ds. Ochrony Danych i Wolności Informacji (HBDI)\nGustav-Stresemann-Ring 1\n65189 Wiesbaden\nNiemcy\nhttps://datenschutz.hessen.de"
+      },
+      {
+        "heading": "15. Brak sprzedaży na potrzeby reklamy",
+        "body": "Nie sprzedajemy danych osobowych Państwa osobom trzecim na potrzeby reklamy. Treści gospodarstwa i portfela są przetwarzane, aby świadczyć Państwu usługę — nie po to, by budować profile reklamowe, ani by sprzedawać je pośrednikom obrotu danymi."
+      },
+      {
+        "heading": "16. Obowiązek podania danych i skutki niepodania",
+        "body": "Bez pewnych danych (np. e-mail i uwierzytelnienie) nie możemy prowadzić konta ani umowy. Dane opcjonalne (AI, import bankowy, pliki cookie analityczne) nie są wymagane do podstawowego bezpłatnego korzystania ze strony marketingowej. Niepodanie danych opcjonalnych ogranicza tylko odpowiednie funkcje opcjonalne."
+      },
+      {
+        "heading": "17. Zautomatyzowane decyzje",
+        "body": "Nie podejmujemy wyłącznie zautomatyzowanych decyzji w rozumieniu Art. 22 RODO, które wywołują skutki prawne albo podobnie istotne skutki. Wyniki AI są wyłącznie pomocą i nie stanowią wiążącej porady finansowej ani prawnej."
+      },
+      {
+        "heading": "18. Naruszenie ochrony danych osobowych",
+        "body": "W razie naruszenia ochrony danych osobowych zawiadamiamy właściwy organ nadzorczy według Art. 33 RODO oraz — gdy jest to wymagane — osoby, których dane dotyczą, według Art. 34 RODO, jeżeli naruszenie może powodować wysokie ryzyko dla praw i wolności Państwa."
+      },
+      {
+        "heading": "19. Ocena skutków dla ochrony danych (DPIA)",
+        "body": "Przy przetwarzaniu szczególnie wrażliwych danych gospodarstwa i danych finansowych w kontekście SaaS prowadzimy ocenę skutków dla ochrony danych (Art. 35 RODO) i aktualizujemy ją, gdy przetwarzanie zmienia się istotnie, o ile ryzyko dla praw i wolności osób fizycznych może być wysokie. Wyniki zasilają środki techniczne i organizacyjne. Streszczenie może zostać udostępnione na żądanie na adres z noty prawnej, o ile tajemnica przedsiębiorstwa temu nie stoi na przeszkodzie."
+      },
+      {
+        "heading": "20. Self-hosted / Sovereign",
+        "body": "Self-hosted / Sovereign to alternatywne wdrożenie tej samej aplikacji, hostowane samodzielnie ze źródeł (dziś konfiguracja techniczna; gotowy do uruchomienia obraz Docker oraz pakiet Start9 są w przygotowaniu). Księgi, których Westara nie hostuje, pozostają na serwerze Państwa — ten tryb jest obietnicą braku dostępu do tych ksiąg. Opcjonalne połączenia wychodzące (kursy, AIS, AI) są wyborem Państwa; AIS na żywo na serwerze domowym nadal udostępnia surowe linie bankowe AISP. Operatorem instancji jest zwykle główny administrator danych treści tam przechowywanych. Nasza odpowiedzialność ogranicza się do oprogramowania, które dostarczamy, oraz — jeśli w ogóle — do opcjonalnych usług, które prowadzimy i które Państwo świadomie podłączają."
+      },
+      {
+        "heading": "21. Opcjonalne informacje e-mail",
+        "body": "Jeżeli Państwo wyraźnie wyrażą zgodę, wysyłamy Państwu okazjonalnie informacje o majątku rodzinnym, produkcie i edukacji na adres e-mail konta. Te informacje są newsletterem w niniejszej informacji. Nie ma na nie drugiej zgody. Konto działa również bez tej zgody; pole wyboru nie jest z góry zaznaczone. Wysyłamy te informacje dopiero po potwierdzeniu przez Państwa, że adres e-mail do Państwa należy: jeżeli adres nie jest jeszcze potwierdzony, następuje to przez link potwierdzający w wiadomości o weryfikacji konta, która zawiera wówczas wzmiankę o rejestracji; jeżeli adres jest już potwierdzony tym linkiem, wystarczy zaznaczenie w zalogowanym koncie (double opt-in). Jeżeli adres oznaczono jako potwierdzony bez tego linku, wysyłamy jedną wiadomość z linkiem potwierdzającym, a informacje zaczynają się dopiero po tym kliknięciu. Na dowód zgody przechowujemy identyfikator użytkownika, czas, miejsce rejestracji w aplikacji, wersję i brzmienie wyświetlonego tekstu zgody oraz sposób potwierdzenia (art. 7 ust. 1 RODO), dopóki Państwo otrzymują te informacje, a następnie do upływu terminu przedawnienia ewentualnych roszczeń (co do zasady trzy lata do końca roku). Poczta transakcyjna (weryfikacja, logowanie, faktury, bezpieczeństwo, zaproszenia) oraz powiadomienia Radar są od tego niezależne. Zgodę można wycofać w każdej chwili w profilu albo przez link wypisania w takiej wiadomości, ze skutkiem na przyszłość. Informacje te nie zawierają kwot gospodarstwa ani portfela."
+      }
+    ],
+    "footnote": "Formalne dane podmiotu są w nocie prawnej. W razie sprzeczności rozstrzygają nota prawna, niniejsza polityka oraz właściwe prawo. Ostatnia aktualizacja: {{policyVersion}}."
+  },
+  "terms": {
+    "title": "Warunki korzystania",
+    "lead": "Niniejsze warunki regulują korzystanie ze strony Westara i produktu SaaS między Państwem a dostawcą.",
+    "lastUpdatedLabel": "Ostatnia aktualizacja",
+    "sections": [
+      {
+        "heading": "1. Dostawca i zakres",
+        "body": "Dostawcą jest {{operatorName}}, Inhaber {{partnersJoin:und}}, {{addressComma}} (marka: Westara; forma prawna: {{legalForm}}). Niniejsze warunki dotyczą publicznej strony internetowej oraz oferty SaaS w chmurze. Instalacje Self-hosted / Sovereign mogą podlegać odrębnym warunkom licencji; za działanie odpowiada tam operator instancji."
+      },
+      {
+        "heading": "2. Opis usługi",
+        "body": "Westara dostarcza narzędzia programowe do prywatnego przeglądu budżetu gospodarstwa, wydatków i aktywów inwestycyjnych (np. rachunek maklerski, gotówka, Bitcoin, gdy jest włączony). Funkcje zależą od wybranego pakietu, zgodnie z opisem na stronie pakietów i na koncie. Możemy zmieniać funkcje z uzasadnionej przyczyny (np. bezpieczeństwo, zmiana prawa, rozwój techniczny); nie wiąże się to dla Państwa z dodatkowymi kosztami, a informujemy o tym w sposób jasny i zrozumiały. Jeżeli zmiana w więcej niż nieznacznym stopniu ogranicza Państwa dostęp lub użyteczność, informujemy o tym z odpowiednim wyprzedzeniem na trwałym nośniku; mogą Państwo wtedy nieodpłatnie rozwiązać umowę w terminie 30 dni od otrzymania informacji albo od zmiany, w zależności od tego, co nastąpi później."
+      },
+      {
+        "heading": "3. Brak doradztwa finansowego, inwestycyjnego, podatkowego i prawnego",
+        "body": "Westara jest oprogramowaniem do porządkowania i wyświetlania danych Państwa. Nie świadczymy doradztwa inwestycyjnego, zarządzania portfelem, doradztwa podatkowego ani doradztwa prawnego. Wskaźniki, wykresy, alerty i wyniki AI są niewiążącą pomocą i nie zastępują profesjonalnej porady. Decyzje pozostają po stronie Państwa. Ponownie: wyniki AI i produktu nie są rekomendacją kupna, sprzedaży ani utrzymywania instrumentów finansowych lub kryptoaktywów."
+      },
+      {
+        "heading": "4. Bitcoin i krypto — bez powiernictwa (non-custody)",
+        "body": "Gdy funkcje Bitcoin lub krypto są włączone, służą wyłącznie przeglądowi (np. tylko do podglądu przez zpub albo salda wpisane ręcznie). Nie przechowujemy w powiernictwie kluczy prywatnych, fraz seed ani kryptoaktywów i nie możemy autoryzować, wysyłać ani odwracać transakcji w łańcuchu. Za bezpieczeństwo portfeli i kluczy odpowiadają wyłącznie Państwo."
+      },
+      {
+        "heading": "5. Rejestracja i konto",
+        "body": "Do aplikacji wymagane jest konto. Państwo są obowiązani podawać zgodne z prawdą dane, zachowywać poufność danych logowania i niezwłocznie zawiadamiać nas o nadużyciu. Rejestracja w okresie wczesnego dostępu może być ograniczona albo tylko na zaproszenie. Państwo odpowiadają za zgodność z prawem danych, które importują lub wprowadzają (w tym danych bankowych i brokerskich)."
+      },
+      {
+        "heading": "6. Pakiety, ceny i płatność",
+        "body": "Dostępny jest pakiet Za darmo oraz pakiety płatne. Ceny dla nowych umów są na stronie pakietów i są cenami końcowymi. Jako mały przedsiębiorca w rozumieniu § 19 UStG nie naliczamy VAT i w związku z tym go nie wykazujemy.\n\nDo trwającej subskrypcji stosuje się cenę uzgodnioną przy zawarciu umowy. Podwyżka ceny trwającej subskrypcji Państwa staje się skuteczna tylko wtedy, gdy wyrażą Państwo na nią wyraźną zgodę (np. klikając „Akceptuję nową cenę”). Milczenie ani dalsze korzystanie nie oznaczają zgody. Jeżeli nie wyrażą Państwo zgody, subskrypcja trwa dalej po dotychczasowej cenie; wówczas możemy ją wypowiedzieć wyłącznie w trybie zwykłym z jednomiesięcznym okresem wypowiedzenia na koniec danego okresu rozliczeniowego. Obniżki cen przenosimy na Państwa.\n\nCena założycielska. Do subskrypcji pakietów Solo lub Rodzina zawartych do 31 grudnia 2026 r. włącznie stosuje się jako cenę założycielską ceny podane dla danego pakietu w chwili zawarcia (miesięczne i roczne), dopóki subskrypcja trwa bez przerwy. Zmiana między rozliczeniem miesięcznym a rocznym w ramach tego samego pakietu nie wpływa na cenę założycielską; obowiązuje wówczas cena założycielska nowego okresu rozliczeniowego. Zmiana na inny pakiet, zakończenie subskrypcji (także wskutek wypowiedzenia lub przejścia na pakiet bezpłatny) lub jej przeniesienie powoduje utratę ceny założycielskiej; następnie obowiązują ceny obowiązujące w tym czasie. Nieudana płatność uregulowana, zanim subskrypcja z tego powodu się zakończy, nie stanowi przerwy. Zmiany członków subskrypcji Rodzina nie wpływają na cenę założycielską.\n\nRozliczenie odbywa się przez Stripe (karta). Podwyższenia, obniżenia i wypowiedzenia prowadzi się na koncie, o ile są włączone.\n\nZmiany płatnego pakietu (np. Solo i Rodzina) zaczynają się na koncie. Przy rozliczeniu kartą (Stripe) funkcje pakietu docelowego obowiązują z chwilą potwierdzenia; niewykorzystany czas poprzedniego pakietu jest rozliczany proporcjonalnie: przy podwyższeniu — wobec pozostałej opłaty za bieżący okres; przy obniżeniu — jako uznanie na następnej fakturze. Zmiana pakietu nie zwraca środków na pierwotny sposób płatności (kartę). Przejście na Solo wymaga, aby gospodarstwo spełniało limit miejsc Solo (jedna osoba).\n\nUstawowe prawo odstąpienia (punkt 9) pozostaje nienaruszone i nie jest prawem do proporcjonalnego zwrotu w trakcie okresu za zmianę pakietu."
+      },
+      {
+        "heading": "7. Okresy próbne",
+        "body": "Gdy oferowany jest bezpłatny okres próbny (np. 34 dni), obowiązują warunki ze strony pakietów. Po okresie próbnym funkcje płatne mogą się zakończyć, jeżeli nie rozpocznie się płatna subskrypcja. „Bez karty kredytowej” obowiązuje tylko tam, gdzie jest wyraźnie ogłoszone i tak wdrożone."
+      },
+      {
+        "heading": "8. Czas trwania, automatyczne odnowienie i wypowiedzenie",
+        "body": "Korzystanie bezpłatne może zakończyć się w każdej chwili przez usunięcie konta. Płatne miesięczne subskrypcje kartowe (Stripe) trwają przez wybrany okres i odnawiają się automatycznie na ten sam okres, jak uzgodniono przy płatności i w zakresie dozwolonym przez prawo, aż Państwo wypowiedzą. Po upływie uzgodnionego czasu trwania subskrypcje roczne przedłużają się na czas nieokreślony i można je wtedy wypowiedzieć w dowolnym momencie z miesięcznym okresem wypowiedzenia; opłaty uiszczone z góry za czas po zakończeniu umowy zwracamy proporcjonalnie.\n\nWypowiedzenie: przy rozliczeniu kartą mogą Państwo zwykle wypowiedzieć w każdej chwili ze skutkiem na koniec bieżącego okresu, za pomocą przycisku „Wypowiedz umowy tutaj“ na naszej stronie lub na koncie. Po skutecznym wypowiedzeniu płatny dostęp kończy się z upływem opłaconego okresu; do tego czasu zamówione funkcje pozostają dostępne, o ile nie uzgodniono inaczej. Wypowiedzenie na koniec okresu nie daje prawa do proporcjonalnego zwrotu opłat uiszczonych z góry, z wyjątkiem subskrypcji rocznej po upływie uzgodnionego czasu trwania. Nadzwyczajne wypowiedzenie z ważnej przyczyny pozostaje nienaruszone. Przy płatności oraz w widokach pakietu i konta wskażemy automatyczne odnowienie, gdy ma zastosowanie."
+      },
+      {
+        "heading": "9. Prawo odstąpienia (konsumenci UE/EOG)",
+        "body": "Jeżeli są Państwo konsumentem w UE/EOG, przysługuje Państwu co do zasady prawo odstąpienia od umów zawieranych na odległość oraz umów zawieranych poza lokalem przedsiębiorstwa. Zmiana pakietu w trakcie subskrypcji (np. z Rodziny na Solo) nie jest odstąpieniem i nie daje prawa do zwrotu na pierwotny sposób płatności.",
+        "bullets": [
+          "Termin na odstąpienie: 14 dni od dnia zawarcia umowy",
+          "Wykonanie przez jednoznaczne oświadczenie (np. e-mail na adres z noty prawnej albo wzór poniżej) przed upływem terminu",
+          "Skutki odstąpienia: zwracamy wszystkie płatności bez zbędnej zwłoki, najpóźniej w ciągu 14 dni od otrzymania odstąpienia, tym samym sposobem płatności, chyba że wyraźnie uzgodniono inaczej; zwrot jest dla Państwa bezpłatny",
+          "Wcześniejsze wykonanie treści cyfrowych / usług (§ 356(5) BGB): prawo odstąpienia wygasa przy umowie o dostarczenie treści cyfrowych niedostarczanych na nośniku materialnym, jeżeli rozpoczęliśmy wykonanie po tym, jak Państwo (1) wyraźnie zażądali, abyśmy rozpoczęli wykonanie przed końcem terminu na odstąpienie, oraz (2) potwierdzili, że tracą przez to prawo odstąpienia z chwilą rozpoczęcia wykonania. Oba elementy zbieramy przy płatności w produkcie jako jedno połączone potwierdzenie (pole wyboru) i przechowujemy je ze znacznikiem czasu oraz oznaczeniem wersji do akt umowy (w tym metadane Stripe, gdy Stripe jest używany). Bez tego potwierdzenia nie rozpoczynamy świadczenia cyfrowego wcześniej wyłącznie dlatego, że umowa została zawarta"
+        ]
+      },
+      {
+        "heading": "10. Wzór formularza odstąpienia",
+        "body": "Do: {{operatorName}}, {{addressComma}}, e-mail: {{email}}\n\nNiniejszym odstępuję/odstępujemy od umowy zawartej przeze mnie/przez nas o następującą usługę: subskrypcja SaaS Westara. Zamówiono / otrzymano dnia: ___. Imię i nazwisko konsumenta (konsumentów): ___. Adres konsumenta (konsumentów): ___. Data: ___. Podpis konsumenta (konsumentów) (tylko przy zawiadomieniu na papierze): ___."
+      },
+      {
+        "heading": "11. Dozwolone korzystanie",
+        "body": "Państwo otrzymują proste, nieprzenoszalne prawo do korzystania z Westara zgodnie z przeznaczeniem w ramach pakietu. Zabronione jest nadużywanie usługi, obchodzenie zabezpieczeń, wprowadzanie złośliwego oprogramowania, masowe zapytania automatyczne poza przewidzianym użyciem oraz naruszanie praw osób trzecich. Państwo odpowiadają za zgodność z prawem importowanych danych oraz za przestrzeganie właściwych przepisów finansowych i o ochronie danych w swojej sferze odpowiedzialności."
+      },
+      {
+        "heading": "12. Dostępność",
+        "body": "Dążymy do wysokiej dostępności, lecz nie gwarantujemy nieprzerwanego dostępu ani stałego SLA, chyba że odrębnie uzgodniono to na piśmie. Konserwacja, siła wyższa oraz awarie dostawców infrastruktury mogą powodować przerwy. Przy instalacjach self-hosted za działanie odpowiadają Państwo."
+      },
+      {
+        "heading": "13. Odpowiedzialność",
+        "body": "Odpowiadamy bez ograniczenia za winę umyślną i rażące niedbalstwo, za naruszenie życia, ciała lub zdrowia oraz na podstawie ustawy o odpowiedzialności za produkt. Za lekkie niedbalstwo odpowiadamy tylko przy naruszeniu istotnych obowiązków umownych (obowiązki kardynalne), z ograniczeniem do przewidywalnej, typowej dla umowy szkody. Odpowiedzialność za utracone zyski, szkody pośrednie i utratę danych jest wyłączona w zakresie dozwolonym przez prawo, z wyjątkiem przypadku, gdy spowodowaliśmy ją umyślnie albo rażącym niedbalstwem. Państwo powinni prowadzić własne regularne eksporty i kopie zapasowe."
+      },
+      {
+        "heading": "14. Eksport danych i usunięcie przy zakończeniu umowy",
+        "body": "Przysługuje Państwu umowne prawo, przed zakończeniem konta i w chwili jego zakończenia, do eksportu danych osobowych oraz finansowych treści zapisanych w aplikacji w formacie ustrukturyzowanym, powszechnie używanym i nadającym się do odczytu maszynowego, o ile jest to technicznie dostępne w aplikacji albo na żądanie na {{email}}.\n\nPo usunięciu konta usuwamy albo anonimizujemy treści i dane konta Państwa w terminach operacyjnych (zazwyczaj w ciągu 30 dni), chyba że obowiązuje ustawowe przechowywanie (w szczególności dane faktur, zazwyczaj 6–10 lat). Dodatkowo obowiązuje polityka prywatności."
+      },
+      {
+        "heading": "15. Prywatność",
+        "body": "Dodatkowo obowiązuje nasza polityka prywatności. Podmioty przetwarzające, przekazywanie międzynarodowe, pliki cookie i prawa osób, których dane dotyczą, są tam opisane. Polityka prywatności stanowi część niniejszych warunków w zakresie, w jakim dotyczy przetwarzania na podstawie umowy."
+      },
+      {
+        "heading": "16. Zmiany niniejszych warunków",
+        "body": "Możemy aktualizować niniejsze warunki z ważnych powodów (np. zmiany prawa, nowe funkcje, wymogi bezpieczeństwa). O istotnych zmianach poinformujemy w odpowiedni sposób (np. e-mail albo komunikat w aplikacji) z rozsądnym wyprzedzeniem i wskażemy planowaną datę wejścia w życie. Zmiany ceny lub istoty świadczenia umownego stają się skuteczne wobec konsumentów wyłącznie za ich wyraźną zgodą; milczenie ani dalsze korzystanie nie oznaczają zgody. Zmiany wyłącznie korzystne oraz redakcyjne doprecyzowania bez zmiany treści mogą wejść w życie po uprzednim zawiadomieniu. Każda inna zmiana niekorzystna dla Państwa staje się skuteczna wyłącznie za wyraźną zgodą Państwa. Jeżeli nie wyrażą Państwo zgody na zmianę, możemy wypowiedzieć umowę w trybie zwykłym z jednomiesięcznym okresem wypowiedzenia na koniec danego okresu rozliczeniowego; opłaty uiszczone z góry za czas po tym terminie zwracamy proporcjonalnie."
+      },
+      {
+        "heading": "17. Postanowienia końcowe",
+        "body": "Obowiązuje prawo Republiki Federalnej Niemiec, z wyłączeniem konwencji UN CISG. Bezwzględnie obowiązująca ochrona konsumentów kraju, w którym Państwo mają miejsce zamieszkania, pozostaje nienaruszona. Miejscem jurysdykcji dla kupców jest Frankfurt am Main, o ile prawo na to pozwala. Jeżeli poszczególne postanowienie jest nieważne, pozostała część pozostaje w mocy. Wiążąca prawnie jest niemiecka wersja niniejszych warunków; wersje w innych językach mają charakter informacyjny.\n\nKontakt: {{email}}\nTelefon: {{phone}}"
+      }
+    ],
+    "footnote": "Ostatnia aktualizacja: {{policyVersion}}. Dane dostawcy w nocie prawnej. Zmiany w tej wersji: do trwających subskrypcji stosuje się cenę uzgodnioną przy zawarciu umowy; podwyżki cen są skuteczne wyłącznie za wyraźną zgodą Państwa (pkt 6). Zmiany ceny lub istoty świadczenia wymagają wyraźnej zgody Państwa (pkt 16). Ponadto nowe: cena założycielska (pkt 6 ust. 3); zmiany funkcji wyłącznie z uzasadnionej przyczyny, z prawem do nieodpłatnego rozwiązania umowy przy więcej niż nieznacznym pogorszeniu (pkt 2); inne zmiany niekorzystne wyłącznie za wyraźną zgodą Państwa, a w razie braku zgody wypowiedzenie z naszej strony wyłącznie z jednomiesięcznym okresem wypowiedzenia (pkt 16); wiążąca jest wersja niemiecka (pkt 17). Wypowiedzenie płatnych subskrypcji kartowych następuje za pomocą przycisku „Wypowiedz umowy tutaj“ na naszej stronie lub na koncie (pkt 8). Po upływie uzgodnionego czasu trwania subskrypcje roczne przedłużają się na czas nieokreślony i można je wypowiedzieć z miesięcznym okresem wypowiedzenia; opłaty uiszczone z góry za czas późniejszy zwracamy proporcjonalnie (pkt 8)."
+  },
+  "imprintSections": [
+    {
+      "heading": "Odpowiedzialność wspólników",
+      "body": "{{legalForm}} jest spółką prawa cywilnego według prawa niemieckiego (Gesellschaft bürgerlichen Rechts). Wspólnicy ({{partners}}) odpowiadają solidarnie (gesamtschuldnerisch) za zobowiązania spółki swoim majątkiem osobistym, w zakresie przewidzianym przez prawo."
+    },
+    {
+      "heading": "Odpowiedzialność za treść (§ 18(2) MStV)",
+      "body": "Odpowiedzialni za treści dziennikarskie i redakcyjne w rozumieniu § 18(2) MStV (niemiecki międzylandowy traktat o mediach):\n\n{{partners}}\n{{addressLines}}"
+    },
+    {
+      "heading": "Rozstrzyganie sporów / polubowne postępowanie konsumenckie",
+      "body": "Komisja Europejska zamknęła platformę internetowego rozstrzygania sporów (ODR) 20 lipca 2025 r. Odesłanie do tej platformy albo udział za jej pośrednictwem nie jest już możliwe.\n\nNie jesteśmy ani zobowiązani, ani gotowi uczestniczyć w postępowaniu w sprawie pozasądowego rozwiązywania sporów konsumenckich przed polubownym organem konsumenckim."
+    },
+    {
+      "heading": "Prawo właściwe",
+      "body": "{{jurisdiction}}. Właściwość sądu i dalsze reguły umowne wynikają z warunków korzystania (AGB), o ile mają zastosowanie. Adres dostawcy: {{addressComma}}."
+    }
+  ],
+  "privacyCta": "Wypróbuj Solo bezpłatnie — bez karty kredytowej"
+}

@@ -1,0 +1,757 @@
+{
+  "import": {
+    "steps": {
+      "choose": "Datei wählen",
+      "inspect": "Zuordnung prüfen",
+      "confirm": "Auswirkung bestätigen",
+      "importing": "Import läuft",
+      "complete": "Fertig"
+    },
+    "modes": {
+      "portfolio": {
+        "label": "Depotumsätze",
+        "description": "Käufe, Verkäufe, Spesen und Steuern — nicht der Depotbestand"
+      },
+      "cash": {
+        "label": "Kontoauszüge",
+        "description": "Ausgaben und Einnahmen für Istwerte"
+      }
+    },
+    "scopes": {
+      "logbook": {
+        "label": "Nur Depotumsätze",
+        "description": "Depotumsätze-CSV oder Westara-JSON — nicht CAMT, nicht Depotbestand"
+      },
+      "workbook": {
+        "label": "Vollständiger Import",
+        "description": "Optionale Tabs — Positionen, geschlossen, Dividenden, Budget, Jahresend-Stände (bestätigtes Archiv), Momentum"
+      }
+    },
+    "notices": {
+      "logbookScope": "Tabs werden aus deiner Datei gewählt. Der Depotbestand folgt nach dem Import aus den Depotumsätzen. Kontonamen im nächsten Schritt verknüpfen — der Konten-Tab ist für Depotumsätze-CSV nicht nötig.",
+      "logbookPrimary": "Zusätzliche Daten in deiner Datei wurden gefunden und einbezogen. Entferne Tabs, die du nicht willst. Der Depotbestand folgt immer aus den Depotumsätzen, wenn Umsätze importiert werden.",
+      "contentDriven": "Tabs werden aus deiner Datei gewählt. Der Depotbestand folgt nach dem Import aus den Depotumsätzen.",
+      "holdingsSync": "Der Positionen-Tab (Depotbestand) erzeugt Eröffnungsbuchungen, wenn keine Depotumsätze für diesen Ticker existieren. Die Menge folgt immer aus den Depotumsätzen. Geschlossene Runden und Dividenden landen im Buch; der Bericht Geschlossen leitet Verkäufe aus Umsätzen ab.",
+      "dropzone": "Format wird automatisch erkannt",
+      "formatLabel": "CSV oder Westara-JSON",
+      "csvHint": "Trade Republic, Comdirect, Volksbank und eigene CSV — Auto-Erkennung",
+      "workbookLabel": "Multi-Blatt-JSON-Vorlage",
+      "emptyFleetDescription": "Kauf/Verkauf in den Depotumsätzen erfassen, um Positionen aufzubauen"
+    },
+    "sheets": {
+      "accounts": "Konten",
+      "holdings": "Positionen",
+      "transactions": "Depotumsätze",
+      "closed": "Geschlossene Positionen",
+      "dividends": "Dividenden",
+      "budget": "Budget",
+      "aum": "Vermögens-Zusammenfassung",
+      "momentum": "Momentum"
+    },
+    "sheetsShort": {
+      "accounts": "Konten",
+      "holdings": "Positionen",
+      "transactions": "Depotumsätze",
+      "closed": "Geschlossen",
+      "dividends": "Dividenden",
+      "budget": "Budget",
+      "aum": "Vermögen",
+      "momentum": "Momentum"
+    },
+    "sheetStatus": {
+      "found": "Gefunden",
+      "empty": "Leer",
+      "missing": "Fehlt"
+    },
+    "sheetBadges": {
+      "primary": "Primär",
+      "openingBalances": "Eröffnungsbestände",
+      "required": "Erforderlich",
+      "forecastPlan": "Jahresplan"
+    },
+    "sheetMap": {
+      "logbookImport": "Depotumsätze-Import",
+      "advancedTabs": "Erweiterte Tabs",
+      "advancedTabsHint": "Konten, Positionen, Berichte, Budget, Vermögen, Momentum",
+      "selectedCount": "{count} ausgewählt",
+      "tabDetected": "Tab: {name}",
+      "tabNotDetected": "Tab nicht erkannt — Import nicht möglich",
+      "importSheetAria": "{sheet} importieren",
+      "rows": "{count} Zeilen"
+    },
+    "health": {
+      "ready": "Bereit zum Import",
+      "warnings": "Warnungen — vor Import prüfen",
+      "blocked": "Blockiert — Probleme zuerst beheben"
+    },
+    "commit": {
+      "logbook": "Depotumsätze importieren",
+      "fleet": "Positionsdaten importieren"
+    },
+    "gates": {
+      "selectAtLeastOneTab": "Wähle mindestens einen Tab zum Importieren",
+      "fixBlockingIssuesOne": "Behebe 1 blockierendes Problem auf den ausgewählten Tabs oder wähle diese Tabs ab",
+      "fixBlockingIssuesMany": "Behebe {count} blockierende Probleme auf den ausgewählten Tabs oder wähle diese Tabs ab",
+      "fixBlockingIssuesCommitOne": "Behebe zuerst 1 blockierendes Problem auf den ausgewählten Tabs",
+      "fixBlockingIssuesCommitMany": "Behebe zuerst {count} blockierende Probleme auf den ausgewählten Tabs",
+      "holdingsSelectedNoRows": "Positionen ist ausgewählt, hat aber keine gültigen Zeilen — korrigiere das Tabellenblatt oder wähle Positionen ab",
+      "holdingsSelectedNoRowsCommit": "Positionen ist ausgewählt, hat aber keine gültigen Zeilen — behebe blockierende Probleme oder wähle Positionen ab",
+      "noImportableRows": "Ausgewählte Tabs haben keine importierbaren Zeilen",
+      "noImportableRowsPickTab": "Keine importierbaren Zeilen in den Tabs — anderen Tab wählen oder Datei prüfen",
+      "reviewWarnings": "Prüfe Warnungen auf den ausgewählten Tabs und bestätige, um fortzufahren",
+      "confirmHoldingsSync": "Bestätige den Positionen-Tab-Import (Eröffnungsbestände), um fortzufahren",
+      "createAccountFirst": "Leg mindestens ein Depot unter Konten an, bevor du Umsätze importierst",
+      "linkTransactionGroups": "Verknüpfe jede Transaktionsgruppe mit einem Konto — noch nicht zugewiesen: {sample}{suffix}",
+      "validationFailed": "Validierung fehlgeschlagen",
+      "resolveAmbiguousInstruments": "Wähle einen Ticker für jede mehrdeutige Position — offen: {sample}{suffix}"
+    },
+    "validation": {
+      "csvEmpty": "Datei scheint leer zu sein",
+      "invalidXls": "Nutze Depotumsätze-CSV oder Westara-Import-JSON.",
+      "unsupportedFormats": "Unterstützte Formate: .csv, .json",
+      "invalidXlsx": "Nutze Depotumsätze-CSV oder Westara-Import-JSON.",
+      "jsonEmpty": "JSON-Datei scheint leer zu sein",
+      "invalidJson": "Nutze ein Westara-Import-Dokument oder Depotumsätze-JSON.",
+      "csvInvalid": "CSV braucht eine Kopfzeile und mindestens eine Datenzeile.",
+      "depotbestandNotTrades": "Das ist ein Depotbestand (offene Stücke), keine Depotumsätze. Im Online-Banking Depotumsätze exportieren — Käufe, Verkäufe, Spesen und Steuern stehen nur dort.",
+      "robinhoodEuQuantity": "Diese Robinhood-Europe-Datei hat keine Mengenspalte. Ergänze Menge oder Quantity, bevor du importierst. Westara leitet die Stückzahl nicht aus dem Betrag ab.",
+      "robinhoodNoRows": "Keine Robinhood-Zeilen zugeordnet. Prüfe, ob die Datei ein Umsatz- oder Krypto-CSV ist.",
+      "notRobinhoodFile": "Das ist keine Robinhood-Datei. Lade einen Robinhood-Export hoch.",
+      "csvNeedsDateColumn": "Keine Datumsspalte gefunden. Depotumsätze brauchen ein Datum.",
+      "csvNeedsTypeColumn": "Keine Spalte für die Geschäftsart gefunden. Depotumsätze brauchen einen Typ wie Kauf, Verkauf oder Dividende.",
+      "bankStatementFile": "Das ist ein Kontoauszug. Öffne ihn unter Kontoauszüge."
+    },
+    "brokers": {
+      "auto": {
+        "label": "Auto-Erkennung",
+        "shortLabel": "Auto",
+        "hint": "Wir prüfen CSV-Header und Westara-JSON, um den richtigen Parser zu wählen",
+        "autoDetectLead": "Anbieter wählen oder CSV / Westara-JSON ablegen — wir erkennen Volksbank, Comdirect, Trade Republic, eToro, Robinhood und eigene Layouts"
+      },
+      "etoro": {
+        "label": "eToro",
+        "shortLabel": "eToro",
+        "hint": "Account Activity oder Closed Positions als CSV — Aktien und ETFs werden automatisch zugeordnet; CFD-, Hebel- und Copy-Trading-Zeilen werden übersprungen",
+        "steps": {
+          "0": {
+            "label": "eToro Web",
+            "detail": "Portfolio → Verlauf, oder Einstellungen → Kontoauszug"
+          },
+          "1": {
+            "label": "Export-Datei",
+            "detail": "Account Activity oder Closed Positions als CSV. Excel-Kontoauszug: das Blatt als CSV speichern oder die Tabelle kopieren"
+          },
+          "2": {
+            "label": "Was importiert wird",
+            "detail": "Geschlossene Aktien-/ETF-Trades, Einzahlungen, Auszahlungen und Dividenden. CFDs, Hebel und Copy-Trading werden übersprungen"
+          },
+          "3": {
+            "label": "CSV hochladen",
+            "detail": "CSV hier ablegen — keine Spaltenzuordnung"
+          }
+        }
+      },
+      "robinhood": {
+        "label": "Robinhood",
+        "shortLabel": "Robinhood",
+        "hint": "Konto → Berichte und Auszüge → CSV erstellen. Das dauert oft etwa 2 Stunden. Krypto lädst du extra herunter",
+        "steps": {
+          "0": {
+            "label": "Konto",
+            "detail": "Öffne Robinhood im Web oder in der App"
+          },
+          "1": {
+            "label": "Berichte und Auszüge",
+            "detail": "Konto → Berichte und Auszüge → Bericht erstellen"
+          },
+          "2": {
+            "label": "Auf die CSV warten",
+            "detail": "Oft etwa 2 Stunden, manchmal bis zu 24 Stunden. Krypto ist eine eigene Datei"
+          },
+          "3": {
+            "label": "Hier hochladen",
+            "detail": "Lege die CSV hier ab"
+          }
+        }
+      },
+      "volksbank": {
+        "label": "Volksbank",
+        "shortLabel": "Volksbank",
+        "hint": "Depotumsätze-CSV ablegen — WKN, Abrechnungsbetrag, Spesen, Steuern werden zugeordnet. Nicht den Depotbestand exportieren",
+        "steps": {
+          "0": {
+            "label": "Online-Banking",
+            "detail": "Bei VR-Banking / Volksbank anmelden"
+          },
+          "1": {
+            "label": "Finanzen → Depot",
+            "detail": "Wertpapierdepot öffnen"
+          },
+          "2": {
+            "label": "Depotumsätze",
+            "detail": "Nach Zeitraum filtern, dann CSV-Export-Datei — nicht Depotbestand"
+          },
+          "3": {
+            "label": "Export-Datei hochladen",
+            "detail": "Semikolon-getrennte deutsche Export-Datei"
+          }
+        }
+      },
+      "comdirect": {
+        "label": "Comdirect",
+        "shortLabel": "Comdirect",
+        "hint": "Nutzt den generischen deutschen Spalten-Mapper — Spalten bei Bedarf zuordnen",
+        "steps": {
+          "0": {
+            "label": "Depot → Umsätze",
+            "detail": "Transaktionsliste öffnen"
+          },
+          "1": {
+            "label": "CSV-Export-Datei",
+            "detail": "Depot-Transaktionen als CSV herunterladen"
+          }
+        }
+      },
+      "consorsbank": {
+        "label": "Consorsbank",
+        "shortLabel": "Consors",
+        "hint": "Generischer deutscher Spalten-Mapper mit Auto-Erkennung",
+        "steps": {
+          "0": {
+            "label": "Depot → Buchungen",
+            "detail": "Nach Zeitraum filtern"
+          },
+          "1": {
+            "label": "CSV exportieren",
+            "detail": "Herunterladen und hochladen"
+          }
+        }
+      },
+      "trade_republic": {
+        "label": "Trade Republic",
+        "shortLabel": "TR",
+        "hint": "Datum, Typ, Instrument, Stück, Preis — generischer Mapper",
+        "steps": {
+          "0": {
+            "label": "Profil → Dokumente",
+            "detail": "Jahres- oder Aktivitäts-Export-Datei"
+          },
+          "1": {
+            "label": "Aktivitäts-Export-Datei",
+            "detail": "Aktivitäts-Export-Datei hochladen"
+          }
+        }
+      },
+      "interactive_brokers": {
+        "label": "Interactive Brokers",
+        "shortLabel": "IBKR",
+        "hint": "Ticker, Datum/Uhrzeit, Menge, Preis, Provision",
+        "steps": {
+          "0": {
+            "label": "Berichte → Aktivität",
+            "detail": "Flex-Query oder CSV-Export-Datei"
+          },
+          "1": {
+            "label": "Depotumsätze",
+            "detail": "Handels-Export-Datei hochladen"
+          }
+        }
+      },
+      "degiro": {
+        "label": "DEGIRO",
+        "shortLabel": "DEGIRO",
+        "hint": "Produkt, ISIN, Datum, Uhrzeit, Menge, Preis",
+        "steps": {
+          "0": {
+            "label": "Posteingang → Kontoauszug",
+            "detail": "Transaktionen exportieren"
+          },
+          "1": {
+            "label": "Export-Datei",
+            "detail": "Transaktions-Export-Datei hochladen"
+          }
+        }
+      },
+      "other": {
+        "label": "Sonstige / Benutzerdefiniert",
+        "shortLabel": "Eigene",
+        "hint": "Spalten-Mapper für jedes CSV-Export-Layout",
+        "steps": {
+          "0": {
+            "label": "CSV exportieren",
+            "detail": "Von deiner Bank oder Depotbank"
+          },
+          "1": {
+            "label": "Spalten zuordnen",
+            "detail": "Spalten im Vorschau-Schritt zuordnen"
+          }
+        }
+      }
+    },
+    "brokerSelector": {
+      "label": "Depotbank",
+      "accepts": "Akzeptiert {extensions}"
+    },
+    "brokerExportGuide": {
+      "howToExport": "So exportiere von {broker}",
+      "downloadExample": "Beispiel für {broker} herunterladen"
+    },
+    "wizard": {
+      "stepIndicatorAria": "Import-Fortschritt",
+      "modeSelectAria": "Was möchtest du importieren",
+      "lastImport": "Letzter Import",
+      "lastImportMeta": "{file} · {age}",
+      "lastImportMetaRows": "{file} · {age} · {count} Zeilen",
+      "fullCsvImport": "Vollständiger Datei-Import",
+      "fullCsvDescription": "Optional — Bank-Umsatzexport für Ausgaben und Budget-Tracking importieren. In den Depotumsätzen als Überweisungen markiert.",
+      "cashCsvFileAria": "Bargeld-Saldo-Datei",
+      "parsingCsv": "Datei wird gelesen…",
+      "importCashCsv": "Bargeldsalden importieren",
+      "dropzoneAria": "Import-Datei-Ablagezone",
+      "importFromBroker": "Depot-Export-Datei importieren",
+      "dropPrimary": "Datei hier ablegen",
+      "brokerExportFileAria": "Depot-Export-Datei",
+      "analyzingFile": "Wird analysiert…",
+      "chooseFile": "Datei wählen",
+      "pasteTable": "Aus Zwischenablage einfügen",
+      "formatHint": "{format} · max. {maxSize}",
+      "downloadTemplate": "{broker}-Vorlage herunterladen",
+      "downloadExample": "Beispiel",
+      "oneClickTemplate": "Beispiel-CSV",
+      "exportGuide": "So exportierst du Auszüge",
+      "hideExportGuide": "Export-Schritte ausblenden",
+      "statementExport": {
+        "helpLink": "Kontoauszüge",
+        "helpLinkAria": "Hilfe zum Import von Kontoauszügen öffnen",
+        "steps": {
+          "0": {
+            "label": "Online-Banking",
+            "detail": "Anmelden und das Konto öffnen"
+          },
+          "1": {
+            "label": "Export",
+            "detail": "Umsätze als CSV laden, oder als XML (CAMT), wenn die Bank das anbietet"
+          },
+          "2": {
+            "label": "Datei ablegen",
+            "detail": "Unter Kontoauszüge auf dieser Seite"
+          }
+        }
+      },
+      "starterTemplate": "Starter-Vorlage",
+      "starterTemplateDescription": "Multi-Blatt-JSON-Vorlage oder Beispiel-CSV für dein Depot",
+      "templateLink": "Westara-Vorlage",
+      "optionsToggle": "Optionen",
+      "optionsToggleOpen": "Optionen ausblenden",
+      "logbookMapping": "Zuordnung prüfen",
+      "mappingDescription": "{fileName}{brokerMessage} · {tabCount} Tabs gefunden · {selectedCount} ausgewählt",
+      "selectionActivityOnly": "nur Depotumsätze",
+      "scopeLogbookOnly": "nur Depotumsätze",
+      "selectionWithExtras": "mit Extra-Tabs",
+      "estAum": "Gesch. Vermögen {amount}",
+      "reparseWithMapping": "Mit Spaltenzuordnung neu parsen",
+      "chooseAnotherFile": "Andere Datei wählen",
+      "alreadyInLogbook": "{count, plural, one {Dieser Umsatz ist schon im Logbuch.} other {Diese # Umsätze sind schon im Logbuch.}}",
+      "nothingNew": "Nichts Neues zum Importieren",
+      "continueToConfirm": "Weiter",
+      "backToMapping": "Zurück",
+      "defaultWorkbookFilename": "Arbeitsmappe",
+      "defaultImportFilename": "Import",
+      "yearEndImporting": "Jahresend-Vermögensstände werden importiert…",
+      "householdRedirect": {
+        "title": "Kontoauszüge importieren",
+        "description": "Format wird automatisch erkannt",
+        "formatHint": "CSV oder CAMT · Ausgaben und Einnahmen",
+        "regionAria": "Kontoauszug-Datei-Ablagezone",
+        "fileInputAria": "Kontoauszug-Datei",
+        "cashBalanceToggle": "Nur Bargeld-Saldo",
+        "cashBalanceToggleOpen": "Bargeld-Saldo ausblenden"
+      },
+      "unifiedDropTitle": "Depot- oder Bankdatei ablegen",
+      "unifiedDropSubtitle": "Depotumsätze oder Kontoauszüge — wird automatisch erkannt",
+      "unifiedFormatLine": "CSV · CAMT-XML · ZIP · Westara-JSON",
+      "brokerDropHint": "Käufe, Verkäufe, Spesen und Steuern",
+      "bankDropHint": "Ausgaben und Einnahmen",
+      "autoRoute": {
+        "ambiguousTitle": "Wohin gehört diese Datei?",
+        "ambiguousDetail": "{fileName} konnte nicht eindeutig erkannt werden. Wähle, wie sie geöffnet werden soll:",
+        "openAsBroker": "Depotumsätze",
+        "openAsBank": "Kontoauszug",
+        "unsupportedPdfTitle": "PDF-Dateien können nicht direkt importiert werden",
+        "unsupportedPdfDetail": "Exportiere deine Umsätze stattdessen als CSV oder CAMT (XML) bei Bank oder Broker.",
+        "unsupportedSheetTitle": "Tabellen bitte zuerst als CSV speichern",
+        "unsupportedSheetDetail": "Öffne {fileName} in Excel oder Numbers, exportiere sie als CSV und lege sie hier ab.",
+        "unsupportedOtherTitle": "Dieser Dateityp wird nicht unterstützt",
+        "unsupportedOtherDetail": "Lege eine Broker-CSV, Westara-JSON oder einen Kontoauszug (CSV, CAMT-XML oder ZIP) ab.",
+        "showExportSteps": "Export-Anleitung",
+        "dismiss": "Schließen"
+      },
+      "laneMismatch": {
+        "bankFile": "Das ist ein Kontoauszug.",
+        "brokerFile": "Das sind Depotumsätze.",
+        "bankDetail": "Ausgaben und Einnahmen gehören zu den Kontoauszügen.",
+        "brokerDetail": "Käufe und Verkäufe gehören zu den Depotumsätzen.",
+        "useBank": "Als Kontoauszüge öffnen",
+        "useBroker": "Als Depotumsätze öffnen"
+      }
+    },
+    "api": {
+      "missingFile": "Datei fehlt",
+      "fileTooLarge": "Datei überschreitet das Limit von {limit}",
+      "rateLimit": "Ratenlimit erreicht ({max} pro {minutes} Min.). Bitte kurz warten.",
+      "missingJobId": "jobId fehlt",
+      "notFound": "Nicht gefunden",
+      "importStarted": "Import gestartet",
+      "portfolioImportStarted": "Portfolio-Import gestartet",
+      "brokerConversionFailed": "Depot-Konvertierung fehlgeschlagen",
+      "cashRequiredFields": "Bargeldkonto, Saldo und Stichtag sind erforderlich",
+      "serverError": "Etwas ist schiefgelaufen — bitte gleich noch einmal versuchen",
+      "snapshotFailed": "Stand konnte nicht gespeichert werden",
+      "cashCsvParseFailed": "Bargeld-Datei konnte nicht gelesen werden",
+      "cashCsvCommitGuard": "Bargeld-Import läuft über den Portfolio-Import — hier nur Vorschau",
+      "balanceMustBePositive": "Gültigen Saldo eingeben",
+      "dateMustBeIso": "Datum muss JJJJ-MM-TT sein",
+      "accountNotFound": "Konto nicht gefunden",
+      "cashAccountOnly": "Schneller Saldenstand gilt nur für Bargeldkonten",
+      "cashAccountNotEur": "Bargeldsaldo gilt nur in EUR. Nutze ein EUR-Girokonto.",
+      "cardAccountNotPositive": "Ein Kreditkartenkonto darf keinen positiven Giro-Saldo übernehmen",
+      "cardStatementOnGiro": "Das ist eine Kreditkartenabrechnung. Sie darf keinen Giro-Saldo setzen. Wähle das Kreditkartenkonto.",
+      "fxRateMissing": "Für dieses Datum ist kein EUR-Wechselkurs verfügbar. Wähle ein anderes Stichtagsdatum.",
+      "staleAsOf": "Für dieses Konto ist schon ein neuerer Bargeldstand gespeichert. Bestätige, um ihn mit diesem älteren Datum zu überschreiben."
+    },
+    "cash": {
+      "emptyTitle": "Noch kein Bargeld-Konto",
+      "emptyDescription": "Zuerst unter Konten ein Girokonto anlegen",
+      "addAccountCta": "Konten öffnen",
+      "title": "Bargeld-Saldo aktualisieren",
+      "description": "Nur der Gesamtsaldo für die Übersicht — keine Umsätze",
+      "accountLabel": "Konto",
+      "balanceLabel": "Saldo (€)",
+      "balancePlaceholder": "12.450,00",
+      "dateLabel": "Stichtag",
+      "saving": "Speichern…",
+      "saveBalance": "Saldo speichern",
+      "savedMessage": "Saldo in der Übersicht aktualisiert",
+      "savedTitle": "Bargeld-Saldo gespeichert",
+      "balanceUpdatedMessage": "Bargeld-Saldo auf €{amount} aktualisiert",
+      "pickAccount": "Konto wählen",
+      "invalidBalance": "Gültigen Saldo eingeben",
+      "saveFailed": "Speichern fehlgeschlagen",
+      "defaultAccountName": "Geld",
+      "logbookNotesSnapshot": "Bargeld-Saldo-Stand",
+      "logbookNotesStatementClosing": "Auszugs-Endsaldo",
+      "staleConfirm": "Für dieses Konto ist schon ein neuerer Bargeldstand gespeichert. Bestätige, um ihn mit diesem älteren Datum zu überschreiben.",
+      "staleTitle": "Neueren Stand überschreiben?",
+      "staleCancel": "Neueren Stand behalten",
+      "staleForce": "Überschreiben",
+      "openingPrevious": "vorher {amount} € @ {date}"
+    },
+    "confirm": {
+      "impactTitle": "Import-Auswirkung",
+      "impactDescriptionOne": "{fileName}",
+      "impactDescriptionMany": "{fileName} · {tabCount} Tabs",
+      "estAum": "Gesch. Vermögen {amount}",
+      "counts": {
+        "accounts": "Konten",
+        "holdings": "Positionen",
+        "transactions": "Depotumsätze",
+        "closed": "Geschlossene Positionen",
+        "dividends": "Dividenden",
+        "budget": "Budget-Zeilen",
+        "aum": "Vermögensstände",
+        "momentum": "Momentum-Signale"
+      },
+      "duplicatesTitle": "Doppelte Transaktionen",
+      "duplicatesWorkbookOne": "1 doppelte Zeile in der Datei",
+      "duplicatesWorkbookMany": "{count} doppelte Zeilen in der Datei",
+      "duplicatesExisting": "{count} bereits in deinen Depotumsätzen",
+      "duplicatesSuffix": "Übersprungen bei gleichem Datum, Typ, Menge und Betrag. Eine Auftrags-Nr. hat Vorrang, auch wenn der Depotname abweicht.",
+      "rowReviewTitle": "Zeilenprüfung",
+      "rowReviewDescription": "Jede Zeile in deiner Auswahl — markiert, wenn Zahlen oder Daten inkonsistent wirken. Übersprungene und verdächtige Zeilen werden vom Import ausgeschlossen.",
+      "suspiciousRowsOne": "1 verdächtige Zeile wird nicht importiert",
+      "suspiciousRowsMany": "{count} verdächtige Zeilen werden nicht importiert",
+      "holdingsSyncTitle": "Positionen-Abgleich",
+      "holdingsAck": "Ich verstehe, dass Positionen, die nicht in dieser Datei sind, aus meinen Positionen entfernt werden",
+      "warningsAckOne": "1 Warnung — ich habe Parser-Warnungen geprüft und möchte trotzdem importieren",
+      "warningsAckMany": "{count} Warnungen — ich habe Parser-Warnungen geprüft und möchte trotzdem importieren",
+      "manualDuplicatesTitle": "Mögliche Treffer zur Prüfung",
+      "manualDuplicatesOne": "1 Zeile könnte zu einem Depotumsatz passen",
+      "manualDuplicatesMany": "{count} Zeilen könnten zu Depotumsätzen passen",
+      "manualDuplicatesSuffix": " — in der Zeilenprüfung prüfen",
+      "duplicatesSummary": "{importable} neu · {existing} schon da",
+      "duplicatesSummaryAllExisting": "Nichts Neues · {existing} schon da"
+    },
+    "success": {
+      "importComplete": "Import abgeschlossen",
+      "logbookImported": "Depotumsätze importiert",
+      "combinedMessage": "Depotumsätze und Jahresend-Stände sind gespeichert",
+      "logbookMessage": "Positionen auf der Übersicht und Beobachtung neu aufgebaut",
+      "aumUpdated": "+{amount} Portfoliowert · Vermögen aktualisiert",
+      "stats": {
+        "transactionsImported": "Transaktionen importiert",
+        "duplicatesSkipped": "Duplikate übersprungen",
+        "accounts": "Konten",
+        "holdingsTab": "Positionen-Tab"
+      },
+      "stalePositionsRemovedOne": "1 veraltete Position beim Abgleich entfernt",
+      "stalePositionsRemovedMany": "{count} veraltete Positionen beim Abgleich entfernt",
+      "yearEndTitle": "Jahresend-Vermögen importiert",
+      "yearEndSummary": "{imported} neu · {updated} aktualisiert · {skipped} übersprungen",
+      "openBridge": "Übersicht öffnen",
+      "viewFleet": "Positionen anzeigen",
+      "viewLogbook": "Depotumsätze anzeigen",
+      "yearEndAum": "Jahresend-Vermögen",
+      "refreshPrices": "Kurse aktualisieren",
+      "footer": "Importiert aus {fileName} · Tagesänderung kann veraltet bleiben, bis du Preise aktualisierst",
+      "defaultFilename": "Arbeitsmappe"
+    },
+    "progress": {
+      "parsing": "Arbeitsmappe wird geparst",
+      "validating": "Zuordnung wird validiert",
+      "importing": "Depotumsätze werden gespeichert",
+      "completed": "Import abgeschlossen",
+      "failed": "Import fehlgeschlagen",
+      "step": "Schritt: {step}",
+      "rowsProcessed": "{imported} / {total} Zeilen verarbeitet",
+      "largeWorkbookHint": "Große Arbeitsmappen können bis zu einer Minute dauern — Tab geöffnet lassen"
+    },
+    "issues": {
+      "clean": "Keine Parser-Probleme erkannt — Tab-Zuordnung sieht sauber aus",
+      "filters": {
+        "all": "alle",
+        "blocking": "blockierend",
+        "warning": "Warnung"
+      },
+      "severity": {
+        "blocking": "Blockierend",
+        "warning": "Warnung",
+        "info": "Hinweis"
+      },
+      "emptyFilter": "Keine Probleme in diesem Filter",
+      "fixPrefix": "Beheben: {fix}",
+      "table": {
+        "severity": "Schweregrad",
+        "sheet": "Tab",
+        "row": "Zeile",
+        "issue": "Problem"
+      },
+      "workbookTab": "Arbeitsmappe"
+    },
+    "rowReview": {
+      "empty": "Keine Zeilendaten für ausgewählte Tabs",
+      "stats": {
+        "clean": "{count} sauber",
+        "info": "{count} Hinweise",
+        "excluded": "{count} ausgeschlossen",
+        "skipped": "{count} übersprungen",
+        "importing": "{count} neu",
+        "allReady": "{count} Zeilen bereit zum Import",
+        "readyWithSkips": "{importing} neu · {skipped} bereits in Depotumsätzen"
+      },
+      "filters": {
+        "all": "alle",
+        "nonClean": "Nicht sauber",
+        "excluded": "Ausgeschlossen",
+        "duplicates": "Duplikate",
+        "skipped": "übersprungen"
+      },
+      "filterBySheetAria": "Nach Tab filtern",
+      "allSheets": "Alle Tabs",
+      "showingRows": "{shown} von {filtered} Zeilen angezeigt",
+      "showingRowsTotal": " ({total} gesamt in Auswahl)",
+      "emptyFilter": "Keine Zeilen passen zu diesem Filter",
+      "status": {
+        "clean": "Sauber",
+        "info": "Hinweis",
+        "excluded": "Ausgeschlossen",
+        "skipped": "Übersprungen"
+      },
+      "table": {
+        "status": "Status",
+        "sheet": "Tab",
+        "row": "Zeile",
+        "summary": "Zusammenfassung",
+        "flags": "Markierungen",
+        "ticker": "Ticker",
+        "wkn": "WKN",
+        "isin": "ISIN"
+      },
+      "previous": "Zurück",
+      "next": "Weiter",
+      "page": "Seite {current} / {total}"
+    },
+    "columnMapper": {
+      "title": "Spalten-Mapper",
+      "description": "Datei-Header zuordnen — Auto-Erkennung füllt gängige deutsche und englische Bezeichnungen vor",
+      "notMapped": "— nicht zugeordnet —",
+      "roles": {
+        "date": "Datum",
+        "type": "Typ",
+        "symbol": "Ticker",
+        "name": "Wertpapiername",
+        "isin": "ISIN",
+        "qty": "Menge",
+        "price": "Preis",
+        "amount": "Betrag",
+        "fee": "Gebühr",
+        "account": "Konto",
+        "wkn": "WKN"
+      }
+    },
+    "transactionAccounts": {
+      "title": "Konto",
+      "description": "Wohin die Umsätze gehören",
+      "createAccountFirst": "Leg mindestens ein Depot unter Konten an, bevor du Umsätze importierst",
+      "transactionCountOne": "1 Transaktion",
+      "transactionCountMany": "{count} Transaktionen",
+      "workbookAccountColumn": "Arbeitsmappen-Kontospalte",
+      "rowsMissingAccount": "Zeilen ohne Kontoname",
+      "selectAccount": "Konto wählen…",
+      "fleetAccountAria": "Konto für {account}",
+      "unassigned": "(Kein Konto in der Datei)",
+      "multiDepotHint": "Mehrere Depots passen — eines wählen",
+      "candidateAccounts": "Wahrscheinlich: {names}",
+      "selectDepot": "Depot wählen…",
+      "sourceDepot": "Depot {number}",
+      "sourceCaption": "Aus der Datei",
+      "confirmTarget": "{count} neue Umsätze auf {account}",
+      "confirmTargetOne": "1 neuer Umsatz auf {account}",
+      "confirmNoNew": "Keine neuen Umsätze auf {account}",
+      "confirmChooseDepot": "Depot wählen — die Datei nennt kein eindeutiges Konto",
+      "showFileRows": "Zeilen in der Datei",
+      "hideFileRows": "Zeilen ausblenden"
+    },
+    "yearEndAum": {
+      "title": "Jahresend-Vermögen",
+      "advanced": "Erweitert",
+      "snapshotsOne": "1 Stand",
+      "snapshotsMany": "{count} Stände",
+      "description": "Bestätigte 31.-Dez.-Summen (Aktien, BTC, Bargeld, Steuererstattung) — füllen das Jahresend-Archiv; ändern weder das aktuelle Vermögen noch die Depotumsätze",
+      "included": "Enthalten",
+      "snapshotPreview": "Stand-Vorschau",
+      "confirmSummaryOneUpdate": "{newCount} neu · 1 Aktualisierung · Zeilen-Overrides berücksichtigt",
+      "confirmSummaryManyUpdates": "{newCount} neu · {updateCount} Aktualisierungen · Zeilen-Overrides berücksichtigt",
+      "helpLink": "So funktioniert der Jahresend-Import",
+      "helpLinkAria": "Hilfe zum Jahresend-Import öffnen"
+    },
+    "quickImport": {
+      "fabLabel": "Depotumsätze importieren",
+      "fabAria": "Depotumsätze importieren",
+      "shortcut": "⌘⇧I",
+      "title": "Depotumsätze importieren",
+      "defaultDescription": "CSV-Depotumsätze — nicht Depotbestand",
+      "analyzingFile": "Datei wird analysiert…",
+      "back": "Zurück",
+      "importToLogbook": "Depotumsätze importieren",
+      "importToAccount": "{count} Umsätze auf {account} importieren",
+      "importToAccountOne": "1 Umsatz auf {account} importieren",
+      "importNoNew": "Keine neuen Umsätze",
+      "logbookUpdated": "Depotumsätze aktualisiert",
+      "logbookUpdatedDescription": "Der Depotbestand folgt aus den importierten Umsätzen",
+      "done": "Fertig",
+      "helpLink": "So funktioniert der Import",
+      "helpLinkAria": "Hilfe zum Depotumsatz-Import öffnen"
+    },
+    "preview": {
+      "logbookSummary": "{total} Transaktionen · {importable} neu · {duplicates} Duplikate übersprungen · {manual} mögliche manuelle Treffer · {mappedAccounts} Konten zugeordnet"
+    },
+    "lastImport": {
+      "recently": "kürzlich",
+      "today": "heute",
+      "yesterday": "gestern",
+      "daysAgo": "vor {days} Tagen",
+      "weeksAgo": "vor {weeks} Wochen",
+      "monthsAgo": "vor {months} Monaten"
+    },
+    "prep": {
+      "westaraReady": "Westara-Import — bereit zur Vorschau",
+      "westaraRestore": "Westara-JSON-Wiederherstellung — {count} Umsätze zugeordnet",
+      "brokerMapped": "{broker}-Export-Datei — {count} Umsätze zugeordnet",
+      "csvMapped": "CSV zugeordnet — {count} Umsätze",
+      "etoroMapped": "eToro-CSV — {count} Umsätze zugeordnet",
+      "etoroMappedSkipped": "eToro-CSV — {count} Umsätze zugeordnet, {skipped} CFD-/Hebel-/Copy-Zeilen übersprungen",
+      "robinhoodMapped": "Robinhood-CSV — {count} Umsätze zugeordnet",
+      "robinhoodMappedSkipped": "Robinhood-CSV — {count} Umsätze zugeordnet, {skipped} Zeilen übersprungen"
+    },
+    "transactionTypes": {
+      "buy": "Kauf",
+      "sell": "Verkauf",
+      "dividend": "Dividende",
+      "stock_split": "Aktiensplit",
+      "transfer_in": "Transfer rein",
+      "transfer_out": "Transfer raus",
+      "fee": "Gebühr",
+      "opening_balance": "Eröffnungssaldo"
+    },
+    "rowFlags": {
+      "info_ticker_inferred": "Ticker {symbol} aus „{from}“ abgeleitet",
+      "info_account_assignment_required": "Kein Konto in der Datei — vor dem Import einem Konto zuordnen",
+      "info_workbook_account": "Konto „{account}“ in der Datei — vor dem Import einem Konto zuordnen",
+      "suspicious_zero_qty": "{type} mit Menge 0",
+      "suspicious_amount_mismatch": "Betrag {amount} ≠ Menge × Kurs ({notional})",
+      "suspicious_fee_exceeds_amount": "Gebühr {fee} übersteigt den Umsatzwert {gross}",
+      "suspicious_tax_exceeds_amount": "Steuer {tax} übersteigt den Umsatzwert {gross}",
+      "suspicious_future_date": "Buchungsdatum {date} liegt in der Zukunft",
+      "suspicious_future_payment_date": "Zahlungstermin {date} liegt in der Zukunft",
+      "info_fx_default": "Währung {currency} (nicht EUR) mit FX-Kurs 1 — EUR-Betrag kann geschätzt sein",
+      "info_stock_split": "{label} · Aktiensplit",
+      "info_stock_split_ratio": "{label} · {ratio}",
+      "suspicious_negative_qty": "Negative Menge",
+      "suspicious_market_value_mismatch": "Marktwert {marketValue} ≠ Menge × letzter Kurs ({expected})",
+      "suspicious_cost_basis_mismatch": "Einstand {costBasis} ≠ Menge × Ø-Kosten ({expected})",
+      "info_derived_value": "Marktwert fehlt — Position kann unvollständig sein",
+      "suspicious_close_before_open": "Schlussdatum {closeDate} liegt vor dem Eröffnungsdatum {openDate}",
+      "suspicious_realized_pnl_mismatch": "Realisiertes Ergebnis {pnl} ≠ Erlös − Einstand ({expected})",
+      "suspicious_holding_days_mismatch": "Haltedauer {days} ≠ Zeitraum ({diff} Tage)",
+      "suspicious_withholding_exceeds_gross": "Quellensteuer {withholding} übersteigt Brutto {gross}",
+      "duplicate_workbook": "Duplikat in der Datei — gleicher Fingerabdruck oder Order-ID wie eine frühere Zeile",
+      "duplicate_existing": "Schon in den Depotumsätzen — Treffer über Datum, Betrag, Menge (und Order-ID, wenn vorhanden)",
+      "duplicate_manual": "Mögliche Übereinstimmung mit einem gebuchten Umsatz — vor dem Import prüfen, um Doppelzählung zu vermeiden",
+      "suspicious_aum_holdings_drift": "Letztes Vermögen ({aum}) weicht um >5 % vom Positionswert ({holdings}) ab"
+    },
+    "toasts": {
+      "yearEndFailedTitle": "Jahresend-Vermögen-Import fehlgeschlagen",
+      "yearEndFailedDescription": "Arbeitsmappen-Import erfolgreich; erneut unter Berichte → Jahresend → Import versuchen",
+      "yearEndSummary": "Jahresend-Vermögen: {summary}",
+      "importComplete": "Import abgeschlossen",
+      "resultAdded": "{count, plural, one {neuer Depotumsatz} other {neue Depotumsätze}}",
+      "resultSkipped": "{count, plural, one {schon vorhanden, übersprungen} other {schon vorhanden, übersprungen}}",
+      "resultRemoved": "{count, plural, one {Position entfernt} other {Positionen entfernt}}",
+      "resultYearNew": "Jahresende neu",
+      "resultYearUpdated": "Jahresende aktualisiert",
+      "resultYearSkipped": "Jahresende übersprungen",
+      "resultNothingTitle": "Nichts importiert",
+      "resultUnknownAccount": "{count, plural, one {Zeile übersprungen, Konto nicht bei dir} other {Zeilen übersprungen, Konto nicht bei dir}}",
+      "resultMissingFx": "{count, plural, one {Zeile übersprungen, kein Wechselkurs} other {Zeilen übersprungen, kein Wechselkurs}}",
+      "resultErrors": "{count, plural, one {Zeile nicht importiert} other {Zeilen nicht importiert}}",
+      "importFailed": "Import fehlgeschlagen",
+      "importFailedDescription": "Nach Behebung der Arbeitsmappen-Probleme erneut versuchen",
+      "importFailedFileDescription": "Nach Behebung der Datei-Probleme erneut versuchen",
+      "fileTooLarge": "Datei überschreitet das Limit von {maxSize}",
+      "brokerDetected": "{broker} erkannt",
+      "fileConverted": "Datei konvertiert",
+      "previewFailed": "Vorschau fehlgeschlagen",
+      "clipboardEmpty": "Zwischenablage ist leer",
+      "clipboardFailed": "Zwischenablage konnte nicht gelesen werden — stattdessen in eine Datei einfügen und hochladen",
+      "cannotImportTitle": "Import noch nicht möglich",
+      "noNewRowsTitle": "Import ohne neue Zeilen abgeschlossen",
+      "noNewRowsDescription": "Zeilen sind möglicherweise Duplikate oder die Hintergrundaufgabe hat nicht gespeichert"
+    },
+    "instrumentMap": {
+      "title": "Wertpapiere deinen Tickern zuordnen",
+      "description": "ISIN und WKN identifizieren das Papier. Der Ticker ist deine Bezeichnung in Depotumsätzen und Positionen — behalte den Namen, den du bereits nutzt, wenn wir eine Übereinstimmung finden.",
+      "yourTicker": "Dein Ticker",
+      "bankLabel": "Bank: {symbol}",
+      "tradeCountOne": "1 Depotumsatz",
+      "tradeCountMany": "{count} Depotumsätze",
+      "remappedHint": "über ID zugeordnet",
+      "priceListingSeed": "Kurs-Listing {listing}",
+      "matchKind": {
+        "existing": "Vorhanden",
+        "new": "Neu",
+        "provisional_id": "Bank-ID als Ticker — bei Bedarf umbenennen",
+        "ambiguous": "Ticker wählen"
+      }
+    }
+  }
+}

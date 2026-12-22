@@ -1,0 +1,96 @@
+{
+  "accounts": {
+    "types": {
+      "receivable": "Denaro prestato"
+    },
+    "typesList": {
+      "receivable": "Importo prestato"
+    },
+    "netWorthBand": {
+      "groups": {
+        "receivables": "Denaro prestato"
+      }
+    },
+    "receivables": {
+      "add": "Denaro prestato",
+      "who": "A chi?",
+      "whoPlaceholder": "Iniziali o soprannome",
+      "whoHint": "Bastano le iniziali o un soprannome",
+      "amount": "Importo",
+      "date": "Data",
+      "save": "Salva",
+      "more": "Altri dettagli",
+      "less": "Meno dettagli",
+      "plan": "Rimborso",
+      "planOneOff": "Una volta",
+      "planMonthly": "Mensile",
+      "planOpen": "Aperto",
+      "instalment": "Rata",
+      "from": "dal",
+      "dueOn": "Scadenza",
+      "interest": "Interessi",
+      "interestRate": "% annuo",
+      "note": "Nota",
+      "include": "Conta nel patrimonio",
+      "legal": "Westara registra ciò che Lei ha prestato. Non intermediamo e non concediamo crediti e non esigiamo nulla.",
+      "payment": "Pagamento ricevuto",
+      "book": "Registra",
+      "surplus": "Registra l'eccedenza come interessi ricevuti",
+      "stateOpen": "In corso",
+      "statePartly": "In parte restituito",
+      "stateRepaid": "Restituito",
+      "stateForgiven": "Condonato",
+      "stateWrittenOff": "Stornato",
+      "dueSince": "Rata aperta da {days, plural, one {# giorno} other {# giorni}}",
+      "overdueSince": "In ritardo da {days, plural, one {# giorno} other {# giorni}}",
+      "ofAmount": "di {amount}",
+      "since": "dal {date}",
+      "openWord": "aperto",
+      "nextRate": "Prossima rata",
+      "onDate": "il {date}",
+      "lent": "Prestato",
+      "received": "Ricevuto",
+      "stillOpen": "Aperto",
+      "done": "Chiuso",
+      "edit": "Modifica",
+      "forgive": "Segna come condonato",
+      "writeOff": "Segna come stornato",
+      "reopenWriteOff": "Annulla lo storno",
+      "reopenForgiven": "Annulla la condonazione",
+      "reopenWriteOffConfirm": "Lo storno viene tolto. L'importo aperto torna. I pagamenti restano.",
+      "reopenForgivenConfirm": "La condonazione viene tolta. L'importo aperto torna. I pagamenti restano.",
+      "remove": "Elimina",
+      "confirmEffect": "Non conta più nel patrimonio. Ricevuto finora: {amount}.",
+      "confirm": "Conferma",
+      "cancel": "Annulla",
+      "back": "Indietro",
+      "toast": "{amount} ricevuto · ancora {open} aperto",
+      "cap": "La tariffa Free include 2 importi aperti.",
+      "fxMissing": "Manca il cambio",
+      "currency": "Valuta",
+      "editTitle": "Importo prestato",
+      "addTitle": "Denaro prestato",
+      "deleteConfirm": "Rimuovere questo importo?",
+      "menu": "Altre azioni",
+      "timeline": "Pagamenti",
+      "eventPayout": "Versato",
+      "eventRepayment": "Rimborso",
+      "eventInterest": "Interessi ricevuti",
+      "eventForgiveness": "Condonato",
+      "eventWriteOff": "Stornato",
+      "eventAdjustment": "Rettifica",
+      "planned": "Previsto",
+      "repaidOn": "Restituito il {date}",
+      "payoutLocked": "Importo e data restano dopo un pagamento registrato.",
+      "closeAmount": "Importo",
+      "couldNotSave": "Salvataggio non riuscito."
+    }
+  },
+  "bridge": {
+    "kpi": {
+      "accountsTypeMany": {
+        "receivable": "Importi prestati"
+      }
+    }
+  }
+}

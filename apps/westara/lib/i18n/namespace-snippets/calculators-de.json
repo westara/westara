@@ -1,0 +1,298 @@
+{
+  "calculators": {
+    "nav": {
+      "ariaLabel": "Rechner",
+      "tabs": {
+        "fire": {
+          "label": "FIRE",
+          "ariaLabel": "Finanzielle Unabhängigkeit (FIRE), Veranschaulichung"
+        },
+        "loan": {
+          "label": "Kredit",
+          "ariaLabel": "Kreditrechner: Rate, Zinsen, Restschuld"
+        },
+        "investment": {
+          "label": "Investition",
+          "ariaLabel": "Investitionsrechner: Wert heute, Rendite, Amortisation"
+        }
+      }
+    },
+    "fire": {
+      "intro": "Eine Veranschaulichung aus deinen eigenen Zahlen. Entnahmerate und Rendite wählst du selbst. Westara gibt keine Werte vor.",
+      "inputsTitle": "Deine Annahmen",
+      "resultsTitle": "Veranschaulichung",
+      "basis": {
+        "aria": "Startvermögen",
+        "liquid": "Geld, Wertpapiere, Bitcoin",
+        "withSachwerte": "Plus Sachwerte",
+        "hint": "Startvermögen: {amount}"
+      },
+      "incomplete": "Für mindestens eine Position oder Immobilie fehlt ein Kurs. Das Startvermögen ist unvollständig.",
+      "inputs": {
+        "annualSpend": "Ausgaben pro Jahr",
+        "annualSpendFill": "Budget",
+        "annualSpendFillAria": "Jahresdurchschnitt aus deinem Budget eintragen",
+        "annualSpendHint": "Ø {amount} pro Monat aus den letzten {months} Monaten im Budget",
+        "annualSpendNoData": "Dein Budget hat weniger als 3 abgeschlossene Monate mit Istwerten. Trag einen Jahresbetrag ein.",
+        "monthlySaving": "Sparrate pro Monat",
+        "monthlySavingFill": "Budget",
+        "monthlySavingFillAria": "Ø Einnahmen minus Ø Ausgaben aus dem Budget eintragen",
+        "monthlySavingHint": "Ø Einnahmen minus Ø Ausgaben im Budget: {amount} pro Monat",
+        "withdrawalRate": "Entnahmerate pro Jahr",
+        "withdrawalRateHint": "Die Rate wählst du selbst. Westara gibt keine vor.",
+        "realReturn": "Reale Rendite pro Jahr (optional)",
+        "realReturnHint": "Leer heißt: gleichmäßiges Tempo ohne Rendite.",
+        "targetYears": "Ziel in Jahren (optional)",
+        "targetYearsHint": "Zeigt die Sparrate, die die Lücke in dieser Zeit schließt."
+      },
+      "issues": {
+        "spend_missing": "Trag deine Ausgaben pro Jahr ein.",
+        "rate_missing": "Trag eine Entnahmerate ein, um die Veranschaulichung zu sehen.",
+        "rate_out_of_range": "Die Entnahmerate muss über 0 % und höchstens 20 % sein.",
+        "return_out_of_range": "Die Rendite muss zwischen −10 % und 20 % liegen.",
+        "target_years_out_of_range": "Das Ziel muss zwischen 1 und 100 Jahren liegen."
+      },
+      "results": {
+        "target": "Zielvermögen",
+        "targetHint": "Ausgaben pro Jahr ÷ Entnahmerate",
+        "gap": "Lücke",
+        "gapHint": "Zielvermögen minus Startvermögen",
+        "years": "Jahre bei deiner Sparrate",
+        "yearsHint": "Mit der Sparrate und Rendite, die du eingetragen hast",
+        "yearsValue": "{years} Jahre",
+        "reached": "Erreicht",
+        "never": "Mit dieser Sparrate nicht erreicht",
+        "beyond": "Mehr als {max} Jahre",
+        "monthlyNeeded": "Sparrate für {years} Jahre",
+        "monthlyNeededHint": "Schließt die Lücke mit deiner eingetragenen Rendite"
+      },
+      "cards": {
+        "reserve": "Notgroschen",
+        "reserveValue": "{months} Monate",
+        "reserveHint": "Geld ÷ Ø Ausgaben pro Monat",
+        "reserveNoData": "Braucht 3 abgeschlossene Monate mit Istwerten im Budget",
+        "reserveCash": "Geld",
+        "reserveSpending": "Ø Ausgaben pro Monat",
+        "fees": "Gebühren, letzte 12 Monate",
+        "feesHint": "{pct} von Wertpapieren und Bitcoin · seit {date}",
+        "feesHintNoInvested": "Im Logbuch gebucht seit {date}",
+        "title": "Aus deinen Büchern",
+        "details": "Details",
+        "feesOnTrades": "Bei Käufen und Verkäufen",
+        "feesBookings": "Gebührenbuchungen",
+        "byAccount": "Nach Konto",
+        "otherAccounts": "Weitere Konten ({count})",
+        "feesLogNote": "Links öffnen {page} für {years}."
+      },
+      "disclaimer": "Eine Veranschaulichung aus deinen eigenen Eingaben, kein Versprechen. Ohne Rente, Steuern oder Inflation, außer deine Rendite berücksichtigt sie. Keine Anlageberatung.",
+      "formulasLegend": "A jährliche Ausgaben · w Entnahmerate · W Startvermögen · S monatliche Sparrate · i monatliche Realrendite = (1 + jährliche Realrendite)^(1/12) − 1 · n Monate, für die Sparrate: Ziel in Jahren × 12. Ohne Rendite: n = G ÷ S."
+    },
+    "loan": {
+      "intro": "Ein Kredit mit einer festen Monatsrate aus Zins und Tilgung (Annuität). Den Zinssatz trägst du selbst ein. Westara gibt keine Werte vor.",
+      "inputsTitle": "Dein Kredit",
+      "resultsTitle": "Veranschaulichung",
+      "mode": {
+        "aria": "Berechnen aus",
+        "term": "Laufzeit",
+        "payment": "Monatsrate"
+      },
+      "inputs": {
+        "principal": "Kreditbetrag",
+        "rate": "Zinssatz pro Jahr",
+        "rateHint": "Der Sollzins aus dem Angebot. Du wählst ihn selbst.",
+        "termYears": "Laufzeit in Jahren",
+        "termYearsHint": "Bis der Kredit ganz getilgt ist",
+        "monthlyPayment": "Monatsrate",
+        "monthlyPaymentHint": "Zins und Tilgung zusammen",
+        "fixedYears": "Zinsbindung in Jahren (optional)",
+        "fixedYearsHint": "Zeigt die Restschuld, wenn die Zinsbindung endet."
+      },
+      "issues": {
+        "principal_missing": "Trag den Kreditbetrag ein.",
+        "rate_missing": "Trag einen Zinssatz ein, um die Veranschaulichung zu sehen.",
+        "rate_out_of_range": "Der Zinssatz muss zwischen 0 % und 30 % liegen.",
+        "term_missing": "Trag eine Laufzeit in Jahren ein.",
+        "term_out_of_range": "Der Kredit muss zwischen 1 Monat und 50 Jahren getilgt sein.",
+        "payment_missing": "Trag eine Monatsrate ein.",
+        "payment_too_low": "Die Rate deckt die Zinsen nicht. Der Kredit wird nie getilgt.",
+        "fixed_years_out_of_range": "Die Zinsbindung muss über 0 und höchstens 50 Jahre lang sein."
+      },
+      "results": {
+        "payment": "Monatsrate",
+        "paymentHint": "Zins und Tilgung, jeden Monat gleich",
+        "duration": "Getilgt in",
+        "durationValue": "{years} Jahren",
+        "durationHint": "{months} Monatsraten, die letzte kann kleiner sein",
+        "totalInterest": "Zinsen gesamt",
+        "totalInterestHint": "Über die ganze Laufzeit",
+        "totalPaid": "Gezahlt gesamt",
+        "totalPaidHint": "Kreditbetrag plus Zinsen",
+        "balanceAfterFixed": "Restschuld nach {years} Jahren",
+        "balanceAfterFixedHint": "Bis dahin {interest} Zinsen gezahlt"
+      },
+      "chart": {
+        "title": "Zinsen und Tilgung pro Jahr",
+        "interest": "Zinsen",
+        "repayment": "Tilgung",
+        "aria": "Zinsen und Tilgung pro Jahr über {years} Jahre. Zinsen gesamt {interest}."
+      },
+      "table": {
+        "title": "Tilgungsverlauf",
+        "year": "Jahr",
+        "payment": "Gezahlt",
+        "interest": "Zinsen",
+        "repayment": "Tilgung",
+        "balance": "Restschuld"
+      },
+      "disclaimer": "Eine Veranschaulichung eines üblichen Annuitätenkredits aus deinen Eingaben, kein Angebot. Echte Kredite können abweichen: Gebühren, Sondertilgungen, Zinsänderungen und Zahltage. Keine Finanzberatung.",
+      "help": {
+        "rate": "Der Nominalzins pro Jahr aus dem Angebot. Jeden Monat fällt ein Zwölftel davon auf die Restschuld an.",
+        "payment": "Jeden Monat derselbe Betrag. Anfangs ist das meiste davon Zins; sinkt die Restschuld, geht mehr in die Tilgung.",
+        "balanceAfterFixed": "Was beim Ende der Zinsbindung noch offen ist. Dieser Betrag wird meist zum dann angebotenen Zins anschlussfinanziert.",
+        "chart": "Jeder Balken ist ein Jahr Zahlungen: unten Tilgung, oben Zins. Mit Zinsbindung markiert eine gestrichelte Linie ihr Ende."
+      },
+      "formulasLegend": "P Kreditbetrag · i = Jahreszins ÷ 12 · n Monate · A Monatsrate · B Restschuld zu Monatsbeginn. Bei 0 %: A = P ÷ n."
+    },
+    "investment": {
+      "intro": "Ein Teil des Preises auf Kredit, der Rest aus eigenem Geld, dann ein jährlicher Nettozufluss. Zeigt, was dir nach den Kreditraten bleibt und was das heute wert ist, gemessen an der Rendite, die du verlangst. Westara gibt keine Werte vor.",
+      "inputsTitle": "Deine Investition",
+      "resultsTitle": "Veranschaulichung",
+      "sections": {
+        "financing": "Preis und Kredit",
+        "inflows": "Zuflüsse",
+        "valuation": "Rendite und Abzinsung",
+        "sensitivity": "Sensitivität (optional)"
+      },
+      "inflowMode": {
+        "aria": "Zufluss",
+        "steady": "Jedes Jahr gleich",
+        "perYear": "Pro Jahr"
+      },
+      "discountBasis": {
+        "aria": "Abzinsen mit",
+        "equity": "Eigenkapitalkosten",
+        "wacc": "WACC",
+        "equityHint": "Der Wert heute zinst ab, was dir nach dem Kredit bleibt, mit deinen Eigenkapitalkosten.",
+        "waccHint": "Der Wert heute zinst mit dem WACC ab, wie das alte Partnerportal. Die Kreditkosten zählen dann in den Zahlungen und im Zinssatz."
+      },
+      "inputs": {
+        "investment": "Preis oder Investitionssumme",
+        "investmentHint": "Alles, was du am Anfang zahlst",
+        "loanShare": "Anteil auf Kredit (optional)",
+        "loanShareHint": "Leer heißt: kein Kredit, alles aus eigenem Geld.",
+        "loanRate": "Kreditzins pro Jahr",
+        "loanRateHint": "Der Sollzins aus dem Angebot",
+        "loanTerm": "Kreditlaufzeit in Jahren",
+        "loanTermHint": "Läuft er länger als die Zuflüsse, wird der Rest im letzten Jahr getilgt.",
+        "bankFee": "Bankgebühr (optional)",
+        "bankFeeHint": "Einmalig, in Prozent des Kredits, am Anfang gezahlt",
+        "annualInflow": "Nettozufluss im 1. Jahr",
+        "annualInflowHint": "Pro Jahr nach laufenden Kosten, zum Beispiel Miete minus Kosten",
+        "years": "Jahre",
+        "yearsHint": "Wie lange der Zufluss läuft",
+        "growth": "Jährliches Wachstum oder Inflation (optional)",
+        "growthHint": "Gilt ab dem 2. Jahr, zum Beispiel Mieterhöhungen oder Inflation. Leer heißt: gleichbleibend.",
+        "residual": "Verkaufswert am Ende (optional)",
+        "residualHint": "Kommt zum letzten Jahr hinzu",
+        "perYearHint": "Vor Wachstum: das Wachstum unten kommt ab dem 2. Jahr dazu.",
+        "perYearNeedsYears": "Trag zuerst die Jahre ein, dann gibt es ein Feld pro Jahr.",
+        "perYearLabel": "Jahr {year}",
+        "costOfEquity": "Eigenkapitalkosten pro Jahr",
+        "costOfEquityHint": "Die Rendite, die dein eigenes Geld verdienen soll. Du wählst sie selbst.",
+        "taxRate": "Steuersatz (optional)",
+        "taxRateHint": "Nur für den WACC: Kreditzinsen senken die Steuer. Leer heißt: keine.",
+        "sensitivityHint": "Wachstum von, bis und Anzahl Schritte für die Tabelle unten. Leer zeigt dein Wachstum ±2 Punkte.",
+        "sensitivityFrom": "Von",
+        "sensitivityTo": "Bis",
+        "sensitivitySteps": "Schritte"
+      },
+      "issues": {
+        "investment_missing": "Trag den Preis oder die Investitionssumme ein.",
+        "inflow_missing": "Trag den Nettozufluss ein, bei „Pro Jahr“ für jedes Jahr.",
+        "years_missing": "Trag ein, wie viele Jahre der Zufluss läuft.",
+        "years_out_of_range": "Der Zufluss muss zwischen 1 und 50 Jahren laufen.",
+        "loan_share_out_of_range": "Der Kreditanteil muss zwischen 0 % und 100 % liegen.",
+        "loan_rate_missing": "Trag den Kreditzins ein.",
+        "loan_rate_out_of_range": "Der Kreditzins muss zwischen 0 % und 30 % liegen.",
+        "loan_term_missing": "Trag die Kreditlaufzeit ein.",
+        "loan_term_out_of_range": "Die Kreditlaufzeit muss zwischen 1 und 50 Jahren liegen.",
+        "bank_fee_out_of_range": "Die Bankgebühr muss zwischen 0 % und 10 % liegen.",
+        "growth_out_of_range": "Das Wachstum muss zwischen −20 % und 20 % liegen.",
+        "residual_out_of_range": "Der Verkaufswert kann nicht negativ sein.",
+        "cost_of_equity_missing": "Trag deine Eigenkapitalkosten ein, um die Veranschaulichung zu sehen.",
+        "cost_of_equity_out_of_range": "Die Eigenkapitalkosten müssen zwischen 0 % und 50 % liegen.",
+        "tax_rate_out_of_range": "Der Steuersatz muss zwischen 0 % und 100 % liegen.",
+        "sensitivity_incomplete": "Für einen Sensitivitätsbereich trag Von, Bis und Schritte ein.",
+        "sensitivity_out_of_range": "Der Bereich muss von niedrig nach hoch laufen, zwischen −20 % und 20 %, in 2 bis 11 Schritten."
+      },
+      "results": {
+        "equity": "Dein eigenes Geld",
+        "equityHint": "{loan} auf Kredit · {fee} Bankgebühr",
+        "equityHintNoFee": "{loan} auf Kredit",
+        "equityHintNoLoan": "Kein Kredit",
+        "payment": "Monatliche Kreditrate",
+        "paymentHint": "{interest} Zinsen in den eingetragenen Jahren",
+        "npv": "Wert heute (Kapitalwert)",
+        "npvHint": "Deine Zahlungen, abgezinst mit deiner Zielrendite",
+        "irr": "Rendite deines Geldes (IZF)",
+        "irrHint": "Pro Jahr, nach den Kreditraten",
+        "irrNone": "Keine",
+        "irrNoneHint": "Deine Zahlungen wechseln nie von Minus zu Plus",
+        "payback": "Amortisation",
+        "paybackValue": "{years} Jahre",
+        "paybackNever": "Nicht innerhalb von {years} Jahren",
+        "paybackHint": "Wenn die laufende Summe ins Plus dreht",
+        "totalNet": "Dir bleibt gesamt",
+        "totalNetHint": "Alle Jahre zusammen, nicht abgezinst",
+        "wacc": "WACC",
+        "waccHint": "Wert heute abgezinst mit {rate}"
+      },
+      "chart": {
+        "title": "Was dir pro Jahr bleibt",
+        "net": "Netto pro Jahr",
+        "cumulative": "Laufende Summe",
+        "aria": "Netto-Zahlungen pro Jahr über {years} Jahre. Laufende Summe am Ende {total}."
+      },
+      "sensitivity": {
+        "title": "Wenn der Zufluss schneller oder langsamer wächst",
+        "growth": "Wachstum pro Jahr",
+        "npv": "Wert heute",
+        "irr": "IZF",
+        "yours": "deine Eingabe"
+      },
+      "table": {
+        "title": "Jahr für Jahr",
+        "year": "Jahr",
+        "start": "Start",
+        "inflow": "Zufluss",
+        "debtService": "Kreditraten",
+        "net": "Dir bleibt",
+        "cumulative": "Laufende Summe"
+      },
+      "disclaimer": "Eine Veranschaulichung aus deinen Eingaben, keine Prognose. Keine Steuern, außer dein Zufluss ist schon nach Steuern. Keine Anlageberatung.",
+      "help": {
+        "investment": "Der volle Betrag zu Beginn: Kaufpreis plus Aufbau, Ausstattung und einmalige Kosten. Der Kreditanteil unten bezieht sich auf diesen Betrag.",
+        "loanShare": "50 heißt: die Hälfte geliehen, die Hälfte aus eigenem Geld. Ein größerer Kredit braucht zu Beginn weniger eigenes Geld, bringt aber jedes Jahr Kreditraten.",
+        "loanRate": "Der Nominalzins pro Jahr. Jeden Monat fällt ein Zwölftel davon auf die Restschuld an; die Monatsrate aus Zins und Tilgung bleibt gleich.",
+        "bankFee": "Eine einmalige Gebühr auf den Kreditbetrag, zu Beginn fällig. Sie erhöht deinen Einsatz zu Beginn und die Kosten des Kredits.",
+        "annualInflow": "Was die Investition pro Jahr nach ihren laufenden Kosten einbringt, vor Kreditraten, zum Beispiel Miete minus Instandhaltung und Versicherung. Die Kreditraten zieht der Rechner separat ab.",
+        "growth": "Erhöht den Zufluss jedes Jahr ab dem 2. Jahr, zum Beispiel durch Mieterhöhungen oder Inflation. Die Sensitivitätstabelle zeigt dieselbe Rechnung mit anderen Raten.",
+        "costOfEquity": "Die Rendite, die du für dein eigenes Geld in diesem Projekt verlangst. Der Wert heute zinst deine Zahlungen mit diesem Satz ab: über null verdient das Projekt mehr, unter null weniger.",
+        "taxRate": "Kreditzinsen senken den steuerpflichtigen Gewinn, daher kostet der Kredit nach Steuern seinen Zins × (1 − Steuersatz). Nur für den WACC verwendet.",
+        "npv": "Die Zahlungen jedes Jahres samt deinem Einsatz zu Beginn, auf heute abgezinst und addiert. Über null bringen sie mehr als den verwendeten Satz, unter null weniger.",
+        "irr": "Der Jahressatz, bei dem der Wert heute deiner Zahlungen genau null ist, nach Kreditraten. Vergleiche ihn mit der Rendite, die du für dein eigenes Geld verlangst.",
+        "wacc": "Gewichtete durchschnittliche Kapitalkosten: deine verlangte Rendite auf den Eigenanteil und der Kreditzins nach Steuern auf den Kreditanteil, jeweils gewichtet mit ihrem Anteil am Preis.",
+        "equity": "Der Teil des Preises, den du selbst zahlst: Preis minus Kredit. Die Bankgebühr kommt zu Beginn dazu. Das ist das Geld, das im Risiko steht.",
+        "payment": "Feste Monatsrate aus Zins und Tilgung. Ist der monatliche Zufluss kleiner, muss die Differenz von woanders kommen.",
+        "chart": "Jahr 0 ist dein Einsatz zu Beginn. Jeder spätere Balken ist der Zufluss minus Kreditraten; die Linie ist die laufende Summe. Ein Balken unter null ist ein Jahr, in dem die Kreditraten größer sind als der Zufluss."
+      },
+      "formulasLegend": "C Preis · s Kreditanteil · f Bankgebühr · D Kredit · E dein eigenes Geld · F Bankgebühr in Euro · I₁ Nettozufluss im 1. Jahr · g jährliches Wachstum · R Verkaufswert, nur im letzten Jahr · Lₜ Kreditraten im Jahr t, im letzten Jahr plus die noch offene Restschuld · k Eigenkapitalkosten k_E oder WACC · i_D Kreditzins · τ Steuersatz · t Jahre, 0 = Start. Die Amortisation wird innerhalb des Jahres interpoliert."
+    },
+    "shared": {
+      "showAllYears": "Alle {count} Jahre zeigen",
+      "showFewerYears": "Weniger zeigen",
+      "about": "Info zu {label}",
+      "formulasTitle": "So wird gerechnet"
+    }
+  }
+}

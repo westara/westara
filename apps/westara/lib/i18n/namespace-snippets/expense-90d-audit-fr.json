@@ -1,0 +1,25 @@
+{
+  "expense90dAudit": {
+    "title": "À noter sur 90 jours",
+    "why": "Pourquoi ?",
+    "dismissAria": "Masquer cette note",
+    "reasons": {
+      "category_mover": "plus que sur les 90 jours précédents",
+      "spike": "au-dessus du montant habituel",
+      "new_recurring": "écart et montant proches"
+    },
+    "whyBody": {
+      "category_mover": "{current90} sur les 90 derniers jours. Les 90 jours précédents : {previous90}. Écart : {delta}.",
+      "spike": "{amount} ce mois-ci. Montant habituel sur les 90 jours précédents : {usual}.",
+      "new_recurring": "{count} opérations ce trimestre, environ {amount} au total, avec un écart et un montant proches."
+    },
+    "chips": {
+      "count": "{count}×"
+    },
+    "links": {
+      "category_mover": "Voir les opérations",
+      "spike": "Ouvrir l'opération",
+      "new_recurring": "Contrats"
+    }
+  }
+}

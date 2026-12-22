@@ -1,0 +1,24 @@
+{
+  "name": "@captain/entitlements-shared",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./catalog-shared": "./src/catalog-shared.ts",
+    "./plans-shared": "./src/plans-shared.ts",
+    "./merge-shared": "./src/merge-shared.ts",
+    "./error-payload-shared": "./src/error-payload-shared.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "pnpm --filter westara exec vitest run --config vitest.packages.config.ts packages/entitlements-shared",
+    "typecheck": "pnpm -w typecheck:packages"
+  },
+  "dependencies": {
+    "@captain/deployment-shared": "workspace:*"
+  }
+}

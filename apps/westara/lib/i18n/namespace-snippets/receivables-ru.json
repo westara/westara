@@ -1,0 +1,96 @@
+{
+  "accounts": {
+    "types": {
+      "receivable": "Деньги в долг"
+    },
+    "typesList": {
+      "receivable": "Долг вам"
+    },
+    "netWorthBand": {
+      "groups": {
+        "receivables": "Деньги в долг"
+      }
+    },
+    "receivables": {
+      "add": "Деньги в долг",
+      "who": "Кому?",
+      "whoPlaceholder": "Инициалы или короткое имя",
+      "whoHint": "Достаточно инициалов или короткого имени",
+      "amount": "Сумма",
+      "date": "Дата",
+      "save": "Сохранить",
+      "more": "Подробнее",
+      "less": "Скрыть подробности",
+      "plan": "Возврат",
+      "planOneOff": "Разово",
+      "planMonthly": "Ежемесячно",
+      "planOpen": "Без срока",
+      "instalment": "Платёж",
+      "from": "с",
+      "dueOn": "Срок",
+      "interest": "Проценты",
+      "interestRate": "% в год",
+      "note": "Заметка",
+      "include": "Учитывать в капитале",
+      "legal": "Westara фиксирует, что вы дали в долг. Мы не посредничаем, не выдаём кредиты и ничего не взыскиваем.",
+      "payment": "Платёж получен",
+      "book": "Записать",
+      "surplus": "Лишнее записать как полученные проценты",
+      "stateOpen": "Открыт",
+      "statePartly": "Частично возвращён",
+      "stateRepaid": "Возвращён",
+      "stateForgiven": "Прощён",
+      "stateWrittenOff": "Списан",
+      "dueSince": "Платёж открыт {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+      "overdueSince": "Просрочка {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+      "ofAmount": "из {amount}",
+      "since": "с {date}",
+      "openWord": "открыто",
+      "nextRate": "Следующий платёж",
+      "onDate": "{date}",
+      "lent": "Выдано",
+      "received": "Получено",
+      "stillOpen": "Открыто",
+      "done": "Закрытые",
+      "edit": "Изменить",
+      "forgive": "Отметить как прощённый",
+      "writeOff": "Отметить как списанный",
+      "reopenWriteOff": "Отменить списание",
+      "reopenForgiven": "Отменить прощение",
+      "reopenWriteOffConfirm": "Списание снимается. Открытая сумма возвращается. Платежи остаются.",
+      "reopenForgivenConfirm": "Прощение снимается. Открытая сумма возвращается. Платежи остаются.",
+      "remove": "Удалить",
+      "confirmEffect": "Больше не входит в капитал. Получено к этому моменту: {amount}.",
+      "confirm": "Подтвердить",
+      "cancel": "Отмена",
+      "back": "Назад",
+      "toast": "{amount} получено · ещё {open} открыто",
+      "cap": "В тарифе Free 2 открытых долга.",
+      "fxMissing": "Нет курса",
+      "currency": "Валюта",
+      "editTitle": "Долг вам",
+      "addTitle": "Деньги в долг",
+      "deleteConfirm": "Удалить эту запись?",
+      "menu": "Ещё действия",
+      "timeline": "Платежи",
+      "eventPayout": "Выдано",
+      "eventRepayment": "Возврат",
+      "eventInterest": "Проценты получены",
+      "eventForgiveness": "Прощено",
+      "eventWriteOff": "Списано",
+      "eventAdjustment": "Корректировка",
+      "planned": "Запланировано",
+      "repaidOn": "Возвращено {date}",
+      "payoutLocked": "Сумма и дата остаются после записанного платежа.",
+      "closeAmount": "Сумма",
+      "couldNotSave": "Не удалось сохранить."
+    }
+  },
+  "bridge": {
+    "kpi": {
+      "accountsTypeMany": {
+        "receivable": "Долги вам"
+      }
+    }
+  }
+}

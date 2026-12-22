@@ -1,0 +1,17 @@
+{
+  "whatsNew": {
+    "title": "Hvad er nyt",
+    "description": "Hvad der er ændret i denne version.",
+    "close": "Luk",
+    "done": "Færdig",
+    "helpful": "Nyttigt",
+    "notHelpful": "Ikke nyttigt",
+    "commentLabel": "Kommentar",
+    "commentPlaceholder": "Valgfri kommentar",
+    "commentRemaining": "{count} tegn tilbage",
+    "sendComment": "Send kommentar",
+    "retry": "Prøv igen",
+    "voteError": "Stemmen blev ikke gemt.",
+    "voteSaved": "Tak, gemt"
+  }
+}

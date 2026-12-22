@@ -1,0 +1,298 @@
+{
+  "calculators": {
+    "nav": {
+      "ariaLabel": "Rekentools",
+      "tabs": {
+        "fire": {
+          "label": "FIRE",
+          "ariaLabel": "Financiële onafhankelijkheid (FIRE), illustratie"
+        },
+        "loan": {
+          "label": "Lening",
+          "ariaLabel": "Leningcalculator: maandlast, rente, restschuld"
+        },
+        "investment": {
+          "label": "Investering",
+          "ariaLabel": "Investeringscalculator: waarde vandaag, rendement, terugverdientijd"
+        }
+      }
+    },
+    "fire": {
+      "intro": "Een illustratie op basis van je eigen cijfers. Opnamepercentage en rendement kies je zelf. Westara stelt geen standaardwaarden in.",
+      "inputsTitle": "Je aannames",
+      "resultsTitle": "Illustratie",
+      "basis": {
+        "aria": "Startvermogen",
+        "liquid": "Geld, effecten, Bitcoin",
+        "withSachwerte": "Plus huis en spullen",
+        "hint": "Startvermogen: {amount}"
+      },
+      "incomplete": "Voor minstens één positie of woning ontbreekt een koers, dus het startvermogen is onvolledig.",
+      "inputs": {
+        "annualSpend": "Uitgaven per jaar",
+        "annualSpendFill": "Budget",
+        "annualSpendFillAria": "Jaargemiddelde uit je budget invullen",
+        "annualSpendHint": "Ø {amount} per maand over de laatste {months} maanden in je budget",
+        "annualSpendNoData": "Je budget heeft minder dan 3 afgesloten maanden met werkelijke cijfers. Vul een jaarbedrag in.",
+        "monthlySaving": "Inleg per maand",
+        "monthlySavingFill": "Budget",
+        "monthlySavingFillAria": "Ø inkomsten min Ø uitgaven uit je budget invullen",
+        "monthlySavingHint": "Ø inkomsten min Ø uitgaven in je budget: {amount} per maand",
+        "withdrawalRate": "Opnamepercentage per jaar",
+        "withdrawalRateHint": "Dit percentage kies je zelf. Westara stelt er geen in.",
+        "realReturn": "Reëel rendement per jaar (optioneel)",
+        "realReturnHint": "Leeg betekent een gelijkmatig tempo zonder rendement.",
+        "targetYears": "Doel in jaren (optioneel)",
+        "targetYearsHint": "Toont de maandelijkse inleg die het gat in die tijd dicht."
+      },
+      "issues": {
+        "spend_missing": "Vul je uitgaven per jaar in.",
+        "rate_missing": "Vul een opnamepercentage in om de illustratie te zien.",
+        "rate_out_of_range": "Het opnamepercentage moet boven 0 % en hoogstens 20 % zijn.",
+        "return_out_of_range": "Het rendement moet tussen −10 % en 20 % liggen.",
+        "target_years_out_of_range": "Het doel moet tussen 1 en 100 jaar liggen."
+      },
+      "results": {
+        "target": "Doelvermogen",
+        "targetHint": "Uitgaven per jaar ÷ opnamepercentage",
+        "gap": "Gat",
+        "gapHint": "Doelvermogen min startvermogen",
+        "years": "Jaren met je inleg",
+        "yearsHint": "Met de inleg en het rendement die je invulde",
+        "yearsValue": "{years} jaar",
+        "reached": "Bereikt",
+        "never": "Niet bereikt met deze inleg",
+        "beyond": "Meer dan {max} jaar",
+        "monthlyNeeded": "Inleg per maand voor {years} jaar",
+        "monthlyNeededHint": "Dicht het gat met het rendement dat je invulde"
+      },
+      "cards": {
+        "reserve": "Buffer",
+        "reserveValue": "{months} maanden",
+        "reserveHint": "Geld ÷ Ø uitgaven per maand",
+        "reserveNoData": "Heeft 3 afgesloten maanden met werkelijke cijfers in het budget nodig",
+        "reserveCash": "Geld",
+        "reserveSpending": "Ø uitgaven per maand",
+        "fees": "Kosten, laatste 12 maanden",
+        "feesHint": "{pct} van effecten en Bitcoin · sinds {date}",
+        "feesHintNoInvested": "Geboekt in het logboek sinds {date}",
+        "title": "Uit je boeken",
+        "details": "Details",
+        "feesOnTrades": "Bij aan- en verkopen",
+        "feesBookings": "Kostenboekingen",
+        "byAccount": "Per rekening",
+        "otherAccounts": "Andere rekeningen ({count})",
+        "feesLogNote": "Links openen {page} voor {years}."
+      },
+      "disclaimer": "Een illustratie op basis van je eigen invoer, geen belofte. Zonder pensioen, belasting of inflatie, tenzij je rendement die meeneemt. Geen beleggingsadvies.",
+      "formulasLegend": "A jaarlijkse uitgaven · w opnamepercentage · W startvermogen · S maandelijkse inleg · i maandelijks reëel rendement = (1 + jaarlijks reëel rendement)^(1/12) − 1 · n maanden, voor de inleg: doel in jaren × 12. Zonder rendement: n = G ÷ S."
+    },
+    "loan": {
+      "intro": "Een lening met één vaste maandlast van rente en aflossing (annuïteit). Je vult de rente zelf in. Westara zet geen standaardwaarden.",
+      "inputsTitle": "Je lening",
+      "resultsTitle": "Illustratie",
+      "mode": {
+        "aria": "Berekenen vanuit",
+        "term": "Looptijd",
+        "payment": "Maandlast"
+      },
+      "inputs": {
+        "principal": "Leenbedrag",
+        "rate": "Rente per jaar",
+        "rateHint": "De nominale rente uit het aanbod. Je kiest hem zelf.",
+        "termYears": "Looptijd in jaren",
+        "termYearsHint": "Tot de lening volledig is afgelost",
+        "monthlyPayment": "Maandlast",
+        "monthlyPaymentHint": "Rente en aflossing samen",
+        "fixedYears": "Rentevaste periode in jaren (optioneel)",
+        "fixedYearsHint": "Toont wat je nog schuldig bent als de rentevaste periode eindigt."
+      },
+      "issues": {
+        "principal_missing": "Vul het leenbedrag in.",
+        "rate_missing": "Vul een rente in om de illustratie te zien.",
+        "rate_out_of_range": "De rente moet tussen 0 % en 30 % liggen.",
+        "term_missing": "Vul een looptijd in jaren in.",
+        "term_out_of_range": "De lening moet binnen 1 maand en 50 jaar zijn afgelost.",
+        "payment_missing": "Vul een maandlast in.",
+        "payment_too_low": "De maandlast dekt de rente niet, dus de lening wordt nooit afgelost.",
+        "fixed_years_out_of_range": "De rentevaste periode moet boven 0 en hoogstens 50 jaar zijn."
+      },
+      "results": {
+        "payment": "Maandlast",
+        "paymentHint": "Rente en aflossing, elke maand hetzelfde",
+        "duration": "Afgelost in",
+        "durationValue": "{years} jaar",
+        "durationHint": "{months} maandtermijnen; de laatste kan kleiner zijn",
+        "totalInterest": "Totale rente",
+        "totalInterestHint": "Over de hele looptijd",
+        "totalPaid": "Totaal betaald",
+        "totalPaidHint": "Leenbedrag plus rente",
+        "balanceAfterFixed": "Restschuld na {years} jaar",
+        "balanceAfterFixedHint": "{interest} rente betaald tot dan"
+      },
+      "chart": {
+        "title": "Rente en aflossing per jaar",
+        "interest": "Rente",
+        "repayment": "Aflossing",
+        "aria": "Rente en aflossing per jaar over {years} jaar. Totale rente {interest}."
+      },
+      "table": {
+        "title": "Aflossingsschema",
+        "year": "Jaar",
+        "payment": "Betaald",
+        "interest": "Rente",
+        "repayment": "Aflossing",
+        "balance": "Restschuld"
+      },
+      "disclaimer": "Een illustratie van een gewone annuïteitenlening uit je eigen invoer, geen aanbod. Echte leningen kunnen afwijken: kosten, extra aflossingen, renteveranderingen en betaaldata. Geen financieel advies.",
+      "help": {
+        "rate": "De nominale rente per jaar uit het aanbod. Elke maand geldt een twaalfde ervan over de restschuld.",
+        "payment": "Elke maand hetzelfde bedrag. In het begin is het meeste rente; naarmate de restschuld daalt, gaat er meer naar aflossing.",
+        "balanceAfterFixed": "Wat er nog openstaat als de rentevaste periode afloopt. Dit bedrag wordt meestal geherfinancierd tegen de rente die dan geldt.",
+        "chart": "Elke staaf is een jaar betalingen: aflossing onder, rente boven. Met een rentevaste periode markeert een stippellijn waar die eindigt."
+      },
+      "formulasLegend": "P leenbedrag · i = jaarrente ÷ 12 · n maanden · A maandbedrag · B restschuld aan het begin van de maand. Bij 0 %: A = P ÷ n."
+    },
+    "investment": {
+      "intro": "Een deel van de prijs met een lening, de rest met je eigen geld, daarna een jaarlijkse netto-instroom. Toont wat er voor jou overblijft na de leninglasten en wat dat vandaag waard is bij het rendement dat je verlangt. Westara zet geen standaardwaarden.",
+      "inputsTitle": "Je investering",
+      "resultsTitle": "Illustratie",
+      "sections": {
+        "financing": "Prijs en lening",
+        "inflows": "Instroom",
+        "valuation": "Rendement en contant maken",
+        "sensitivity": "Gevoeligheid (optioneel)"
+      },
+      "inflowMode": {
+        "aria": "Instroom",
+        "steady": "Elk jaar gelijk",
+        "perYear": "Per jaar"
+      },
+      "discountBasis": {
+        "aria": "Contant maken tegen",
+        "equity": "Kosten eigen vermogen",
+        "wacc": "WACC",
+        "equityHint": "Waarde vandaag maakt contant wat er voor jou overblijft na de lening, tegen je kosten eigen vermogen.",
+        "waccHint": "Waarde vandaag maakt contant tegen de WACC, zoals het oude partnerportaal deed. De leningkosten tellen dan mee in de stromen en in de rente."
+      },
+      "inputs": {
+        "investment": "Prijs of investering",
+        "investmentHint": "Alles wat je aan het begin betaalt",
+        "loanShare": "Deel met een lening (optioneel)",
+        "loanShareHint": "Leeg betekent geen lening: alles met je eigen geld.",
+        "loanRate": "Leningrente per jaar",
+        "loanRateHint": "De nominale rente uit het aanbod",
+        "loanTerm": "Looptijd lening in jaren",
+        "loanTermHint": "Loopt hij langer dan de instroom, dan wordt de rest in het laatste jaar afgelost.",
+        "bankFee": "Bankkosten (optioneel)",
+        "bankFeeHint": "Eenmalig, in procent van de lening, aan het begin betaald",
+        "annualInflow": "Netto-instroom in jaar 1",
+        "annualInflowHint": "Per jaar na lopende kosten, bijvoorbeeld huur min kosten",
+        "years": "Jaren",
+        "yearsHint": "Hoe lang de instroom loopt",
+        "growth": "Jaarlijkse groei of inflatie (optioneel)",
+        "growthHint": "Geldt voor de instroom vanaf jaar 2, bijvoorbeeld huurverhogingen of inflatie. Leeg betekent gelijkblijvend.",
+        "residual": "Verkoopwaarde aan het eind (optioneel)",
+        "residualHint": "Komt bij het laatste jaar",
+        "perYearHint": "Vóór groei: de groei hieronder komt er vanaf jaar 2 bovenop.",
+        "perYearNeedsYears": "Vul eerst de jaren in om één veld per jaar te krijgen.",
+        "perYearLabel": "Jaar {year}",
+        "costOfEquity": "Kosten eigen vermogen per jaar",
+        "costOfEquityHint": "Het rendement dat je eigen geld moet opleveren. Je kiest het zelf.",
+        "taxRate": "Belastingtarief (optioneel)",
+        "taxRateHint": "Alleen voor de WACC: leningrente verlaagt de belasting. Leeg betekent geen.",
+        "sensitivityHint": "Groei van, tot en aantal stappen voor de tabel hieronder. Leeg toont je groei ±2 punten.",
+        "sensitivityFrom": "Van",
+        "sensitivityTo": "Tot",
+        "sensitivitySteps": "Stappen"
+      },
+      "issues": {
+        "investment_missing": "Vul de prijs of investering in.",
+        "inflow_missing": "Vul de netto-instroom in, voor elk jaar als je ze per jaar opgeeft.",
+        "years_missing": "Vul in hoeveel jaar de instroom loopt.",
+        "years_out_of_range": "De instroom moet tussen 1 en 50 jaar lopen.",
+        "loan_share_out_of_range": "Het leningdeel moet tussen 0 % en 100 % liggen.",
+        "loan_rate_missing": "Vul de leningrente in.",
+        "loan_rate_out_of_range": "De leningrente moet tussen 0 % en 30 % liggen.",
+        "loan_term_missing": "Vul de looptijd van de lening in.",
+        "loan_term_out_of_range": "De looptijd van de lening moet tussen 1 en 50 jaar liggen.",
+        "bank_fee_out_of_range": "De bankkosten moeten tussen 0 % en 10 % liggen.",
+        "growth_out_of_range": "De groei moet tussen −20 % en 20 % liggen.",
+        "residual_out_of_range": "De verkoopwaarde kan niet negatief zijn.",
+        "cost_of_equity_missing": "Vul je kosten eigen vermogen in om de illustratie te zien.",
+        "cost_of_equity_out_of_range": "De kosten eigen vermogen moeten tussen 0 % en 50 % liggen.",
+        "tax_rate_out_of_range": "Het belastingtarief moet tussen 0 % en 100 % liggen.",
+        "sensitivity_incomplete": "Vul voor een gevoeligheidsbereik van, tot en stappen in.",
+        "sensitivity_out_of_range": "Het bereik moet van laag naar hoog lopen binnen −20 % en 20 %, in 2 tot 11 stappen."
+      },
+      "results": {
+        "equity": "Je eigen geld",
+        "equityHint": "{loan} met een lening · {fee} bankkosten",
+        "equityHintNoFee": "{loan} met een lening",
+        "equityHintNoLoan": "Geen lening",
+        "payment": "Maandlast lening",
+        "paymentHint": "{interest} rente binnen de jaren die je invulde",
+        "npv": "Waarde vandaag (NCW)",
+        "npvHint": "Je kasstromen, contant gemaakt tegen je gewenste rendement",
+        "irr": "Rendement op je geld (IRR)",
+        "irrHint": "Per jaar, na de leninglasten",
+        "irrNone": "Geen",
+        "irrNoneHint": "Je kasstromen gaan nooit van min naar plus",
+        "payback": "Terugverdientijd",
+        "paybackValue": "{years} jaar",
+        "paybackNever": "Niet binnen {years} jaar",
+        "paybackHint": "Wanneer het lopende totaal positief wordt",
+        "totalNet": "Totaal voor jou over",
+        "totalNetHint": "Alle jaren opgeteld, niet contant gemaakt",
+        "wacc": "WACC",
+        "waccHint": "Waarde vandaag contant gemaakt tegen {rate}"
+      },
+      "chart": {
+        "title": "Wat er per jaar voor jou overblijft",
+        "net": "Netto per jaar",
+        "cumulative": "Lopend totaal",
+        "aria": "Netto kasstroom per jaar over {years} jaar. Lopend totaal aan het eind {total}."
+      },
+      "sensitivity": {
+        "title": "Als de instroom sneller of langzamer groeit",
+        "growth": "Groei per jaar",
+        "npv": "Waarde vandaag",
+        "irr": "IRR",
+        "yours": "je invoer"
+      },
+      "table": {
+        "title": "Jaar voor jaar",
+        "year": "Jaar",
+        "start": "Start",
+        "inflow": "Instroom",
+        "debtService": "Leninglasten",
+        "net": "Voor jou over",
+        "cumulative": "Lopend totaal"
+      },
+      "disclaimer": "Een illustratie uit je eigen invoer, geen voorspelling. Geen belasting, tenzij je instroom al na belasting is. Geen beleggingsadvies.",
+      "help": {
+        "investment": "Het volledige bedrag aan het begin: aankoopprijs plus opbouw, inrichting en eenmalige kosten. Het leningdeel hieronder geldt voor dit bedrag.",
+        "loanShare": "50 betekent half geleend, half eigen geld. Een grotere lening vraagt aan het begin minder eigen geld, maar voegt elk jaar leninglasten toe.",
+        "loanRate": "De nominale rente per jaar. Elke maand geldt een twaalfde ervan over de restschuld; het maandbedrag van rente en aflossing blijft gelijk.",
+        "bankFee": "Eenmalige kosten over het leenbedrag, aan het begin betaald. Ze verhogen je inleg aan het begin en de kosten van de lening.",
+        "annualInflow": "Wat de investering per jaar oplevert na de lopende kosten, vóór leninglasten, bijvoorbeeld huur min onderhoud en verzekering. De leninglasten gaan er apart af.",
+        "growth": "Verhoogt de instroom elk jaar vanaf jaar 2, bijvoorbeeld door huurverhogingen of inflatie. De gevoeligheidstabel toont dezelfde berekening bij andere percentages.",
+        "costOfEquity": "Het rendement dat je van je eigen geld in dit project vraagt. De waarde vandaag disconteert je stromen tegen dit percentage: boven nul verdient het project meer, onder nul minder.",
+        "taxRate": "Rente op de lening verlaagt de belastbare winst, dus na belasting kost de lening haar rente × (1 − belastingtarief). Alleen gebruikt voor de WACC.",
+        "npv": "De stroom van elk jaar, inclusief je inleg aan het begin, verdisconteerd naar vandaag en opgeteld. Boven nul leveren de stromen meer op dan het gebruikte percentage, onder nul minder.",
+        "irr": "Het jaarpercentage waarbij de waarde vandaag van je stromen precies nul is, na leninglasten. Vergelijk het met het rendement dat je van je eigen geld vraagt.",
+        "wacc": "Gewogen gemiddelde kapitaalkosten: je gevraagde rendement op je eigen deel en de leenrente na belasting op het geleende deel, elk gewogen naar zijn deel van de prijs.",
+        "equity": "Het deel van de prijs dat je zelf betaalt: prijs min lening. De bankkosten komen er aan het begin bij. Dit is het geld dat op het spel staat.",
+        "payment": "Vast maandbedrag van rente en aflossing. Is de maandelijkse instroom lager, dan moet het verschil ergens anders vandaan komen.",
+        "chart": "Jaar 0 is je inleg aan het begin. Elke volgende staaf is de instroom min leninglasten; de lijn is het lopend totaal. Een staaf onder nul is een jaar waarin de leninglasten groter zijn dan de instroom."
+      },
+      "formulasLegend": "C prijs · s leningdeel · f bankkosten · D lening · E je eigen geld · F bankkosten in geld · I₁ netto-instroom in jaar 1 · g jaarlijkse groei · R verkoopwaarde, alleen in het laatste jaar · Lₜ leninglasten in jaar t, in het laatste jaar plus een eventuele restschuld · k kosten van eigen vermogen k_E of WACC · i_D leenrente · τ belastingtarief · t jaren, 0 = start. De terugverdientijd wordt binnen het jaar geïnterpoleerd."
+    },
+    "shared": {
+      "showAllYears": "Alle {count} jaren tonen",
+      "showFewerYears": "Minder tonen",
+      "about": "Over {label}",
+      "formulasTitle": "Zo wordt gerekend"
+    }
+  }
+}

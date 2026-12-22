@@ -1,0 +1,8 @@
+Transaction Date,Type,Asset,Quantity,Amount,Price,Fee,Fiat Currency,Fee Currency
+2026-03-20 09:30:00,buy,BTC,0.02,1400,70000,1.50,EUR,EUR
+2026-04-18,sell,ETH,0.1,250,"2,500.00",0.80,EUR,EUR
+2026-05-01,transfer,BTC,0.005,,,,EUR,
+2026-05-12,staking,ETH,0.001,,,,EUR,
+2026-05-20,buy,AAPL,1,180,180,0,EUR,EUR
+2026-05-21,perp,BTC,0.01,700,70000,0,EUR,EUR
+,,,,,

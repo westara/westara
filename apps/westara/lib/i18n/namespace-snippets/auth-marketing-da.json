@@ -1,0 +1,647 @@
+{
+  "auth": {
+    "site": {
+      "footerCancelContracts": "Opsig aftaler her",
+      "brandName": "Westara",
+      "footerTagline": "Software · Cloud SaaS · Tyskland",
+      "footerCopyright": "© {year} Westara",
+      "footerProductColumn": "Produkt",
+      "footerLegalColumn": "Juridisk",
+      "footerHome": "Overblik",
+      "footerContact": "Kontakt",
+      "footerSecurity": "Sikkerhed",
+      "footerAria": "Sidefod",
+      "cookieSettings": "Cookieindstillinger",
+      "footerPrivacy": "Privatliv",
+      "footerImprint": "Juridiske oplysninger",
+      "footerTerms": "Vilkår",
+      "legalLinksNewTabHint": "Åbner i et nyt faneblad",
+      "footerOverview": "Overblik",
+      "footerPlans": "Priser",
+      "footerHelp": "Hjælp",
+      "headerCta": "Kom gratis i gang",
+      "navAria": "Marketingside",
+      "product": "Produkt",
+      "plans": "Priser",
+      "overview": "Overblik",
+      "help": "Hjælp",
+      "signIn": "Log ind",
+      "learnMore": "Læs mere",
+      "seePlans": "Se priser",
+      "openMenu": "Åbn menu",
+      "closeMenu": "Luk menu"
+    },
+    "oauth": {
+      "continueGoogle": "Fortsæt med Google",
+      "continueApple": "Fortsæt med Apple",
+      "divider": "eller"
+    },
+    "errors": {
+      "oauthAccountNotLinked": "Denne e-mail har allerede en Westara-konto. Log ind med e-mail eller et loginlink, og forbind derefter Google eller Apple under Indstillinger.",
+      "oauthRegistrationClosed": "Nye konti er ikke åbne lige nu. Hvis du allerede har en konto, så log ind med e-mail eller et loginlink.",
+      "oauthInviteEmailMismatch": "Brug den e-mailadresse, som denne invitation blev sendt til.",
+      "oauthAppleRelayInvite": "Apples Skjul min e-mail kan ikke bruges til at acceptere denne invitation. Log ind eller opret en konto med den inviterede e-mail.",
+      "oauthEmailUnverified": "Den loginudbyder delte ikke en verificeret e-mail. Brug e-mail og adgangskode eller et loginlink.",
+      "oauthDisabled": "Socialt login er ikke tilgængeligt.",
+      "oauthLinkRequiresIntent": "Forbind denne udbyder under Indstillinger.",
+      "oauthLinkEmailMismatch": "Den Google-konto bruger en anden e-mail. Log ind med den matchende adresse, eller forbind Apple Hide My Email under Indstillinger.",
+      "credentialsSignin": "E-mail eller adgangskode matchede ikke. Tjek, og prøv igen.",
+      "emailNotVerified": "Bekræft din e-mail, før du logger ind. Tjek indbakken, eller anmod om et nyt link.",
+      "emailNotVerifiedCta": "Åbn bekræftelsesside / send e-mail igen",
+      "rateLimited": "For mange forsøg. Vent et par minutter, og prøv igen.",
+      "verification": "Det loginlink er ugyldigt eller allerede brugt. Anmod om et nyt link, og tryk på knappen i mailen.",
+      "emailSignin": "Kunne ikke sende loginmailen. Prøv igen om et øjeblik.",
+      "accessDenied": "Login blev ikke tilladt for denne konto.",
+      "configuration": "Noget gik galt hos os. Prøv igen senere.",
+      "signInFailed": "Login mislykkedes. Prøv igen.",
+      "couldNotCreateAccount": "Kontoen kunne ikke oprettes",
+      "turnstileRequired": "Gennemfør tjekket, og prøv igen.",
+      "turnstileFailed": "Bekræftelsen mislykkedes. Gennemfør tjekket igen."
+    },
+    "login": {
+      "forgotPassword": "Glemt din adgangskode?",
+      "magicIntro": "Vi sender dig et loginlink. Et klik logger dig ind, uden adgangskode.",
+      "sendMagicLink": "Send loginlink",
+      "forgotSent": "Vi har sendt et link til {maskedEmail}. Et klik logger dig ind, uden adgangskode. Bagefter kan du vælge en ny adgangskode.",
+      "forgotSentGeneric": "Vi har sendt dig et loginlink. Et klik logger dig ind, uden adgangskode. Bagefter kan du vælge en ny adgangskode.",
+      "forgotSpamHint": "Intet ankommet? Se i mappen med spam.",
+      "resendSignInLink": "Send igen",
+      "resendSignInLinkIn": "Send igen om {seconds}s",
+      "setPasswordBanner": "Vælg en ny adgangskode?",
+      "setPasswordAction": "Vælg adgangskode",
+      "dismissSetPassword": "Luk",
+      "twoFactor": {
+        "title": "Kode fra authenticator-app",
+        "subtitle": "Åbn din authenticator-app, og indtast den 6-cifrede kode",
+        "codeLabel": "6-cifret kode",
+        "submit": "Fortsæt",
+        "submitting": "Kontrollerer…",
+        "useRecovery": "Brug en gendannelseskode i stedet",
+        "useTotp": "Brug kode fra authenticator-app",
+        "recoveryTitle": "Gendannelseskode",
+        "recoverySubtitle": "Indtast en ubrugt gendannelseskode",
+        "recoveryLabel": "Gendannelseskode",
+        "invalid": "Koden passede ikke",
+        "signOut": "Brug en anden konto",
+        "rateLimited": "For mange forsøg. Vent et par minutter"
+      },
+      "views": {
+        "signin": "Log ind",
+        "magic": "Log ind med e-maillink",
+        "register": "Opret konto"
+      },
+      "cardSubtitleRegister": "Et par oplysninger, og du er inde. Vælg en stærk adgangskode (mindst 10 tegn).",
+      "banners": {
+        "verified": "E-mail bekræftet — log ind for at gøre opsætningen færdig",
+        "registered": "Konto oprettet — log ind for at fortsætte"
+      },
+      "signingIn": "Logger ind…",
+      "signInWithMagic": "Log ind med e-maillink",
+      "magicSent": "Tjek din indbakke for et loginlink. Det gælder 24 timer og virker én gang — tryk på knappen i mailen, ikke en forhåndsvisning.",
+      "magicInboxHint": "Hvis intet kommer, tjek spam eller kampagner",
+      "sendAnotherLink": "Send et nyt link",
+      "usePasswordInstead": "Brug adgangskode i stedet",
+      "sending": "Sender…",
+      "creatingAccount": "Opretter konto…",
+      "createAccount": "Opret konto",
+      "alreadyHaveAccount": "Har du allerede en konto? Log ind",
+      "newHere": "Ny her?",
+      "createAnAccount": "Opret en konto",
+      "needAccount": "Brug for en konto?",
+      "createOne": "Opret en"
+    },
+    "marketing": {
+      "brand": {
+        "badge": "Din personlige formueforvalter",
+        "title": "Westara",
+        "headline": "Portefølje, budget, penge — ét klart overblik.",
+        "subtitle": "Skifter du stadig mellem bankapps og regneark?\nÉt privat morgenoverblik over det hele.",
+        "bullets": {
+          "briefing": "Likvider, depoter og Bitcoin — ét morgenoverblik",
+          "yearPlan": "Formue i din basisvaluta — aktuelle saldi omregnes; historik, anskaffelsessum og budgetter beholder deres oprindelige beløb",
+          "private": "Importér eller registrér — tysk SaaS samler konti i dit private overblik"
+        },
+        "trustStrip": "Bag dit login",
+        "trustFootnote": "Sikker lagring · ikke finansiel rådgivning",
+        "grokPrivacyLink": "Hvad Spørg Westara sender"
+      },
+      "signUp": {
+        "badge": "Velkommen",
+        "subtitle": "Gratis at starte",
+        "bullets": {
+          "freePlan": "Gratis: morgenoverblik — portefølje (inkl. Bitcoin), formue i din basisvaluta og husstandsbudget. Historik, anskaffelsessum og budgetter beholder deres oprindelige beløb.",
+          "euVault": "Bag dit login, med valgfri totrinsbekræftelse.",
+          "familyPlan": "Familieabonnement, når du vil dele adgang med andre"
+        }
+      },
+      "freePlanLine": "Gratis: morgenoverblik — portefølje (inkl. Bitcoin), formue i din basisvaluta og husstandsbudget. Historik, anskaffelsessum og budgetter beholder deres oprindelige beløb.",
+      "grokOptionalLine": "Chathjælp er valgfri — appen fungerer fint alene",
+      "accountSourceChips": {
+        "0": "Bankindestående",
+        "1": "Porteføljedepot",
+        "2": "BTC-pung"
+      }
+    },
+    "bridgePreview": {
+      "eyebrow": "Dit morgenoverblik",
+      "title": "Formue og investeringer",
+      "subtitle": "Hvad der rørte sig i nattens løb — klart, ét sted",
+      "caption": "Eksempel — kun portefølje, kun husstand, eller begge på dit morgenoverblik",
+      "sampleBadge": "Eksempel",
+      "sampleBadgeAria": "Eksempeltal til illustration — ikke live kontodata",
+      "heroMergedCaption": "Ét klart overblik, før dagen starter",
+      "ariaLabel": "Eksempel på formueoverblik med prøveaktier, bankindestående, Bitcoin og totaler i flere valutaer",
+      "homeCurrencyBadge": "Basis {currency}",
+      "homeCurrencyAria": "Totaler vist i {currency}",
+      "holdingsEyebrow": "Positioner",
+      "holdingsTitle": "Porteføljemiks",
+      "holdingsSubtitle": "Aktier, Bitcoin og likvider efter vægt",
+      "holdingsAria": "Eksempel på porteføljemiks efter aktivklasse",
+      "allocation": {
+        "equity": "Aktier",
+        "us_equity": "Amerikansk børs",
+        "eu_equity": "Europæisk børs",
+        "bitcoin": "Bitcoin",
+        "cash": "Bank og likvider"
+      }
+    },
+    "householdPreview": {
+      "eyebrow": "Husstandsforbrug",
+      "title": "Forbrug denne måned",
+      "subtitle": "Indkomst, regninger og hverdagsudgifter — hvordan måneden går",
+      "caption": "Eksempel — dit opdateres, når du registrerer forbrug",
+      "sampleBadge": "Eksempel",
+      "sampleBadgeAria": "Eksempeltal til illustration — ikke live kontodata",
+      "ariaLabel": "Eksempel på husstandsbudget med prøve-indkomst, forbrug og kategorier",
+      "categoriesTitle": "Efter kategori",
+      "kpis": {
+        "income": "Indkomst",
+        "spent": "Brugt",
+        "net": "Tilbage denne måned",
+        "planUsed": "Plan brugt"
+      },
+      "kpiHints": {
+        "incomePlanned": "Plan {amount}",
+        "spentPlanned": "Plan {amount}",
+        "netPlanned": "Plan {amount}",
+        "categories": "{count} kategorier"
+      },
+      "mood": {
+        "title": "På sporet",
+        "message": "Forbruget følger din plan"
+      },
+      "categories": {
+        "rent": "Husleje",
+        "groceries": "Dagligvarer",
+        "transport": "Transport",
+        "childcare": "Pasning og skole"
+      },
+      "categoryMeta": {
+        "share": "{pct} % af forbruget · plan {amount}",
+        "planUsed": "{pct} % af planen brugt"
+      }
+    },
+    "confirmSignIn": {
+      "title": "Bekræft log ind",
+      "description": "Nogle mailapps åbner links, før du gør — og kan ødelægge et engangslink. Tryk på knappen nedenfor for at fuldføre log ind.",
+      "signingInAs": "Logger ind som {email}",
+      "complete": "Fuldfør log ind",
+      "invalidLink": "Dette loginlink er ufuldstændigt eller udløbet. Anmod om et nyt fra log ind-siden.",
+      "backToLogin": "Tilbage til log ind"
+    },
+    "form": {
+      "email": "E-mail",
+      "password": "Adgangskode",
+      "displayName": "Dit navn",
+      "emailPlaceholder": "Indtast din e-mail…",
+      "passwordPlaceholder": "Indtast din adgangskode…",
+      "namePlaceholder": "Indtast dit navn…",
+      "passwordMinPlaceholder": "Vælg en adgangskode (mindst 10 tegn)…",
+      "showPassword": "Vis adgangskode",
+      "hidePassword": "Skjul adgangskode",
+      "accountLabel": "Konto",
+      "turnstileTrust": "Sikkerhedstjek for din konto",
+      "turnstileVerified": "Bekræftet — du kan fortsætte",
+      "turnstileRetry": "Gennemfør tjekket for at fortsætte",
+      "passwordReqsAria": "Adgangskodekrav",
+      "passwordReqs": {
+        "minLength": "Mindst 10 tegn",
+        "notCommon": "Ikke en almindelig adgangskode",
+        "notEmailLocal": "Indeholder ikke delen før @ i din e-mail"
+      },
+      "validation": {
+        "emailInvalid": "Indtast en gyldig e-mailadresse",
+        "passwordRequired": "Adgangskode er påkrævet",
+        "passwordMin": "Mindst 10 tegn",
+        "nameRequired": "Navn er påkrævet"
+      }
+    },
+    "signUp": {
+      "title": "Opret din konto",
+      "cardSubtitle": "Én hurtig e-mailbekræftelse — så er du inde",
+      "closedTitle": "Registrering lukket",
+      "closedDescription": "Nye konti er ikke åbne lige nu. Har du allerede adgang, så log ind nedenfor.",
+      "alreadyHaveAccount": "Har du allerede en konto?",
+      "notesConsentLabel": "Ja, send mig af og til noter fra Westara på e-mail: produktnyheder, tips og viden om familieformue. Det er ikke nødvendigt for min konto. Jeg kan afmelde mig når som helst i min profil eller via linket i hver e-mail. Mere i [privatlivspolitikken].",
+      "notesConsentHint": "Afmeld når som helst · ikke nødvendigt for kontoen"
+    },
+    "verifyEmail": {
+      "badge": "Næsten færdig",
+      "setupEyebrow": "Ét trin tilbage",
+      "headline": "Næsten færdig",
+      "reassurance": "Tjek indbakken én gang — dit live-overblik er klar om ca. et minut",
+      "stepHint": "Hvad nu",
+      "stepsLabel": "Hvad nu",
+      "marketingSubtitle": "Én hurtig bekræftelse — derefter en kort opsætning",
+      "titlePending": "Bekræft din e-mail",
+      "titleVerified": "Du er klar",
+      "subtitlePending": "Hvis denne adresse kan modtage e-mail, sendte vi en besked med næste skridt.",
+      "subtitleVerified": "Log ind bagefter — derefter en kort opsætning",
+      "inboxHint": "Hvis intet kommer, tjek spam eller kampagner",
+      "verifying": "Bekræfter din e-mail…",
+      "resend": "Send e-mailen igen",
+      "continueSignIn": "Fortsæt til log ind",
+      "backSignIn": "Tilbage til log ind",
+      "verificationFailed": "Det link er udløbet eller ugyldigt. Anmod om et nyt nedenfor.",
+      "resendFailed": "Kunne ikke sende lige nu. Vent et øjeblik, og prøv igen.",
+      "emailSent": "Hvis vi har denne adresse, er en ny e-mail på vej",
+      "missingEmail": "Åbn bekræftelseslinket fra din e-mail — det indeholder din adresse",
+      "missingEmailHint": "Intet link ved hånden? Gå tilbage til log ind, eller opret en konto, hvis du ikke er tilmeldt endnu",
+      "goSignUp": "Opret en konto",
+      "confirmCta": "Bekræft e-mail",
+      "steps": {
+        "confirmLink": "Åbn beskeden, vi sendte til denne adresse",
+        "signIn": "Log ind på din konto",
+        "setup": "Kort opsætning (~1 min)",
+        "openBridge": "Åbn Overblik"
+      }
+    },
+    "loginPage": {
+      "headline": "Log ind",
+      "subtitle": "Velkommen tilbage",
+      "trustWhisper": "Bag dit login"
+    },
+    "authConversion": {
+      "loginBrand": {
+        "aria": "Velkommen tilbage til Westara",
+        "eyebrow": "Din formueforvalter",
+        "headline": "Lad formuen vokse. Hold budgettet i syne.",
+        "subtitle": "Portefølje · indkomst · forbrug"
+      },
+      "signUpBrand": {
+        "aria": "Kom i gang med Westara",
+        "eyebrow": "Din formueforvalter",
+        "headline": "Lad formuen vokse. Hold budgettet i syne.",
+        "subtitle": "Portefølje · indkomst · forbrug"
+      }
+    },
+    "landing": {
+      "hero": {
+        "seeHowItWorks": "Sådan virker det",
+        "trialLine": "Gratis prøve · intet kort",
+        "microLine": "Valgfri totrinslogin",
+        "proofAria": "Hvad der følger med gratis",
+        "proofPills": {
+          "0": "Formue i basisvaluta",
+          "1": "Historik, anskaffelsessum og budgetter i oprindelige beløb",
+          "2": "Bitcoin i formuen"
+        }
+      },
+      "privacyVault": {
+        "title": "Bag dit login.",
+        "subtitle": "Bag dit login, med valgfri totrinsbekræftelse.",
+        "pillars": {
+          "0": {
+            "title": "Dit login, dine data",
+            "description": "Portefølje, forbrug og saldi bliver på din konto. Andre ser kun det, du inviterer til."
+          },
+          "1": {
+            "title": "Bag dit login",
+            "description": "Bag dit login. Andre husstande ser aldrig dine tal."
+          },
+          "2": {
+            "title": "Du vælger, hvad AI ser",
+            "description": "Chathjælp er valgfri; indbyggede tips virker uden den. Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
+          }
+        },
+        "helpLink": "Sådan beskytter vi dine data",
+        "footnote": "Ikke finansiel rådgivning · Eksportér eller slet dine data, når du vil"
+      },
+      "paths": {
+        "title": "På tre trin",
+        "subtitle": "Fra en tom skærm til et klart morgenoverblik",
+        "steps": {
+          "0": {
+            "title": "Opret din konto",
+            "body": "Kort tilmelding og én e-mailbekræftelse"
+          },
+          "1": {
+            "title": "Bring dine tal ind",
+            "body": "Importér et depot, registrér forbrug — eller begge, i vilkårlig rækkefølge"
+          },
+          "2": {
+            "title": "Åbn dit morgenoverblik",
+            "body": "Likvider, investeringer, Bitcoin og budget i én privat visning"
+          }
+        },
+        "proofLabel": "Investeringer og husstand — når du er klar",
+        "portfolio": {
+          "title": "Investeringer",
+          "description": "Importér og registrér handler — se mikset, og spørg hvorfor et tal flyttede sig"
+        },
+        "household": {
+          "title": "Husstand",
+          "description": "Årsplan og faktisk forbrug — klart i sig selv, med eller uden portefølje"
+        },
+        "footnote": "Start med investeringer, husstand eller begge — overblikket forbinder dem, når du er klar"
+      },
+      "benefits": {
+        "title": "Ét klart sted til det virkelige liv",
+        "subtitle": "Investeringer og husstand forbliver uafhængige — formue i din basisvaluta og Bitcoin passer, når dit liv gør. Historik, anskaffelsessum og budgetter beholder deres oprindelige beløb."
+      },
+      "household": {
+        "title": "Husstandsbudget, der passer til virkeligheden",
+        "subtitle": "Planlæg året i almindelige ord, registrér det du bruger, og se hvor du står — valgfrit, også uden portefølje",
+        "features": {
+          "0": {
+            "title": "Årsbudget",
+            "description": "Sæt mål for indkomst og forbrug efter kategori — uden regnearksformler"
+          },
+          "1": {
+            "title": "Faktisk forbrug",
+            "description": "Registrér køb og regninger; se plan vs faktisk i ord, du forstår."
+          },
+          "2": {
+            "title": "Bankupload og AI",
+            "description": "Upload et kontoudtog — AI kategoriserer og sorterer dine posteringer. Ingen regneark, ingen timer med at taste tal."
+          }
+        }
+      },
+      "audience": {
+        "title": "Bygget til dig",
+        "subtitle": "Én konto eller delt — dit valg",
+        "solo": {
+          "title": "Kun dig",
+          "description": "Gratis at starte — kun portefølje, kun husstandsbudget, eller begge, som du vil"
+        },
+        "family": {
+          "title": "Del adgang",
+          "description": "Invitér personer til det samme klare billede — partner, bofælle, voksent barn eller hvem du stoler på. Opgrader, når du har brug for flere pladser eller ekstra hjælp."
+        },
+        "eu": {
+          "title": "Bygget til Europa",
+          "description": "Bygget med privatliv for øje — dine data forbliver sikre, og du vælger, om du vil have chathjælp"
+        }
+      },
+      "socialProof": {
+        "title": "Hvad folk siger",
+        "subtitle": "Folk, der ville have klarhed uden endnu et regneark",
+        "quotes": {
+          "0": {
+            "text": "Endelig ser jeg depot, lønkonto og BTC samlet — uden Excel",
+            "attribution": "En af de første brugere, Tyskland"
+          },
+          "1": {
+            "text": "Vi bruger kun husstandsbudgettet. Årsplan og faktisk — endelig i ord, vi forstår.",
+            "attribution": "En af de første brugere, Østrig"
+          },
+          "2": {
+            "text": "Løn i EUR, depot i USD, lidt Bitcoin — ét tal jeg stoler på om morgenen",
+            "attribution": "En af de første brugere, Schweiz"
+          }
+        },
+        "trustLine": "Dit med dit login · ikke finansiel rådgivning"
+      },
+      "pricingTeaser": {
+        "compareLink": "Sammenlign alle priser"
+      },
+      "finalCta": {
+        "headline": "Klar til et tydeligt billede af din formue?",
+        "subtitle": "Start gratis — likvider, aktier, Bitcoin og formue i din basisvaluta følger med; historik, anskaffelsessum og budgetter beholder deres oprindelige beløb. Tilføj husstandsbudget, når du er klar.",
+        "button": "Kom gratis i gang",
+        "trustLine": "Bag dit login"
+      }
+    },
+    "plansPage": {
+      "eyebrow": "Priser",
+      "ctaFree": "Kom gratis i gang",
+      "ctaUpgrade": "Start gratis, opgrader senere på din konto",
+      "faqTitle": "Før du vælger",
+      "helpLink": "Flere svar under Hjælp",
+      "faq": {
+        "optionalModules": {
+          "q": "Skal jeg bruge både portefølje og husstandsbudget?",
+          "a": "Nej — brug den ene, begge, eller start med det, du har brug for. Morgenoverblikket viser det, du har sat op, og vokser med dig."
+        },
+        "missingOnFree": {
+          "q": "Hvad mangler på det gratis abonnement?",
+          "a": "Ingen invitationer, ingen bankimport med AI-autopilot og ingen chathjælp. Morgenoverblik, portefølje (inkl. Bitcoin), totaler i flere valutaer, husstandsbudget og dataeksport virker stadig."
+        },
+        "multiCurrency": {
+          "q": "Kan jeg blande EUR, USD og andre valutaer?",
+          "a": "Ja. Vælg en basisvaluta: EUR som standard, eller USD, CAD, GBP, CHF eller BTC. Aktuelle saldi i disse valutaer omregnes til ét formuetal; historik, anskaffelsessum og budgetter beholder deres oprindelige beløb. En portefølje kun i EUR virker som du er vant til."
+        },
+        "bitcoin": {
+          "q": "Understøtter Westara Bitcoin?",
+          "a": "Ja — Bitcoin er en førsteplads i din kasse, ikke en sidefane til krypto. Følg pung- eller børs-saldi, se live-kurser og vægt ved siden af likvider og aktier, og behold nøglerne i din egen pung. Westara opbevarer aldrig din Bitcoin."
+        },
+        "privacy": {
+          "q": "Hvem kan se mine økonomiske data?",
+          "a": "Vi sælger ikke dine data. Vi bruger ikke dine økonomiske data til reklame – hverken vores egen eller andres. Produktnyheder på e-mail får du kun, hvis du siger ja til det. Andre husstande ser aldrig dine tal. Personer, du inviterer på Familie, ser kun det, du deler med dem. Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
+        },
+        "proOrFamily": {
+          "q": "Solo eller Familie — hvad passer til mig?",
+          "a": "Solo er til én person: bankimport med AI, chathjælp og årsrapporter — du bruger det alene. Familie giver op til 6 personer egne logins og et delt morgenoverblik — partner, bofælle, voksent barn eller hvem du stoler på. Mig / person / Alle er et filter, ikke én fælles bog."
+        },
+        "whenPaid": {
+          "q": "Hvornår har jeg brug for et betalt abonnement?",
+          "a": "Du starter gratis. Opgrader, når du vil have bankimport med AI, chathjælp eller delt adgang med andre. Solo inkluderer en gratis prøve — intet kort."
+        },
+        "trial": {
+          "q": "Er der gratis prøve på betalte abonnementer?",
+          "a": "Ja, kun på Solo. 34 dage med Solo, uden kort, én pr. ny husstand. Familie har ingen gratis prøve; du kan skifte til Familie på din konto, når du er klar. Opsig når som helst fra din konto."
+        },
+        "cancel": {
+          "q": "Kan jeg opsige når som helst?",
+          "a": "Ja — opsig når som helst fra din konto. Du kan altid downloade dine oplysninger."
+        },
+        "sovereign": {
+          "q": "Kan jeg bruge det på min egen computer?",
+          "a": "Nogle kører det på deres egen server derhjemme. De udgaver inkluderer det hele — valgfri støtte til projektet, men intet abonnement."
+        }
+      }
+    },
+    "inviteOnly": {
+      "line": "Nye konti er her kun på invitation. Har du allerede adgang? Log ind nedenfor.",
+      "cta": "Anmod om adgang"
+    },
+    "pricing": {
+      "title": "Priser på et øjeblik",
+      "subtitle": "Start gratis. Solo: gratis prøve — intet kort.",
+      "teaserLine": "Solo: bankimport og AI · Familie: del adgang",
+      "trialLine": "",
+      "trustLine": "Bag dit login",
+      "sovereignLine": "Samme fulde app derhjemme — uden abonnement.",
+      "sovereignBlockTitle": "Din egen server",
+      "sovereignBlockBody": "Selvhosting fra kildekoden (teknisk opsætning); et klar-til-brug Docker-image og Start9 er under udvikling. Samme fulde app, uden betalingsmur. Ikke air-gap: standardkurser kalder stadig Yahoo og CoinGecko, når boksen har clearnet; live AIS deler stadig rå linjer med AISP. Valgfrie donationer støtter projektet. Hjælp har den ærlige installationsvej.",
+      "brokerLine": "eToro og CSV-import fra mæglere",
+      "comparisonTitle": "Sammenlign priser",
+      "comparisonIncluded": "Ja",
+      "comparisonNotIncluded": "Nej",
+      "comparisonComing": "Kommer snart",
+      "comparisonLimited": "Begrænset tilgængelighed",
+      "comparisonUnlimited": "Ubegrænset",
+      "comparisonSolo": "Én person",
+      "comparisonMembers": "Op til {count} personer",
+      "comparisonAiMessages": "{count} / måned",
+      "footnote": "Hjemmeserverudgaver inkluderer alle funktioner med valgfrie donationer. Betalte abonnementer administrerer du på din konto.",
+      "plans": {
+        "free": {
+          "label": "Gratis",
+          "jobTitle": "Til at prøve",
+          "priceLine": "€0",
+          "priceFallback": "€0",
+          "description": "Til dig alene — portefølje, formue i din basisvaluta og husstandsbudget; historik, anskaffelsessum og budgetter beholder deres oprindelige beløb",
+          "cta": "Kom gratis i gang",
+          "includes": {
+            "0": "Morgenoverblik — likvider, aktier, totaler i flere valutaer",
+            "1": "Husstandsbudget og faktisk forbrug",
+            "2": "Eksportér dine data"
+          },
+          "notIncluded": "Ingen invitationer, bankimport med AI eller chathjælp"
+        },
+        "pro": {
+          "label": "Solo",
+          "jobTitle": "Én person",
+          "priceLine": "12,99 €/md. · 99 €/år",
+          "priceFallback": "12,99 €/md. · 99 €/år",
+          "yearlySavingsLabel": "Spar 36 % om året",
+          "description": "Flere investeringer, bankimport med AI og chathjælp — kun til én person — uden invitationer",
+          "badge": "Med AI",
+          "cta": "Prøv gratis",
+          "comingSoon": "Live-banksync (Open Banking)",
+          "includes": {
+            "0": "Alt i Gratis",
+            "1": "Bankimport og AI-autopilot",
+            "2": "Chathjælp, indsigter og årsrapporter"
+          },
+          "highlights": {
+            "0": "Live-banksync (Open Banking)",
+            "1": "Én husstand",
+            "2": "Chathjælp og anbefalinger"
+          }
+        },
+        "family": {
+          "label": "Familie",
+          "jobTitle": "Del adgang med andre",
+          "priceLine": "17,99 €/md. · 139 €/år",
+          "priceFallback": "17,99 €/md. · 139 €/år",
+          "yearlySavingsLabel": "Spar 35 % om året",
+          "description": "Op til seks personer med egne logins og et delt morgenoverblik. Mig / person / Alle er et filter, ikke én fælles bog",
+          "badge": "Delt adgang",
+          "cta": "Vælg Familie",
+          "includes": {
+            "0": "Alt i Solo",
+            "1": "Invitér personer (op til 6)",
+            "2": "Egne logins og delt morgenoverblik",
+            "3": "Filter Mig / person / Alle — ikke én fælles bog"
+          },
+          "highlights": {
+            "0": "Egne logins og delt morgenoverblik",
+            "1": "Op til 6 personer",
+            "2": "Chathjælp og anbefalinger"
+          }
+        }
+      },
+      "comparison": {
+        "rows": {
+          "max_household_members": "Husstandsmedlemmer",
+          "max_ai_messages_month": "AI-kreditter / måned",
+          "max_symbols": "Investeringer",
+          "household_budget": "Husstandsbudget og faktisk",
+          "household_invites": "Invitér personer",
+          "two_factor": "Totrinslogin (authenticator-app)",
+          "budget_intelligence": "Bankimport med AI",
+          "bank_open_banking": "Bankforbindelse (kun læseadgang)",
+          "ai_chat": "AI-chathjælp",
+          "advanced_reports": "Års- og resultatrapporter",
+          "data_export": "Eksportér dine data"
+        }
+      }
+    },
+    "grokPrivacy": {
+      "title": "Hvad Spørg Westara sender",
+      "summary": "Chathjælp (AI) er inkluderet i Solo og Familie, ikke i Gratis. Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik.",
+      "dpaLine": "Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik.",
+      "bullets": {
+        "equities": "Spørg Westara bruger tal, der allerede er på skærmen — positioner, forbrug, likvider efter kontonavn. Westara lægger aldrig nøgler eller et udtræk af boksen i indholdet af en AI-forespørgsel. Det, du selv skriver eller indsætter, går uændret til AI-udbyderen. IBAN'er, vi genkender, fjerner vi først; det lykkes ikke i alle tilfælde",
+        "budget": "Samme Mig / person / Alle-filter som på dine pengesider. Intet skrives til dit regnskab uden Bekræft",
+        "vault": "Indbyggede tips virker stadig, når chatten er slået fra, eller du har nået grænsen"
+      },
+      "footnote": "Ikke finansiel rådgivning. Hvis du skriver private detaljer i chatten, kan senere beskeder indeholde dem — du kan rydde chatten når som helst.",
+      "expand": "Læs mere"
+    },
+    "householdInvite": {
+      "loadingAria": "Indlæser invitation",
+      "marketing": {
+        "badge": "Familieinvitation",
+        "subtitle": "Bliv en del af husstandens fælles pengeoverblik",
+        "bullets": {
+          "shared": "Se det samme billede af opsparing og forbrug sammen",
+          "roles": "Forskellige adgangsniveauer til hver person — fuld adgang eller kun visning",
+          "email": "Acceptér med den e-mailadresse, der fik invitationen"
+        }
+      },
+      "title": "Familieinvitation",
+      "titleAccepted": "Velkommen",
+      "subtitleReview": "Gennemgå din familieinvitation",
+      "subtitleInvited": "{inviterName} inviterede dig til {householdName}",
+      "subtitleJoined": "Du er med i {householdName}",
+      "householdFallback": "husstanden",
+      "roleLabel": "Din adgang",
+      "inviteEmailLabel": "Invitations-e-mail",
+      "errors": {
+        "missingToken": "Dette invitationslink ser ufuldstændigt ud.",
+        "notFound": "Invitationen blev ikke fundet.",
+        "expired": "Denne invitation er udløbet. Bed den, der inviterede dig, om en ny.",
+        "acceptFailed": "Kunne ikke acceptere invitationen."
+      },
+      "emailMismatch": "Log ind som {email} for at acceptere invitationen",
+      "emailLockedHint": "Denne invitation er til {email}",
+      "goToDashboard": "Gå til dit overblik",
+      "signInToAccept": "Log ind for at acceptere",
+      "createAccount": "Opret konto",
+      "switchAccount": "Skift konto",
+      "acceptInvite": "Acceptér invitation",
+      "joining": "Tilslutter…",
+      "roles": {
+        "owner": "Ejer",
+        "admin": "Admin",
+        "member": "Medlem",
+        "viewer": "Kun visning"
+      }
+    },
+    "sovereignSetup": {
+      "marketing": {
+        "badge": "Kører på din egen server",
+        "subtitle": "Din formue bliver på denne enhed — privat fra starten",
+        "bullets": {
+          "local": "Dine oplysninger bliver på din hjemmeserver",
+          "noPaywall": "Intet abonnement kræves",
+          "donation": "Valgfri støtte til projektet — aldrig påkrævet"
+        }
+      },
+      "eyebrow": "Første opsætning",
+      "title": "Velkommen",
+      "subtitle": "Opret hovedkontoen til denne hjemmeserver. Nye tilmeldinger lukker efter opsætning, medmindre du tænder dem igen.",
+      "nameLabel": "Dit navn",
+      "submit": "Start Westara",
+      "submitting": "Sætter tingene op…",
+      "alreadySetUp": "Allerede sat op?",
+      "errors": {
+        "invalidInput": "Tjek dine oplysninger, og prøv igen",
+        "setupFailed": "Opsætning mislykkedes — prøv igen"
+      }
+    }
+  }
+}

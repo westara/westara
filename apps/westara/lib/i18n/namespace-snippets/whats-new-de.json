@@ -1,0 +1,17 @@
+{
+  "whatsNew": {
+    "title": "Neu",
+    "description": "Was sich mit diesem Update geändert hat.",
+    "close": "Schließen",
+    "done": "Fertig",
+    "helpful": "Hilfreich",
+    "notHelpful": "Nicht hilfreich",
+    "commentLabel": "Kommentar",
+    "commentPlaceholder": "Optionaler Kommentar",
+    "commentRemaining": "{count} Zeichen übrig",
+    "sendComment": "Kommentar senden",
+    "retry": "Erneut versuchen",
+    "voteError": "Die Bewertung wurde nicht gespeichert.",
+    "voteSaved": "Danke, gespeichert"
+  }
+}

@@ -1,0 +1,757 @@
+{
+  "import": {
+    "steps": {
+      "choose": "Choose file",
+      "inspect": "Inspect mapping",
+      "confirm": "Confirm impact",
+      "importing": "Importing",
+      "complete": "Complete"
+    },
+    "modes": {
+      "portfolio": {
+        "label": "Broker activity",
+        "description": "Depot trades, fees and tax — not the open holdings snapshot"
+      },
+      "cash": {
+        "label": "Bank statements",
+        "description": "Spending and income for Actuals"
+      }
+    },
+    "scopes": {
+      "logbook": {
+        "label": "Activity only",
+        "description": "Activity CSV or Westara JSON — not CAMT, not a holdings snapshot"
+      },
+      "workbook": {
+        "label": "Full import",
+        "description": "Optional tabs too — holdings, closed, dividends, budget, year-end snapshots (confirmed archive), momentum"
+      }
+    },
+    "notices": {
+      "logbookScope": "Tabs are chosen from your file. Positions rebuild from Activity after import. Link account names on the next step — the Accounts tab is not required for broker CSVs.",
+      "logbookPrimary": "Extra data was found in your file and included. Deselect any tab you do not want. Positions always rebuild from Activity when Activity is imported.",
+      "contentDriven": "Tabs are chosen from your file. Positions rebuild from Activity after import.",
+      "holdingsSync": "Holdings seeds opening-balance Activity events when no trade history exists for that symbol. Holdings quantity always rebuilds from Activity. Closed rounds and dividends import into Activity; the Closed report replays sells from transactions.",
+      "dropzone": "We detect the format automatically",
+      "formatLabel": "CSV or Westara JSON",
+      "csvHint": "Trade Republic, Comdirect, Volksbank, and custom CSV — auto-detect",
+      "workbookLabel": "multi-sheet JSON template",
+      "emptyFleetDescription": "Log trades in Activity to build holdings"
+    },
+    "sheets": {
+      "accounts": "Accounts",
+      "holdings": "Holdings",
+      "transactions": "Activity",
+      "closed": "Closed positions",
+      "dividends": "Dividends",
+      "budget": "Budget",
+      "aum": "AUM summary",
+      "momentum": "Momentum"
+    },
+    "sheetsShort": {
+      "accounts": "Accounts",
+      "holdings": "Holdings",
+      "transactions": "Activity",
+      "closed": "Closed",
+      "dividends": "Dividends",
+      "budget": "Budget",
+      "aum": "AUM",
+      "momentum": "Momentum"
+    },
+    "sheetStatus": {
+      "found": "Found",
+      "empty": "Empty",
+      "missing": "Missing"
+    },
+    "sheetBadges": {
+      "primary": "Primary",
+      "openingBalances": "Opening balances",
+      "required": "Required",
+      "forecastPlan": "Forecast plan"
+    },
+    "sheetMap": {
+      "logbookImport": "Activity import",
+      "advancedTabs": "Advanced tabs",
+      "advancedTabsHint": "Accounts, holdings, reports, budget, AUM, momentum",
+      "selectedCount": "{count} selected",
+      "tabDetected": "Tab: {name}",
+      "tabNotDetected": "Tab not detected — cannot import",
+      "importSheetAria": "Import {sheet}",
+      "rows": "{count} rows"
+    },
+    "health": {
+      "ready": "Ready to import",
+      "warnings": "Warnings — review before import",
+      "blocked": "Blocked — fix issues first"
+    },
+    "commit": {
+      "logbook": "Import activity",
+      "fleet": "Import holdings data"
+    },
+    "gates": {
+      "selectAtLeastOneTab": "Select at least one tab to import",
+      "fixBlockingIssuesOne": "Fix 1 blocking issue on selected tabs, or deselect those tabs",
+      "fixBlockingIssuesMany": "Fix {count} blocking issues on selected tabs, or deselect those tabs",
+      "fixBlockingIssuesCommitOne": "Fix 1 blocking issue on selected tabs first",
+      "fixBlockingIssuesCommitMany": "Fix {count} blocking issues on selected tabs first",
+      "holdingsSelectedNoRows": "Holdings is selected but has no valid rows — fix the sheet or deselect Holdings",
+      "holdingsSelectedNoRowsCommit": "Holdings is selected but has no valid rows — fix blocking issues or deselect Holdings",
+      "noImportableRows": "Selected tabs have no importable rows",
+      "noImportableRowsPickTab": "No importable rows in selected tabs — pick another tab or fix the file",
+      "reviewWarnings": "Review warnings on selected tabs and confirm to continue",
+      "confirmHoldingsSync": "Confirm Holdings tab import (seeds opening balances) to continue",
+      "createAccountFirst": "Create at least one depot under Accounts before importing trades",
+      "linkTransactionGroups": "Link every transaction group to an account — still unassigned: {sample}{suffix}",
+      "validationFailed": "Validation failed",
+      "resolveAmbiguousInstruments": "Choose a ticker for each ambiguous security — still open: {sample}{suffix}"
+    },
+    "validation": {
+      "csvEmpty": "File appears empty",
+      "invalidXls": "Use a broker CSV or Westaran Activity/import JSON.",
+      "unsupportedFormats": "Supported formats: .csv, .json",
+      "invalidXlsx": "Use a broker CSV or Westaran Activity/import JSON.",
+      "jsonEmpty": "JSON file appears empty",
+      "invalidJson": "Use a Westara import document or Activity JSON backup.",
+      "csvInvalid": "CSV needs a header row and at least one data row.",
+      "depotbestandNotTrades": "This is a holdings snapshot (Depotbestand), not trades. Export Depotumsätze from online banking — buys, sells, fees and tax are only in that file.",
+      "robinhoodEuQuantity": "This Robinhood Europe file has no quantity column. Add Quantity or Menge before you import. Westara does not guess a quantity from the amount.",
+      "robinhoodNoRows": "No Robinhood rows were mapped. Check that the file is an activity or crypto CSV.",
+      "notRobinhoodFile": "This is not a Robinhood file.",
+      "csvNeedsDateColumn": "No date column found. Broker files need a date such as Date or Datum.",
+      "csvNeedsTypeColumn": "No trade-type column found. Broker files need a type such as Buy, Sell, or Dividend.",
+      "bankStatementFile": "This file is a bank statement. Use Bank statements."
+    },
+    "brokers": {
+      "auto": {
+        "label": "Auto-detect",
+        "shortLabel": "Auto",
+        "hint": "We inspect CSV headers and Westara JSON to pick the right parser",
+        "autoDetectLead": "Pick a broker or drop a CSV / Westara JSON file — we auto-detect Volksbank, Comdirect, Trade Republic, eToro, Robinhood, and custom layouts"
+      },
+      "etoro": {
+        "label": "eToro",
+        "shortLabel": "eToro",
+        "hint": "Account Activity or Closed Positions CSV — stocks and ETFs map automatically; CFD, leverage, and copy-trading rows are skipped",
+        "steps": {
+          "0": {
+            "label": "eToro web",
+            "detail": "Portfolio → History, or Settings → Account statement"
+          },
+          "1": {
+            "label": "Export file",
+            "detail": "Download Account Activity or Closed Positions as CSV. Excel statements: save that sheet as CSV, or copy the table"
+          },
+          "2": {
+            "label": "What is imported",
+            "detail": "Closed stock/ETF trades, deposits, withdrawals, and dividends. CFDs, leverage, and copy-trading are skipped"
+          },
+          "3": {
+            "label": "Upload CSV",
+            "detail": "Drop the CSV here — no column mapping"
+          }
+        }
+      },
+      "robinhood": {
+        "label": "Robinhood",
+        "shortLabel": "Robinhood",
+        "hint": "Account → Reports and statements → generate a CSV. It often takes about 2 hours. Crypto is a separate download",
+        "steps": {
+          "0": {
+            "label": "Account",
+            "detail": "Open Robinhood on the web or in the app"
+          },
+          "1": {
+            "label": "Reports and statements",
+            "detail": "Account → Reports and statements → Generate new report"
+          },
+          "2": {
+            "label": "Wait for the CSV",
+            "detail": "Often about 2 hours, sometimes up to 24 hours. Crypto is a separate file"
+          },
+          "3": {
+            "label": "Upload here",
+            "detail": "Drop the CSV here"
+          }
+        }
+      },
+      "volksbank": {
+        "label": "Volksbank",
+        "shortLabel": "Volksbank",
+        "hint": "Depotumsätze CSV — drop as-is; WKN, settlement, fees, tax auto-mapped. Do not export Depotbestand",
+        "steps": {
+          "0": {
+            "label": "Online-Banking",
+            "detail": "Log in to VR-Banking / Volksbank"
+          },
+          "1": {
+            "label": "Finanzen → Depot",
+            "detail": "Open your securities depot (Wertpapierdepot)"
+          },
+          "2": {
+            "label": "Depotumsätze",
+            "detail": "Filter by date range, then CSV export file — not Depotbestand"
+          },
+          "3": {
+            "label": "Upload export file",
+            "detail": "Semicolon-separated German export file"
+          }
+        }
+      },
+      "comdirect": {
+        "label": "Comdirect",
+        "shortLabel": "Comdirect",
+        "hint": "Uses the generic German column mapper — map columns if needed",
+        "steps": {
+          "0": {
+            "label": "Depot → Umsätze",
+            "detail": "Open transaction list"
+          },
+          "1": {
+            "label": "CSV export",
+            "detail": "Download depot transactions as CSV"
+          }
+        }
+      },
+      "consorsbank": {
+        "label": "Consorsbank",
+        "shortLabel": "Consors",
+        "hint": "Generic German column mapper with auto-detect",
+        "steps": {
+          "0": {
+            "label": "Depot → Buchungen",
+            "detail": "Filter by period"
+          },
+          "1": {
+            "label": "Export CSV",
+            "detail": "Download and upload"
+          }
+        }
+      },
+      "trade_republic": {
+        "label": "Trade Republic",
+        "shortLabel": "TR",
+        "hint": "Date, type, instrument, shares, price — generic mapper",
+        "steps": {
+          "0": {
+            "label": "Profile → Documents",
+            "detail": "Annual or activity export file"
+          },
+          "1": {
+            "label": "Activity export file",
+            "detail": "Upload the activity export file"
+          }
+        }
+      },
+      "interactive_brokers": {
+        "label": "Interactive Brokers",
+        "shortLabel": "IBKR",
+        "hint": "Symbol, Date/Time, Quantity, Price, Commission",
+        "steps": {
+          "0": {
+            "label": "Reports → Activity",
+            "detail": "Flex query or CSV export file"
+          },
+          "1": {
+            "label": "Trades section",
+            "detail": "Upload the trade export file"
+          }
+        }
+      },
+      "degiro": {
+        "label": "DEGIRO",
+        "shortLabel": "DEGIRO",
+        "hint": "Product, ISIN, Date, Time, Quantity, Price",
+        "steps": {
+          "0": {
+            "label": "Inbox → Account statement",
+            "detail": "Export transactions"
+          },
+          "1": {
+            "label": "Export file",
+            "detail": "Upload the transaction export file"
+          }
+        }
+      },
+      "other": {
+        "label": "Other / Custom",
+        "shortLabel": "Custom",
+        "hint": "Column mapper for any CSV export layout",
+        "steps": {
+          "0": {
+            "label": "Export CSV",
+            "detail": "From your bank or broker"
+          },
+          "1": {
+            "label": "Map columns",
+            "detail": "Match your file columns in the preview step"
+          }
+        }
+      }
+    },
+    "brokerSelector": {
+      "label": "Broker",
+      "accepts": "Accepts {extensions}"
+    },
+    "brokerExportGuide": {
+      "howToExport": "How to export from {broker}",
+      "downloadExample": "Download example for {broker}"
+    },
+    "wizard": {
+      "stepIndicatorAria": "Import progress",
+      "modeSelectAria": "What are you importing",
+      "lastImport": "Last import",
+      "lastImportMeta": "{file} · {age}",
+      "lastImportMetaRows": "{file} · {age} · {count} rows",
+      "fullCsvImport": "Full file import",
+      "fullCsvDescription": "Optional — import bank Umsatzexport for expenses and budget tracking. Tagged as transfers in Activity.",
+      "cashCsvFileAria": "Cash balance file",
+      "parsingCsv": "Parsing file…",
+      "importCashCsv": "Import cash balances",
+      "dropzoneAria": "Import file drop zone",
+      "importFromBroker": "Import broker file",
+      "dropPrimary": "Drop your file here",
+      "brokerExportFileAria": "Broker export file",
+      "analyzingFile": "Analyzing…",
+      "chooseFile": "Choose file",
+      "pasteTable": "Paste from clipboard",
+      "formatHint": "{format} · max {maxSize}",
+      "downloadTemplate": "Download {broker} template",
+      "downloadExample": "example",
+      "oneClickTemplate": "Example CSV",
+      "exportGuide": "How to export statements",
+      "hideExportGuide": "Hide export steps",
+      "statementExport": {
+        "helpLink": "Bank statements",
+        "helpLinkAria": "Open the bank statement import guide",
+        "steps": {
+          "0": {
+            "label": "Online banking",
+            "detail": "Sign in and open the account"
+          },
+          "1": {
+            "label": "Export",
+            "detail": "Download transactions as CSV, or as XML (CAMT) if the bank offers it"
+          },
+          "2": {
+            "label": "Drop the file",
+            "detail": "On Bank statements, on this page"
+          }
+        }
+      },
+      "starterTemplate": "Starter template",
+      "starterTemplateDescription": "Multi-sheet JSON template or example CSV for your broker",
+      "templateLink": "Westara template",
+      "optionsToggle": "Options",
+      "optionsToggleOpen": "Hide options",
+      "logbookMapping": "Review mapping",
+      "mappingDescription": "{fileName}{brokerMessage} · {tabCount} tabs found · {selectedCount} selected",
+      "selectionActivityOnly": "Activity only",
+      "scopeLogbookOnly": "Activity only",
+      "selectionWithExtras": "with extra tabs",
+      "estAum": "Est. AUM {amount}",
+      "reparseWithMapping": "Re-parse with column mapping",
+      "chooseAnotherFile": "Choose another file",
+      "alreadyInLogbook": "{count, plural, one {This trade is already in the logbook.} other {These # trades are already in the logbook.}}",
+      "nothingNew": "Nothing new to import",
+      "continueToConfirm": "Continue",
+      "backToMapping": "Back",
+      "defaultWorkbookFilename": "Workbook",
+      "defaultImportFilename": "import",
+      "yearEndImporting": "Importing year-end AUM snapshots…",
+      "householdRedirect": {
+        "title": "Import bank statements",
+        "description": "We detect the format automatically",
+        "formatHint": "CSV or CAMT · spending and income",
+        "regionAria": "Bank statement file drop zone",
+        "fileInputAria": "Bank statement file",
+        "cashBalanceToggle": "Cash balance only",
+        "cashBalanceToggleOpen": "Hide cash balance"
+      },
+      "unifiedDropTitle": "Drop any broker or bank file",
+      "unifiedDropSubtitle": "Depot trades or checking statements — detected automatically",
+      "unifiedFormatLine": "CSV · CAMT XML · ZIP · Westara JSON",
+      "brokerDropHint": "Depot trades, fees, and tax",
+      "bankDropHint": "Spending and income",
+      "autoRoute": {
+        "ambiguousTitle": "Where does this file belong?",
+        "ambiguousDetail": "Could not tell automatically for {fileName}. Choose how to open it:",
+        "openAsBroker": "Broker activity",
+        "openAsBank": "Bank statement",
+        "unsupportedPdfTitle": "PDF files cannot be imported directly",
+        "unsupportedPdfDetail": "Export transactions as CSV or CAMT (XML) from your bank or broker instead.",
+        "unsupportedSheetTitle": "Save spreadsheets as CSV first",
+        "unsupportedSheetDetail": "Open {fileName} in Excel or Numbers, export it as CSV, and drop it here.",
+        "unsupportedOtherTitle": "This file type isn’t supported",
+        "unsupportedOtherDetail": "Drop a broker CSV, Westara JSON, or a bank statement (CSV, CAMT XML, or ZIP).",
+        "showExportSteps": "How to export",
+        "dismiss": "Dismiss"
+      },
+      "laneMismatch": {
+        "bankFile": "This file is a bank statement.",
+        "brokerFile": "This file is broker activity.",
+        "bankDetail": "Spending and income belong with Bank statements.",
+        "brokerDetail": "Depot trades belong with Broker activity.",
+        "useBank": "Use Bank statements",
+        "useBroker": "Use Broker activity"
+      }
+    },
+    "api": {
+      "missingFile": "Missing file",
+      "fileTooLarge": "File exceeds {limit} limit",
+      "rateLimit": "Rate limit reached ({max} per {minutes} min). Try again shortly.",
+      "missingJobId": "Missing jobId",
+      "notFound": "Not found",
+      "importStarted": "Import started",
+      "portfolioImportStarted": "Portfolio import started",
+      "brokerConversionFailed": "Broker conversion failed",
+      "cashRequiredFields": "Cash account, balance, and as-of date are required",
+      "serverError": "Something went wrong — try again in a moment",
+      "snapshotFailed": "Snapshot failed",
+      "cashCsvParseFailed": "Cash balance file parse failed",
+      "cashCsvCommitGuard": "Cash commit uses the portfolio import flow — preview only on this endpoint",
+      "balanceMustBePositive": "Enter a valid balance",
+      "dateMustBeIso": "Date must be YYYY-MM-DD",
+      "accountNotFound": "Account not found",
+      "cashAccountOnly": "Quick balance snapshot is only for cash accounts",
+      "cashAccountNotEur": "Cash snapshot is EUR-only. Use a EUR cash account.",
+      "cardAccountNotPositive": "A credit-card account cannot take a positive Giro cash snapshot",
+      "cardStatementOnGiro": "This is a credit-card statement. It cannot set the cash balance of a Giro account. Pick the card account.",
+      "fxRateMissing": "No EUR exchange rate is available for that date. Pick another as-of date.",
+      "staleAsOf": "A newer cash balance is already saved for this account. Confirm to overwrite it with this older date."
+    },
+    "cash": {
+      "emptyTitle": "No cash account yet",
+      "emptyDescription": "Add a cash account under Accounts first",
+      "addAccountCta": "Open Accounts",
+      "title": "Update cash balance",
+      "description": "Treasury total only — no spending history",
+      "accountLabel": "Account",
+      "balanceLabel": "Balance (€)",
+      "balancePlaceholder": "12.450,00",
+      "dateLabel": "As of",
+      "saving": "Saving…",
+      "saveBalance": "Save balance",
+      "savedMessage": "Balance updated on Overview",
+      "savedTitle": "Cash balance saved",
+      "balanceUpdatedMessage": "Cash balance updated to €{amount}",
+      "pickAccount": "Pick a cash account",
+      "invalidBalance": "Enter a valid balance",
+      "saveFailed": "Save failed",
+      "defaultAccountName": "Cash",
+      "logbookNotesSnapshot": "Cash balance snapshot",
+      "logbookNotesStatementClosing": "Bank statement closing",
+      "staleConfirm": "A newer cash balance is already saved for this account. Confirm to overwrite it with this older date.",
+      "staleTitle": "Overwrite a newer balance?",
+      "staleCancel": "Keep newer balance",
+      "staleForce": "Overwrite",
+      "openingPrevious": "previously {amount} € @ {date}"
+    },
+    "confirm": {
+      "impactTitle": "Import impact",
+      "impactDescriptionOne": "{fileName}",
+      "impactDescriptionMany": "{fileName} · {tabCount} tabs",
+      "estAum": "Est. AUM {amount}",
+      "counts": {
+        "accounts": "Accounts",
+        "holdings": "Holdings",
+        "transactions": "Activity",
+        "closed": "Closed positions",
+        "dividends": "Dividends",
+        "budget": "Budget rows",
+        "aum": "AUM snapshots",
+        "momentum": "Momentum signals"
+      },
+      "duplicatesTitle": "Duplicate transactions",
+      "duplicatesWorkbookOne": "1 duplicate row in the file",
+      "duplicatesWorkbookMany": "{count} duplicate rows in the file",
+      "duplicatesExisting": "{count} already in Activity",
+      "duplicatesSuffix": "Skipped when date, type, quantity and amount match. A broker order id wins even if the depot name differs.",
+      "rowReviewTitle": "Row review",
+      "rowReviewDescription": "Every row in your selection — flagged when numbers or dates look inconsistent. Skipped and suspicious rows are excluded from import.",
+      "suspiciousRowsOne": "1 suspicious row will not be imported",
+      "suspiciousRowsMany": "{count} suspicious rows will not be imported",
+      "holdingsSyncTitle": "Holdings sync",
+      "holdingsAck": "I understand holdings not in this file will be removed from my portfolio",
+      "warningsAckOne": "1 warning — I reviewed parser warnings and want to import anyway",
+      "warningsAckMany": "{count} warnings — I reviewed parser warnings and want to import anyway",
+      "manualDuplicatesTitle": "Possible matches to review",
+      "manualDuplicatesOne": "1 row may match a trade already in Activity",
+      "manualDuplicatesMany": "{count} rows may match trades already in Activity",
+      "manualDuplicatesSuffix": " — check row review",
+      "duplicatesSummary": "{importable} new · {existing} already there",
+      "duplicatesSummaryAllExisting": "Nothing new · {existing} already there"
+    },
+    "success": {
+      "importComplete": "Import complete",
+      "logbookImported": "Activity imported",
+      "combinedMessage": "Workbook Activity and year-end snapshots are saved",
+      "logbookMessage": "Holdings rebuilt on Overview and Watch",
+      "aumUpdated": "+{amount} portfolio value · AUM updated",
+      "stats": {
+        "transactionsImported": "Transactions imported",
+        "duplicatesSkipped": "Duplicates skipped",
+        "accounts": "Accounts",
+        "holdingsTab": "Holdings tab"
+      },
+      "stalePositionsRemovedOne": "1 stale position removed during sync",
+      "stalePositionsRemovedMany": "{count} stale positions removed during sync",
+      "yearEndTitle": "Year-end AUM imported",
+      "yearEndSummary": "{imported} new · {updated} updated · {skipped} skipped",
+      "openBridge": "Open Overview",
+      "viewFleet": "View Holdings",
+      "viewLogbook": "View Activity",
+      "yearEndAum": "Year-end AUM",
+      "refreshPrices": "Refresh live prices",
+      "footer": "Imported from {fileName} · Day change may stay stale until you refresh prices",
+      "defaultFilename": "workbook"
+    },
+    "progress": {
+      "parsing": "Parsing workbook",
+      "validating": "Validating mapping",
+      "importing": "Saving activity",
+      "completed": "Import complete",
+      "failed": "Import failed",
+      "step": "Step: {step}",
+      "rowsProcessed": "{imported} / {total} rows processed",
+      "largeWorkbookHint": "Large workbooks may take up to a minute — keep this tab open"
+    },
+    "issues": {
+      "clean": "No parser issues detected — sheet mapping looks clean",
+      "filters": {
+        "all": "all",
+        "blocking": "blocking",
+        "warning": "warning"
+      },
+      "severity": {
+        "blocking": "Blocking",
+        "warning": "Warning",
+        "info": "Info"
+      },
+      "emptyFilter": "No issues in this filter",
+      "fixPrefix": "Fix: {fix}",
+      "table": {
+        "severity": "Severity",
+        "sheet": "Sheet",
+        "row": "Row",
+        "issue": "Issue"
+      },
+      "workbookTab": "Workbook"
+    },
+    "rowReview": {
+      "empty": "No row-level data for selected tabs",
+      "stats": {
+        "clean": "{count} clean",
+        "info": "{count} info",
+        "excluded": "{count} excluded",
+        "skipped": "{count} skipped",
+        "importing": "{count} new",
+        "allReady": "{count} rows ready to import",
+        "readyWithSkips": "{importing} new · {skipped} already in Activity"
+      },
+      "filters": {
+        "all": "all",
+        "nonClean": "Non-clean",
+        "excluded": "Excluded",
+        "duplicates": "Duplicates",
+        "skipped": "skipped"
+      },
+      "filterBySheetAria": "Filter by sheet",
+      "allSheets": "All sheets",
+      "showingRows": "Showing {shown} of {filtered} rows",
+      "showingRowsTotal": " ({total} total in selection)",
+      "emptyFilter": "No rows match this filter",
+      "status": {
+        "clean": "Clean",
+        "info": "Info",
+        "excluded": "Excluded",
+        "skipped": "Skipped"
+      },
+      "table": {
+        "status": "Status",
+        "sheet": "Sheet",
+        "row": "Row",
+        "summary": "Summary",
+        "flags": "Flags",
+        "ticker": "Symbol",
+        "wkn": "WKN",
+        "isin": "ISIN"
+      },
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {current} / {total}"
+    },
+    "columnMapper": {
+      "title": "Column mapper",
+      "description": "Match your file headers — auto-detect pre-fills common German and English labels",
+      "notMapped": "— not mapped —",
+      "roles": {
+        "date": "Date",
+        "type": "Type",
+        "symbol": "Symbol",
+        "name": "Security name",
+        "isin": "ISIN",
+        "qty": "Quantity",
+        "price": "Price",
+        "amount": "Amount",
+        "fee": "Fee",
+        "account": "Account",
+        "wkn": "WKN"
+      }
+    },
+    "transactionAccounts": {
+      "title": "Account",
+      "description": "Where the trades belong",
+      "createAccountFirst": "Create at least one depot under Accounts before importing trades",
+      "transactionCountOne": "1 transaction",
+      "transactionCountMany": "{count} transactions",
+      "workbookAccountColumn": "Workbook account column",
+      "rowsMissingAccount": "Rows missing an account name",
+      "selectAccount": "Select account…",
+      "fleetAccountAria": "Account for {account}",
+      "unassigned": "(No account in file)",
+      "multiDepotHint": "More than one depot fits — pick one",
+      "candidateAccounts": "Likely: {names}",
+      "selectDepot": "Select depot…",
+      "sourceDepot": "Depot {number}",
+      "sourceCaption": "From the file",
+      "confirmTarget": "{count} new trades on {account}",
+      "confirmTargetOne": "1 new trade on {account}",
+      "confirmNoNew": "No new trades on {account}",
+      "confirmChooseDepot": "Choose a depot — the file does not name one",
+      "showFileRows": "Rows in the file",
+      "hideFileRows": "Hide rows"
+    },
+    "yearEndAum": {
+      "title": "Year-end AUM",
+      "advanced": "Advanced",
+      "snapshotsOne": "1 snapshot",
+      "snapshotsMany": "{count} snapshots",
+      "description": "Confirmed Dec 31 totals (stocks, BTC, cash, tax refund) — fills the year-end archive; does not change live AUM or the activity log",
+      "included": "Included",
+      "snapshotPreview": "Snapshot preview",
+      "confirmSummaryOneUpdate": "{newCount} new · 1 update · per-row overrides respected",
+      "confirmSummaryManyUpdates": "{newCount} new · {updateCount} updates · per-row overrides respected",
+      "helpLink": "How year-end import works",
+      "helpLinkAria": "Open help about year-end wealth import"
+    },
+    "quickImport": {
+      "fabLabel": "Import activity",
+      "fabAria": "Import activity",
+      "shortcut": "⌘⇧I",
+      "title": "Import activity",
+      "defaultDescription": "Activity CSV — not a holdings snapshot",
+      "analyzingFile": "Analyzing file…",
+      "back": "Back",
+      "importToLogbook": "Import Activity",
+      "importToAccount": "Import {count} trades to {account}",
+      "importToAccountOne": "Import 1 trade to {account}",
+      "importNoNew": "No new trades",
+      "logbookUpdated": "Activity updated",
+      "logbookUpdatedDescription": "Holdings will rebuild from Activity",
+      "done": "Done",
+      "helpLink": "How import works",
+      "helpLinkAria": "Open help about broker file import"
+    },
+    "preview": {
+      "logbookSummary": "{total} transactions · {importable} new · {duplicates} duplicates skipped · {manual} possible manual matches · {mappedAccounts} accounts mapped"
+    },
+    "lastImport": {
+      "recently": "recently",
+      "today": "today",
+      "yesterday": "yesterday",
+      "daysAgo": "{days} days ago",
+      "weeksAgo": "{weeks} weeks ago",
+      "monthsAgo": "{months} months ago"
+    },
+    "prep": {
+      "westaraReady": "Westara import — ready to preview",
+      "westaraRestore": "Westara JSON restore — {count} transactions mapped",
+      "brokerMapped": "{broker} export file — {count} transactions mapped",
+      "csvMapped": "CSV mapped — {count} transactions",
+      "etoroMapped": "eToro CSV — {count} transactions mapped",
+      "etoroMappedSkipped": "eToro CSV — {count} transactions mapped, {skipped} CFD/leverage/copy rows skipped",
+      "robinhoodMapped": "Robinhood CSV — {count} transactions mapped",
+      "robinhoodMappedSkipped": "Robinhood CSV — {count} transactions mapped, {skipped} rows skipped"
+    },
+    "transactionTypes": {
+      "buy": "Buy",
+      "sell": "Sell",
+      "dividend": "Dividend",
+      "stock_split": "Stock split",
+      "transfer_in": "Transfer in",
+      "transfer_out": "Transfer out",
+      "fee": "Fee",
+      "opening_balance": "Opening balance"
+    },
+    "rowFlags": {
+      "info_ticker_inferred": "Symbol “{symbol}” inferred from “{from}”",
+      "info_account_assignment_required": "No account in the file — link to an account before import",
+      "info_workbook_account": "File account “{account}” — link to an account before import",
+      "suspicious_zero_qty": "{type} with quantity 0",
+      "suspicious_amount_mismatch": "Amount {amount} ≠ Qty × Price ({notional})",
+      "suspicious_fee_exceeds_amount": "Fee {fee} exceeds trade value {gross}",
+      "suspicious_tax_exceeds_amount": "Tax {tax} exceeds trade value {gross}",
+      "suspicious_future_date": "Transaction date {date} is in the future",
+      "suspicious_future_payment_date": "Payment date {date} is in the future",
+      "info_fx_default": "Non-EUR currency {currency} with FX rate 1 — EUR amount may be approximate",
+      "info_stock_split": "{label} · Stock split",
+      "info_stock_split_ratio": "{label} · {ratio}",
+      "suspicious_negative_qty": "Negative quantity",
+      "suspicious_market_value_mismatch": "Market value {marketValue} ≠ Qty × Last price ({expected})",
+      "suspicious_cost_basis_mismatch": "Cost basis {costBasis} ≠ Qty × Avg cost ({expected})",
+      "info_derived_value": "Market value missing — position may show incomplete totals",
+      "suspicious_close_before_open": "Close date {closeDate} is before open date {openDate}",
+      "suspicious_realized_pnl_mismatch": "Realized P&L {pnl} ≠ Proceeds − Cost ({expected})",
+      "suspicious_holding_days_mismatch": "Holding days {days} ≠ date range ({diff} days)",
+      "suspicious_withholding_exceeds_gross": "Withholding {withholding} exceeds gross {gross}",
+      "duplicate_workbook": "Duplicate in file — same fingerprint or broker order id as an earlier row",
+      "duplicate_existing": "Already in Activity — matched by date, amount, quantity (and broker order id when present)",
+      "duplicate_manual": "Possible match for a logged trade — review before importing to avoid double-counting",
+      "suspicious_aum_holdings_drift": "Latest AUM ({aum}) differs from holdings total ({holdings}) by >5 %"
+    },
+    "toasts": {
+      "yearEndFailedTitle": "Year-end AUM import failed",
+      "yearEndFailedDescription": "Workbook import succeeded; retry under Reports → Year-end → Import",
+      "yearEndSummary": "Year-end AUM: {summary}",
+      "importComplete": "Import complete",
+      "resultAdded": "{count, plural, one {new activity row} other {new activity rows}}",
+      "resultSkipped": "{count, plural, one {already there, skipped} other {already there, skipped}}",
+      "resultRemoved": "{count, plural, one {position removed} other {positions removed}}",
+      "resultYearNew": "Year-end new",
+      "resultYearUpdated": "Year-end updated",
+      "resultYearSkipped": "Year-end skipped",
+      "resultNothingTitle": "Nothing imported",
+      "resultUnknownAccount": "{count, plural, one {row skipped, account not on your list} other {rows skipped, account not on your list}}",
+      "resultMissingFx": "{count, plural, one {row skipped, no exchange rate} other {rows skipped, no exchange rate}}",
+      "resultErrors": "{count, plural, one {row not imported} other {rows not imported}}",
+      "importFailed": "Import failed",
+      "importFailedDescription": "Try again after fixing file issues",
+      "importFailedFileDescription": "Try again after fixing file issues",
+      "fileTooLarge": "File exceeds {maxSize} limit",
+      "brokerDetected": "{broker} detected",
+      "fileConverted": "File converted",
+      "previewFailed": "Preview failed",
+      "clipboardEmpty": "Clipboard is empty",
+      "clipboardFailed": "Could not read clipboard — paste into a file and upload instead",
+      "cannotImportTitle": "Cannot import yet",
+      "noNewRowsTitle": "Import finished with no new rows",
+      "noNewRowsDescription": "Rows may be duplicates or the background job did not persist"
+    },
+    "instrumentMap": {
+      "title": "Match securities to your tickers",
+      "description": "ISIN and WKN identify the security. Symbol is your label in Activity and Holdings — keep the name you already use when we find a match.",
+      "yourTicker": "Your symbol",
+      "bankLabel": "Bank: {symbol}",
+      "tradeCountOne": "1 trade",
+      "tradeCountMany": "{count} trades",
+      "remappedHint": "mapped via ID",
+      "priceListingSeed": "Price listing {listing}",
+      "matchKind": {
+        "existing": "Existing",
+        "new": "New",
+        "provisional_id": "Bank ID as symbol — rename if you prefer",
+        "ambiguous": "Pick a symbol"
+      }
+    }
+  }
+}

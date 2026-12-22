@@ -1,0 +1,152 @@
+{
+  "connections": {
+    "catalogLabel": "Banken en brokers",
+    "category": {
+      "bank": "Bank",
+      "broker": "Broker"
+    },
+    "action": {
+      "connect": "Verbinden",
+      "connected": "Verbonden",
+      "coming": "Binnenkort",
+      "unavailable": "Niet beschikbaar",
+      "error": "Fout",
+      "import": "CSV-import"
+    },
+    "value": {
+      "finapi": "Saldi, boekingen en depot, automatisch gelezen",
+      "banksapi": "Een tweede banklezer, zodra we die aanzetten",
+      "etoro": "Portefeuille, aankopen en dividenden automatisch",
+      "ibkr": "CSV-import van posities, geld en dividenden",
+      "robinhood": "Posities en geld uit het CSV-bestand"
+    },
+    "sandboxMeta": "Sandbox",
+    "trust": {
+      "readOnly": "Alleen lezen",
+      "revocable": "Altijd te verbreken",
+      "booksInFrankfurt": "Achter uw inlog"
+    },
+    "status": {
+      "lastSync": "Laatste sync {when}",
+      "accounts": "{count, plural, one {# rekening} other {# rekeningen}}",
+      "errors": "{count, plural, one {# fout} other {# fouten}}",
+      "reconsentIn": "Toestemming opnieuw over {days, plural, one {# dag} other {# dagen}}",
+      "reconsentToday": "Toestemming vandaag opnieuw",
+      "reconsentOverdue": "Toestemming verlopen"
+    },
+    "menu": {
+      "more": "Meer acties voor {provider}",
+      "docs": "Docs",
+      "privacy": "Privacy",
+      "sync": "Synchroniseren",
+      "disconnect": "Verbreken",
+      "renew": "Toestemming vernieuwen",
+      "addAccounts": "Rekeningen toevoegen"
+    },
+    "toast": {
+      "syncOk": "Gesynchroniseerd",
+      "syncFailed": "Sync mislukt. Opgeslagen gegevens blijven.",
+      "disconnectOk": "Verbroken",
+      "disconnectFailed": "Verbreken is niet afgerond",
+      "noDepot": "Voeg eerst een portefeuille toe"
+    },
+    "flow": {
+      "step": "Stap {current} van {total}",
+      "close": "Sluiten",
+      "back": "Terug",
+      "next": "Volgende",
+      "aboutTitle": "Over {provider}",
+      "readOnly": "De toegang is alleen-lezen.",
+      "passwordBank": "U voert uw bankinloggegevens en TAN’s niet in bij Westara. U voert ze in op het formulier van uw bankkoppeling, beheerd door een aanbieder van rekeninginformatie onder toezicht van de BaFin (bij sommige banken rechtstreeks op de pagina van uw bank).",
+      "passwordBroker": "U koppelt eToro met een API-sleutel met alleen leesrechten die u zelf bij eToro aanmaakt. Westara weigert sleutels met schrijfrechten.",
+      "passwordFlex": "Een Flex-token kan geen orders plaatsen.",
+      "passwordNone": "Er is hier geen aanmelding. Westara vraagt geen wachtwoord.",
+      "revocable": "U kunt op elk moment verbreken. Opgeslagen boekingen blijven staan tot u ze wist.",
+      "consentTitle": "Bij {provider}: selecteer alle rekeningen",
+      "consentTitleKey": "Bij {provider}: plak de leessleutel",
+      "consentTitleFlex": "Bij {provider}: plak het Flex-token",
+      "consentTitleClosed": "Bij {provider}: hier nog gesloten",
+      "consentContinue": "Verder naar aanmelden",
+      "consentContinueKey": "Verder naar de leessleutel",
+      "dataIntro": "Wat wordt gedeeld, en waarom",
+      "successTitle": "{count, plural, one {# rekening gevonden} other {# rekeningen gevonden}}",
+      "successEmpty": "Nog geen rekeningen op deze verbinding",
+      "addMore": "Meer rekeningen toevoegen?",
+      "errorTitle": "Dit is niet afgerond",
+      "errorBody": "De aanbieder gaf geen voltooide koppeling terug. U kunt het opnieuw proberen.",
+      "tryAgain": "Opnieuw proberen",
+      "reconsentTitle": "De toestemming moet worden vernieuwd",
+      "reconsentBody": "De toestemming loopt af. Inloggegevens en TAN’s voert u in op het formulier van uw bankkoppeling, niet bij Westara.",
+      "renew": "Toestemming vernieuwen",
+      "consentContinueFlex": "Verder naar het Flex-token"
+    },
+    "about": {
+      "finapi": "Westara gebruikt een rekeninginformatiedienst onder toezicht van BaFin voor banktoegang. Inloggegevens en TAN’s voert u in op het formulier van uw bankkoppeling, niet bij Westara.",
+      "banksapi": "Een tweede rekeninginformatiedienst voor bankrekeningen. Deze verbinding is hier niet open.",
+      "etoro": "eToro kan een alleen-lezen sleutel voor uw echte portefeuille delen. Schrijfsleutels worden geweigerd.",
+      "ibkr": "U kunt een CSV-bestand van Interactive Brokers importeren. Wanneer Flex wordt aangeboden, plakt u het Flex-token. Een Flex-token kan geen orders plaatsen.",
+      "robinhood": "Robinhood biedt geen openbare lees-API. De CSV-import is beschikbaar. Een livekoppeling is hier niet beschikbaar."
+    },
+    "consent": {
+      "finapi": "Kies op het volgende scherm uw bank en daarna alle rekeningen voor Westara.",
+      "banksapi": "Er is geen aanmeldstap zolang deze verbinding gesloten is.",
+      "etoro": "Maak bij eToro een alleen-lezen sleutel en plak die hier. Hij dekt deze portefeuille.",
+      "ibkr": "U uploadt het CSV-bestand via Import. Het Flex-token plakt u hier wanneer deze verbinding wordt aangeboden.",
+      "robinhood": "Er is geen aanmeldstap. Het bestand importeert u via Import."
+    },
+    "scope": {
+      "finapi": {
+        "balances": "Saldi, zodat de rekeningen bij de bank passen",
+        "bookings": "Boekingen, zodat inkomsten en uitgaven in Westara komen",
+        "custody": "Depotstanden, zodat het depot actueel blijft"
+      },
+      "banksapi": {
+        "balances": "Saldi, zodat de rekeningen bij de bank passen",
+        "bookings": "Boekingen, zodat inkomsten en uitgaven in Westara komen",
+        "custody": "Depotstanden, zodat het depot actueel blijft"
+      },
+      "etoro": {
+        "positions": "Posities, zodat de portefeuille bij eToro past",
+        "trades": "Aankopen en verkopen, zodat het logboek volloopt",
+        "dividends": "Dividenden, zodat de opbrengst in het depot landt",
+        "cash": "Geld, zodat het saldo zichtbaar is"
+      },
+      "ibkr": {
+        "positions": "Posities uit het Flex-rapport",
+        "cash": "Geld uit het Flex-rapport",
+        "dividends": "Dividenden uit het Flex-rapport"
+      },
+      "robinhood": {
+        "positions": "Posities uit het CSV-bestand",
+        "cash": "Geld uit het CSV-bestand"
+      }
+    },
+    "depotStep": {
+      "createTitle": "{broker}-depot aanmaken",
+      "chooseTitle": "Kies depot voor {broker}",
+      "etoroHint": "eToro-posities worden gesynchroniseerd naar een effectenrekening. Geldrekeningen worden automatisch toegevoegd.",
+      "brokerHint": "{broker}-posities worden gesynchroniseerd naar een effectenrekening.",
+      "loading": "Rekeningen laden…",
+      "targetLabel": "Depot",
+      "createNewOption": "+ Nieuw depot aanmaken",
+      "nameLabel": "Depotnaam",
+      "namePlaceholder": "bijv. {broker}",
+      "currencyLabel": "Afschriftvaluta",
+      "ownerLabel": "Eigenaar",
+      "ownerPlaceholder": "Optioneel",
+      "deferredHint": "Het depot wordt automatisch aangemaakt bij het koppelen.",
+      "immediateHint": "Het depot wordt direct vóór het inloggen aangemaakt.",
+      "existingHint": "Posities worden gesynchroniseerd naar {name}.",
+      "continueToKeys": "Doorgaan",
+      "createAndConnect": "Depot aanmaken en koppelen",
+      "createAndContinue": "Depot aanmaken en doorgaan",
+      "continueToBroker": "Doorgaan naar {broker}",
+      "summaryDepot": "Depot",
+      "summaryNewBadge": "Nieuw",
+      "changeDepot": "Wijzigen",
+      "invalidName": "Vul een depotnaam in",
+      "createFailed": "Kon depot niet aanmaken",
+      "loadFailed": "Kon rekeningen niet laden"
+    }
+  }
+}

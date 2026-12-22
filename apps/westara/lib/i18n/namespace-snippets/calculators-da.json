@@ -1,0 +1,298 @@
+{
+  "calculators": {
+    "nav": {
+      "ariaLabel": "Beregnere",
+      "tabs": {
+        "fire": {
+          "label": "FIRE",
+          "ariaLabel": "Økonomisk uafhængighed (FIRE), illustration"
+        },
+        "loan": {
+          "label": "Lån",
+          "ariaLabel": "Låneberegner: ydelse, renter, restgæld"
+        },
+        "investment": {
+          "label": "Investering",
+          "ariaLabel": "Investeringsberegner: værdi i dag, afkast, tilbagebetaling"
+        }
+      }
+    },
+    "fire": {
+      "intro": "En illustration ud fra dine egne tal. Du vælger selv udtræksraten og afkastet. Westara sætter ingen standardværdier.",
+      "inputsTitle": "Dine antagelser",
+      "resultsTitle": "Illustration",
+      "basis": {
+        "aria": "Startformue",
+        "liquid": "Kontanter, værdipapirer, Bitcoin",
+        "withSachwerte": "Plus bolig og værdier",
+        "hint": "Startformue: {amount}"
+      },
+      "incomplete": "Der mangler en kurs for mindst én position eller bolig, så startformuen er ufuldstændig.",
+      "inputs": {
+        "annualSpend": "Udgifter pr. år",
+        "annualSpendFill": "Budget",
+        "annualSpendFillAria": "Udfyld med årsgennemsnittet fra dit budget",
+        "annualSpendHint": "Ø {amount} pr. måned over de seneste {months} måneder i dit budget",
+        "annualSpendNoData": "Dit budget har færre end 3 afsluttede måneder med faktiske tal. Skriv et årligt beløb.",
+        "monthlySaving": "Opsparing pr. måned",
+        "monthlySavingFill": "Budget",
+        "monthlySavingFillAria": "Udfyld med Ø indtægter minus Ø udgifter fra dit budget",
+        "monthlySavingHint": "Ø indtægter minus Ø udgifter i dit budget: {amount} pr. måned",
+        "withdrawalRate": "Udtræksrate pr. år",
+        "withdrawalRateHint": "Du vælger selv raten. Westara sætter ingen.",
+        "realReturn": "Realt afkast pr. år (valgfrit)",
+        "realReturnHint": "Tomt betyder et jævnt tempo uden afkast.",
+        "targetYears": "Mål i år (valgfrit)",
+        "targetYearsHint": "Viser den månedlige opsparing, der lukker forskellen på den tid."
+      },
+      "issues": {
+        "spend_missing": "Skriv dine udgifter pr. år.",
+        "rate_missing": "Skriv en udtræksrate for at se illustrationen.",
+        "rate_out_of_range": "Udtræksraten skal være over 0 % og højst 20 %.",
+        "return_out_of_range": "Afkastet skal ligge mellem −10 % og 20 %.",
+        "target_years_out_of_range": "Målet skal ligge mellem 1 og 100 år."
+      },
+      "results": {
+        "target": "Målformue",
+        "targetHint": "Udgifter pr. år ÷ udtræksrate",
+        "gap": "Forskel",
+        "gapHint": "Målformue minus startformue",
+        "years": "År med din opsparing",
+        "yearsHint": "Med den opsparing og det afkast, du skrev",
+        "yearsValue": "{years} år",
+        "reached": "Nået",
+        "never": "Nås ikke med denne opsparing",
+        "beyond": "Mere end {max} år",
+        "monthlyNeeded": "Opsparing pr. måned i {years} år",
+        "monthlyNeededHint": "Lukker forskellen med det afkast, du skrev"
+      },
+      "cards": {
+        "reserve": "Buffer",
+        "reserveValue": "{months} måneder",
+        "reserveHint": "Kontanter ÷ Ø udgifter pr. måned",
+        "reserveNoData": "Kræver 3 afsluttede måneder med faktiske tal i budgettet",
+        "reserveCash": "Kontanter",
+        "reserveSpending": "Ø udgifter pr. måned",
+        "fees": "Gebyrer, seneste 12 måneder",
+        "feesHint": "{pct} af værdipapirer og Bitcoin · siden {date}",
+        "feesHintNoInvested": "Bogført i logbogen siden {date}",
+        "title": "Fra dine bøger",
+        "details": "Detaljer",
+        "feesOnTrades": "Ved køb og salg",
+        "feesBookings": "Gebyrposteringer",
+        "byAccount": "Pr. konto",
+        "otherAccounts": "Andre konti ({count})",
+        "feesLogNote": "Links åbner {page} for {years}."
+      },
+      "disclaimer": "En illustration ud fra dine egne indtastninger, ikke et løfte. Uden pension, skat eller inflation, medmindre dit afkast tager højde for dem. Ikke investeringsrådgivning.",
+      "formulasLegend": "A årligt forbrug · w udtræksrate · W startformue · S månedlig opsparing · i månedligt realafkast = (1 + årligt realafkast)^(1/12) − 1 · n måneder, for opsparingen: mål i år × 12. Uden afkast: n = G ÷ S."
+    },
+    "loan": {
+      "intro": "Et lån med én fast månedlig ydelse af renter og afdrag (annuitet). Du skriver selv renten. Westara sætter ingen standardværdier.",
+      "inputsTitle": "Dit lån",
+      "resultsTitle": "Illustration",
+      "mode": {
+        "aria": "Beregn ud fra",
+        "term": "Løbetid",
+        "payment": "Månedlig ydelse"
+      },
+      "inputs": {
+        "principal": "Lånebeløb",
+        "rate": "Rente pr. år",
+        "rateHint": "Den nominelle rente fra tilbuddet. Du vælger den selv.",
+        "termYears": "Løbetid i år",
+        "termYearsHint": "Indtil lånet er helt betalt tilbage",
+        "monthlyPayment": "Månedlig ydelse",
+        "monthlyPaymentHint": "Renter og afdrag tilsammen",
+        "fixedYears": "Fastrenteperiode i år (valgfri)",
+        "fixedYearsHint": "Viser, hvad du stadig skylder, når den faste rente udløber."
+      },
+      "issues": {
+        "principal_missing": "Skriv lånebeløbet.",
+        "rate_missing": "Skriv en rente for at se illustrationen.",
+        "rate_out_of_range": "Renten skal være mellem 0 % og 30 %.",
+        "term_missing": "Skriv en løbetid i år.",
+        "term_out_of_range": "Lånet skal være betalt tilbage inden for 1 måned og 50 år.",
+        "payment_missing": "Skriv en månedlig ydelse.",
+        "payment_too_low": "Ydelsen dækker ikke renterne, så lånet bliver aldrig betalt tilbage.",
+        "fixed_years_out_of_range": "Fastrenteperioden skal være over 0 og højst 50 år."
+      },
+      "results": {
+        "payment": "Månedlig ydelse",
+        "paymentHint": "Renter og afdrag, det samme hver måned",
+        "duration": "Betalt tilbage på",
+        "durationValue": "{years} år",
+        "durationHint": "{months} månedlige ydelser; den sidste kan være mindre",
+        "totalInterest": "Renter i alt",
+        "totalInterestHint": "Over hele løbetiden",
+        "totalPaid": "Betalt i alt",
+        "totalPaidHint": "Lånebeløb plus renter",
+        "balanceAfterFixed": "Restgæld efter {years} år",
+        "balanceAfterFixedHint": "{interest} i renter betalt indtil da"
+      },
+      "chart": {
+        "title": "Renter og afdrag pr. år",
+        "interest": "Renter",
+        "repayment": "Afdrag",
+        "aria": "Renter og afdrag pr. år over {years} år. Renter i alt {interest}."
+      },
+      "table": {
+        "title": "Afdragsplan",
+        "year": "År",
+        "payment": "Betalt",
+        "interest": "Renter",
+        "repayment": "Afdrag",
+        "balance": "Restgæld"
+      },
+      "disclaimer": "En illustration af et almindeligt annuitetslån ud fra dine egne indtastninger, ikke et tilbud. Rigtige lån kan afvige: gebyrer, ekstra afdrag, renteændringer og betalingsdatoer. Ikke finansiel rådgivning.",
+      "help": {
+        "rate": "Den nominelle årlige rente fra tilbuddet. Hver måned gælder en tolvtedel af den for restgælden.",
+        "payment": "Samme beløb hver måned. I starten er det meste rente; når restgælden falder, går mere til afdrag.",
+        "balanceAfterFixed": "Det, der stadig skyldes, når den faste rente udløber. Beløbet refinansieres som regel til den rente, der tilbydes til den tid.",
+        "chart": "Hver søjle er ét års betalinger: afdrag nederst, rente øverst. Med en fastrenteperiode markerer en stiplet linje, hvor den slutter."
+      },
+      "formulasLegend": "P lånebeløb · i = årlig rente ÷ 12 · n måneder · A månedlig ydelse · B restgæld ved månedens start. Ved 0 %: A = P ÷ n."
+    },
+    "investment": {
+      "intro": "En del af prisen på lån, resten af dine egne penge, derefter en årlig nettoindtægt. Viser, hvad der er tilbage til dig efter låneydelserne, og hvad det er værd i dag ved det afkast, du kræver. Westara sætter ingen standardværdier.",
+      "inputsTitle": "Din investering",
+      "resultsTitle": "Illustration",
+      "sections": {
+        "financing": "Pris og lån",
+        "inflows": "Indtægter",
+        "valuation": "Afkast og diskontering",
+        "sensitivity": "Følsomhed (valgfri)"
+      },
+      "inflowMode": {
+        "aria": "Indtægt",
+        "steady": "Det samme hvert år",
+        "perYear": "Pr. år"
+      },
+      "discountBasis": {
+        "aria": "Diskonter med",
+        "equity": "Egenkapitalomkostning",
+        "wacc": "WACC",
+        "equityHint": "Værdi i dag diskonterer det, der er tilbage til dig efter lånet, med din egenkapitalomkostning.",
+        "waccHint": "Værdi i dag diskonterer med WACC, som den gamle partnerportal gjorde. Låneomkostningen tæller så både i betalingerne og i renten."
+      },
+      "inputs": {
+        "investment": "Pris eller investering",
+        "investmentHint": "Alt, hvad du betaler ved starten",
+        "loanShare": "Andel på lån (valgfri)",
+        "loanShareHint": "Tom betyder intet lån: alt for dine egne penge.",
+        "loanRate": "Lånerente pr. år",
+        "loanRateHint": "Den nominelle rente fra tilbuddet",
+        "loanTerm": "Lånets løbetid i år",
+        "loanTermHint": "Løber det længere end indtægterne, betales resten tilbage i det sidste år.",
+        "bankFee": "Bankgebyr (valgfri)",
+        "bankFeeHint": "Engangsbeløb i procent af lånet, betalt ved starten",
+        "annualInflow": "Nettoindtægt i år 1",
+        "annualInflowHint": "Pr. år efter løbende omkostninger, for eksempel husleje minus omkostninger",
+        "years": "År",
+        "yearsHint": "Hvor længe indtægten løber",
+        "growth": "Årlig vækst eller inflation (valgfri)",
+        "growthHint": "Gælder indtægten fra år 2, for eksempel huslejestigninger eller inflation. Tom betyder uændret.",
+        "residual": "Salgsværdi ved slutningen (valgfri)",
+        "residualHint": "Lægges til det sidste år",
+        "perYearHint": "Før vækst: væksten nedenfor lægges oveni fra år 2.",
+        "perYearNeedsYears": "Skriv først antal år for at få ét felt pr. år.",
+        "perYearLabel": "År {year}",
+        "costOfEquity": "Egenkapitalomkostning pr. år",
+        "costOfEquityHint": "Det afkast, dine egne penge skal give. Du vælger det selv.",
+        "taxRate": "Skattesats (valgfri)",
+        "taxRateHint": "Kun til WACC: lånerenter sænker skatten. Tom betyder ingen.",
+        "sensitivityHint": "Vækst fra, til og antal trin til tabellen nedenfor. Tom viser din vækst ±2 point.",
+        "sensitivityFrom": "Fra",
+        "sensitivityTo": "Til",
+        "sensitivitySteps": "Trin"
+      },
+      "issues": {
+        "investment_missing": "Skriv prisen eller investeringen.",
+        "inflow_missing": "Skriv nettoindtægten, for hvert år når du angiver dem pr. år.",
+        "years_missing": "Skriv, hvor mange år indtægten løber.",
+        "years_out_of_range": "Indtægten skal løbe mellem 1 og 50 år.",
+        "loan_share_out_of_range": "Låneandelen skal være mellem 0 % og 100 %.",
+        "loan_rate_missing": "Skriv lånerenten.",
+        "loan_rate_out_of_range": "Lånerenten skal være mellem 0 % og 30 %.",
+        "loan_term_missing": "Skriv lånets løbetid.",
+        "loan_term_out_of_range": "Lånets løbetid skal være mellem 1 og 50 år.",
+        "bank_fee_out_of_range": "Bankgebyret skal være mellem 0 % og 10 %.",
+        "growth_out_of_range": "Væksten skal være mellem −20 % og 20 %.",
+        "residual_out_of_range": "Salgsværdien kan ikke være negativ.",
+        "cost_of_equity_missing": "Skriv din egenkapitalomkostning for at se illustrationen.",
+        "cost_of_equity_out_of_range": "Egenkapitalomkostningen skal være mellem 0 % og 50 %.",
+        "tax_rate_out_of_range": "Skattesatsen skal være mellem 0 % og 100 %.",
+        "sensitivity_incomplete": "Til et følsomhedsinterval skal du udfylde fra, til og trin.",
+        "sensitivity_out_of_range": "Intervallet skal gå fra lav til høj inden for −20 % og 20 %, i 2 til 11 trin."
+      },
+      "results": {
+        "equity": "Dine egne penge",
+        "equityHint": "{loan} på lån · {fee} bankgebyr",
+        "equityHintNoFee": "{loan} på lån",
+        "equityHintNoLoan": "Intet lån",
+        "payment": "Månedlig låneydelse",
+        "paymentHint": "{interest} i renter inden for de år, du har skrevet",
+        "npv": "Værdi i dag (nutidsværdi)",
+        "npvHint": "Dine betalinger, diskonteret med dit krævede afkast",
+        "irr": "Afkast på dine penge (IRR)",
+        "irrHint": "Pr. år, efter låneydelserne",
+        "irrNone": "Intet",
+        "irrNoneHint": "Dine betalinger skifter aldrig fra minus til plus",
+        "payback": "Tilbagebetaling",
+        "paybackValue": "{years} år",
+        "paybackNever": "Ikke inden for {years} år",
+        "paybackHint": "Når den løbende sum bliver positiv",
+        "totalNet": "Tilbage til dig i alt",
+        "totalNetHint": "Alle år lagt sammen, ikke diskonteret",
+        "wacc": "WACC",
+        "waccHint": "Værdi i dag diskonteret med {rate}"
+      },
+      "chart": {
+        "title": "Hvad der er tilbage til dig pr. år",
+        "net": "Netto pr. år",
+        "cumulative": "Løbende sum",
+        "aria": "Nettobetalinger pr. år over {years} år. Løbende sum ved slutningen {total}."
+      },
+      "sensitivity": {
+        "title": "Hvis indtægten vokser hurtigere eller langsommere",
+        "growth": "Vækst pr. år",
+        "npv": "Værdi i dag",
+        "irr": "IRR",
+        "yours": "din indtastning"
+      },
+      "table": {
+        "title": "År for år",
+        "year": "År",
+        "start": "Start",
+        "inflow": "Indtægt",
+        "debtService": "Låneydelser",
+        "net": "Tilbage til dig",
+        "cumulative": "Løbende sum"
+      },
+      "disclaimer": "En illustration ud fra dine egne indtastninger, ikke en prognose. Ingen skat, medmindre din indtægt allerede er efter skat. Ikke investeringsrådgivning.",
+      "help": {
+        "investment": "Hele beløbet ved start: købspris plus opsætning, udstyr og engangsomkostninger. Lånandelen nedenfor regnes af dette beløb.",
+        "loanShare": "50 betyder halvt lånt, halvt egne penge. Et større lån kræver færre egne penge ved start, men giver låneydelser hvert år.",
+        "loanRate": "Den nominelle årlige rente. Hver måned gælder en tolvtedel af den for restgælden; den månedlige ydelse af rente og afdrag er den samme.",
+        "bankFee": "Et engangsgebyr af lånebeløbet, betalt ved start. Det øger det, du skyder ind ved start, og lånets omkostninger.",
+        "annualInflow": "Hvad investeringen giver om året efter driftsomkostninger, før låneydelser, for eksempel husleje minus vedligehold og forsikring. Låneydelserne trækkes fra separat.",
+        "growth": "Hæver indtægten hvert år fra år 2, for eksempel huslejestigninger eller inflation. Følsomhedstabellen viser samme beregning med andre satser.",
+        "costOfEquity": "Det afkast, du kræver af dine egne penge i dette projekt. Værdien i dag tilbagediskonterer dine betalinger med denne sats: over nul tjener projektet mere, under nul mindre.",
+        "taxRate": "Lånerenter sænker det skattepligtige overskud, så efter skat koster lånet sin rente × (1 − skattesats). Bruges kun til WACC.",
+        "npv": "Hvert års betaling, inklusive det du skyder ind ved start, tilbagediskonteret til i dag og lagt sammen. Over nul giver betalingerne mere end den brugte sats, under nul mindre.",
+        "irr": "Den årlige sats, hvor værdien i dag af dine betalinger er præcis nul, efter låneydelser. Sammenlign den med det afkast, du kræver af dine egne penge.",
+        "wacc": "Vægtede gennemsnitlige kapitalomkostninger: dit krævede afkast på egen andel og lånerenten efter skat på lånandelen, hver vægtet med sin andel af prisen.",
+        "equity": "Den del af prisen, du selv betaler: pris minus lån. Bankgebyret kommer oveni ved start. Det er de penge, der er på spil.",
+        "payment": "Fast månedlig ydelse af rente og afdrag. Er den månedlige indtægt lavere, må forskellen komme andetsteds fra.",
+        "chart": "År 0 er det, du skyder ind ved start. Hver senere søjle er indtægten minus låneydelser; linjen er den løbende sum. En søjle under nul er et år, hvor låneydelserne er større end indtægten."
+      },
+      "formulasLegend": "C pris · s lånandel · f bankgebyr · D lån · E dine egne penge · F bankgebyr i kroner · I₁ nettoindtægt i år 1 · g årlig vækst · R salgsværdi, kun sidste år · Lₜ låneydelser i år t, sidste år plus eventuel restgæld · k egenkapitalomkostning k_E eller WACC · i_D lånerente · τ skattesats · t år, 0 = start. Tilbagebetalingstiden interpoleres inden for året."
+    },
+    "shared": {
+      "showAllYears": "Vis alle {count} år",
+      "showFewerYears": "Vis færre",
+      "about": "Om {label}",
+      "formulasTitle": "Sådan regnes der"
+    }
+  }
+}

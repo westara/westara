@@ -1,0 +1,23 @@
+# Local sovereign dev — Postgres only.
+# Run the Next.js app on the host: pnpm dev (see README.md).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5433:5432" # this machine only: the password is public
+    environment:
+      POSTGRES_USER: captain_app
+      POSTGRES_PASSWORD: captain_dev
+      POSTGRES_DB: captains
+    volumes:
+      - captains_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U captain_app -d captains"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  captains_pg_data:

@@ -1,0 +1,44 @@
+{
+  "overviewInsights": {
+    "title": "Новое для вас",
+    "templates": {
+      "week_spend_composition": "На этой неделе потрачено на {pct} {direction, select, less {меньше} other {больше}}, чем на прошлой{cause, select, one {, в основном {category} {move}} pair {, в основном {category} {move} и {category2} {move2}} other {}}.",
+      "category_pace_soft_cap": "Расходы на «{category}» выше плана на {amount} на этой неделе.",
+      "category_over_plan": "Расходы на «{category}» превысили план на {amount} ({month}).",
+      "contracts_due_cluster": "Активные договоры: {amount} в месяц, {due} к оплате в ближайшие {days} дн.",
+      "subscriptions_yearly": "Подписки продолжаются: {amount} в год, по последнему списанию.",
+      "price_move_30d": "{name} — крупнейшее движение цены за 30 дней, {amount}."
+    },
+    "links": {
+      "week_spend_composition": "Открыть траты",
+      "category_pace_soft_cap": "Открыть траты",
+      "category_over_plan": "Открыть траты",
+      "contracts_due_cluster": "Открыть договоры",
+      "subscriptions_yearly": "Открыть договоры",
+      "price_move_30d": "Открыть позиции"
+    },
+    "pages": {
+      "week_spend_composition": "Траты",
+      "category_pace_soft_cap": "Траты",
+      "category_over_plan": "Траты",
+      "contracts_due_cluster": "Договоры",
+      "subscriptions_yearly": "Договоры",
+      "price_move_30d": "Позиции"
+    },
+    "hideItemAria": "Скрыть эту заметку",
+    "hideAria": "Скрыть",
+    "askAria": "Спросить Westara",
+    "itemAria": "Заметка {index} из {count}",
+    "freshness": "На {date}",
+    "bell": {
+      "aria": "{count, plural, one {Заметки, # новая} few {Заметки, # новые} many {Заметки, # новых} other {Заметки, # новой}}",
+      "ariaEmpty": "Заметки",
+      "title": "Заметки",
+      "today": "сегодня",
+      "yesterday": "вчера",
+      "row": "{page} · {day}",
+      "empty": "Пока ничего нового."
+    },
+    "askPrompt": "Объясните: {sentence}"
+  }
+}

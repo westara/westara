@@ -1,0 +1,6 @@
+-- Rollback for 0188_mcp_grok_redirects (manual; never run by the migrator).
+--
+-- The previous redirect_uris are not restored. They were undocumented.
+-- Restoring them needs a new migration with the owner's yes.
+--
+-- This file does not write.

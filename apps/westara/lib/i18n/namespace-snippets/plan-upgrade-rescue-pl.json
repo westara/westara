@@ -1,0 +1,16 @@
+{
+  "planUpgradeRescue": {
+    "title": "Z obecnym pakietem idzie ci dobrze",
+    "usageSymbols": "Wykorzystano {used} z {limit} inwestycji",
+    "usageWatchlist": "Wykorzystano {used} z {limit} pozycji na liście śledzenia",
+    "benefitSolo": "Solo odblokowuje import bankowy z AI i pomoc na czacie AI",
+    "benefitFamily": "Rodzina dodaje wspólny dostęp dla maksymalnie sześciu osób",
+    "benefitAi": "Solo i Rodzina obejmują analizy AI, pomoc na czacie AI i autopilota bankowego — bez osobnej konfiguracji",
+    "benefitBudgetAi": "Solo i Rodzina obejmują import bankowy z kategoryzacją AI",
+    "cta": "Zobacz pakiety",
+    "maybeLater": "Może później",
+    "maybeLaterAria": "Zamknij sugestię pakietu",
+    "trialLine": "Darmowy okres próbny — bez karty",
+    "benefitOpenBanking": "Solo i Rodzina obejmują połączenie z bankiem na żywo — import z pliku zostaje"
+  }
+}

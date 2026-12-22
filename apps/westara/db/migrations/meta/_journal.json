@@ -1,0 +1,1483 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1782639132934,
+      "tag": "0000_init_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1782677608886,
+      "tag": "0001_fair_groot",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1782684000000,
+      "tag": "0002_force_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1782690000000,
+      "tag": "0003_discord_integration",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1782691000000,
+      "tag": "0004_year_end_aum",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1782692000000,
+      "tag": "0005_xai_integration",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1782693000000,
+      "tag": "0006_xai_api_key",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1782694000000,
+      "tag": "0007_transaction_tax",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1782695000000,
+      "tag": "0008_transaction_exchange",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1782696000000,
+      "tag": "0009_account_types",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1782697000000,
+      "tag": "0010_transaction_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1782698000000,
+      "tag": "0011_sell_negative_amounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1782699000000,
+      "tag": "0012_transaction_cash_flow_signs",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1782700000000,
+      "tag": "0013_remove_staking_airdrop_types",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1782701000000,
+      "tag": "0014_sell_negative_eur_reversal",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1782702000000,
+      "tag": "0015_opening_balance_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1782703000000,
+      "tag": "0016_drop_excel_parity_default",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1782704000000,
+      "tag": "0017_pricing_integrations",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1782705000000,
+      "tag": "0018_user_instruments",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1782706000000,
+      "tag": "0019_user_instrument_identifiers",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1782707000000,
+      "tag": "0020_security_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1782708000000,
+      "tag": "0021_dividends_legacy_rename",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1782709000000,
+      "tag": "0022_closed_positions_legacy_rename",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1782710000000,
+      "tag": "0023_year_end_aum_breakdown",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1782711000000,
+      "tag": "0024_multi_currency",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1782712000000,
+      "tag": "0025_budget_entry_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1782713000000,
+      "tag": "0026_budget_recurrence",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1782714000000,
+      "tag": "0027_budget_flow",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1782715000000,
+      "tag": "0028_budget_entry_commitment",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1782716000000,
+      "tag": "0029_budget_donations_variable",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1782717000000,
+      "tag": "0030_braiins_integration",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1782718000000,
+      "tag": "0031_asset_class_bitcoin",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1782719000000,
+      "tag": "0032_stock_split_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1782720000000,
+      "tag": "0033_dual_deployment_entitlements",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1782721000000,
+      "tag": "0034_onboarding_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1782722000000,
+      "tag": "0035_household_invites",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1782723000000,
+      "tag": "0036_billing_donations",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1782724000000,
+      "tag": "0037_billing_stripe_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1782725000000,
+      "tag": "0038_captain_uid",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1782726000000,
+      "tag": "0039_dual_deploy_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1782727000000,
+      "tag": "0040_budget_transactions",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1782728000000,
+      "tag": "0041_budget_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1782729000000,
+      "tag": "0042_budget_rules_last_applied",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1782730000000,
+      "tag": "0043_bridge_quiet_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1782731000000,
+      "tag": "0044_budget_rollup_dedupe",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1782732000000,
+      "tag": "0045_user_settings_locale",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1782733000000,
+      "tag": "0046_user_feedback",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1782734000000,
+      "tag": "0047_comped_plan",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1782735000000,
+      "tag": "0048_captain_focus",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1782736000000,
+      "tag": "0049_onboarding_sample_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1782822400000,
+      "tag": "0050_account_attribution",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1782908800000,
+      "tag": "0051_staff_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1782995200000,
+      "tag": "0052_ops_support_signals",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1783081600000,
+      "tag": "0053_staff_sso_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1783168000000,
+      "tag": "0054_staff_mfa",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1783254400000,
+      "tag": "0055_staff_revoke_recovery",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1783340800000,
+      "tag": "0056_drop_discord_integration",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1783427200000,
+      "tag": "0057_billing_retention_archive",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1783513600000,
+      "tag": "0058_user_feedback_ops_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1783600000000,
+      "tag": "0059_billing_archive_owner_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1783686400000,
+      "tag": "0060_budget_transaction_import_note",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1783772800000,
+      "tag": "0061_ai_task_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1783859200000,
+      "tag": "0062_budget_custom_categories",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1783945600000,
+      "tag": "0063_platform_budget_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1784032000000,
+      "tag": "0064_billing_gtm",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1784118400000,
+      "tag": "0065_transactions_import_hash_unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1784204800000,
+      "tag": "0066_account_statements",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1784291200000,
+      "tag": "0067_bank_ais_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1784377600000,
+      "tag": "0068_bank_ais_multi_account",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1784464000000,
+      "tag": "0069_account_bank_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1784550400000,
+      "tag": "0070_account_network_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1784636800000,
+      "tag": "0071_watchlist_stock_scans",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1784723200000,
+      "tag": "0072_watchlist_stock_scans_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1784809600000,
+      "tag": "0073_platform_ai_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1784896000000,
+      "tag": "0074_budget_category_entertainment_sport",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1784982400000,
+      "tag": "0075_billing_btcpay",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1785068800000,
+      "tag": "0076_billing_archive_btcpay",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1785155200000,
+      "tag": "0077_billing_btcpay_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1785241600000,
+      "tag": "0078_fundamentals_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1785328000000,
+      "tag": "0079_transactions_external_ref",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1785400000000,
+      "tag": "0080_auth_funnel_daily",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1785486400000,
+      "tag": "0081_platform_onboarding_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1785572800000,
+      "tag": "0082_btc_wallet_ledger_currency_base",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1785659200000,
+      "tag": "0083_btc_watch_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1785745600000,
+      "tag": "0084_btc_watch_encrypted_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1785832000000,
+      "tag": "0085_btc_watch_scan_cursors",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1785918400000,
+      "tag": "0086_btc_watch_observability",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1786004800000,
+      "tag": "0087_demo_seed_default_off",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1786091200000,
+      "tag": "0088_drop_sample_data_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1786100000000,
+      "tag": "0089_platform_activation_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1786186400000,
+      "tag": "0090_billing_btcpay_open_invoice_uidx",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1786272800000,
+      "tag": "0091_platform_runtime_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1786359200000,
+      "tag": "0092_help_article_votes",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1787045600000,
+      "tag": "0093_bank_ais_vendor_connection",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1787132000000,
+      "tag": "0094_email_consent",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1787218400000,
+      "tag": "0095_email_consent_welcome_sent",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1787304800000,
+      "tag": "0096_platform_legal_operator",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1787391200000,
+      "tag": "0097_bank_ais_institution_logo",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1787477600000,
+      "tag": "0098_bank_ais_remote_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1787564000000,
+      "tag": "0099_bank_ais_remote_holder",
+      "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1787650400000,
+      "tag": "0100_household_welcome_dismissed",
+      "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1787736800000,
+      "tag": "0101_etoro_connect_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1787823200000,
+      "tag": "0102_transactions_import_hash_per_account",
+      "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1787909600000,
+      "tag": "0103_etoro_connect_cash_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1787996000000,
+      "tag": "0104_platform_runtime_connectors",
+      "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1788082400000,
+      "tag": "0105_secure_function_search_path",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1788168800000,
+      "tag": "0106_platform_onboarding_starter_shells",
+      "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1788255200000,
+      "tag": "0107_budget_rule_display_payee",
+      "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1788341600000,
+      "tag": "0108_signup_attributions",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1788428000000,
+      "tag": "0109_disable_auth_table_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1788514400000,
+      "tag": "0110_wealthapi_connect_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1788600800000,
+      "tag": "0111_household_book_dek",
+      "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1788687200000,
+      "tag": "0112_illiquid_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1788773600000,
+      "tag": "0113_illiquid_enabled",
+      "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "7",
+      "when": 1788860000000,
+      "tag": "0114_household_contracts",
+      "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1788946400000,
+      "tag": "0115_household_contracts_notice_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1789032800000,
+      "tag": "0116_household_contracts_linked_loan",
+      "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "7",
+      "when": 1789119200000,
+      "tag": "0117_budget_rules_starter_offered",
+      "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1789205600000,
+      "tag": "0118_holdings_transactions_user_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "7",
+      "when": 1789292000000,
+      "tag": "0119_signup_trial",
+      "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "7",
+      "when": 1789378400000,
+      "tag": "0120_ibkr_connect_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1789464800000,
+      "tag": "0121_captain_totp",
+      "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "7",
+      "when": 1789551200000,
+      "tag": "0122_two_factor_grant_jti",
+      "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1789637600000,
+      "tag": "0123_ais_disconnect_safety",
+      "breakpoints": true
+    },
+    {
+      "idx": 124,
+      "version": "7",
+      "when": 1789724000000,
+      "tag": "0124_ais_disconnect_restore_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 125,
+      "version": "7",
+      "when": 1789810400000,
+      "tag": "0125_budget_transaction_splits",
+      "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "7",
+      "when": 1789896800000,
+      "tag": "0126_budget_receipt_matches",
+      "breakpoints": true
+    },
+    {
+      "idx": 127,
+      "version": "7",
+      "when": 1789983200000,
+      "tag": "0127_security_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 128,
+      "version": "7",
+      "when": 1790069600000,
+      "tag": "0128_bank_ais_vendor_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1790156000000,
+      "tag": "0129_staff_feedback_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "7",
+      "when": 1790242400000,
+      "tag": "0130_budget_rule_cash_destination",
+      "breakpoints": true
+    },
+    {
+      "idx": 131,
+      "version": "7",
+      "when": 1790328800000,
+      "tag": "0131_review_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "7",
+      "when": 1790415200000,
+      "tag": "0132_force_rls_gaps",
+      "breakpoints": true
+    },
+    {
+      "idx": 133,
+      "version": "7",
+      "when": 1790501600000,
+      "tag": "0133_account_type_loan_membership",
+      "breakpoints": true
+    },
+    {
+      "idx": 134,
+      "version": "7",
+      "when": 1790588000000,
+      "tag": "0134_backfill_loan_membership",
+      "breakpoints": true
+    },
+    {
+      "idx": 135,
+      "version": "7",
+      "when": 1790674400000,
+      "tag": "0135_budget_rule_linked_contract",
+      "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "7",
+      "when": 1790760800000,
+      "tag": "0136_household_ai_auto_disabled",
+      "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "7",
+      "when": 1790847200000,
+      "tag": "0137_contact_inquiries",
+      "breakpoints": true
+    },
+    {
+      "idx": 138,
+      "version": "7",
+      "when": 1790933600000,
+      "tag": "0138_household_is_demo",
+      "breakpoints": true
+    },
+    {
+      "idx": 139,
+      "version": "7",
+      "when": 1791020000000,
+      "tag": "0139_household_login_days",
+      "breakpoints": true
+    },
+    {
+      "idx": 140,
+      "version": "7",
+      "when": 1791106400000,
+      "tag": "0140_email_notes_consent_proof",
+      "breakpoints": true
+    },
+    {
+      "idx": 141,
+      "version": "7",
+      "when": 1791192800000,
+      "tag": "0141_feedback_reply_requested",
+      "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "7",
+      "when": 1791279200000,
+      "tag": "0142_captain_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "7",
+      "when": 1791365600000,
+      "tag": "0143_email_verified_by_link_backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1791452000000,
+      "tag": "0144_notes_consent_drop_ip_ua",
+      "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "7",
+      "when": 1791538400000,
+      "tag": "0145_captain_session_reissue_until",
+      "breakpoints": true
+    },
+    {
+      "idx": 146,
+      "version": "7",
+      "when": 1791624800000,
+      "tag": "0146_notes_consent_retention",
+      "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1791711200000,
+      "tag": "0147_household_billing_first_paid_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1791797600000,
+      "tag": "0148_email_verified_by_link_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1791797650000,
+      "tag": "0149_ai_auto_insights_off",
+      "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "7",
+      "when": 1791797700000,
+      "tag": "0150_overview_insight_states",
+      "breakpoints": true
+    },
+    {
+      "idx": 151,
+      "version": "7",
+      "when": 1791797750000,
+      "tag": "0151_budget_rules_source_unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 152,
+      "version": "7",
+      "when": 1791797800000,
+      "tag": "0152_budget_rules_unique_exact",
+      "breakpoints": true
+    },
+    {
+      "idx": 153,
+      "version": "7",
+      "when": 1791797850000,
+      "tag": "0153_account_merge_batches",
+      "breakpoints": true
+    },
+    {
+      "idx": 154,
+      "version": "7",
+      "when": 1791797900000,
+      "tag": "0154_receivable_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
+      "when": 1791798000000,
+      "tag": "0155_contract_cancellations",
+      "breakpoints": true
+    },
+    {
+      "idx": 156,
+      "version": "7",
+      "when": 1791798100000,
+      "tag": "0156_billing_tax_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 157,
+      "version": "7",
+      "when": 1791798200000,
+      "tag": "0157_referral_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 158,
+      "version": "7",
+      "when": 1791798300000,
+      "tag": "0158_own_transfer_dismissals",
+      "breakpoints": true
+    },
+    {
+      "idx": 159,
+      "version": "7",
+      "when": 1791798400000,
+      "tag": "0159_merchant_logo_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 160,
+      "version": "7",
+      "when": 1791798500000,
+      "tag": "0160_force_rls_service_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 161,
+      "version": "7",
+      "when": 1791798600000,
+      "tag": "0161_cancellation_confirm_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 162,
+      "version": "7",
+      "when": 1791798700000,
+      "tag": "0162_user_settings_theme_default_system",
+      "breakpoints": true
+    },
+    {
+      "idx": 163,
+      "version": "7",
+      "when": 1791798800000,
+      "tag": "0163_setup_checklist_prefs",
+      "breakpoints": true
+    },
+    {
+      "idx": 164,
+      "version": "7",
+      "when": 1791832900000,
+      "tag": "0164_budget_subcategory_rollout",
+      "breakpoints": true
+    },
+    {
+      "idx": 165,
+      "version": "7",
+      "when": 1791900000000,
+      "tag": "0165_account_savings_flag",
+      "breakpoints": true
+    },
+    {
+      "idx": 166,
+      "version": "7",
+      "when": 1791900100000,
+      "tag": "0166_merchant_logo_dark",
+      "breakpoints": true
+    },
+    {
+      "idx": 167,
+      "version": "7",
+      "when": 1791900200000,
+      "tag": "0167_merchant_logo_names",
+      "breakpoints": true
+    },
+    {
+      "idx": 168,
+      "version": "7",
+      "when": 1791900300000,
+      "tag": "0168_merchant_logo_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 169,
+      "version": "7",
+      "when": 1791900400000,
+      "tag": "0169_logo_dev_usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 170,
+      "version": "7",
+      "when": 1791990000000,
+      "tag": "0170_cash_wallet_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 171,
+      "version": "7",
+      "when": 1792133868811,
+      "tag": "0171_cash_wallet_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 172,
+      "version": "7",
+      "when": 1792153400000,
+      "tag": "0172_credit_card_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1792156000000,
+      "tag": "0173_cash_split_steps",
+      "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1792160000000,
+      "tag": "0174_cash_wallet_origin",
+      "breakpoints": true
+    },
+    {
+      "idx": 175,
+      "version": "7",
+      "when": 1792164000000,
+      "tag": "0175_cash_deposit_ref_uidx",
+      "breakpoints": true
+    },
+    {
+      "idx": 176,
+      "version": "7",
+      "when": 1792300000000,
+      "tag": "0176_contract_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 177,
+      "version": "7",
+      "when": 1792349690000,
+      "tag": "0177_one_eur_portemonnaie_per_member",
+      "breakpoints": true
+    },
+    {
+      "idx": 178,
+      "version": "7",
+      "when": 1792349750000,
+      "tag": "0178_support_tickets",
+      "breakpoints": true
+    },
+    {
+      "idx": 179,
+      "version": "7",
+      "when": 1792350150000,
+      "tag": "0179_posthog_deletion_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 180,
+      "version": "7",
+      "when": 1792400000000,
+      "tag": "0180_bank_ais_remote_product_code",
+      "breakpoints": true
+    },
+    {
+      "idx": 181,
+      "version": "7",
+      "when": 1792400001000,
+      "tag": "0181_referral_reward_months",
+      "breakpoints": true
+    },
+    {
+      "idx": 182,
+      "version": "7",
+      "when": 1792400002000,
+      "tag": "0182_mcp_connector",
+      "breakpoints": true
+    },
+    {
+      "idx": 183,
+      "version": "7",
+      "when": 1792400003000,
+      "tag": "0183_statement_books",
+      "breakpoints": true
+    },
+    {
+      "idx": 184,
+      "version": "7",
+      "when": 1792400004000,
+      "tag": "0184_depot_statement_book",
+      "breakpoints": true
+    },
+    {
+      "idx": 185,
+      "version": "7",
+      "when": 1792654800000,
+      "tag": "0185_mcp_connector_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 186,
+      "version": "7",
+      "when": 1792657200000,
+      "tag": "0186_mcp_connector_captain_app",
+      "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1792691400000,
+      "tag": "0187_mcp_client_redirects",
+      "breakpoints": true
+    },
+    {
+      "idx": 188,
+      "version": "7",
+      "when": 1792700400000,
+      "tag": "0188_mcp_grok_redirects",
+      "breakpoints": true
+    },
+    {
+      "idx": 189,
+      "version": "7",
+      "when": 1792710000000,
+      "tag": "0189_merchant_category_lock",
+      "breakpoints": true
+    },
+    {
+      "idx": 190,
+      "version": "7",
+      "when": 1792720000000,
+      "tag": "0190_merchant_logo_phrase_pins",
+      "breakpoints": true
+    },
+    {
+      "idx": 191,
+      "version": "7",
+      "when": 1792757000000,
+      "tag": "0191_mcp_art9_consent",
+      "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1792917050134,
+      "tag": "0192_help_public_votes",
+      "breakpoints": true
+    },
+    {
+      "idx": 193,
+      "version": "7",
+      "when": 1792921500000,
+      "tag": "0193_support_tickets_purge_after",
+      "breakpoints": true
+    },
+    {
+      "idx": 194,
+      "version": "7",
+      "when": 1792921600000,
+      "tag": "0194_savings_goals",
+      "breakpoints": true
+    },
+    {
+      "idx": 195,
+      "version": "7",
+      "when": 1792921700000,
+      "tag": "0195_savings_goals_writer",
+      "breakpoints": true
+    },
+    {
+      "idx": 196,
+      "version": "7",
+      "when": 1793012000000,
+      "tag": "0196_household_membership_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 197,
+      "version": "7",
+      "when": 1793100000000,
+      "tag": "0197_drop_braiins",
+      "breakpoints": true
+    },
+    {
+      "idx": 198,
+      "version": "7",
+      "when": 1793207000000,
+      "tag": "0198_btc_watch_balance_resume",
+      "breakpoints": true
+    },
+    {
+      "idx": 199,
+      "version": "7",
+      "when": 1793300000000,
+      "tag": "0199_stripe_mode_ids",
+      "breakpoints": true
+    },
+    {
+      "idx": 200,
+      "version": "7",
+      "when": 1793312000000,
+      "tag": "0200_holding_logo_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 201,
+      "version": "7",
+      "when": 1793389800000,
+      "tag": "0201_holding_logo_ticker",
+      "breakpoints": true
+    },
+    {
+      "idx": 202,
+      "version": "7",
+      "when": 1793450000000,
+      "tag": "0202_whats_new_feedback",
+      "breakpoints": true
+    },
+    {
+      "idx": 203,
+      "version": "7",
+      "when": 1793608000000,
+      "tag": "0203_tradingview_signals",
+      "breakpoints": true
+    },
+    {
+      "idx": 204,
+      "version": "7",
+      "when": 1793614500000,
+      "tag": "0204_tradingview_token_window",
+      "breakpoints": true
+    },
+    {
+      "idx": 205,
+      "version": "7",
+      "when": 1793628000000,
+      "tag": "0205_stripe_event_household",
+      "breakpoints": true
+    },
+    {
+      "idx": 206,
+      "version": "7",
+      "when": 1793714400000,
+      "tag": "0206_savings_goal_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 207,
+      "version": "7",
+      "when": 1793800800000,
+      "tag": "0207_referral_reward_settle",
+      "breakpoints": true
+    },
+    {
+      "idx": 208,
+      "version": "7",
+      "when": 1793887200000,
+      "tag": "0208_referral_reward_stripe_credited",
+      "breakpoints": true
+    },
+    {
+      "idx": 209,
+      "version": "7",
+      "when": 1793973600000,
+      "tag": "0209_budget_transaction_linked_import_hash",
+      "breakpoints": true
+    },
+    {
+      "idx": 210,
+      "version": "7",
+      "when": 1797638400000,
+      "tag": "0210_account_original_principal",
+      "breakpoints": true
+    }
+  ]
+}

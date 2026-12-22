@@ -1,0 +1,59 @@
+{
+  "accounts": {
+    "statement": {
+      "action": "Relevé en PDF",
+      "title": "Relevé en PDF",
+      "description": "Choisissez un début et une fin. Le PDF liste les écritures de ce compte.",
+      "start": "Début",
+      "end": "Fin",
+      "presets": {
+        "thisMonth": "Ce mois",
+        "lastQuarter": "Trimestre dernier",
+        "thisYear": "Cette année",
+        "last12Months": "12 derniers mois"
+      },
+      "create": "Créer le PDF",
+      "creating": "Préparation du PDF…",
+      "download": "Télécharger",
+      "open": "Ouvrir",
+      "share": "Partager",
+      "sharing": "Partage…",
+      "changePeriod": "Changer la période",
+      "rangeError": "La fin est avant le début.",
+      "tooLong": "Trop d'écritures sur cette période. Choisissez-en une plus courte.",
+      "couldNot": "Le relevé n'a pas pu être créé. Réessayez.",
+      "ready": "Le PDF est prêt",
+      "previewTitle": "Aperçu du relevé",
+      "bookNote": "Le PDF suit les écritures dans Westara.",
+      "shareText": "Relevé pour {account}",
+      "pdf": {
+        "title": "Relevé de compte",
+        "opening": "Solde initial",
+        "closing": "Solde final",
+        "inflow": "Entrées",
+        "outflow": "Sorties",
+        "net": "Variation",
+        "movements": "Écritures",
+        "colDate": "Date",
+        "colText": "Texte",
+        "colAmount": "Montant",
+        "colBalance": "Solde",
+        "empty": "Aucune écriture sur cette période",
+        "brand": "Relevé de compte",
+        "confidential": "Confidentiel",
+        "personalData": "Données personnelles",
+        "generated": "Généré le {date}",
+        "footer": "Extrait de votre livre Westara · Pas un document bancaire · westara.io",
+        "footerSecondary": "Usage personnel · Les soldes suivent les écritures dans Westara",
+        "pageOf": "Page {page} sur {total}",
+        "showingOf": "{shown} sur {total}",
+        "truncatedCsv": "Choisissez une période plus courte pour toutes les écritures",
+        "ref": "Réf. {ref}",
+        "snapshotNote": "Le solde du compte diffère de ce solde final",
+        "importedNote": "Un relevé importé pour cette période a un autre solde final",
+        "loanPrincipal": "Capital restant",
+        "loanPrincipalHint": "Solde enregistré"
+      }
+    }
+  }
+}

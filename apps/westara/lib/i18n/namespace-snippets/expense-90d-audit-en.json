@@ -1,0 +1,25 @@
+{
+  "expense90dAudit": {
+    "title": "Notable in 90 days",
+    "why": "Why?",
+    "dismissAria": "Hide this note",
+    "reasons": {
+      "category_mover": "more than in the prior 90 days",
+      "spike": "above the usual amount",
+      "new_recurring": "similar spacing and amount"
+    },
+    "whyBody": {
+      "category_mover": "{current90} in the last 90 days. The prior 90 days were {previous90}. Difference: {delta}.",
+      "spike": "{amount} this month. Usual amount in the prior 90 days: {usual}.",
+      "new_recurring": "{count} bookings this quarter, about {amount} together, with similar spacing and amount."
+    },
+    "chips": {
+      "count": "{count}×"
+    },
+    "links": {
+      "category_mover": "View bookings",
+      "spike": "Open booking",
+      "new_recurring": "Contracts"
+    }
+  }
+}

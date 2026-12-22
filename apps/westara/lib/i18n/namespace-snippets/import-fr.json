@@ -1,0 +1,110 @@
+{
+  "import": {
+    "brokers": {
+      "auto": {
+        "autoDetectLead": "Choisissez un courtier ou déposez un CSV / JSON Westara — détection automatique de Volksbank, Comdirect, Trade Republic, eToro, Robinhood et des formats personnalisés"
+      },
+      "robinhood": {
+        "label": "Robinhood",
+        "shortLabel": "Robinhood",
+        "hint": "Compte → Rapports et relevés → générez un CSV. Cela prend souvent environ 2 heures. Les cryptos se téléchargent à part",
+        "steps": {
+          "0": {
+            "label": "Compte",
+            "detail": "Ouvrez Robinhood sur le web ou dans l'app"
+          },
+          "1": {
+            "label": "Rapports et relevés",
+            "detail": "Compte → Rapports et relevés → Générer un rapport"
+          },
+          "2": {
+            "label": "Attendez le CSV",
+            "detail": "Souvent environ 2 heures, parfois jusqu'à 24 heures. Les cryptos sont un fichier séparé"
+          },
+          "3": {
+            "label": "Importez ici",
+            "detail": "Déposez le CSV ici"
+          }
+        }
+      }
+    },
+    "prep": {
+      "robinhoodMapped": "CSV Robinhood — {count} mouvements rapprochés",
+      "robinhoodMappedSkipped": "CSV Robinhood — {count} mouvements rapprochés, {skipped} lignes ignorées"
+    },
+    "validation": {
+      "robinhoodEuQuantity": "Ce fichier Robinhood Europe n’a pas de colonne quantité. Ajoutez Quantity ou Menge avant d’importer. Westara ne déduit pas la quantité du montant.",
+      "robinhoodNoRows": "Aucune ligne Robinhood n’a été rapprochée. Vérifiez que le fichier est un CSV d’activité ou de crypto.",
+      "notRobinhoodFile": "Ce fichier n’est pas un fichier Robinhood.",
+      "csvNeedsDateColumn": "Aucune colonne de date. Les fichiers courtier ont besoin d’une date, comme Date ou Datum.",
+      "csvNeedsTypeColumn": "Aucune colonne de type. Les fichiers courtier ont besoin d’un type comme Achat, Vente ou Dividende.",
+      "bankStatementFile": "Ce fichier est un relevé bancaire. Ouvrez-le dans Relevés bancaires."
+    },
+    "toasts": {
+      "resultNothingTitle": "Rien importé",
+      "resultUnknownAccount": "{count, plural, one {ligne ignorée, compte inconnu} other {lignes ignorées, compte inconnu}}",
+      "resultMissingFx": "{count, plural, one {ligne ignorée, sans taux de change} other {lignes ignorées, sans taux de change}}",
+      "resultErrors": "{count, plural, one {ligne non importée} other {lignes non importées}}"
+    },
+    "transactionAccounts": {
+      "sourceDepot": "Compte-titres {number}",
+      "sourceCaption": "Dans le fichier",
+      "confirmTarget": "{count} nouveaux mouvements sur {account}",
+      "confirmTargetOne": "1 nouveau mouvement sur {account}",
+      "confirmNoNew": "Aucun nouveau mouvement sur {account}",
+      "confirmChooseDepot": "Choisissez un compte-titres — le fichier n’en nomme pas un",
+      "showFileRows": "Lignes du fichier",
+      "hideFileRows": "Masquer les lignes"
+    },
+    "quickImport": {
+      "importToAccount": "Importer {count} mouvements sur {account}",
+      "importToAccountOne": "Importer 1 mouvement sur {account}",
+      "importNoNew": "Aucun nouveau mouvement"
+    },
+    "yearEndAum": {
+      "helpLink": "Comment fonctionne l'import de fin d'année",
+      "helpLinkAria": "Ouvrir l'aide sur l'import du patrimoine de fin d'année"
+    },
+    "wizard": {
+      "unifiedDropTitle": "Déposez un fichier courtier ou bancaire",
+      "unifiedDropSubtitle": "Opérations de dépôt ou relevés bancaires — détection automatique",
+      "unifiedFormatLine": "CSV · CAMT XML · ZIP · Westara JSON",
+      "brokerDropHint": "Opérations de dépôt, frais et taxes",
+      "bankDropHint": "Dépenses et revenus",
+      "nothingNew": "Rien de nouveau à importer",
+      "alreadyInLogbook": "{count, plural, one {Cette opération est déjà dans le journal.} other {Ces # opérations sont déjà dans le journal.}}",
+      "autoRoute": {
+        "ambiguousTitle": "Où appartient ce fichier ?",
+        "ambiguousDetail": "Impossible de détecter automatiquement {fileName}. Choisissez comment l’ouvrir :",
+        "openAsBroker": "Activité du courtier",
+        "openAsBank": "Relevé bancaire",
+        "unsupportedPdfTitle": "Les fichiers PDF ne peuvent pas être importés directement",
+        "unsupportedPdfDetail": "Exportez plutôt vos opérations en CSV ou CAMT (XML) depuis votre banque ou courtier.",
+        "unsupportedSheetTitle": "Enregistrez d’abord les tableurs en CSV",
+        "unsupportedSheetDetail": "Ouvrez {fileName} dans Excel ou Numbers, exportez-le en CSV, puis déposez-le ici.",
+        "unsupportedOtherTitle": "Ce type de fichier n’est pas pris en charge",
+        "unsupportedOtherDetail": "Déposez un CSV courtier, un JSON Westara ou un relevé bancaire (CSV, CAMT XML ou ZIP).",
+        "showExportSteps": "Comment exporter",
+        "dismiss": "Fermer"
+      },
+      "laneMismatch": {
+        "bankFile": "Ce fichier est un relevé bancaire.",
+        "brokerFile": "Ce fichier est une activité de courtier.",
+        "bankDetail": "Dépenses et recettes vont dans Relevés bancaires.",
+        "brokerDetail": "Les opérations vont dans Activité du courtier.",
+        "useBank": "Ouvrir comme relevés",
+        "useBroker": "Ouvrir comme activité de courtier"
+      }
+    },
+    "api": {
+      "staleAsOf": "Un solde d’espèces plus récent est déjà enregistré pour ce compte. Confirmez pour l’écraser avec cette date plus ancienne."
+    },
+    "cash": {
+      "staleConfirm": "Un solde d’espèces plus récent est déjà enregistré pour ce compte. Confirmez pour l’écraser avec cette date plus ancienne.",
+      "staleTitle": "Écraser un solde plus récent ?",
+      "staleCancel": "Garder le plus récent",
+      "staleForce": "Écraser",
+      "openingPrevious": "auparavant {amount} € @ {date}"
+    }
+  }
+}

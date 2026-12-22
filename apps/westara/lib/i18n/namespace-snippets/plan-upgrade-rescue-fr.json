@@ -1,0 +1,16 @@
+{
+  "planUpgradeRescue": {
+    "title": "Vous utilisez bien votre offre actuelle",
+    "usageSymbols": "{used} sur {limit} investissements utilisés",
+    "usageWatchlist": "{used} sur {limit} éléments de liste de suivi utilisés",
+    "benefitSolo": "Solo débloque l’import bancaire avec IA et l’aide par chat IA",
+    "benefitFamily": "Famille ajoute l’accès partagé jusqu’à six personnes",
+    "benefitAi": "Solo et Famille incluent les analyses IA, l’aide par chat IA et l’autopilote bancaire — sans configuration séparée",
+    "benefitBudgetAi": "Solo et Famille incluent l’import bancaire avec catégorisation IA",
+    "cta": "Voir les offres",
+    "maybeLater": "Peut-être plus tard",
+    "maybeLaterAria": "Masquer la suggestion de changement d’offre",
+    "trialLine": "Essai gratuit — sans carte de crédit",
+    "benefitOpenBanking": "Solo et Famille incluent une connexion bancaire en direct — l’import de fichiers reste disponible"
+  }
+}

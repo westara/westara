@@ -1,0 +1,96 @@
+{
+  "accounts": {
+    "types": {
+      "receivable": "Dinero prestado"
+    },
+    "typesList": {
+      "receivable": "Importe prestado"
+    },
+    "netWorthBand": {
+      "groups": {
+        "receivables": "Dinero prestado"
+      }
+    },
+    "receivables": {
+      "add": "Dinero prestado",
+      "who": "¿A quién?",
+      "whoPlaceholder": "Iniciales o apodo",
+      "whoHint": "Bastan las iniciales o un apodo",
+      "amount": "Importe",
+      "date": "Fecha",
+      "save": "Guardar",
+      "more": "Más detalles",
+      "less": "Menos detalles",
+      "plan": "Devolución",
+      "planOneOff": "Una vez",
+      "planMonthly": "Mensual",
+      "planOpen": "Abierto",
+      "instalment": "Cuota",
+      "from": "desde",
+      "dueOn": "Vence el",
+      "interest": "Intereses",
+      "interestRate": "% anual",
+      "note": "Nota",
+      "include": "Contar en el patrimonio",
+      "legal": "Westara registra lo que usted ha prestado. No intermediamos ni concedemos créditos y no exigimos nada.",
+      "payment": "Pago recibido",
+      "book": "Anotar",
+      "surplus": "Anotar el exceso como intereses recibidos",
+      "stateOpen": "En curso",
+      "statePartly": "Devuelto en parte",
+      "stateRepaid": "Devuelto",
+      "stateForgiven": "Condonado",
+      "stateWrittenOff": "Dado de baja",
+      "dueSince": "Cuota abierta desde hace {days, plural, one {# día} other {# días}}",
+      "overdueSince": "Con retraso desde hace {days, plural, one {# día} other {# días}}",
+      "ofAmount": "de {amount}",
+      "since": "desde {date}",
+      "openWord": "pendiente",
+      "nextRate": "Próxima cuota",
+      "onDate": "el {date}",
+      "lent": "Prestado",
+      "received": "Recibido",
+      "stillOpen": "Pendiente",
+      "done": "Cerrado",
+      "edit": "Editar",
+      "forgive": "Marcar como condonado",
+      "writeOff": "Marcar como dado de baja",
+      "reopenWriteOff": "Deshacer la baja",
+      "reopenForgiven": "Deshacer la condonación",
+      "reopenWriteOffConfirm": "La baja se quita. El importe pendiente vuelve. Los pagos se quedan.",
+      "reopenForgivenConfirm": "La condonación se quita. El importe pendiente vuelve. Los pagos se quedan.",
+      "remove": "Eliminar",
+      "confirmEffect": "Ya no cuenta en el patrimonio. Recibido hasta ahora: {amount}.",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar",
+      "back": "Atrás",
+      "toast": "{amount} recibido · aún {open} pendiente",
+      "cap": "La tarifa Free incluye 2 importes abiertos.",
+      "fxMissing": "Falta el tipo de cambio",
+      "currency": "Moneda",
+      "editTitle": "Importe prestado",
+      "addTitle": "Dinero prestado",
+      "deleteConfirm": "¿Eliminar este importe?",
+      "menu": "Más acciones",
+      "timeline": "Pagos",
+      "eventPayout": "Entregado",
+      "eventRepayment": "Devolución",
+      "eventInterest": "Intereses recibidos",
+      "eventForgiveness": "Condonado",
+      "eventWriteOff": "Dado de baja",
+      "eventAdjustment": "Ajuste",
+      "planned": "Previsto",
+      "repaidOn": "Devuelto el {date}",
+      "payoutLocked": "El importe y la fecha se quedan al anotar un pago.",
+      "closeAmount": "Importe",
+      "couldNotSave": "No se ha guardado."
+    }
+  },
+  "bridge": {
+    "kpi": {
+      "accountsTypeMany": {
+        "receivable": "Importes prestados"
+      }
+    }
+  }
+}

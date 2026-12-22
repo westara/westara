@@ -1,0 +1,278 @@
+{
+  "cash": {
+    "card": {
+      "title": "Wallet",
+      "openOther": "{count} withdrawals open · {amount}",
+      "split": "Split",
+      "done": "All split",
+      "createWallet": "Create wallet",
+      "emptyHint": "No wallet yet.",
+      "nothingOpen": "Nothing open.",
+      "openFrom": "Open: {amount} from withdrawal on {date}.",
+      "viewAll": "View all",
+      "householdTotal": "Household total",
+      "emptyFace": "Wallet",
+      "emptyText": "No wallet yet.",
+      "firstExplainer": "Created after the withdrawal on {date}. Counted once in net worth.",
+      "openOne": "{amount} open · withdrawal {date}",
+      "openMany": "{count, plural, one {# withdrawal open} other {# withdrawals open}} · {amount}",
+      "noteOpen": "{count, plural, one {Note withdrawal} other {Note withdrawals}}",
+      "assign": "Assign",
+      "openHint": "Already in the budget as cash spent. Splitting is optional.",
+      "negativeHint": "Spent more than in the wallet.",
+      "yourStand": "Your balance",
+      "ownerWallet": "Wallet · {name}",
+      "settingsLink": "Settings",
+      "depositOpen": "Deposit {amount} · from which wallet?",
+      "fxOnlyEur": "Only EUR wallets count in net worth.",
+      "fxBadge": "Not in net worth"
+    },
+    "empty": {
+      "foundOne": "{count} withdrawal found. Create a wallet?",
+      "foundOther": "{count} withdrawals found. Create a wallet?",
+      "create": "Create wallet",
+      "foundExistingOne": "{count} withdrawal found. Add it to your wallet?",
+      "foundExistingOther": "{count} withdrawals found. Add them to your wallet?",
+      "importExisting": "Add"
+    },
+    "toast": {
+      "created": "Wallet created",
+      "undo": "Undo",
+      "saving": "Saving …",
+      "saved": "Saved",
+      "error": "Could not save. Please try again.",
+      "createError": "Could not create the wallet. Please try again.",
+      "walletOwnOnly": "Pick that household member for their cash wallet, or book into your own.",
+      "splitDisabled": "Splitting bookings is turned off"
+    },
+    "wallet": {
+      "defaultName": "Wallet {ownerLabel}"
+    },
+    "sheet": {
+      "title": "Withdrawal {date} · {payee}",
+      "amountLabel": "Amount",
+      "open": "open: {amount}",
+      "presetsAria": "Pick an amount",
+      "recent": "Recent",
+      "more": "More",
+      "less": "Less",
+      "notePlaceholder": "Note (optional)",
+      "restInfo": "The remaining {amount} stays in the wallet",
+      "remain": "{amount} stays in the wallet.",
+      "standLine": "{amount} in the wallet",
+      "fillAll": "All",
+      "fillAllAria": "Full amount {amount}",
+      "save": "Save",
+      "addAnother": "+ Another"
+    },
+    "validation": {
+      "overOpen": "More than open",
+      "empty": "Enter an amount",
+      "overBalance": "More than the cash on hand.",
+      "category": "Choose a category."
+    },
+    "categoryName": "Cash spent",
+    "settings": {
+      "autoCategory": {
+        "label": "Book withdrawals as “{category}” automatically",
+        "helper": "Only for open withdrawals not split yet. The amount is taken off the wallet and does not count twice.",
+        "shortLabel": "Withdrawals are filed under “{category}”",
+        "shortHint": "Open withdrawals as {category}",
+        "title": "Book automatically",
+        "body": "Open withdrawals count as “{category}”."
+      },
+      "category": {
+        "label": "Category",
+        "helper": "Fixed system category, kept separate from other categories."
+      },
+      "more": "More settings",
+      "tin": {
+        "label": "Account",
+        "change": "Change",
+        "changeAria": "Change account",
+        "hint": "Withdrawals go to this account.",
+        "rule": "Recognized from “{needle}”",
+        "ruleAs": "shown as {title}",
+        "ruleNamed": "Recognized from “{needle}”, shown as {name}",
+        "row": "Withdrawals go to the wallet account:",
+        "ruleLabel": "Rule recognition, booking text:",
+        "title": "Account",
+        "body": "New withdrawals land here.",
+        "stay": "Amounts already booked stay on the previous account."
+      },
+      "recognition": {
+        "title": "Recognition",
+        "body": "The booking text “{needle}” counts as a withdrawal. Other text stays as it is.",
+        "bodyAs": "The booking text “{needle}” counts as a withdrawal and shows up as {title}. The words can be changed in the rule.",
+        "bodyArmed": "“{needle}” goes into the wallet. Other text stays as it is.",
+        "bodyIdle": "“{needle}” is recognized and counts as spending. Other text stays as it is.",
+        "armAria": "Send “{needle}” to the wallet",
+        "disarmAria": "Keep “{needle}” as spending",
+        "openAria": "Open the rule for “{needle}”"
+      },
+      "sectionTitle": "Withdrawals",
+      "texts": {
+        "idle": "Counts as spending.",
+        "armed": "Goes into the wallet."
+      }
+    },
+    "page": {
+      "wallet": "Wallet",
+      "back": "Overview",
+      "expense": "Expense",
+      "editExpense": "Edit expense",
+      "changeCategory": "Change category",
+      "category": "Category",
+      "date": "Date",
+      "note": "Note",
+      "delete": "Delete",
+      "deleted": "Expense deleted.",
+      "history": "History",
+      "historyEmpty": "No cash entries yet.",
+      "openTitle": "Open withdrawals",
+      "negativeHint": "Your next withdrawal is added to the balance.",
+      "withdrawal": "Withdrawal",
+      "member": "Member",
+      "deleteConfirm": "Really delete?",
+      "deletedDeposit": "Deposit deleted.",
+      "settingsTitle": "Settings",
+      "autoTitle": "Booked as cash spent",
+      "autoBooked": "{amount} on {date} booked as cash spent",
+      "yourBookings": "Your bookings",
+      "title": "Wallet",
+      "openRow": "Withdrawal on {date}",
+      "historyTitle": "History",
+      "historyHint": "Tap a row to edit",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "statWithdrawals": "Withdrawals",
+      "statExpenses": "Expenses",
+      "fxHint": "In {currency}. Not converted and not counted in net worth."
+    },
+    "walletLabel": "Wallet",
+    "accountRowLabel": "Wallet",
+    "viewAll": "View all",
+    "actions": {
+      "split": "Split",
+      "view": "View",
+      "retry": "Try again",
+      "expense": "Expense",
+      "done": "Done",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "undo": "Undo"
+    },
+    "errors": {
+      "loadFailed": "The wallet couldn't be loaded.",
+      "saveFailed": "Not saved. Please try again.",
+      "amountRequired": "Please enter an amount.",
+      "undoFailed": "Couldn’t undo.",
+      "entryNotFound": "This entry no longer exists."
+    },
+    "aria": {
+      "card": "Open wallet, balance {amount}",
+      "dismissExplainer": "Dismiss note",
+      "back": "Back to overview",
+      "splitPreset": "{amount} for {category}",
+      "remainingLive": "{amount} left, stays in Cash spent",
+      "selected": "Selected",
+      "closeSheet": "Close",
+      "chip": "Category {category}",
+      "pickWallet": "{name}, balance {amount}",
+      "negative": "Wallet below zero, balance {amount}",
+      "fxWallet": "Wallet in {currency}, not counted in net worth",
+      "noteOpen": "{count, plural, one {Note one withdrawal} other {Note # withdrawals}}",
+      "assign": "{count, plural, one {Assign one booking} other {Assign # bookings}}"
+    },
+    "split": {
+      "title": "Split",
+      "subtitle": "Withdrawal on {date} · {amount}",
+      "remaining": "{amount} left",
+      "remainingHelper": "stays in Cash spent",
+      "restStays": "stays in the wallet",
+      "doneToast": "Split. {amount} booked as expenses.",
+      "donePrefix": "Split ·",
+      "tooMuch": "More than the withdrawal amount.",
+      "step": "Step {step} of {total}",
+      "addLine": "Another expense",
+      "undo": "Undo split",
+      "undoHelper": "Afterwards the whole withdrawal is open again.",
+      "remainderOpen": "{amount} stays open in Cash spent.",
+      "chipsRecent": "Recent",
+      "chipsAll": "All categories"
+    },
+    "recategorize": {
+      "title": "Change category",
+      "subtitle": "Expense on {date} · {amount}",
+      "savedToast": "Category changed."
+    },
+    "history": {
+      "type": {
+        "withdrawal": "Withdrawal",
+        "deposit": "Deposit to current account",
+        "expense": "Expense"
+      },
+      "splitTag": "Split",
+      "opening": "Opening balance",
+      "arrived": "Into the wallet",
+      "left": "Out of the wallet",
+      "plug": "Earlier movements",
+      "running": "Balance {amount}",
+      "openTag": "Open",
+      "emptyHint": "Withdrawals and expenses show up here, newest first.",
+      "filterLabel": "Filter history",
+      "filterAll": "All",
+      "filterIn": "In",
+      "filterOut": "Out",
+      "filterEmpty": "Nothing in this view.",
+      "showOlder": "Earlier days",
+      "editAria": "{title}, {amount}. {stand}"
+    },
+    "edit": {
+      "title": "Edit expense",
+      "addTitle": "Add expense",
+      "amount": "Amount",
+      "category": "Category",
+      "date": "Date",
+      "note": "Note",
+      "notePlaceholder": "Optional",
+      "savedToast": "Saved.",
+      "deletedToast": "Expense deleted."
+    },
+    "groups": {
+      "viewToggle": "Net worth by group",
+      "viewToggleHelper": "Accounts, wallet and real assets as separate rows.",
+      "konten": "Accounts",
+      "kontenSub": "connected or imported",
+      "wallet": "Wallet",
+      "walletSub": "Cash on hand",
+      "sachwerte": "Real assets",
+      "sachwerteSub": "Home, car, valuables",
+      "sachwerteOff": "Counts when turned on",
+      "sachwerteTurnOn": "Turn on",
+      "sum": "Net worth = sum of groups",
+      "viewTogglePerson": "Applies only to you.",
+      "fxExcluded": "{count, plural, one {# foreign-currency wallet not counted} other {# foreign-currency wallets not counted}}"
+    },
+    "deposit": {
+      "pickWallet": "Choose wallet",
+      "overspend": "Not enough cash. The wallet would be {amount}.",
+      "after": "After booking {amount}",
+      "title": "Assign deposit",
+      "subtitle": "Deposit on {date} · {amount}",
+      "helper": "Cash from the wallet into the current account. Not counted as income.",
+      "book": "Book",
+      "bookAnyway": "Book anyway",
+      "bookedToast": "Deposit booked. Wallet now {amount}.",
+      "openRow": "Deposit on {date}",
+      "noWalletOffer": "Deposit of {amount} found. Create a wallet?"
+    },
+    "allocation": {
+      "negativeHint": "Wallet below zero, not in the chart"
+    },
+    "partner": {
+      "ownOnly": "Only withdrawals from your own accounts land here."
+    }
+  }
+}

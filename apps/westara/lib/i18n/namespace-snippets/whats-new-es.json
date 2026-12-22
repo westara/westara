@@ -1,0 +1,17 @@
+{
+  "whatsNew": {
+    "title": "Novedades",
+    "description": "Qué ha cambiado en esta versión.",
+    "close": "Cerrar",
+    "done": "Listo",
+    "helpful": "Útil",
+    "notHelpful": "No es útil",
+    "commentLabel": "Comentario",
+    "commentPlaceholder": "Comentario opcional",
+    "commentRemaining": "{count, plural, one {# carácter restante} other {# caracteres restantes}}",
+    "sendComment": "Enviar comentario",
+    "retry": "Intentar de nuevo",
+    "voteError": "El voto no se ha guardado.",
+    "voteSaved": "Gracias, guardado"
+  }
+}

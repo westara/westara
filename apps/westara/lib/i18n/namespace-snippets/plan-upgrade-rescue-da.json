@@ -1,0 +1,16 @@
+{
+  "planUpgradeRescue": {
+    "title": "Du klarer det godt med dit nuværende abonnement",
+    "usageSymbols": "{used} af {limit} investeringer brugt",
+    "usageWatchlist": "{used} af {limit} overvågningsposter brugt",
+    "benefitSolo": "Solo giver bankimport med AI og chathjælp",
+    "benefitFamily": "Familie giver delt adgang for op til seks personer",
+    "benefitAi": "Solo og Familie inkluderer AI-indsigter, chathjælp og bankautopilot — ingen separat opsætning",
+    "benefitBudgetAi": "Solo og Familie inkluderer bankimport med AI-kategorisering",
+    "cta": "Se priser",
+    "maybeLater": "Måske senere",
+    "maybeLaterAria": "Skjul opgraderingsforslag",
+    "trialLine": "Gratis prøve — intet kort",
+    "benefitOpenBanking": "Solo og Familie inkluderer en live bankforbindelse — filimport er stadig tilgængelig"
+  }
+}

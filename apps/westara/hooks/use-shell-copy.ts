@@ -1,0 +1,93 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useMemo } from "react";
+
+export function useShellCopy() {
+  const t = useTranslations("common");
+
+  return useMemo(
+    () => ({
+      skipLink: t("skipLink"),
+      loading: {
+        bridge: t("loading.bridge"),
+        insights: t("loading.insights"),
+        grokThinking: t("loading.grokThinking"),
+      },
+      undo: {
+        savedPrefix: t("undo.savedPrefix"),
+        undidPrefix: t("undo.undidPrefix"),
+        redidPrefix: t("undo.redidPrefix"),
+        undo: t("undo.undo"),
+        redo: t("undo.redo"),
+        dismiss: t("undo.dismiss"),
+        undoAria: t("undo.undoAria"),
+        redoAria: t("undo.redoAria"),
+        dismissAria: t("undo.dismissAria"),
+        undoFailed: t("undo.undoFailed"),
+        redoFailed: t("undo.redoFailed"),
+      },
+      pwa: {
+        installedTitle: t("pwa.installedTitle"),
+        installedDescription: t("pwa.installedDescription"),
+        alreadyInstalledTitle: t("pwa.alreadyInstalledTitle"),
+        alreadyInstalledDescription: t("pwa.alreadyInstalledDescription"),
+        offlineTitle: t("pwa.offlineTitle"),
+        offlineDescription: t("pwa.offlineDescription"),
+        updateTitle: t("pwa.updateTitle"),
+        updateDescription: t("pwa.updateDescription"),
+        updateReload: t("pwa.updateReload"),
+        installTitle: t("pwa.installTitle"),
+        installDescription: t("pwa.installDescription"),
+        installButton: t("pwa.installButton"),
+        howToButton: t("pwa.howToButton"),
+        notNow: t("pwa.notNow"),
+        dismissAria: t("pwa.dismissAria"),
+        dialogAria: t("pwa.dialogAria"),
+        installHint: t("pwa.installHint"),
+        coachTitle: t("pwa.coachTitle"),
+        coachDescription: t("pwa.coachDescription"),
+        coachDescriptionDesktop: t("pwa.coachDescriptionDesktop"),
+        coachDescriptionFirefoxDesktop: t("pwa.coachDescriptionFirefoxDesktop"),
+        gotIt: t("pwa.gotIt"),
+        iosChromeNote: t("pwa.iosChromeNote"),
+        iosChromeAddressBarNote: t("pwa.iosChromeAddressBarNote"),
+        chromeDesktopInstalledNote: t("pwa.chromeDesktopInstalledNote"),
+        steps: {
+          ios1: t("pwa.steps.ios1"),
+          ios2: t("pwa.steps.ios2"),
+          ios3: t("pwa.steps.ios3"),
+          iosChrome1: t("pwa.steps.iosChrome1"),
+          iosChrome2: t("pwa.steps.iosChrome2"),
+          iosChrome3: t("pwa.steps.iosChrome3"),
+          mac1: t("pwa.steps.mac1"),
+          mac2: t("pwa.steps.mac2"),
+          mac3: t("pwa.steps.mac3"),
+          chromeDesktop1: t("pwa.steps.chromeDesktop1"),
+          chromeDesktop2: t("pwa.steps.chromeDesktop2"),
+          chromeDesktop3: t("pwa.steps.chromeDesktop3"),
+          chromeAndroid1: t("pwa.steps.chromeAndroid1"),
+          chromeAndroid2: t("pwa.steps.chromeAndroid2"),
+          chromeAndroid3: t("pwa.steps.chromeAndroid3"),
+          edgeDesktop1: t("pwa.steps.edgeDesktop1"),
+          edgeDesktop2: t("pwa.steps.edgeDesktop2"),
+          edgeDesktop3: t("pwa.steps.edgeDesktop3"),
+          firefoxDesktop1: t("pwa.steps.firefoxDesktop1"),
+          firefoxDesktop2: t("pwa.steps.firefoxDesktop2"),
+          firefoxDesktop3: t("pwa.steps.firefoxDesktop3"),
+          desktop1: t("pwa.steps.desktop1"),
+          desktop2: t("pwa.steps.desktop2"),
+          desktop3: t("pwa.steps.desktop3"),
+        },
+        profile: {
+          title: t("pwa.profile.title"),
+          description: t("pwa.profile.description"),
+          installed: t("pwa.profile.installed"),
+          ctaInstall: t("pwa.profile.ctaInstall"),
+          ctaHowTo: t("pwa.profile.ctaHowTo"),
+        },
+      },
+    }),
+    [t],
+  );
+}

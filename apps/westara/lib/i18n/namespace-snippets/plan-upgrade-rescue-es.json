@@ -1,0 +1,16 @@
+{
+  "planUpgradeRescue": {
+    "title": "Está usando bien su tarifa actual",
+    "usageSymbols": "{used} de {limit} inversiones usadas",
+    "usageWatchlist": "{used} de {limit} elementos de la lista de seguimiento usados",
+    "benefitSolo": "Solo da acceso a importación bancaria con IA y ayuda por chat de IA",
+    "benefitFamily": "Familia añade acceso compartido para hasta seis personas",
+    "benefitAi": "Solo y Familia incluyen análisis de IA, ayuda por chat de IA y piloto automático bancario — sin configuración aparte",
+    "benefitBudgetAi": "Solo y Familia incluyen importación bancaria con categorización por IA",
+    "cta": "Ver tarifas",
+    "maybeLater": "Quizá más tarde",
+    "maybeLaterAria": "Cerrar la sugerencia de tarifa",
+    "trialLine": "Prueba gratuita — no hace falta tarjeta de crédito",
+    "benefitOpenBanking": "Solo y Familia incluyen una conexión bancaria en vivo — la importación de archivos sigue disponible"
+  }
+}

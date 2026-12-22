@@ -1,0 +1,16 @@
+{
+  "planUpgradeRescue": {
+    "title": "Está a aproveitar bem a tarifa atual",
+    "usageSymbols": "{used} de {limit} investimentos utilizados",
+    "usageWatchlist": "{used} de {limit} itens da lista de observação utilizados",
+    "benefitSolo": "O Solo desbloqueia importação bancária com IA e ajuda por chat de IA",
+    "benefitFamily": "A Família acrescenta acesso partilhado para até seis pessoas",
+    "benefitAi": "O Solo e a Família incluem análises de IA, ajuda por chat de IA e piloto automático bancário — sem configuração extra",
+    "benefitBudgetAi": "O Solo e a Família incluem importação bancária com categorização por IA",
+    "cta": "Ver as tarifas",
+    "maybeLater": "Talvez mais tarde",
+    "maybeLaterAria": "Dispensar sugestão de atualização",
+    "trialLine": "Período experimental grátis — sem cartão de crédito",
+    "benefitOpenBanking": "O Solo e a Família incluem uma ligação bancária em tempo real — a importação por ficheiro continua disponível"
+  }
+}

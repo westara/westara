@@ -1,0 +1,1 @@
+ALTER TABLE "budget_rules" ADD COLUMN "last_applied_at" timestamp with time zone;

@@ -1,0 +1,17 @@
+{
+  "whatsNew": {
+    "title": "Что нового",
+    "description": "Что изменилось в этом выпуске.",
+    "close": "Закрыть",
+    "done": "Готово",
+    "helpful": "Полезно",
+    "notHelpful": "Не полезно",
+    "commentLabel": "Комментарий",
+    "commentPlaceholder": "Необязательный комментарий",
+    "commentRemaining": "{count, plural, one {Остался # символ} few {Осталось # символа} many {Осталось # символов} other {Осталось # символов}}",
+    "sendComment": "Отправить комментарий",
+    "retry": "Повторить",
+    "voteError": "Оценка не сохранилась.",
+    "voteSaved": "Спасибо, сохранено"
+  }
+}

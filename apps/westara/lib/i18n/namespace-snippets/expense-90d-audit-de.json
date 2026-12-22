@@ -1,0 +1,25 @@
+{
+  "expense90dAudit": {
+    "title": "Auffällig in 90 Tagen",
+    "why": "Warum?",
+    "dismissAria": "Hinweis ausblenden",
+    "reasons": {
+      "category_mover": "mehr als in den 90 Tagen davor",
+      "spike": "über dem üblichen Betrag",
+      "new_recurring": "ähnlicher Abstand und Betrag"
+    },
+    "whyBody": {
+      "category_mover": "{current90} in den letzten 90 Tagen. In den 90 Tagen davor waren es {previous90}. Unterschied: {delta}.",
+      "spike": "{amount} in diesem Monat. Üblicher Betrag in den 90 Tagen davor: {usual}.",
+      "new_recurring": "{count} Buchungen in diesem Quartal, zusammen etwa {amount}, in ähnlichem Abstand und Betrag."
+    },
+    "chips": {
+      "count": "{count}×"
+    },
+    "links": {
+      "category_mover": "Buchungen ansehen",
+      "spike": "Buchung öffnen",
+      "new_recurring": "Verträge"
+    }
+  }
+}

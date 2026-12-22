@@ -1,0 +1,1426 @@
+{
+  "entries": [
+    {
+      "id": "2026-11-26-fleet-alle-kurse",
+      "date": "2026-11-26",
+      "headline": {
+        "de": "Finanzwerte: alle Kurse zu deinen Werten, nicht nur zwei",
+        "en": "Holdings: every rate for what you hold, not just two",
+        "ru": "Позиции: все курсы ваших активов, а не только два",
+        "da": "Positioner: alle kurser for dine værdier, ikke kun to",
+        "el": "Θέσεις: όλες οι τιμές των στοιχείων σας, όχι μόνο δύο",
+        "es": "Posiciones: todas las cotizaciones de sus activos, no solo dos",
+        "fr": "Positions : tous les cours de vos avoirs, pas seulement deux",
+        "it": "Posizioni: tutte le quotazioni dei Suoi valori, non solo due",
+        "nl": "Posities: alle koersen van uw bezittingen, niet maar twee",
+        "pl": "Pozycje: wszystkie kursy twoich aktywów, nie tylko dwa",
+        "pt": "Posições: todas as cotações dos seus ativos, não só duas"
+      },
+      "summary": {
+        "de": "Unten auf der Seite Finanzwerte stehen jetzt alle Kurse zu deinen Werten statt nur zwei, auch der von Bitcoin XBT.",
+        "en": "At the bottom of the Holdings page you now see every rate for what you hold instead of just two, including the Bitcoin XBT rate.",
+        "ru": "Внизу страницы «Позиции» теперь показаны все курсы ваших активов, а не только два, в том числе курс Bitcoin XBT.",
+        "da": "Nederst på siden Positioner ser du nu alle kurser for dine værdier i stedet for kun to, også kursen for Bitcoin XBT.",
+        "el": "Στο κάτω μέρος της σελίδας Θέσεις εμφανίζονται πλέον όλες οι τιμές των στοιχείων σας αντί για δύο, μαζί με την τιμή του Bitcoin XBT.",
+        "es": "En la parte inferior de la página Posiciones ve ahora todas las cotizaciones de sus activos en lugar de solo dos, incluida la de Bitcoin XBT.",
+        "fr": "En bas de la page Positions, vous voyez désormais tous les cours de vos avoirs, et non plus seulement deux, y compris celui de Bitcoin XBT.",
+        "it": "In fondo alla pagina Posizioni vede ora tutte le quotazioni dei Suoi valori, non solo due, compresa quella di Bitcoin XBT.",
+        "nl": "Onderaan de pagina Posities ziet u nu alle koersen van uw bezittingen in plaats van maar twee, ook die van Bitcoin XBT.",
+        "pl": "Na dole strony Pozycje widzisz teraz wszystkie kursy twoich aktywów, a nie tylko dwa, także kurs Bitcoin XBT.",
+        "pt": "Na parte inferior da página Posições aparecem agora todas as cotações dos seus ativos em vez de apenas duas, incluindo a de Bitcoin XBT."
+      },
+      "bullets": {
+        "verbessert": [
+          {
+            "de": "Statt zwei Kursen und „+N“ stehen dort alle, die zu deinen Werten gehören: Bitcoin BTC, Bitcoin XBT und Fremdwährungen.",
+            "en": "Instead of two rates and a “+N”, every rate for what you hold is shown: Bitcoin BTC, Bitcoin XBT and foreign currencies.",
+            "ru": "Вместо двух курсов и «+N» видны все курсы, которые относятся к вашим активам: Bitcoin BTC, Bitcoin XBT и иностранные валюты.",
+            "da": "I stedet for to kurser og et „+N” vises alle, der hører til dine værdier: Bitcoin BTC, Bitcoin XBT og fremmede valutaer.",
+            "el": "Αντί για δύο τιμές και ένα «+N», εμφανίζονται όλες όσες αφορούν τα στοιχεία σας: Bitcoin BTC, Bitcoin XBT και ξένα νομίσματα.",
+            "es": "En lugar de dos cotizaciones y un «+N», aparecen todas las que corresponden a sus activos: Bitcoin BTC, Bitcoin XBT y divisas extranjeras.",
+            "fr": "À la place de deux cours et d'un « +N », tous ceux qui concernent vos avoirs s'affichent : Bitcoin BTC, Bitcoin XBT et les devises étrangères.",
+            "it": "Al posto di due quotazioni e di un «+N» compaiono tutte quelle che riguardano i Suoi valori: Bitcoin BTC, Bitcoin XBT e valute estere.",
+            "nl": "In plaats van twee koersen en een „+N” staan alle koersen die bij uw bezittingen horen er: Bitcoin BTC, Bitcoin XBT en vreemde valuta’s.",
+            "pl": "Zamiast dwóch kursów i „+N” widać wszystkie, które dotyczą twoich aktywów: Bitcoin BTC, Bitcoin XBT i waluty obce.",
+            "pt": "Em vez de duas cotações e de um «+N», aparecem todas as que dizem respeito aos seus ativos: Bitcoin BTC, Bitcoin XBT e moedas estrangeiras."
+          },
+          {
+            "de": "Bitcoin BTC und Bitcoin XBT erscheinen mit vollem Namen, getrennt voneinander.",
+            "en": "Bitcoin BTC and Bitcoin XBT appear under their full names, kept separate from each other.",
+            "ru": "Bitcoin BTC и Bitcoin XBT указаны под полными названиями, отдельно друг от друга.",
+            "da": "Bitcoin BTC og Bitcoin XBT vises med fulde navne, adskilt fra hinanden.",
+            "el": "Τα Bitcoin BTC και Bitcoin XBT εμφανίζονται με το πλήρες όνομά τους, ξεχωριστά το ένα από το άλλο.",
+            "es": "Bitcoin BTC y Bitcoin XBT aparecen con su nombre completo, separados entre sí.",
+            "fr": "Bitcoin BTC et Bitcoin XBT apparaissent sous leur nom complet, distincts l'un de l'autre.",
+            "it": "Bitcoin BTC e Bitcoin XBT compaiono con il nome completo, distinti l'uno dall'altro.",
+            "nl": "Bitcoin BTC en Bitcoin XBT staan er met hun volledige naam, los van elkaar.",
+            "pl": "Bitcoin BTC i Bitcoin XBT występują pod pełnymi nazwami, osobno.",
+            "pt": "Bitcoin BTC e Bitcoin XBT aparecem com o nome completo, separadas uma da outra."
+          }
+        ]
+      },
+      "link": {
+        "app": "/fleet"
+      },
+      "sources": [
+        "7dad8ac90683fa1262b1521c8d9441c00ab65456",
+        "244efc3723e639becce8dd25334b10067c22494c",
+        "68ee922b1b8f93c7c8dea33fb4cc7d43ae64fb0c"
+      ],
+      "footnote": {
+        "de": "Bitcoin XBT läuft auf der BLAKE2b-Chain, eigenständig, nicht Bitcoin BTC.",
+        "en": "Bitcoin XBT runs on the BLAKE2b chain, separate from Bitcoin BTC.",
+        "ru": "Bitcoin XBT работает в сети BLAKE2b, отдельно от Bitcoin BTC.",
+        "da": "Bitcoin XBT kører på BLAKE2b-kæden, adskilt fra Bitcoin BTC.",
+        "el": "Το Bitcoin XBT λειτουργεί στην αλυσίδα BLAKE2b, ξεχωριστά από το Bitcoin BTC.",
+        "es": "Bitcoin XBT funciona en la cadena BLAKE2b, independiente de Bitcoin BTC.",
+        "fr": "Bitcoin XBT fonctionne sur la chaîne BLAKE2b, distinct du Bitcoin BTC.",
+        "it": "Bitcoin XBT funziona sulla chain BLAKE2b, distinto da Bitcoin BTC.",
+        "nl": "Bitcoin XBT draait op de BLAKE2b-chain, los van Bitcoin BTC.",
+        "pl": "Bitcoin XBT działa na łańcuchu BLAKE2b, odrębnie od Bitcoin BTC.",
+        "pt": "A Bitcoin XBT funciona na chain BLAKE2b, distinta da Bitcoin BTC."
+      }
+    },
+    {
+      "id": "2026-11-25-uebersicht-chart-end",
+      "date": "2026-11-25",
+      "headline": {
+        "de": "Übersicht: Verlauf und Prozente folgen der Vermögenszahl",
+        "en": "Overview: trend and percentages follow the net-worth figure",
+        "ru": "Обзор: график и проценты следуют за суммой капитала",
+        "da": "Overblik: kurve og procenter følger formuetallet",
+        "el": "Επισκόπηση: καμπύλη και ποσοστά ακολουθούν το ποσό της περιουσίας",
+        "es": "Resumen: la evolución y los porcentajes siguen la cifra de patrimonio",
+        "fr": "Aperçu : la courbe et les pourcentages suivent le montant du patrimoine",
+        "it": "Panoramica: l'andamento e le percentuali seguono la cifra del patrimonio",
+        "nl": "Overzicht: verloop en percentages volgen het vermogensbedrag",
+        "pl": "Przegląd: wykres i procenty podążają za kwotą majątku",
+        "pt": "Visão geral: a evolução e as percentagens acompanham o valor do património"
+      },
+      "summary": {
+        "de": "Auf der Übersicht folgt der letzte Punkt des Vermögensverlaufs jetzt der Vermögenszahl.",
+        "en": "On Overview, the last point of the net-worth trend now follows the net-worth figure.",
+        "ru": "В Обзоре последняя точка графика капитала теперь следует за суммой капитала.",
+        "da": "På Overblikket følger det sidste punkt på formuekurven nu formuetallet.",
+        "el": "Στην Επισκόπηση, το τελευταίο σημείο της καμπύλης περιουσίας ακολουθεί πλέον το ποσό της περιουσίας.",
+        "es": "En el Resumen, el último punto de la evolución del patrimonio sigue ahora la cifra de patrimonio.",
+        "fr": "Dans l’Aperçu, le dernier point de la courbe du patrimoine suit désormais le montant du patrimoine.",
+        "it": "Nella Panoramica, l'ultimo punto dell'andamento del patrimonio segue ora la cifra del patrimonio.",
+        "nl": "Op het Overzicht volgt het laatste punt van het vermogensverloop nu het vermogensbedrag.",
+        "pl": "W Przeglądzie ostatni punkt wykresu majątku podąża teraz za kwotą majątku.",
+        "pt": "Na Visão geral, o último ponto da evolução do património acompanha agora o valor do património."
+      },
+      "bullets": {
+        "verbessert": [
+          {
+            "de": "Die Prozentangabe „im Zeitraum“ wird bis zu diesem Endpunkt gerechnet.",
+            "en": "The “in period” percent is measured to that end point.",
+            "ru": "Процент «за период» рассчитывается до этой конечной точки.",
+            "da": "Procentangivelsen „i perioden“ beregnes frem til dette endepunkt.",
+            "el": "Το ποσοστό «στην περίοδο» υπολογίζεται μέχρι αυτό το τελικό σημείο.",
+            "es": "El porcentaje «en el período» se calcula hasta ese punto final.",
+            "fr": "Le pourcentage « sur la période » est calculé jusqu'à ce point final.",
+            "it": "La percentuale «nel periodo» è calcolata fino a quel punto finale.",
+            "nl": "Het percentage ‘in de periode’ wordt tot dat eindpunt berekend.",
+            "pl": "Procent „w okresie” jest liczony do tego punktu końcowego.",
+            "pt": "A percentagem «no período» é calculada até esse ponto final."
+          },
+          {
+            "de": "Die Prozentangabe „Heute“ unter der Vermögenszahl bezieht sich auf das gesamte Vermögen.",
+            "en": "The “Today” percent under the net-worth figure is measured against total net worth.",
+            "ru": "Процент «Сегодня» под суммой капитала рассчитывается относительно всего капитала.",
+            "da": "Procentangivelsen „I dag“ under formuetallet måles i forhold til den samlede formue.",
+            "el": "Το ποσοστό «Σήμερα» κάτω από το ποσό της περιουσίας υπολογίζεται ως προς το σύνολο της περιουσίας.",
+            "es": "El porcentaje «Hoy» debajo de la cifra de patrimonio se calcula respecto al patrimonio total.",
+            "fr": "Le pourcentage « Aujourd’hui » sous le montant du patrimoine est mesuré par rapport à l'ensemble du patrimoine.",
+            "it": "La percentuale «Oggi» sotto la cifra del patrimonio è calcolata rispetto al patrimonio complessivo.",
+            "nl": "Het percentage ‘Vandaag’ onder het vermogensbedrag wordt gemeten ten opzichte van het totale vermogen.",
+            "pl": "Procent „Dziś” pod kwotą majątku jest liczony względem całego majątku.",
+            "pt": "A percentagem «Hoje» por baixo do valor do património é calculada em relação ao património total."
+          },
+          {
+            "de": "Der heutige Euro-Betrag bleibt die börsennotierte Tagesveränderung der handelbaren Werte.",
+            "en": "The today euro amount remains the quoted tradable day change.",
+            "ru": "Сегодняшняя сумма в евро остаётся биржевым дневным изменением торгуемых активов.",
+            "da": "Dagens eurobeløb forbliver den børsnoterede dagsændring for de omsættelige værdier.",
+            "el": "Το σημερινό ποσό σε ευρώ παραμένει η χρηματιστηριακή ημερήσια μεταβολή των εμπορεύσιμων αξιών.",
+            "es": "El importe en euros de hoy sigue siendo la variación diaria cotizada de los valores negociables.",
+            "fr": "Le montant en euros du jour reste la variation quotidienne cotée des valeurs négociables.",
+            "it": "L'importo in euro di oggi resta la variazione giornaliera quotata dei valori negoziabili.",
+            "nl": "Het eurobedrag van vandaag blijft de beursgenoteerde dagverandering van de verhandelbare waarden.",
+            "pl": "Dzisiejsza kwota w euro pozostaje giełdową zmianą dnia zbywalnych wartości.",
+            "pt": "O montante em euros de hoje continua a ser a variação diária cotada dos valores negociáveis."
+          },
+          {
+            "de": "Frühere Tage in der Kurve wurden nicht nachträglich angepasst.",
+            "en": "Earlier days on the line were not rewritten.",
+            "ru": "Более ранние дни на кривой не были скорректированы задним числом.",
+            "da": "Tidligere dage på kurven blev ikke efterfølgende tilpasset.",
+            "el": "Οι προηγούμενες ημέρες στην καμπύλη δεν προσαρμόστηκαν εκ των υστέρων.",
+            "es": "Los días anteriores de la curva no se ajustaron a posteriori.",
+            "fr": "Les jours antérieurs de la courbe n'ont pas été ajustés a posteriori.",
+            "it": "I giorni precedenti sulla curva non sono stati adeguati a posteriori.",
+            "nl": "Eerdere dagen op de lijn zijn niet achteraf aangepast.",
+            "pl": "Wcześniejsze dni na wykresie nie zostały później skorygowane.",
+            "pt": "Os dias anteriores na curva não foram ajustados a posteriori."
+          }
+        ]
+      },
+      "link": {
+        "app": "/bridge"
+      },
+      "sources": ["259b057a8352b326a30a626ad70a49dfcb388a08"]
+    },
+    {
+      "id": "2026-11-20-uebersicht-im-zeitraum",
+      "date": "2026-11-20",
+      "headline": {
+        "de": "Übersicht: Zeitraum klarer, jede Zahl nur einmal",
+        "en": "Overview: clearer range change, every figure once",
+        "ru": "Обзор: изменение за период нагляднее, каждая цифра — один раз",
+        "da": "Overblik: tydeligere periode, hvert tal kun én gang",
+        "el": "Επισκόπηση: σαφέστερη μεταβολή περιόδου, κάθε αριθμός μία φορά",
+        "es": "Resumen: cambio del período más claro, cada cifra una sola vez",
+        "fr": "Aperçu : variation de la période plus claire, chaque chiffre une seule fois",
+        "it": "Panoramica: variazione del periodo più chiara, ogni cifra una sola volta",
+        "nl": "Overzicht: duidelijkere periodewijziging, elk getal maar één keer",
+        "pl": "Przegląd: czytelniejsza zmiana w okresie, każda liczba tylko raz",
+        "pt": "Visão geral: variação do período mais clara, cada número uma só vez"
+      },
+      "summary": {
+        "de": "Unter deiner Vermögenszahl steht die Änderung im gewählten Zeitraum jetzt in einer eigenen Zeile: einmal, als Prozent, mit dem Zusatz „im Zeitraum“.",
+        "en": "Under your net-worth figure, the change for the selected range now has its own line: shown once, as a percent, labelled “in period”.",
+        "ru": "Под суммой вашего капитала изменение за выбранный период теперь показано отдельной строкой — один раз, в процентах, с пометкой «за период».",
+        "da": "Under dit formuetal står ændringen i den valgte periode nu på sin egen linje: én gang, i procent, med teksten „i perioden“.",
+        "el": "Κάτω από το ποσό της περιουσίας σας, η μεταβολή της επιλεγμένης περιόδου έχει πλέον δική της γραμμή: μία φορά, ως ποσοστό, με την ένδειξη «στην περίοδο».",
+        "es": "Debajo de la cifra de su patrimonio, el cambio del período seleccionado tiene ahora su propia línea: una sola vez, en porcentaje, con la indicación «en el período».",
+        "fr": "Sous le montant de votre patrimoine, la variation de la période choisie a désormais sa propre ligne : une seule fois, en pourcentage, avec la mention « sur la période ».",
+        "it": "Sotto la cifra del Suo patrimonio, la variazione del periodo selezionato ha ora una riga propria: una sola volta, in percentuale, con la dicitura «nel periodo».",
+        "nl": "Onder het bedrag van uw vermogen staat de wijziging over de gekozen periode nu op een eigen regel: één keer, als percentage, met de toevoeging ‘in de periode’.",
+        "pl": "Pod kwotą twojego majątku zmiana w wybranym okresie ma teraz własny wiersz: raz, w procentach, z dopiskiem „w okresie”.",
+        "pt": "Por baixo do valor do seu património, a variação do período selecionado tem agora uma linha própria: uma só vez, em percentagem, com a indicação «no período»."
+      },
+      "bullets": {
+        "verbessert": [
+          {
+            "de": "Die Zeile „im Zeitraum“ folgt dem Zeitraum-Chip, den du wählst; die Änderung von heute bleibt direkt darüber.",
+            "en": "The “in period” line follows the range chip you pick; today’s change stays right above it.",
+            "ru": "Строка «за период» следует за выбранным вами чипом периода; изменение за сегодня остаётся прямо над ней.",
+            "da": "Linjen „i perioden“ følger den periodeknap, du vælger; dagens ændring står lige over den.",
+            "el": "Η γραμμή «στην περίοδο» ακολουθεί το κουμπί περιόδου που επιλέγετε· η σημερινή μεταβολή παραμένει ακριβώς από πάνω.",
+            "es": "La línea «en el período» sigue el selector de período que elija; el cambio de hoy queda justo encima.",
+            "fr": "La ligne « sur la période » suit le sélecteur de période que vous choisissez ; la variation du jour reste juste au-dessus.",
+            "it": "La riga «nel periodo» segue il selettore di periodo che sceglie; la variazione di oggi resta subito sopra.",
+            "nl": "De regel ‘in de periode’ volgt de periodeknop die u kiest; de wijziging van vandaag staat er direct boven.",
+            "pl": "Wiersz „w okresie” podąża za wybranym przez ciebie przyciskiem okresu; dzisiejsza zmiana pozostaje tuż nad nim.",
+            "pt": "A linha «no período» acompanha o seletor de período que escolher; a variação de hoje fica logo acima."
+          },
+          {
+            "de": "Die Zeitraum-Chips zeigen nur noch ihre Bezeichnung, etwa „Seit Start“, „YTD“ oder „1J“. So erscheint jeder Wert auf der Übersicht nur einmal.",
+            "en": "The range chips now show only their label, such as “Since start”, “YTD” or “1Y”, so every value appears on Overview just once.",
+            "ru": "Чипы периода теперь показывают только своё название, поэтому каждое значение появляется в обзоре только один раз.",
+            "da": "Periodeknapperne viser nu kun deres navn, så hver værdi kun optræder én gang på overblikket.",
+            "el": "Τα κουμπιά περιόδου δείχνουν πλέον μόνο την ονομασία τους, ώστε κάθε τιμή να εμφανίζεται στην επισκόπηση μόνο μία φορά.",
+            "es": "Los selectores de período muestran ahora solo su nombre, así cada valor aparece una sola vez en el resumen.",
+            "fr": "Les sélecteurs de période n'affichent plus que leur libellé : chaque valeur n'apparaît qu'une seule fois dans la vue d'ensemble.",
+            "it": "I selettori di periodo mostrano ora solo il proprio nome, così ogni valore compare nella panoramica una sola volta.",
+            "nl": "De periodeknoppen tonen nu alleen hun naam, zodat elke waarde maar één keer in het overzicht staat.",
+            "pl": "Przyciski okresu pokazują teraz tylko swoją nazwę, więc każda wartość pojawia się w przeglądzie tylko raz.",
+            "pt": "Os seletores de período mostram agora apenas o seu nome, para que cada valor apareça uma só vez na visão geral."
+          },
+          {
+            "de": "Kleine Gewinn- und Verlustzahlen sind in einem dunkleren Gold bzw. einem gedämpften Ziegelrot besser lesbar. Vor € und % steht ein festes Leerzeichen, damit nichts umbricht.",
+            "en": "Small gain and loss figures are easier to read in a deeper gold or a muted brick red. In German, a non-breaking space now sits before € and %.",
+            "ru": "Небольшие суммы прибыли и убытка легче читать благодаря более глубокому золотому и приглушённому кирпично-красному цвету.",
+            "da": "Små gevinst- og tabstal er lettere at læse i en dybere guld eller en dæmpet teglrød.",
+            "el": "Οι μικροί αριθμοί κέρδους και ζημίας διαβάζονται ευκολότερα σε βαθύτερο χρυσό ή σε απαλό κεραμιδί.",
+            "es": "Las cifras pequeñas de ganancia y pérdida se leen mejor en un dorado más intenso o un rojo teja apagado.",
+            "fr": "Les petits montants de gain et de perte se lisent mieux dans un or plus profond ou un rouge brique atténué.",
+            "it": "Le piccole cifre di guadagno e perdita si leggono meglio in un oro più intenso o in un rosso mattone attenuato.",
+            "nl": "Kleine winst- en verliesbedragen zijn beter leesbaar in een dieper goud of een gedempt baksteenrood.",
+            "pl": "Małe kwoty zysku i straty są czytelniejsze w głębszym złocie lub stonowanej ceglanej czerwieni.",
+            "pt": "Os pequenos valores de ganho e perda leem-se melhor num dourado mais profundo ou num vermelho-tijolo suave."
+          },
+          {
+            "de": "Mit „Beträge ausblenden“ verschwinden die Beträge auch für Screenreader; Prozente bleiben sichtbar.",
+            "en": "With amounts hidden, amounts are hidden from screen readers too; percentages stay visible.",
+            "ru": "Если суммы скрыты, они скрыты и для программ чтения с экрана; проценты остаются видимыми.",
+            "da": "Når beløb er skjult, er de også skjult for skærmlæsere; procenter forbliver synlige.",
+            "el": "Όταν τα ποσά είναι κρυμμένα, κρύβονται και από τους αναγνώστες οθόνης· τα ποσοστά παραμένουν ορατά.",
+            "es": "Con los importes ocultos, también quedan ocultos para los lectores de pantalla; los porcentajes siguen visibles.",
+            "fr": "Lorsque les montants sont masqués, ils le sont aussi pour les lecteurs d'écran ; les pourcentages restent visibles.",
+            "it": "Con gli importi nascosti, sono nascosti anche agli screen reader; le percentuali restano visibili.",
+            "nl": "Als bedragen verborgen zijn, zijn ze ook verborgen voor schermlezers; percentages blijven zichtbaar.",
+            "pl": "Gdy kwoty są ukryte, są ukryte także dla czytników ekranu; procenty pozostają widoczne.",
+            "pt": "Com os montantes ocultos, ficam também ocultos para os leitores de ecrã; as percentagens continuam visíveis."
+          }
+        ]
+      },
+      "link": {
+        "app": "/bridge"
+      },
+      "sources": ["1e426eedecf62e256ac6edb4da78f35aa9ea3c7a"]
+    },
+    {
+      "id": "2026-11-10-ki-clients-art9-note",
+      "date": "2026-11-10",
+      "headline": {
+        "de": "Klarerer Art.-9-Hinweis für verbundene KI-Clients",
+        "en": "Clearer Art. 9 note for connected AI clients",
+        "ru": "Более понятное примечание по ст. 9 для подключённых ИИ-клиентов",
+        "da": "Tydeligere art. 9-note til forbundne AI-klienter",
+        "el": "Σαφέστερη σημείωση άρθρου 9 για συνδεδεμένους πελάτες ΤΝ",
+        "es": "Nota más clara del art. 9 para clientes de IA conectados",
+        "fr": "Note plus claire sur l'art. 9 pour les clients IA connectés",
+        "it": "Nota più chiara sull'art. 9 per i client IA collegati",
+        "nl": "Duidelijkere art. 9-melding voor verbonden AI-clients",
+        "pl": "Jaśniejsza informacja o art. 9 dla połączonych klientów AI",
+        "pt": "Nota mais clara sobre o art. 9.º para clientes de IA ligados"
+      },
+      "summary": {
+        "de": "Verbundene KI-Clients zeigen jetzt einen klareren Hinweis zur Art.-9-Maskierung — weiterhin nur lesen, ohne Geld zu bewegen oder Buchungen zu ändern.",
+        "en": "Connected AI clients now show a clearer Art. 9 masking note — still read-only, without moving money or changing bookings.",
+        "ru": "Подключённые ИИ-клиенты теперь показывают более понятное примечание о маскировании по ст. 9 — по-прежнему только чтение, без перемещения денег и без изменения проводок.",
+        "da": "Forbundne AI-klienter viser nu en tydeligere note om art. 9-maskering — stadig kun læsning, uden at flytte penge eller ændre bogføringer.",
+        "el": "Οι συνδεδεμένοι πελάτες ΤΝ εμφανίζουν πλέον σαφέστερη σημείωση για την απόκρυψη κατά το άρθρο 9 — εξακολουθεί να είναι μόνο ανάγνωση, χωρίς μετακίνηση χρημάτων ή αλλαγή καταχωρίσεων.",
+        "es": "Los clientes de IA conectados muestran ahora una nota más clara sobre el enmascaramiento del art. 9 — sigue siendo solo lectura, sin mover dinero ni cambiar asientos.",
+        "fr": "Les clients IA connectés affichent désormais une note plus claire sur le masquage au titre de l'art. 9 — toujours en lecture seule, sans déplacer d'argent ni modifier des écritures.",
+        "it": "I client IA collegati mostrano ora una nota più chiara sul mascheramento ai sensi dell'art. 9 — ancora solo lettura, senza spostare denaro né modificare registrazioni.",
+        "nl": "Verbonden AI-clients tonen nu een duidelijkere melding over art. 9-maskering — nog steeds alleen lezen, zonder geld te verplaatsen of boekingen te wijzigen.",
+        "pl": "Połączeni klienci AI pokazują teraz jaśniejszą informację o maskowaniu z art. 9 — nadal tylko odczyt, bez przenoszenia pieniędzy ani zmiany księgowań.",
+        "pt": "Os clientes de IA ligados mostram agora uma nota mais clara sobre o mascaramento ao abrigo do art. 9.º — continua só de leitura, sem mover dinheiro nem alterar lançamentos."
+      },
+      "bullets": {
+        "verbessert": [
+          {
+            "de": "Buchungen, die besonders sensible Daten wie Gesundheit, Religion oder Gewerkschaftszugehörigkeit verraten können, bleiben bei eigenen und gemeinsamen Konten standardmäßig ausgeblendet und zählen in keiner Summe.",
+            "en": "Lines that may reveal sensitive data such as health, religion or union membership stay hidden by default for your own and joint accounts and are not counted in any total.",
+            "ru": "Операции, которые могут раскрыть особо чувствительные данные, например о здоровье, религии или членстве в профсоюзе, по умолчанию остаются скрытыми для ваших собственных и совместных счетов и не учитываются ни в одной сумме.",
+            "da": "Posteringer, der kan afsløre særligt følsomme oplysninger som helbred, religion eller fagforeningsmedlemskab, forbliver som standard skjult for dine egne og fælles konti og tælles ikke med i nogen sum.",
+            "el": "Οι καταχωρίσεις που μπορεί να αποκαλύψουν ιδιαίτερα ευαίσθητα δεδομένα, όπως υγεία, θρήσκευμα ή συνδικαλιστική ιδιότητα, παραμένουν από προεπιλογή κρυφές για τους δικούς σας και τους κοινούς λογαριασμούς και δεν υπολογίζονται σε κανένα σύνολο.",
+            "es": "Los movimientos que pueden revelar datos especialmente sensibles, como salud, religión o afiliación sindical, siguen ocultos por defecto en sus cuentas propias y conjuntas y no cuentan en ningún total.",
+            "fr": "Les opérations susceptibles de révéler des données particulièrement sensibles, comme la santé, la religion ou l'appartenance syndicale, restent cachées par défaut pour vos comptes propres et joints et ne sont comptées dans aucun total.",
+            "it": "I movimenti che possono rivelare dati particolarmente sensibili, come salute, religione o appartenenza sindacale, restano nascosti per impostazione predefinita sui Suoi conti propri e cointestati e non rientrano in alcun totale.",
+            "nl": "Transacties die bijzonder gevoelige gegevens zoals gezondheid, religie of vakbondslidmaatschap kunnen onthullen, blijven standaard verborgen voor uw eigen en gezamenlijke rekeningen en tellen in geen enkel totaal mee.",
+            "pl": "Transakcje, które mogą ujawnić szczególnie wrażliwe dane, takie jak zdrowie, religia czy przynależność do związku zawodowego, domyślnie pozostają ukryte na twoich kontach własnych i wspólnych i nie są wliczane do żadnej sumy.",
+            "pt": "Os movimentos que possam revelar dados especialmente sensíveis, como saúde, religião ou filiação sindical, continuam ocultos por predefinição nas suas contas próprias e conjuntas e não contam em nenhum total."
+          },
+          {
+            "de": "Gemeinsame Salden bleiben in den Summen; Konto- und Bargeldsalden werden unverändert angezeigt. Regeln und Verträge bleiben maskiert.",
+            "en": "Joint balances stay in the totals; account and wallet balances are shown as they are. Rules and contracts stay masked.",
+            "ru": "Совместные остатки остаются в суммах; остатки на счетах и остатки наличных отображаются без изменений. Правила и договоры остаются замаскированными.",
+            "da": "Fælles saldi forbliver i summerne; konto- og kontantsaldi vises uændret. Regler og kontrakter forbliver maskerede.",
+            "el": "Τα κοινά υπόλοιπα παραμένουν στα σύνολα· τα υπόλοιπα λογαριασμών και μετρητών εμφανίζονται αμετάβλητα. Οι κανόνες και οι συμβάσεις παραμένουν υπό απόκρυψη.",
+            "es": "Los saldos conjuntos siguen en los totales; los saldos de cuentas y de efectivo se muestran sin cambios. Las reglas y los contratos siguen enmascarados.",
+            "fr": "Les soldes joints restent dans les totaux ; les soldes des comptes et des espèces s'affichent tels quels. Les règles et les contrats restent masqués.",
+            "it": "I saldi cointestati restano nei totali; i saldi dei conti e dei contanti sono mostrati invariati. Regole e contratti restano mascherati.",
+            "nl": "Gezamenlijke saldi blijven in de totalen; rekening- en contantsaldi worden ongewijzigd getoond. Regels en contracten blijven gemaskeerd.",
+            "pl": "Salda wspólne pozostają w sumach; salda kont i gotówki są pokazywane bez zmian. Reguły i umowy pozostają zamaskowane.",
+            "pt": "Os saldos conjuntos continuam nos totais; os saldos das contas e do numerário são mostrados sem alterações. As regras e os contratos continuam mascarados."
+          },
+          {
+            "de": "Eine gesonderte Art.-9-Freigabe in Westara für diesen Client kann sensible Buchungen nur deiner eigenen Konten einbeziehen; sensible Buchungen gemeinsamer Konten bleiben ausgeblendet.",
+            "en": "A separate Art. 9 consent in Westara for this client may include sensitive lines from your own accounts only; joint-account sensitive lines stay hidden.",
+            "ru": "Отдельное согласие по ст. 9 в Westara для этого клиента может включать чувствительные операции только ваших собственных счетов; чувствительные операции совместных счетов остаются скрытыми.",
+            "da": "Et særskilt art. 9-samtykke i Westara for denne klient kan kun medtage følsomme posteringer fra dine egne konti; følsomme posteringer fra fælles konti forbliver skjult.",
+            "el": "Μια ξεχωριστή συγκατάθεση άρθρου 9 στη Westara για αυτόν τον πελάτη μπορεί να συμπεριλάβει ευαίσθητες καταχωρίσεις μόνο από τους δικούς σας λογαριασμούς· οι ευαίσθητες καταχωρίσεις κοινών λογαριασμών παραμένουν κρυφές.",
+            "es": "Un consentimiento independiente del art. 9 en Westara para este cliente puede incluir movimientos sensibles solo de sus cuentas propias; los movimientos sensibles de cuentas conjuntas siguen ocultos.",
+            "fr": "Un consentement distinct au titre de l'art. 9 dans Westara pour ce client peut inclure les opérations sensibles de vos seuls comptes propres ; les opérations sensibles des comptes joints restent cachées.",
+            "it": "Un consenso separato ai sensi dell'art. 9 in Westara per questo client può includere movimenti sensibili solo dei Suoi conti propri; i movimenti sensibili dei conti cointestati restano nascosti.",
+            "nl": "Een aparte art. 9-toestemming in Westara voor deze client kan gevoelige transacties van alleen uw eigen rekeningen meenemen; gevoelige transacties van gezamenlijke rekeningen blijven verborgen.",
+            "pl": "Osobna zgoda z art. 9 w Westara dla tego klienta może obejmować wrażliwe transakcje wyłącznie z twoich własnych kont; wrażliwe transakcje z kont wspólnych pozostają ukryte.",
+            "pt": "Um consentimento separado ao abrigo do art. 9.º na Westara para este cliente pode incluir movimentos sensíveis apenas das suas contas próprias; os movimentos sensíveis das contas conjuntas continuam ocultos."
+          }
+        ]
+      },
+      "link": {
+        "web": "/developers"
+      },
+      "sources": ["8321d35067d7e1cdb93aa6569d632cfa131bd975"]
+    },
+    {
+      "id": "2026-11-05-ki-clients-tools",
+      "date": "2026-11-05",
+      "headline": {
+        "de": "Mehr Leserechte für verbundene KI-Clients",
+        "en": "More read access for connected AI clients",
+        "ru": "Больше прав на чтение для подключённых ИИ-клиентов",
+        "da": "Flere læserettigheder til forbundne AI-klienter",
+        "el": "Περισσότερα δικαιώματα ανάγνωσης για συνδεδεμένους πελάτες ΤΝ",
+        "es": "Más derechos de lectura para clientes de IA conectados",
+        "fr": "Plus de droits de lecture pour les clients IA connectés",
+        "it": "Maggiori diritti di lettura per i client IA collegati",
+        "nl": "Meer leesrechten voor verbonden AI-clients",
+        "pl": "Więcej uprawnień do odczytu dla połączonych klientów AI",
+        "pt": "Mais direitos de leitura para clientes de IA ligados"
+      },
+      "summary": {
+        "de": "Dein verbundenes KI-Tool kann jetzt mehr von den Westara-Daten lesen, die du freigibst — weiterhin nur lesen, ohne Geld zu bewegen oder Buchungen zu ändern.",
+        "en": "Your connected AI tool can now read more of the Westara data you grant — still read-only, without moving money or changing bookings.",
+        "ru": "Ваш подключённый ИИ-инструмент теперь может читать больше данных Westara, которые вы разрешаете, — по-прежнему только чтение, без перемещения денег и без изменения проводок.",
+        "da": "Dit forbundne AI-værktøj kan nu læse mere af de Westara-data, du giver adgang til — stadig kun læsning, uden at flytte penge eller ændre bogføringer.",
+        "el": "Το συνδεδεμένο εργαλείο ΤΝ σας μπορεί πλέον να διαβάζει περισσότερα από τα δεδομένα Westara που παραχωρείτε — εξακολουθεί να είναι μόνο ανάγνωση, χωρίς μετακίνηση χρημάτων ή αλλαγή καταχωρίσεων.",
+        "es": "Su herramienta de IA conectada ahora puede leer más de los datos de Westara que usted concede — sigue siendo solo lectura, sin mover dinero ni cambiar asientos.",
+        "fr": "Votre outil IA connecté peut désormais lire davantage des données Westara que vous autorisez — toujours en lecture seule, sans déplacer d'argent ni modifier des écritures.",
+        "it": "Il suo strumento IA collegato può ora leggere più dei dati Westara che concede — ancora solo lettura, senza spostare denaro né modificare registrazioni.",
+        "nl": "Uw verbonden AI-tool kan nu meer van de Westara-gegevens lezen die u vrijgeeft — nog steeds alleen lezen, zonder geld te verplaatsen of boekingen te wijzigen.",
+        "pl": "Twoje połączone narzędzie AI może teraz czytać więcej danych Westara, które udostępniasz — nadal tylko odczyt, bez przenoszenia pieniędzy ani zmiany księgowań.",
+        "pt": "A sua ferramenta de IA ligada pode agora ler mais dos dados Westara que concede — continua só de leitura, sem mover dinheiro nem alterar lançamentos."
+      },
+      "bullets": {
+        "verbessert": [
+          {
+            "de": "Neu u. a. Vermögen, Konten, Umsätze, Budgets, Verträge, Sparziele, Cashflow-Prognose, Ausgaben nach Kategorie und offene Holding-Lose.",
+            "en": "Newly includes net worth, accounts, transactions, budgets, contracts, savings goals, cashflow forecast, spending by category, and open holding lots.",
+            "ru": "В том числе теперь: капитал, счета, операции, бюджеты, договоры, цели накопления, прогноз денежного потока, расходы по категориям и открытые лоты холдингов.",
+            "da": "Ny bl.a. formue, konti, posteringer, budgetter, kontrakter, opsparingsmål, cashflow-prognose, forbrug efter kategori og åbne holding-lotter.",
+            "el": "Νέα μεταξύ άλλων: καθαρή περιουσία, λογαριασμοί, συναλλαγές, προϋπολογισμοί, συμβάσεις, στόχοι αποταμίευσης, πρόβλεψη ταμειακών ροών, δαπάνες ανά κατηγορία και ανοιχτά holding lots.",
+            "es": "Novedades entre otras: patrimonio neto, cuentas, movimientos, presupuestos, contratos, objetivos de ahorro, previsión de flujo de caja, gastos por categoría y lotes de holding abiertos.",
+            "fr": "Nouveautés notamment : patrimoine net, comptes, opérations, budgets, contrats, objectifs d'épargne, prévision de trésorerie, dépenses par catégorie et lots de holding ouverts.",
+            "it": "Novità tra l'altro: patrimonio netto, conti, movimenti, budget, contratti, obiettivi di risparmio, previsione di cashflow, spese per categoria e lotti holding aperti.",
+            "nl": "Nieuw o.a. vermogen, rekeningen, transacties, budgetten, contracten, spaardoelen, cashflowprognose, uitgaven per categorie en open holding-lots.",
+            "pl": "Nowość m.in.: majątek netto, konta, transakcje, budżety, umowy, cele oszczędnościowe, prognoza cashflow, wydatki według kategorii oraz otwarte loty holdingów.",
+            "pt": "Novo, entre outros: património líquido, contas, movimentos, orçamentos, contratos, objetivos de poupança, previsão de cashflow, despesas por categoria e lotes de holding abertos."
+          }
+        ]
+      },
+      "link": {
+        "web": "/developers"
+      },
+      "sources": [
+        "147cc868eaeda6a6fd5a689b7b0df33bb3eaf280",
+        "2dd1a37168e0cbbeb80cc66780b85e6247920fa9"
+      ]
+    },
+    {
+      "id": "2026-10-30-xbt-blake2b",
+      "date": "2026-10-30",
+      "headline": {
+        "de": "Westara unterstützt Bitcoin XBT (BLAKE2b)",
+        "en": "Westara supports Bitcoin XBT (BLAKE2b)",
+        "ru": "Westara поддерживает Bitcoin XBT (BLAKE2b)",
+        "da": "Westara understøtter Bitcoin XBT (BLAKE2b)",
+        "el": "Το Westara υποστηρίζει Bitcoin XBT (BLAKE2b)",
+        "es": "Westara es compatible con Bitcoin XBT (BLAKE2b)",
+        "fr": "Westara prend en charge Bitcoin XBT (BLAKE2b)",
+        "it": "Westara supporta Bitcoin XBT (BLAKE2b)",
+        "nl": "Westara ondersteunt Bitcoin XBT (BLAKE2b)",
+        "pl": "Westara obsługuje Bitcoin XBT (BLAKE2b)",
+        "pt": "A Westara suporta Bitcoin XBT (BLAKE2b)"
+      },
+      "summary": {
+        "de": "Dein Bitcoin BTC und Bitcoin XBT zählen jetzt mit – alles, was du hältst, in einer Zahl. Nur Anzeige, täglicher Referenzkurs.",
+        "en": "Your Bitcoin BTC and Bitcoin XBT now count too – everything you hold, in one number. View-only, daily reference price.",
+        "ru": "Ваши Bitcoin BTC и Bitcoin XBT теперь тоже учитываются – всё, чем вы владеете, в одной цифре. Только просмотр, ежедневный справочный курс.",
+        "da": "Din Bitcoin BTC og Bitcoin XBT tæller nu med – alt, hvad du ejer, i ét tal. Kun visning, daglig referencekurs.",
+        "el": "Τα Bitcoin BTC και Bitcoin XBT σου μετράνε πλέον κι αυτά – όλα όσα κατέχεις, σε έναν αριθμό. Μόνο προβολή, ημερήσια τιμή αναφοράς.",
+        "es": "Tus Bitcoin BTC y Bitcoin XBT ahora también cuentan: todo lo que tienes, en una sola cifra. Solo visualización, precio de referencia diario.",
+        "fr": "Vos Bitcoin BTC et Bitcoin XBT comptent désormais aussi : tout ce que vous détenez, en un seul chiffre. Affichage uniquement, cours de référence quotidien.",
+        "it": "I tuoi Bitcoin BTC e Bitcoin XBT ora contano anche loro: tutto ciò che possiedi, in un solo numero. Solo visualizzazione, prezzo di riferimento giornaliero.",
+        "nl": "Je Bitcoin BTC en Bitcoin XBT tellen nu mee – alles wat je bezit, in één getal. Alleen weergave, dagelijkse referentiekoers.",
+        "pl": "Twoje Bitcoin BTC i Bitcoin XBT teraz też się liczą – wszystko, co posiadasz, w jednej liczbie. Tylko podgląd, dzienny kurs referencyjny.",
+        "pt": "As tuas Bitcoin BTC e Bitcoin XBT agora também contam – tudo o que tens, num só número. Apenas visualização, cotação de referência diária."
+      },
+      "bullets": {
+        "neu": [
+          {
+            "de": "Neu: Bitcoin XBT (BLAKE2b) in deinem Vermögensüberblick – mit täglichem Referenzkurs, nur Anzeige.",
+            "en": "New: Bitcoin XBT (BLAKE2b) in your wealth overview, with a daily reference price, view-only.",
+            "ru": "Новое: Bitcoin XBT (BLAKE2b) в вашем обзоре активов, с ежедневным справочным курсом, только просмотр.",
+            "da": "Nyt: Bitcoin XBT (BLAKE2b) i dit formueoverblik, med en daglig referencekurs, kun visning.",
+            "el": "Νέο: Bitcoin XBT (BLAKE2b) στην επισκόπηση της περιουσίας σου, με ημερήσια τιμή αναφοράς, μόνο προβολή.",
+            "es": "Nuevo: Bitcoin XBT (BLAKE2b) en tu resumen patrimonial, con un precio de referencia diario, solo visualización.",
+            "fr": "Nouveau : Bitcoin XBT (BLAKE2b) dans votre aperçu patrimonial, avec un cours de référence quotidien, affichage uniquement.",
+            "it": "Novità: Bitcoin XBT (BLAKE2b) nella tua panoramica patrimoniale, con un prezzo di riferimento giornaliero, solo visualizzazione.",
+            "nl": "Nieuw: Bitcoin XBT (BLAKE2b) in je vermogensoverzicht, met een dagelijkse referentiekoers, alleen weergave.",
+            "pl": "Nowość: Bitcoin XBT (BLAKE2b) w Twoim przeglądzie majątku, z dziennym kursem referencyjnym, tylko podgląd.",
+            "pt": "Novo: Bitcoin XBT (BLAKE2b) na tua visão geral do património, com uma cotação de referência diária, apenas visualização."
+          }
+        ]
+      },
+      "link": {
+        "app": "/fleet"
+      },
+      "sources": [
+        "a4e5f1e166c73c5cfebf98f98e051140161f518f",
+        "753ff8c17438aedc03afc30c51f1ebc854ecbd2d"
+      ],
+      "footnote": {
+        "de": "Bitcoin XBT läuft auf der BLAKE2b-Chain, eigenständig, nicht Bitcoin BTC.",
+        "en": "Bitcoin XBT runs on the BLAKE2b chain, separate from Bitcoin BTC.",
+        "ru": "Bitcoin XBT работает в сети BLAKE2b, отдельно от Bitcoin BTC.",
+        "da": "Bitcoin XBT kører på BLAKE2b-kæden, adskilt fra Bitcoin BTC.",
+        "el": "Το Bitcoin XBT λειτουργεί στην αλυσίδα BLAKE2b, ξεχωριστά από το Bitcoin BTC.",
+        "es": "Bitcoin XBT funciona en la cadena BLAKE2b, independiente de Bitcoin BTC.",
+        "fr": "Bitcoin XBT fonctionne sur la chaîne BLAKE2b, distinct du Bitcoin BTC.",
+        "it": "Bitcoin XBT funziona sulla chain BLAKE2b, distinto da Bitcoin BTC.",
+        "nl": "Bitcoin XBT draait op de BLAKE2b-chain, los van Bitcoin BTC.",
+        "pl": "Bitcoin XBT działa na łańcuchu BLAKE2b, odrębnie od Bitcoin BTC.",
+        "pt": "A Bitcoin XBT funciona na chain BLAKE2b, distinta da Bitcoin BTC."
+      }
+    },
+    {
+      "id": "2026-10-23-gruenderpreis",
+      "date": "2026-10-23",
+      "headline": {
+        "de": "Der heutige Preis bleibt deiner",
+        "en": "Today's price stays yours",
+        "ru": "Сегодняшняя цена остаётся вашей",
+        "da": "Dagens pris bliver din",
+        "el": "Η σημερινή τιμή μένει δική σας",
+        "es": "El precio de hoy sigue siendo suyo",
+        "fr": "Le prix d'aujourd'hui reste le vôtre",
+        "it": "Il prezzo di oggi resta suo",
+        "nl": "De prijs van vandaag blijft van u",
+        "pl": "Dzisiejsza cena zostaje twoja",
+        "pt": "O preço de hoje fica seu"
+      },
+      "summary": {
+        "de": "Buchst du Solo oder Familie bis zum 31.12.2026, behältst du diesen Preis (Solo 12,99 €/Mo · 99 €/Jahr; Familie 17,99 €/Mo · 139 €/Jahr), solange dein Abo ohne Unterbrechung läuft.",
+        "en": "Book Solo or Family by 31 Dec 2026 and keep that price (Solo €12.99/mo · €99/yr; Family €17.99/mo · €139/yr) for as long as your subscription runs without a break.",
+        "ru": "Оформите Solo или «Семья» до 31.12.2026, и эта цена (Solo 12,99 €/мес · 99 €/год; «Семья» 17,99 €/мес · 139 €/год) сохранится, пока подписка действует без перерыва.",
+        "da": "Tegner du Solo eller Familie senest den 31. december 2026, beholder du den pris (Solo 12,99 €/md. · 99 €/år; Familie 17,99 €/md. · 139 €/år), så længe abonnementet løber uden afbrydelse.",
+        "el": "Αν κλείσετε Solo ή Οικογένεια έως τις 31 Δεκεμβρίου 2026, κρατάτε αυτή την τιμή (Solo 12,99 €/μήνα · 99 €/έτος; Οικογένεια 17,99 €/μήνα · 139 €/έτος) όσο η συνδρομή συνεχίζεται χωρίς διακοπή.",
+        "es": "Si contrata Solo o Familia hasta el 31 de diciembre de 2026, conserva ese precio (Solo 12,99 €/mes · 99 €/año; Familia 17,99 €/mes · 139 €/año) mientras la suscripción siga sin interrupción.",
+        "fr": "Prenez Solo ou Famille d'ici le 31 décembre 2026 et gardez ce prix (Solo 12,99 €/mois · 99 €/an ; Famille 17,99 €/mois · 139 €/an) tant que l'abonnement se poursuit sans interruption.",
+        "it": "Se sottoscrive Solo o Famiglia entro il 31 dicembre 2026, mantiene questo prezzo (Solo 12,99 €/mese · 99 €/anno; Famiglia 17,99 €/mese · 139 €/anno) finché l'abbonamento prosegue senza interruzioni.",
+        "nl": "Sluit u Solo of Gezin af tot en met 31 december 2026, dan houdt u deze prijs (Solo 12,99 €/mnd · 99 €/jaar; Gezin 17,99 €/mnd · 139 €/jaar) zolang uw abonnement zonder onderbreking doorloopt.",
+        "pl": "Jeśli wykupisz Solo lub Rodzina do 31 grudnia 2026 r., zachowujesz tę cenę (Solo 12,99 €/mies. · 99 €/rok; Rodzina 17,99 €/mies. · 139 €/rok), dopóki subskrypcja trwa bez przerwy.",
+        "pt": "Se subscrever Solo ou Família até 31 de dezembro de 2026, mantém esse preço (Solo 12,99 €/mês · 99 €/ano; Família 17,99 €/mês · 139 €/ano) enquanto a subscrição continuar sem interrupção."
+      },
+      "bullets": {
+        "neu": [
+          {
+            "de": "Solo oder Familie bis zum 31.12.2026: dieser Preis bleibt, solange das Abo ohne Unterbrechung läuft.",
+            "en": "Book Solo or Family by 31 Dec 2026 and this price stays while the subscription runs without a break.",
+            "ru": "До 31.12.2026 цена Solo или «Семья» сохраняется, пока эта подписка действует без перерыва.",
+            "da": "Senest den 31. december 2026 beholder du prisen på Solo eller Familie, så længe abonnementet løber.",
+            "el": "Έως τις 31 Δεκεμβρίου 2026 κρατάτε την τιμή Solo ή Οικογένεια όσο η συνδρομή συνεχίζεται.",
+            "es": "Hasta el 31 de diciembre de 2026 conserva el precio de Solo o Familia mientras la suscripción siga.",
+            "fr": "Jusqu'au 31 décembre 2026, le prix Solo ou Famille que vous prenez reste tant que l'abonnement court.",
+            "it": "Entro il 31 dicembre 2026 mantiene il prezzo di Solo o Famiglia finché l'abbonamento prosegue.",
+            "nl": "Tot en met 31 december 2026 houdt u de prijs van Solo of Gezin zolang het abonnement loopt.",
+            "pl": "Do 31 grudnia 2026 r. zachowujesz cenę Solo lub Rodzina, dopóki subskrypcja trwa.",
+            "pt": "Até 31 de dezembro de 2026 mantém o preço de Solo ou Família enquanto a subscrição continuar.",
+            "plans": ["solo", "family"]
+          },
+          {
+            "de": "Monat und Jahr im selben Tarif behalten ihn. Ein anderer Tarif oder eine Kündigung beenden ihn.",
+            "en": "Monthly and yearly on the same plan keep it. Another plan or cancelling ends it.",
+            "ru": "Переход между месяцем и годом в том же тарифе сохраняет цену. Смена тарифа или расторжение её прекращают.",
+            "da": "Skift mellem måned og år på samme abonnement beholder prisen. Skift eller opsigelse afslutter den.",
+            "el": "Η αλλαγή μεταξύ μήνα και έτους στο ίδιο πακέτο κρατά την τιμή. Αλλαγή πακέτου ή καταγγελία τη σταματά.",
+            "es": "Cambiar entre mensual y anual en la misma tarifa conserva el precio. Otra tarifa o cancelar lo acaba.",
+            "fr": "Mois et année sur la même offre gardent le prix. Une autre offre ou une résiliation y met fin.",
+            "it": "Mese e anno sulla stessa tariffa mantengono il prezzo. Un'altra tariffa o il recesso lo fanno cessare.",
+            "nl": "Maand en jaar in hetzelfde tarief houden de prijs. Een ander tarief of opzeggen beëindigt hem.",
+            "pl": "Miesiąc i rok w tym samym pakiecie zostawiają cenę. Inny pakiet lub wypowiedzenie ją kończą.",
+            "pt": "Mês e ano na mesma tarifa mantêm o preço. Outra tarifa ou cancelar termina-o.",
+            "plans": ["solo", "family"]
+          },
+          {
+            "de": "Ein später höherer Preis gilt nur, wenn du ausdrücklich zustimmst.",
+            "en": "A later higher price applies only if you expressly agree.",
+            "ru": "Более поздняя более высокая цена действует только если вы прямо согласитесь.",
+            "da": "En senere højere pris gælder kun, hvis du udtrykkeligt accepterer den.",
+            "el": "Μια μεταγενέστερη υψηλότερη τιμή ισχύει μόνο αν τη δεχθείτε ρητά.",
+            "es": "Un precio más alto más adelante solo vale si usted lo acepta de forma expresa.",
+            "fr": "Un prix plus élevé plus tard ne vaut que si vous l'acceptez expressément.",
+            "it": "Un prezzo più alto in seguito vale solo se acconsente espressamente.",
+            "nl": "Een latere hogere prijs geldt alleen als u daar uitdrukkelijk mee instemt.",
+            "pl": "Późniejsza wyższa cena obowiązuje tylko, gdy wyraźnie się zgodzisz.",
+            "pt": "Um preço mais alto mais tarde só vale se o aceitar expressamente.",
+            "plans": ["solo", "family"]
+          },
+          {
+            "de": "Details: AGB Ziffer 6",
+            "en": "Details: terms, section 6",
+            "ru": "Подробнее: условия, п. 6",
+            "da": "Detaljer: vilkår, punkt 6",
+            "el": "Λεπτομέρειες: όροι, όρος 6",
+            "es": "Detalles: condiciones, cláusula 6",
+            "fr": "Détails : conditions, article 6",
+            "it": "Dettagli: condizioni, punto 6",
+            "nl": "Details: voorwaarden, artikel 6",
+            "pl": "Szczegóły: warunki, pkt 6",
+            "pt": "Detalhes: condições, cláusula 6",
+            "plans": ["solo", "family"]
+          }
+        ]
+      },
+      "link": {
+        "app": "/settings/billing"
+      },
+      "sources": ["f2b60c2ac830c928848a3d396d2573fddbc875c6"],
+      "plans": ["solo", "family"]
+    },
+    {
+      "id": "2026-10-16-bargeld-konto",
+      "date": "2026-10-16",
+      "headline": {
+        "de": "Bargeld als Konto im Vermögen",
+        "en": "Cash as an account in wealth",
+        "ru": "Наличные как счёт в капитале",
+        "da": "Kontanter som konto i formuen",
+        "el": "Μετρητά ως λογαριασμός στην περιουσία",
+        "es": "Efectivo como cuenta en el patrimonio",
+        "fr": "Espèces comme compte dans le patrimoine",
+        "it": "Contanti come conto nel patrimonio",
+        "nl": "Contant geld als rekening in het vermogen",
+        "pl": "Gotówka jako konto w majątku",
+        "pt": "Dinheiro em numerário como conta no património"
+      },
+      "summary": {
+        "de": "Du kannst dein Bargeld jetzt als eigenes Konto anlegen. Der Betrag zählt in deinem Vermögen mit.",
+        "en": "You can now add your cash as its own account. The amount counts in your net worth.",
+        "ru": "Теперь вы можете завести наличные как отдельный счёт. Сумма входит в ваш чистый капитал.",
+        "da": "Du kan nu oprette dine kontanter som en selvstændig konto. Beløbet tæller med i din nettoformue.",
+        "el": "Μπορείτε πλέον να προσθέσετε τα μετρητά σας ως ξεχωριστό λογαριασμό. Το ποσό μετράει στην καθαρή θέση σας.",
+        "es": "Ahora puede crear su efectivo como cuenta propia. El importe cuenta en su patrimonio neto.",
+        "fr": "Vous pouvez maintenant créer vos espèces comme compte à part. Le montant compte dans votre patrimoine net.",
+        "it": "Ora può creare i contanti come conto a sé. L'importo conta nel patrimonio netto.",
+        "nl": "U kunt uw contant geld nu als eigen rekening aanmaken. Het bedrag telt mee in uw nettovermogen.",
+        "pl": "Możesz teraz dodać gotówkę jako osobne konto. Kwota liczy się w majątku netto.",
+        "pt": "Pode agora criar o seu dinheiro em numerário como conta própria. O valor conta no património líquido."
+      },
+      "bullets": {
+        "neu": [
+          {
+            "de": "Unter Konten tippst du auf „Portemonnaie anlegen“ und trägst danach deinen Anfangsbestand ein.",
+            "en": "Under Accounts, tap “Create wallet”, then add your starting amount with “Set opening balance”.",
+            "ru": "В Счетах вы нажимаете «Создать кошелёк», а затем вносите начальный остаток.",
+            "da": "Under Konti trykker du på „Opret pung“ og indtaster derefter din startbeholdning.",
+            "el": "Στους Λογαριασμούς πατάτε «Δημιουργία πορτοφολιού» και μετά καταχωρείτε το αρχικό υπόλοιπο.",
+            "es": "En Cuentas toca «Crear monedero» y después introduce su saldo inicial.",
+            "fr": "Dans Comptes, vous touchez « Créer un porte-monnaie », puis saisissez votre solde de départ.",
+            "it": "In Conti tocca «Nuovo portafoglio» e poi inserisce il saldo iniziale.",
+            "nl": "Onder Rekeningen tikt u op „Portemonnee aanmaken“ en vult daarna uw beginsaldo in.",
+            "pl": "W Kontach dotykasz „Utwórz portfel”, a potem wpisujesz saldo początkowe.",
+            "pt": "Em Contas toca em «Criar carteira» e depois indica o seu saldo inicial.",
+            "plans": ["free", "solo", "family"]
+          },
+          {
+            "de": "Der Betrag zählt in deinem Nettovermögen mit, wie jedes andere Konto.",
+            "en": "The amount counts in your net worth, like any other account.",
+            "ru": "Сумма входит в чистый капитал, как и любой другой счёт.",
+            "da": "Beløbet tæller med i din nettoformue, ligesom alle andre konti.",
+            "el": "Το ποσό μετράει στην καθαρή θέση σας, όπως κάθε άλλος λογαριασμός.",
+            "es": "El importe cuenta en su patrimonio neto, como cualquier otra cuenta.",
+            "fr": "Le montant compte dans votre patrimoine net, comme tout autre compte.",
+            "it": "L'importo conta nel patrimonio netto, come ogni altro conto.",
+            "nl": "Het bedrag telt mee in uw nettovermogen, net als elke andere rekening.",
+            "pl": "Kwota liczy się w majątku netto, jak każde inne konto.",
+            "pt": "O valor conta no património líquido, como qualquer outra conta.",
+            "plans": ["free", "solo", "family"]
+          }
+        ]
+      },
+      "areas": ["vermoegen"],
+      "link": {
+        "app": "/accounts"
+      },
+      "sources": ["a2f48893f", "95d30722e"],
+      "plans": ["free", "solo", "family"]
+    },
+    {
+      "id": "2026-10-12-kuendigen",
+      "date": "2026-10-12",
+      "headline": {
+        "de": "Abo kündigen ohne Anmeldung",
+        "en": "Cancel your subscription without signing in",
+        "ru": "Отмена подписки без входа",
+        "da": "Opsig abonnement uden at logge ind",
+        "el": "Ακύρωση συνδρομής χωρίς σύνδεση",
+        "es": "Cancelar la suscripción sin iniciar sesión",
+        "fr": "Résilier l'abonnement sans se connecter",
+        "it": "Disdire l'abbonamento senza accedere",
+        "nl": "Abonnement opzeggen zonder in te loggen",
+        "pl": "Anuluj abonament bez logowania",
+        "pt": "Cancelar a assinatura sem iniciar sessão"
+      },
+      "summary": {
+        "de": "Du kannst dein Westara-Abo jetzt auch ohne Anmeldung kündigen.",
+        "en": "You can now cancel your Westara subscription without signing in.",
+        "ru": "Теперь вы можете отменить подписку Westara и без входа в аккаунт.",
+        "da": "Du kan nu opsige dit Westara-abonnement uden at logge ind.",
+        "el": "Μπορείτε πλέον να ακυρώσετε τη συνδρομή Westara και χωρίς σύνδεση.",
+        "es": "Ahora puede cancelar su suscripción a Westara también sin iniciar sesión.",
+        "fr": "Vous pouvez maintenant résilier votre abonnement Westara aussi sans vous connecter.",
+        "it": "Ora può disdire l'abbonamento Westara anche senza accedere.",
+        "nl": "U kunt uw Westara-abonnement nu ook opzeggen zonder in te loggen.",
+        "pl": "Możesz teraz anulować abonament Westara także bez logowania.",
+        "pt": "Pode agora cancelar a assinatura Westara também sem iniciar sessão."
+      },
+      "bullets": {
+        "neu": [
+          {
+            "de": "Du kündigst dein Abo auch ohne dich anzumelden.",
+            "en": "Cancel your subscription without signing in.",
+            "ru": "Вы отменяете подписку и без входа в аккаунт.",
+            "da": "Du opsiger dit abonnement også uden at logge ind.",
+            "el": "Ακυρώνετε τη συνδρομή σας και χωρίς να συνδεθείτε.",
+            "es": "Cancela su suscripción también sin iniciar sesión.",
+            "fr": "Vous résiliez votre abonnement aussi sans vous connecter.",
+            "it": "Disdice l'abbonamento anche senza accedere.",
+            "nl": "U zegt uw abonnement ook op zonder in te loggen.",
+            "pl": "Anulujesz abonament także bez logowania.",
+            "pt": "Cancela a assinatura também sem iniciar sessão.",
+            "plans": ["solo", "family"]
+          }
+        ]
+      },
+      "areas": ["sicherheit"],
+      "link": {
+        "app": "/kuendigen"
+      },
+      "sources": ["93ee7d0c6"],
+      "plans": ["solo", "family"]
+    },
+    {
+      "id": "2026-10-11-verliehenes-geld",
+      "date": "2026-10-11",
+      "headline": {
+        "de": "Verliehenes Geld im Vermögen",
+        "en": "Money you've lent in wealth",
+        "ru": "Деньги в долг в капитале",
+        "da": "Udlånte penge i formuen",
+        "el": "Δανεικά χρήματα στην περιουσία",
+        "es": "Dinero prestado en el patrimonio",
+        "fr": "Argent prêté dans le patrimoine",
+        "it": "Denaro prestato nel patrimonio",
+        "nl": "Uitgeleend geld in het vermogen",
+        "pl": "Pożyczone pieniądze w majątku",
+        "pt": "Dinheiro emprestado no património"
+      },
+      "summary": {
+        "de": "Du kannst verliehenes Geld jetzt im Vermögen festhalten. Was noch offen ist, zählt in deiner Vermögenszahl mit.",
+        "en": "You can now keep track of money you've lent under wealth. What's still open counts in your net worth.",
+        "ru": "Теперь вы можете учитывать деньги в долг в капитале. Открытый остаток входит в чистый капитал.",
+        "da": "Du kan nu holde styr på udlånte penge under formue. Det, der stadig er åbent, tæller med i din nettoformue.",
+        "el": "Μπορείτε πλέον να καταγράφετε δανεικά χρήματα στην περιουσία. Ό,τι παραμένει ανοιχτό μετράει στην καθαρή θέση σας.",
+        "es": "Ahora puede registrar el dinero prestado en el patrimonio. Lo que sigue abierto cuenta en su patrimonio neto.",
+        "fr": "Vous pouvez maintenant suivre l'argent prêté dans le patrimoine. Ce qui reste ouvert compte dans votre patrimoine net.",
+        "it": "Ora può tenere traccia del denaro prestato nel patrimonio. Ciò che è ancora aperto conta nel patrimonio netto.",
+        "nl": "U kunt uitgeleend geld nu bijhouden onder vermogen. Wat nog openstaat, telt mee in uw nettovermogen.",
+        "pl": "Możesz teraz ewidencjonować pożyczone pieniądze w majątku. To, co nadal jest otwarte, liczy się w majątku netto.",
+        "pt": "Pode agora registar o dinheiro emprestado no património. O que ainda está em aberto conta no património líquido."
+      },
+      "bullets": {
+        "neu": [
+          {
+            "de": "Unter Konten legst du „Verliehenes Geld“ an und trägst ein, was noch offen ist.",
+            "en": "Under Accounts you add “Money lent” and enter what's still open.",
+            "ru": "В Счетах вы создаёте «Деньги в долг» и вносите, что ещё открыто.",
+            "da": "Under Konti opretter du „Udlånte penge“ og indtaster, hvad der stadig er åbent.",
+            "el": "Στους Λογαριασμούς προσθέτετε «Δανεικά χρήματα» και καταχωρείτε ό,τι παραμένει ανοιχτό.",
+            "es": "En Cuentas crea «Dinero prestado» e introduce lo que sigue abierto.",
+            "fr": "Dans Comptes vous créez « Argent prêté » et saisissez ce qui reste ouvert.",
+            "it": "In Conti crea «Denaro prestato» e inserisce ciò che è ancora aperto.",
+            "nl": "Onder Rekeningen maakt u „Uitgeleend geld“ aan en vult in wat nog openstaat.",
+            "pl": "W Kontach dodajesz „Pożyczone pieniądze” i wpisujesz, co nadal jest otwarte.",
+            "pt": "Em Contas cria «Dinheiro emprestado» e indica o que ainda está em aberto.",
+            "plans": ["free", "solo", "family"]
+          },
+          {
+            "de": "Der offene Betrag zählt in deinem Nettovermögen mit und erscheint als eigene Gruppe im Vermögen.",
+            "en": "The open amount counts in your net worth and shows as its own group under Wealth.",
+            "ru": "Открытая сумма входит в чистый капитал и показывается отдельной группой в Капитале.",
+            "da": "Det åbne beløb tæller med i din nettoformue og vises som sin egen gruppe under Formue.",
+            "el": "Το ανοιχτό ποσό μετράει στην καθαρή θέση σας και εμφανίζεται ως δική του ομάδα στην Περιουσία.",
+            "es": "El importe abierto cuenta en su patrimonio neto y aparece como grupo propio en Patrimonio.",
+            "fr": "Le montant ouvert compte dans votre patrimoine net et apparaît comme groupe à part dans Patrimoine.",
+            "it": "L'importo aperto conta nel patrimonio netto e compare come gruppo proprio in Patrimonio.",
+            "nl": "Het openstaande bedrag telt mee in uw nettovermogen en verschijnt als eigen groep onder Vermogen.",
+            "pl": "Otwarta kwota liczy się w majątku netto i pojawia się jako własna grupa w Majątku.",
+            "pt": "O valor em aberto conta no património líquido e aparece como grupo próprio em Património.",
+            "plans": ["free", "solo", "family"]
+          }
+        ]
+      },
+      "areas": ["vermoegen"],
+      "link": {
+        "app": "/accounts"
+      },
+      "sources": ["be724bfc5"],
+      "plans": ["free", "solo", "family"]
+    },
+    {
+      "id": "2026-10-08-vertraege-teurer",
+      "date": "2026-10-08",
+      "headline": {
+        "de": "Letzte Abbuchung und „Teurer“ in Verträgen",
+        "en": "Latest debit and “Higher price” in contracts",
+        "ru": "Последнее списание и «Дороже» в Договорах",
+        "da": "Seneste trækning og „Dyrere“ i Kontrakter",
+        "el": "Τελευταία χρέωση και «Ακριβότερο» στα Συμβόλαια",
+        "es": "Último cargo y «Más caro» en Contratos",
+        "fr": "Dernier prélèvement et « Plus cher » dans Contrats",
+        "it": "Ultimo addebito e «Più caro» in Contratti",
+        "nl": "Laatste afschrijving en „Duurder“ in Contracten",
+        "pl": "Ostatnie obciążenie i „Drożej” w Umowach",
+        "pt": "Último débito e «Mais caro» em Contratos"
+      },
+      "summary": {
+        "de": "Verträge zeigen jetzt die letzte Abbuchung. Außerdem kannst du Buchungen duplizieren, und Bargeldkonten zeigen ihren Saldoverlauf.",
+        "en": "Contracts now show the latest debit. You can also duplicate a booking, and cash accounts show their balance history.",
+        "ru": "Договоры теперь показывают последнее списание. Вы также можете дублировать операцию, а денежные счета показывают историю остатка.",
+        "da": "Kontrakter viser nu den seneste trækning. Du kan også duplikere en postering, og kontantkonti viser deres saldohistorik.",
+        "el": "Τα Συμβόλαια δείχνουν τώρα την τελευταία χρέωση. Μπορείτε επίσης να αντιγράψετε μια κίνηση, και οι λογαριασμοί μετρητών δείχνουν το ιστορικό υπολοίπου.",
+        "es": "Contratos muestra ahora el último cargo. También puede duplicar un movimiento, y las cuentas de efectivo muestran el historial del saldo.",
+        "fr": "Contrats affiche maintenant le dernier prélèvement. Vous pouvez aussi dupliquer une écriture, et les comptes d'espèces montrent l'historique du solde.",
+        "it": "Contratti mostra ora l'ultimo addebito. Può anche duplicare un movimento, e i conti di liquidità mostrano lo storico del saldo.",
+        "nl": "Contracten toont nu de laatste afschrijving. U kunt ook een boeking dupliceren, en contante rekeningen tonen hun saldoverloop.",
+        "pl": "Umowy pokazują teraz ostatnie obciążenie. Możesz też zduplikować zapis, a konta gotówkowe pokazują historię salda.",
+        "pt": "Contratos mostra agora o último débito. Também pode duplicar um lançamento, e as contas de liquidez mostram o histórico do saldo."
+      },
+      "bullets": {
+        "neu": [
+          {
+            "de": "Verträge zeigen die letzte Abbuchung. Kostet ein Abo dauerhaft mehr, steht „Teurer“ daneben.",
+            "en": "Contracts show the latest debit. If a subscription keeps costing more, it's marked “Higher price”.",
+            "ru": "Договоры показывают последнее списание. Если подписка стабильно стоит больше, рядом стоит «Дороже».",
+            "da": "Kontrakter viser den seneste trækning. Koster et abonnement varigt mere, står „Dyrere“ ved siden af.",
+            "el": "Τα Συμβόλαια δείχνουν την τελευταία χρέωση. Αν μια συνδρομή κοστίζει σταθερά περισσότερο, δίπλα εμφανίζεται «Ακριβότερο».",
+            "es": "Contratos muestra el último cargo. Si una suscripción cuesta de forma continuada más, aparece «Más caro» al lado.",
+            "fr": "Contrats affiche le dernier prélèvement. Si un abonnement coûte durablement plus, « Plus cher » apparaît à côté.",
+            "it": "Contratti mostra l'ultimo addebito. Se un abbonamento costa in modo continuativo di più, accanto compare «Più caro».",
+            "nl": "Contracten toont de laatste afschrijving. Kost een abonnement blijvend meer, dan staat „Duurder“ ernaast.",
+            "pl": "Umowy pokazują ostatnie obciążenie. Jeśli abonament stale kosztuje więcej, obok stoi „Drożej”.",
+            "pt": "Contratos mostra o último débito. Se uma assinatura passa a custar mais de forma contínua, aparece «Mais caro» ao lado.",
+            "plans": ["solo", "family"]
+          },
+          {
+            "de": "Du kannst eine Buchung duplizieren.",
+            "en": "You can duplicate a booking.",
+            "ru": "Вы можете дублировать операцию.",
+            "da": "Du kan duplikere en postering.",
+            "el": "Μπορείτε να αντιγράψετε μια κίνηση.",
+            "es": "Puede duplicar un movimiento.",
+            "fr": "Vous pouvez dupliquer une écriture.",
+            "it": "Può duplicare un movimento.",
+            "nl": "U kunt een boeking dupliceren.",
+            "pl": "Możesz zduplikować zapis.",
+            "pt": "Pode duplicar um lançamento."
+          },
+          {
+            "de": "Bargeldkonten zeigen im Konto-Blatt den Saldoverlauf der letzten 90 Tage.",
+            "en": "Cash accounts show their balance over the last 90 days on the account sheet.",
+            "ru": "Денежные счета показывают на листе счёта остаток за последние 90 дней.",
+            "da": "Kontantkonti viser på kontobladet saldoen for de seneste 90 dage.",
+            "el": "Οι λογαριασμοί μετρητών δείχνουν στο φύλλο λογαριασμού το υπόλοιπο των τελευταίων 90 ημερών.",
+            "es": "Las cuentas de efectivo muestran en la hoja de la cuenta el saldo de los últimos 90 días.",
+            "fr": "Les comptes d'espèces montrent dans la fiche du compte le solde des 90 derniers jours.",
+            "it": "I conti di liquidità mostrano nel foglio del conto il saldo degli ultimi 90 giorni.",
+            "nl": "Contante rekeningen tonen in het rekeningblad het saldo van de laatste 90 dagen.",
+            "pl": "Konta gotówkowe pokazują w arkuszu konta saldo z ostatnich 90 dni.",
+            "pt": "As contas de liquidez mostram na ficha da conta o saldo dos últimos 90 dias."
+          }
+        ]
+      },
+      "areas": ["haushalt"],
+      "link": {
+        "app": "/budget/contracts"
+      },
+      "sources": ["a8a0ddd31", "5bff91de7", "c86b921ef"]
+    },
+    {
+      "id": "2026-10-05-vertraege-konten",
+      "date": "2026-10-05",
+      "headline": {
+        "de": "Verträge und Konten zeigen mehr auf einen Blick",
+        "en": "Contracts and accounts show more at a glance",
+        "ru": "Договоры и Счета показывают больше с одного взгляда",
+        "da": "Kontrakter og Konti viser mere ved et blik",
+        "el": "Συμβόλαια και Λογαριασμοί δείχνουν περισσότερα με μια ματιά",
+        "es": "Contratos y Cuentas muestran más de un vistazo",
+        "fr": "Contrats et Comptes montrent plus d'un coup d'œil",
+        "it": "Contratti e Conti mostrano di più a colpo d'occhio",
+        "nl": "Contracten en Rekeningen tonen meer in één oogopslag",
+        "pl": "Umowy i Konta pokazują więcej na jeden rzut oka",
+        "pt": "Contratos e Contas mostram mais num olhar"
+      },
+      "summary": {
+        "de": "In Verträge siehst du jetzt Fixkosten und die nächste Abbuchung. Auf Ausgaben siehst du, wie weit du über dem Plan liegst.",
+        "en": "Contracts now show your fixed costs and the next debit. On Spend you can see how far you are over plan.",
+        "ru": "В Договорах вы теперь видите постоянные расходы и следующее списание. В Тратах видно, насколько вы выше плана.",
+        "da": "I Kontrakter ser du nu faste omkostninger og næste trækning. Under Forbrug ser du, hvor meget du ligger over planen.",
+        "el": "Στα Συμβόλαια βλέπετε τώρα τα πάγια έξοδα και την επόμενη χρέωση. Στις Δαπάνες βλέπετε πόσο πάνω από το πλάνο είστε.",
+        "es": "En Contratos ve ahora los costes fijos y el próximo cargo. En Gastos ve cuánto se pasa del plan.",
+        "fr": "Dans Contrats, vous voyez maintenant les coûts fixes et le prochain prélèvement. Dans Dépenses, vous voyez de combien vous dépassez le plan.",
+        "it": "In Contratti vede ora i costi fissi e il prossimo addebito. In Spese vede di quanto supera il piano.",
+        "nl": "In Contracten ziet u nu de vaste kosten en de volgende afschrijving. Bij Uitgaven ziet u hoe ver u boven het plan zit.",
+        "pl": "W Umowach widzisz teraz koszty stałe i następne obciążenie. W Wydatkach widzisz, jak bardzo przekraczasz plan.",
+        "pt": "Em Contratos vê agora os custos fixos e o próximo débito. Em Despesas vê quanto está acima do plano."
+      },
+      "bullets": {
+        "neu": [
+          {
+            "de": "Verträge zeigen Fixkosten, die nächste Abbuchung und pausierte Verträge.",
+            "en": "Contracts show fixed costs, the next debit and paused contracts.",
+            "ru": "Договоры показывают постоянные расходы, следующее списание и приостановленные договоры.",
+            "da": "Kontrakter viser faste omkostninger, næste trækning og pausede kontrakter.",
+            "el": "Τα Συμβόλαια δείχνουν τα πάγια έξοδα, την επόμενη χρέωση και τα συμβόλαια σε παύση.",
+            "es": "Contratos muestra los costes fijos, el próximo cargo y los contratos en pausa.",
+            "fr": "Contrats affiche les coûts fixes, le prochain prélèvement et les contrats en pause.",
+            "it": "Contratti mostra i costi fissi, il prossimo addebito e i contratti in pausa.",
+            "nl": "Contracten toont vaste kosten, de volgende afschrijving en gepauzeerde contracten.",
+            "pl": "Umowy pokazują koszty stałe, następne obciążenie i wstrzymane umowy.",
+            "pt": "Contratos mostra os custos fixos, o próximo débito e os contratos em pausa.",
+            "plans": ["solo", "family"]
+          },
+          {
+            "de": "Beendete Verträge stehen in einem eigenen Abschnitt.",
+            "en": "Ended contracts get their own section.",
+            "ru": "Завершённые договоры стоят в отдельном разделе.",
+            "da": "Afsluttede kontrakter står i deres eget afsnit.",
+            "el": "Τα συμβόλαια που έληξαν έχουν δική τους ενότητα.",
+            "es": "Los contratos terminados tienen una sección propia.",
+            "fr": "Les contrats terminés ont leur propre section.",
+            "it": "I contratti conclusi hanno una sezione propria.",
+            "nl": "Beëindigde contracten staan in een eigen onderdeel.",
+            "pl": "Zakończone umowy mają własną sekcję.",
+            "pt": "Os contratos terminados ficam numa secção própria.",
+            "plans": ["solo", "family"]
+          }
+        ],
+        "verbessert": [
+          {
+            "de": "Ausgaben zeigt im Balken, wie viel du über dem Plan liegst.",
+            "en": "Spend shows in its bar how far you are over plan.",
+            "ru": "Траты показывают на полосе, насколько вы выше плана.",
+            "da": "Forbrug viser i bjælken, hvor meget du ligger over planen.",
+            "el": "Οι Δαπάνες δείχνουν στη ράβδο πόσο πάνω από το πλάνο είστε.",
+            "es": "Gastos muestra en la barra cuánto se pasa del plan.",
+            "fr": "Dépenses montre dans la barre de combien vous dépassez le plan.",
+            "it": "Spese mostra nella barra di quanto supera il piano.",
+            "nl": "Uitgaven toont in de balk hoe ver u boven het plan zit.",
+            "pl": "Wydatki pokazują na pasku, jak bardzo przekraczasz plan.",
+            "pt": "Despesas mostra na barra quanto está acima do plano."
+          },
+          {
+            "de": "Weicht ein Betrag ab, legst du ihn mit einem Tipp als eigenen Vertrag an.",
+            "en": "If an amount doesn't match, one tap turns it into its own contract.",
+            "ru": "Если сумма не совпадает, одним касанием вы создаёте из неё отдельный договор.",
+            "da": "Afviger et beløb, gør du det til sin egen kontrakt med ét tryk.",
+            "el": "Αν ένα ποσό δεν ταιριάζει, με ένα άγγιγμα το κάνετε δικό του συμβόλαιο.",
+            "es": "Si un importe no coincide, con un toque lo crea como contrato propio.",
+            "fr": "Si un montant ne correspond pas, un geste en fait un contrat à part.",
+            "it": "Se un importo non coincide, un tocco lo crea come contratto proprio.",
+            "nl": "Wijkt een bedrag af, dan maakt u er met één tik een eigen contract van.",
+            "pl": "Gdy kwota się nie zgadza, jednym stuknięciem tworzysz z niej osobną umowę.",
+            "pt": "Se um montante não coincide, um toque cria um contrato próprio.",
+            "plans": ["solo", "family"]
+          },
+          {
+            "de": "Eine neue Notiz zu einer Buchung kommt unter die gespeicherte, statt sie zu ersetzen.",
+            "en": "A new booking note is added below the saved one instead of replacing it.",
+            "ru": "Новая заметка к операции встаёт под сохранённую, а не заменяет её.",
+            "da": "En ny note til en postering kommer under den gemte, i stedet for at erstatte den.",
+            "el": "Μια νέα σημείωση σε μια κίνηση μπαίνει κάτω από την αποθηκευμένη, αντί να την αντικαθιστά.",
+            "es": "Una nota nueva en un movimiento queda bajo la guardada, en lugar de sustituirla.",
+            "fr": "Une nouvelle note sur une écriture se place sous celle qui est enregistrée, au lieu de la remplacer.",
+            "it": "Una nuova nota su un movimento va sotto quella salvata, invece di sostituirla.",
+            "nl": "Een nieuwe notitie bij een boeking komt onder de opgeslagen notitie, in plaats van die te vervangen.",
+            "pl": "Nowa notatka do zapisu trafia pod zapisaną, zamiast ją zastępować.",
+            "pt": "Uma nota nova num lançamento fica por baixo da guardada, em vez de a substituir."
+          },
+          {
+            "de": "Konten zeigt dein Nettovermögen als Ring.",
+            "en": "Accounts shows your net worth as a ring.",
+            "ru": "Счета показывают ваш чистый капитал кольцом.",
+            "da": "Konti viser din nettoformue som ring.",
+            "el": "Οι Λογαριασμοί δείχνουν την καθαρή θέση σας ως δακτύλιο.",
+            "es": "Cuentas muestra su patrimonio neto como anillo.",
+            "fr": "Comptes montre votre patrimoine net en anneau.",
+            "it": "Conti mostra il patrimonio netto come anello.",
+            "nl": "Rekeningen toont uw nettovermogen als ring.",
+            "pl": "Konta pokazują twój majątek netto jako pierścień.",
+            "pt": "Contas mostra o seu património líquido como anel."
+          },
+          {
+            "de": "Verträge, Plan und Berichte lesen sich auf dem Handy ruhiger.",
+            "en": "Contracts, plan and reports are easier to read on your phone.",
+            "ru": "Договоры, план и отчёты на телефоне читаются яснее.",
+            "da": "Kontrakter, plan og rapporter er lettere at læse på telefonen.",
+            "el": "Τα Συμβόλαια, το πλάνο και οι αναφορές διαβάζονται πιο καθαρά στο τηλέφωνο.",
+            "es": "Contratos, el plan y los informes se leen con más claridad en el teléfono.",
+            "fr": "Contrats, le plan et les rapports se lisent plus clairement sur le téléphone.",
+            "it": "Contratti, il piano e i rapporti si leggono più chiaramente sul telefono.",
+            "nl": "Contracten, het plan en de rapporten zijn op de telefoon overzichtelijker.",
+            "pl": "Umowy, plan i raporty czyta się na telefonie przejrzyściej.",
+            "pt": "Contratos, o plano e os relatórios leem-se com mais clareza no telemóvel."
+          }
+        ]
+      },
+      "areas": ["haushalt", "vermoegen"],
+      "link": {
+        "app": "/budget/contracts"
+      },
+      "sources": [
+        "a83b7d8cc",
+        "b958539e5",
+        "b0f05adf7",
+        "6ffc4fbcd",
+        "183056cd2",
+        "22d95e0a3",
+        "2e2dc4022",
+        "59a6db349",
+        "eddeaae76"
+      ]
+    },
+    {
+      "id": "2026-10-01-zwei-faktor",
+      "date": "2026-10-01",
+      "headline": {
+        "de": "Zwei-Faktor-Login in jedem Tarif",
+        "en": "Two-factor login on every plan",
+        "ru": "Вход с двумя факторами в каждом тарифе",
+        "da": "Login med to faktorer i hvert abonnement",
+        "el": "Σύνδεση δύο παραγόντων σε κάθε πακέτο",
+        "es": "Inicio con dos factores en cada tarifa",
+        "fr": "Connexion à deux facteurs sur chaque offre",
+        "it": "Accesso a due fattori in ogni tariffa",
+        "nl": "Tweefactoraanmelding in elk tarief",
+        "pl": "Logowanie dwuskładnikowe w każdym pakiecie",
+        "pt": "Início de sessão com dois fatores em cada tarifa"
+      },
+      "summary": {
+        "de": "Du kannst dein Konto jetzt in jedem Tarif zusätzlich mit einer Authenticator-App schützen. Kredite und Mitgliedschaften (Geschäftsanteile) haben eigene Kontoarten.",
+        "en": "You can now add an authenticator app to your login on every plan. Loans and memberships (cooperative shares) have their own account types.",
+        "ru": "Теперь вы можете дополнительно защитить аккаунт в каждом тарифе приложением-аутентификатором. Кредиты и членства (паи) имеют свои виды счетов.",
+        "da": "Du kan nu beskytte din konto i hvert abonnement med en authenticator-app. Lån og medlemskaber (andelsbeviser) har deres egne kontotyper.",
+        "el": "Μπορείτε τώρα να προστατεύσετε τον λογαριασμό σας σε κάθε πακέτο με μια εφαρμογή ελέγχου ταυτότητας. Τα δάνεια και οι συμμετοχές (συνεταιριστικές μερίδες) έχουν δικούς τους τύπους λογαριασμού.",
+        "es": "Ahora puede proteger su cuenta en cada tarifa con una app de autenticación. Los préstamos y las membresías (participaciones cooperativas) tienen sus propios tipos de cuenta.",
+        "fr": "Vous pouvez maintenant protéger votre compte sur chaque offre avec une application d'authentification. Les prêts et les adhésions (parts sociales) ont leurs propres types de compte.",
+        "it": "Ora può proteggere l'account in ogni tariffa con un'app di autenticazione. I prestiti e le adesioni (quote cooperative) hanno tipi di conto propri.",
+        "nl": "U kunt uw account nu in elk tarief extra beschermen met een authenticator-app. Leningen en lidmaatschappen (coöperatieve aandelen) hebben eigen rekeningsoorten.",
+        "pl": "Możesz teraz dodatkowo chronić konto w każdym pakiecie aplikacją uwierzytelniającą. Kredyty i członkostwa (udziały spółdzielcze) mają własne rodzaje kont.",
+        "pt": "Pode agora proteger a conta em cada tarifa com uma app de autenticação. Os empréstimos e as adesões (quotas cooperativas) têm tipos de conta próprios."
+      },
+      "bullets": {
+        "neu": [
+          {
+            "de": "Optionaler Zwei-Faktor-Login mit Authenticator-App in jedem Tarif, auch in Kostenlos.",
+            "en": "Optional two-factor login with an authenticator app on every plan, including Free.",
+            "ru": "Необязательный вход с двумя факторами и приложением-аутентификатором в каждом тарифе, в том числе в Бесплатно.",
+            "da": "Valgfrit login med to faktorer og authenticator-app i hvert abonnement, også i Gratis.",
+            "el": "Προαιρετική σύνδεση δύο παραγόντων με εφαρμογή ελέγχου ταυτότητας σε κάθε πακέτο, και στο Δωρεάν.",
+            "es": "Inicio opcional con dos factores y app de autenticación en cada tarifa, también en Gratis.",
+            "fr": "Connexion facultative à deux facteurs avec une application d'authentification sur chaque offre, y compris Gratuit.",
+            "it": "Accesso facoltativo a due fattori con app di autenticazione in ogni tariffa, anche in Gratis.",
+            "nl": "Optionele tweefactoraanmelding met authenticator-app in elk tarief, ook in Gratis.",
+            "pl": "Opcjonalne logowanie dwuskładnikowe aplikacją uwierzytelniającą w każdym pakiecie, także w Za darmo.",
+            "pt": "Início de sessão opcional com dois fatores e app de autenticação em cada tarifa, também em Grátis.",
+            "plans": ["free", "solo", "family"]
+          },
+          {
+            "de": "Kredit und Mitgliedschaft (Geschäftsanteil) sind eigene Kontoarten in Konten.",
+            "en": "Loan and membership (cooperative share) are their own account types under Accounts.",
+            "ru": "Кредит и членство (пай) являются своими видами счетов в Счетах.",
+            "da": "Lån og medlemskab (andelsbevis) er egne kontotyper i Konti.",
+            "el": "Δάνειο και συμμετοχή (συνεταιριστική μερίδα) είναι ξεχωριστοί τύποι λογαριασμού στους Λογαριασμούς.",
+            "es": "Préstamo y membresía (participación cooperativa) son tipos de cuenta propios en Cuentas.",
+            "fr": "Prêt et adhésion (part sociale) sont des types de compte à part dans Comptes.",
+            "it": "Prestito e adesione (quota cooperativa) sono tipi di conto propri in Conti.",
+            "nl": "Lening en lidmaatschap (coöperatief aandeel) zijn eigen rekeningsoorten in Rekeningen.",
+            "pl": "Kredyt i członkostwo (udział spółdzielczy) to własne rodzaje kont w Kontach.",
+            "pt": "Empréstimo e adesão (quota cooperativa) são tipos de conta próprios em Contas."
+          },
+          {
+            "de": "Du verknüpfst einen Kredit mit seinem Vertrag und der Regel für die Rate.",
+            "en": "You can link a loan to its contract and its repayment rule.",
+            "ru": "Вы связываете кредит с его договором и с правилом взноса.",
+            "da": "Du knytter et lån til dets kontrakt og til reglen for ydelsen.",
+            "el": "Συνδέετε ένα δάνειο με το συμβόλαιό του και με τον κανόνα της δόσης.",
+            "es": "Puede vincular un préstamo con su contrato y con la regla de la cuota.",
+            "fr": "Vous reliez un prêt à son contrat et à la règle de l'échéance.",
+            "it": "Può collegare un prestito al suo contratto e alla regola della rata.",
+            "nl": "U koppelt een lening aan het contract en aan de regel voor de termijn.",
+            "pl": "Łączysz kredyt z jego umową i z regułą raty.",
+            "pt": "Pode ligar um empréstimo ao contrato e à regra da prestação."
+          }
+        ],
+        "verbessert": [
+          {
+            "de": "Ein Kredit ohne Sachwert zählt auf der Übersicht mit.",
+            "en": "A loan without a linked asset now counts on the Overview.",
+            "ru": "Кредит без связанного имущества учитывается в Обзоре.",
+            "da": "Et lån uden tilknyttet aktiv tæller med på Overblik.",
+            "el": "Ένα δάνειο χωρίς συνδεδεμένο περιουσιακό στοιχείο μετράει στην Επισκόπηση.",
+            "es": "Un préstamo sin bien vinculado cuenta en el Resumen.",
+            "fr": "Un prêt sans bien lié compte dans l'Aperçu.",
+            "it": "Un prestito senza bene collegato conta nella Panoramica.",
+            "nl": "Een lening zonder gekoppeld goed telt mee op het Overzicht.",
+            "pl": "Kredyt bez powiązanego składnika majątku liczy się w Przeglądzie.",
+            "pt": "Um empréstimo sem bem ligado conta na Visão geral."
+          },
+          {
+            "de": "Verbundene Depots aktualisierst du direkt aus der Kopfzeile.",
+            "en": "Refresh connected depots right from the header.",
+            "ru": "Подключённые брокерские счета обновляете прямо из шапки.",
+            "da": "Du opdaterer forbundne depoter direkte fra toppen.",
+            "el": "Ανανεώνετε τα συνδεδεμένα χαρτοφυλάκια απευθείας από την κεφαλίδα.",
+            "es": "Puede actualizar las cuentas de valores conectadas desde la cabecera.",
+            "fr": "Vous actualisez les comptes-titres connectés depuis l'en-tête.",
+            "it": "Può aggiornare i depositi titoli collegati dall'intestazione.",
+            "nl": "U vernieuwt gekoppelde depots direct vanuit de kop.",
+            "pl": "Połączone rachunki maklerskie odświeżasz prosto z nagłówka.",
+            "pt": "Pode atualizar as contas de títulos ligadas a partir do cabeçalho."
+          },
+          {
+            "de": "Der Broker-Import verlinkt auf die passende Hilfe.",
+            "en": "Broker import links to the matching help article.",
+            "ru": "Импорт брокера ведёт к подходящей справке.",
+            "da": "Mæglerimporten linker til den passende hjælp.",
+            "el": "Η εισαγωγή χρηματιστή οδηγεί στη σχετική βοήθεια.",
+            "es": "La importación del bróker enlaza con la ayuda correspondiente.",
+            "fr": "L'import courtier renvoie vers l'aide correspondante.",
+            "it": "L'import dal broker rimanda all'aiuto corrispondente.",
+            "nl": "De brokerimport linkt naar de passende hulp.",
+            "pl": "Import brokera prowadzi do pasującej pomocy.",
+            "pt": "A importação do corretor liga à ajuda correspondente."
+          }
+        ],
+        "behoben": [
+          {
+            "de": "Kurse in anderen Währungen werden mit echten Wechselkursen umgerechnet.",
+            "en": "Share prices quoted in other currencies convert at real FX rates.",
+            "ru": "Цены акций в других валютах пересчитываются по настоящим курсам.",
+            "da": "Aktiekurser i andre valutaer omregnes med rigtige vekselkurser.",
+            "el": "Οι τιμές μετοχών σε άλλα νομίσματα μετατρέπονται με πραγματικές ισοτιμίες.",
+            "es": "Las cotizaciones de acciones en otras monedas se convierten con tipos de cambio reales.",
+            "fr": "Les cours d'actions dans d'autres devises sont convertis avec de vrais taux de change.",
+            "it": "I corsi azionari in altre valute sono convertiti con tassi di cambio reali.",
+            "nl": "Aandelenkoersen in andere valuta worden omgerekend met echte wisselkoersen.",
+            "pl": "Kursy akcji w innych walutach są przeliczane prawdziwymi kursami wymiany.",
+            "pt": "As cotações de ações noutras moedas são convertidas com taxas de câmbio reais."
+          }
+        ]
+      },
+      "areas": ["sicherheit", "vermoegen"],
+      "plans": ["free", "solo", "family"],
+      "link": {
+        "app": "/settings/profile"
+      },
+      "sources": [
+        "04f051871",
+        "1adc737f3",
+        "cdc3efe24",
+        "ec06eebd0",
+        "e5d9020fc",
+        "5259f72b5",
+        "62a2a6f9a",
+        "88160222d",
+        "90ac804fb",
+        "1b7c4da20"
+      ]
+    },
+    {
+      "id": "2026-09-24-einnahmen-ausgaben",
+      "date": "2026-09-24",
+      "headline": {
+        "de": "Aufgeteilte Buchungen als eigene Zeilen",
+        "en": "Split parts as their own rows",
+        "ru": "Части разделённой операции как отдельные строки",
+        "da": "Opdelte posteringer som egne rækker",
+        "el": "Τα μέρη μιας χωρισμένης κίνησης, το καθένα στη δική του γραμμή",
+        "es": "Las partes de un movimiento dividido, cada una en su fila",
+        "fr": "Les parts d'une écriture répartie, chacune sur sa ligne",
+        "it": "Le parti di un movimento diviso, ognuna sulla propria riga",
+        "nl": "Opgesplitste boekingen als eigen regels",
+        "pl": "Podzielone zapisy jako osobne wiersze",
+        "pt": "Partes de um lançamento dividido, cada uma na sua linha"
+      },
+      "summary": {
+        "de": "Aufgeteilte Buchungen erscheinen jetzt Teil für Teil in Einnahmen & Ausgaben. Das Bearbeiten einer Buchung ist übersichtlicher.",
+        "en": "Split bookings now show part by part in Income & expenses. Editing a booking is clearer.",
+        "ru": "Разделённые операции появляются теперь по частям в Доходах и расходах. Правка операции понятнее.",
+        "da": "Opdelte posteringer vises nu del for del i Indtægter og udgifter. At redigere en postering er tydeligere.",
+        "el": "Οι χωρισμένες κινήσεις εμφανίζονται τώρα μέρος προς μέρος στα Έσοδα και έξοδα. Η επεξεργασία μιας κίνησης είναι πιο σαφής.",
+        "es": "Los movimientos divididos aparecen ahora parte por parte en Ingresos y gastos. Editar un movimiento es más claro.",
+        "fr": "Les écritures réparties apparaissent maintenant partie par partie dans Revenus et dépenses. Modifier une écriture est plus clair.",
+        "it": "I movimenti divisi compaiono ora parte per parte in Entrate e spese. Modificare un movimento è più chiaro.",
+        "nl": "Opgesplitste boekingen verschijnen nu deel voor deel in Inkomsten en uitgaven. Een boeking bewerken is overzichtelijker.",
+        "pl": "Podzielone zapisy pojawiają się teraz część po części w Przychodach i wydatkach. Edycja zapisu jest czytelniejsza.",
+        "pt": "Os lançamentos divididos aparecem agora parte a parte em Receitas e despesas. Editar um lançamento é mais claro."
+      },
+      "bullets": {
+        "neu": [
+          {
+            "de": "Die Teile einer aufgeteilten Buchung erscheinen einzeln in Einnahmen & Ausgaben.",
+            "en": "Each part of a split booking shows as its own row in Income & expenses.",
+            "ru": "Части разделённой операции появляются по одной в Доходах и расходах.",
+            "da": "Delene af en opdelt postering vises enkeltvis i Indtægter og udgifter.",
+            "el": "Τα μέρη μιας χωρισμένης κίνησης εμφανίζονται ένα ένα στα Έσοδα και έξοδα.",
+            "es": "Las partes de un movimiento dividido aparecen cada una en Ingresos y gastos.",
+            "fr": "Les parts d'une écriture répartie apparaissent chacune dans Revenus et dépenses.",
+            "it": "Le parti di un movimento diviso compaiono singolarmente in Entrate e spese.",
+            "nl": "De delen van een opgesplitste boeking verschijnen elk apart in Inkomsten en uitgaven.",
+            "pl": "Części podzielonego zapisu pojawiają się osobno w Przychodach i wydatkach.",
+            "pt": "As partes de um lançamento dividido aparecem cada uma em Receitas e despesas."
+          }
+        ],
+        "verbessert": [
+          {
+            "de": "Das Blatt zum Bearbeiten einer Buchung ist neu geordnet.",
+            "en": "The booking edit sheet has a clearer layout.",
+            "ru": "Лист правки операции расположен понятнее.",
+            "da": "Bladet til at redigere en postering er tydeligere ordnet.",
+            "el": "Το φύλλο επεξεργασίας μιας κίνησης έχει πιο σαφή διάταξη.",
+            "es": "La hoja para editar un movimiento tiene un orden más claro.",
+            "fr": "La fiche de modification d'une écriture est rangée plus clairement.",
+            "it": "Il foglio per modificare un movimento ha un ordine più chiaro.",
+            "nl": "Het blad om een boeking te bewerken is duidelijker ingedeeld.",
+            "pl": "Arkusz edycji zapisu ma czytelniejszy układ.",
+            "pt": "A ficha para editar um lançamento está ordenada com mais clareza."
+          },
+          {
+            "de": "Kontoüberträge erscheinen unter Einnahmen & Ausgaben bei „Alle“.",
+            "en": "Transfers between accounts show under Income & expenses in “All”.",
+            "ru": "Переводы между счетами появляются в Доходах и расходах в «Все».",
+            "da": "Overførsler mellem konti vises under Indtægter og udgifter ved „Alle“.",
+            "el": "Οι μεταφορές μεταξύ λογαριασμών εμφανίζονται στα Έσοδα και έξοδα στο «Όλα».",
+            "es": "Las transferencias entre cuentas aparecen en Ingresos y gastos en «Todas».",
+            "fr": "Les virements entre comptes apparaissent dans Revenus et dépenses sous « Toutes ».",
+            "it": "I trasferimenti tra conti compaiono in Entrate e spese in «Tutte».",
+            "nl": "Overboekingen tussen rekeningen verschijnen onder Inkomsten en uitgaven bij „Alle“.",
+            "pl": "Przelewy między kontami pojawiają się w Przychodach i wydatkach przy „Wszystkie”.",
+            "pt": "As transferências entre contas aparecem em Receitas e despesas em «Todos»."
+          }
+        ]
+      },
+      "areas": ["haushalt"],
+      "link": {
+        "app": "/budget/spend"
+      },
+      "sources": ["7cc8940f1", "4aa467e00", "93d526d73"]
+    },
+    {
+      "id": "2026-09-20-aufteilen",
+      "date": "2026-09-20",
+      "headline": {
+        "de": "Ausgaben auf mehrere Kategorien aufteilen",
+        "en": "Split an expense across categories",
+        "ru": "Разделить расход на несколько категорий",
+        "da": "Dele en udgift på flere kategorier",
+        "el": "Χωρισμός μιας δαπάνης σε περισσότερες κατηγορίες",
+        "es": "Repartir un gasto entre varias categorías",
+        "fr": "Répartir une dépense sur plusieurs catégories",
+        "it": "Dividere una spesa su più categorie",
+        "nl": "Een uitgave over meerdere categorieën verdelen",
+        "pl": "Podzielić wydatek na kilka kategorii",
+        "pt": "Dividir uma despesa por várias categorias"
+      },
+      "summary": {
+        "de": "Ein Einkauf mit Lebensmitteln und Drogerie? Teil die Ausgabe jetzt auf mehrere Kategorien auf.",
+        "en": "Groceries and toiletries on one receipt? You can now split an expense across categories.",
+        "ru": "Продукты и бытовая химия в одном чеке? Теперь вы можете разделить расход на несколько категорий.",
+        "da": "Dagligvarer og personlig pleje på én bon? Du kan nu dele udgiften på flere kategorier.",
+        "el": "Τρόφιμα και είδη υγιεινής σε μία απόδειξη; Μπορείτε τώρα να χωρίσετε τη δαπάνη σε περισσότερες κατηγορίες.",
+        "es": "¿Una compra con alimentos y droguería? Ahora puede repartir el gasto entre varias categorías.",
+        "fr": "Des courses et de la droguerie sur un même ticket ? Vous pouvez maintenant répartir la dépense sur plusieurs catégories.",
+        "it": "Una spesa con alimentari e drogheria? Ora può dividere la spesa su più categorie.",
+        "nl": "Boodschappen en drogisterij op één bon? U kunt de uitgave nu over meerdere categorieën verdelen.",
+        "pl": "Zakupy spożywcze i drogeria na jednym paragonie? Możesz teraz podzielić wydatek na kilka kategorii.",
+        "pt": "Compras de alimentação e drogaria no mesmo talão? Pode agora dividir a despesa por várias categorias."
+      },
+      "bullets": {
+        "neu": [
+          {
+            "de": "Ausgaben auf mehrere Kategorien aufteilen.",
+            "en": "Split expenses across categories.",
+            "ru": "Делить расходы на несколько категорий.",
+            "da": "Dele udgifter på flere kategorier.",
+            "el": "Χωρισμός δαπανών σε περισσότερες κατηγορίες.",
+            "es": "Repartir gastos entre varias categorías.",
+            "fr": "Répartir des dépenses sur plusieurs catégories.",
+            "it": "Dividere spese su più categorie.",
+            "nl": "Uitgaven over meerdere categorieën verdelen.",
+            "pl": "Dzielić wydatki na kilka kategorii.",
+            "pt": "Dividir despesas por várias categorias."
+          },
+          {
+            "de": "Buchungen ohne Konto ordnest du einem Bargeldkonto zu.",
+            "en": "Assign bookings without an account to a cash account.",
+            "ru": "Операции без счёта вы относите к денежному счёту.",
+            "da": "Posteringer uden konto knytter du til en kontantkonto.",
+            "el": "Κινήσεις χωρίς λογαριασμό τις αντιστοιχίζετε σε λογαριασμό μετρητών.",
+            "es": "Los movimientos sin cuenta puede asignarlos a una cuenta de efectivo.",
+            "fr": "Vous attribuez les écritures sans compte à un compte d'espèces.",
+            "it": "I movimenti senza conto può assegnarli a un conto di liquidità.",
+            "nl": "Boekingen zonder rekening wijst u toe aan een contante rekening.",
+            "pl": "Zapisy bez konta przypisujesz do konta gotówkowego.",
+            "pt": "Os lançamentos sem conta pode atribuí-los a uma conta de liquidez."
+          }
+        ],
+        "verbessert": [
+          {
+            "de": "Aus Regeln öffnest du die zuletzt getroffenen Buchungen direkt.",
+            "en": "Open a rule's recent matches straight from Rules.",
+            "ru": "Из Правил вы открываете сразу недавно сработавшие операции.",
+            "da": "Fra Regler åbner du de senest ramte posteringer direkte.",
+            "el": "Από τους Κανόνες ανοίγετε απευθείας τις κινήσεις που ταίριαξαν πρόσφατα.",
+            "es": "Desde Reglas puede abrir directamente los movimientos que coincidieron hace poco.",
+            "fr": "Depuis Règles, vous ouvrez directement les écritures récemment reconnues.",
+            "it": "Da Regole può aprire direttamente i movimenti colpiti di recente.",
+            "nl": "Vanuit Regels opent u direct de laatst getroffen boekingen.",
+            "pl": "Z Reguł otwierasz od razu ostatnio trafione zapisy.",
+            "pt": "A partir de Regras pode abrir diretamente os lançamentos atingidos há pouco."
+          },
+          {
+            "de": "Löschst du ein Konto mit Buchungen, kannst du sie vorher einem anderen Konto zuordnen.",
+            "en": "Deleting an account with bookings lets you move them to another account first.",
+            "ru": "Если вы удаляете счёт с операциями, их можно сначала отнести к другому счёту.",
+            "da": "Sletter du en konto med posteringer, kan du først knytte dem til en anden konto.",
+            "el": "Αν διαγράψετε έναν λογαριασμό με κινήσεις, μπορείτε πρώτα να τις αντιστοιχίσετε σε άλλον λογαριασμό.",
+            "es": "Si elimina una cuenta con movimientos, puede asignarlos antes a otra cuenta.",
+            "fr": "Si vous supprimez un compte avec des écritures, vous pouvez d'abord les attribuer à un autre compte.",
+            "it": "Se elimina un conto con movimenti, può prima assegnarli a un altro conto.",
+            "nl": "Verwijdert u een rekening met boekingen, dan kunt u die eerst aan een andere rekening toewijzen.",
+            "pl": "Gdy usuwasz konto z zapisami, możesz je wcześniej przypisać do innego konta.",
+            "pt": "Se eliminar uma conta com lançamentos, pode atribuí-los antes a outra conta."
+          }
+        ]
+      },
+      "areas": ["haushalt"],
+      "link": {
+        "app": "/budget/spend"
+      },
+      "sources": ["a61b26fea", "57a71bdd6", "b8bb9d511", "63e12e8e9"]
+    },
+    {
+      "id": "2026-09-17-nach-konto",
+      "date": "2026-09-17",
+      "headline": {
+        "de": "Einnahmen & Ausgaben nach Konto filtern",
+        "en": "Filter Income & expenses by account",
+        "ru": "Фильтр Доходов и расходов по счёту",
+        "da": "Filtrere Indtægter og udgifter efter konto",
+        "el": "Φιλτράρισμα Εσόδων και εξόδων ανά λογαριασμό",
+        "es": "Filtrar Ingresos y gastos por cuenta",
+        "fr": "Filtrer Revenus et dépenses par compte",
+        "it": "Filtrare Entrate e spese per conto",
+        "nl": "Inkomsten en uitgaven filteren op rekening",
+        "pl": "Filtrować Przychody i wydatki według konta",
+        "pt": "Filtrar Receitas e despesas por conta"
+      },
+      "summary": {
+        "de": "Aus Konten springst du direkt zu den Buchungen genau dieses Kontos. Auf dem Handy ist vieles aufgeräumter.",
+        "en": "From Accounts, jump straight to that account's bookings. Several pages are tidier on your phone.",
+        "ru": "Из Счетов вы переходите сразу к операциям именно этого счёта. На телефоне несколько страниц стали аккуратнее.",
+        "da": "Fra Konti går du direkte til posteringerne på netop den konto. På telefonen er flere sider ryddet mere op.",
+        "el": "Από τους Λογαριασμούς περνάτε απευθείας στις κινήσεις αυτού του λογαριασμού. Στο τηλέφωνο αρκετές σελίδες είναι πιο τακτοποιημένες.",
+        "es": "Desde Cuentas puede ir directamente a los movimientos de esa cuenta. En el teléfono varias páginas están más ordenadas.",
+        "fr": "Depuis Comptes, vous passez directement aux écritures de ce compte. Sur le téléphone, plusieurs pages sont plus rangées.",
+        "it": "Da Conti può passare direttamente ai movimenti di quel conto. Sul telefono diverse pagine sono più ordinate.",
+        "nl": "Vanuit Rekeningen gaat u direct naar de boekingen van precies die rekening. Op de telefoon zijn meerdere pagina's opgeruimder.",
+        "pl": "Z Kont przeskakujesz od razu do zapisów dokładnie tego konta. Na telefonie kilka stron jest bardziej uporządkowanych.",
+        "pt": "A partir de Contas pode passar diretamente aos lançamentos dessa conta. No telemóvel várias páginas estão mais arrumadas."
+      },
+      "bullets": {
+        "neu": [
+          {
+            "de": "Aus Konten filterst du Einnahmen & Ausgaben nach genau diesem Konto.",
+            "en": "From Accounts, filter Income & expenses to that one account.",
+            "ru": "Из Счетов вы фильтруете Доходы и расходы по именно этому счёту.",
+            "da": "Fra Konti filtrerer du Indtægter og udgifter til netop den konto.",
+            "el": "Από τους Λογαριασμούς φιλτράρετε τα Έσοδα και έξοδα σε αυτόν ακριβώς τον λογαριασμό.",
+            "es": "Desde Cuentas puede filtrar Ingresos y gastos por esa cuenta.",
+            "fr": "Depuis Comptes, vous filtrez Revenus et dépenses sur ce compte précis.",
+            "it": "Da Conti può filtrare Entrate e spese su quel conto.",
+            "nl": "Vanuit Rekeningen filtert u Inkomsten en uitgaven op precies die rekening.",
+            "pl": "Z Kont filtrujesz Przychody i wydatki do dokładnie tego konta.",
+            "pt": "A partir de Contas pode filtrar Receitas e despesas por essa conta."
+          }
+        ],
+        "verbessert": [
+          {
+            "de": "Konten, Anlagen und Verträge sind auf dem Handy aufgeräumter.",
+            "en": "Accounts, holdings and contracts are tidier on your phone.",
+            "ru": "Счета, Позиции и Договоры на телефоне аккуратнее.",
+            "da": "Konti, Positioner og Kontrakter er ryddet mere op på telefonen.",
+            "el": "Λογαριασμοί, Θέσεις και Συμβόλαια είναι πιο τακτοποιημένα στο τηλέφωνο.",
+            "es": "Cuentas, Posiciones y Contratos están más ordenados en el teléfono.",
+            "fr": "Comptes, Positions et Contrats sont plus rangés sur le téléphone.",
+            "it": "Conti, Posizioni e Contratti sono più ordinati sul telefono.",
+            "nl": "Rekeningen, Posities en Contracten zijn op de telefoon opgeruimder.",
+            "pl": "Konta, Pozycje i Umowy są na telefonie bardziej uporządkowane.",
+            "pt": "Contas, Posições e Contratos estão mais arrumados no telemóvel."
+          }
+        ]
+      },
+      "areas": ["haushalt"],
+      "link": {
+        "app": "/accounts"
+      },
+      "sources": ["72079e23e", "123582afb", "0aaecce62", "63044f176"]
+    },
+    {
+      "id": "2026-09-14-ibkr-import",
+      "date": "2026-09-14",
+      "headline": {
+        "de": "Interactive-Brokers-Dateien importieren",
+        "en": "Import Interactive Brokers files",
+        "ru": "Импорт файлов Interactive Brokers",
+        "da": "Importere filer fra Interactive Brokers",
+        "el": "Εισαγωγή αρχείων Interactive Brokers",
+        "es": "Importar archivos de Interactive Brokers",
+        "fr": "Importer des fichiers Interactive Brokers",
+        "it": "Importare file di Interactive Brokers",
+        "nl": "Interactive Brokers-bestanden importeren",
+        "pl": "Importować pliki Interactive Brokers",
+        "pt": "Importar ficheiros da Interactive Brokers"
+      },
+      "summary": {
+        "de": "Du kannst jetzt die Depotdatei von Interactive Brokers importieren. Kategorien in Einnahmen & Ausgaben sind leichter zu erkennen.",
+        "en": "You can now import your Interactive Brokers statement file. Categories in Income & expenses are easier to spot.",
+        "ru": "Теперь вы можете импортировать файл счёта Interactive Brokers. Категории в Доходах и расходах легче различить.",
+        "da": "Du kan nu importere depotfilen fra Interactive Brokers. Kategorier i Indtægter og udgifter er lettere at se.",
+        "el": "Μπορείτε τώρα να εισαγάγετε το αρχείο λογαριασμού της Interactive Brokers. Οι κατηγορίες στα Έσοδα και έξοδα αναγνωρίζονται πιο εύκολα.",
+        "es": "Ahora puede importar el archivo de cuenta de Interactive Brokers. Las categorías en Ingresos y gastos se reconocen con más facilidad.",
+        "fr": "Vous pouvez maintenant importer le fichier de compte-titres d'Interactive Brokers. Les catégories dans Revenus et dépenses sont plus faciles à repérer.",
+        "it": "Ora può importare il file di deposito di Interactive Brokers. Le categorie in Entrate e spese si riconoscono più facilmente.",
+        "nl": "U kunt nu het depotbestand van Interactive Brokers importeren. Categorieën in Inkomsten en uitgaven zijn makkelijker te herkennen.",
+        "pl": "Możesz teraz zaimportować plik rachunku Interactive Brokers. Kategorie w Przychodach i wydatkach łatwiej rozpoznać.",
+        "pt": "Pode agora importar o ficheiro de conta da Interactive Brokers. As categorias em Receitas e despesas reconhecem-se com mais facilidade."
+      },
+      "bullets": {
+        "neu": [
+          {
+            "de": "Eigener Import für Dateien von Interactive Brokers (IBKR).",
+            "en": "Dedicated import for Interactive Brokers (IBKR) files.",
+            "ru": "Отдельный импорт файлов Interactive Brokers (IBKR).",
+            "da": "Egen import til filer fra Interactive Brokers (IBKR).",
+            "el": "Ξεχωριστή εισαγωγή για αρχεία της Interactive Brokers (IBKR).",
+            "es": "Importación propia para archivos de Interactive Brokers (IBKR).",
+            "fr": "Import propre aux fichiers d'Interactive Brokers (IBKR).",
+            "it": "Import dedicato per i file di Interactive Brokers (IBKR).",
+            "nl": "Eigen import voor bestanden van Interactive Brokers (IBKR).",
+            "pl": "Osobny import plików Interactive Brokers (IBKR).",
+            "pt": "Importação própria para ficheiros da Interactive Brokers (IBKR)."
+          }
+        ],
+        "verbessert": [
+          {
+            "de": "Kategorien in Einnahmen & Ausgaben sind leichter zu erkennen.",
+            "en": "Categories in Income & expenses are easier to spot.",
+            "ru": "Категории в Доходах и расходах легче различить.",
+            "da": "Kategorier i Indtægter og udgifter er lettere at se.",
+            "el": "Οι κατηγορίες στα Έσοδα και έξοδα αναγνωρίζονται πιο εύκολα.",
+            "es": "Las categorías en Ingresos y gastos se reconocen con más facilidad.",
+            "fr": "Les catégories dans Revenus et dépenses sont plus faciles à repérer.",
+            "it": "Le categorie in Entrate e spese si riconoscono più facilmente.",
+            "nl": "Categorieën in Inkomsten en uitgaven zijn makkelijker te herkennen.",
+            "pl": "Kategorie w Przychodach i wydatkach łatwiej rozpoznać.",
+            "pt": "As categorias em Receitas e despesas reconhecem-se com mais facilidade."
+          }
+        ]
+      },
+      "areas": ["import", "haushalt"],
+      "link": {
+        "app": "/import"
+      },
+      "sources": ["95e665173", "789d9b558"]
+    }
+  ]
+}

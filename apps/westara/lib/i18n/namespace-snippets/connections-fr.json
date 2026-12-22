@@ -1,0 +1,152 @@
+{
+  "connections": {
+    "catalogLabel": "Banques et courtiers",
+    "category": {
+      "bank": "Banque",
+      "broker": "Courtier"
+    },
+    "action": {
+      "connect": "Connecter",
+      "connected": "Connecté",
+      "coming": "Bientôt disponible",
+      "unavailable": "Indisponible",
+      "error": "Erreur",
+      "import": "Import CSV"
+    },
+    "value": {
+      "finapi": "Soldes, écritures et dépôt, lus automatiquement",
+      "banksapi": "Un second lecteur bancaire, lorsque nous l’activons",
+      "etoro": "Portefeuille, achats et dividendes automatiquement",
+      "ibkr": "Import CSV des positions, des espèces et des dividendes",
+      "robinhood": "Positions et espèces depuis le fichier CSV"
+    },
+    "sandboxMeta": "Sandbox",
+    "trust": {
+      "readOnly": "Lecture seule",
+      "revocable": "Séparable à tout moment",
+      "booksInFrankfurt": "Derrière votre connexion"
+    },
+    "status": {
+      "lastSync": "Dernière synchro {when}",
+      "accounts": "{count, plural, one {# compte} other {# comptes}}",
+      "errors": "{count, plural, one {# erreur} other {# erreurs}}",
+      "reconsentIn": "Renouvellement du consentement dans {days, plural, one {# jour} other {# jours}}",
+      "reconsentToday": "Renouvellement du consentement aujourd’hui",
+      "reconsentOverdue": "Consentement échu"
+    },
+    "menu": {
+      "more": "Autres actions pour {provider}",
+      "docs": "Docs",
+      "privacy": "Confidentialité",
+      "sync": "Synchroniser",
+      "disconnect": "Déconnecter",
+      "renew": "Renouveler le consentement",
+      "addAccounts": "Ajouter des comptes"
+    },
+    "toast": {
+      "syncOk": "Synchronisé",
+      "syncFailed": "Échec de la synchro. Les données enregistrées restent.",
+      "disconnectOk": "Déconnecté",
+      "disconnectFailed": "La déconnexion n’a pas abouti",
+      "noDepot": "Ajoutez d’abord un portefeuille"
+    },
+    "flow": {
+      "step": "Étape {current} sur {total}",
+      "close": "Fermer",
+      "back": "Retour",
+      "next": "Suivant",
+      "aboutTitle": "À propos de {provider}",
+      "readOnly": "L’accès est en lecture seule.",
+      "passwordBank": "Vous ne saisissez pas vos identifiants bancaires ni les TAN dans Westara. Vous les saisissez dans le formulaire de votre connexion bancaire, géré par un prestataire d’information sur les comptes supervisé par la BaFin (pour certaines banques, directement sur la page de votre banque).",
+      "passwordBroker": "Vous connectez eToro avec une clé d’API en lecture seule que vous créez vous-même chez eToro. Westara refuse les clés avec droit d’écriture.",
+      "passwordFlex": "Un jeton Flex ne peut pas passer d’ordre.",
+      "passwordNone": "Il n’y a pas de connexion ici. Westara ne demande pas de mot de passe.",
+      "revocable": "Vous pouvez déconnecter à tout moment. Les écritures gardées restent jusqu’à ce que vous les supprimiez.",
+      "consentTitle": "Chez {provider} : sélectionnez tous les comptes",
+      "consentTitleKey": "Chez {provider} : collez la clé de lecture",
+      "consentTitleFlex": "Chez {provider} : collez le jeton Flex",
+      "consentTitleClosed": "Chez {provider} : fermé ici",
+      "consentContinue": "Continuer vers la connexion",
+      "consentContinueKey": "Continuer vers la clé de lecture",
+      "dataIntro": "Ce qui est partagé, et pourquoi",
+      "successTitle": "{count, plural, one {# compte trouvé} other {# comptes trouvés}}",
+      "successEmpty": "Pas encore de compte sur cette connexion",
+      "addMore": "Ajouter d’autres comptes ?",
+      "errorTitle": "Cela n’a pas abouti",
+      "errorBody": "Le fournisseur n’a pas renvoyé de lien terminé. Vous pouvez réessayer.",
+      "tryAgain": "Réessayer",
+      "reconsentTitle": "Le consentement doit être renouvelé",
+      "reconsentBody": "L’autorisation arrive à échéance. Vous saisissez les identifiants et les TAN dans le formulaire de votre connexion bancaire, pas dans Westara.",
+      "renew": "Renouveler le consentement",
+      "consentContinueFlex": "Continuer vers le jeton Flex"
+    },
+    "about": {
+      "finapi": "Westara utilise un service d’information sur les comptes supervisé par la BaFin pour l’accès à la banque. Vous saisissez les identifiants et les TAN dans le formulaire de votre connexion bancaire, pas dans Westara.",
+      "banksapi": "Un second service d’information sur les comptes pour les comptes bancaires. Cette connexion n’est pas ouverte ici.",
+      "etoro": "eToro peut partager une clé en lecture seule pour votre portefeuille réel. Les clés d’écriture sont refusées.",
+      "ibkr": "Vous pouvez importer un fichier CSV d’Interactive Brokers. Lorsque Flex est proposé, vous collez le jeton Flex. Un jeton Flex ne peut pas passer d’ordre.",
+      "robinhood": "Robinhood ne propose pas d’API publique en lecture. L’import CSV est disponible. Il n’y a pas de lien en direct ici."
+    },
+    "consent": {
+      "finapi": "Sur l’écran suivant, choisissez votre banque, puis tous les comptes à mettre dans Westara.",
+      "banksapi": "Il n’y a pas d’étape de connexion tant que cette connexion est fermée.",
+      "etoro": "Créez une clé en lecture seule chez eToro, puis collez-la ici. Elle couvre ce portefeuille.",
+      "ibkr": "Vous chargez le fichier CSV via Import. Vous collez le jeton Flex ici lorsque cette connexion est proposée.",
+      "robinhood": "Il n’y a pas d’étape de connexion. Vous importez le fichier via Import."
+    },
+    "scope": {
+      "finapi": {
+        "balances": "Soldes, pour que les comptes correspondent à la banque",
+        "bookings": "Écritures, pour que recettes et dépenses entrent dans Westara",
+        "custody": "Avoirs en dépôt, pour que le portefeuille suive"
+      },
+      "banksapi": {
+        "balances": "Soldes, pour que les comptes correspondent à la banque",
+        "bookings": "Écritures, pour que recettes et dépenses entrent dans Westara",
+        "custody": "Avoirs en dépôt, pour que le portefeuille suive"
+      },
+      "etoro": {
+        "positions": "Positions, pour que le portefeuille corresponde à eToro",
+        "trades": "Achats et ventes, pour remplir le journal",
+        "dividends": "Dividendes, pour comptabiliser le revenu",
+        "cash": "Espèces, pour voir le solde"
+      },
+      "ibkr": {
+        "positions": "Positions du rapport Flex",
+        "cash": "Espèces du rapport Flex",
+        "dividends": "Dividendes du rapport Flex"
+      },
+      "robinhood": {
+        "positions": "Positions du fichier CSV",
+        "cash": "Espèces du fichier CSV"
+      }
+    },
+    "depotStep": {
+      "createTitle": "Créer un portefeuille {broker}",
+      "chooseTitle": "Choisir un portefeuille pour {broker}",
+      "etoroHint": "Les positions eToro sont synchronisées dans un compte-titres. Les soldes espèces sont ajoutés automatiquement.",
+      "brokerHint": "Les positions {broker} sont synchronisées dans un compte-titres.",
+      "loading": "Chargement des comptes…",
+      "targetLabel": "Compte-titres",
+      "createNewOption": "+ Créer un nouveau compte-titres",
+      "nameLabel": "Nom du compte-titres",
+      "namePlaceholder": "ex. {broker}",
+      "currencyLabel": "Devise du relevé",
+      "ownerLabel": "Titulaire",
+      "ownerPlaceholder": "Optionnel",
+      "deferredHint": "Le compte-titres est créé automatiquement lors de la connexion.",
+      "immediateHint": "Le compte-titres est créé juste avant la connexion.",
+      "existingHint": "Les positions sont synchronisées dans {name}.",
+      "continueToKeys": "Continuer",
+      "createAndConnect": "Créer le compte et connecter",
+      "createAndContinue": "Créer le compte et continuer",
+      "continueToBroker": "Continuer vers {broker}",
+      "summaryDepot": "Compte-titres",
+      "summaryNewBadge": "Nouveau",
+      "changeDepot": "Modifier",
+      "invalidName": "Saisissez un nom de compte-titres",
+      "createFailed": "Impossible de créer le compte-titres",
+      "loadFailed": "Impossible de charger les comptes"
+    }
+  }
+}

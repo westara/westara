@@ -1,0 +1,110 @@
+{
+  "import": {
+    "brokers": {
+      "auto": {
+        "autoDetectLead": "Выберите брокера или перетащите CSV / JSON Westara — сами узнаем Volksbank, Comdirect, Trade Republic, Robinhood и свои раскладки"
+      },
+      "robinhood": {
+        "label": "Robinhood",
+        "shortLabel": "Robinhood",
+        "hint": "Счёт → Отчёты и выписки → создайте CSV. Часто это занимает около 2 часов. Крипто выгружаете отдельно",
+        "steps": {
+          "0": {
+            "label": "Счёт",
+            "detail": "Откройте Robinhood в браузере или в приложении"
+          },
+          "1": {
+            "label": "Отчёты и выписки",
+            "detail": "Счёт → Отчёты и выписки → Создать отчёт"
+          },
+          "2": {
+            "label": "Дождитесь CSV",
+            "detail": "Часто около 2 часов, иногда до 24 часов. Крипто — отдельный файл"
+          },
+          "3": {
+            "label": "Загрузите здесь",
+            "detail": "Перетащите CSV сюда"
+          }
+        }
+      }
+    },
+    "prep": {
+      "robinhoodMapped": "CSV Robinhood — сопоставлено движений: {count}",
+      "robinhoodMappedSkipped": "CSV Robinhood — сопоставлено движений: {count}, пропущено строк: {skipped}"
+    },
+    "validation": {
+      "robinhoodEuQuantity": "В этом файле Robinhood Europe нет столбца количества. Добавьте Quantity или Menge перед импортом. Westara не выводит количество из суммы.",
+      "robinhoodNoRows": "Строки Robinhood не сопоставлены. Проверьте, что файл — CSV операций или крипто.",
+      "notRobinhoodFile": "Это не файл Robinhood.",
+      "csvNeedsDateColumn": "Нет столбца даты. Файлам брокера нужна дата, например Date или Datum.",
+      "csvNeedsTypeColumn": "Нет столбца типа. Файлам брокера нужен тип, например Покупка, Продажа или Дивиденд.",
+      "bankStatementFile": "Это банковская выписка. Откройте её в разделе Банковские выписки."
+    },
+    "toasts": {
+      "resultNothingTitle": "Ничего не импортировано",
+      "resultUnknownAccount": "{count, plural, one {строка пропущена, счёт неизвестен} few {строки пропущены, счёт неизвестен} many {строк пропущено, счёт неизвестен} other {строки пропущено, счёт неизвестен}}",
+      "resultMissingFx": "{count, plural, one {строка пропущена, нет курса} few {строки пропущены, нет курса} many {строк пропущено, нет курса} other {строки пропущено, нет курса}}",
+      "resultErrors": "{count, plural, one {строка не импортирована} few {строки не импортированы} many {строк не импортировано} other {строки не импортировано}}"
+    },
+    "transactionAccounts": {
+      "sourceDepot": "Депо {number}",
+      "sourceCaption": "Из файла",
+      "confirmTarget": "{count} новых операций на {account}",
+      "confirmTargetOne": "1 новая операция на {account}",
+      "confirmNoNew": "Нет новых операций на {account}",
+      "confirmChooseDepot": "Выберите счёт — файл не называет его однозначно",
+      "showFileRows": "Строки в файле",
+      "hideFileRows": "Скрыть строки"
+    },
+    "quickImport": {
+      "importToAccount": "Импортировать {count} операций на {account}",
+      "importToAccountOne": "Импортировать 1 операцию на {account}",
+      "importNoNew": "Нет новых операций"
+    },
+    "yearEndAum": {
+      "helpLink": "Как работает импорт на конец года",
+      "helpLinkAria": "Открыть справку об импорте состояния на конец года"
+    },
+    "wizard": {
+      "unifiedDropTitle": "Перетащите файл брокера или банка",
+      "unifiedDropSubtitle": "Сделки депозита или банковские выписки — определяются автоматически",
+      "unifiedFormatLine": "CSV · CAMT XML · ZIP · Westara JSON",
+      "brokerDropHint": "Сделки депозита, комиссии и налог",
+      "bankDropHint": "Расходы и доходы",
+      "nothingNew": "Ничего нового для импорта",
+      "alreadyInLogbook": "{count, plural, one {Эта сделка уже в журнале.} few {Эти # сделки уже в журнале.} many {Эти # сделок уже в журнале.} other {Эти # сделок уже в журнале.}}",
+      "autoRoute": {
+        "ambiguousTitle": "Куда относится этот файл?",
+        "ambiguousDetail": "Не удалось автоматически определить {fileName}. Выберите, как его открыть:",
+        "openAsBroker": "Брокерские операции",
+        "openAsBank": "Банковская выписка",
+        "unsupportedPdfTitle": "PDF-файлы нельзя импортировать напрямую",
+        "unsupportedPdfDetail": "Вместо этого экспортируйте операции в CSV или CAMT (XML) в банке или у брокера.",
+        "unsupportedSheetTitle": "Сначала сохраните таблицу как CSV",
+        "unsupportedSheetDetail": "Откройте {fileName} в Excel или Numbers, экспортируйте как CSV и перетащите сюда.",
+        "unsupportedOtherTitle": "Этот тип файла не поддерживается",
+        "unsupportedOtherDetail": "Перетащите CSV брокера, Westara JSON или банковскую выписку (CSV, CAMT XML или ZIP).",
+        "showExportSteps": "Как экспортировать",
+        "dismiss": "Закрыть"
+      },
+      "laneMismatch": {
+        "bankFile": "Это банковская выписка.",
+        "brokerFile": "Это брокерские операции.",
+        "bankDetail": "Расходы и доходы относятся к банковским выпискам.",
+        "brokerDetail": "Сделки относятся к брокерским операциям.",
+        "useBank": "Открыть как выписку",
+        "useBroker": "Открыть как брокерские операции"
+      }
+    },
+    "api": {
+      "staleAsOf": "Для этого счёта уже сохранён более новый остаток денег. Подтвердите, чтобы перезаписать его этой более ранней датой."
+    },
+    "cash": {
+      "staleConfirm": "Для этого счёта уже сохранён более новый остаток денег. Подтвердите, чтобы перезаписать его этой более ранней датой.",
+      "staleTitle": "Перезаписать более новый остаток?",
+      "staleCancel": "Оставить более новый",
+      "staleForce": "Перезаписать",
+      "openingPrevious": "ранее {amount} € @ {date}"
+    }
+  }
+}

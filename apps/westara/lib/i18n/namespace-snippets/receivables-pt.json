@@ -1,0 +1,96 @@
+{
+  "accounts": {
+    "types": {
+      "receivable": "Dinheiro emprestado"
+    },
+    "typesList": {
+      "receivable": "Valor emprestado"
+    },
+    "netWorthBand": {
+      "groups": {
+        "receivables": "Dinheiro emprestado"
+      }
+    },
+    "receivables": {
+      "add": "Dinheiro emprestado",
+      "who": "A quem?",
+      "whoPlaceholder": "Iniciais ou alcunha",
+      "whoHint": "Iniciais ou uma alcunha chegam",
+      "amount": "Montante",
+      "date": "Data",
+      "save": "Guardar",
+      "more": "Mais detalhes",
+      "less": "Menos detalhes",
+      "plan": "Reembolso",
+      "planOneOff": "Uma vez",
+      "planMonthly": "Mensal",
+      "planOpen": "Em aberto",
+      "instalment": "Prestação",
+      "from": "a partir de",
+      "dueOn": "Vence em",
+      "interest": "Juros",
+      "interestRate": "% ao ano",
+      "note": "Nota",
+      "include": "Contar no património",
+      "legal": "A Westara regista o que você emprestou. Não intermediamos, não concedemos crédito e não exigimos nada.",
+      "payment": "Pagamento recebido",
+      "book": "Registar",
+      "surplus": "Registar o excedente como juros recebidos",
+      "stateOpen": "Em curso",
+      "statePartly": "Reembolsado em parte",
+      "stateRepaid": "Reembolsado",
+      "stateForgiven": "Perdoado",
+      "stateWrittenOff": "Abatido",
+      "dueSince": "Prestação em aberto há {days, plural, one {# dia} other {# dias}}",
+      "overdueSince": "Em atraso há {days, plural, one {# dia} other {# dias}}",
+      "ofAmount": "de {amount}",
+      "since": "desde {date}",
+      "openWord": "em aberto",
+      "nextRate": "Próxima prestação",
+      "onDate": "em {date}",
+      "lent": "Emprestado",
+      "received": "Recebido",
+      "stillOpen": "Em aberto",
+      "done": "Encerrado",
+      "edit": "Editar",
+      "forgive": "Marcar como perdoado",
+      "writeOff": "Marcar como abatido",
+      "reopenWriteOff": "Anular o abatimento",
+      "reopenForgiven": "Anular o perdão",
+      "reopenWriteOffConfirm": "O abatimento sai. O valor em aberto volta. Os pagamentos ficam.",
+      "reopenForgivenConfirm": "O perdão sai. O valor em aberto volta. Os pagamentos ficam.",
+      "remove": "Apagar",
+      "confirmEffect": "Deixa de contar no património. Recebido até agora: {amount}.",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar",
+      "back": "Voltar",
+      "toast": "{amount} recebido · ainda {open} em aberto",
+      "cap": "A tarifa Free inclui 2 valores em aberto.",
+      "fxMissing": "Falta a taxa",
+      "currency": "Moeda",
+      "editTitle": "Valor emprestado",
+      "addTitle": "Dinheiro emprestado",
+      "deleteConfirm": "Remover este valor?",
+      "menu": "Mais ações",
+      "timeline": "Pagamentos",
+      "eventPayout": "Entregue",
+      "eventRepayment": "Reembolso",
+      "eventInterest": "Juros recebidos",
+      "eventForgiveness": "Perdoado",
+      "eventWriteOff": "Abatido",
+      "eventAdjustment": "Ajuste",
+      "planned": "Previsto",
+      "repaidOn": "Reembolsado em {date}",
+      "payoutLocked": "O montante e a data ficam depois de um pagamento registado.",
+      "closeAmount": "Montante",
+      "couldNotSave": "Não foi possível guardar."
+    }
+  },
+  "bridge": {
+    "kpi": {
+      "accountsTypeMany": {
+        "receivable": "Valores emprestados"
+      }
+    }
+  }
+}

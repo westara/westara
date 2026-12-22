@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic VR-shaped CAMT.052 for tests. Fake IBAN (valid checksum), fake names and amounts. -->
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.052.001.08">
+  <BkToCstmrAcctRpt>
+    <GrpHdr>
+      <MsgId>SYNTH-CARD</MsgId>
+      <CreDtTm>2030-03-31T08:00:00.000+02:00</CreDtTm>
+    </GrpHdr>
+    <Rpt>
+      <Id>SYNTH-CARD-1</Id>
+      <RptPgntn><PgNb>1</PgNb><LastPgInd>true</LastPgInd></RptPgntn>
+      <ElctrncSeqNb>1</ElctrncSeqNb>
+      <CreDtTm>2030-03-31T08:00:00.000+02:00</CreDtTm>
+      <Acct>
+        <Id><IBAN>DE21999600009000135790</IBAN></Id>
+        <Ccy>EUR</Ccy>
+        <Ownr><Nm>SYNTH Holder</Nm></Ownr>
+        <Svcr><FinInstnId><BICFI>SYNTDEXXXXX</BICFI><Nm>SYNTH Volksbank</Nm><Othr><Id>000000000</Id><Issr>VAT</Issr></Othr></FinInstnId></Svcr>
+      </Acct>
+      <Bal>
+        <Tp><CdOrPrtry><Cd>PRCD</Cd></CdOrPrtry><SubTp><Cd>INFO</Cd></SubTp></Tp>
+        <Amt Ccy="EUR">65.83</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Dt><Dt>2030-03-01</Dt></Dt>
+      </Bal>
+      <Bal>
+        <Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry><SubTp><Cd>INFO</Cd></SubTp></Tp>
+        <Amt Ccy="EUR">65.83</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Dt><Dt>2030-03-31</Dt></Dt>
+      </Bal>
+      <Ntry>
+        <Amt Ccy="EUR">12.34</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2030-03-03</Dt></BookgDt>
+        <ValDt><Dt>2030-03-03</Dt></ValDt>
+        <AcctSvcrRef>SYNTH-C1</AcctSvcrRef>
+        <BkTxCd>
+          <Domn><Cd>PMNT</Cd><Fmly><Cd>RDDT</Cd><SubFmlyCd>ESDD</SubFmlyCd></Fmly></Domn>
+          <Prtry><Cd>NDDT+105</Cd><Issr>DK</Issr></Prtry>
+        </BkTxCd>
+        <NtryDtls>
+          <TxDtls>
+            <Refs><AcctSvcrRef>SYNTH-C1</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="EUR">12.34</Amt>
+            <BkTxCd>
+              <Domn><Cd>PMNT</Cd><Fmly><Cd>RDDT</Cd><SubFmlyCd>ESDD</SubFmlyCd></Fmly></Domn>
+              <Prtry><Cd>NDDT+105</Cd><Issr>DK</Issr></Prtry>
+            </BkTxCd>
+            <RltdPties>
+              <Cdtr><Pty><Nm>SYNTH Holder</Nm></Pty></Cdtr>
+            </RltdPties>
+            <RmtInf><Ustrd>Umsatz vom 02.03.2030 SYNTH SHOP ONE</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+        <AddtlNtryInf>Basislastschrift</AddtlNtryInf>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">45.60</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2030-03-06</Dt></BookgDt>
+        <ValDt><Dt>2030-03-06</Dt></ValDt>
+        <AcctSvcrRef>SYNTH-C2</AcctSvcrRef>
+        <BkTxCd>
+          <Domn><Cd>PMNT</Cd><Fmly><Cd>RDDT</Cd><SubFmlyCd>ESDD</SubFmlyCd></Fmly></Domn>
+          <Prtry><Cd>NDDT+105</Cd><Issr>DK</Issr></Prtry>
+        </BkTxCd>
+        <NtryDtls>
+          <TxDtls>
+            <Refs><AcctSvcrRef>SYNTH-C2</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="EUR">45.60</Amt>
+            <BkTxCd>
+              <Domn><Cd>PMNT</Cd><Fmly><Cd>RDDT</Cd><SubFmlyCd>ESDD</SubFmlyCd></Fmly></Domn>
+              <Prtry><Cd>NDDT+105</Cd><Issr>DK</Issr></Prtry>
+            </BkTxCd>
+            <RltdPties>
+              <Cdtr><Pty><Nm>SYNTH Holder</Nm></Pty></Cdtr>
+            </RltdPties>
+            <RmtInf><Ustrd>Umsatz vom 05.03.2030 SYNTH SHOP TWO</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+        <AddtlNtryInf>Basislastschrift</AddtlNtryInf>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">7.89</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2030-03-11</Dt></BookgDt>
+        <ValDt><Dt>2030-03-11</Dt></ValDt>
+        <AcctSvcrRef>SYNTH-C3</AcctSvcrRef>
+        <BkTxCd>
+          <Domn><Cd>PMNT</Cd><Fmly><Cd>RDDT</Cd><SubFmlyCd>ESDD</SubFmlyCd></Fmly></Domn>
+          <Prtry><Cd>NDDT+105</Cd><Issr>DK</Issr></Prtry>
+        </BkTxCd>
+        <NtryDtls>
+          <TxDtls>
+            <Refs><AcctSvcrRef>SYNTH-C3</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="EUR">7.89</Amt>
+            <BkTxCd>
+              <Domn><Cd>PMNT</Cd><Fmly><Cd>RDDT</Cd><SubFmlyCd>ESDD</SubFmlyCd></Fmly></Domn>
+              <Prtry><Cd>NDDT+105</Cd><Issr>DK</Issr></Prtry>
+            </BkTxCd>
+            <RltdPties>
+              <Cdtr><Pty><Nm>SYNTH Holder</Nm></Pty></Cdtr>
+            </RltdPties>
+            <RmtInf><Ustrd>Umsatz vom 10.03.2030 SYNTH CAFE</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+        <AddtlNtryInf>Basislastschrift</AddtlNtryInf>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">65.83</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2030-03-20</Dt></BookgDt>
+        <ValDt><Dt>2030-03-20</Dt></ValDt>
+        <AcctSvcrRef>SYNTH-C4</AcctSvcrRef>
+        <BkTxCd>
+          <Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn>
+          <Prtry><Cd>NTRF+166</Cd><Issr>DK</Issr></Prtry>
+        </BkTxCd>
+        <NtryDtls>
+          <TxDtls>
+            <Refs><AcctSvcrRef>SYNTH-C4</AcctSvcrRef><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+            <Amt Ccy="EUR">65.83</Amt>
+            <BkTxCd>
+              <Domn><Cd>PMNT</Cd><Fmly><Cd>RCDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn>
+              <Prtry><Cd>NTRF+166</Cd><Issr>DK</Issr></Prtry>
+            </BkTxCd>
+            <RltdPties>
+              <Dbtr><Pty><Nm>SYNTH Holder</Nm></Pty></Dbtr>
+            </RltdPties>
+            <RmtInf><Ustrd>Ausgleich Kreditkarte</Ustrd></RmtInf>
+          </TxDtls>
+        </NtryDtls>
+        <AddtlNtryInf>Gutschrift</AddtlNtryInf>
+      </Ntry>
+    </Rpt>
+  </BkToCstmrAcctRpt>
+</Document>

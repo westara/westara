@@ -1,0 +1,25 @@
+{
+  "expense90dAudit": {
+    "title": "Warte uwagi w 90 dniach",
+    "why": "Dlaczego?",
+    "dismissAria": "Ukryj tę wskazówkę",
+    "reasons": {
+      "category_mover": "więcej niż w poprzednich 90 dniach",
+      "spike": "powyżej zwykłej kwoty",
+      "new_recurring": "podobny odstęp i kwota"
+    },
+    "whyBody": {
+      "category_mover": "{current90} w ostatnich 90 dniach. W poprzednich 90 dniach było to {previous90}. Różnica: {delta}.",
+      "spike": "{amount} w tym miesiącu. Zwykła kwota w poprzednich 90 dniach: {usual}.",
+      "new_recurring": "{count} wpisów w tym kwartale, łącznie około {amount}, z podobnym odstępem i kwotą."
+    },
+    "chips": {
+      "count": "{count}×"
+    },
+    "links": {
+      "category_mover": "Zobacz wpisy",
+      "spike": "Otwórz wpis",
+      "new_recurring": "Umowy"
+    }
+  }
+}

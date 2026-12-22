@@ -1,0 +1,91 @@
+{
+  "notices": {
+    "eyebrowAction": "Actie",
+    "eyebrowHint": "Tip",
+    "later": "Later",
+    "dismiss": "Tip sluiten",
+    "regionAction": "Actie nodig",
+    "regionHint": "Tip",
+    "snoozed": "Verplaatst naar morgen.",
+    "dismissed": "Tip verborgen.",
+    "fixtureStatus": "Dit is een voorbeeld, er wordt niets verzonden.",
+    "actionFailed": "Dat is niet gelukt",
+    "sync": {
+      "title": "Sync mislukt",
+      "action": "Laad opnieuw",
+      "openAction": "Open de rekening",
+      "sentence": "De laatste ophaling van {name} is mislukt.",
+      "sentencePlain": "De laatste ophaling is mislukt.",
+      "empty": {
+        "sentence": "De laatste ophaling van {name} leverde geen gegevens.",
+        "sentencePlain": "De laatste ophaling leverde geen gegevens."
+      }
+    },
+    "reauth": {
+      "title": "Toegang loopt af",
+      "endedTitle": "Toegang is verlopen",
+      "action": "Vernieuw de toegang",
+      "sentence": "De toestemming voor {name} eindigt binnenkort en je vernieuwt de toegang in het formulier van {provider}.",
+      "sentencePlain": "De toestemming eindigt binnenkort en je vernieuwt de toegang in het formulier van {provider}.",
+      "neutral": {
+        "sentence": "De toestemming voor {name} eindigt binnenkort en je vernieuwt de toegang.",
+        "sentencePlain": "De toestemming eindigt binnenkort en je vernieuwt de toegang."
+      },
+      "ended": {
+        "sentence": "De toestemming voor {name} is afgelopen en je vernieuwt de toegang in het formulier van {provider}.",
+        "sentencePlain": "De toestemming is afgelopen en je vernieuwt de toegang in het formulier van {provider}."
+      },
+      "endedNeutral": {
+        "sentence": "De toestemming voor {name} is afgelopen en je vernieuwt de toegang.",
+        "sentencePlain": "De toestemming is afgelopen en je vernieuwt de toegang."
+      }
+    },
+    "importReview": {
+      "title": "Import vraagt controle",
+      "action": "Controleer de regels",
+      "sentence": "In het bestand staan regels die je nog moet controleren."
+    },
+    "payment": {
+      "title": "Betaling open",
+      "action": "Controleer de betaling",
+      "sentence": "De laatste betaling voor dit tarief staat open."
+    },
+    "btc": {
+      "title": "Bitcoinprijs is actueel",
+      "sentence": "Het saldo komt van het volgadres en de prijs is de koers van vandaag."
+    },
+    "etoro": {
+      "title": "eToro leest alleen",
+      "sentence": "De sleutel heeft leesrechten en Westara weigert schrijfrechten."
+    },
+    "family": {
+      "title": "Familie deelt het overzicht",
+      "sentence": "Tot zes eigen logins delen het ochtendoverzicht, en Solo blijft één persoon.",
+      "link": "Open de tarieven"
+    },
+    "file": {
+      "title": "Bestand is gelezen",
+      "sentence": "Het bestand is ingelezen en wacht op je controle."
+    },
+    "budgetPace": {
+      "title": "Planritme",
+      "sentence": "U heeft ongeveer {spentPct} % van het uitgavenplan gebruikt terwijl ongeveer {elapsedPct} % van de maand voorbij is.",
+      "link": "Uitgaven openen"
+    },
+    "uncategorizedBacklog": {
+      "title": "Boekingen categoriseren",
+      "sentence": "{count} uitgavenregels zijn nog Overig of zonder categorie.",
+      "link": "Controleren in uitgaven"
+    },
+    "staleBookings": {
+      "title": "Uitgaven vernieuwen",
+      "sentence": "Uw nieuwste boeking is ongeveer {days} dagen oud.",
+      "link": "Importeren of synchroniseren"
+    },
+    "newRecurring": {
+      "title": "Nieuwe terugkerende tegenpartij",
+      "sentence": "{payee} komt dit kwartaal meerdere keren voor.",
+      "link": "Boekingen bekijken"
+    }
+  }
+}

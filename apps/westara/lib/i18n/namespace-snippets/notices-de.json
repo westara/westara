@@ -1,0 +1,91 @@
+{
+  "notices": {
+    "eyebrowAction": "Aktion",
+    "eyebrowHint": "Hinweis",
+    "later": "Später",
+    "dismiss": "Hinweis schließen",
+    "regionAction": "Aktion nötig",
+    "regionHint": "Hinweis",
+    "snoozed": "Auf morgen verschoben.",
+    "dismissed": "Hinweis ausgeblendet.",
+    "fixtureStatus": "Das ist eine Vorschau, es wird nichts gesendet.",
+    "actionFailed": "Das hat nicht geklappt",
+    "sync": {
+      "title": "Sync fehlgeschlagen",
+      "action": "Lade erneut",
+      "openAction": "Öffne das Konto",
+      "sentence": "Der letzte Abruf von {name} ist fehlgeschlagen.",
+      "sentencePlain": "Der letzte Abruf ist fehlgeschlagen.",
+      "empty": {
+        "sentence": "Der letzte Abruf von {name} hat keine Daten geliefert.",
+        "sentencePlain": "Der letzte Abruf hat keine Daten geliefert."
+      }
+    },
+    "reauth": {
+      "title": "Zugang läuft ab",
+      "endedTitle": "Zugang abgelaufen",
+      "action": "Erneuere den Zugang",
+      "sentence": "Die Einwilligung für {name} endet bald, den Zugang erneuerst du im Formular von {provider}.",
+      "sentencePlain": "Die Einwilligung endet bald, den Zugang erneuerst du im Formular von {provider}.",
+      "neutral": {
+        "sentence": "Die Einwilligung für {name} endet bald, den Zugang erneuerst du.",
+        "sentencePlain": "Die Einwilligung endet bald, den Zugang erneuerst du."
+      },
+      "ended": {
+        "sentence": "Die Einwilligung für {name} ist abgelaufen, den Zugang erneuerst du im Formular von {provider}.",
+        "sentencePlain": "Die Einwilligung ist abgelaufen, den Zugang erneuerst du im Formular von {provider}."
+      },
+      "endedNeutral": {
+        "sentence": "Die Einwilligung für {name} ist abgelaufen, den Zugang erneuerst du.",
+        "sentencePlain": "Die Einwilligung ist abgelaufen, den Zugang erneuerst du."
+      }
+    },
+    "importReview": {
+      "title": "Import braucht Prüfung",
+      "action": "Prüfe die Zeilen",
+      "sentence": "In der Datei sind Zeilen, die du noch prüfen musst."
+    },
+    "payment": {
+      "title": "Zahlung offen",
+      "action": "Prüfe die Zahlung",
+      "sentence": "Die letzte Zahlung für diesen Tarif ist offen."
+    },
+    "btc": {
+      "title": "Bitcoin-Preis ist live",
+      "sentence": "Der Bestand kommt von der Beobachtungsadresse, der Preis ist der Kurs von heute."
+    },
+    "etoro": {
+      "title": "eToro liest nur",
+      "sentence": "Der Schlüssel hat Leserechte, Schreibrechte lehnt Westara ab."
+    },
+    "family": {
+      "title": "Familie teilt die Übersicht",
+      "sentence": "Bis zu sechs eigene Logins teilen die Morgenübersicht, Solo bleibt eine Person.",
+      "link": "Öffne die Tarife"
+    },
+    "file": {
+      "title": "Datei ist gelesen",
+      "sentence": "Die Datei ist eingelesen und wartet auf deine Prüfung."
+    },
+    "budgetPace": {
+      "title": "Plan-Tempo",
+      "sentence": "Du hast etwa {spentPct} % des Ausgabenplans verbraucht, während etwa {elapsedPct} % des Monats vergangen sind.",
+      "link": "Ausgaben öffnen"
+    },
+    "uncategorizedBacklog": {
+      "title": "Buchungen kategorisieren",
+      "sentence": "{count} Ausgabenzeilen sind noch Sonstiges oder ohne Kategorie.",
+      "link": "In Ausgaben prüfen"
+    },
+    "staleBookings": {
+      "title": "Ausgaben aktualisieren",
+      "sentence": "Deine neueste Buchung ist etwa {days} Tage alt.",
+      "link": "Import oder Sync"
+    },
+    "newRecurring": {
+      "title": "Neu wiederkehrend",
+      "sentence": "{payee} taucht in diesem Quartal mehrfach auf.",
+      "link": "Buchungen ansehen"
+    }
+  }
+}

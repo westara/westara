@@ -1,0 +1,19 @@
+{
+  "name": "@captain/deployment-shared",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./mode-shared": "./src/mode-shared.ts",
+    "./registration-shared": "./src/registration-shared.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "pnpm --filter westara exec vitest run --config vitest.packages.config.ts packages/deployment-shared",
+    "typecheck": "pnpm -w typecheck:packages"
+  }
+}

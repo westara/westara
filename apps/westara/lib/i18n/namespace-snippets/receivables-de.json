@@ -1,0 +1,96 @@
+{
+  "accounts": {
+    "types": {
+      "receivable": "Verliehenes Geld"
+    },
+    "typesList": {
+      "receivable": "Forderung"
+    },
+    "netWorthBand": {
+      "groups": {
+        "receivables": "Verliehenes Geld"
+      }
+    },
+    "receivables": {
+      "add": "Geld verleihen",
+      "who": "An wen?",
+      "whoPlaceholder": "Initialen oder Spitzname",
+      "whoHint": "Initialen oder Spitzname reichen",
+      "amount": "Betrag",
+      "date": "Datum",
+      "save": "Speichern",
+      "more": "Mehr Details",
+      "less": "Weniger Details",
+      "plan": "Rückzahlung",
+      "planOneOff": "Einmalig",
+      "planMonthly": "Monatlich",
+      "planOpen": "Offen",
+      "instalment": "Rate",
+      "from": "ab",
+      "dueOn": "Fällig am",
+      "interest": "Zinsen",
+      "interestRate": "% p.a.",
+      "note": "Notiz",
+      "include": "Im Vermögen zählen",
+      "legal": "Westara hält fest, was du verliehen hast. Wir vermitteln und vergeben keine Kredite und fordern nichts ein.",
+      "payment": "Zahlung erhalten",
+      "book": "Buchen",
+      "surplus": "Mehrbetrag als erhaltene Zinsen buchen",
+      "stateOpen": "Läuft",
+      "statePartly": "Teilweise zurück",
+      "stateRepaid": "Zurückgezahlt",
+      "stateForgiven": "Erlassen",
+      "stateWrittenOff": "Abgeschrieben",
+      "dueSince": "Rate seit {days, plural, one {# Tag} other {# Tagen}} offen",
+      "overdueSince": "Überfällig seit {days, plural, one {# Tag} other {# Tagen}}",
+      "ofAmount": "von {amount}",
+      "since": "seit {date}",
+      "openWord": "offen",
+      "nextRate": "Nächste Rate",
+      "onDate": "am {date}",
+      "lent": "Verliehen",
+      "received": "Erhalten",
+      "stillOpen": "Offen",
+      "done": "Abgeschlossen",
+      "edit": "Bearbeiten",
+      "forgive": "Als erlassen markieren",
+      "writeOff": "Als abgeschrieben markieren",
+      "reopenWriteOff": "Abschreibung zurücknehmen",
+      "reopenForgiven": "Erlass zurücknehmen",
+      "reopenWriteOffConfirm": "Die Abschreibung fällt weg. Der offene Betrag kehrt zurück. Zahlungen bleiben.",
+      "reopenForgivenConfirm": "Der Erlass fällt weg. Der offene Betrag kehrt zurück. Zahlungen bleiben.",
+      "remove": "Löschen",
+      "confirmEffect": "Zählt nicht mehr zum Vermögen. Bisher erhalten: {amount}.",
+      "confirm": "Bestätigen",
+      "cancel": "Abbrechen",
+      "back": "Zurück",
+      "toast": "{amount} erhalten · noch {open} offen",
+      "cap": "Im Free-Tarif sind 2 offene Forderungen enthalten.",
+      "fxMissing": "Kurs fehlt",
+      "currency": "Währung",
+      "editTitle": "Forderung",
+      "addTitle": "Geld verleihen",
+      "deleteConfirm": "Diese Forderung entfernen?",
+      "menu": "Weitere Aktionen",
+      "timeline": "Zahlungen",
+      "eventPayout": "Ausgezahlt",
+      "eventRepayment": "Rückzahlung",
+      "eventInterest": "Zinsen erhalten",
+      "eventForgiveness": "Erlassen",
+      "eventWriteOff": "Abgeschrieben",
+      "eventAdjustment": "Anpassung",
+      "planned": "Geplant",
+      "repaidOn": "Zurückgezahlt am {date}",
+      "payoutLocked": "Betrag und Datum bleiben, sobald eine Zahlung gebucht ist.",
+      "closeAmount": "Betrag",
+      "couldNotSave": "Das hat nicht geklappt."
+    }
+  },
+  "bridge": {
+    "kpi": {
+      "accountsTypeMany": {
+        "receivable": "Forderungen"
+      }
+    }
+  }
+}

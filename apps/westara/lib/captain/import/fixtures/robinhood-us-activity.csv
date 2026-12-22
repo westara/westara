@@ -1,0 +1,17 @@
+Activity Date,Process Date,Settle Date,Account Type,Instrument,Description,Trans Code,Quantity,Price,Amount
+03/02/2026,03/02/2026,03/04/2026,Brokerage,FAKEO,FAKEO market buy,Buy,10,$30.00,($300.00)
+03/16/2026,03/16/2026,03/18/2026,Brokerage,FAKEO,FAKEO market sell,Sell,4,$32.00,$128.00
+04/01/2026,04/01/2026,04/03/2026,Brokerage,WIDE,WIDE market buy,Buy,2,$617.28,"($1,234.56)"
+04/15/2026,04/15/2026,04/15/2026,Brokerage,FAKEO,FAKEO cash dividend,CDIV,,,$2.10
+04/20/2026,04/20/2026,04/20/2026,Brokerage,FAKEO,FAKEO stock lending,SLIP,,,$0.40
+05/01/2026,05/01/2026,05/01/2026,Brokerage,,ACH deposit,ACH,,,$500.00
+05/02/2026,05/02/2026,05/02/2026,Brokerage,,ACH withdrawal,ACH,,,($50.00)
+05/03/2026,05/03/2026,05/03/2026,Brokerage,,Gold fee,GOLD,,,($5.00)
+05/04/2026,05/04/2026,05/04/2026,Brokerage,,Interest payment,INT,,,$1.25
+06/01/2026,06/01/2026,06/01/2026,Brokerage,FAKEO,FAKEO 2-1 Stock Split,SPL,20,,
+06/02/2026,06/02/2026,06/02/2026,Brokerage,DEMO1,DEMO1 merger,MRGS,3,,
+06/03/2026,06/03/2026,06/03/2026,Brokerage,FAKEO,FAKEO call,BTO,1,$1.00,($1.00)
+06/04/2026,06/04/2026,06/04/2026,Brokerage,FAKEO,Unknown code,ZZZZ,1,$1.00,$1.00
+,,,,,
+
+06/10/2026,06/10/2026,06/12/2026,IRA,FAKEO,FAKEO IRA buy,Buy,1,$10.00,($10.00)

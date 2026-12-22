@@ -1,0 +1,1435 @@
+{
+  "meta": {
+    "source": "Reviewed catalog, approved 06.12.2026 (option A). /security en+de kept from #372 C-08.",
+    "status": "Approved copy wired. /security en+de retain the C-08 text that landed in #372.",
+    "locales": [
+      "en",
+      "de",
+      "es",
+      "fr",
+      "it",
+      "pt",
+      "nl",
+      "da",
+      "pl",
+      "el",
+      "ru"
+    ],
+    "length_rule": "120–160 characters (Unicode code points); /security en+de are the shorter C-08 exceptions"
+  },
+  "pages": {
+    "/": {
+      "en": {
+        "url": "https://www.westara.io",
+        "description": "Westara Software is German cloud software for household finances and net worth. Your household’s accounts and portfolio in one number. Plus your budget. Read, do not transfer.",
+        "chars": 175,
+        "current": "One view of your wealth instead of a mess of banks, brokers and spreadsheets. Accounts, spending and your financial life – private, in one place.",
+        "current_chars": 145,
+        "claims": "E-02, C-11"
+      },
+      "de": {
+        "url": "https://www.westara.io/de",
+        "description": "Westara Software ist eine deutsche Cloud-Software für private Haushaltsfinanzen. Konten und Depot deines Haushalts in einer Zahl, in deiner gewählten Basiswährung. Dazu dein Budget. Lesen, nicht überweisen.",
+        "chars": 206,
+        "current": "Ein Vermögensüberblick statt Bank-, Broker- und Tabellen-Chaos. Konten, Ausgaben und dein Finanzleben – privat an einem Ort.",
+        "current_chars": 124,
+        "claims": "E-02, C-11"
+      },
+      "es": {
+        "url": "https://www.westara.io/es",
+        "description": "El patrimonio de su hogar de un vistazo: cuentas y cartera de valores en una sola cifra, en su moneda, y además su presupuesto. Pruebe Solo gratis 34 días.",
+        "chars": 155,
+        "current": "Un patrimonio a la vista, en lugar del desorden de bancos, brókers y hojas de cálculo. Cuentas, gastos y su vida financiera, en privado y en un solo lugar.",
+        "current_chars": 155,
+        "claims": "E-02, C-11"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr",
+        "description": "Le patrimoine de votre foyer d’un coup d’œil : comptes et titres en un seul chiffre, dans votre devise, plus votre budget. Essai Solo gratuit de 34 jours.",
+        "chars": 154,
+        "current": "Un aperçu de ton patrimoine, à la place du désordre entre banques, courtiers et tableurs. Comptes, dépenses et vie financière – en privé, au même endroit.",
+        "current_chars": 154,
+        "claims": "E-02, C-11"
+      },
+      "it": {
+        "url": "https://www.westara.io/it",
+        "description": "Il patrimonio della Sua famiglia a colpo d’occhio: conti e titoli in un solo numero, nella Sua valuta, più il budget. Provi Solo gratis per 34 giorni.",
+        "chars": 150,
+        "current": "Un quadro del patrimonio, al posto del caos di banche, broker e fogli. Conti, spese e la Sua vita finanziaria: in privato, in un solo posto.",
+        "current_chars": 140,
+        "claims": "E-02, C-11"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt",
+        "description": "O património do seu agregado num relance: contas e títulos num só valor, na sua moeda, mais o orçamento. Experimente o Solo grátis durante 34 dias.",
+        "chars": 147,
+        "current": "Um panorama do património, em vez do caos de bancos, corretoras e folhas de cálculo. Contas, despesas e a tua vida financeira — privada, num só lugar.",
+        "current_chars": 150,
+        "claims": "E-02, C-11"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl",
+        "description": "Het vermogen van uw huishouden in één oogopslag: rekeningen en beleggingen in één bedrag, in uw eigen valuta, plus uw budget. Probeer Solo 34 dagen gratis.",
+        "chars": 155,
+        "current": "Eén beeld van je vermogen, in plaats van de rommel van banken, brokers en rekenbladen. Rekeningen, uitgaven en je financiële leven – privé, op één plek.",
+        "current_chars": 152,
+        "claims": "E-02, C-11"
+      },
+      "da": {
+        "url": "https://www.westara.io/da",
+        "description": "Hele husstandens formue i ét overblik: konti og depot i ét tal, i din egen valuta, og dit budget ved siden af. Prøv Solo gratis i 34 dage.",
+        "chars": 138,
+        "current": "Ét overblik over din formue i stedet for rod af banker, mæglere og regneark. Konti, forbrug og din økonomi – privat, ét sted.",
+        "current_chars": 125,
+        "claims": "E-02, C-11"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl",
+        "description": "Majątek twojego domu w jednym miejscu: konta i portfel inwestycyjny w jednej kwocie, w twojej walucie, do tego budżet. Wypróbuj Solo za darmo przez 34 dni.",
+        "chars": 155,
+        "current": "Jeden obraz majątku zamiast bałaganu z banków, brokerów i arkuszy. Konta, wydatki i całe finanse – prywatnie, w jednym miejscu.",
+        "current_chars": 127,
+        "claims": "E-02, C-11"
+      },
+      "el": {
+        "url": "https://www.westara.io/el",
+        "description": "Η περιουσία του νοικοκυριού σας με μια ματιά: λογαριασμοί και χαρτοφυλάκιο σε έναν αριθμό, στο νόμισμά σας, και ο προϋπολογισμός. Solo δωρεάν 34 ημέρες.",
+        "chars": 152,
+        "current": "Μία εικόνα της περιουσίας σου, αντί για τράπεζες, χρηματιστές και φύλλα σκορπισμένα. Λογαριασμοί, έξοδα και όλη η οικονομική ζωή σου – ιδιωτικά, σε ένα μέρος.",
+        "current_chars": 158,
+        "claims": "E-02, C-11"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru",
+        "description": "Всё состояние вашей семьи в одном обзоре: счета и брокерский портфель одной суммой в вашей валюте, плюс бюджет. Попробуйте Solo бесплатно 34 дня.",
+        "chars": 145,
+        "current": "Весь капитал в одном обзоре — вместо хаоса из банков, брокеров и таблиц. Счета, расходы и ваши финансы — конфиденциально и в одном месте.",
+        "current_chars": 137,
+        "claims": "E-02, C-11"
+      }
+    },
+    "/features": {
+      "en": {
+        "url": "https://www.westara.io/features",
+        "description": "What Westara can do for your household. Sorted by the job you want done. Each feature shows you what is already available.",
+        "chars": 122,
+        "current": "What Westara can do for your household. Sorted by the job you want done. Each feature shows you what is already available.",
+        "current_chars": 122,
+        "claims": ""
+      },
+      "de": {
+        "url": "https://www.westara.io/de/features",
+        "description": "Das kann Westara für deinen Haushalt. Nach Aufgaben sortiert. Jede Funktion zeigt dir, was schon verfügbar ist.",
+        "chars": 111,
+        "current": "Das kann Westara für deinen Haushalt. Nach Aufgaben sortiert. Jede Funktion zeigt dir, was schon verfügbar ist.",
+        "current_chars": 111,
+        "claims": ""
+      },
+      "es": {
+        "url": "https://www.westara.io/es/features",
+        "description": "Esto es lo que Westara puede hacer por su hogar. Ordenadas por tarea. Cada función le muestra lo que ya está disponible.",
+        "chars": 120,
+        "current": "Esto es lo que Westara puede hacer por su hogar. Ordenadas por tarea. Cada función le muestra lo que ya está disponible.",
+        "current_chars": 120,
+        "claims": ""
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/features",
+        "description": "Voici ce que Westara peut faire pour ton foyer. Classées par tâche. Chaque fonction te montre ce qui est déjà disponible.",
+        "chars": 121,
+        "current": "Voici ce que Westara peut faire pour ton foyer. Classées par tâche. Chaque fonction te montre ce qui est déjà disponible.",
+        "current_chars": 121,
+        "claims": ""
+      },
+      "it": {
+        "url": "https://www.westara.io/it/features",
+        "description": "Ecco cosa Westara può fare per il Suo nucleo. Ordinate per compito. Ogni funzione Le mostra ciò che è già disponibile.",
+        "chars": 118,
+        "current": "Ecco cosa Westara può fare per il Suo nucleo. Ordinate per compito. Ogni funzione Le mostra ciò che è già disponibile.",
+        "current_chars": 118,
+        "claims": ""
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/features",
+        "description": "Isto é o que a Westara pode fazer pelo teu agregado. Ordenadas por tarefa. Cada funcionalidade mostra-te o que já está disponível.",
+        "chars": 130,
+        "current": "Isto é o que a Westara pode fazer pelo teu agregado. Ordenadas por tarefa. Cada funcionalidade mostra-te o que já está disponível.",
+        "current_chars": 130,
+        "claims": ""
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/features",
+        "description": "Dit kan Westara voor je huishouden doen. Gesorteerd op taak. Elke functie laat je zien wat al beschikbaar is.",
+        "chars": 109,
+        "current": "Dit kan Westara voor je huishouden doen. Gesorteerd op taak. Elke functie laat je zien wat al beschikbaar is.",
+        "current_chars": 109,
+        "claims": ""
+      },
+      "da": {
+        "url": "https://www.westara.io/da/features",
+        "description": "Det kan Westara gøre for din husstand. Sorteret efter opgave. Hver funktion viser dig, hvad der allerede er tilgængeligt.",
+        "chars": 121,
+        "current": "Det kan Westara gøre for din husstand. Sorteret efter opgave. Hver funktion viser dig, hvad der allerede er tilgængeligt.",
+        "current_chars": 121,
+        "claims": ""
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/features",
+        "description": "To Westara może zrobić dla twojego gospodarstwa. Posortowane według zadań. Każda funkcja pokazuje ci, co już jest dostępne.",
+        "chars": 123,
+        "current": "To Westara może zrobić dla twojego gospodarstwa. Posortowane według zadań. Każda funkcja pokazuje ci, co już jest dostępne.",
+        "current_chars": 123,
+        "claims": ""
+      },
+      "el": {
+        "url": "https://www.westara.io/el/features",
+        "description": "Αυτό μπορεί να κάνει η Westara για το νοικοκυριό σου. Ταξινομημένες κατά εργασία. Κάθε λειτουργία σου δείχνει τι είναι ήδη διαθέσιμο.",
+        "chars": 133,
+        "current": "Αυτό μπορεί να κάνει η Westara για το νοικοκυριό σου. Ταξινομημένες κατά εργασία. Κάθε λειτουργία σου δείχνει τι είναι ήδη διαθέσιμο.",
+        "current_chars": 133,
+        "claims": ""
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/features",
+        "description": "Что Westara может сделать для вашего домохозяйства. Отсортировано по задачам. Каждая функция показывает, что уже доступно.",
+        "chars": 122,
+        "current": "Что Westara может сделать для вашего домохозяйства. Отсортировано по задачам. Каждая функция показывает, что уже доступно.",
+        "current_chars": 122,
+        "claims": ""
+      }
+    },
+    "/plans": {
+      "en": {
+        "url": "https://www.westara.io/plans",
+        "description": "Westara plans for your household: Free at €0, no subscription, no card. Solo €12.99 a month or €99 a year. Family €17.99 a month or €139 a year.",
+        "chars": 144,
+        "current": "Free: €0, no subscription, no card. Solo €12.99 a month or €99 a year. Family €17.99 a month or €139 a year. Final prices, no VAT under German § 19 UStG.",
+        "current_chars": 153,
+        "claims": "C-10, C-12"
+      },
+      "de": {
+        "url": "https://www.westara.io/de/plans",
+        "description": "Tarife für deinen Haushalt: Kostenlos für 0 €, ohne Abo, ohne Karte. Solo 12,99 € im Monat oder 99 € im Jahr. Familie 17,99 € im Monat oder 139 € im Jahr.",
+        "chars": 154,
+        "current": "Kostenlos: 0 €, ohne Abo, ohne Karte. Solo 12,99 € im Monat oder 99 € im Jahr. Familie 17,99 € im Monat oder 139 € im Jahr. Endpreise, keine Umsatzsteuer nach § 19 UStG.",
+        "current_chars": 169,
+        "claims": "C-10, C-12"
+      },
+      "es": {
+        "url": "https://www.westara.io/es/plans",
+        "description": "Tarifas para su hogar: Gratis por 0 €, sin suscripción ni tarjeta. Solo 12,99 € al mes o 99 € al año. Familia 17,99 € al mes o 139 € al año. Precio final.",
+        "chars": 154,
+        "current": "Gratis: 0 €, sin suscripción, sin tarjeta. Solo 12,99 € al mes o 99 € al año. Familia 17,99 € al mes o 139 € al año. Precios finales, sin IVA según el § 19 UStG alemán.",
+        "current_chars": 168,
+        "claims": "C-10, C-12"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/plans",
+        "description": "Les offres pour votre foyer : Gratuit à 0 €, sans abonnement ni carte. Solo 12,99 € par mois ou 99 € par an. Famille 17,99 € par mois ou 139 € par an.",
+        "chars": 150,
+        "current": "Gratuit : 0 €, sans abonnement, sans carte. Solo 12,99 € par mois ou 99 € par an. Famille 17,99 € par mois ou 139 € par an. Prix finaux, pas de TVA selon le § 19 UStG allemand.",
+        "current_chars": 176,
+        "claims": "C-10, C-12"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/plans",
+        "description": "Le tariffe per la Sua famiglia: Gratis a 0 €, senza abbonamento né carta. Solo 12,99 € al mese o 99 € all’anno. Famiglia 17,99 € al mese o 139 € all’anno.",
+        "chars": 154,
+        "current": "Gratis: 0 €, senza abbonamento, senza carta. Solo 12,99 € al mese o 99 € all’anno. Famiglia 17,99 € al mese o 139 € all’anno. Prezzi finali, nessuna IVA ai sensi del § 19 UStG tedesco.",
+        "current_chars": 184,
+        "claims": "C-10, C-12"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/plans",
+        "description": "Tarifas para o seu agregado: Grátis por 0 €, sem subscrição nem cartão. Solo 12,99 € por mês ou 99 € por ano. Família 17,99 € por mês ou 139 € por ano.",
+        "chars": 151,
+        "current": "Grátis: 0 €, sem subscrição, sem cartão. Solo 12,99 € por mês ou 99 € por ano. Família 17,99 € por mês ou 139 € por ano. Preços finais, sem IVA ao abrigo do § 19 UStG alemão.",
+        "current_chars": 174,
+        "claims": "C-10, C-12"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/plans",
+        "description": "Tarieven voor uw huishouden: Gratis voor € 0, zonder abonnement of kaart. Solo € 12,99 per maand of € 99 per jaar. Gezin € 17,99 p/m of € 139 per jaar.",
+        "chars": 151,
+        "current": "Gratis: € 0, geen abonnement, geen kaart. Solo € 12,99 per maand of € 99 per jaar. Gezin € 17,99 per maand of € 139 per jaar. Eindprijzen, geen btw volgens § 19 UStG.",
+        "current_chars": 166,
+        "claims": "C-10, C-12"
+      },
+      "da": {
+        "url": "https://www.westara.io/da/plans",
+        "description": "Planer til husstanden: Gratis til 0 €, uden abonnement og kort. Solo 12,99 € om måneden eller 99 € om året. Familie 17,99 € om måneden eller 139 € om året.",
+        "chars": 155,
+        "current": "Gratis: 0 €, uden abonnement, uden kort. Solo 12,99 € om måneden eller 99 € om året. Familie 17,99 € om måneden eller 139 € om året. Slutpriser, ingen moms efter tysk § 19 UStG.",
+        "current_chars": 177,
+        "claims": "C-10, C-12"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/plans",
+        "description": "Pakiety dla domu: Za darmo za 0 €, bez abonamentu i karty. Solo 12,99 € miesięcznie lub 99 € rocznie. Rodzina 17,99 € miesięcznie lub 139 € rocznie.",
+        "chars": 148,
+        "current": "Za darmo: 0 €, bez abonamentu, bez karty. Solo 12,99 € miesięcznie lub 99 € rocznie. Rodzina 17,99 € miesięcznie lub 139 € rocznie. Ceny końcowe, bez VAT na podstawie § 19 UStG.",
+        "current_chars": 177,
+        "claims": "C-10, C-12"
+      },
+      "el": {
+        "url": "https://www.westara.io/el/plans",
+        "description": "Πακέτα για το νοικοκυριό: Δωρεάν 0 €, χωρίς συνδρομή και κάρτα. Solo 12,99 € τον μήνα ή 99 € τον χρόνο. Οικογένεια 17,99 € τον μήνα ή 139 € τον χρόνο.",
+        "chars": 150,
+        "current": "Δωρεάν: 0 €, χωρίς συνδρομή, χωρίς κάρτα. Solo 12,99 € τον μήνα ή 99 € τον χρόνο. Οικογένεια 17,99 € τον μήνα ή 139 € τον χρόνο. Τελικές τιμές, χωρίς ΦΠΑ κατά το γερμανικό § 19 UStG.",
+        "current_chars": 182,
+        "claims": "C-10, C-12"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/plans",
+        "description": "Тарифы для вашей семьи: Бесплатно — 0 €, без подписки и карты. Solo 12,99 € в месяц или 99 € в год. Семья 17,99 € в месяц или 139 € в год. Конечные цены.",
+        "chars": 153,
+        "current": "Бесплатно: 0 €, без подписки, без карты. Solo 12,99 € в месяц или 99 € в год. Семья 17,99 € в месяц или 139 € в год. Конечные цены, без НДС по § 19 UStG.",
+        "current_chars": 153,
+        "claims": "C-10, C-12"
+      }
+    },
+    "/help": {
+      "en": {
+        "url": "https://www.westara.io/help",
+        "description": "Westara help: step-by-step guides to your household budget, wealth overview, CSV/CAMT import, plans, two-factor sign-in and export. No account needed.",
+        "chars": 150,
+        "current": "Guides to the household budget, the wealth overview, plans, and security. Readable without an account.",
+        "current_chars": 102,
+        "claims": "E-04 (partial), C-03, C-07"
+      },
+      "de": {
+        "url": "https://www.westara.io/de/help",
+        "description": "Hilfe zu Westara: Anleitungen zu Haushaltsbudget, Vermögensübersicht, Import per CSV/CAMT, Tarifen, Zwei-Faktor-Login und Export. Ohne Anmeldung lesbar.",
+        "chars": 152,
+        "current": "Anleitungen zu Haushaltsbuch, Vermögensübersicht, Tarifen und Sicherheit. Ohne Anmeldung lesbar.",
+        "current_chars": 96,
+        "claims": "E-04 (partial), C-03, C-07"
+      },
+      "es": {
+        "url": "https://www.westara.io/es/help",
+        "description": "Ayuda de Westara: guías sobre presupuesto del hogar, vista del patrimonio, importación CSV/CAMT, tarifas, acceso en dos pasos y exportación. Sin cuenta.",
+        "chars": 152,
+        "current": "Guías sobre el presupuesto del hogar, la vista del patrimonio, las tarifas y la seguridad. Legibles sin cuenta.",
+        "current_chars": 111,
+        "claims": "E-04 (partial), C-03, C-07"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/help",
+        "description": "Aide Westara : guides sur le budget du foyer, la vue du patrimoine, l’import CSV/CAMT, les offres, la double authentification et l’export. Sans compte.",
+        "chars": 151,
+        "current": "Des guides sur le budget du foyer, la vue du patrimoine, les offres et la sécurité. Lisibles sans compte.",
+        "current_chars": 105,
+        "claims": "E-04 (partial), C-03, C-07"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/help",
+        "description": "Guida di Westara: istruzioni su bilancio familiare, panoramica del patrimonio, import CSV/CAMT, tariffe, accesso a due fattori ed export. Senza account.",
+        "chars": 152,
+        "current": "Guide al bilancio familiare, alla panoramica del patrimonio, alle tariffe e alla sicurezza. Leggibili senza un account.",
+        "current_chars": 119,
+        "claims": "E-04 (partial), C-03, C-07"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/help",
+        "description": "Ajuda da Westara: guias sobre orçamento familiar, vista do património, importação CSV/CAMT, tarifas, início de sessão em dois passos e exportação.",
+        "chars": 146,
+        "current": "Guias sobre o orçamento do agregado, a vista do património, as tarifas e a segurança. Legíveis sem conta.",
+        "current_chars": 105,
+        "claims": "E-04 (partial), C-03, C-07"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/help",
+        "description": "Hulp bij Westara: uitleg over huishoudbudget, vermogensoverzicht, import via CSV/CAMT, tarieven, inloggen in twee stappen en export. Zonder account.",
+        "chars": 148,
+        "current": "Uitleg over het huishoudboek, het vermogensoverzicht, de tarieven en de beveiliging. Leesbaar zonder account.",
+        "current_chars": 109,
+        "claims": "E-04 (partial), C-03, C-07"
+      },
+      "da": {
+        "url": "https://www.westara.io/da/help",
+        "description": "Hjælp til Westara: vejledninger om husstandsbudget, formueoverblik, import via CSV/CAMT, planer, to-faktor-login og eksport. Kan læses uden konto.",
+        "chars": 146,
+        "current": "Vejledninger til husholdningsbudget, formueoverblik, planer og sikkerhed. Læsbare uden konto.",
+        "current_chars": 93,
+        "claims": "E-04 (partial), C-03, C-07"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/help",
+        "description": "Pomoc Westara: poradniki o budżecie domowym, przeglądzie majątku, imporcie CSV/CAMT, pakietach, logowaniu dwuetapowym i eksporcie. Bez zakładania konta.",
+        "chars": 152,
+        "current": "Poradniki o budżecie domowym, przeglądzie majątku, pakietach i bezpieczeństwie. Czytelne bez konta.",
+        "current_chars": 99,
+        "claims": "E-04 (partial), C-03, C-07"
+      },
+      "el": {
+        "url": "https://www.westara.io/el/help",
+        "description": "Βοήθεια Westara: οδηγοί για προϋπολογισμό νοικοκυριού, εικόνα περιουσίας, εισαγωγή CSV/CAMT, πακέτα, σύνδεση δύο παραγόντων και εξαγωγή. Χωρίς λογαριασμό.",
+        "chars": 154,
+        "current": "Οδηγοί για τον προϋπολογισμό του νοικοκυριού, την εικόνα περιουσίας, τα πακέτα και την ασφάλεια. Διαβάζονται χωρίς λογαριασμό.",
+        "current_chars": 126,
+        "claims": "E-04 (partial), C-03, C-07"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/help",
+        "description": "Справка Westara: инструкции по семейному бюджету, обзору капитала, импорту CSV/CAMT, тарифам, двухфакторному входу и экспорту. Без учётной записи.",
+        "chars": 146,
+        "current": "Руководства по домашнему бюджету, обзору капитала, тарифам и безопасности. Читаются без учётной записи.",
+        "current_chars": 103,
+        "claims": "E-04 (partial), C-03, C-07"
+      }
+    },
+    "/developers": {
+      "en": {
+        "url": "https://www.westara.io/developers",
+        "description": "Westara for developers: connect your own MCP client with read-only access. OAuth 2.1 with PKCE, you pick the scopes and can revoke access in the app.",
+        "chars": 149,
+        "current": "Remote Streamable HTTP MCP server for Westara Software. OAuth 2.1 with PKCE, read-only, twelve scopes.",
+        "current_chars": 102,
+        "claims": "C-21"
+      },
+      "de": {
+        "url": "https://www.westara.io/de/developers",
+        "description": "Westara für Entwickler: Verbinde deinen eigenen MCP-Client, nur mit Leserechten. OAuth 2.1 mit PKCE, du wählst die Bereiche und widerrufst in der App.",
+        "chars": 150,
+        "current": "Entfernter Streamable-HTTP-MCP-Server für Westara Software. OAuth 2.1 mit PKCE, nur lesen, zwölf Berechtigungen.",
+        "current_chars": 112,
+        "claims": "C-21"
+      },
+      "es": {
+        "url": "https://www.westara.io/es/developers",
+        "description": "Westara para desarrolladores: conecte su propio cliente MCP solo con lectura. OAuth 2.1 con PKCE; usted elige los permisos y los revoca en la app.",
+        "chars": 146,
+        "current": "Remote Streamable HTTP MCP server for Westara Software. OAuth 2.1 with PKCE, read-only, twelve scopes.",
+        "current_chars": 102,
+        "claims": "C-21",
+        "notes": "current = EN fallback"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/developers",
+        "description": "Westara pour les développeurs : connectez votre client MCP en lecture seule. OAuth 2.1 avec PKCE, vous choisissez les accès et les révoquez dans l’app.",
+        "chars": 151,
+        "current": "Remote Streamable HTTP MCP server for Westara Software. OAuth 2.1 with PKCE, read-only, twelve scopes.",
+        "current_chars": 102,
+        "claims": "C-21",
+        "notes": "current = EN fallback"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/developers",
+        "description": "Westara per sviluppatori: colleghi il Suo client MCP con accesso in sola lettura. OAuth 2.1 con PKCE, Lei sceglie i permessi e li revoca nell’app.",
+        "chars": 146,
+        "current": "Remote Streamable HTTP MCP server for Westara Software. OAuth 2.1 with PKCE, read-only, twelve scopes.",
+        "current_chars": 102,
+        "claims": "C-21",
+        "notes": "current = EN fallback"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/developers",
+        "description": "Westara para programadores: ligue o seu próprio cliente MCP apenas com acesso de leitura. OAuth 2.1 com PKCE; escolhe as permissões e revoga-as na app.",
+        "chars": 151,
+        "current": "Remote Streamable HTTP MCP server for Westara Software. OAuth 2.1 with PKCE, read-only, twelve scopes.",
+        "current_chars": 102,
+        "claims": "C-21",
+        "notes": "current = EN fallback"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/developers",
+        "description": "Westara voor ontwikkelaars: koppel uw eigen MCP-client met alleen leesrechten. OAuth 2.1 met PKCE, u kiest de rechten en trekt ze in de app weer in.",
+        "chars": 148,
+        "current": "Remote Streamable HTTP MCP server for Westara Software. OAuth 2.1 with PKCE, read-only, twelve scopes.",
+        "current_chars": 102,
+        "claims": "C-21",
+        "notes": "current = EN fallback"
+      },
+      "da": {
+        "url": "https://www.westara.io/da/developers",
+        "description": "Westara for udviklere: forbind din egen MCP-klient med kun læseadgang. OAuth 2.1 med PKCE, du vælger områderne og kan tilbagekalde adgangen i appen.",
+        "chars": 148,
+        "current": "Remote Streamable HTTP MCP server for Westara Software. OAuth 2.1 with PKCE, read-only, twelve scopes.",
+        "current_chars": 102,
+        "claims": "C-21",
+        "notes": "current = EN fallback"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/developers",
+        "description": "Westara dla deweloperów: podłącz własnego klienta MCP tylko z prawem odczytu. OAuth 2.1 z PKCE, sam wybierasz zakresy i cofasz dostęp w aplikacji.",
+        "chars": 146,
+        "current": "Remote Streamable HTTP MCP server for Westara Software. OAuth 2.1 with PKCE, read-only, twelve scopes.",
+        "current_chars": 102,
+        "claims": "C-21",
+        "notes": "current = EN fallback"
+      },
+      "el": {
+        "url": "https://www.westara.io/el/developers",
+        "description": "Westara για προγραμματιστές: συνδέστε τον δικό σας MCP client μόνο για ανάγνωση. OAuth 2.1 με PKCE, επιλέγετε δικαιώματα και τα ανακαλείτε στην εφαρμογή.",
+        "chars": 153,
+        "current": "Remote Streamable HTTP MCP server for Westara Software. OAuth 2.1 with PKCE, read-only, twelve scopes.",
+        "current_chars": 102,
+        "claims": "C-21",
+        "notes": "current = EN fallback"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/developers",
+        "description": "Westara для разработчиков: подключите свой MCP-клиент только с правом чтения. OAuth 2.1 с PKCE, вы сами выбираете доступы и отзываете их в приложении.",
+        "chars": 150,
+        "current": "Remote Streamable HTTP MCP server for Westara Software. OAuth 2.1 with PKCE, read-only, twelve scopes.",
+        "current_chars": 102,
+        "claims": "C-21",
+        "notes": "current = EN fallback"
+      }
+    },
+    "/security": {
+      "en": {
+        "url": "https://www.westara.io/security",
+        "description": "Westara only reads. Your money stays where it is. Not a bank, and not investment, tax, or legal advice.",
+        "chars": 103,
+        "current": "Westara only reads. Your money stays where it is. Not a bank, and not investment, tax, or legal advice.",
+        "current_chars": 103,
+        "claims": "C-08, C-03, C-04",
+        "notes": "Kept C-08 text from #372 (newer, already approved). The 30.11 pack text was not applied."
+      },
+      "de": {
+        "url": "https://www.westara.io/de/security",
+        "description": "Westara liest nur. Dein Geld bleibt, wo es ist. Kein Bank-, Anlage-, Steuer- oder Rechtsrat.",
+        "chars": 92,
+        "current": "Westara liest nur. Dein Geld bleibt, wo es ist. Kein Bank-, Anlage-, Steuer- oder Rechtsrat.",
+        "current_chars": 92,
+        "claims": "C-08, C-03, C-04",
+        "notes": "Kept C-08 text from #372 (newer, already approved). The 30.11 pack text was not applied."
+      },
+      "es": {
+        "url": "https://www.westara.io/es/security",
+        "description": "Seguridad en Westara: lee y nunca transfiere dinero. Acceso en dos pasos opcional en todas las tarifas, cartera solo de lectura, sin asesoramiento.",
+        "chars": 147,
+        "current": "Westara lee y no transfiere dinero. No es un banco, ni asesoramiento de inversión, fiscal o jurídico.",
+        "current_chars": 101,
+        "claims": "C-08, C-03, C-04"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/security",
+        "description": "Sécurité chez Westara : lire, jamais virer. Double authentification facultative dans chaque offre, titres en lecture seule, aucun conseil en placement.",
+        "chars": 151,
+        "current": "Westara lit et ne fait pas de virement. Ce n’est pas une banque, ni un conseil en placement, fiscal ou juridique.",
+        "current_chars": 113,
+        "claims": "C-08, C-03, C-04"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/security",
+        "description": "Sicurezza in Westara: legge e non trasferisce denaro. Accesso a due fattori facoltativo in ogni tariffa, titoli in sola lettura, nessuna consulenza.",
+        "chars": 148,
+        "current": "Westara legge e non trasferisce denaro. Non è una banca, né consulenza di investimento, fiscale o legale.",
+        "current_chars": 105,
+        "claims": "C-08, C-03, C-04"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/security",
+        "description": "Segurança na Westara: lê e nunca transfere dinheiro. Início de sessão em dois passos opcional em todas as tarifas, títulos só de leitura.",
+        "chars": 137,
+        "current": "A Westara lê e não transfere dinheiro. Não é um banco, nem aconselhamento de investimento, fiscal ou jurídico.",
+        "current_chars": 110,
+        "claims": "C-08, C-03, C-04"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/security",
+        "description": "Beveiliging bij Westara: lezen, nooit overmaken. Optioneel inloggen in twee stappen in elk tarief, beleggingen alleen-lezen, geen beleggingsadvies.",
+        "chars": 147,
+        "current": "Westara leest en maakt geen geld over. Geen bank-, beleggings-, belasting- of juridisch advies.",
+        "current_chars": 95,
+        "claims": "C-08, C-03, C-04"
+      },
+      "da": {
+        "url": "https://www.westara.io/da/security",
+        "description": "Sikkerhed i Westara: læser og overfører aldrig penge. Valgfrit to-faktor-login i alle planer, depot kun med læseadgang, ingen investeringsrådgivning.",
+        "chars": 149,
+        "current": "Westara læser og overfører ikke penge. Ikke en bank og ikke investerings-, skatte- eller juridisk rådgivning.",
+        "current_chars": 109,
+        "claims": "C-08, C-03, C-04"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/security",
+        "description": "Bezpieczeństwo w Westara: odczyt, nigdy przelew. Opcjonalne logowanie dwuetapowe w każdym pakiecie, portfel tylko do odczytu, bez doradztwa inwestycyjnego.",
+        "chars": 155,
+        "current": "Westara czyta i nie przelewa pieniędzy. To nie jest bank ani doradztwo inwestycyjne, podatkowe lub prawne.",
+        "current_chars": 106,
+        "claims": "C-08, C-03, C-04",
+        "notes": "First fetch failed (transient); refetched OK."
+      },
+      "el": {
+        "url": "https://www.westara.io/el/security",
+        "description": "Ασφάλεια στη Westara: διαβάζει, δεν μεταφέρει χρήματα. Προαιρετική σύνδεση δύο παραγόντων σε κάθε πακέτο, χαρτοφυλάκιο μόνο για ανάγνωση.",
+        "chars": 137,
+        "current": "Η Westara διαβάζει και δεν μεταφέρει χρήματα. Δεν είναι τράπεζα, ούτε επενδυτική, φορολογική ή νομική συμβουλή.",
+        "current_chars": 111,
+        "claims": "C-08, C-03, C-04"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/security",
+        "description": "Безопасность в Westara: только чтение, без переводов денег. Двухфакторный вход по желанию в любом тарифе, портфель только для чтения, без советов.",
+        "chars": 146,
+        "current": "Westara читает и не переводит деньги. Это не банк и не инвестиционная, налоговая или юридическая консультация.",
+        "current_chars": 110,
+        "claims": "C-08, C-03, C-04"
+      }
+    },
+    "/press": {
+      "en": {
+        "url": "https://www.westara.io/press",
+        "description": "Westara press kit: short and medium boilerplates, product facts, logos and the rules for naming and describing Westara Software correctly in your coverage.",
+        "chars": 155,
+        "current": "Boilerplates, facts, logos and the rules for representing Westara accurately.",
+        "current_chars": 77,
+        "claims": "— (page topic)"
+      },
+      "de": {
+        "url": "https://www.westara.io/de/press",
+        "description": "Pressebereich von Westara: Kurztexte in zwei Längen, Fakten zum Produkt, Logos und die Regeln, wie du Westara Software in Berichten richtig benennst.",
+        "chars": 149,
+        "current": "Kurztexte, Fakten, Logos und Regeln, um Westara korrekt darzustellen.",
+        "current_chars": 69,
+        "claims": "— (page topic)"
+      },
+      "es": {
+        "url": "https://www.westara.io/es/press",
+        "description": "Sala de prensa de Westara: textos breves y medios, datos del producto, logotipos y las reglas para nombrar y describir correctamente Westara Software.",
+        "chars": 150,
+        "current": "Textos breves, datos, logos y las reglas para presentar Westara con precisión.",
+        "current_chars": 78,
+        "claims": "— (page topic)"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/press",
+        "description": "Espace presse Westara : textes de présentation courts et moyens, faits sur le produit, logos et règles pour citer et décrire correctement Westara Software.",
+        "chars": 155,
+        "current": "Textes courts, faits, logos et règles pour présenter Westara correctement.",
+        "current_chars": 74,
+        "claims": "— (page topic)"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/press",
+        "description": "Area stampa di Westara: testi di presentazione brevi e medi, dati sul prodotto, loghi e le regole per citare e descrivere correttamente Westara Software.",
+        "chars": 153,
+        "current": "Testi brevi, fatti, loghi e regole per presentare Westara in modo corretto.",
+        "current_chars": 75,
+        "claims": "— (page topic)"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/press",
+        "description": "Área de imprensa da Westara: textos de apresentação curtos e médios, factos do produto, logótipos e regras para referir corretamente a Westara Software.",
+        "chars": 152,
+        "current": "Textos-base, factos, logótipos e as regras para representar a Westara com rigor.",
+        "current_chars": 80,
+        "claims": "— (page topic)"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/press",
+        "description": "Persruimte van Westara: korte en middellange teksten, feiten over het product, logo’s en de regels om Westara Software correct te noemen en te beschrijven.",
+        "chars": 155,
+        "current": "Korte teksten, feiten, logo’s en de regels om Westara juist weer te geven.",
+        "current_chars": 74,
+        "claims": "— (page topic)"
+      },
+      "da": {
+        "url": "https://www.westara.io/da/press",
+        "description": "Westaras presseside: korte og mellemlange tekster, fakta om produktet, logoer og reglerne for, hvordan du omtaler Westara Software korrekt i dine artikler.",
+        "chars": 155,
+        "current": "Standardtekster, fakta, logoer og reglerne for at gengive Westara korrekt.",
+        "current_chars": 74,
+        "claims": "— (page topic)"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/press",
+        "description": "Strefa prasowa Westara: krótkie i średnie opisy, fakty o produkcie, logotypy oraz zasady, jak poprawnie nazywać i opisywać Westara Software w tekstach.",
+        "chars": 151,
+        "current": "Notki, fakty, znaki i zasady, jak opisywać Westara zgodnie z prawdą.",
+        "current_chars": 68,
+        "claims": "— (page topic)"
+      },
+      "el": {
+        "url": "https://www.westara.io/el/press",
+        "description": "Γωνιά Τύπου της Westara: σύντομα και μεσαία κείμενα, στοιχεία για το προϊόν, λογότυπα και οι κανόνες για τη σωστή αναφορά στη Westara Software.",
+        "chars": 143,
+        "current": "Έτοιμα κείμενα, γεγονότα, λογότυπα και οι κανόνες για να παρουσιάζεται η Westara σωστά.",
+        "current_chars": 87,
+        "claims": "— (page topic)"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/press",
+        "description": "Пресс-центр Westara: короткие и средние тексты о компании, факты о продукте, логотипы и правила, как правильно называть и описывать Westara Software.",
+        "chars": 149,
+        "current": "Тексты о компании, факты, логотипы и правила корректного представления Westara.",
+        "current_chars": 79,
+        "claims": "— (page topic)"
+      }
+    },
+    "/sample-household": {
+      "en": {
+        "url": "https://www.westara.io/sample-household",
+        "description": "A sample household in Westara: Miriam and Stefan bring accounts, portfolio and budget into one picture, from Sunday night to Monday morning. Sample data.",
+        "chars": 153,
+        "current": "Miriam and Stefan, two kids, two banks, a portfolio and a mortgage: how one household gets to one picture every morning in Westara Software. All figures are sample data.",
+        "current_chars": 169,
+        "claims": "E-02; R-09 (sample data labelled)"
+      },
+      "de": {
+        "url": "https://www.westara.io/de/sample-household",
+        "description": "Ein Beispielhaushalt in Westara: Miriam und Stefan bringen Konten, Depot und Budget in ein Bild, von Sonntagabend bis Montagmorgen. Alles Beispieldaten.",
+        "chars": 152,
+        "current": "Miriam und Stefan, zwei Kinder, zwei Banken, ein Depot und eine Baufinanzierung: So kommt ein Haushalt in Westara Software zu einem Bild am Morgen. Alle Zahlen sind Beispieldaten.",
+        "current_chars": 179,
+        "claims": "E-02; R-09 (sample data labelled)"
+      },
+      "es": {
+        "url": "https://www.westara.io/es/sample-household",
+        "description": "Un hogar de ejemplo en Westara: Miriam y Stefan reúnen cuentas, cartera y presupuesto en una imagen, del domingo por la noche al lunes. Datos de ejemplo.",
+        "chars": 153,
+        "current": "Miriam y Stefan, dos hijos, dos bancos, una cuenta de valores y una hipoteca: así llega un hogar a un resumen de la mañana en Westara Software. Todas las cifras son Datos de ejemplo.",
+        "current_chars": 182,
+        "claims": "E-02; R-09 (sample data labelled)"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/sample-household",
+        "description": "Un foyer d’exemple dans Westara : Miriam et Stefan réunissent comptes, titres et budget en une image, du dimanche soir au lundi matin. Données fictives.",
+        "chars": 152,
+        "current": "Miriam et Stefan, deux enfants, deux banques, un compte-titres et un prêt immobilier : comment un foyer arrive à un aperçu du matin dans Westara Software. Tous les chiffres sont des données d’exemple.",
+        "current_chars": 200,
+        "claims": "E-02; R-09 (sample data labelled)"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/sample-household",
+        "description": "Una famiglia di esempio in Westara: Miriam e Stefan riuniscono conti, titoli e budget in un quadro, dalla domenica sera al lunedì. Dati di esempio.",
+        "chars": 147,
+        "current": "Miriam e Stefan, due figli, due banche, un conto titoli e un mutuo: così una famiglia arriva al quadro del mattino in Westara Software. Dati di esempio.",
+        "current_chars": 152,
+        "claims": "E-02; R-09 (sample data labelled)"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/sample-household",
+        "description": "Um agregado de exemplo na Westara: Miriam e Stefan juntam contas, títulos e orçamento numa imagem, de domingo à noite a segunda. Dados de exemplo.",
+        "chars": 146,
+        "current": "Miriam e Stefan, dois filhos, dois bancos, uma conta de títulos e um crédito habitação: assim é que um agregado chega a um panorama de manhã na Westara Software. Todos os valores são dados de exemplo.",
+        "current_chars": 200,
+        "claims": "E-02; R-09 (sample data labelled)"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/sample-household",
+        "description": "Een voorbeeldhuishouden in Westara: Miriam en Stefan zetten rekeningen, beleggingen en budget in één beeld, van zondagavond tot maandag. Voorbeelddata.",
+        "chars": 151,
+        "current": "Miriam en Stefan, twee kinderen, twee banken, een effectenrekening en een hypotheek: zo komt een huishouden in Westara Software tot één beeld in de ochtend. Alle cijfers zijn voorbeelddata.",
+        "current_chars": 189,
+        "claims": "E-02; R-09 (sample data labelled)"
+      },
+      "da": {
+        "url": "https://www.westara.io/da/sample-household",
+        "description": "En eksempelhusstand i Westara: Miriam og Stefan samler konti, depot og budget i ét billede, fra søndag aften til mandag morgen. Alle tal er eksempeldata.",
+        "chars": 153,
+        "current": "Miriam og Stefan, to børn, to banker, en depotkonto og et boliglån: sådan samler en husstand i Westara Software sig til ét billede om morgenen. Alle tal er eksempeldata.",
+        "current_chars": 169,
+        "claims": "E-02; R-09 (sample data labelled)"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/sample-household",
+        "description": "Przykładowy dom w Westara: Miriam i Stefan zbierają konta, portfel i budżet w jeden obraz, od niedzielnego wieczoru do poniedziałku. Dane przykładowe.",
+        "chars": 150,
+        "current": "Miriam i Stefan, dwoje dzieci, dwa banki, rachunek maklerski i kredyt mieszkaniowy: tak jedno gospodarstwo dochodzi w Westara Software do obrazu o poranku. Wszystkie liczby to Dane przykładowe.",
+        "current_chars": 193,
+        "claims": "E-02; R-09 (sample data labelled)"
+      },
+      "el": {
+        "url": "https://www.westara.io/el/sample-household",
+        "description": "Ένα παράδειγμα νοικοκυριού στη Westara: η Miriam και ο Stefan βάζουν λογαριασμούς, χαρτοφυλάκιο και προϋπολογισμό σε μία εικόνα. Όλα είναι δείγματα.",
+        "chars": 148,
+        "current": "Η Miriam και ο Stefan, δύο παιδιά, δύο τράπεζες, ένα χαρτοφυλάκιο και ένα στεγαστικό: πώς ένα νοικοκυριό φτάνει σε μία εικόνα κάθε πρωί στη Westara Software. Όλα τα νούμερα είναι ενδεικτικά δεδομένα.",
+        "current_chars": 199,
+        "claims": "E-02; R-09 (sample data labelled)"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/sample-household",
+        "description": "Пример семьи в Westara: Мириам и Штефан собирают счета, портфель и бюджет в одну картину — с вечера воскресенья до утра понедельника. Все данные условные.",
+        "chars": 154,
+        "current": "Мириам и Штефан, двое детей, два банка, депо и ипотека: как одна семья получает одну картину каждое утро в Westara Software. Все цифры — примерные данные.",
+        "current_chars": 154,
+        "claims": "E-02; R-09 (sample data labelled)"
+      }
+    },
+    "/haushaltsbuch-app": {
+      "de": {
+        "url": "https://www.westara.io/de/haushaltsbuch-app",
+        "description": "Haushaltsbuch-App für Paare und Familien: dein Budget, dazu Konten und Depot des Haushalts in einer Zahl. Import per CSV/CAMT, 34 Tage Solo gratis testen.",
+        "chars": 154,
+        "current": "Haushaltsbuch App für den ganzen Haushalt: Konten, Depot und Budget an einem Ort. 34 Tage Solo testen, ohne Karte.",
+        "current_chars": 114,
+        "claims": "E-02, E-04 (partial), C-11"
+      }
+    },
+    "/net-worth-tracker-europe": {
+      "en": {
+        "url": "https://www.westara.io/net-worth-tracker-europe",
+        "description": "Your household’s accounts and portfolio in one number, in your base currency. Plus your budget. Read, do not transfer. No ads. We don't sell your data.",
+        "chars": 151,
+        "current": "Your household’s accounts and portfolio in one number, in your base currency. Plus your budget. Read, do not transfer. No ads. We don't sell your data.",
+        "current_chars": 151,
+        "claims": "E-02, E-04 (partial), C-11"
+      }
+    },
+    "/news": {
+      "en": {
+        "url": "https://www.westara.io/news",
+        "description": "Westara news: everything we have shipped lately, newest first. Every change comes with its date, and only what is already in the app, never announcements.",
+        "chars": 154,
+        "current": "What we shipped in Westara Software lately, newest first. Every change dated, only what is already there.",
+        "current_chars": 105,
+        "claims": "— (page topic)",
+        "notes": "EN /news 307-redirects to /changelog today; this text applies only if /news gets its own EN page."
+      },
+      "de": {
+        "url": "https://www.westara.io/de/news",
+        "description": "Neuigkeiten von Westara: alles, was wir zuletzt ausgeliefert haben, neueste zuerst. Jede Änderung mit Datum, nur was schon in der App ist.",
+        "chars": 138,
+        "current": "Was wir zuletzt in Westara Software ausgeliefert haben, neueste zuerst. Jede Änderung mit Datum, nur was schon da ist.",
+        "current_chars": 118,
+        "claims": "— (page topic)"
+      },
+      "es": {
+        "url": "https://www.westara.io/es/news",
+        "description": "Novedades de Westara: todo lo que hemos publicado últimamente, lo más reciente primero. Cada cambio con su fecha y solo lo que ya está en la app.",
+        "chars": 145,
+        "current": "Lo último que hemos publicado en Westara Software, lo más nuevo primero. Cada cambio con fecha, solo lo que ya está.",
+        "current_chars": 116,
+        "claims": "— (page topic)"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/news",
+        "description": "Actualités Westara : tout ce que nous avons livré récemment, du plus récent au plus ancien. Chaque changement est daté, seulement ce qui est déjà là.",
+        "chars": 149,
+        "current": "Ce que nous avons livré récemment dans Westara Software, le plus récent d’abord. Chaque changement est daté, seulement ce qui est déjà là.",
+        "current_chars": 138,
+        "claims": "— (page topic)"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/news",
+        "description": "Novità di Westara: tutto ciò che abbiamo rilasciato di recente, dal più nuovo. Ogni modifica con la sua data, solo ciò che è già nell’app, nessun annuncio.",
+        "chars": 155,
+        "current": "Che cosa abbiamo messo in Westara Software di recente, prima il più nuovo. Ogni modifica ha una data, solo ciò che c’è già.",
+        "current_chars": 123,
+        "claims": "— (page topic)"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/news",
+        "description": "Novidades da Westara: tudo o que lançámos recentemente, do mais novo para o mais antigo. Cada alteração com data, só o que já está na app, sem anúncios.",
+        "chars": 152,
+        "current": "O que lançámos há pouco na Westara Software, o mais recente primeiro. Cada alteração com data, só o que já está lá.",
+        "current_chars": 115,
+        "claims": "— (page topic)"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/news",
+        "description": "Nieuws van Westara: alles wat we onlangs hebben uitgebracht, nieuwste eerst. Elke wijziging met datum, alleen wat al in de app zit, geen aankondigingen.",
+        "chars": 152,
+        "current": "Wat we laatst in Westara Software hebben uitgebracht, nieuwste eerst. Elke wijziging met datum, alleen wat er al is.",
+        "current_chars": 116,
+        "claims": "— (page topic)"
+      },
+      "da": {
+        "url": "https://www.westara.io/da/news",
+        "description": "Nyheder fra Westara: alt, hvad vi har udgivet for nylig, nyeste først. Hver ændring med dato og kun det, der allerede er i appen, aldrig bebudelser.",
+        "chars": 148,
+        "current": "Det, vi senest har udgivet i Westara Software, nyeste først. Hver ændring med dato, kun det, der allerede er der.",
+        "current_chars": 113,
+        "claims": "— (page topic)"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/news",
+        "description": "Nowości w Westara: wszystko, co ostatnio wdrożyliśmy, od najnowszych. Każda zmiana z datą i tylko to, co już jest w aplikacji, bez zapowiedzi na wyrost.",
+        "chars": 152,
+        "current": "Co ostatnio wydaliśmy w Westara Software, najpierw najnowsze. Każda zmiana z datą, tylko to, co już jest.",
+        "current_chars": 105,
+        "claims": "— (page topic)"
+      },
+      "el": {
+        "url": "https://www.westara.io/el/news",
+        "description": "Νέα της Westara: ό,τι κυκλοφορήσαμε πρόσφατα, πρώτα τα νεότερα. Κάθε αλλαγή με ημερομηνία, μόνο όσα υπάρχουν ήδη στην εφαρμογή, χωρίς ανακοινώσεις.",
+        "chars": 147,
+        "current": "Τι παραδώσαμε τελευταία στη Westara Software, τα νεότερα πρώτα. Κάθε αλλαγή με ημερομηνία, μόνο ό,τι υπάρχει ήδη.",
+        "current_chars": 113,
+        "claims": "— (page topic)"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/news",
+        "description": "Новости Westara: всё, что мы недавно выпустили, сначала самое новое. Каждое изменение с датой и только то, что уже есть в приложении, без анонсов.",
+        "chars": 146,
+        "current": "Что мы недавно выпустили в Westara Software, сначала новое. Каждое изменение с датой, только то, что уже работает.",
+        "current_chars": 114,
+        "claims": "— (page topic)"
+      }
+    },
+    "/changelog": {
+      "en": {
+        "url": "https://www.westara.io/changelog",
+        "description": "Westara changelog: dated improvements to the household budget, wealth overview, file import, and security and privacy. Filter by area to find what changed.",
+        "chars": 155,
+        "current": "What we improved lately. Only features that are live today.",
+        "current_chars": 59,
+        "claims": "— (page topic)"
+      },
+      "de": {
+        "url": "https://www.westara.io/de/changelog",
+        "description": "Changelog von Westara: datierte Verbesserungen an Haushaltsbudget, Vermögensübersicht, Datei-Import, Sicherheit und Datenschutz, nach Bereich filterbar.",
+        "chars": 152,
+        "current": "Was wir zuletzt verbessert haben. Nur Funktionen, die heute live sind.",
+        "current_chars": 70,
+        "claims": "— (page topic)"
+      },
+      "es": {
+        "url": "https://www.westara.io/es/changelog",
+        "description": "Registro de cambios de Westara: mejoras fechadas en presupuesto del hogar, vista del patrimonio, importación, seguridad y privacidad, por área.",
+        "chars": 143,
+        "current": "Lo que hemos mejorado últimamente. Solo funciones que están activas hoy.",
+        "current_chars": 72,
+        "claims": "— (page topic)"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/changelog",
+        "description": "Journal des modifications Westara : améliorations datées du budget du foyer, de la vue du patrimoine, de l’import et de la sécurité, par domaine.",
+        "chars": 145,
+        "current": "Ce que nous avons amélioré dernièrement. Seulement des fonctions qui sont en ligne aujourd'hui.",
+        "current_chars": 95,
+        "claims": "— (page topic)"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/changelog",
+        "description": "Registro modifiche di Westara: miglioramenti datati a bilancio familiare, panoramica del patrimonio, import, sicurezza e privacy, filtrabili per area.",
+        "chars": 150,
+        "current": "Che cosa abbiamo migliorato di recente. Solo funzioni attive oggi.",
+        "current_chars": 66,
+        "claims": "— (page topic)"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/changelog",
+        "description": "Registo de alterações da Westara: melhorias datadas no orçamento familiar, na vista do património, na importação e na segurança e privacidade, por área.",
+        "chars": 152,
+        "current": "O que melhorámos recentemente. Apenas funções que estão ativas hoje.",
+        "current_chars": 68,
+        "claims": "— (page topic)"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/changelog",
+        "description": "Changelog van Westara: gedateerde verbeteringen aan huishoudbudget, vermogensoverzicht, bestandsimport, beveiliging en privacy, per onderdeel.",
+        "chars": 142,
+        "current": "Wat we de laatste tijd hebben verbeterd. Alleen functies die vandaag live zijn.",
+        "current_chars": 79,
+        "claims": "— (page topic)"
+      },
+      "da": {
+        "url": "https://www.westara.io/da/changelog",
+        "description": "Westaras changelog: daterede forbedringer af husstandsbudget, formueoverblik, filimport, sikkerhed og privatliv. Filtrér efter område.",
+        "chars": 134,
+        "current": "Hvad vi senest har forbedret. Kun funktioner, der er live i dag.",
+        "current_chars": 64,
+        "claims": "— (page topic)"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/changelog",
+        "description": "Dziennik zmian Westara: datowane ulepszenia budżetu domowego, przeglądu majątku, importu plików, bezpieczeństwa i prywatności, z filtrem obszarów.",
+        "chars": 146,
+        "current": "Co ostatnio poprawiliśmy. Tylko funkcje, które działają dziś.",
+        "current_chars": 61,
+        "claims": "— (page topic)"
+      },
+      "el": {
+        "url": "https://www.westara.io/el/changelog",
+        "description": "Ιστορικό αλλαγών Westara: βελτιώσεις με ημερομηνία στον προϋπολογισμό, στην εικόνα περιουσίας, στην εισαγωγή αρχείων και στην ασφάλεια, ανά τομέα.",
+        "chars": 146,
+        "current": "Τι βελτιώσαμε τελευταία. Μόνο λειτουργίες που είναι ενεργές σήμερα.",
+        "current_chars": 67,
+        "claims": "— (page topic)"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/changelog",
+        "description": "Журнал изменений Westara: улучшения с датами для семейного бюджета, обзора капитала, импорта файлов, безопасности и приватности, с фильтром.",
+        "chars": 140,
+        "current": "Что мы улучшили в последнее время. Только функции, которые работают сегодня.",
+        "current_chars": 76,
+        "claims": "— (page topic)"
+      }
+    },
+    "/privacy": {
+      "en": {
+        "url": "https://www.westara.io/privacy",
+        "description": "Westara privacy policy: which personal data Westara GbR processes on the website and in the app, for which purposes, for how long, and your rights.",
+        "chars": 147,
+        "current": "Westara is built so household financial data stays private: other households can't see your data, and we never sell it. This notice explains personal data processing on the public website (www) and the SaaS product (app) under Articles 13 and 14 GDPR.",
+        "current_chars": 251,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "de": {
+        "url": "https://www.westara.io/de/privacy",
+        "description": "Datenschutzerklärung von Westara: welche personenbezogenen Daten die Westara GbR auf Website und in der App verarbeitet, wozu, wie lange, und Ihre Rechte.",
+        "chars": 154,
+        "current": "Westara ist so gebaut, dass Haushalts-Finanzdaten privat bleiben – andere Haushalte sehen Ihre Daten nicht, und wir verkaufen sie nie. Diese Erklärung informiert über die Verarbeitung personenbezogener Daten auf der Website (www) und im SaaS-Produkt (App) gemäß Art. 13 und 14 DSGVO.",
+        "current_chars": 283,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "es": {
+        "url": "https://www.westara.io/es/privacy",
+        "description": "Política de privacidad de Westara: qué datos personales trata Westara GbR en la web y en la app, con qué fines, durante cuánto tiempo y sus derechos.",
+        "chars": 149,
+        "current": "Westara está construido para que los datos financieros del hogar sigan siendo privados: otros hogares no pueden ver sus datos y nunca los vendemos. Este aviso explica el tratamiento de datos personales en el sitio público (www) y en el producto SaaS (app) conforme a los Art. 13 y Art. 14 del RGPD.",
+        "current_chars": 298,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/privacy",
+        "description": "Politique de confidentialité Westara : quelles données personnelles Westara GbR traite sur le site et dans l’app, pourquoi, combien de temps, vos droits.",
+        "chars": 153,
+        "current": "Westara est conçu pour que les données financières du foyer restent privées : les autres foyers ne voient pas vos données et nous ne les vendons jamais. Cette notice explique le traitement des données personnelles sur le site public (www) et le produit SaaS (app) au titre des articles 13 et 14 du RGPD.",
+        "current_chars": 303,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/privacy",
+        "description": "Informativa privacy di Westara: quali dati personali Westara GbR tratta sul sito e nell’app, per quali finalità, per quanto tempo e i Suoi diritti.",
+        "chars": 147,
+        "current": "Westara è costruito perché i dati finanziari del nucleo familiare restino privati: altre famiglie non possono vedere i Suoi dati e non li vendiamo mai. La presente informativa spiega il trattamento dei dati personali sul sito pubblico (www) e sul prodotto SaaS (app) ai sensi dell’Art. 13 e dell’Art. 14 GDPR.",
+        "current_chars": 309,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/privacy",
+        "description": "Política de privacidade da Westara: que dados pessoais a Westara GbR trata no site e na app, para que fins, durante quanto tempo e os seus direitos.",
+        "chars": 148,
+        "current": "A Westara é construída para que os dados financeiros do agregado permaneçam privados: outros agregados familiares não podem ver os seus dados e nunca os vendemos. Este aviso explica o tratamento de dados pessoais no sítio público (www) e no produto SaaS (aplicação) ao abrigo dos artigos 13 e 14 do GDPR.",
+        "current_chars": 304,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/privacy",
+        "description": "Privacyverklaring van Westara: welke persoonsgegevens Westara GbR op de website en in de app verwerkt, waarvoor, hoe lang, en welke rechten u heeft.",
+        "chars": 148,
+        "current": "Westara is zo gebouwd dat financiële gegevens van het huishouden blijven privé – andere huishoudens kunnen uw gegevens niet zien en wij verkopen ze nooit. Deze verklaring licht de verwerking van persoonsgegevens toe op de openbare website (www) en in het SaaS-product (app) volgens de artikelen 13 en 14 AVG.",
+        "current_chars": 308,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "da": {
+        "url": "https://www.westara.io/da/privacy",
+        "description": "Westaras privatlivspolitik: hvilke personoplysninger Westara GbR behandler på hjemmesiden og i appen, til hvilket formål, hvor længe, og Deres rettigheder.",
+        "chars": 155,
+        "current": "Westara er bygget, så husstandens finansielle data forbliver private – andre husstande kan ikke se dine data, og vi sælger dem aldrig. Denne meddelelse forklarer behandlingen af personoplysninger på det offentlige website (www) og i SaaS-produktet (app) i henhold til artikel 13 og 14 i GDPR.",
+        "current_chars": 292,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/privacy",
+        "description": "Polityka prywatności Westara: jakie dane osobowe Westara GbR przetwarza na stronie i w aplikacji, w jakim celu, jak długo oraz prawa Państwa.",
+        "chars": 141,
+        "current": "Westara jest zbudowana tak, aby dane finansowe gospodarstwa pozostały prywatne – inne gospodarstwa domowe nie widzą Państwa danych i nigdy ich nie sprzedajemy. Niniejsza informacja wyjaśnia przetwarzanie danych osobowych na publicznej stronie internetowej (www) i w produkcie SaaS (aplikacja) na podstawie Art. 13 i Art. 14 RODO.",
+        "current_chars": 329,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "el": {
+        "url": "https://www.westara.io/el/privacy",
+        "description": "Πολιτική απορρήτου Westara: ποια προσωπικά δεδομένα επεξεργάζεται η Westara GbR στον ιστότοπο και στην εφαρμογή, γιατί, για πόσο και τα δικαιώματά σας.",
+        "chars": 151,
+        "current": "Η Westara είναι σχεδιασμένη ώστε τα οικονομικά δεδομένα του νοικοκυριού να παραμένουν ιδιωτικά – άλλα νοικοκυριά δεν βλέπουν τα δεδομένα σας και δεν τα πουλάμε ποτέ. Η παρούσα δήλωση εξηγεί την επεξεργασία δεδομένων προσωπικού χαρακτήρα στον δημόσιο ιστότοπο (www) και στο προϊόν SaaS (εφαρμογή) σύμφωνα με το Art. 13 και το Art. 14 GDPR.",
+        "current_chars": 338,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/privacy",
+        "description": "Политика конфиденциальности Westara: какие персональные данные Westara GbR обрабатывает на сайте и в приложении, зачем, как долго и ваши права.",
+        "chars": 143,
+        "current": "Westara устроена так, чтобы финансовые данные дома оставались конфиденциальными: другие домохозяйства не видят ваши данные, и мы никогда их не продаём. Это уведомление объясняет обработку персональных данных на публичном сайте (www) и в SaaS-продукте (приложение) по статьям 13 и 14 GDPR (DSGVO).",
+        "current_chars": 296,
+        "claims": "C-19 (provider name); page topic"
+      }
+    },
+    "/imprint": {
+      "en": {
+        "url": "https://www.westara.io/imprint",
+        "description": "Legal notice for Westara Software under § 5 DDG: provider details of Westara GbR, owners Marco Graf and Olga Graf, plus liability and dispute resolution.",
+        "chars": 153,
+        "current": "Legal notice pursuant to § 5 German Digital Services Act (DDG) — provider identification for Westara GbR (brand: Westara Software) (SaaS portfolio & household wealth management, Germany).",
+        "current_chars": 187,
+        "claims": "C-19"
+      },
+      "de": {
+        "url": "https://www.westara.io/de/imprint",
+        "description": "Impressum von Westara Software nach § 5 DDG: Anbieterangaben der Westara GbR, Inhaber Marco Graf und Olga Graf, dazu Haftung und Streitbeilegung.",
+        "chars": 145,
+        "current": "Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG) — Anbieterkennzeichnung der Westara GbR (Marke: Westara Software) (SaaS Portfolio- & Haushaltsvermögensmanagement, Deutschland).",
+        "current_chars": 176,
+        "claims": "C-19"
+      },
+      "es": {
+        "url": "https://www.westara.io/es/imprint",
+        "description": "Aviso legal de Westara Software según el § 5 DDG alemán: datos del proveedor Westara GbR, titulares Marco Graf y Olga Graf, responsabilidad y litigios.",
+        "chars": 151,
+        "current": "Aviso legal conforme al § 5 de la Ley alemana de servicios digitales (DDG): identificación del prestador Westara GbR (marca: Westara Software) (SaaS de cartera y patrimonio familiar, Alemania).",
+        "current_chars": 193,
+        "claims": "C-19"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/imprint",
+        "description": "Mentions légales de Westara Software (§ 5 DDG allemand) : coordonnées de Westara GbR, propriétaires Marco Graf et Olga Graf, responsabilité et litiges.",
+        "chars": 151,
+        "current": "Mentions légales au sens du § 5 de la loi allemande sur les services numériques (DDG) — identification du prestataire Westara GbR (marque : Westara Software) (SaaS de portefeuille et de patrimoine familial, Allemagne).",
+        "current_chars": 218,
+        "claims": "C-19"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/imprint",
+        "description": "Note legali di Westara Software ai sensi del § 5 DDG tedesco: dati del fornitore Westara GbR, titolari Marco Graf e Olga Graf, responsabilità e liti.",
+        "chars": 149,
+        "current": "Informazioni ai sensi del § 5 della legge tedesca sui servizi digitali (DDG) — identificazione del fornitore Westara GbR (marchio: Westara Software) (SaaS per portafoglio e patrimonio familiare, Germania).",
+        "current_chars": 205,
+        "claims": "C-19"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/imprint",
+        "description": "Informação legal da Westara Software nos termos do § 5 DDG: dados do fornecedor Westara GbR, titulares Marco Graf e Olga Graf, responsabilidade e litígios.",
+        "chars": 155,
+        "current": "Aviso legal nos termos do § 5 da Lei alemã de serviços digitais (DDG) — identificação do prestador Westara GbR (marca: Westara Software) (SaaS de carteira e património familiar, Alemanha).",
+        "current_chars": 188,
+        "claims": "C-19"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/imprint",
+        "description": "Colofon van Westara Software volgens § 5 DDG: gegevens van aanbieder Westara GbR, eigenaren Marco Graf en Olga Graf, plus aansprakelijkheid en geschillen.",
+        "chars": 154,
+        "current": "Wettelijke vermelding overeenkomstig § 5 van de Duitse wet digitale diensten (DDG) — identificatie van de aanbieder Westara GbR (merk: Westara Software) (SaaS voor portefeuille- en gezinsvermogensbeheer, Duitsland).",
+        "current_chars": 215,
+        "claims": "C-19"
+      },
+      "da": {
+        "url": "https://www.westara.io/da/imprint",
+        "description": "Kolofon for Westara Software efter tysk § 5 DDG: oplysninger om udbyderen Westara GbR, indehavere Marco Graf og Olga Graf, samt ansvar og tvistløsning.",
+        "chars": 151,
+        "current": "Juridiske oplysninger i henhold til § 5 i den tyske lov om digitale tjenester (DDG) — identifikation af udbyderen Westara GbR (varemærke: Westara Software) (SaaS til portefølje- og husstandsformue, Tyskland).",
+        "current_chars": 208,
+        "claims": "C-19"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/imprint",
+        "description": "Nota prawna Westara Software zgodnie z § 5 DDG: dane dostawcy Westara GbR, właściciele Marco Graf i Olga Graf, odpowiedzialność i rozstrzyganie sporów.",
+        "chars": 151,
+        "current": "Informacje zgodnie z § 5 niemieckiej ustawy o usługach cyfrowych (DDG) — identyfikacja dostawcy Westara GbR (marka: Westara Software) (SaaS portfel i majątek domowy, Niemcy).",
+        "current_chars": 174,
+        "claims": "C-19"
+      },
+      "el": {
+        "url": "https://www.westara.io/el/imprint",
+        "description": "Νομική σημείωση της Westara Software κατά το § 5 DDG: στοιχεία του παρόχου Westara GbR, ιδιοκτήτες Marco Graf και Olga Graf, ευθύνη και επίλυση διαφορών.",
+        "chars": 153,
+        "current": "Νομικές πληροφορίες σύμφωνα με το § 5 του γερμανικού νόμου για ψηφιακές υπηρεσίες (DDG) — ταυτοποίηση παρόχου Westara GbR (σήμα: Westara Software) (SaaS χαρτοφυλάκιο και οικογενειακή περιουσία, Γερμανία).",
+        "current_chars": 204,
+        "claims": "C-19"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/imprint",
+        "description": "Выходные данные Westara Software по § 5 DDG: сведения о провайдере Westara GbR, владельцы Марко Граф и Ольга Граф, ответственность и урегулирование споров.",
+        "chars": 155,
+        "current": "Сведения согласно § 5 Закона Германии о цифровых услугах (DDG) — идентификация поставщика Westara GbR (бренд: Westara Software) (SaaS: портфель и управление капиталом, Германия).",
+        "current_chars": 178,
+        "claims": "C-19"
+      }
+    },
+    "/terms": {
+      "en": {
+        "url": "https://www.westara.io/terms",
+        "description": "Westara terms of use: the rules for the website and app between you and Westara GbR, covering services, plans and payment, trials, term and cancellation.",
+        "chars": 153,
+        "current": "These terms govern use of the Westara website and SaaS product between you and the provider.",
+        "current_chars": 92,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "de": {
+        "url": "https://www.westara.io/de/terms",
+        "description": "Nutzungsbedingungen (AGB) von Westara: Regeln für Website und App zwischen Ihnen und der Westara GbR, mit Leistungen, Tarifen, Testzeiträumen, Kündigung.",
+        "chars": 153,
+        "current": "Diese Bedingungen regeln die Nutzung der Westara-Website und des SaaS-Produkts zwischen Ihnen und dem Anbieter.",
+        "current_chars": 111,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "es": {
+        "url": "https://www.westara.io/es/terms",
+        "description": "Condiciones de uso de Westara: las reglas de la web y la app entre usted y Westara GbR, con servicios, tarifas y pago, pruebas, duración y baja.",
+        "chars": 144,
+        "current": "Estas condiciones regulan el uso del sitio web de Westara y del producto SaaS entre usted y el proveedor.",
+        "current_chars": 105,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/terms",
+        "description": "Conditions d’utilisation Westara : règles du site et de l’app entre vous et Westara GbR, avec services, offres et paiement, essais, durée et résiliation.",
+        "chars": 153,
+        "current": "Ces conditions régissent l’usage du site Westara et du produit SaaS entre vous et le prestataire.",
+        "current_chars": 97,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/terms",
+        "description": "Condizioni d’uso di Westara: le regole per sito e app tra Lei e Westara GbR, con servizi, tariffe e pagamento, periodi di prova, durata e disdetta.",
+        "chars": 147,
+        "current": "Le presenti condizioni disciplinano l’uso del sito Westara e del prodotto SaaS tra Lei e il fornitore.",
+        "current_chars": 102,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/terms",
+        "description": "Termos de utilização da Westara: as regras do site e da app entre o utilizador e a Westara GbR, com serviços, tarifas, pagamento, testes e rescisão.",
+        "chars": 148,
+        "current": "Estas condições regulam a utilização do sítio Westara e do produto SaaS entre si e o prestador.",
+        "current_chars": 95,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/terms",
+        "description": "Gebruiksvoorwaarden van Westara: regels voor website en app tussen u en Westara GbR, met diensten, tarieven en betaling, proefperiodes en opzegging.",
+        "chars": 148,
+        "current": "Deze voorwaarden regelen het gebruik van de Westara-website en het SaaS-product tussen u en de aanbieder.",
+        "current_chars": 105,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "da": {
+        "url": "https://www.westara.io/da/terms",
+        "description": "Westaras vilkår: reglerne for hjemmesiden og appen mellem Dem og Westara GbR, med ydelser, planer og betaling, prøveperioder, løbetid og opsigelse.",
+        "chars": 147,
+        "current": "Disse vilkår regulerer brugen af Westaras website og SaaS-produktet mellem dig og udbyderen.",
+        "current_chars": 92,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/terms",
+        "description": "Regulamin Westara: zasady korzystania ze strony i aplikacji między Państwem a Westara GbR – usługi, pakiety i płatności, okres próbny i wypowiedzenie.",
+        "chars": 150,
+        "current": "Niniejsze warunki regulują korzystanie ze strony Westara i produktu SaaS między Państwem a dostawcą.",
+        "current_chars": 100,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "el": {
+        "url": "https://www.westara.io/el/terms",
+        "description": "Όροι χρήσης Westara: οι κανόνες για τον ιστότοπο και την εφαρμογή μεταξύ εσάς και της Westara GbR, με υπηρεσίες, πακέτα, πληρωμή, δοκιμές και καταγγελία.",
+        "chars": 153,
+        "current": "Οι παρόντες όροι διέπουν τη χρήση του ιστότοπου Westara και του προϊόντος SaaS ανάμεσα σε εσάς και τον πάροχο.",
+        "current_chars": 110,
+        "claims": "C-19 (provider name); page topic"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/terms",
+        "description": "Условия использования Westara: правила сайта и приложения между вами и Westara GbR — услуги, тарифы и оплата, пробный период и расторжение.",
+        "chars": 139,
+        "current": "Эти условия регулируют использование сайта и SaaS-продукта Westara между вами и поставщиком.",
+        "current_chars": 92,
+        "claims": "C-19 (provider name); page topic"
+      }
+    },
+    "/contact": {
+      "en": {
+        "url": "https://www.westara.io/contact",
+        "description": "Contact Westara about a question, a bug, billing, privacy or a press enquiry. Write to our support through the form and we will reply as soon as we can.",
+        "chars": 152,
+        "current": "Contact Westara: questions, bugs, billing, privacy or press. We'll get back to you as soon as possible.",
+        "current_chars": 103,
+        "claims": "— (page topic)"
+      },
+      "de": {
+        "url": "https://www.westara.io/de/contact",
+        "description": "Kontakt zu Westara bei Fragen, Fehlern, Abrechnung, Datenschutz oder Presseanfragen. Schreib unserem Support über das Formular, wir melden uns zügig.",
+        "chars": 149,
+        "current": "Kontakt zu Westara: Frage, Fehler, Abrechnung, Datenschutz oder Presse. Wir melden uns so schnell wie möglich.",
+        "current_chars": 110,
+        "claims": "— (page topic)"
+      },
+      "es": {
+        "url": "https://www.westara.io/es/contact",
+        "description": "Contacte con Westara por preguntas, fallos, facturación, privacidad o prensa. Escriba a nuestro soporte con el formulario y le responderemos pronto.",
+        "chars": 148,
+        "current": "Contacto con Westara: preguntas, fallos, facturación, privacidad o prensa. Respondemos lo antes posible.",
+        "current_chars": 104,
+        "claims": "— (page topic)"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/contact",
+        "description": "Contactez Westara pour une question, un bug, la facturation, la confidentialité ou la presse. Écrivez au support via le formulaire, réponse rapide.",
+        "chars": 147,
+        "current": "Contact Westara : question, défaut, facturation, confidentialité ou presse. Nous répondons dès que possible.",
+        "current_chars": 108,
+        "claims": "— (page topic)"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/contact",
+        "description": "Contatti Westara per domande, errori, fatturazione, privacy o stampa. Scriva al nostro supporto tramite il modulo: Le risponderemo il prima possibile.",
+        "chars": 150,
+        "current": "Contatto con Westara: domanda, errore, fatturazione, privacy o stampa. Rispondiamo il prima possibile.",
+        "current_chars": 102,
+        "claims": "— (page topic)"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/contact",
+        "description": "Contacte a Westara com perguntas, erros, faturação, privacidade ou imprensa. Escreva ao suporte pelo formulário e respondemos o mais depressa possível.",
+        "chars": 151,
+        "current": "Contacto da Westara: perguntas, erros, faturação, privacidade ou imprensa. Respondemos o mais rapidamente possível.",
+        "current_chars": 115,
+        "claims": "— (page topic)"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/contact",
+        "description": "Neem contact op met Westara bij vragen, fouten, facturatie, privacy of pers. Schrijf onze support via het formulier, dan reageren we zo snel mogelijk.",
+        "chars": 150,
+        "current": "Contact met Westara: vraag, fout, facturatie, privacy of pers. We reageren zo snel mogelijk.",
+        "current_chars": 92,
+        "claims": "— (page topic)"
+      },
+      "da": {
+        "url": "https://www.westara.io/da/contact",
+        "description": "Kontakt Westara ved spørgsmål, fejl, betaling, privatliv eller presse. Skriv til vores support via formularen, så vender vi tilbage hurtigst muligt.",
+        "chars": 148,
+        "current": "Kontakt til Westara: spørgsmål, fejl, betaling, privatliv eller presse. Vi svarer hurtigst muligt.",
+        "current_chars": 98,
+        "claims": "— (page topic)"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/contact",
+        "description": "Kontakt z Westara: pytania, błędy, rozliczenia, prywatność lub sprawy prasowe. Napisz do naszego wsparcia przez formularz, odpowiemy jak najszybciej.",
+        "chars": 149,
+        "current": "Kontakt z Westara: pytania, błędy, rozliczenie, prywatność albo prasa. Odpowiadamy najszybciej, jak to możliwe.",
+        "current_chars": 111,
+        "claims": "— (page topic)"
+      },
+      "el": {
+        "url": "https://www.westara.io/el/contact",
+        "description": "Επικοινωνήστε με τη Westara για ερωτήσεις, σφάλματα, χρέωση, απόρρητο ή θέματα Τύπου. Γράψτε στην υποστήριξη μέσω της φόρμας και θα απαντήσουμε σύντομα.",
+        "chars": 152,
+        "current": "Επικοινωνία με τη Westara: ερωτήσεις, σφάλματα, χρέωση, απόρρητο ή τύπος. Απαντάμε το συντομότερο δυνατό.",
+        "current_chars": 105,
+        "claims": "— (page topic)"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/contact",
+        "description": "Свяжитесь с Westara по вопросам, ошибкам, оплате, защите данных или для прессы. Напишите в поддержку через форму, и мы ответим как можно скорее.",
+        "chars": 144,
+        "current": "Связаться с Westara: вопрос, ошибка, оплата, защита данных или пресса. Мы ответим как можно скорее.",
+        "current_chars": 99,
+        "claims": "— (page topic)"
+      }
+    },
+    "/recommend": {
+      "en": {
+        "url": "https://www.westara.io/recommend",
+        "description": "Recommend Westara to friends and family: share your personal link and see how a recommendation works, what the other person sees and what applies.",
+        "chars": 146,
+        "current": "Share your link. When someone you invite pays within 90 days, you each get one month on the next invoice.",
+        "current_chars": 105,
+        "claims": "— (page topic; C-18 not used)"
+      },
+      "de": {
+        "url": "https://www.westara.io/de/recommend",
+        "description": "Westara empfehlen: Teile deinen persönlichen Link mit Freunden und Familie und lies, wie eine Empfehlung abläuft, wer was sieht und was gilt.",
+        "chars": 141,
+        "current": "Teile deinen Link. Zahlt jemand innerhalb von 90 Tagen, bekommt ihr beide einen Monat auf die nächste Rechnung.",
+        "current_chars": 111,
+        "claims": "— (page topic; C-18 not used)"
+      },
+      "es": {
+        "url": "https://www.westara.io/es/recommend",
+        "description": "Recomiende Westara a amigos y familia: comparta su enlace personal y vea cómo funciona una recomendación, qué ve la otra persona y qué condiciones rigen.",
+        "chars": 153,
+        "current": "Share your link. When someone you invite pays within 90 days, you each get one month on the next invoice.",
+        "current_chars": 105,
+        "claims": "— (page topic; C-18 not used)",
+        "notes": "current = EN fallback"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/recommend",
+        "description": "Recommandez Westara à vos proches : partagez votre lien personnel et voyez comment marche une recommandation, qui voit quoi et ce qui s’applique.",
+        "chars": 145,
+        "current": "Share your link. When someone you invite pays within 90 days, you each get one month on the next invoice.",
+        "current_chars": 105,
+        "claims": "— (page topic; C-18 not used)",
+        "notes": "current = EN fallback"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/recommend",
+        "description": "Consigli Westara ad amici e familiari: condivida il Suo link personale e scopra come funziona una raccomandazione, chi vede cosa e cosa vale.",
+        "chars": 141,
+        "current": "Share your link. When someone you invite pays within 90 days, you each get one month on the next invoice.",
+        "current_chars": 105,
+        "claims": "— (page topic; C-18 not used)",
+        "notes": "current = EN fallback"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/recommend",
+        "description": "Recomende a Westara a amigos e família: partilhe o seu link pessoal e veja como funciona uma recomendação, o que a outra pessoa vê e o que se aplica.",
+        "chars": 149,
+        "current": "Share your link. When someone you invite pays within 90 days, you each get one month on the next invoice.",
+        "current_chars": 105,
+        "claims": "— (page topic; C-18 not used)",
+        "notes": "current = EN fallback"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/recommend",
+        "description": "Westara aanbevelen: deel uw persoonlijke link met vrienden en familie en lees hoe een aanbeveling werkt, wie wat ziet en welke voorwaarden er gelden.",
+        "chars": 149,
+        "current": "Share your link. When someone you invite pays within 90 days, you each get one month on the next invoice.",
+        "current_chars": 105,
+        "claims": "— (page topic; C-18 not used)",
+        "notes": "current = EN fallback"
+      },
+      "da": {
+        "url": "https://www.westara.io/da/recommend",
+        "description": "Anbefal Westara: del dit personlige link med venner og familie, og se, hvordan en anbefaling foregår, hvem der ser hvad, og hvilke vilkår der gælder.",
+        "chars": 149,
+        "current": "Share your link. When someone you invite pays within 90 days, you each get one month on the next invoice.",
+        "current_chars": 105,
+        "claims": "— (page topic; C-18 not used)",
+        "notes": "current = EN fallback"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/recommend",
+        "description": "Poleć Westara znajomym i rodzinie: udostępnij swój osobisty link i sprawdź, jak działa polecenie, kto co widzi i jakie warunki obowiązują.",
+        "chars": 138,
+        "current": "Share your link. When someone you invite pays within 90 days, you each get one month on the next invoice.",
+        "current_chars": 105,
+        "claims": "— (page topic; C-18 not used)",
+        "notes": "current = EN fallback"
+      },
+      "el": {
+        "url": "https://www.westara.io/el/recommend",
+        "description": "Προτείνετε τη Westara σε φίλους και οικογένεια: μοιραστείτε τον προσωπικό σας σύνδεσμο και δείτε πώς λειτουργεί η σύσταση και ποιοι όροι ισχύουν.",
+        "chars": 145,
+        "current": "Share your link. When someone you invite pays within 90 days, you each get one month on the next invoice.",
+        "current_chars": 105,
+        "claims": "— (page topic; C-18 not used)",
+        "notes": "current = EN fallback"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/recommend",
+        "description": "Порекомендуйте Westara друзьям и близким: поделитесь личной ссылкой и узнайте, как работает рекомендация, кто что видит и какие условия действуют.",
+        "chars": 146,
+        "current": "Share your link. When someone you invite pays within 90 days, you each get one month on the next invoice.",
+        "current_chars": 105,
+        "claims": "— (page topic; C-18 not used)",
+        "notes": "current = EN fallback"
+      }
+    },
+    "/help/guide-csv-camt-import": {
+      "de": {
+        "url": "https://www.westara.io/de/help/guide-csv-camt-import",
+        "description": "So bringst du Kontoauszug und Broker-Datei per CSV oder CAMT in Westara Software. Ohne Bankverbindung, in jedem Tarif.",
+        "chars": 118,
+        "current": "So bringst du Kontoauszug und Broker-Datei per CSV oder CAMT in Westara Software. Ohne Bankverbindung, in jedem Tarif.",
+        "current_chars": 118,
+        "claims": "E-04b; no UR-04; no C-13b in this guide"
+      }
+    },
+    "/help/guide-bargeld-konto": {
+      "de": {
+        "url": "https://www.westara.io/de/help/guide-bargeld-konto",
+        "description": "Bargeld zählt mit: Lege ein Bargeld-Konto an, und es fließt direkt in dein Nettovermögen – in jedem Tarif.",
+        "chars": 106,
+        "current": "Bargeld zählt mit: Lege ein Bargeld-Konto an, und es fließt direkt in dein Nettovermögen – in jedem Tarif.",
+        "current_chars": 106,
+        "claims": "E-06; v5 currency lines; noindex until after merge",
+        "notes": "noindex until after merge"
+      }
+    }
+  }
+}

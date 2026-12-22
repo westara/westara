@@ -1,0 +1,44 @@
+{
+  "overviewInsights": {
+    "title": "Nieuw voor u",
+    "templates": {
+      "week_spend_composition": "Deze week is er {pct} {direction, select, less {minder} other {meer}} uitgegeven dan vorige week{cause, select, one {, vooral {category} {move}} pair {, vooral {category} {move} en {category2} {move2}} other {}}.",
+      "category_pace_soft_cap": "Uitgaven aan {category} liggen deze week {amount} boven het plan.",
+      "category_over_plan": "Uitgaven aan {category} lagen in {month} {amount} boven het plan.",
+      "contracts_due_cluster": "Actieve contracten: {amount} per maand, {due} vervallen in de komende {days} dagen.",
+      "subscriptions_yearly": "Abonnementen lopen door: {amount} per jaar, volgens de laatste afschrijving.",
+      "price_move_30d": "{name} is de grootste koersbeweging in 30 dagen, {amount}."
+    },
+    "links": {
+      "week_spend_composition": "Uitgaven bekijken",
+      "category_pace_soft_cap": "Uitgaven bekijken",
+      "category_over_plan": "Uitgaven bekijken",
+      "contracts_due_cluster": "Contracten bekijken",
+      "subscriptions_yearly": "Contracten bekijken",
+      "price_move_30d": "Posities bekijken"
+    },
+    "pages": {
+      "week_spend_composition": "Uitgaven",
+      "category_pace_soft_cap": "Uitgaven",
+      "category_over_plan": "Uitgaven",
+      "contracts_due_cluster": "Contracten",
+      "subscriptions_yearly": "Contracten",
+      "price_move_30d": "Posities"
+    },
+    "hideItemAria": "Deze notitie verbergen",
+    "hideAria": "Verbergen",
+    "askAria": "Westara ernaar vragen",
+    "itemAria": "Notitie {index} van {count}",
+    "freshness": "Stand {date}",
+    "bell": {
+      "aria": "{count, plural, one {Notities, # nieuw} other {Notities, # nieuw}}",
+      "ariaEmpty": "Notities",
+      "title": "Notities",
+      "today": "vandaag",
+      "yesterday": "gisteren",
+      "row": "{page} · {day}",
+      "empty": "Op dit moment niets nieuws."
+    },
+    "askPrompt": "Leg uit: {sentence}"
+  }
+}

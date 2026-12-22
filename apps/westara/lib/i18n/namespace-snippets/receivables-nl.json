@@ -1,0 +1,96 @@
+{
+  "accounts": {
+    "types": {
+      "receivable": "Uitgeleend geld"
+    },
+    "typesList": {
+      "receivable": "Vordering"
+    },
+    "netWorthBand": {
+      "groups": {
+        "receivables": "Uitgeleend geld"
+      }
+    },
+    "receivables": {
+      "add": "Geld uitgeleend",
+      "who": "Aan wie?",
+      "whoPlaceholder": "Initialen of bijnaam",
+      "whoHint": "Initialen of een bijnaam zijn genoeg",
+      "amount": "Bedrag",
+      "date": "Datum",
+      "save": "Opslaan",
+      "more": "Meer details",
+      "less": "Minder details",
+      "plan": "Terugbetaling",
+      "planOneOff": "Eenmalig",
+      "planMonthly": "Maandelijks",
+      "planOpen": "Open",
+      "instalment": "Termijn",
+      "from": "vanaf",
+      "dueOn": "Vervalt op",
+      "interest": "Rente",
+      "interestRate": "% per jaar",
+      "note": "Notitie",
+      "include": "Meerekenen in vermogen",
+      "legal": "Westara noteert wat je hebt uitgeleend. We bemiddelen niet, verstrekken geen krediet en vorderen niets.",
+      "payment": "Betaling ontvangen",
+      "book": "Boeken",
+      "surplus": "Meerbedrag als ontvangen rente boeken",
+      "stateOpen": "Loopt",
+      "statePartly": "Deels terug",
+      "stateRepaid": "Terugbetaald",
+      "stateForgiven": "Kwijtgescholden",
+      "stateWrittenOff": "Afgeboekt",
+      "dueSince": "Termijn open sinds {days, plural, one {# dag} other {# dagen}}",
+      "overdueSince": "Te laat sinds {days, plural, one {# dag} other {# dagen}}",
+      "ofAmount": "van {amount}",
+      "since": "sinds {date}",
+      "openWord": "open",
+      "nextRate": "Volgende termijn",
+      "onDate": "op {date}",
+      "lent": "Uitgeleend",
+      "received": "Ontvangen",
+      "stillOpen": "Open",
+      "done": "Afgesloten",
+      "edit": "Bewerken",
+      "forgive": "Als kwijtgescholden markeren",
+      "writeOff": "Als afgeboekt markeren",
+      "reopenWriteOff": "Afboeking terugdraaien",
+      "reopenForgiven": "Kwijtschelding terugdraaien",
+      "reopenWriteOffConfirm": "De afboeking gaat eraf. Het openstaande bedrag komt terug. Betalingen blijven.",
+      "reopenForgivenConfirm": "De kwijtschelding gaat eraf. Het openstaande bedrag komt terug. Betalingen blijven.",
+      "remove": "Verwijderen",
+      "confirmEffect": "Telt niet meer mee in het vermogen. Tot nu toe ontvangen: {amount}.",
+      "confirm": "Bevestigen",
+      "cancel": "Annuleren",
+      "back": "Terug",
+      "toast": "{amount} ontvangen · nog {open} open",
+      "cap": "Free bevat 2 open vorderingen.",
+      "fxMissing": "Koers ontbreekt",
+      "currency": "Valuta",
+      "editTitle": "Vordering",
+      "addTitle": "Geld uitgeleend",
+      "deleteConfirm": "Deze vordering verwijderen?",
+      "menu": "Meer acties",
+      "timeline": "Betalingen",
+      "eventPayout": "Uitbetaald",
+      "eventRepayment": "Terugbetaling",
+      "eventInterest": "Rente ontvangen",
+      "eventForgiveness": "Kwijtgescholden",
+      "eventWriteOff": "Afgeboekt",
+      "eventAdjustment": "Aanpassing",
+      "planned": "Gepland",
+      "repaidOn": "Terugbetaald op {date}",
+      "payoutLocked": "Bedrag en datum blijven staan na een geboekte betaling.",
+      "closeAmount": "Bedrag",
+      "couldNotSave": "Opslaan is niet gelukt."
+    }
+  },
+  "bridge": {
+    "kpi": {
+      "accountsTypeMany": {
+        "receivable": "Vorderingen"
+      }
+    }
+  }
+}

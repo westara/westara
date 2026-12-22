@@ -1,0 +1,278 @@
+{
+  "cash": {
+    "card": {
+      "title": "Espèces",
+      "openOther": "{count} retraits à répartir · {amount}",
+      "split": "Répartir",
+      "done": "Tout est réparti",
+      "createWallet": "Créer un porte-monnaie",
+      "emptyHint": "Pas encore de porte-monnaie.",
+      "nothingOpen": "Rien en attente.",
+      "openFrom": "En attente : {amount} du retrait du {date}.",
+      "viewAll": "Tout voir",
+      "householdTotal": "Total du foyer",
+      "emptyFace": "Porte-monnaie",
+      "emptyText": "Pas encore de porte-monnaie.",
+      "firstExplainer": "Créé après le retrait du {date}. Compté une seule fois dans le patrimoine.",
+      "openOne": "{amount} en attente · retrait {date}",
+      "openMany": "{count, plural, one {# retrait en attente} other {# retraits en attente}} · {amount}",
+      "noteOpen": "{count, plural, one {Noter le retrait} other {Noter les retraits}}",
+      "assign": "Affecter",
+      "openHint": "Déjà au budget en espèces dépensées. La répartition est facultative.",
+      "negativeHint": "Dépenses supérieures au contenu du porte-monnaie.",
+      "yourStand": "Ton solde",
+      "ownerWallet": "Porte-monnaie · {name}",
+      "settingsLink": "Paramètres",
+      "depositOpen": "Dépôt {amount} · depuis quel porte-monnaie ?",
+      "fxOnlyEur": "Seuls les porte-monnaie en EUR comptent dans le patrimoine.",
+      "fxBadge": "Hors patrimoine"
+    },
+    "empty": {
+      "foundOne": "{count} retrait trouvé. Créer un porte-monnaie ?",
+      "foundOther": "{count} retraits trouvés. Créer un porte-monnaie ?",
+      "create": "Créer un porte-monnaie",
+      "foundExistingOne": "{count} retrait trouvé. L’ajouter au porte-monnaie ?",
+      "foundExistingOther": "{count} retraits trouvés. Les ajouter au porte-monnaie ?",
+      "importExisting": "Ajouter"
+    },
+    "toast": {
+      "created": "Porte-monnaie créé",
+      "undo": "Annuler",
+      "saving": "Enregistrement …",
+      "saved": "Enregistré",
+      "error": "Échec de l’enregistrement. Réessayez.",
+      "createError": "Impossible de créer le porte-monnaie. Réessayez.",
+      "walletOwnOnly": "Choisissez ce membre pour son porte-monnaie, ou utilisez le vôtre.",
+      "splitDisabled": "La répartition est désactivée"
+    },
+    "wallet": {
+      "defaultName": "Porte-monnaie {ownerLabel}"
+    },
+    "sheet": {
+      "title": "Retrait {date} · {payee}",
+      "amountLabel": "Montant",
+      "open": "reste : {amount}",
+      "presetsAria": "Choisir un montant",
+      "recent": "Récents",
+      "more": "Plus",
+      "less": "Moins",
+      "notePlaceholder": "Note (facultatif)",
+      "restInfo": "Le reste, {amount}, reste dans le porte-monnaie",
+      "remain": "{amount} restent dans le porte-monnaie",
+      "standLine": "{amount} dans le porte-monnaie",
+      "fillAll": "Tout",
+      "fillAllAria": "Montant entier {amount}",
+      "save": "Enregistrer",
+      "addAnother": "+ Autre"
+    },
+    "validation": {
+      "overOpen": "Dépasse le reste",
+      "empty": "Saisir un montant",
+      "overBalance": "Plus que dans le porte-monnaie.",
+      "category": "Choisissez une catégorie."
+    },
+    "categoryName": "Espèces dépensées",
+    "settings": {
+      "autoCategory": {
+        "label": "Comptabiliser automatiquement les retraits en « {category} »",
+        "helper": "Uniquement pour les retraits en attente, pas encore répartis. Le montant est déduit du porte-monnaie et n'est pas compté deux fois.",
+        "shortLabel": "Les retraits sont classés dans la catégorie « {category} »",
+        "shortHint": "Retraits ouverts comme {category}",
+        "title": "Enregistrer automatiquement",
+        "body": "Les retraits ouverts comptent en « {category} »."
+      },
+      "category": {
+        "label": "Catégorie",
+        "helper": "Catégorie système fixe, distincte des autres catégories."
+      },
+      "more": "Plus de paramètres",
+      "tin": {
+        "label": "Compte",
+        "change": "Modifier",
+        "changeAria": "Changer de compte",
+        "hint": "Les retraits vont sur ce compte.",
+        "rule": "Reconnu dans « {needle} »",
+        "ruleAs": "affiché comme {title}",
+        "ruleNamed": "Reconnu dans « {needle} », affiché comme {name}",
+        "row": "Les retraits vont sur le compte du porte-monnaie :",
+        "ruleLabel": "Reconnaissance de la règle, libellé :",
+        "title": "Compte",
+        "body": "Les nouveaux retraits arrivent ici.",
+        "stay": "Les montants déjà enregistrés restent sur le compte précédent."
+      },
+      "recognition": {
+        "title": "Reconnaissance",
+        "body": "Le libellé « {needle} » compte comme un retrait. Les autres textes restent tels quels.",
+        "bodyAs": "Le libellé « {needle} » compte comme un retrait et s'affiche comme {title}. Les mots se changent dans la règle.",
+        "bodyArmed": "« {needle} » va dans le portefeuille. Les autres textes restent tels quels.",
+        "bodyIdle": "« {needle} » est reconnu et compte comme une dépense. Les autres textes restent tels quels.",
+        "armAria": "Envoyer « {needle} » dans le portefeuille",
+        "disarmAria": "Laisser « {needle} » en dépense",
+        "openAria": "Ouvrir la règle « {needle} »"
+      },
+      "sectionTitle": "Retraits",
+      "texts": {
+        "idle": "Compte comme une dépense.",
+        "armed": "Va dans le portefeuille."
+      }
+    },
+    "page": {
+      "wallet": "Porte-monnaie",
+      "back": "Vue d’ensemble",
+      "expense": "Dépense",
+      "editExpense": "Modifier la dépense",
+      "changeCategory": "Changer de catégorie",
+      "category": "Catégorie",
+      "date": "Date",
+      "note": "Note",
+      "delete": "Supprimer",
+      "deleted": "Dépense supprimée.",
+      "history": "Historique",
+      "historyEmpty": "Aucune opération en espèces pour l’instant.",
+      "openTitle": "Retraits en attente",
+      "negativeHint": "Le prochain retrait s'ajoute au solde.",
+      "withdrawal": "Retrait",
+      "member": "Membre",
+      "deleteConfirm": "Vraiment supprimer ?",
+      "deletedDeposit": "Dépôt supprimé.",
+      "settingsTitle": "Paramètres",
+      "autoTitle": "Comptabilisé comme espèces dépensées",
+      "autoBooked": "{amount} le {date} comptabilisé comme espèces dépensées",
+      "yourBookings": "Tes écritures",
+      "title": "Porte-monnaie",
+      "openRow": "Retrait du {date}",
+      "historyTitle": "Historique",
+      "historyHint": "Touchez une ligne pour la modifier",
+      "today": "Aujourd’hui",
+      "yesterday": "Hier",
+      "statWithdrawals": "Retraits",
+      "statExpenses": "Dépenses",
+      "fxHint": "En {currency}. Pas de conversion, ne compte pas dans le patrimoine."
+    },
+    "walletLabel": "Porte-monnaie",
+    "accountRowLabel": "Porte-monnaie",
+    "viewAll": "Tout afficher",
+    "actions": {
+      "split": "Répartir",
+      "view": "Voir",
+      "retry": "Réessayer",
+      "expense": "Dépense",
+      "done": "Terminé",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "delete": "Supprimer",
+      "undo": "Annuler"
+    },
+    "errors": {
+      "loadFailed": "Le porte-monnaie n'a pas pu être chargé.",
+      "saveFailed": "Non enregistré. Veuillez réessayer.",
+      "amountRequired": "Veuillez saisir un montant.",
+      "undoFailed": "Impossible d’annuler.",
+      "entryNotFound": "Cette entrée n'existe plus."
+    },
+    "aria": {
+      "card": "Ouvrir le porte-monnaie, solde {amount}",
+      "dismissExplainer": "Fermer la note",
+      "back": "Retour à la vue d’ensemble",
+      "splitPreset": "{amount} pour {category}",
+      "remainingLive": "Reste {amount}, reste en Espèces dépensées",
+      "selected": "Sélectionné",
+      "closeSheet": "Fermer",
+      "chip": "Catégorie {category}",
+      "pickWallet": "{name}, solde {amount}",
+      "negative": "Porte-monnaie dans le négatif, solde {amount}",
+      "fxWallet": "Porte-monnaie en {currency}, hors patrimoine",
+      "noteOpen": "{count, plural, one {Noter un retrait} other {Noter # retraits}}",
+      "assign": "{count, plural, one {Affecter une écriture} other {Affecter # écritures}}"
+    },
+    "split": {
+      "title": "Répartir",
+      "subtitle": "Retrait du {date} · {amount}",
+      "remaining": "Reste {amount}",
+      "remainingHelper": "reste en Espèces dépensées",
+      "restStays": "reste dans le porte-monnaie",
+      "doneToast": "Réparti. {amount} comptabilisés en dépenses.",
+      "donePrefix": "Réparti ·",
+      "tooMuch": "Supérieur au montant du retrait.",
+      "step": "Étape {step} sur {total}",
+      "addLine": "Autre dépense",
+      "undo": "Annuler la répartition",
+      "undoHelper": "Ensuite, tout le retrait est de nouveau en attente.",
+      "remainderOpen": "{amount} reste en attente dans Espèces dépensées.",
+      "chipsRecent": "Récentes",
+      "chipsAll": "Toutes les catégories"
+    },
+    "recategorize": {
+      "title": "Modifier la catégorie",
+      "subtitle": "Dépense du {date} · {amount}",
+      "savedToast": "Catégorie modifiée."
+    },
+    "history": {
+      "type": {
+        "withdrawal": "Retrait",
+        "deposit": "Dépôt sur le compte courant",
+        "expense": "Dépense"
+      },
+      "splitTag": "Réparti",
+      "opening": "Solde initial",
+      "arrived": "Dans le porte-monnaie",
+      "left": "Hors du porte-monnaie",
+      "plug": "Mouvements plus anciens",
+      "running": "Solde {amount}",
+      "openTag": "En attente",
+      "emptyHint": "Les retraits et les dépenses s'affichent ici, le plus récent en premier.",
+      "filterLabel": "Filtrer l'historique",
+      "filterAll": "Tout",
+      "filterIn": "Entrées",
+      "filterOut": "Sorties",
+      "filterEmpty": "Rien dans cette vue.",
+      "showOlder": "Jours précédents",
+      "editAria": "{title}, {amount}. {stand}"
+    },
+    "edit": {
+      "title": "Modifier la dépense",
+      "addTitle": "Ajouter une dépense",
+      "amount": "Montant",
+      "category": "Catégorie",
+      "date": "Date",
+      "note": "Note",
+      "notePlaceholder": "Facultatif",
+      "savedToast": "Enregistré.",
+      "deletedToast": "Dépense supprimée."
+    },
+    "groups": {
+      "viewToggle": "Patrimoine par groupe",
+      "viewToggleHelper": "Comptes, porte-monnaie et biens réels sur des lignes séparées.",
+      "konten": "Comptes",
+      "kontenSub": "connectés ou importés",
+      "wallet": "Porte-monnaie",
+      "walletSub": "Espèces",
+      "sachwerte": "Biens réels",
+      "sachwerteSub": "Logement, voiture, objets de valeur",
+      "sachwerteOff": "Compte une fois activé",
+      "sachwerteTurnOn": "Activer",
+      "sum": "Patrimoine = somme des groupes",
+      "viewTogglePerson": "S'applique uniquement à vous.",
+      "fxExcluded": "{count, plural, one {# porte-monnaie en devise non compté} other {# porte-monnaie en devise non comptés}}"
+    },
+    "deposit": {
+      "pickWallet": "Choisir le porte-monnaie",
+      "overspend": "Pas assez d'espèces. Le porte-monnaie serait à {amount}.",
+      "after": "Après l'écriture {amount}",
+      "title": "Attribuer le dépôt",
+      "subtitle": "Dépôt du {date} · {amount}",
+      "helper": "Des espèces du porte-monnaie vers le compte courant. Ce n'est pas un revenu.",
+      "book": "Enregistrer",
+      "bookAnyway": "Enregistrer quand même",
+      "bookedToast": "Dépôt enregistré. Porte-monnaie : {amount}.",
+      "openRow": "Dépôt du {date}",
+      "noWalletOffer": "Dépôt de {amount} trouvé. Créer un porte-monnaie ?"
+    },
+    "allocation": {
+      "negativeHint": "Porte-monnaie négatif, hors du graphique"
+    },
+    "partner": {
+      "ownOnly": "Seuls les retraits de vos propres comptes apparaissent ici."
+    }
+  }
+}

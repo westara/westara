@@ -1,0 +1,278 @@
+{
+  "cash": {
+    "card": {
+      "title": "Contant",
+      "openOther": "{count} opnames open · {amount}",
+      "split": "Verdelen",
+      "done": "Alles verdeeld",
+      "createWallet": "Portemonnee aanmaken",
+      "emptyHint": "Nog geen portemonnee.",
+      "nothingOpen": "Niets open.",
+      "openFrom": "Open: {amount} van opname op {date}.",
+      "viewAll": "Alles bekijken",
+      "householdTotal": "Huishouden totaal",
+      "emptyFace": "Portemonnee",
+      "emptyText": "Nog geen portemonnee.",
+      "firstExplainer": "Aangemaakt na de opname van {date}. Telt één keer mee in het vermogen.",
+      "openOne": "{amount} open · opname {date}",
+      "openMany": "{count, plural, one {# opname open} other {# opnames open}} · {amount}",
+      "noteOpen": "{count, plural, one {Opname noteren} other {Opnames noteren}}",
+      "assign": "Toewijzen",
+      "openHint": "Al in het budget als contant uitgegeven. Verdelen is optioneel.",
+      "negativeHint": "Meer uitgegeven dan er in de portemonnee zit.",
+      "yourStand": "Jouw saldo",
+      "ownerWallet": "Portemonnee · {name}",
+      "settingsLink": "Instellingen",
+      "depositOpen": "Storting {amount} · uit welke portemonnee?",
+      "fxOnlyEur": "Alleen portemonnees in EUR tellen mee in het vermogen.",
+      "fxBadge": "Niet in vermogen"
+    },
+    "empty": {
+      "foundOne": "{count} opname gevonden. Portemonnee aanmaken?",
+      "foundOther": "{count} opnames gevonden. Portemonnee aanmaken?",
+      "create": "Portemonnee aanmaken",
+      "foundExistingOne": "{count} opname gevonden. Overnemen in de portemonnee?",
+      "foundExistingOther": "{count} opnames gevonden. Overnemen in de portemonnee?",
+      "importExisting": "Overnemen"
+    },
+    "toast": {
+      "created": "Portemonnee aangemaakt",
+      "undo": "Ongedaan maken",
+      "saving": "Opslaan …",
+      "saved": "Opgeslagen",
+      "error": "Opslaan mislukt. Probeer het opnieuw.",
+      "createError": "Portemonnee aanmaken mislukt. Probeer het opnieuw.",
+      "walletOwnOnly": "Kies dat lid voor diens portemonnee, of boek in de jouwe.",
+      "splitDisabled": "Splitsen staat uit"
+    },
+    "wallet": {
+      "defaultName": "Portemonnee {ownerLabel}"
+    },
+    "sheet": {
+      "title": "Opname {date} · {payee}",
+      "amountLabel": "Bedrag",
+      "open": "open: {amount}",
+      "presetsAria": "Snel een bedrag kiezen",
+      "recent": "Recent",
+      "more": "Meer",
+      "less": "Minder",
+      "notePlaceholder": "Notitie (optioneel)",
+      "restInfo": "De rest van {amount} blijft in de portemonnee",
+      "remain": "{amount} blijft in de portemonnee",
+      "standLine": "{amount} in de portemonnee",
+      "fillAll": "Alles",
+      "fillAllAria": "Het hele bedrag {amount}",
+      "save": "Opslaan",
+      "addAnother": "+ Nog een"
+    },
+    "validation": {
+      "overOpen": "Meer dan open",
+      "empty": "Voer een bedrag in",
+      "overBalance": "Meer dan er in de portemonnee zit.",
+      "category": "Kies een categorie."
+    },
+    "categoryName": "Contant uitgegeven",
+    "settings": {
+      "autoCategory": {
+        "label": "Opnames automatisch boeken als ‘{category}’",
+        "helper": "Alleen voor open opnames die nog niet verdeeld zijn. Het bedrag gaat van de portemonnee af en telt niet dubbel.",
+        "shortLabel": "Opnames worden in de categorie „{category}” gezet",
+        "shortHint": "Openstaande opnames als {category}",
+        "title": "Automatisch boeken",
+        "body": "Open opnames tellen als ‘{category}’."
+      },
+      "category": {
+        "label": "Categorie",
+        "helper": "Vaste systeemcategorie, los van de andere categorieën."
+      },
+      "more": "Meer instellingen",
+      "tin": {
+        "label": "Rekening",
+        "change": "Wijzigen",
+        "changeAria": "Rekening wijzigen",
+        "hint": "Opnames gaan naar deze rekening.",
+        "rule": "Herkend aan „{needle}”",
+        "ruleAs": "getoond als {title}",
+        "ruleNamed": "Herkend aan „{needle}”, getoond als {name}",
+        "row": "Opnames gaan naar de portemonnee-rekening:",
+        "ruleLabel": "Regelherkenning, boekingstekst:",
+        "title": "Rekening",
+        "body": "Nieuwe opnames komen hier.",
+        "stay": "Al geboekte bedragen blijven op de vorige rekening."
+      },
+      "recognition": {
+        "title": "Herkenning",
+        "body": "De boekingstekst „{needle}” telt als opname. Andere tekst blijft zoals die is.",
+        "bodyAs": "De boekingstekst „{needle}” telt als opname en verschijnt als {title}. De woorden zijn in de regel te wijzigen.",
+        "bodyArmed": "„{needle}” gaat naar de portemonnee. Andere tekst blijft zoals die is.",
+        "bodyIdle": "„{needle}” is herkend en telt als uitgave. Andere tekst blijft zoals die is.",
+        "armAria": "„{needle}” naar de portemonnee",
+        "disarmAria": "„{needle}” als uitgave laten",
+        "openAria": "Regel voor „{needle}” openen"
+      },
+      "sectionTitle": "Opnames",
+      "texts": {
+        "idle": "Telt als uitgave.",
+        "armed": "Gaat naar de portemonnee."
+      }
+    },
+    "page": {
+      "wallet": "Portemonnee",
+      "back": "Overzicht",
+      "expense": "Uitgave",
+      "editExpense": "Uitgave bewerken",
+      "changeCategory": "Categorie wijzigen",
+      "category": "Categorie",
+      "date": "Datum",
+      "note": "Notitie",
+      "delete": "Verwijderen",
+      "deleted": "Uitgave verwijderd.",
+      "history": "Geschiedenis",
+      "historyEmpty": "Nog geen contante boekingen.",
+      "openTitle": "Open opnames",
+      "negativeHint": "De volgende opname wordt bij het saldo opgeteld.",
+      "withdrawal": "Opname",
+      "member": "Lid",
+      "deleteConfirm": "Echt verwijderen?",
+      "deletedDeposit": "Storting verwijderd.",
+      "settingsTitle": "Instellingen",
+      "autoTitle": "Geboekt als contant uitgegeven",
+      "autoBooked": "{amount} op {date} geboekt als contant uitgegeven",
+      "yourBookings": "Uw boekingen",
+      "title": "Portemonnee",
+      "openRow": "Opname op {date}",
+      "historyTitle": "Geschiedenis",
+      "historyHint": "Tik op een rij om te bewerken",
+      "today": "Vandaag",
+      "yesterday": "Gisteren",
+      "statWithdrawals": "Opnames",
+      "statExpenses": "Uitgaven",
+      "fxHint": "In {currency}. Wordt niet omgerekend en telt niet mee in het vermogen."
+    },
+    "walletLabel": "Portemonnee",
+    "accountRowLabel": "Portemonnee",
+    "viewAll": "Alles bekijken",
+    "actions": {
+      "split": "Verdelen",
+      "view": "Bekijken",
+      "retry": "Opnieuw proberen",
+      "expense": "Uitgave",
+      "done": "Klaar",
+      "save": "Opslaan",
+      "cancel": "Annuleren",
+      "delete": "Verwijderen",
+      "undo": "Ongedaan maken"
+    },
+    "errors": {
+      "loadFailed": "De portemonnee kon niet worden geladen.",
+      "saveFailed": "Niet opgeslagen. Probeer het opnieuw.",
+      "amountRequired": "Vul een bedrag in.",
+      "undoFailed": "Ongedaan maken mislukt.",
+      "entryNotFound": "Deze boeking bestaat niet meer."
+    },
+    "aria": {
+      "card": "Portemonnee openen, saldo {amount}",
+      "dismissExplainer": "Melding sluiten",
+      "back": "Terug naar overzicht",
+      "splitPreset": "{amount} voor {category}",
+      "remainingLive": "Nog {amount}, blijft in Contant uitgegeven",
+      "selected": "Geselecteerd",
+      "closeSheet": "Sluiten",
+      "chip": "Categorie {category}",
+      "pickWallet": "{name}, saldo {amount}",
+      "negative": "Portemonnee onder nul, saldo {amount}",
+      "fxWallet": "Portemonnee in {currency}, telt niet mee in het vermogen",
+      "noteOpen": "{count, plural, one {Eén opname noteren} other {# opnames noteren}}",
+      "assign": "{count, plural, one {Eén boeking toewijzen} other {# boekingen toewijzen}}"
+    },
+    "split": {
+      "title": "Verdelen",
+      "subtitle": "Opname op {date} · {amount}",
+      "remaining": "Nog {amount}",
+      "remainingHelper": "blijft in Contant uitgegeven",
+      "restStays": "blijft in de portemonnee",
+      "doneToast": "Verdeeld. {amount} geboekt als uitgaven.",
+      "donePrefix": "Verdeeld ·",
+      "tooMuch": "Meer dan het opnamebedrag.",
+      "step": "Stap {step} van {total}",
+      "addLine": "Nog een uitgave",
+      "undo": "Verdelen ongedaan maken",
+      "undoHelper": "Daarna staat de hele opname weer open.",
+      "remainderOpen": "{amount} blijft open in Contant uitgegeven.",
+      "chipsRecent": "Recent",
+      "chipsAll": "Alle categorieën"
+    },
+    "recategorize": {
+      "title": "Categorie wijzigen",
+      "subtitle": "Uitgave op {date} · {amount}",
+      "savedToast": "Categorie gewijzigd."
+    },
+    "history": {
+      "type": {
+        "withdrawal": "Opname",
+        "deposit": "Storting op betaalrekening",
+        "expense": "Uitgave"
+      },
+      "splitTag": "Verdeeld",
+      "opening": "Beginsaldo",
+      "arrived": "In de portemonnee",
+      "left": "Uit de portemonnee",
+      "plug": "Eerdere bewegingen",
+      "running": "Saldo {amount}",
+      "openTag": "Open",
+      "emptyHint": "Opnames en uitgaven staan hier, de nieuwste eerst.",
+      "filterLabel": "Verloop filteren",
+      "filterAll": "Alles",
+      "filterIn": "In",
+      "filterOut": "Uit",
+      "filterEmpty": "Niets in deze weergave.",
+      "showOlder": "Eerdere dagen",
+      "editAria": "{title}, {amount}. {stand}"
+    },
+    "edit": {
+      "title": "Uitgave bewerken",
+      "addTitle": "Uitgave toevoegen",
+      "amount": "Bedrag",
+      "category": "Categorie",
+      "date": "Datum",
+      "note": "Notitie",
+      "notePlaceholder": "Optioneel",
+      "savedToast": "Opgeslagen.",
+      "deletedToast": "Uitgave verwijderd."
+    },
+    "groups": {
+      "viewToggle": "Vermogen per groep",
+      "viewToggleHelper": "Rekeningen, portemonnee en bezittingen als aparte regels.",
+      "konten": "Rekeningen",
+      "kontenSub": "gekoppeld of geïmporteerd",
+      "wallet": "Portemonnee",
+      "walletSub": "Contant",
+      "sachwerte": "Bezittingen",
+      "sachwerteSub": "Huis, auto, waardevolle spullen",
+      "sachwerteOff": "Telt als het aan staat",
+      "sachwerteTurnOn": "Inschakelen",
+      "sum": "Vermogen = som van de groepen",
+      "viewTogglePerson": "Geldt alleen voor u.",
+      "fxExcluded": "{count, plural, one {# portemonnee in vreemde valuta niet meegeteld} other {# portemonnees in vreemde valuta niet meegeteld}}"
+    },
+    "deposit": {
+      "pickWallet": "Portemonnee kiezen",
+      "overspend": "Niet genoeg contant geld. De portemonnee zou op {amount} staan.",
+      "after": "Na het boeken {amount}",
+      "title": "Storting toewijzen",
+      "subtitle": "Storting op {date} · {amount}",
+      "helper": "Contant geld uit de portemonnee naar de betaalrekening. Telt niet als inkomsten.",
+      "book": "Boeken",
+      "bookAnyway": "Toch boeken",
+      "bookedToast": "Storting geboekt. Portemonnee nu {amount}.",
+      "openRow": "Storting op {date}",
+      "noWalletOffer": "Storting van {amount} gevonden. Portemonnee aanmaken?"
+    },
+    "allocation": {
+      "negativeHint": "Portemonnee onder nul, niet in de grafiek"
+    },
+    "partner": {
+      "ownOnly": "Hier komen alleen opnames van uw eigen rekeningen."
+    }
+  }
+}

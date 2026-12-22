@@ -1,0 +1,44 @@
+{
+  "overviewInsights": {
+    "title": "Nowe dla Ciebie",
+    "templates": {
+      "week_spend_composition": "W tym tygodniu wydano o {pct} {direction, select, less {mniej} other {więcej}} niż w poprzednim{cause, select, one {, głównie {category} {move}} pair {, głównie {category} {move} i {category2} {move2}} other {}}.",
+      "category_pace_soft_cap": "Wydatki na {category} są o {amount} wyższe od planu w tym tygodniu.",
+      "category_over_plan": "Wydatki na {category} były o {amount} wyższe od planu ({month}).",
+      "contracts_due_cluster": "Aktywne umowy: {amount} miesięcznie, {due} z terminem w ciągu {days} dni.",
+      "subscriptions_yearly": "Subskrypcje trwają dalej: {amount} rocznie, według ostatniego obciążenia.",
+      "price_move_30d": "{name} to największy ruch ceny w 30 dni, {amount}."
+    },
+    "links": {
+      "week_spend_composition": "Zobacz wydatki",
+      "category_pace_soft_cap": "Zobacz wydatki",
+      "category_over_plan": "Zobacz wydatki",
+      "contracts_due_cluster": "Zobacz umowy",
+      "subscriptions_yearly": "Zobacz umowy",
+      "price_move_30d": "Zobacz pozycje"
+    },
+    "pages": {
+      "week_spend_composition": "Wydatki",
+      "category_pace_soft_cap": "Wydatki",
+      "category_over_plan": "Wydatki",
+      "contracts_due_cluster": "Umowy",
+      "subscriptions_yearly": "Umowy",
+      "price_move_30d": "Pozycje"
+    },
+    "hideItemAria": "Ukryj tę uwagę",
+    "hideAria": "Ukryj",
+    "askAria": "Zapytaj Westarę",
+    "itemAria": "Uwaga {index} z {count}",
+    "freshness": "Stan na {date}",
+    "bell": {
+      "aria": "{count, plural, one {Uwagi, # nowa} few {Uwagi, # nowe} many {Uwagi, # nowych} other {Uwagi, # nowej}}",
+      "ariaEmpty": "Uwagi",
+      "title": "Uwagi",
+      "today": "dziś",
+      "yesterday": "wczoraj",
+      "row": "{page} · {day}",
+      "empty": "Na razie nic nowego."
+    },
+    "askPrompt": "Wyjaśnij: {sentence}"
+  }
+}

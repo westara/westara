@@ -1,0 +1,493 @@
+{
+  "brand": {
+    "name": "Westara",
+    "tagline": "Westara Software – SaaS per portafoglio e gestione patrimoniale | Germania",
+    "badge": "Il suo gestore patrimoniale personale",
+    "headline": "Investimenti, casa, liquidità - uno sguardo.",
+    "subtitle": "Ancora app bancarie e fogli di calcolo?\nUna panoramica privata del mattino, su tutto.",
+    "trustStrip": "Dietro il suo accesso",
+    "footerTagline": "Software · Cloud SaaS · Germania",
+    "freePlanLine": "Inizi gratis — una panoramica serena del mattino su portafoglio, Bitcoin e budget familiare.",
+    "headerCta": "Prova gratis",
+    "signInCta": "Accedi",
+    "seePlansCta": "Vedi le tariffe",
+    "bullets": [
+      "Liquidità, depositi e Bitcoin — una panoramica del mattino in Westara Software",
+      "Patrimonio nella sua valuta di riferimento — i saldi in tempo reale vengono convertiti; storico, costo di carico e budget mantengono gli importi originali",
+      "Importi o registri — Westara riunisce i conti in una panoramica privata"
+    ],
+    "softwareName": "Westara Software",
+    "seoTitle": "Westara – Piattaforma SaaS per portafoglio e gestione patrimoniale | Germania",
+    "metaDescription": "Westara è una SaaS tedesca per portafoglio e patrimonio familiare: conti, depositi, Bitcoin, budget e spese in un quadro privato — sviluppata in Germania.",
+    "alreadyHaveAccount": "Ha già un account?",
+    "footerCopyright": "© {year} Westara"
+  },
+  "nav": {
+    "product": "Prodotto",
+    "plans": "Tariffe",
+    "help": "Aiuto",
+    "howItWorks": "Come funziona",
+    "security": "Sicurezza",
+    "pricing": "Tariffe",
+    "navAria": "Sito Westara Software",
+    "footerAria": "Piè di pagina",
+    "privacy": "Privacy",
+    "imprint": "Note legali",
+    "terms": "Termini",
+    "footerCancelContracts": "Disdire i contratti qui",
+    "cookieSettings": "Impostazioni cookie",
+    "language": "Lingua",
+    "languageSwitchTo": "Cambia lingua in {code}",
+    "languageMenuAria": "Lingua, {current}",
+    "languageListAria": "Scelga la lingua",
+    "theme": "Aspetto",
+    "themeDark": "Notte",
+    "themeLight": "Giorno",
+    "themeSystem": "Auto",
+    "openMenu": "Apri menu",
+    "closeMenu": "Chiudi menu",
+    "menuAria": "Menu del sito",
+    "skipToContent": "Vai al contenuto",
+    "sourcesAria": "Fonti dei conti",
+    "heatmapAria": "Esempio di dinamica delle posizioni",
+    "homeBack": "← Inizio",
+    "featureColumn": "Funzione",
+    "languageChangeFailed": "Impossibile cambiare lingua. Riprovi.",
+    "appLanguagesNote": "L’app Westara è disponibile in inglese, tedesco, spagnolo, francese, italiano, portoghese, olandese, danese, polacco, greco e russo.",
+    "backToTop": "Torna su",
+    "footerProductColumn": "Prodotto",
+    "footerLegalColumn": "Note legali",
+    "footerContact": "Contatti",
+    "footerSecurity": "Sicurezza",
+    "footerHome": "Panoramica",
+    "footerBrand": "Cartella stampa"
+  },
+  "landing": {
+    "hero": {
+      "seeHowItWorks": "Come funziona",
+      "microLine": "Autenticazione a due fattori facoltativa",
+      "mergeLine": "Una visione chiara prima che inizi la giornata.",
+      "secondaryCta": "Self-host",
+      "trialLine": "",
+      "proofPointsAria": "Cosa copre la vista",
+      "proofPoints": [
+        "Gestire il budget di casa",
+        "Seguire gli investimenti",
+        "Vedere gli abbonamenti ricorrenti",
+        "Categorizzare le spese automaticamente"
+      ]
+    },
+    "oneSystem": {
+      "title": "La sua panoramica del mattino",
+      "subtitle": "Investimenti, liquidità e budget — insieme, prima che inizi la giornata.",
+      "destinationMeta": "Tutto in un unico posto"
+    },
+    "paths": {
+      "title": "In tre passi",
+      "subtitle": "Dal vuoto a una chiara panoramica del mattino",
+      "portfolio": {
+        "title": "Investimenti",
+        "description": "Importi e registri le operazioni — veda la composizione e chieda perché un numero si è mosso."
+      },
+      "household": {
+        "title": "Budget familiare",
+        "description": "Piano annuale e spese reali — chiaro da solo, con o senza portafoglio."
+      },
+      "steps": [
+        {
+          "title": "Crei il suo account",
+          "body": "Registrazione breve e una conferma via e-mail"
+        },
+        {
+          "title": "Porti i suoi numeri",
+          "body": "Importi un deposito, registri le spese — o entrambi, in qualsiasi ordine"
+        },
+        {
+          "title": "Apra la panoramica del mattino",
+          "body": "Liquidità, investimenti, Bitcoin e budget in una vista privata"
+        }
+      ],
+      "proofLabel": "Investimenti e famiglia — quando vuole",
+      "footnote": "Inizi con gli investimenti, la famiglia o entrambi — la panoramica li unisce quando vuole"
+    },
+    "privacyVault": {
+      "title": "Dietro il suo accesso.",
+      "subtitle": "Dietro il suo accesso, con autenticazione a due fattori facoltativa.",
+      "pillars": [
+        {
+          "id": "yours",
+          "title": "Il suo accesso, i suoi dati",
+          "description": "Portafoglio, spese e saldi restano sul suo account. Gli altri vedono solo ciò a cui dà accesso."
+        },
+        {
+          "id": "eu",
+          "title": "Dietro il suo accesso",
+          "description": "Dietro il suo accesso. Gli altri nuclei non vedono mai i suoi numeri."
+        },
+        {
+          "id": "ai-choice",
+          "title": "IA solo quando la sceglie",
+          "description": "L’aiuto in chat è opzionale. I suoi dati sono conservati nell’UE. Quando pone una domanda in chat, e automaticamente per alcune funzioni di IA (ad es. la classificazione dei nuovi movimenti bancari o il riepilogo giornaliero della watchlist), inviamo i dati necessari per quell’attività a un fornitore di IA negli Stati Uniti. I dettagli sono nella nostra informativa sulla privacy."
+        }
+      ],
+      "helpLink": "Come proteggiamo i suoi dati",
+      "footnote": "Non costituisce consulenza finanziaria · Esporti o elimini i dati quando vuole"
+    },
+    "howItWorks": {
+      "title": "In tre passi",
+      "subtitle": "Dal vuoto a una chiara panoramica del mattino",
+      "steps": [
+        {
+          "title": "Crei il suo account",
+          "body": "Registrazione breve e una conferma via e-mail"
+        },
+        {
+          "title": "Porti i suoi numeri",
+          "body": "Importi un deposito, registri le spese — o entrambi, in qualsiasi ordine"
+        },
+        {
+          "title": "Apra la panoramica del mattino",
+          "body": "Liquidità, investimenti, Bitcoin e budget in una vista privata"
+        }
+      ]
+    },
+    "finalCta": {
+      "headline": "Vuole uno sguardo chiaro sul suo patrimonio?",
+      "trialLine": "Panoramica completa gratis · import bancario e IA inclusi",
+      "subtitle": "Inizi gratis. Passi a una tariffa a pagamento quando vuole l’import bancario e un’IA che aiuta nel lavoro.",
+      "button": "Inizia gratis",
+      "trustLine": "Dietro il suo accesso",
+      "plansLink": "Confronta tutte le tariffe"
+    },
+    "socialProof": {
+      "title": "Cosa dicono le persone",
+      "subtitle": "Chi voleva chiarezza, senza un altro foglio di calcolo.",
+      "quotes": [
+        {
+          "text": "Finalmente vedo deposito titoli, conto corrente e BTC insieme — senza Excel.",
+          "attribution": "Tra i primi utenti, Germania"
+        },
+        {
+          "text": "Usiamo solo il budget familiare. Piano annuale e consuntivi — finalmente con le nostre parole.",
+          "attribution": "Tra le prime utenti, Austria"
+        },
+        {
+          "text": "Stipendio in euro, deposito in dollari, un po’ di Bitcoin — un numero di cui mi fido ogni mattina.",
+          "attribution": "Tra i primi utenti, Svizzera"
+        }
+      ],
+      "trustLine": "Solo con il suo accesso · non costituisce consulenza finanziaria"
+    },
+    "aiHelp": {
+      "title": "IA che aiuta nel lavoro",
+      "subtitle": "Spiegare i numeri, ordinare le importazioni, rispondere alle domande — quando lo chiede. Sempre opzionale.",
+      "pillars": [
+        {
+          "id": "explain",
+          "title": "Spiega i miei numeri",
+          "description": "Risposte calme sulla panoramica del mattino, sul budget e sulle posizioni — perché qualcosa si è mosso."
+        },
+        {
+          "id": "sort",
+          "title": "Meno lavoro manuale",
+          "description": "Import bancario e categorie con l’aiuto dell’IA — meno tempo nei fogli di calcolo."
+        }
+      ],
+      "footnote": "Non costituisce consulenza finanziaria · Decide lei quando l’IA è attiva · Solo e Famiglia per l’aiuto completo",
+      "surface": {
+        "eyebrow": "Analisi",
+        "question": "Perché le spese di questo mese sono salite?",
+        "lines": [
+          "Spesa e trasporti sopra il piano.",
+          "Entrate in linea — il mese resta positivo.",
+          "Faccia una domanda successiva nel budget, quando vuole."
+        ],
+        "promptLabel": "Chieda a Westara…",
+        "promptHint": "es. Cosa posso ridurre senza compromettere il piano?"
+      },
+      "sectionEyebrow": "IA"
+    }
+  },
+  "accountSourceChips": ["Liquidità in banca", "Portafoglio", "Bitcoin"],
+  "bridgePreview": {
+    "eyebrow": "La sua panoramica del mattino",
+    "title": "Patrimonio familiare e investimenti",
+    "subtitle": "Cosa si è mosso nella notte — chiaro e in un solo posto.",
+    "heroMergedCaption": "Una visione chiara prima che inizi la giornata.",
+    "ariaLabel": "Esempio di patrimonio familiare: azioni, liquidità, Bitcoin e totali multi-valuta",
+    "heatmapAria": "Esempio di dinamica delle posizioni",
+    "sourcesAria": "Fonti dei conti",
+    "allocationAria": "Esempio di allocazione per classe di attività",
+    "homeCurrencyBadge": "Base EUR",
+    "totalLabel": "Totale",
+    "netWorth": "Patrimonio",
+    "equities": "Azioni",
+    "cash": "Liquidità",
+    "bitcoin": "Bitcoin",
+    "allocation": {
+      "equity": "Azioni",
+      "us_equity": "Quotate USA",
+      "eu_equity": "Quotate Europa",
+      "bitcoin": "Bitcoin",
+      "cash": "Banca e liquidità"
+    },
+    "holdingsEyebrow": "Posizioni",
+    "holdingsTitle": "Posizioni principali",
+    "holdingsSubtitle": "Per peso — i nomi più rilevanti del portafoglio",
+    "holdingsAria": "Esempio delle posizioni maggiori per peso",
+    "holdingsOther": "Altro"
+  },
+  "householdPreview": {
+    "eyebrow": "Spese familiari",
+    "title": "Spese di questo mese",
+    "subtitle": "Entrate, bollette e costi quotidiani — come sta andando il mese.",
+    "caption": "Esempio — la sua vista si aggiorna quando registra le spese.",
+    "ariaLabel": "Esempio di budget familiare: entrate, spese e categorie",
+    "planUsedAria": "Piano: {label}",
+    "categoriesTitle": "Per categoria",
+    "kpis": {
+      "income": "Entrate",
+      "spent": "Speso",
+      "net": "Resta questo mese",
+      "planUsed": "Piano utilizzato",
+      "planned": "Piano"
+    },
+    "mood": {
+      "title": "In linea",
+      "message": "Le spese seguono il piano."
+    },
+    "categories": {
+      "rent": "Affitto",
+      "groceries": "Spesa",
+      "transport": "Trasporti",
+      "childcare": "Asilo e scuola"
+    }
+  },
+  "helpUi": {
+    "searchPlaceholder": "Budget, tariffe, privacy…",
+    "searchAriaLabel": "Cerca articoli di aiuto",
+    "clearSearchAria": "Cancella ricerca",
+    "clearSearchLabel": "Cancella",
+    "resultOne": "1 risultato",
+    "resultMany": "{count} risultati",
+    "topicsSummary": "{answers} risposte · {topics} argomenti",
+    "noMatchesTitle": "Nessun risultato",
+    "noMatchesHint": "Provi un’altra parola, oppure scelga un argomento qui sotto.",
+    "resourcesHeading": "Altro aiuto e contatti",
+    "trustLine": "Dietro il suo accesso",
+    "allTopicsLabel": "Tutti",
+    "topicsNavAria": "Argomenti di aiuto",
+    "suggestedQueries": ["budget", "importazione", "privacy", "tariffe"],
+    "header": {
+      "eyebrow": "Supporto",
+      "title": "Aiuto e domande frequenti",
+      "description": "Risposte su risparmio, budget, spese, importazioni e privacy — senza accesso.",
+      "getStartedFree": "Inizia gratis",
+      "signIn": "Accedi"
+    }
+  },
+  "grokPrivacy": {
+    "title": "Cosa vede l’aiuto in chat",
+    "summary": "L’aiuto in chat (IA) è incluso in Solo e Famiglia, non in Gratis.",
+    "dpaLine": "I suoi dati sono conservati nell’UE. Quando pone una domanda in chat, e automaticamente per alcune funzioni di IA (ad es. la classificazione dei nuovi movimenti bancari o il riepilogo giornaliero della watchlist), inviamo i dati necessari per quell’attività a un fornitore di IA negli Stati Uniti. I dettagli sono nella nostra informativa sulla privacy.",
+    "bullets": [
+      "Domande sugli investimenti: quali azioni detiene e come vanno — non patrimonio totale, saldo bancario o Bitcoin in chat",
+      "Domande sulle spese: piano e consuntivo solo per la schermata aperta",
+      "I consigli integrati funzionano anche senza chat o al raggiungimento del limite"
+    ],
+    "footnote": "Non costituisce consulenza finanziaria. Se digita dettagli privati in chat, i messaggi successivi possono includerli — può svuotare la chat in qualsiasi momento."
+  },
+  "cookieConsent": {
+    "title": "Cookie e analisi",
+    "body": "Cookie essenziali per lingua e aspetto. Analisi opzionale (Vercel Web Analytics e Speed Insights) solo con il suo consenso — ci aiuta a migliorare il sito. Dettagli nell’informativa sulla privacy.",
+    "acceptAll": "Accetta tutto",
+    "essentialOnly": "Solo essenziali",
+    "privacyLink": "Privacy",
+    "settingsLink": "Impostazioni cookie",
+    "ariaLabel": "Consenso cookie"
+  },
+  "imprintChrome": {
+    "title": "Note legali",
+    "lead": "Informazioni ai sensi del § 5 della legge tedesca sui servizi digitali (DDG) — identificazione del fornitore Westara GbR (marchio: Westara Software) (SaaS per portafoglio e patrimonio familiare, Germania).",
+    "labels": {
+      "service": "Servizio / marchio",
+      "operator": "Fornitore",
+      "legalForm": "Forma giuridica",
+      "partners": "Soci gestori (vertretungsberechtigte Gesellschafter)",
+      "address": "Indirizzo",
+      "email": "E-mail",
+      "phone": "Telefono",
+      "jurisdiction": "Diritto applicabile",
+      "contact": "Contatto",
+      "contentResponsibility": "Responsabile dei contenuti (§ 18 Abs. 2 MStV)",
+      "jointLiability": "Responsabilità dei soci",
+      "disputeResolution": "Risoluzione delle controversie / arbitrato consumatori"
+    },
+    "phonePending": "[TELEFON_NUMMER] — sostituire con un numero di telefono tedesco reale prima della produzione (obbligo § 5 DDG)",
+    "lastUpdatedLabel": "Aggiornato",
+    "footnote": "Westara è il marchio del prodotto della società indicata. Per contratto, privacy o supporto — contatti sopra o pagina Aiuto. Bozze di riferimento; non sostituiscono il parere di un avvocato specializzato."
+  },
+  "plansPage": {
+    "eyebrow": "Prezzi",
+    "title": "Tariffe a colpo d’occhio",
+    "subtitle": "Provi Solo gratis, poi Gratis con limiti.",
+    "trialLine": "Prova Solo: 34 giorni, senza carta, una per nuovo nucleo domestico. IA inclusa. Sync bancaria in tempo reale: in arrivo.",
+    "trustLine": "Dietro il suo accesso",
+    "teaserLine": "Solo: import bancario e IA · Famiglia: accesso condiviso",
+    "comparisonTitle": "Confronta le tariffe",
+    "comparisonIncluded": "Sì",
+    "comparisonNotIncluded": "—",
+    "comparisonComing": "In arrivo",
+    "comparisonLimited": "disponibilità limitata",
+    "comparisonUnlimited": "Illimitato",
+    "comparisonSolo": "Una persona",
+    "comparisonMembers": "Fino a {count} persone",
+    "footnote": "Prezzi finali. Nessuna IVA addebitata ai sensi del § 19 della legge tedesca sull'IVA (UStG, regime delle piccole imprese). Le versioni su server domestico includono tutte le funzioni; le donazioni sono opzionali. La tariffa a pagamento si gestisce nell’account. Prova, recesso e disdetta: vedi {terms}.",
+    "sovereignLine": "La stessa app completa a casa — senza abbonamento.",
+    "sovereignBlockTitle": "Il suo server",
+    "sovereignBlockBody": "Installazione in proprio dal codice sorgente (configurazione tecnica); immagine Docker pronta all’uso e Start9 in lavorazione. Stessa app completa, senza abbonamento. Non è air-gap: le marche di default chiamano ancora Yahoo e CoinGecko quando c’è clearnet; l’AIS in diretta condivide comunque le righe grezze con l’AISP. Donazioni opzionali. La Guida ha il percorso di installazione onesto.",
+    "sovereignLink": "Come installarlo in proprio",
+    "faqTitle": "Domande frequenti",
+    "helpLink": "Altre risposte in Aiuto",
+    "ctaFree": "Inizia gratis",
+    "ctaUpgrade": "Inizia gratis — aggiorni dopo nell’account",
+    "plans": [
+      {
+        "slug": "free",
+        "planId": "saas_free",
+        "label": "Gratis",
+        "jobTitle": "Per provare",
+        "priceFallback": "0 €",
+        "description": "Solo per lei — portafoglio, patrimonio nella sua valuta di riferimento, Bitcoin e budget familiare. Storico, costo di carico e budget mantengono gli importi originali.",
+        "badge": null,
+        "cta": "Inizia gratis",
+        "includes": [
+          "Riepilogo del mattino — contanti, investimenti, famiglia",
+          "Budget familiare e consuntivi",
+          "Import file · export"
+        ],
+        "notIncluded": "Senza sync bancaria in tempo reale né IA",
+        "recommended": false
+      },
+      {
+        "slug": "pro",
+        "planId": "saas_pro",
+        "label": "Solo",
+        "jobTitle": "Solo per lei",
+        "priceFallback": "12,99 €/mese · 99 €/anno",
+        "description": "Più investimenti, import bancario con IA e aiuto in chat — per una persona, senza inviti.",
+        "badge": "Import bancario e IA",
+        "cta": "Prova gratis",
+        "includes": [
+          "Tutto di Gratis",
+          "Categorie IA e chat IA (Ask)",
+          "Report di fine anno"
+        ],
+        "comingSoon": "Sync bancaria in tempo reale (Open Banking)",
+        "recommended": true,
+        "yearlySavingsLabel": "Risparmio del 36 % all’anno"
+      },
+      {
+        "slug": "family",
+        "planId": "saas_family",
+        "label": "Famiglia",
+        "jobTitle": "Condivida l’accesso con altri",
+        "priceFallback": "17,99 €/mese · 139 €/anno",
+        "description": "Fino a sei persone con accesso personale e un riepilogo del mattino condiviso. Io / persona / Tutti è un filtro, non un libro comune.",
+        "badge": "Accesso condiviso",
+        "cta": "Scegli Famiglia",
+        "includes": [
+          "Tutto di Solo",
+          "Invita persone (fino a 6)",
+          "Riepilogo del mattino condiviso",
+          "Filtro Io / persona / Tutti — non un libro comune"
+        ],
+        "recommended": false,
+        "yearlySavingsLabel": "Risparmio del 35 % all’anno"
+      }
+    ],
+    "comparisonRows": [
+      {
+        "id": "bank_open_banking",
+        "label": "Collegamento bancario (sola lettura)"
+      },
+      {
+        "id": "budget_intelligence",
+        "label": "Import bancario con IA"
+      },
+      {
+        "id": "max_ai_messages_month",
+        "label": "Crediti IA / mese"
+      },
+      {
+        "id": "max_symbols",
+        "label": "Investimenti"
+      },
+      {
+        "id": "max_household_members",
+        "label": "Persone"
+      },
+      {
+        "id": "household_invites",
+        "label": "Riepilogo del mattino condiviso"
+      },
+      {
+        "id": "two_factor",
+        "label": "Accesso a due fattori (app di autenticazione)"
+      }
+    ],
+    "faq": [
+      {
+        "id": "optionalModules",
+        "question": "Mi servono portafoglio e budget familiare?",
+        "answer": "No. Usi uno, entrambi o solo ciò che le serve ora. La panoramica del mattino mostra ciò che ha configurato e cresce con lei."
+      },
+      {
+        "id": "missingOnFree",
+        "question": "Cosa manca nella tariffa gratis?",
+        "answer": "Niente sync bancaria in tempo reale, niente categorie IA né chat IA. Riepilogo del mattino, import file (CSV/CAMT), budget ed export restano disponibili."
+      },
+      {
+        "id": "multiCurrency",
+        "question": "Posso mescolare EUR, USD e altre valute?",
+        "answer": "Sì. Scelga una valuta di riferimento: EUR come impostazione predefinita, oppure USD, CAD, GBP, CHF o BTC. I saldi in tempo reale in queste valute vengono convertiti per un unico valore di patrimonio; storico, costo di carico e budget mantengono gli importi originali. I portafogli solo EUR funzionano come prima."
+      },
+      {
+        "id": "bitcoin",
+        "question": "Westara supporta Bitcoin?",
+        "answer": "Sì. Bitcoin fa parte del quadro completo del patrimonio, non di una scheda a parte per le criptovalute. Tracci saldi di wallet o exchange, prezzi aggiornati e peso accanto a conti e azioni; le chiavi restano sue. Westara non custodisce mai il suo Bitcoin."
+      },
+      {
+        "id": "privacy",
+        "question": "Chi può vedere i miei dati finanziari?",
+        "answer": "Solo lei — con il suo accesso. Non vendiamo i suoi dati. Non usiamo i suoi dati finanziari per la pubblicità, né nostra né di terzi. Riceve novità sul prodotto via e-mail solo se acconsente. Altre famiglie non vedono mai i suoi numeri. Il partner vede solo ciò a cui lo invita nella tariffa Famiglia. I suoi dati sono conservati nell’UE. Quando pone una domanda in chat, e automaticamente per alcune funzioni di IA (ad es. la classificazione dei nuovi movimenti bancari o il riepilogo giornaliero della watchlist), inviamo i dati necessari per quell’attività a un fornitore di IA negli Stati Uniti. I dettagli sono nella nostra informativa sulla privacy."
+      },
+      {
+        "id": "proOrFamily",
+        "question": "Solo o Famiglia — quale mi si addice?",
+        "answer": "Solo è per una persona: import bancario con IA, aiuto in chat e rendiconti di fine anno — lo usa da solo. Famiglia aggiunge fino a 6 persone con accesso personale e un riepilogo del mattino condiviso — partner, coinquilino, figlio adulto o chiunque di cui si fida. Io / persona / Tutti è un filtro, non un libro comune."
+      },
+      {
+        "id": "whenPaid",
+        "question": "Quando mi serve una tariffa a pagamento?",
+        "answer": "Inizi gratis. Passi a una tariffa a pagamento per import bancario con IA, aiuto in chat o una panoramica familiare condivisa. Solo: prova gratis — senza carta di credito."
+      },
+      {
+        "id": "trial",
+        "question": "C’è una prova gratuita sulle tariffe a pagamento?",
+        "answer": "Sì, solo su Solo. 34 giorni di Solo, senza carta, una per nuovo nucleo domestico. Famiglia non ha una prova gratuita; può passare a Famiglia dall’account in qualsiasi momento. Disdica quando vuole dall’account."
+      },
+      {
+        "id": "cancel",
+        "question": "Posso disdire in qualsiasi momento?",
+        "answer": "Sì. Disdica quando vuole dall’account. Può sempre scaricare le sue informazioni."
+      },
+      {
+        "id": "sovereign",
+        "question": "Posso installare Westara in proprio?",
+        "answer": "Sì — installazione in proprio dal codice sorgente (configurazione tecnica); un’immagine Docker pronta all’uso e Start9 sono in lavorazione. Stessa app completa, niente abbonamento né limiti; donazioni opzionali. Le connessioni in uscita facoltative (prezzi, AIS, IA) sono una sua scelta; l’AIS in diretta su un server di casa condivide comunque le righe grezze con l’AISP. Il SaaS cloud resta il percorso più semplice per la maggior parte delle persone."
+      }
+    ],
+    "comparisonAiMessages": "{count} / mese"
+  }
+}

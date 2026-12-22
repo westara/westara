@@ -1,0 +1,96 @@
+{
+  "accounts": {
+    "types": {
+      "receivable": "Argent prêté"
+    },
+    "typesList": {
+      "receivable": "Créance"
+    },
+    "netWorthBand": {
+      "groups": {
+        "receivables": "Argent prêté"
+      }
+    },
+    "receivables": {
+      "add": "Argent prêté",
+      "who": "À qui ?",
+      "whoPlaceholder": "Initiales ou surnom",
+      "whoHint": "Les initiales ou un surnom suffisent",
+      "amount": "Montant",
+      "date": "Date",
+      "save": "Enregistrer",
+      "more": "Plus de détails",
+      "less": "Moins de détails",
+      "plan": "Remboursement",
+      "planOneOff": "Une fois",
+      "planMonthly": "Mensuel",
+      "planOpen": "Ouvert",
+      "instalment": "Échéance",
+      "from": "à partir du",
+      "dueOn": "Dû le",
+      "interest": "Intérêts",
+      "interestRate": "% par an",
+      "note": "Note",
+      "include": "Compter dans le patrimoine",
+      "legal": "Westara note ce que vous avez prêté. Nous ne servons pas d'intermédiaire, nous n'accordons pas de crédit et nous ne réclamons rien.",
+      "payment": "Paiement reçu",
+      "book": "Noter",
+      "surplus": "Noter le surplus comme intérêts reçus",
+      "stateOpen": "En cours",
+      "statePartly": "Remboursé en partie",
+      "stateRepaid": "Remboursé",
+      "stateForgiven": "Remis",
+      "stateWrittenOff": "Passé en perte",
+      "dueSince": "Échéance ouverte depuis {days, plural, one {# jour} other {# jours}}",
+      "overdueSince": "En retard depuis {days, plural, one {# jour} other {# jours}}",
+      "ofAmount": "sur {amount}",
+      "since": "depuis {date}",
+      "openWord": "ouvert",
+      "nextRate": "Prochaine échéance",
+      "onDate": "le {date}",
+      "lent": "Prêté",
+      "received": "Reçu",
+      "stillOpen": "Ouvert",
+      "done": "Clos",
+      "edit": "Modifier",
+      "forgive": "Marquer comme remis",
+      "writeOff": "Marquer comme passé en perte",
+      "reopenWriteOff": "Annuler le passage en perte",
+      "reopenForgiven": "Annuler la remise",
+      "reopenWriteOffConfirm": "Le passage en perte est retiré. Le montant ouvert revient. Les paiements restent.",
+      "reopenForgivenConfirm": "La remise est retirée. Le montant ouvert revient. Les paiements restent.",
+      "remove": "Supprimer",
+      "confirmEffect": "Ne compte plus dans le patrimoine. Reçu jusqu'ici : {amount}.",
+      "confirm": "Confirmer",
+      "cancel": "Annuler",
+      "back": "Retour",
+      "toast": "{amount} reçu · encore {open} ouvert",
+      "cap": "Le tarif Free comprend 2 créances ouvertes.",
+      "fxMissing": "Cours manquant",
+      "currency": "Devise",
+      "editTitle": "Créance",
+      "addTitle": "Argent prêté",
+      "deleteConfirm": "Retirer cette créance ?",
+      "menu": "Autres actions",
+      "timeline": "Paiements",
+      "eventPayout": "Versé",
+      "eventRepayment": "Remboursement",
+      "eventInterest": "Intérêts reçus",
+      "eventForgiveness": "Remis",
+      "eventWriteOff": "Passé en perte",
+      "eventAdjustment": "Ajustement",
+      "planned": "Prévu",
+      "repaidOn": "Remboursé le {date}",
+      "payoutLocked": "Le montant et la date restent après un paiement noté.",
+      "closeAmount": "Montant",
+      "couldNotSave": "Enregistrement impossible."
+    }
+  },
+  "bridge": {
+    "kpi": {
+      "accountsTypeMany": {
+        "receivable": "Créances"
+      }
+    }
+  }
+}

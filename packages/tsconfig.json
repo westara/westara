@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "types": ["node"]
+  },
+  "include": [
+    "brand-shared/src/**/*.ts",
+    "deployment-shared/src/**/*.ts",
+    "entitlements-shared/src/**/*.ts",
+    "billing-shared/src/**/*.ts",
+    "marketing-shared/src/**/*.ts"
+  ],
+  "exclude": ["**/node_modules/**", "**/*.test.ts"]
+}

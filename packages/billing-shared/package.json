@@ -1,0 +1,39 @@
+{
+  "name": "@captain/billing-shared",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./billing-checkout-source-shared": "./src/billing-checkout-source-shared.ts",
+    "./checkout-return-shared": "./src/checkout-return-shared.ts",
+    "./crypto-donations-shared": "./src/crypto-donations-shared.ts",
+    "./billing-shared": "./src/billing-shared.ts",
+    "./stripe-error-shared": "./src/stripe-error-shared.ts",
+    "./comped-plan-shared": "./src/comped-plan-shared.ts",
+    "./subscriptions-shared": "./src/subscriptions-shared.ts",
+    "./gtm-shared": "./src/gtm-shared.ts",
+    "./gtm-claim-lint-shared": "./src/gtm-claim-lint-shared.ts",
+    "./gtm-surface-shared": "./src/gtm-surface-shared.ts",
+    "./subscription-sync-shared": "./src/subscription-sync-shared.ts",
+    "./webhook-idempotency-shared": "./src/webhook-idempotency-shared.ts",
+    "./household-billing-archive-shared": "./src/household-billing-archive-shared.ts",
+    "./plan-highlights-shared": "./src/plan-highlights-shared.ts",
+    "./btcpay-shared": "./src/btcpay-shared.ts",
+    "./btcpay-webhook-signature-shared": "./src/btcpay-webhook-signature-shared.ts",
+    "./settings-billing-path-shared": "./src/settings-billing-path-shared.ts",
+    "./signup-trial-shared": "./src/signup-trial-shared.ts",
+    "./support-amount-shared": "./src/support-amount-shared.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "pnpm --filter westara exec vitest run --config vitest.packages.config.ts packages/billing-shared",
+    "typecheck": "pnpm -w typecheck:packages"
+  },
+  "dependencies": {
+    "@captain/entitlements-shared": "workspace:*"
+  }
+}

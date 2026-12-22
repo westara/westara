@@ -1,0 +1,17 @@
+{
+  "whatsNew": {
+    "title": "Co nowego",
+    "description": "Co zmieniło się w tej wersji.",
+    "close": "Zamknij",
+    "done": "Gotowe",
+    "helpful": "Pomocne",
+    "notHelpful": "Niepomocne",
+    "commentLabel": "Komentarz",
+    "commentPlaceholder": "Opcjonalny komentarz",
+    "commentRemaining": "{count, plural, one {Został # znak} few {Zostały # znaki} many {Zostało # znaków} other {Zostało # znaków}}",
+    "sendComment": "Wyślij komentarz",
+    "retry": "Spróbuj ponownie",
+    "voteError": "Głos nie został zapisany.",
+    "voteSaved": "Dziękujemy, zapisano"
+  }
+}

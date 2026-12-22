@@ -1,0 +1,59 @@
+{
+  "accounts": {
+    "statement": {
+      "action": "Kontoudtog som PDF",
+      "title": "Kontoudtog som PDF",
+      "description": "Vælg start og slut. PDF'en viser posteringerne på denne konto.",
+      "start": "Start",
+      "end": "Slut",
+      "presets": {
+        "thisMonth": "Denne måned",
+        "lastQuarter": "Sidste kvartal",
+        "thisYear": "I år",
+        "last12Months": "Seneste 12 måneder"
+      },
+      "create": "Opret PDF",
+      "creating": "PDF gøres klar…",
+      "download": "Hent",
+      "open": "Åbn",
+      "share": "Del",
+      "sharing": "Deler…",
+      "changePeriod": "Skift periode",
+      "rangeError": "Slutdatoen ligger før startdatoen.",
+      "tooLong": "For mange posteringer i denne periode. Vælg en kortere.",
+      "couldNot": "Kontoudtoget kunne ikke oprettes. Prøv igen.",
+      "ready": "PDF'en er klar",
+      "previewTitle": "Forhåndsvisning af kontoudtoget",
+      "bookNote": "PDF'en følger posteringerne i Westara.",
+      "shareText": "Kontoudtog for {account}",
+      "pdf": {
+        "title": "Kontoudtog",
+        "opening": "Startsaldo",
+        "closing": "Slutsaldo",
+        "inflow": "Ind",
+        "outflow": "Ud",
+        "net": "Ændring",
+        "movements": "Posteringer",
+        "colDate": "Dato",
+        "colText": "Tekst",
+        "colAmount": "Beløb",
+        "colBalance": "Saldo",
+        "empty": "Ingen posteringer i denne periode",
+        "brand": "Kontoudtog",
+        "confidential": "Fortroligt",
+        "personalData": "Personoplysninger",
+        "generated": "Oprettet {date}",
+        "footer": "Uddrag af din Westara-bog · Ikke et bankdokument · westara.io",
+        "footerSecondary": "Til privat brug · Saldi følger posteringerne i Westara",
+        "pageOf": "Side {page} af {total}",
+        "showingOf": "{shown} af {total}",
+        "truncatedCsv": "Vælg en kortere periode for alle posteringer",
+        "ref": "Ref. {ref}",
+        "snapshotNote": "Saldoen på kontoen afviger fra denne slutsaldo",
+        "importedNote": "Et importeret kontoudtog for denne periode har en anden slutsaldo",
+        "loanPrincipal": "Restgæld",
+        "loanPrincipalHint": "Registreret saldo"
+      }
+    }
+  }
+}

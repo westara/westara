@@ -1,0 +1,105 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": false,
+    "includes": [
+      "**",
+      "!!**/node_modules",
+      "!!**/.next",
+      "!!**/.generated",
+      "!!**/.pnpm-store",
+      "!!**/.cache",
+      "!!**/coverage",
+      "!!**/playwright-report",
+      "!!**/test-results",
+      "!!**/e2e/.auth",
+      "!!**/.vercel",
+      "!**/*.css",
+      "!public/**/*.svg",
+      "!**/public/**/*.svg",
+      "!apps/marketing-web/vendor",
+      "!docs/quality-gate.md",
+      "!docs/invariants.md",
+      "!apps/westara/public/brand/README.md",
+      "!apps/marketing-web/public/brand/README.md",
+      "!docs/architecture.md",
+      "!docs/folder-conventions.md",
+      "!docs/testing-strategy.md",
+      "!global",
+      "!.agents",
+      "!.claude",
+      "!agent",
+      "!skills",
+      "!vercel.json",
+      "!**/vercel.json",
+      "!design/workbench",
+      "!design-workbench"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "useMathMinMax": "off"
+      }
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double"
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.spec.ts",
+        "**/*.spec.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noComponentHookFactories": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["components/ui/**", "apps/westara/components/ui/**"],
+      "linter": {
+        "rules": {
+          "security": {
+            "noDangerouslySetInnerHtml": "off"
+          },
+          "suspicious": {
+            "noArrayIndexKey": "off",
+            "noDocumentCookie": "off"
+          },
+          "a11y": {
+            "noLabelWithoutControl": "off"
+          }
+        }
+      }
+    }
+  ]
+}

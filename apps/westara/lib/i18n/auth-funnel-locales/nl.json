@@ -1,0 +1,197 @@
+{
+  "auth": {
+    "marketing": {
+      "signUp": {
+        "badge": "Welkom",
+        "subtitle": "Starten is gratis · beschermd in Duitsland.",
+        "bullets": {
+          "freePlan": "Gratis: ochtendoverzicht — portefeuille (incl. Bitcoin), totalen in meerdere valuta’s en huishoudbudget.",
+          "euVault": "Beschermd in Duitsland — alleen met uw inloggegevens; niet verkocht of gedeeld",
+          "familyPlan": "Tarief Gezin wanneer u de toegang met anderen wilt delen"
+        }
+      },
+      "grokOptionalLine": "Hulp via chat is optioneel — de app werkt prima zonder."
+    },
+    "bridgePreview": {
+      "homeCurrencyBadge": "Basis {currency}",
+      "homeCurrencyAria": "Totalen in {currency}",
+      "sampleBadge": "Voorbeeld",
+      "sampleBadgeAria": "Voorbeeldcijfers ter illustratie — geen live rekeninggegevens"
+    },
+    "householdPreview": {
+      "kpiHints": {
+        "incomePlanned": "Plan {amount}",
+        "spentPlanned": "Plan {amount}",
+        "netPlanned": "Plan {amount}",
+        "categories": "{count} categorieën"
+      },
+      "categoryMeta": {
+        "share": "{pct} % van de uitgaven · plan {amount}",
+        "planUsed": "{pct} % van het plan gebruikt"
+      },
+      "sampleBadge": "Voorbeeld",
+      "sampleBadgeAria": "Voorbeeldcijfers ter illustratie — geen live rekeninggegevens"
+    },
+    "confirmSignIn": {
+      "title": "Inloggen bevestigen",
+      "description": "Sommige e-mailapps openen links al in een voorbeeld — en maken een eenmalige link daarmee ongeldig. Tik op de knop om het inloggen af te ronden.",
+      "signingInAs": "Inloggen als {email}",
+      "complete": "Inloggen voltooien",
+      "invalidLink": "Deze inloglink is onvolledig of verlopen. Vraag een nieuwe aan op de inlogpagina.",
+      "backToLogin": "Terug naar inloggen"
+    },
+    "form": {
+      "email": "E-mail",
+      "password": "Wachtwoord",
+      "displayName": "Uw naam",
+      "emailPlaceholder": "Voer uw e-mailadres in…",
+      "passwordPlaceholder": "Voer uw wachtwoord in…",
+      "namePlaceholder": "Voer uw naam in…",
+      "passwordMinPlaceholder": "Kies een wachtwoord (minimaal 10 tekens)…",
+      "showPassword": "Wachtwoord tonen",
+      "hidePassword": "Wachtwoord verbergen",
+      "accountLabel": "Account",
+      "turnstileTrust": "Beveiligingscontrole voor uw account",
+      "turnstileVerified": "Gecontroleerd — u kunt doorgaan",
+      "turnstileRetry": "Voltooi de controle om door te gaan",
+      "validation": {
+        "emailInvalid": "Voer een geldig e-mailadres in",
+        "passwordRequired": "Wachtwoord is verplicht",
+        "passwordMin": "Minimaal 10 tekens",
+        "nameRequired": "Naam is verplicht"
+      },
+      "passwordReqsAria": "Wachtwoordvereisten",
+      "passwordReqs": {
+        "minLength": "Minimaal 10 tekens",
+        "notCommon": "Geen veelgebruikt wachtwoord",
+        "notEmailLocal": "Bevat niet het deel vóór de @ van uw e-mailadres"
+      }
+    },
+    "login": {
+      "views": {
+        "signin": "Inloggen",
+        "magic": "Inloggen met e-maillink",
+        "register": "Account aanmaken"
+      },
+      "cardSubtitleRegister": "Een paar gegevens en u bent binnen. Kies een sterk wachtwoord (minimaal 10 tekens).",
+      "banners": {
+        "verified": "E-mail bevestigd — log in om te beginnen.",
+        "registered": "Account aangemaakt — log in om verder te gaan."
+      },
+      "signingIn": "Bezig met inloggen…",
+      "signInWithMagic": "Inloggen met e-maillink",
+      "magicIntro": "We sturen u een eenmalige inloglink",
+      "magicSent": "Controleer uw inbox. De link is 24 uur geldig en werkt één keer — gebruik de knop in de e-mail, niet een voorbeeldweergave.",
+      "magicInboxHint": "Als er niets binnenkomt, controleer spam of promoties",
+      "sendAnotherLink": "Nog een link sturen",
+      "usePasswordInstead": "Wachtwoord gebruiken",
+      "sendMagicLink": "E-maillink sturen",
+      "sending": "Verzenden…",
+      "creatingAccount": "Account wordt aangemaakt…",
+      "createAccount": "Account aanmaken",
+      "alreadyHaveAccount": "Heeft u al een account? Inloggen",
+      "newHere": "Nieuw hier?",
+      "createAnAccount": "Een account aanmaken",
+      "needAccount": "Nog geen account?",
+      "createOne": "Maak er een aan"
+    },
+    "signUp": {
+      "title": "Maak uw account aan",
+      "cardSubtitle": "Eén snelle e-mailbevestiging — en u bent binnen.",
+      "closedTitle": "Registratie gesloten",
+      "closedDescription": "Nieuwe accounts zijn nu niet open. Heeft u al toegang? Log hieronder in.",
+      "alreadyHaveAccount": "Heeft u al een account?",
+      "notesConsentLabel": "Ja, stuur mij af en toe notities van Westara per e-mail: productnieuws, tips en kennis over gezinsvermogen. Dit is niet nodig voor mijn account. Ik kan me op elk moment afmelden in mijn profiel of via de link in elke e-mail. Meer in het [privacybeleid].",
+      "notesConsentHint": "Altijd afmelden · niet nodig voor het account"
+    },
+    "verifyEmail": {
+      "badge": "Bijna klaar",
+      "setupEyebrow": "Nog één stap",
+      "headline": "Bijna klaar",
+      "reassurance": "Controleer één keer uw inbox — uw actuele overzicht is binnen ongeveer een minuut klaar.",
+      "stepHint": "Wat nu",
+      "stepsLabel": "Wat nu",
+      "marketingSubtitle": "Eén snelle bevestiging — daarna even instellen.",
+      "titlePending": "Bevestig uw e-mail",
+      "titleVerified": "Alles is gereed",
+      "subtitlePending": "Als dit adres e-mail kan ontvangen, stuurden we een bericht met de volgende stappen.",
+      "subtitleVerified": "Log daarna in — dan stelt u het account kort in.",
+      "inboxHint": "Als er niets binnenkomt, controleer spam of promoties",
+      "verifying": "E-mail bevestigen…",
+      "resend": "E-mail opnieuw sturen",
+      "continueSignIn": "Doorgaan naar inloggen",
+      "backSignIn": "Terug naar inloggen",
+      "verificationFailed": "Die link is verlopen of ongeldig. Vraag hieronder een nieuwe aan.",
+      "resendFailed": "Verzenden lukte nu niet. Wacht even en probeer het opnieuw.",
+      "emailSent": "Als we dit adres kennen, is een nieuwe e-mail onderweg.",
+      "missingEmail": "Open de bevestigingslink uit uw e-mail — die bevat uw adres.",
+      "missingEmailHint": "Geen link bij de hand? Ga terug naar inloggen, of maak een account aan als u nog niet bent geregistreerd.",
+      "goSignUp": "Een account aanmaken",
+      "steps": {
+        "confirmLink": "Open het bericht dat we naar dit adres stuurden",
+        "signIn": "Log in op uw account",
+        "setup": "Even instellen (~1 min)",
+        "openBridge": "Overzicht openen"
+      }
+    },
+    "loginPage": {
+      "headline": "Inloggen",
+      "subtitle": "Welkom terug"
+    },
+    "authConversion": {
+      "loginBrand": {
+        "aria": "Welkom terug bij Westara",
+        "eyebrow": "Uw vermogensbeheerder",
+        "headline": "Vermogen laten groeien. Budget in beeld.",
+        "subtitle": "Portefeuille, inkomen en uitgaven op één plek"
+      },
+      "signUpBrand": {
+        "aria": "Start met Westara",
+        "eyebrow": "Uw vermogensbeheerder",
+        "headline": "Vermogen laten groeien. Budget in beeld.",
+        "subtitle": "Portefeuille, inkomen en uitgaven op één plek"
+      }
+    },
+    "inviteOnly": {
+      "line": "Nieuwe accounts zijn hier alleen op uitnodiging. Heeft u al toegang? Log hieronder in.",
+      "cta": "Toegang aanvragen"
+    },
+    "errors": {
+      "credentialsSignin": "E-mail of wachtwoord klopt niet. Controleer het en probeer het opnieuw.",
+      "emailNotVerified": "Bevestig uw e-mail voordat u inlogt. Controleer de inbox of vraag een nieuwe link aan.",
+      "emailNotVerifiedCta": "Bevestigingspagina openen / e-mail opnieuw sturen",
+      "rateLimited": "Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.",
+      "verification": "Die inloglink is ongeldig of al gebruikt. Vraag een nieuwe link aan en tik op de knop in de e-mail.",
+      "emailSignin": "De inlogmail kon niet worden verzonden. Probeer het zo opnieuw.",
+      "accessDenied": "Inloggen is voor dit account niet toegestaan.",
+      "configuration": "Er ging iets mis aan onze kant. Probeer het later opnieuw.",
+      "signInFailed": "Inloggen mislukt. Probeer het opnieuw.",
+      "couldNotCreateAccount": "Account kon niet worden aangemaakt",
+      "turnstileRequired": "Voltooi de controle en probeer het opnieuw.",
+      "turnstileFailed": "De controle is mislukt. Doorloop die opnieuw."
+    },
+    "grokPrivacy": {
+      "expand": "Meer informatie"
+    }
+  },
+  "pages": {
+    "login": {
+      "title": "Inloggen · Westara",
+      "description": "Log in bij Westara — Duitse SaaS voor portefeuille, uitgaven en inkomen in één overzicht."
+    },
+    "signUp": {
+      "title": "Registreren · Westara",
+      "description": "Maak uw Westara-account aan — ochtendoverzicht, jaarbudget en uitgaven vanaf dag één."
+    },
+    "verifyEmail": {
+      "title": "E-mail bevestigen · Westara",
+      "description": "Bevestig uw e-mail — daarna even instellen."
+    }
+  },
+  "profile": {
+    "language": {
+      "ariaLabel": "Taal",
+      "saveFailed": "De taalvoorkeur kon niet worden opgeslagen."
+    }
+  }
+}

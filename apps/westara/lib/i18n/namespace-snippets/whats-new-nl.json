@@ -1,0 +1,17 @@
+{
+  "whatsNew": {
+    "title": "Wat is nieuw",
+    "description": "Wat er in deze versie is veranderd.",
+    "close": "Sluiten",
+    "done": "Klaar",
+    "helpful": "Nuttig",
+    "notHelpful": "Niet nuttig",
+    "commentLabel": "Opmerking",
+    "commentPlaceholder": "Optionele opmerking",
+    "commentRemaining": "{count, plural, one {nog # teken} other {nog # tekens}}",
+    "sendComment": "Opmerking versturen",
+    "retry": "Opnieuw proberen",
+    "voteError": "De stem is niet opgeslagen.",
+    "voteSaved": "Bedankt, opgeslagen"
+  }
+}

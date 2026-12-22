@@ -1,0 +1,44 @@
+{
+  "overviewInsights": {
+    "title": "Νέα για εσάς",
+    "templates": {
+      "week_spend_composition": "Αυτή την εβδομάδα οι δαπάνες ήταν {pct} {direction, select, less {χαμηλότερες} other {υψηλότερες}} από την προηγούμενη{cause, select, one {, κυρίως {category} {move}} pair {, κυρίως {category} {move} και {category2} {move2}} other {}}.",
+      "category_pace_soft_cap": "Οι δαπάνες για {category} είναι {amount} πάνω από το πλάνο αυτή την εβδομάδα.",
+      "category_over_plan": "Οι δαπάνες για {category} ήταν {amount} πάνω από το πλάνο ({month}).",
+      "contracts_due_cluster": "Ενεργά συμβόλαια: {amount} τον μήνα, {due} λήγουν μέσα στις επόμενες {days} ημέρες.",
+      "subscriptions_yearly": "Οι συνδρομές συνεχίζονται: {amount} τον χρόνο, βάσει της τελευταίας χρέωσης.",
+      "price_move_30d": "{name} είναι η μεγαλύτερη κίνηση τιμής σε 30 ημέρες, {amount}."
+    },
+    "links": {
+      "week_spend_composition": "Προβολή δαπανών",
+      "category_pace_soft_cap": "Προβολή δαπανών",
+      "category_over_plan": "Προβολή δαπανών",
+      "contracts_due_cluster": "Προβολή συμβολαίων",
+      "subscriptions_yearly": "Προβολή συμβολαίων",
+      "price_move_30d": "Προβολή θέσεων"
+    },
+    "pages": {
+      "week_spend_composition": "Δαπάνες",
+      "category_pace_soft_cap": "Δαπάνες",
+      "category_over_plan": "Δαπάνες",
+      "contracts_due_cluster": "Συμβόλαια",
+      "subscriptions_yearly": "Συμβόλαια",
+      "price_move_30d": "Θέσεις"
+    },
+    "hideItemAria": "Απόκρυψη αυτής της σημείωσης",
+    "hideAria": "Απόκρυψη",
+    "askAria": "Ρωτήστε τη Westara",
+    "itemAria": "Σημείωση {index} από {count}",
+    "freshness": "Στις {date}",
+    "bell": {
+      "aria": "{count, plural, one {Σημειώσεις, # νέα} other {Σημειώσεις, # νέες}}",
+      "ariaEmpty": "Σημειώσεις",
+      "title": "Σημειώσεις",
+      "today": "σήμερα",
+      "yesterday": "χθες",
+      "row": "{page} · {day}",
+      "empty": "Τίποτα νέο αυτή τη στιγμή."
+    },
+    "askPrompt": "Εξηγήστε: {sentence}"
+  }
+}

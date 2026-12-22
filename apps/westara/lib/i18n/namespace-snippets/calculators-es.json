@@ -1,0 +1,298 @@
+{
+  "calculators": {
+    "nav": {
+      "ariaLabel": "Calculadoras",
+      "tabs": {
+        "fire": {
+          "label": "FIRE",
+          "ariaLabel": "Independencia financiera (FIRE), ilustración"
+        },
+        "loan": {
+          "label": "Préstamo",
+          "ariaLabel": "Calculadora de préstamo: cuota, intereses, saldo pendiente"
+        },
+        "investment": {
+          "label": "Inversión",
+          "ariaLabel": "Calculadora de inversión: valor actual, rentabilidad, recuperación"
+        }
+      }
+    },
+    "fire": {
+      "intro": "Una ilustración a partir de sus propias cifras. Usted elige la tasa de retirada y la rentabilidad. Westara no fija valores por defecto.",
+      "inputsTitle": "Sus supuestos",
+      "resultsTitle": "Ilustración",
+      "basis": {
+        "aria": "Patrimonio inicial",
+        "liquid": "Efectivo, valores, Bitcoin",
+        "withSachwerte": "Más casa y bienes",
+        "hint": "Patrimonio inicial: {amount}"
+      },
+      "incomplete": "Falta un tipo de cambio para al menos una posición o vivienda, así que el patrimonio inicial está incompleto.",
+      "inputs": {
+        "annualSpend": "Gasto anual",
+        "annualSpendFill": "Presupuesto",
+        "annualSpendFillAria": "Rellenar con la media anual de su presupuesto",
+        "annualSpendHint": "Ø {amount} al mes en los últimos {months} meses de su presupuesto",
+        "annualSpendNoData": "Su presupuesto tiene menos de 3 meses cerrados con datos reales. Escriba un importe anual.",
+        "monthlySaving": "Ahorro mensual",
+        "monthlySavingFill": "Presupuesto",
+        "monthlySavingFillAria": "Rellenar con Ø ingresos menos Ø gastos de su presupuesto",
+        "monthlySavingHint": "Ø ingresos menos Ø gastos en su presupuesto: {amount} al mes",
+        "withdrawalRate": "Tasa de retirada anual",
+        "withdrawalRateHint": "Esta tasa la elige usted. Westara no fija ninguna.",
+        "realReturn": "Rentabilidad real anual (opcional)",
+        "realReturnHint": "Vacío significa un ritmo constante sin rentabilidad.",
+        "targetYears": "Objetivo en años (opcional)",
+        "targetYearsHint": "Muestra el ahorro mensual que cerraría la brecha en ese plazo."
+      },
+      "issues": {
+        "spend_missing": "Introduzca su gasto anual.",
+        "rate_missing": "Introduzca una tasa de retirada para ver la ilustración.",
+        "rate_out_of_range": "La tasa de retirada debe ser mayor que 0 % y como máximo 20 %.",
+        "return_out_of_range": "La rentabilidad debe estar entre −10 % y 20 %.",
+        "target_years_out_of_range": "El objetivo debe estar entre 1 y 100 años."
+      },
+      "results": {
+        "target": "Patrimonio objetivo",
+        "targetHint": "Gasto anual ÷ tasa de retirada",
+        "gap": "Brecha",
+        "gapHint": "Patrimonio objetivo menos patrimonio inicial",
+        "years": "Años con su ahorro",
+        "yearsHint": "Con el ahorro y la rentabilidad que introdujo",
+        "yearsValue": "{years} años",
+        "reached": "Alcanzado",
+        "never": "No se alcanza con este ahorro",
+        "beyond": "Más de {max} años",
+        "monthlyNeeded": "Ahorro mensual para {years} años",
+        "monthlyNeededHint": "Cierra la brecha con la rentabilidad que introdujo"
+      },
+      "cards": {
+        "reserve": "Colchón",
+        "reserveValue": "{months} meses",
+        "reserveHint": "Efectivo ÷ Ø gasto mensual",
+        "reserveNoData": "Necesita 3 meses cerrados con datos reales en el presupuesto",
+        "reserveCash": "Efectivo",
+        "reserveSpending": "Ø gasto mensual",
+        "fees": "Comisiones, últimos 12 meses",
+        "feesHint": "{pct} de valores y Bitcoin · desde {date}",
+        "feesHintNoInvested": "Registradas en el diario desde {date}",
+        "title": "De sus libros",
+        "details": "Detalles",
+        "feesOnTrades": "En compras y ventas",
+        "feesBookings": "Comisiones registradas",
+        "byAccount": "Por cuenta",
+        "otherAccounts": "Otras cuentas ({count})",
+        "feesLogNote": "Los enlaces abren {page} de {years}."
+      },
+      "disclaimer": "Una ilustración a partir de sus propios datos, no una promesa. Sin pensión, impuestos ni inflación salvo que su rentabilidad los incluya. No es asesoramiento de inversión.",
+      "formulasLegend": "A gasto anual · w tasa de retirada · W patrimonio inicial · S ahorro mensual · i rentabilidad real mensual = (1 + rentabilidad real anual)^(1/12) − 1 · n meses, para el ahorro: objetivo en años × 12. Sin rentabilidad: n = G ÷ S."
+    },
+    "loan": {
+      "intro": "Un préstamo con una cuota mensual fija de intereses y amortización (sistema francés). Usted escribe el tipo de interés. Westara no fija valores por defecto.",
+      "inputsTitle": "Su préstamo",
+      "resultsTitle": "Ilustración",
+      "mode": {
+        "aria": "Calcular a partir de",
+        "term": "Plazo",
+        "payment": "Cuota mensual"
+      },
+      "inputs": {
+        "principal": "Importe del préstamo",
+        "rate": "Tipo de interés anual",
+        "rateHint": "El tipo nominal de la oferta. Lo elige usted.",
+        "termYears": "Plazo en años",
+        "termYearsHint": "Hasta que el préstamo esté totalmente devuelto",
+        "monthlyPayment": "Cuota mensual",
+        "monthlyPaymentHint": "Intereses y amortización juntos",
+        "fixedYears": "Periodo de tipo fijo en años (opcional)",
+        "fixedYearsHint": "Muestra lo que aún debe cuando termina el tipo fijo."
+      },
+      "issues": {
+        "principal_missing": "Introduzca el importe del préstamo.",
+        "rate_missing": "Introduzca un tipo de interés para ver la ilustración.",
+        "rate_out_of_range": "El tipo debe estar entre 0 % y 30 %.",
+        "term_missing": "Introduzca un plazo en años.",
+        "term_out_of_range": "El préstamo debe devolverse entre 1 mes y 50 años.",
+        "payment_missing": "Introduzca una cuota mensual.",
+        "payment_too_low": "La cuota no cubre los intereses, así que el préstamo nunca se devuelve.",
+        "fixed_years_out_of_range": "El periodo de tipo fijo debe ser mayor que 0 y como máximo 50 años."
+      },
+      "results": {
+        "payment": "Cuota mensual",
+        "paymentHint": "Intereses y amortización, igual cada mes",
+        "duration": "Devuelto en",
+        "durationValue": "{years} años",
+        "durationHint": "{months} cuotas mensuales; la última puede ser menor",
+        "totalInterest": "Intereses totales",
+        "totalInterestHint": "Durante todo el plazo",
+        "totalPaid": "Total pagado",
+        "totalPaidHint": "Importe del préstamo más intereses",
+        "balanceAfterFixed": "Pendiente tras {years} años",
+        "balanceAfterFixedHint": "{interest} de intereses pagados hasta entonces"
+      },
+      "chart": {
+        "title": "Intereses y amortización por año",
+        "interest": "Intereses",
+        "repayment": "Amortización",
+        "aria": "Intereses y amortización por año durante {years} años. Intereses totales {interest}."
+      },
+      "table": {
+        "title": "Cuadro de amortización",
+        "year": "Año",
+        "payment": "Pagado",
+        "interest": "Intereses",
+        "repayment": "Amortización",
+        "balance": "Pendiente"
+      },
+      "disclaimer": "Una ilustración de un préstamo de cuota constante a partir de sus propios datos, no una oferta. Los préstamos reales pueden variar: comisiones, amortizaciones anticipadas, cambios de tipo y fechas de pago. No es asesoramiento financiero.",
+      "help": {
+        "rate": "El tipo nominal anual de la oferta. Cada mes se aplica una doceava parte sobre lo pendiente.",
+        "payment": "El mismo importe cada mes. Al principio casi todo es interés; a medida que baja lo pendiente, más va a amortización.",
+        "balanceAfterFixed": "Lo que aún se debe cuando termina el tipo fijo. Este importe se suele refinanciar al tipo que se ofrezca entonces.",
+        "chart": "Cada barra es un año de pagos: amortización abajo, intereses arriba. Con periodo de tipo fijo, una línea discontinua marca dónde termina."
+      },
+      "formulasLegend": "P importe del préstamo · i = tipo anual ÷ 12 · n meses · A cuota mensual · B pendiente al inicio del mes. Al 0 %: A = P ÷ n."
+    },
+    "investment": {
+      "intro": "Parte del precio con un préstamo, el resto con su propio dinero, y luego un ingreso neto anual. Muestra lo que le queda tras las cuotas del préstamo y cuánto vale hoy con la rentabilidad que exige. Westara no fija valores por defecto.",
+      "inputsTitle": "Su inversión",
+      "resultsTitle": "Ilustración",
+      "sections": {
+        "financing": "Precio y préstamo",
+        "inflows": "Ingresos",
+        "valuation": "Rentabilidad y descuento",
+        "sensitivity": "Sensibilidad (opcional)"
+      },
+      "inflowMode": {
+        "aria": "Ingreso",
+        "steady": "Igual cada año",
+        "perYear": "Por año"
+      },
+      "discountBasis": {
+        "aria": "Descontar al",
+        "equity": "Coste de los fondos propios",
+        "wacc": "WACC",
+        "equityHint": "El valor actual descuenta lo que le queda tras el préstamo a su coste de los fondos propios.",
+        "waccHint": "El valor actual descuenta al WACC, como hacía el antiguo portal de socios. El coste del préstamo cuenta entonces en los flujos y en el tipo."
+      },
+      "inputs": {
+        "investment": "Precio o inversión",
+        "investmentHint": "Todo lo que paga al principio",
+        "loanShare": "Parte con préstamo (opcional)",
+        "loanShareHint": "Vacío significa sin préstamo: todo con su propio dinero.",
+        "loanRate": "Tipo de interés del préstamo anual",
+        "loanRateHint": "El tipo nominal de la oferta",
+        "loanTerm": "Plazo del préstamo en años",
+        "loanTermHint": "Si dura más que los ingresos, el resto se devuelve en el último año.",
+        "bankFee": "Comisión bancaria (opcional)",
+        "bankFeeHint": "Única, en porcentaje del préstamo, pagada al principio",
+        "annualInflow": "Ingreso neto en el año 1",
+        "annualInflowHint": "Por año tras los gastos corrientes, por ejemplo alquiler menos gastos",
+        "years": "Años",
+        "yearsHint": "Cuánto dura el ingreso",
+        "growth": "Crecimiento anual o inflación (opcional)",
+        "growthHint": "Se aplica al ingreso desde el año 2, por ejemplo subidas de alquiler o inflación. Vacío significa constante.",
+        "residual": "Valor de venta al final (opcional)",
+        "residualHint": "Se suma al último año",
+        "perYearHint": "Antes del crecimiento: el crecimiento de abajo se aplica encima desde el año 2.",
+        "perYearNeedsYears": "Introduzca primero los años para obtener un campo por año.",
+        "perYearLabel": "Año {year}",
+        "costOfEquity": "Coste de los fondos propios anual",
+        "costOfEquityHint": "La rentabilidad que debe obtener su propio dinero. La elige usted.",
+        "taxRate": "Tipo impositivo (opcional)",
+        "taxRateHint": "Solo para el WACC: los intereses del préstamo reducen el impuesto. Vacío significa ninguno.",
+        "sensitivityHint": "Crecimiento desde, hasta y número de pasos para la tabla de abajo. Vacío muestra su crecimiento ±2 puntos.",
+        "sensitivityFrom": "Desde",
+        "sensitivityTo": "Hasta",
+        "sensitivitySteps": "Pasos"
+      },
+      "issues": {
+        "investment_missing": "Introduzca el precio o la inversión.",
+        "inflow_missing": "Introduzca el ingreso neto, para cada año si los indica por año.",
+        "years_missing": "Introduzca cuántos años dura el ingreso.",
+        "years_out_of_range": "El ingreso debe durar entre 1 y 50 años.",
+        "loan_share_out_of_range": "La parte con préstamo debe estar entre 0 % y 100 %.",
+        "loan_rate_missing": "Introduzca el tipo de interés del préstamo.",
+        "loan_rate_out_of_range": "El tipo del préstamo debe estar entre 0 % y 30 %.",
+        "loan_term_missing": "Introduzca el plazo del préstamo.",
+        "loan_term_out_of_range": "El plazo del préstamo debe estar entre 1 y 50 años.",
+        "bank_fee_out_of_range": "La comisión bancaria debe estar entre 0 % y 10 %.",
+        "growth_out_of_range": "El crecimiento debe estar entre −20 % y 20 %.",
+        "residual_out_of_range": "El valor de venta no puede ser negativo.",
+        "cost_of_equity_missing": "Introduzca su coste de los fondos propios para ver la ilustración.",
+        "cost_of_equity_out_of_range": "El coste de los fondos propios debe estar entre 0 % y 50 %.",
+        "tax_rate_out_of_range": "El tipo impositivo debe estar entre 0 % y 100 %.",
+        "sensitivity_incomplete": "Para un rango de sensibilidad, rellene desde, hasta y pasos.",
+        "sensitivity_out_of_range": "El rango debe ir de menor a mayor dentro de −20 % y 20 %, en 2 a 11 pasos."
+      },
+      "results": {
+        "equity": "Su propio dinero",
+        "equityHint": "{loan} con préstamo · {fee} de comisión bancaria",
+        "equityHintNoFee": "{loan} con préstamo",
+        "equityHintNoLoan": "Sin préstamo",
+        "payment": "Cuota mensual del préstamo",
+        "paymentHint": "{interest} de intereses en los años que indicó",
+        "npv": "Valor actual (VAN)",
+        "npvHint": "Sus flujos, descontados a la rentabilidad que exige",
+        "irr": "Rentabilidad de su dinero (TIR)",
+        "irrHint": "Por año, tras las cuotas del préstamo",
+        "irrNone": "Ninguna",
+        "irrNoneHint": "Sus flujos nunca pasan de negativo a positivo",
+        "payback": "Recuperación",
+        "paybackValue": "{years} años",
+        "paybackNever": "No en {years} años",
+        "paybackHint": "Cuando el total acumulado pasa a positivo",
+        "totalNet": "Total que le queda",
+        "totalNetHint": "Todos los años sumados, sin descontar",
+        "wacc": "WACC",
+        "waccHint": "Valor actual descontado al {rate}"
+      },
+      "chart": {
+        "title": "Lo que le queda por año",
+        "net": "Neto por año",
+        "cumulative": "Total acumulado",
+        "aria": "Flujo neto por año durante {years} años. Total acumulado al final {total}."
+      },
+      "sensitivity": {
+        "title": "Si el ingreso crece más rápido o más despacio",
+        "growth": "Crecimiento anual",
+        "npv": "Valor actual",
+        "irr": "TIR",
+        "yours": "su dato"
+      },
+      "table": {
+        "title": "Año a año",
+        "year": "Año",
+        "start": "Inicio",
+        "inflow": "Ingreso",
+        "debtService": "Cuotas del préstamo",
+        "net": "Le queda",
+        "cumulative": "Total acumulado"
+      },
+      "disclaimer": "Una ilustración a partir de sus propios datos, no una previsión. Sin impuestos salvo que su ingreso ya sea después de impuestos. No es asesoramiento de inversión.",
+      "help": {
+        "investment": "El importe completo al inicio: precio de compra más instalación, equipamiento y costes únicos. La parte con préstamo de abajo se calcula sobre este importe.",
+        "loanShare": "50 significa la mitad prestada y la mitad con su propio dinero. Un préstamo mayor necesita menos dinero propio al inicio, pero añade cuotas cada año.",
+        "loanRate": "El tipo nominal anual. Cada mes se aplica una doceava parte sobre lo pendiente; la cuota mensual de intereses y amortización se mantiene igual.",
+        "bankFee": "Una comisión única sobre el importe del préstamo, pagada al inicio. Aumenta lo que pone al inicio y el coste del préstamo.",
+        "annualInflow": "Lo que la inversión aporta al año tras sus costes corrientes, antes de las cuotas del préstamo, por ejemplo alquiler menos mantenimiento y seguro. Las cuotas se restan aparte.",
+        "growth": "Sube el ingreso cada año a partir del año 2, por ejemplo por subidas del alquiler o inflación. La tabla de sensibilidad muestra el mismo cálculo con otras tasas.",
+        "costOfEquity": "La rentabilidad que exige a su propio dinero en este proyecto. El valor actual descuenta sus flujos a esta tasa: por encima de cero, el proyecto gana más; por debajo, menos.",
+        "taxRate": "Los intereses del préstamo reducen el beneficio imponible, así que tras impuestos el préstamo cuesta su tipo × (1 − tipo impositivo). Solo se usa para el WACC.",
+        "npv": "El flujo de cada año, incluido lo que pone al inicio, descontado a hoy y sumado. Por encima de cero, los flujos rinden más que la tasa usada; por debajo, menos.",
+        "irr": "La tasa anual a la que el valor actual de sus flujos es exactamente cero, tras las cuotas del préstamo. Compárela con la rentabilidad que exige a su propio dinero.",
+        "wacc": "Coste medio ponderado del capital: su rentabilidad exigida sobre su parte propia y el tipo del préstamo tras impuestos sobre la parte prestada, cada uno ponderado por su parte del precio.",
+        "equity": "La parte del precio que paga usted: precio menos préstamo. La comisión bancaria se suma al inicio. Es el dinero en riesgo.",
+        "payment": "Cuota mensual fija de intereses y amortización. Si el ingreso mensual es menor, la diferencia tiene que salir de otro sitio.",
+        "chart": "El año 0 es lo que pone al inicio. Cada barra posterior es el ingreso menos las cuotas; la línea es el total acumulado. Una barra por debajo de cero es un año en que las cuotas superan al ingreso."
+      },
+      "formulasLegend": "C precio · s parte con préstamo · f comisión bancaria · D préstamo · E su propio dinero · F comisión en dinero · I₁ ingreso neto en el año 1 · g crecimiento anual · R valor de venta, solo el último año · Lₜ cuotas del préstamo en el año t, más lo pendiente en el último año · k coste de los fondos propios k_E o WACC · i_D tipo del préstamo · τ tipo impositivo · t años, 0 = inicio. La recuperación se interpola dentro del año."
+    },
+    "shared": {
+      "showAllYears": "Ver los {count} años",
+      "showFewerYears": "Ver menos",
+      "about": "Sobre {label}",
+      "formulasTitle": "Cómo se calcula"
+    }
+  }
+}

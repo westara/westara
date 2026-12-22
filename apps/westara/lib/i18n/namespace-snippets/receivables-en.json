@@ -1,0 +1,96 @@
+{
+  "accounts": {
+    "types": {
+      "receivable": "Money lent"
+    },
+    "typesList": {
+      "receivable": "Receivable"
+    },
+    "netWorthBand": {
+      "groups": {
+        "receivables": "Money lent"
+      }
+    },
+    "receivables": {
+      "add": "Money lent",
+      "who": "To whom?",
+      "whoPlaceholder": "Initials or nickname",
+      "whoHint": "Initials or a nickname are enough",
+      "amount": "Amount",
+      "date": "Date",
+      "save": "Save",
+      "more": "More details",
+      "less": "Fewer details",
+      "plan": "Repayment",
+      "planOneOff": "One-off",
+      "planMonthly": "Monthly",
+      "planOpen": "Open",
+      "instalment": "Instalment",
+      "from": "from",
+      "dueOn": "Due on",
+      "interest": "Interest",
+      "interestRate": "% p.a.",
+      "note": "Note",
+      "include": "Count in net worth",
+      "legal": "Westara records what you lent. We do not broker or grant loans, and we do not collect anything.",
+      "payment": "Payment received",
+      "book": "Record",
+      "surplus": "Record the extra as interest received",
+      "stateOpen": "Open",
+      "statePartly": "Partly repaid",
+      "stateRepaid": "Repaid",
+      "stateForgiven": "Forgiven",
+      "stateWrittenOff": "Written off",
+      "dueSince": "Instalment open for {days, plural, one {# day} other {# days}}",
+      "overdueSince": "Overdue for {days, plural, one {# day} other {# days}}",
+      "ofAmount": "of {amount}",
+      "since": "since {date}",
+      "openWord": "open",
+      "nextRate": "Next instalment",
+      "onDate": "on {date}",
+      "lent": "Lent",
+      "received": "Received",
+      "stillOpen": "Open",
+      "done": "Closed",
+      "edit": "Edit",
+      "forgive": "Mark as forgiven",
+      "writeOff": "Mark as written off",
+      "reopenWriteOff": "Undo write-off",
+      "reopenForgiven": "Undo forgiveness",
+      "reopenWriteOffConfirm": "The write-off comes off. The open amount returns. Payments stay.",
+      "reopenForgivenConfirm": "The forgiveness comes off. The open amount returns. Payments stay.",
+      "remove": "Delete",
+      "confirmEffect": "No longer counted in net worth. Received so far: {amount}.",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "back": "Back",
+      "toast": "{amount} received · {open} still open",
+      "cap": "Free includes 2 open receivables.",
+      "fxMissing": "Rate missing",
+      "currency": "Currency",
+      "editTitle": "Receivable",
+      "addTitle": "Money lent",
+      "deleteConfirm": "Remove this receivable?",
+      "menu": "More actions",
+      "timeline": "Payments",
+      "eventPayout": "Paid out",
+      "eventRepayment": "Repayment",
+      "eventInterest": "Interest received",
+      "eventForgiveness": "Forgiven",
+      "eventWriteOff": "Written off",
+      "eventAdjustment": "Adjustment",
+      "planned": "Planned",
+      "repaidOn": "Repaid on {date}",
+      "payoutLocked": "Amount and date stay once a payment is recorded.",
+      "closeAmount": "Amount",
+      "couldNotSave": "That did not save."
+    }
+  },
+  "bridge": {
+    "kpi": {
+      "accountsTypeMany": {
+        "receivable": "Receivables"
+      }
+    }
+  }
+}

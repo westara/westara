@@ -1,0 +1,647 @@
+{
+  "auth": {
+    "site": {
+      "brandName": "Westara",
+      "footerTagline": "Software · Cloud-SaaS · Deutschland",
+      "footerCopyright": "© {year} Westara",
+      "footerProductColumn": "Produkt",
+      "footerLegalColumn": "Rechtliches",
+      "footerHome": "Übersicht",
+      "footerContact": "Kontakt",
+      "footerSecurity": "Sicherheit",
+      "footerAria": "Fußzeile",
+      "cookieSettings": "Cookie-Einstellungen",
+      "footerPrivacy": "Datenschutz",
+      "footerImprint": "Impressum",
+      "footerTerms": "AGB",
+      "footerCancelContracts": "Verträge hier kündigen",
+      "legalLinksNewTabHint": "Öffnet in neuem Tab",
+      "footerOverview": "Übersicht",
+      "footerPlans": "Tarife",
+      "footerHelp": "Hilfe",
+      "headerCta": "Kostenlos starten",
+      "navAria": "Marketing-Seite",
+      "product": "Produkt",
+      "plans": "Tarife",
+      "overview": "Überblick",
+      "help": "Hilfe",
+      "signIn": "Anmelden",
+      "learnMore": "Mehr erfahren",
+      "seePlans": "Tarife ansehen",
+      "openMenu": "Menü öffnen",
+      "closeMenu": "Menü schließen"
+    },
+    "marketing": {
+      "brand": {
+        "badge": "Deine persönliche Vermögensübersicht",
+        "title": "Westara",
+        "headline": "Bring Übersicht und Klarheit\nin deine Finanzen.",
+        "subtitle": "Noch Bank-Apps und Tabellen?\nKonten, Ausgaben und Anlagen — automatisch aktuell.",
+        "bullets": {
+          "briefing": "Bargeld, Depots und Bitcoin — eine Morgen-Übersicht",
+          "yearPlan": "Vermögen in einer Basiswährung — aktuelle Salden werden umgerechnet; Historie, Anschaffungskosten und Budgets behalten ihre ursprünglichen Beträge",
+          "private": "Importieren oder erfassen — deutsche SaaS führt Konten in deiner privaten Übersicht zusammen"
+        },
+        "trustStrip": "Hinter deinem Login",
+        "trustFootnote": "Sicher gespeichert · keine Finanzberatung",
+        "grokPrivacyLink": "Was Westara fragen sendet"
+      },
+      "signUp": {
+        "badge": "Willkommen",
+        "subtitle": "Kostenlos testen",
+        "bullets": {
+          "freePlan": "Kostenlos: Morgen-Übersicht — Portfolio (inkl. Bitcoin), Vermögen in einer Basiswährung und Haushaltsbudget. Historie, Anschaffungskosten und Budgets behalten ihre ursprünglichen Beträge.",
+          "euVault": "Hinter deinem Login, optional mit Zwei-Faktor-Anmeldung.",
+          "familyPlan": "Familien-Tarif, wenn du den Zugang mit anderen teilen willst"
+        }
+      },
+      "freePlanLine": "Kostenlos: Morgen-Übersicht — Portfolio (inkl. Bitcoin), Vermögen in einer Basiswährung und Haushaltsbudget. Historie, Anschaffungskosten und Budgets behalten ihre ursprünglichen Beträge.",
+      "grokOptionalLine": "KI-Chat-Hilfe ist optional — die App funktioniert auch ohne hervorragend",
+      "accountSourceChips": {
+        "0": "Bankgeld",
+        "1": "Depot",
+        "2": "BTC-Wallet"
+      }
+    },
+    "bridgePreview": {
+      "eyebrow": "Deine Morgen-Übersicht",
+      "title": "Vermögen & Anlagen",
+      "subtitle": "Was sich über Nacht bewegt hat — klar, an einem Ort",
+      "caption": "Beispielansicht — nur Portfolio, nur Haushalt, oder beides auf der Morgen-Übersicht",
+      "sampleBadge": "Beispiel",
+      "sampleBadgeAria": "Beispielzahlen zur Veranschaulichung — keine Live-Kontodaten",
+      "heroMergedCaption": "Eine klare Übersicht, bevor der Tag startet",
+      "ariaLabel": "Beispiel-Vermögensübersicht mit Muster-Aktien, Bankgeld, Bitcoin und Summen in mehreren Währungen",
+      "homeCurrencyBadge": "Basis {currency}",
+      "homeCurrencyAria": "Summen in {currency}",
+      "holdingsEyebrow": "Positionen",
+      "holdingsTitle": "Portfolio-Mix",
+      "holdingsSubtitle": "Aktien, Bitcoin und Bargeld nach Gewicht",
+      "holdingsAria": "Beispiel-Portfolio-Mix nach Anlageklasse",
+      "allocation": {
+        "equity": "Aktien",
+        "us_equity": "US-gelistet",
+        "eu_equity": "Europa-gelistet",
+        "bitcoin": "Bitcoin",
+        "cash": "Konto & Bargeld"
+      }
+    },
+    "householdPreview": {
+      "eyebrow": "Haushaltsausgaben",
+      "title": "Ausgaben diesen Monat",
+      "subtitle": "Einnahmen, Rechnungen und Alltagskosten — wie der Monat gerade läuft",
+      "caption": "Beispielansicht — Deine aktualisiert sich, sobald du Ausgaben einträgst",
+      "sampleBadge": "Beispiel",
+      "sampleBadgeAria": "Beispielzahlen zur Veranschaulichung — keine Live-Kontodaten",
+      "ariaLabel": "Beispiel-Haushaltsbudget mit Muster-Einnahmen, Ausgaben und Kategorien",
+      "categoriesTitle": "Nach Kategorie",
+      "kpis": {
+        "income": "Einnahmen",
+        "spent": "Ausgegeben",
+        "net": "Übrig im Monat",
+        "planUsed": "Plan genutzt"
+      },
+      "kpiHints": {
+        "incomePlanned": "Plan {amount}",
+        "spentPlanned": "Plan {amount}",
+        "netPlanned": "Plan {amount}",
+        "categories": "{count} Kategorien"
+      },
+      "mood": {
+        "title": "Im Plan",
+        "message": "Die Ausgaben passen zu deinem Plan"
+      },
+      "categories": {
+        "rent": "Miete",
+        "groceries": "Lebensmittel",
+        "transport": "Mobilität",
+        "childcare": "Kita & Schule"
+      },
+      "categoryMeta": {
+        "share": "{pct} % der Ausgaben · Plan {amount}",
+        "planUsed": "{pct} % des Plans genutzt"
+      }
+    },
+    "confirmSignIn": {
+      "title": "Anmeldung bestätigen",
+      "description": "Manche E-Mail-Apps öffnen Links automatisch — dann funktioniert der Einmal-Anmelde-Link nicht mehr. Tipp unten auf den Button, um die Anmeldung abzuschließen.",
+      "signingInAs": "Anmeldung als {email}",
+      "complete": "Anmeldung abschließen",
+      "invalidLink": "Dieser Anmelde-Link ist unvollständig oder abgelaufen. Fordere auf der Anmeldeseite einen neuen an.",
+      "backToLogin": "Zurück zur Anmeldung"
+    },
+    "form": {
+      "email": "E-Mail",
+      "password": "Passwort",
+      "displayName": "Dein Name",
+      "emailPlaceholder": "Deine E-Mail eingeben…",
+      "passwordPlaceholder": "Dein Passwort eingeben…",
+      "namePlaceholder": "Deinen Namen eingeben…",
+      "passwordMinPlaceholder": "Passwort wählen (mind. 10 Zeichen)…",
+      "showPassword": "Passwort anzeigen",
+      "hidePassword": "Passwort verbergen",
+      "accountLabel": "Konto",
+      "turnstileTrust": "Sicherheitsprüfung für dein Konto",
+      "turnstileVerified": "Bestätigt — Du kannst fortfahren",
+      "turnstileRetry": "Bitte die Prüfung abschließen, um fortzufahren",
+      "passwordReqsAria": "Passwort-Anforderungen",
+      "passwordReqs": {
+        "minLength": "Mindestens 10 Zeichen",
+        "notCommon": "Kein häufiges Passwort",
+        "notEmailLocal": "Enthält nicht deinen E-Mail-Namen"
+      },
+      "validation": {
+        "emailInvalid": "Bitte eine gültige E-Mail eingeben",
+        "passwordRequired": "Passwort ist erforderlich",
+        "passwordMin": "Mindestens 10 Zeichen",
+        "nameRequired": "Name ist erforderlich"
+      }
+    },
+    "login": {
+      "views": {
+        "signin": "Anmelden",
+        "magic": "Passwort vergessen?",
+        "register": "Konto erstellen"
+      },
+      "cardSubtitleRegister": "Ein paar Angaben — fertig. Wähle ein starkes Passwort (10+ Zeichen).",
+      "banners": {
+        "verified": "E-Mail bestätigt — anmelden und Einrichtung abschließen",
+        "registered": "Konto erstellt — anmelden und weitermachen"
+      },
+      "signingIn": "Anmeldung…",
+      "signInWithMagic": "Passwort vergessen?",
+      "magicIntro": "Wir schicken dir einen Anmeldelink. Ein Klick meldet dich an, ganz ohne Passwort.",
+      "magicSent": "Posteingang prüfen — Anmelde-Link. Gültig 24 Stunden, einmal nutzbar — Button in der E-Mail tippen, nicht die Vorschau.",
+      "magicInboxHint": "Falls nichts ankommt: Spam oder Werbung prüfen",
+      "sendAnotherLink": "Weiteren Link senden",
+      "usePasswordInstead": "Stattdessen Passwort nutzen",
+      "sendMagicLink": "Anmeldelink senden",
+      "forgotPassword": "Passwort vergessen?",
+      "forgotSent": "Wir haben dir einen Link an {maskedEmail} geschickt. Ein Klick darauf meldet dich an, ganz ohne Passwort. Danach kannst du ein neues Passwort festlegen.",
+      "forgotSentGeneric": "Wir haben dir einen Anmeldelink geschickt. Ein Klick darauf meldet dich an, ganz ohne Passwort. Danach kannst du ein neues Passwort festlegen.",
+      "forgotSpamHint": "Nichts angekommen? Schau im Spam-Ordner nach.",
+      "resendSignInLink": "Erneut senden",
+      "resendSignInLinkIn": "Erneut senden in {seconds}s",
+      "setPasswordBanner": "Neues Passwort festlegen?",
+      "setPasswordAction": "Passwort festlegen",
+      "dismissSetPassword": "Hinweis schließen",
+      "sending": "Senden…",
+      "creatingAccount": "Konto wird erstellt…",
+      "createAccount": "Konto erstellen",
+      "alreadyHaveAccount": "Bereits ein Konto? Anmelden",
+      "newHere": "Neu hier?",
+      "createAnAccount": "Konto erstellen",
+      "needAccount": "Konto nötig?",
+      "createOne": "Jetzt erstellen",
+      "twoFactor": {
+        "title": "Authenticator-Code",
+        "subtitle": "Authenticator-App öffnen und den 6-stelligen Code eingeben",
+        "codeLabel": "6-stelliger Code",
+        "submit": "Weiter",
+        "submitting": "Prüfen…",
+        "useRecovery": "Stattdessen Wiederherstellungscode nutzen",
+        "useTotp": "Authenticator-Code nutzen",
+        "recoveryTitle": "Wiederherstellungscode",
+        "recoverySubtitle": "Einen ungenutzten Wiederherstellungscode eingeben",
+        "recoveryLabel": "Wiederherstellungscode",
+        "invalid": "Dieser Code stimmt nicht",
+        "signOut": "Anderes Konto verwenden",
+        "rateLimited": "Zu viele Versuche. Einige Minuten warten"
+      }
+    },
+    "signUp": {
+      "title": "Konto erstellen",
+      "cardSubtitle": "Kurze E-Mail-Bestätigung — dann bist du drin",
+      "closedTitle": "Registrierung geschlossen",
+      "closedDescription": "Neue Konten sind gerade nicht offen. Hast du Zugang, melde dich unten an.",
+      "alreadyHaveAccount": "Bereits ein Konto?",
+      "notesConsentLabel": "Ja, schick mir gelegentlich Notizen von Westara per E-Mail: Neuigkeiten zum Produkt, Tipps und Wissen rund ums Familienvermögen. Für mein Konto ist das nicht nötig. Ich kann mich jederzeit abmelden, im Profil oder über den Link in jeder E-Mail. Mehr dazu in der [Datenschutzerklärung].",
+      "notesConsentHint": "Abmelden jederzeit möglich"
+    },
+    "verifyEmail": {
+      "badge": "Fast geschafft",
+      "setupEyebrow": "Noch ein Schritt",
+      "headline": "Fast geschafft",
+      "reassurance": "Einmal im Posteingang bestätigen — danach ist deine Übersicht in etwa einer Minute da",
+      "stepHint": "So geht es weiter",
+      "stepsLabel": "So geht es weiter",
+      "marketingSubtitle": "Eine kurze Bestätigung — dann eine kurze Einrichtung",
+      "titlePending": "E-Mail bestätigen",
+      "titleVerified": "Alles bereit",
+      "subtitlePending": "Falls diese Adresse E-Mails empfangen kann, haben wir eine Nachricht mit den nächsten Schritten gesendet.",
+      "subtitleVerified": "Als Nächstes anmelden — dann eine kurze Einrichtung",
+      "inboxHint": "Falls nichts ankommt: Spam oder Werbung prüfen",
+      "verifying": "E-Mail wird bestätigt…",
+      "resend": "E-Mail erneut senden",
+      "continueSignIn": "Weiter zur Anmeldung",
+      "backSignIn": "Zur Anmeldung",
+      "verificationFailed": "Dieser Link ist abgelaufen oder ungültig. Fordere unten einen neuen an.",
+      "resendFailed": "Senden gerade nicht möglich. Bitte kurz warten und erneut versuchen.",
+      "emailSent": "Falls wir diese Adresse kennen, ist eine neue E-Mail unterwegs",
+      "missingEmail": "Öffne den Bestätigungslink aus deiner E-Mail — er enthält deine Adresse",
+      "missingEmailHint": "Kein Link zur Hand? Zur Anmeldung zurück, oder Konto erstellen, falls du noch nicht registriert bist",
+      "goSignUp": "Konto erstellen",
+      "confirmCta": "E-Mail bestätigen",
+      "steps": {
+        "confirmLink": "Die Nachricht an diese Adresse öffnen",
+        "signIn": "Bei deinem Konto anmelden",
+        "setup": "Kurze Einrichtung (~1 Min.)",
+        "openBridge": "Übersicht öffnen"
+      }
+    },
+    "loginPage": {
+      "headline": "Anmelden",
+      "subtitle": "Willkommen zurück",
+      "trustWhisper": "Hinter deinem Login"
+    },
+    "authConversion": {
+      "loginBrand": {
+        "aria": "Willkommen zurück bei Westara",
+        "eyebrow": "Deine Vermögensübersicht",
+        "headline": "Vermögen wachsen. Budget im Blick.",
+        "subtitle": "Portfolio · Einkommen · Ausgaben"
+      },
+      "signUpBrand": {
+        "aria": "Mit Westara starten",
+        "eyebrow": "Deine Vermögensübersicht",
+        "headline": "Vermögen wachsen. Budget im Blick.",
+        "subtitle": "Portfolio · Einkommen · Ausgaben"
+      }
+    },
+    "landing": {
+      "hero": {
+        "seeHowItWorks": "So funktioniert's",
+        "trialLine": "",
+        "microLine": "Optionale Zwei-Faktor-Anmeldung",
+        "proofAria": "Was kostenlos inklusive ist",
+        "proofPills": {
+          "0": "Vermögen in einer Basiswährung",
+          "1": "Historie, Anschaffungskosten und Budgets im Originalbetrag",
+          "2": "Bitcoin im Vermögen"
+        }
+      },
+      "privacyVault": {
+        "title": "Hinter deinem Login.",
+        "subtitle": "Hinter deinem Login, optional mit Zwei-Faktor-Anmeldung.",
+        "pillars": {
+          "0": {
+            "title": "Dein Login, deine Daten",
+            "description": "Portfolio, Ausgaben und Kontostände bleiben auf deinem Konto. Andere sehen nur, was du einlädst."
+          },
+          "1": {
+            "title": "Hinter deinem Login",
+            "description": "Hinter deinem Login. Andere Haushalte sehen deine Zahlen nie."
+          },
+          "2": {
+            "title": "Du entscheidest, was die KI sieht",
+            "description": "KI-Chat-Hilfe ist optional; eingebaute Tipps funktionieren auch ohne. Deine Bücher speichern wir in der EU. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung."
+          }
+        },
+        "helpLink": "So schützen wir deine Daten",
+        "footnote": "Keine Finanzberatung · Daten jederzeit exportieren oder löschen"
+      },
+      "paths": {
+        "title": "In drei Schritten",
+        "subtitle": "Von null zur klaren Morgen-Übersicht",
+        "steps": {
+          "0": {
+            "title": "Konto anlegen",
+            "body": "Kurze Registrierung und eine E-Mail-Bestätigung"
+          },
+          "1": {
+            "title": "Zahlen reinbringen",
+            "body": "Depot importieren, Ausgaben erfassen — oder beides, in beliebiger Reihenfolge"
+          },
+          "2": {
+            "title": "Morgen-Übersicht öffnen",
+            "body": "Bargeld, Anlagen, Bitcoin und Budget — privat an einem Ort"
+          }
+        },
+        "proofLabel": "Anlagen und Haushalt — wann du willst",
+        "portfolio": {
+          "title": "Anlagen",
+          "description": "Importieren und erfassen — Mischung sehen und fragen, warum sich eine Zahl bewegt"
+        },
+        "household": {
+          "title": "Haushalt",
+          "description": "Jahresplan und tatsächliche Ausgaben — klar für sich, mit oder ohne Portfolio"
+        },
+        "footnote": "Starte mit Anlagen, Haushalt oder beides — die Übersicht verbindet beides, sobald du soweit bist"
+      },
+      "benefits": {
+        "title": "Ein klarer Ort fürs echte Leben",
+        "subtitle": "Anlagen und Haushalt bleiben unabhängig — Vermögen in einer Basiswährung und Bitcoin passen dazu, wenn dein Leben es tut. Historie, Anschaffungskosten und Budgets behalten ihre ursprünglichen Beträge."
+      },
+      "household": {
+        "title": "Haushaltsbudget für den echten Alltag",
+        "subtitle": "Plane das Jahr in klaren Worten, erfasse Ausgaben und sieh, wo du stehst — optional; Portfolio nicht nötig",
+        "features": {
+          "0": {
+            "title": "Jahresbudget",
+            "description": "Einnahmen und Ausgaben nach Kategorie planen — in klaren Worten statt Formeln"
+          },
+          "1": {
+            "title": "Tatsächliche Ausgaben",
+            "description": "Einkäufe und Rechnungen eintragen; Plan vs. Ist in Worten, die du verstehst"
+          },
+          "2": {
+            "title": "Kontoauszug & KI",
+            "description": "Kontoauszug hochladen — die KI kategorisiert und ordnet ein. Keine Tabelle, keine Stunden mit manuellen Zahlen."
+          }
+        }
+      },
+      "audience": {
+        "title": "Für wen gebaut",
+        "subtitle": "Ein Konto oder geteilt — Deine Wahl",
+        "solo": {
+          "title": "Nur du",
+          "description": "Kostenlos starten — Portfolio, Haushaltsbudget oder beides, ganz wie du willst"
+        },
+        "family": {
+          "title": "Zugang teilen",
+          "description": "Personen zur selben klaren Übersicht einladen — Partner, Mitbewohner, erwachsene Kinder oder andere Vertrauenspersonen. Tarif wechseln, wenn du mehr Plätze oder extra Hilfe brauchst."
+        },
+        "eu": {
+          "title": "Für Europa gebaut",
+          "description": "Mit Datenschutz im Blick gebaut — Deine Daten bleiben sicher, und du entscheidest, ob du KI-Chat-Hilfe nutzt"
+        }
+      },
+      "socialProof": {
+        "title": "Was Nutzer sagen",
+        "subtitle": "Menschen, die Klarheit wollten — und keine weitere Tabelle",
+        "quotes": {
+          "0": {
+            "text": "Endlich sehe ich Depot, Giro und BTC zusammen — ohne Excel",
+            "attribution": "Früher Nutzer, Deutschland"
+          },
+          "1": {
+            "text": "Wir nutzen nur das Haushaltsbudget. Jahresplan und Istwerte — endlich in Worten, die wir verstehen.",
+            "attribution": "Frühe Nutzerin, Österreich"
+          },
+          "2": {
+            "text": "EUR-Gehalt, USD-Depot, etwas Bitcoin — eine Zahl, der ich morgens vertraue",
+            "attribution": "Früher Nutzer, Schweiz"
+          }
+        },
+        "trustLine": "Dein Login · keine Finanzberatung"
+      },
+      "pricingTeaser": {
+        "compareLink": "Alle Tarife vergleichen"
+      },
+      "finalCta": {
+        "headline": "Bereit für eine klarere Sicht auf dein Vermögen?",
+        "subtitle": "Kostenlos starten — Bargeld, Aktien, Bitcoin und Vermögen in einer Basiswährung inklusive; Historie, Anschaffungskosten und Budgets behalten ihre ursprünglichen Beträge. Haushaltsbudget, wenn du so weit bist.",
+        "button": "Kostenlos starten",
+        "trustLine": "Hinter deinem Login"
+      }
+    },
+    "plansPage": {
+      "eyebrow": "Tarife",
+      "ctaFree": "Kostenlos starten",
+      "ctaUpgrade": "Kostenlos starten, später im Konto erweitern",
+      "faqTitle": "Bevor du wählst",
+      "helpLink": "Weitere Antworten in der Hilfe",
+      "faq": {
+        "optionalModules": {
+          "q": "Brauche ich Portfolio und Haushaltsbudget?",
+          "a": "Nein — nutze eins, beides, oder starte nur mit dem, was du brauchst. Die Morgen-Übersicht zeigt, was du eingerichtet hast, und wächst mit dir."
+        },
+        "missingOnFree": {
+          "q": "Was fehlt im Kostenlos-Tarif?",
+          "a": "Kein Live-Bankabruf, keine KI-Kategorien und keine KI-Chat-Hilfe. Morgen-Übersicht, Datei-Import (CSV/CAMT), Haushaltsbudget und Export bleiben nutzbar."
+        },
+        "multiCurrency": {
+          "q": "Kann ich EUR, USD und andere Währungen mischen?",
+          "a": "Ja. Du wählst eine Basiswährung: standardmäßig EUR, alternativ USD, CAD, GBP, CHF oder BTC. Aktuelle Salden in diesen Währungen werden für eine Vermögenszahl umgerechnet; Historie, Anschaffungskosten und Budgets behalten ihre ursprünglichen Beträge. Reine EUR-Portfolios verhalten sich wie bisher."
+        },
+        "bitcoin": {
+          "q": "Unterstützt Westara Bitcoin?",
+          "a": "Ja — Bitcoin ist fester Teil deines Vermögensbilds, kein Neben-Tab „Krypto“. Wallet- oder Börsenpositionen erfassen, Live-Kurs und Gewicht neben Bargeld und Aktien sehen — Schlüssel bleiben bei dir. Westara verwahrt kein Bitcoin."
+        },
+        "privacy": {
+          "q": "Wer kann meine Finanzdaten sehen?",
+          "a": "Wir verkaufen deine Daten nicht. Deine Finanzdaten nutzen wir nicht für Werbung – auch nicht für Werbung Dritter. Produkt-News per E-Mail bekommst du nur, wenn du zustimmst. Live-Open-Banking ist nicht Westara-blind: der von der BaFin beaufsichtigte Kontoinformationsdienst sieht die Rohbuchungen. Andere Haushalte sehen deine Zahlen nie. Eingeladene Personen im Familien-Tarif sehen nur, was du freigibst. Deine Bücher speichern wir in der EU. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung."
+        },
+        "proOrFamily": {
+          "q": "Solo oder Familie — was passt zu mir?",
+          "a": "Solo ist für eine Person: Bank-Import mit KI, KI-Chat-Hilfe und Jahresberichte — du nutzt es allein. Familie bringt bis zu 6 Personen mit eigenem Login und gemeinsamer Morgen-Übersicht — Partner, Mitbewohner, erwachsene Kinder oder andere Vertrauenspersonen. Ich / Person / Alle ist ein Filter, kein gemeinsames Buch."
+        },
+        "whenPaid": {
+          "q": "Wann brauche ich einen bezahlten Tarif?",
+          "a": "Du startest kostenlos. Wechsle den Tarif, wenn du Bank-Import mit KI, KI-Chat-Hilfe oder geteilten Zugang mit anderen brauchst. Solo: kostenlos testen — ohne Kreditkarte."
+        },
+        "trial": {
+          "q": "Gibt es eine Testphase für bezahlte Tarife?",
+          "a": "Ja, nur für Solo. 34 Tage Solo, ohne Karte, einmal pro neuem Haushalt. Familie hat keinen kostenlosen Test; zu Familie wechselst du im Konto, wann immer du so weit bist. Jederzeit im Konto kündbar."
+        },
+        "cancel": {
+          "q": "Kann ich jederzeit kündigen?",
+          "a": "Ja — jederzeit im Konto kündigen. Du kannst deine Daten immer herunterladen."
+        },
+        "sovereign": {
+          "q": "Kann ich es auf dem eigenen Computer nutzen?",
+          "a": "Manche nutzen es auf einem Server zu Hause. Diese Versionen enthalten alles — optionale Spenden fürs Projekt, aber kein Abo. Kein Air-Gap: Standard-Kurse brauchen weiter das Netz. Details in der Hilfe."
+        }
+      }
+    },
+    "inviteOnly": {
+      "line": "Neue Konten nur auf Einladung. Hast du Zugang? Melde dich unten an.",
+      "cta": "Zugang anfragen"
+    },
+    "pricing": {
+      "title": "Tarife im Überblick",
+      "subtitle": "Kostenlos starten. Solo kostenlos testen — ohne Kreditkarte.",
+      "teaserLine": "Solo: Bank-Import und KI · Familie: Zugang teilen",
+      "trialLine": "",
+      "trustLine": "Hinter deinem Login",
+      "sovereignLine": "Dieselbe volle App zu Hause — ohne Abo.",
+      "sovereignBlockTitle": "Eigener Server",
+      "sovereignBlockBody": "Selbst hosten aus dem Quellcode (technische Einrichtung); einsatzbereites Docker-Image und Start9 in Arbeit. Dieselbe volle App, ohne Abo-Schranke. Kein Air-Gap: Standard-Kurse rufen weiter Yahoo und CoinGecko, wenn die Box Clearnet hat; Live-AIS teilt Rohbuchungen weiterhin mit dem AISP. Optionale Spenden unterstützen das Projekt. Die Hilfe hat den ehrlichen Installationsweg.",
+      "brokerLine": "eToro und Broker-CSV-Import",
+      "comparisonTitle": "Tarifvergleich",
+      "comparisonIncluded": "Ja",
+      "comparisonNotIncluded": "Nein",
+      "comparisonComing": "Kommt bald",
+      "comparisonLimited": "eingeschränkt verfügbar",
+      "comparisonUnlimited": "Unbegrenzt",
+      "comparisonSolo": "Eine Person",
+      "comparisonMembers": "Bis zu {count} Personen",
+      "comparisonAiMessages": "{count} / Monat",
+      "footnote": "Endpreise. Gemäß § 19 UStG (Kleinunternehmerregelung) wird keine Umsatzsteuer berechnet. Versionen für den Heimserver enthalten alle Funktionen mit optionalen Spenden. Bezahlte Tarife verwalte im Konto.",
+      "plans": {
+        "free": {
+          "label": "Kostenlos",
+          "jobTitle": "Zum Kennenlernen",
+          "priceLine": "€0",
+          "priceFallback": "€0",
+          "description": "Für eine Person — Portfolio, Vermögen in einer Basiswährung und Haushaltsbudget; Historie, Anschaffungskosten und Budgets behalten ihre ursprünglichen Beträge",
+          "cta": "Kostenlos starten",
+          "includes": {
+            "0": "Morgen-Übersicht — Bargeld, Anlagen, Haushalt",
+            "1": "Haushaltsbudget & Istwerte",
+            "2": "Datei-Import · Export"
+          },
+          "notIncluded": "Ohne Live-Bankabruf und ohne KI"
+        },
+        "pro": {
+          "label": "Solo",
+          "jobTitle": "Eine Person",
+          "priceLine": "€12,99/Mo. · €99/Jahr",
+          "priceFallback": "€12,99/Mo. · €99/Jahr",
+          "yearlySavingsLabel": "36 % sparen im Jahr",
+          "description": "KI-Kategorien und Ask — nur für eine Person (ohne Einladungen). Live-Bankabruf: kommt bald",
+          "badge": "Bank-Import & KI",
+          "cta": "Kostenlos testen",
+          "comingSoon": "Live-Bankabruf (Open Banking)",
+          "includes": {
+            "0": "Alles aus Kostenlos",
+            "1": "KI-Kategorien & KI-Chat (Ask)",
+            "2": "Jahresberichte"
+          },
+          "highlights": {
+            "0": "Live-Bankabruf (Open Banking)",
+            "1": "Ein Haushalt",
+            "2": "KI-Chat-Hilfe & Empfehlungen"
+          }
+        },
+        "family": {
+          "label": "Familie",
+          "jobTitle": "Zugang mit anderen teilen",
+          "priceLine": "€17,99/Mo. · €139/Jahr",
+          "priceFallback": "€17,99/Mo. · €139/Jahr",
+          "yearlySavingsLabel": "35 % sparen im Jahr",
+          "description": "Bis zu sechs Personen mit eigenem Login und gemeinsamer Morgen-Übersicht. Ich / Person / Alle ist ein Filter, kein gemeinsames Buch",
+          "badge": "Geteilter Zugang",
+          "cta": "Familie wählen",
+          "includes": {
+            "0": "Alles aus Solo",
+            "1": "Personen einladen (bis 6)",
+            "2": "Gemeinsame Morgen-Übersicht",
+            "3": "Filter Ich / Person / Alle — kein gemeinsames Buch"
+          },
+          "highlights": {
+            "0": "Eigene Logins & gemeinsame Morgen-Übersicht",
+            "1": "Bis zu 6 Personen",
+            "2": "KI-Chat-Hilfe & Empfehlungen"
+          }
+        }
+      },
+      "comparison": {
+        "rows": {
+          "max_household_members": "Personen",
+          "max_ai_messages_month": "KI-Credits / Monat",
+          "max_symbols": "Anlagen",
+          "household_budget": "Haushaltsbudget & Istwerte",
+          "household_invites": "Gemeinsame Morgen-Übersicht",
+          "two_factor": "Zwei-Faktor-Login (Authenticator-App)",
+          "budget_intelligence": "Bank-Import mit KI",
+          "bank_open_banking": "Bankabruf (nur lesend)",
+          "ai_chat": "KI-Chat-Hilfe",
+          "advanced_reports": "Jahres- & Leistungsberichte",
+          "data_export": "Daten exportieren"
+        }
+      }
+    },
+    "grokPrivacy": {
+      "title": "Was Westara fragen sendet",
+      "summary": "Westara fragen ist ein KI-Chat, enthalten in Solo und Familie (nicht im Kostenlos-Tarif). Deine Bücher speichern wir in der EU. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung.",
+      "dpaLine": "Deine Bücher speichern wir in der EU. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung.",
+      "bullets": {
+        "equities": "Westara fragen nutzt Zahlen, die du schon siehst — Positionen, Ausgaben, Bargeld nach Kontoname. Schlüssel oder einen Tresor-Export gibt Westara nie in den Inhalt einer KI-Anfrage. Was du selbst eintippst oder einfügst, geht so an den KI-Anbieter, wie du es schreibst. Erkannte IBANs entfernen wir vorher; das gelingt nicht in jedem Fall",
+        "budget": "Derselbe Filter Ich / Person / Alle wie auf deinen Geldseiten. Nichts wird ohne Bestätigung in deine Bücher geschrieben",
+        "vault": "Eingebaute Tipps funktionieren auch ohne Chat oder bei Limit"
+      },
+      "footnote": "Keine Finanzberatung. Private Details im Chat können in späteren Nachrichten mitgeschickt werden — Du kannst den Chat jederzeit leeren.",
+      "expand": "Mehr erfahren"
+    },
+    "householdInvite": {
+      "loadingAria": "Einladung wird geladen",
+      "marketing": {
+        "badge": "Familien-Einladung",
+        "subtitle": "Schließe dich der gemeinsamen Geld-Übersicht deines Haushalts an",
+        "bullets": {
+          "shared": "Dieselbe Sicht auf Erspartes und Ausgaben — gemeinsam",
+          "roles": "Unterschiedliche Zugriffsrechte — voller Zugriff oder als Betrachter",
+          "email": "Mit der E-Mail-Adresse annehmen, die diese Einladung erhalten hat"
+        }
+      },
+      "title": "Familien-Einladung",
+      "titleAccepted": "Willkommen",
+      "subtitleReview": "Prüfe deine Familien-Einladung",
+      "subtitleInvited": "{inviterName} hat dich zu {householdName} eingeladen",
+      "subtitleJoined": "Du bist {householdName} beigetreten",
+      "householdFallback": "dem Haushalt",
+      "roleLabel": "Dein Zugriff",
+      "inviteEmailLabel": "Einladungs-E-Mail",
+      "errors": {
+        "missingToken": "Dieser Einladungslink sieht unvollständig aus.",
+        "notFound": "Einladung nicht gefunden.",
+        "expired": "Diese Einladung ist abgelaufen. Bitte die einladende Person um eine neue.",
+        "acceptFailed": "Einladung konnte nicht angenommen werden."
+      },
+      "emailMismatch": "Als {email} anmelden, um diese Einladung anzunehmen",
+      "emailLockedHint": "Diese Einladung gilt für {email}",
+      "goToDashboard": "Zur Übersicht",
+      "signInToAccept": "Anmelden zum Annehmen",
+      "createAccount": "Konto erstellen",
+      "switchAccount": "Konto wechseln",
+      "acceptInvite": "Einladung annehmen",
+      "joining": "Beitritt…",
+      "roles": {
+        "owner": "Inhaber",
+        "admin": "Admin",
+        "member": "Mitglied",
+        "viewer": "Betrachter"
+      }
+    },
+    "sovereignSetup": {
+      "marketing": {
+        "badge": "Läuft auf deinem eigenen Server",
+        "subtitle": "Dein Vermögen bleibt auf diesem Gerät — privat by design",
+        "bullets": {
+          "local": "Deine Daten bleiben auf deinem Server zu Hause",
+          "noPaywall": "Kein Abo nötig",
+          "donation": "Optionale Unterstützung fürs Projekt — nie erforderlich"
+        }
+      },
+      "eyebrow": "Erste Einrichtung",
+      "title": "Willkommen",
+      "subtitle": "Erstelle das Hauptkonto für diesen Heimserver. Neue Anmeldungen schließen nach der Einrichtung, außer du schaltest die Registrierung wieder ein.",
+      "nameLabel": "Dein Name",
+      "submit": "Westara starten",
+      "submitting": "Wird eingerichtet…",
+      "alreadySetUp": "Bereits eingerichtet?",
+      "errors": {
+        "invalidInput": "Bitte Angaben prüfen und erneut versuchen",
+        "setupFailed": "Einrichtung fehlgeschlagen — bitte erneut versuchen"
+      }
+    },
+    "oauth": {
+      "continueGoogle": "Weiter mit Google",
+      "continueApple": "Weiter mit Apple",
+      "divider": "oder"
+    },
+    "errors": {
+      "credentialsSignin": "E-Mail oder Passwort stimmen nicht. Bitte prüfen und erneut versuchen.",
+      "emailNotVerified": "Bitte E-Mail vor der Anmeldung bestätigen. Posteingang prüfen oder neuen Link anfordern.",
+      "emailNotVerifiedCta": "Bestätigungsseite öffnen / E-Mail erneut senden",
+      "rateLimited": "Zu viele Versuche. Bitte ein paar Minuten warten.",
+      "verification": "Dieser Anmelde-Link ist ungültig oder bereits genutzt. Neuen Link anfordern, dann den Button in der E-Mail tippen.",
+      "emailSignin": "Anmelde-E-Mail konnte nicht gesendet werden. Gleich nochmal versuchen.",
+      "accessDenied": "Anmeldung für dieses Konto nicht erlaubt.",
+      "configuration": "Bei uns ist etwas schiefgelaufen. Bitte später erneut versuchen.",
+      "signInFailed": "Anmeldung fehlgeschlagen. Bitte erneut versuchen.",
+      "couldNotCreateAccount": "Konto konnte nicht erstellt werden",
+      "oauthAccountNotLinked": "Diese E-Mail hat bereits ein Westara-Konto. Melde dich mit E-Mail oder einem Anmeldelink an und verbinde Google oder Apple danach in den Einstellungen.",
+      "oauthRegistrationClosed": "Neue Konten sind derzeit nicht offen. Wenn du schon ein Konto hast, melde dich mit E-Mail oder einem Anmeldelink an.",
+      "oauthInviteEmailMismatch": "Nutze die E-Mail-Adresse, an die diese Einladung gesendet wurde.",
+      "oauthAppleRelayInvite": "Apple „E-Mail verbergen“ kann nicht zum Annehmen dieser Einladung genutzt werden. Melde dich an oder erstelle ein Konto mit der eingeladenen E-Mail.",
+      "oauthEmailUnverified": "Dieser Anmelde-Anbieter hat keine verifizierte E-Mail geteilt. Nutze E-Mail und Passwort oder einen Anmeldelink.",
+      "oauthDisabled": "Soziale Anmeldung ist nicht verfügbar.",
+      "oauthLinkRequiresIntent": "Verbinde diesen Anbieter in den Einstellungen.",
+      "oauthLinkEmailMismatch": "Dieses Google-Konto nutzt eine andere E-Mail. Mit der passenden Adresse anmelden oder Apple Hide My Email unter Einstellungen verbinden.",
+      "turnstileRequired": "Bitte die Prüfung abschließen und erneut versuchen.",
+      "turnstileFailed": "Prüfung fehlgeschlagen. Bitte die Prüfung erneut abschließen."
+    }
+  }
+}

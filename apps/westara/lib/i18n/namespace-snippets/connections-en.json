@@ -1,0 +1,152 @@
+{
+  "connections": {
+    "catalogLabel": "Banks and brokers",
+    "category": {
+      "bank": "Bank",
+      "broker": "Broker"
+    },
+    "action": {
+      "connect": "Connect",
+      "connected": "Connected",
+      "coming": "Coming soon",
+      "unavailable": "Not available",
+      "error": "Error",
+      "import": "CSV import"
+    },
+    "value": {
+      "finapi": "Balances, bookings, and custody, read automatically",
+      "banksapi": "A second bank reader, once we turn it on",
+      "etoro": "Portfolio, buys, and dividends automatically",
+      "ibkr": "CSV import for positions, cash, and dividends",
+      "robinhood": "Positions and cash from a CSV file"
+    },
+    "sandboxMeta": "Sandbox",
+    "trust": {
+      "readOnly": "Read only",
+      "revocable": "Disconnect anytime",
+      "booksInFrankfurt": "Behind your sign-in"
+    },
+    "status": {
+      "lastSync": "Last sync {when}",
+      "accounts": "{count, plural, one {# account} other {# accounts}}",
+      "errors": "{count, plural, one {# error} other {# errors}}",
+      "reconsentIn": "Re-consent due in {days, plural, one {# day} other {# days}}",
+      "reconsentToday": "Re-consent due today",
+      "reconsentOverdue": "Re-consent overdue"
+    },
+    "menu": {
+      "more": "More actions for {provider}",
+      "docs": "Docs",
+      "privacy": "Privacy",
+      "sync": "Sync",
+      "disconnect": "Disconnect",
+      "renew": "Renew consent",
+      "addAccounts": "Add accounts"
+    },
+    "toast": {
+      "syncOk": "Synced",
+      "syncFailed": "Sync failed. Saved data stays.",
+      "disconnectOk": "Disconnected",
+      "disconnectFailed": "Disconnect did not finish",
+      "noDepot": "Add a portfolio first"
+    },
+    "flow": {
+      "step": "Step {current} of {total}",
+      "close": "Close",
+      "back": "Back",
+      "next": "Next",
+      "aboutTitle": "About {provider}",
+      "readOnly": "Access is read-only.",
+      "passwordBank": "You don't enter your bank login details and TANs in Westara. You enter them in your bank connection’s form, run by an account information service provider supervised by BaFin (for some banks, directly on your bank's own page).",
+      "passwordBroker": "You connect eToro with a read-only API key that you create yourself at eToro. Westara rejects keys with write rights.",
+      "passwordFlex": "A Flex token cannot place trades.",
+      "passwordNone": "There is no sign-in here. Westara does not ask for a password.",
+      "revocable": "You can disconnect at any time. Stored bookings stay until you delete them.",
+      "consentTitle": "At {provider}: select every account",
+      "consentTitleKey": "At {provider}: paste the read key",
+      "consentTitleFlex": "At {provider}: paste the Flex token",
+      "consentTitleClosed": "At {provider}: nothing to sign in to yet",
+      "consentContinue": "Continue to sign-in",
+      "consentContinueKey": "Continue to the read key",
+      "dataIntro": "What is shared, and why",
+      "successTitle": "{count, plural, one {# account found} other {# accounts found}}",
+      "successEmpty": "No accounts on this connection yet",
+      "addMore": "Add more accounts?",
+      "errorTitle": "This did not finish",
+      "errorBody": "The provider did not return a completed link. You can try again.",
+      "tryAgain": "Try again",
+      "reconsentTitle": "Consent needs a refresh",
+      "reconsentBody": "Consent needs a refresh. You enter login details and TANs in your bank connection’s form, not in Westara.",
+      "renew": "Renew consent",
+      "consentContinueFlex": "Continue to the Flex token"
+    },
+    "about": {
+      "finapi": "Westara uses a BaFin-supervised account information service for bank sign-in. You enter login details and TANs in your bank connection’s form, not in Westara.",
+      "banksapi": "A second account information service for bank accounts. This connection is not open here yet.",
+      "etoro": "eToro can share a read-only key for your real portfolio. Write keys are refused.",
+      "ibkr": "You can import an Interactive Brokers CSV file. When Flex is offered, you paste the Flex token. A Flex token cannot place trades.",
+      "robinhood": "Robinhood has no public read API. CSV import is available. A live link is not available here."
+    },
+    "consent": {
+      "finapi": "On the next screen, pick your bank, then select every account you want in Westara.",
+      "banksapi": "There is no sign-in step while this connection is closed.",
+      "etoro": "Create a read-only key at eToro, then paste it here. It covers this portfolio.",
+      "ibkr": "Upload the CSV file through Import. Paste the Flex token here when that connection is offered.",
+      "robinhood": "There is no sign-in step. Import the file through Import."
+    },
+    "scope": {
+      "finapi": {
+        "balances": "Balances, so the accounts match the bank",
+        "bookings": "Bookings, so income and spending land in Westara",
+        "custody": "Custody holdings, so the depot stays current"
+      },
+      "banksapi": {
+        "balances": "Balances, so the accounts match the bank",
+        "bookings": "Bookings, so income and spending land in Westara",
+        "custody": "Custody holdings, so the depot stays current"
+      },
+      "etoro": {
+        "positions": "Positions, so the portfolio matches eToro",
+        "trades": "Buys and sells, so the logbook fills in",
+        "dividends": "Dividends, so the income lands in the depot",
+        "cash": "Cash, so the balance is visible"
+      },
+      "ibkr": {
+        "positions": "Positions from the Flex report",
+        "cash": "Cash from the Flex report",
+        "dividends": "Dividends from the Flex report"
+      },
+      "robinhood": {
+        "positions": "Positions from the CSV file",
+        "cash": "Cash from the CSV file"
+      }
+    },
+    "depotStep": {
+      "createTitle": "Create {broker} depot",
+      "chooseTitle": "Choose depot for {broker}",
+      "etoroHint": "eToro positions sync into a Depot account. Cash balances are added automatically.",
+      "brokerHint": "{broker} positions sync into a Depot account.",
+      "loading": "Loading accounts…",
+      "targetLabel": "Depot",
+      "createNewOption": "+ Create new depot",
+      "nameLabel": "Depot name",
+      "namePlaceholder": "e.g. {broker}",
+      "currencyLabel": "Statement currency",
+      "ownerLabel": "Owner",
+      "ownerPlaceholder": "Optional",
+      "deferredHint": "The depot is created automatically when you connect.",
+      "immediateHint": "The depot is created right before sign-in.",
+      "existingHint": "Positions sync into {name}.",
+      "continueToKeys": "Continue",
+      "createAndConnect": "Create depot & connect",
+      "createAndContinue": "Create depot & continue",
+      "continueToBroker": "Continue to {broker}",
+      "summaryDepot": "Depot",
+      "summaryNewBadge": "New",
+      "changeDepot": "Change",
+      "invalidName": "Enter a depot name",
+      "createFailed": "Could not create depot",
+      "loadFailed": "Could not load accounts"
+    }
+  }
+}

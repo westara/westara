@@ -1,0 +1,16 @@
+{
+  "planUpgradeRescue": {
+    "title": "U doet het goed met uw huidige tarief",
+    "usageSymbols": "{used} van {limit} beleggingen gebruikt",
+    "usageWatchlist": "{used} van {limit} volglijstitems gebruikt",
+    "benefitSolo": "Solo ontgrendelt bankimport met AI en AI-chathulp",
+    "benefitFamily": "Gezin voegt gedeelde toegang voor tot zes personen toe",
+    "benefitAi": "Solo en Gezin omvatten AI-inzichten, AI-chathulp en bankautopilot — zonder extra instellen",
+    "benefitBudgetAi": "Solo en Gezin omvatten bankimport met AI-categorisatie",
+    "cta": "Tarieven bekijken",
+    "maybeLater": "Misschien later",
+    "maybeLaterAria": "Upgradevoorstel sluiten",
+    "trialLine": "Gratis proberen — geen creditcard nodig",
+    "benefitOpenBanking": "Solo en Gezin omvatten een live bankkoppeling — bestandimport blijft beschikbaar"
+  }
+}

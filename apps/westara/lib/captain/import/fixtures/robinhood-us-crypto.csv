@@ -1,0 +1,6 @@
+symbol,date,order_type,side,fees,quantity,average_price
+BTC,2026-03-11T15:04:00Z,market,buy,0.50,0.01,60000
+ETH,2026-04-02T12:00:00Z,market,sell,0.10,0.2,3000
+DOGE,2026-05-06,market,buy,0,"1,000",0.15
+ZZZ,2026-05-07,market,hold,0,1,1
+

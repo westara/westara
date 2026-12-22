@@ -1,0 +1,44 @@
+{
+  "overviewInsights": {
+    "title": "Novedades para usted",
+    "templates": {
+      "week_spend_composition": "Esta semana ha gastado un {pct} {direction, select, less {menos} other {más}} que la semana pasada{cause, select, one {, sobre todo {category} {move}} pair {, sobre todo {category} {move} y {category2} {move2}} other {}}.",
+      "category_pace_soft_cap": "El gasto en {category} está {amount} por encima del plan esta semana.",
+      "category_over_plan": "El gasto en {category} superó el plan en {amount} en {month}.",
+      "contracts_due_cluster": "Contratos activos: {amount} al mes, {due} vencen en los próximos {days} días.",
+      "subscriptions_yearly": "Las suscripciones siguen activas: {amount} al año, según el último cargo.",
+      "price_move_30d": "{name} es el mayor movimiento de precio en 30 días, {amount}."
+    },
+    "links": {
+      "week_spend_composition": "Ver gastos",
+      "category_pace_soft_cap": "Ver gastos",
+      "category_over_plan": "Ver gastos",
+      "contracts_due_cluster": "Ver contratos",
+      "subscriptions_yearly": "Ver contratos",
+      "price_move_30d": "Ver posiciones"
+    },
+    "pages": {
+      "week_spend_composition": "Gastos",
+      "category_pace_soft_cap": "Gastos",
+      "category_over_plan": "Gastos",
+      "contracts_due_cluster": "Contratos",
+      "subscriptions_yearly": "Contratos",
+      "price_move_30d": "Posiciones"
+    },
+    "hideItemAria": "Ocultar esta nota",
+    "hideAria": "Ocultar",
+    "askAria": "Preguntar a Westara",
+    "itemAria": "Nota {index} de {count}",
+    "freshness": "Datos al {date}",
+    "bell": {
+      "aria": "{count, plural, one {Notas, # nueva} other {Notas, # nuevas}}",
+      "ariaEmpty": "Notas",
+      "title": "Notas",
+      "today": "hoy",
+      "yesterday": "ayer",
+      "row": "{page} · {day}",
+      "empty": "Nada nuevo por ahora."
+    },
+    "askPrompt": "Explíqueme: {sentence}"
+  }
+}

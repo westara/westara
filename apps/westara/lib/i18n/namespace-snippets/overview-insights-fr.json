@@ -1,0 +1,44 @@
+{
+  "overviewInsights": {
+    "title": "Nouveau pour vous",
+    "templates": {
+      "week_spend_composition": "Cette semaine, les dépenses sont {direction, select, less {inférieures} other {supérieures}} de {pct} à celles de la semaine dernière{cause, select, one {, surtout {category} {move}} pair {, surtout {category} {move} et {category2} {move2}} other {}}.",
+      "category_pace_soft_cap": "Les dépenses pour {category} sont de {amount} au-dessus du plan cette semaine.",
+      "category_over_plan": "Les dépenses pour {category} ont dépassé le plan de {amount} en {month}.",
+      "contracts_due_cluster": "Contrats actifs : {amount} par mois, {due} arrivent à échéance dans les {days} prochains jours.",
+      "subscriptions_yearly": "Les abonnements continuent : {amount} par an, d'après le dernier prélèvement.",
+      "price_move_30d": "{name} est le plus grand mouvement de cours sur 30 jours, {amount}."
+    },
+    "links": {
+      "week_spend_composition": "Voir les dépenses",
+      "category_pace_soft_cap": "Voir les dépenses",
+      "category_over_plan": "Voir les dépenses",
+      "contracts_due_cluster": "Voir les contrats",
+      "subscriptions_yearly": "Voir les contrats",
+      "price_move_30d": "Voir les positions"
+    },
+    "pages": {
+      "week_spend_composition": "Dépenses",
+      "category_pace_soft_cap": "Dépenses",
+      "category_over_plan": "Dépenses",
+      "contracts_due_cluster": "Contrats",
+      "subscriptions_yearly": "Contrats",
+      "price_move_30d": "Positions"
+    },
+    "hideItemAria": "Masquer cette remarque",
+    "hideAria": "Masquer",
+    "askAria": "Demander à Westara",
+    "itemAria": "Remarque {index} sur {count}",
+    "freshness": "Au {date}",
+    "bell": {
+      "aria": "{count, plural, one {Remarques, # nouvelle} other {Remarques, # nouvelles}}",
+      "ariaEmpty": "Remarques",
+      "title": "Remarques",
+      "today": "aujourd'hui",
+      "yesterday": "hier",
+      "row": "{page} · {day}",
+      "empty": "Rien de nouveau pour le moment."
+    },
+    "askPrompt": "Expliquez-moi : {sentence}"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "planUpgradeRescue": {
+    "title": "You're doing great with your current plan",
+    "usageSymbols": "{used} of {limit} investments used",
+    "usageWatchlist": "{used} of {limit} watchlist items used",
+    "benefitSolo": "Solo unlocks bank import with AI and AI chat help",
+    "benefitFamily": "Family adds shared access for up to six people",
+    "benefitAi": "Solo and Family include AI insights, AI chat help, and bank autopilot — no separate setup",
+    "benefitBudgetAi": "Solo and Family include bank import with AI categorization",
+    "benefitOpenBanking": "Solo and Family include a live bank link — file import stays available",
+    "cta": "See plans & upgrade",
+    "maybeLater": "Maybe later",
+    "maybeLaterAria": "Dismiss upgrade suggestion",
+    "trialLine": "Free trial — no credit card required"
+  }
+}

@@ -1,0 +1,65 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`mapBotDigest allow-list > produces the BotDigestV1 shape 1`] = `
+{
+  "activation": {
+    "d30": 0.3,
+    "d7": null,
+  },
+  "ai": {
+    "costEur7d": null,
+    "requests7d": "<5",
+  },
+  "attention": [
+    {
+      "count": "<5",
+      "kind": "errors",
+      "severity": "error",
+    },
+    {
+      "count": "<5",
+      "kind": "other",
+      "severity": "warn",
+    },
+    {
+      "count": "<5",
+      "kind": "jobs",
+      "severity": "warn",
+    },
+  ],
+  "billing": {
+    "activeSubs": 9,
+    "mode": "test",
+  },
+  "deploy": {
+    "env": "production",
+    "release": "0.9.0-beta.1",
+    "sha": "abcdef1234567",
+  },
+  "funnel": {
+    "activationRate": 0.3,
+    "cohortDays": 30,
+    "firstNetWorthRate": null,
+    "firstSessionRealBookRate": null,
+    "onboardingRate": null,
+  },
+  "generatedAt": "2026-10-15T18:00:00.000Z",
+  "platform": {
+    "db": "ok",
+    "envOk": true,
+    "migrationsOk": true,
+    "status": "warn",
+  },
+  "support": {
+    "contactOpen": 0,
+    "feedbackOpen": 7,
+    "oldestOpenHours": "1-3d",
+    "ticketsDue": 0,
+    "ticketsOldest": null,
+    "ticketsOpen": 0,
+    "ticketsPrivacy": 0,
+    "ticketsUrgent": 0,
+  },
+  "version": 1,
+}
+`;

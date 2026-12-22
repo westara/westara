@@ -1,0 +1,152 @@
+{
+  "connections": {
+    "catalogLabel": "Banki i brokerzy",
+    "category": {
+      "bank": "Bank",
+      "broker": "Broker"
+    },
+    "action": {
+      "connect": "Połącz",
+      "connected": "Połączono",
+      "coming": "Wkrótce",
+      "unavailable": "Niedostępne",
+      "error": "Błąd",
+      "import": "Import CSV"
+    },
+    "value": {
+      "finapi": "Salda, księgowania i depozyt, czytane automatycznie",
+      "banksapi": "Drugi odczyt banku, gdy go włączymy",
+      "etoro": "Portfel, zakupy i dywidendy automatycznie",
+      "ibkr": "Import CSV pozycji, gotówki i dywidend",
+      "robinhood": "Pozycje i gotówka z pliku CSV"
+    },
+    "sandboxMeta": "Sandbox",
+    "trust": {
+      "readOnly": "Tylko odczyt",
+      "revocable": "Można rozłączyć w każdej chwili",
+      "booksInFrankfurt": "Za Państwa logowaniem"
+    },
+    "status": {
+      "lastSync": "Ostatnia synchronizacja {when}",
+      "accounts": "{count, plural, one {# konto} few {# konta} many {# kont} other {# konta}}",
+      "errors": "{count, plural, one {# błąd} few {# błędy} many {# błędów} other {# błędu}}",
+      "reconsentIn": "Zgoda do odnowienia za {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+      "reconsentToday": "Zgoda do odnowienia dziś",
+      "reconsentOverdue": "Zgoda po terminie"
+    },
+    "menu": {
+      "more": "Więcej działań dla {provider}",
+      "docs": "Dokumentacja",
+      "privacy": "Prywatność",
+      "sync": "Synchronizuj",
+      "disconnect": "Rozłącz",
+      "renew": "Odnów zgodę",
+      "addAccounts": "Dodaj konta"
+    },
+    "toast": {
+      "syncOk": "Zsynchronizowano",
+      "syncFailed": "Synchronizacja nie powiodła się. Zapisane dane zostają.",
+      "disconnectOk": "Rozłączono",
+      "disconnectFailed": "Rozłączenie nie doszło do końca",
+      "noDepot": "Dodaj najpierw portfel"
+    },
+    "flow": {
+      "step": "Krok {current} z {total}",
+      "close": "Zamknij",
+      "back": "Wstecz",
+      "next": "Dalej",
+      "aboutTitle": "O {provider}",
+      "readOnly": "Dostęp jest tylko do odczytu.",
+      "passwordBank": "Danych logowania do banku i TAN-ów nie wpisujesz w Westara. Wpisujesz je w formularzu Twojego połączenia z bankiem, prowadzonym przez dostawcę informacji o rachunkach nadzorowanego przez BaFin (w niektórych bankach bezpośrednio na stronie twojego banku).",
+      "passwordBroker": "eToro łączysz kluczem API tylko do odczytu, który sam tworzysz w eToro. Klucze z prawem zapisu Westara odrzuca.",
+      "passwordFlex": "Token Flex nie może składać zleceń.",
+      "passwordNone": "Nie ma tu logowania. Westara nie prosi o hasło.",
+      "revocable": "Możesz rozłączyć w każdej chwili. Zapisane księgowania zostają, aż je usuniesz.",
+      "consentTitle": "W {provider}: wybierz wszystkie konta",
+      "consentTitleKey": "W {provider}: wklej klucz do odczytu",
+      "consentTitleFlex": "W {provider}: wklej token Flex",
+      "consentTitleClosed": "W {provider}: tutaj jeszcze zamknięte",
+      "consentContinue": "Dalej do logowania",
+      "consentContinueKey": "Dalej do klucza do odczytu",
+      "dataIntro": "Co jest udostępniane i po co",
+      "successTitle": "{count, plural, one {Znaleziono # konto} few {Znaleziono # konta} many {Znaleziono # kont} other {Znaleziono # konta}}",
+      "successEmpty": "Brak kont na tym połączeniu",
+      "addMore": "Dodać kolejne konta?",
+      "errorTitle": "To się nie dokończyło",
+      "errorBody": "Dostawca nie zwrócił gotowego połączenia. Możesz spróbować ponownie.",
+      "tryAgain": "Spróbuj ponownie",
+      "reconsentTitle": "Zgoda wymaga odnowienia",
+      "reconsentBody": "Zgoda wygasa. Dane logowania i TAN-y wpisujesz w formularzu Twojego połączenia z bankiem, nie w Westara.",
+      "renew": "Odnów zgodę",
+      "consentContinueFlex": "Dalej do tokenu Flex"
+    },
+    "about": {
+      "finapi": "Westara używa usługi informacji o rachunkach nadzorowanej przez BaFin do logowania do banku. Dane logowania i TAN-y wpisujesz w formularzu Twojego połączenia z bankiem, nie w Westara.",
+      "banksapi": "Druga usługa informacji o rachunkach dla kont bankowych. To połączenie nie jest tu otwarte.",
+      "etoro": "eToro może udostępnić klucz tylko do odczytu do Twojego prawdziwego portfela. Klucze do zapisu są odrzucane.",
+      "ibkr": "Możesz zaimportować plik CSV Interactive Brokers. Gdy Flex jest oferowany, wklejasz token Flex. Token Flex nie może składać zleceń.",
+      "robinhood": "Robinhood nie ma publicznego API do odczytu. Import CSV jest dostępny. Połączenia na żywo tu nie ma."
+    },
+    "consent": {
+      "finapi": "Na następnym ekranie wybierz swój bank, a potem wszystkie konta do Westara.",
+      "banksapi": "Nie ma kroku logowania, dopóki to połączenie jest zamknięte.",
+      "etoro": "Utwórz w eToro klucz tylko do odczytu i wklej go tutaj. Obejmuje ten portfel.",
+      "ibkr": "Plik CSV wgrywasz przez Import. Token Flex wklejasz tutaj, gdy to połączenie jest oferowane.",
+      "robinhood": "Nie ma kroku logowania. Plik importujesz przez Import."
+    },
+    "scope": {
+      "finapi": {
+        "balances": "Salda, żeby konta zgadzały się z bankiem",
+        "bookings": "Księgowania, żeby przychody i wydatki trafiły do Westara",
+        "custody": "Papiery w depozycie, żeby portfel był aktualny"
+      },
+      "banksapi": {
+        "balances": "Salda, żeby konta zgadzały się z bankiem",
+        "bookings": "Księgowania, żeby przychody i wydatki trafiły do Westara",
+        "custody": "Papiery w depozycie, żeby portfel był aktualny"
+      },
+      "etoro": {
+        "positions": "Pozycje, żeby portfel zgadzał się z eToro",
+        "trades": "Zakupy i sprzedaży, żeby dziennik się uzupełnił",
+        "dividends": "Dywidendy, żeby przychód trafił do depozytu",
+        "cash": "Gotówka, żeby saldo było widoczne"
+      },
+      "ibkr": {
+        "positions": "Pozycje z raportu Flex",
+        "cash": "Gotówka z raportu Flex",
+        "dividends": "Dywidendy z raportu Flex"
+      },
+      "robinhood": {
+        "positions": "Pozycje z pliku CSV",
+        "cash": "Gotówka z pliku CSV"
+      }
+    },
+    "depotStep": {
+      "createTitle": "Utwórz rachunek maklerski {broker}",
+      "chooseTitle": "Wybierz rachunek dla {broker}",
+      "etoroHint": "Pozycje eToro synchronizują się z rachunkiem maklerskim. Salda gotówkowe dodają się automatycznie.",
+      "brokerHint": "Pozycje {broker} synchronizują się z rachunkiem maklerskim.",
+      "loading": "Ładowanie kont…",
+      "targetLabel": "Rachunek maklerski",
+      "createNewOption": "+ Utwórz nowy rachunek maklerski",
+      "nameLabel": "Nazwa rachunku",
+      "namePlaceholder": "np. {broker}",
+      "currencyLabel": "Waluta wyciągu",
+      "ownerLabel": "Właściciel",
+      "ownerPlaceholder": "Opcjonalnie",
+      "deferredHint": "Rachunek zostanie utworzony automatycznie przy połączeniu.",
+      "immediateHint": "Rachunek zostanie utworzony tuż przed logowaniem.",
+      "existingHint": "Pozycje trafią do {name}.",
+      "continueToKeys": "Dalej",
+      "createAndConnect": "Utwórz rachunek i połącz",
+      "createAndContinue": "Utwórz rachunek i kontynuuj",
+      "continueToBroker": "Przejdź do {broker}",
+      "summaryDepot": "Rachunek",
+      "summaryNewBadge": "Nowy",
+      "changeDepot": "Zmień",
+      "invalidName": "Wpisz nazwę rachunku",
+      "createFailed": "Nie udało się utworzyć rachunku",
+      "loadFailed": "Nie udało się wczytać kont"
+    }
+  }
+}

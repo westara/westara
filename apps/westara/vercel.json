@@ -1,0 +1,126 @@
+{
+  "buildCommand": "cd ../.. && pnpm db:migrate:deploy && pnpm --filter westara build && (sh scripts/vercel-prune-build-cache.sh apps/westara || true)",
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
+  "ignoreCommand": "bash scripts/ignore-build.sh",
+  "crons": [
+    {
+      "path": "/api/prices/refresh?shard=0&shards=1",
+      "schedule": "0,30 4-20 * * *"
+    },
+    {
+      "path": "/api/prices/refresh?shard=0&shards=1",
+      "schedule": "0 1,22 * * *"
+    },
+    {
+      "path": "/api/alerts/check",
+      "schedule": "0 4-20 * * *"
+    },
+    {
+      "path": "/api/alerts/check",
+      "schedule": "0 1,22 * * *"
+    },
+    {
+      "path": "/api/momentum/compute",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/momentum/backfill",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/fleet/reconcile",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/bank-ais/cron-sync",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/bank-ais/cron-disconnect",
+      "schedule": "0 4-20 * * *"
+    },
+    {
+      "path": "/api/bank-ais/cron-disconnect",
+      "schedule": "0 1,22 * * *"
+    },
+    {
+      "path": "/api/watchlist/pulse-cron",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/billing/btcpay/lifecycle-cron",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/billing/signup-trial/expire-cron",
+      "schedule": "15 8 * * *"
+    },
+    {
+      "path": "/api/referral/settle-cron",
+      "schedule": "20 8 * * *"
+    },
+    {
+      "path": "/api/btc-watch/sync-cron",
+      "schedule": "30 4-20 * * *"
+    },
+    {
+      "path": "/api/btc-watch/sync-cron",
+      "schedule": "0 1,22 * * *"
+    },
+    {
+      "path": "/api/etoro-connect/sync-cron",
+      "schedule": "15 6 * * *"
+    },
+    {
+      "path": "/api/wealthapi-connect/sync-cron",
+      "schedule": "30 6 * * *"
+    },
+    {
+      "path": "/api/ibkr-connect/sync-cron",
+      "schedule": "45 6 * * *"
+    },
+    {
+      "path": "/api/auth/sessions-cleanup-cron",
+      "schedule": "30 4 * * *"
+    },
+    {
+      "path": "/api/feedback/purge-cron",
+      "schedule": "45 4 * * *"
+    },
+    {
+      "path": "/api/ops/support/waiting-close-cron",
+      "schedule": "40 4 * * *"
+    },
+    {
+      "path": "/api/ops/support/purge-cron",
+      "schedule": "42 4 * * *"
+    },
+    {
+      "path": "/api/mcp/retention-cron",
+      "schedule": "15 4 * * *"
+    },
+    {
+      "path": "/api/comms/notes-consent-purge-cron",
+      "schedule": "55 4 * * *"
+    },
+    {
+      "path": "/api/auth/signup-attribution-purge-cron",
+      "schedule": "50 4 * * 1"
+    },
+    {
+      "path": "/api/analytics/posthog-deletion-retry-cron",
+      "schedule": "5 5 * * *"
+    },
+    {
+      "path": "/api/demo/showcase-replay-cron",
+      "schedule": "20 7 * * *"
+    }
+  ],
+  "regions": ["fra1"],
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "**": false
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "expense90dAudit": {
+    "title": "Opvallend in 90 dagen",
+    "why": "Waarom?",
+    "dismissAria": "Deze melding verbergen",
+    "reasons": {
+      "category_mover": "meer dan in de 90 dagen daarvoor",
+      "spike": "boven het gebruikelijke bedrag",
+      "new_recurring": "vergelijkbare tussenpoos en bedrag"
+    },
+    "whyBody": {
+      "category_mover": "{current90} in de laatste 90 dagen. In de 90 dagen daarvoor was het {previous90}. Verschil: {delta}.",
+      "spike": "{amount} deze maand. Gebruikelijk bedrag in de 90 dagen daarvoor: {usual}.",
+      "new_recurring": "{count} boekingen dit kwartaal, samen ongeveer {amount}, met een vergelijkbare tussenpoos en bedrag."
+    },
+    "chips": {
+      "count": "{count}×"
+    },
+    "links": {
+      "category_mover": "Boekingen bekijken",
+      "spike": "Boeking openen",
+      "new_recurring": "Contracten"
+    }
+  }
+}

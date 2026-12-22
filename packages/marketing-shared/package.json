@@ -1,0 +1,55 @@
+{
+  "name": "@captain/marketing-shared",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./indexnow-key-file-shared": "./src/indexnow-key-file-shared.ts",
+    "./brand-shared": "./src/brand-shared.ts",
+    "./cutover-shared": "./src/cutover-shared.ts",
+    "./landing-content-shared": "./src/landing-content-shared.ts",
+    "./demo-preview-shared": "./src/demo-preview-shared.ts",
+    "./marketing-urls-shared": "./src/marketing-urls-shared.ts",
+    "./paths-shared": "./src/paths-shared.ts",
+    "./origins-shared": "./src/origins-shared.ts",
+    "./product-urls-shared": "./src/product-urls-shared.ts",
+    "./referral-public-shared": "./src/referral-public-shared.ts",
+    "./theme-shared": "./src/theme-shared.ts",
+    "./plans-content-shared": "./src/plans-content-shared.ts",
+    "./plan-card-shared": "./src/plan-card-shared.ts",
+    "./plan-broker-marks-shared": "./src/plan-broker-marks-shared.ts",
+    "./marketing-banned-claims-shared": "./src/marketing-banned-claims-shared.ts",
+    "./plan-price-display-shared": "./src/plan-price-display-shared.ts",
+    "./pricing-comparison-shared": "./src/pricing-comparison-shared.ts",
+    "./help-content-shared": "./src/help-content-shared.ts",
+    "./seo-shared": "./src/seo-shared.ts",
+    "./content/help-en.json": "./content/help-en.json",
+    "./content/help-de.json": "./content/help-de.json",
+    "./content/help-el.json": "./content/help-el.json",
+    "./content/help-fr.json": "./content/help-fr.json",
+    "./content/help-ru.json": "./content/help-ru.json",
+    "./content/help-da.json": "./content/help-da.json",
+    "./content/help-es.json": "./content/help-es.json",
+    "./content/help-it.json": "./content/help-it.json",
+    "./content/help-nl.json": "./content/help-nl.json",
+    "./content/help-pl.json": "./content/help-pl.json",
+    "./content/help-pt.json": "./content/help-pt.json",
+    "./content/locales/*": "./content/locales/*",
+    "./phase2/founder-price": "./src/phase2/founder-price.ts",
+    "./changelog-shared": "./src/changelog-shared.ts",
+    "./testimonials-shared": "./src/testimonials-shared.ts"
+  },
+  "files": [
+    "src",
+    "content"
+  ],
+  "scripts": {
+    "test": "pnpm --filter westara exec vitest run --config vitest.packages.config.ts packages/marketing-shared",
+    "typecheck": "pnpm -w typecheck:packages"
+  },
+  "dependencies": {
+    "@captain/entitlements-shared": "workspace:*"
+  }
+}

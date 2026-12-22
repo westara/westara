@@ -1,0 +1,278 @@
+{
+  "cash": {
+    "card": {
+      "title": "Kontanter",
+      "openOther": "{count} hævninger åbne · {amount}",
+      "split": "Fordel",
+      "done": "Alt fordelt",
+      "createWallet": "Opret pung",
+      "emptyHint": "Ingen pung endnu.",
+      "nothingOpen": "Intet åbent.",
+      "openFrom": "Åbent: {amount} fra hævning den {date}.",
+      "viewAll": "Se alle",
+      "householdTotal": "Husstand i alt",
+      "emptyFace": "Pung",
+      "emptyText": "Ingen pung endnu.",
+      "firstExplainer": "Oprettet efter hævningen den {date}. Tæller én gang i formuen.",
+      "openOne": "{amount} åbent · hævning {date}",
+      "openMany": "{count, plural, one {# hævning åben} other {# hævninger åbne}} · {amount}",
+      "noteOpen": "{count, plural, one {Notér hævning} other {Notér hævninger}}",
+      "assign": "Tildel",
+      "openHint": "Allerede i budgettet som kontanter brugt. Fordeling er valgfri.",
+      "negativeHint": "Brugt mere, end der er i pungen.",
+      "yourStand": "Din saldo",
+      "ownerWallet": "Pung · {name}",
+      "settingsLink": "Indstillinger",
+      "depositOpen": "Indbetaling {amount} · fra hvilken pung?",
+      "fxOnlyEur": "Kun punge i EUR tæller i formuen.",
+      "fxBadge": "Ikke i formuen"
+    },
+    "empty": {
+      "foundOne": "{count} hævning fundet. Opret en pung?",
+      "foundOther": "{count} hævninger fundet. Opret en pung?",
+      "create": "Opret pung",
+      "foundExistingOne": "{count} hævning fundet. Vil du overføre den til pungen?",
+      "foundExistingOther": "{count} hævninger fundet. Vil du overføre dem til pungen?",
+      "importExisting": "Overfør"
+    },
+    "toast": {
+      "created": "Pung oprettet",
+      "undo": "Fortryd",
+      "saving": "Gemmer …",
+      "saved": "Gemt",
+      "error": "Kunne ikke gemme. Prøv igen.",
+      "createError": "Pungen kunne ikke oprettes. Prøv igen.",
+      "walletOwnOnly": "Vælg det husstandsmedlem til dens pung, eller bogfør i din egen.",
+      "splitDisabled": "Opdeling er slået fra"
+    },
+    "wallet": {
+      "defaultName": "Pung {ownerLabel}"
+    },
+    "sheet": {
+      "title": "Hævning {date} · {payee}",
+      "amountLabel": "Beløb",
+      "open": "åben: {amount}",
+      "presetsAria": "Vælg et beløb",
+      "recent": "Seneste",
+      "more": "Mere",
+      "less": "Mindre",
+      "notePlaceholder": "Note (valgfri)",
+      "restInfo": "Resten på {amount} bliver i pungen",
+      "remain": "{amount} bliver i pungen",
+      "standLine": "{amount} i pungen",
+      "fillAll": "Alt",
+      "fillAllAria": "Hele beløbet {amount}",
+      "save": "Gem",
+      "addAnother": "+ Flere"
+    },
+    "validation": {
+      "overOpen": "Mere end åbent",
+      "empty": "Indtast et beløb",
+      "overBalance": "Mere, end der er i pungen.",
+      "category": "Vælg en kategori."
+    },
+    "categoryName": "Kontanter brugt",
+    "settings": {
+      "autoCategory": {
+        "label": "Bogfør hævninger automatisk som »{category}«",
+        "helper": "Kun for åbne hævninger, der ikke er fordelt endnu. Beløbet trækkes fra pungen og tæller ikke dobbelt.",
+        "shortLabel": "Hævninger lægges i kategorien „{category}“",
+        "shortHint": "Åbne hævninger som {category}",
+        "title": "Bogfør automatisk",
+        "body": "Åbne hævninger tæller som „{category}“."
+      },
+      "category": {
+        "label": "Kategori",
+        "helper": "Fast systemkategori, adskilt fra de øvrige kategorier."
+      },
+      "more": "Flere indstillinger",
+      "tin": {
+        "label": "Konto",
+        "change": "Skift",
+        "changeAria": "Skift konto",
+        "hint": "Hævninger går til denne konto.",
+        "rule": "Genkendt på „{needle}“",
+        "ruleAs": "vist som {title}",
+        "ruleNamed": "Genkendt på „{needle}“, vist som {name}",
+        "row": "Hævninger går til pungkontoen:",
+        "ruleLabel": "Regelgenkendelse, bookingtekst:",
+        "title": "Konto",
+        "body": "Nye hævninger lander her.",
+        "stay": "Allerede bogførte beløb bliver på den hidtidige konto."
+      },
+      "recognition": {
+        "title": "Genkendelse",
+        "body": "Bookingteksten „{needle}“ tæller som en hævning. Anden tekst bliver, som den er.",
+        "bodyAs": "Bookingteksten „{needle}“ tæller som en hævning og vises som {title}. Ordene kan ændres i reglen.",
+        "bodyArmed": "„{needle}“ går i pungen. Anden tekst bliver, som den er.",
+        "bodyIdle": "„{needle}“ er genkendt og tæller som en udgift. Anden tekst bliver, som den er.",
+        "armAria": "Send „{needle}“ i pungen",
+        "disarmAria": "Lad „{needle}“ stå som udgift",
+        "openAria": "Åbn reglen for „{needle}“"
+      },
+      "sectionTitle": "Hævninger",
+      "texts": {
+        "idle": "Tæller som en udgift.",
+        "armed": "Går i pungen."
+      }
+    },
+    "page": {
+      "wallet": "Pung",
+      "back": "Oversigt",
+      "expense": "Udgift",
+      "editExpense": "Rediger udgift",
+      "changeCategory": "Skift kategori",
+      "category": "Kategori",
+      "date": "Dato",
+      "note": "Note",
+      "delete": "Slet",
+      "deleted": "Udgift slettet.",
+      "history": "Historik",
+      "historyEmpty": "Ingen kontantposter endnu.",
+      "openTitle": "Åbne hævninger",
+      "negativeHint": "Næste hævning lægges til saldoen.",
+      "withdrawal": "Hævning",
+      "member": "Medlem",
+      "deleteConfirm": "Slet virkelig?",
+      "deletedDeposit": "Indbetaling slettet.",
+      "settingsTitle": "Indstillinger",
+      "autoTitle": "Bogført som kontanter brugt",
+      "autoBooked": "{amount} den {date} bogført som kontanter brugt",
+      "yourBookings": "Dine posteringer",
+      "title": "Pung",
+      "openRow": "Hævning den {date}",
+      "historyTitle": "Historik",
+      "historyHint": "Tryk på en række for at redigere",
+      "today": "I dag",
+      "yesterday": "I går",
+      "statWithdrawals": "Hævninger",
+      "statExpenses": "Udgifter",
+      "fxHint": "I {currency}. Omregnes ikke og tæller ikke i formuen."
+    },
+    "walletLabel": "Pung",
+    "accountRowLabel": "Pung",
+    "viewAll": "Se alt",
+    "actions": {
+      "split": "Fordel",
+      "view": "Se",
+      "retry": "Prøv igen",
+      "expense": "Udgift",
+      "done": "Færdig",
+      "save": "Gem",
+      "cancel": "Annullér",
+      "delete": "Slet",
+      "undo": "Fortryd"
+    },
+    "errors": {
+      "loadFailed": "Pungen kunne ikke indlæses.",
+      "saveFailed": "Ikke gemt. Prøv igen.",
+      "amountRequired": "Indtast et beløb.",
+      "undoFailed": "Kunne ikke fortrydes.",
+      "entryNotFound": "Denne post findes ikke længere."
+    },
+    "aria": {
+      "card": "Åbn pung, saldo {amount}",
+      "dismissExplainer": "Luk besked",
+      "back": "Tilbage til oversigt",
+      "splitPreset": "{amount} til {category}",
+      "remainingLive": "{amount} tilbage, bliver i Kontanter brugt",
+      "selected": "Valgt",
+      "closeSheet": "Luk",
+      "chip": "Kategori {category}",
+      "pickWallet": "{name}, saldo {amount}",
+      "negative": "Pungen i minus, saldo {amount}",
+      "fxWallet": "Pung i {currency}, tæller ikke i formuen",
+      "noteOpen": "{count, plural, one {Notér én hævning} other {Notér # hævninger}}",
+      "assign": "{count, plural, one {Tildel én postering} other {Tildel # posteringer}}"
+    },
+    "split": {
+      "title": "Fordel",
+      "subtitle": "Hævning den {date} · {amount}",
+      "remaining": "{amount} tilbage",
+      "remainingHelper": "bliver i Kontanter brugt",
+      "restStays": "bliver i pungen",
+      "doneToast": "Fordelt. {amount} bogført som udgifter.",
+      "donePrefix": "Fordelt ·",
+      "tooMuch": "Mere end hævningens beløb.",
+      "step": "Trin {step} af {total}",
+      "addLine": "Endnu en udgift",
+      "undo": "Fortryd fordeling",
+      "undoHelper": "Derefter er hele hævningen åben igen.",
+      "remainderOpen": "{amount} forbliver åben i Kontanter brugt.",
+      "chipsRecent": "Seneste",
+      "chipsAll": "Alle kategorier"
+    },
+    "recategorize": {
+      "title": "Skift kategori",
+      "subtitle": "Udgift den {date} · {amount}",
+      "savedToast": "Kategori ændret."
+    },
+    "history": {
+      "type": {
+        "withdrawal": "Hævning",
+        "deposit": "Indbetaling på lønkonto",
+        "expense": "Udgift"
+      },
+      "splitTag": "Fordelt",
+      "opening": "Startsaldo",
+      "arrived": "Ind i pungen",
+      "left": "Ud af pungen",
+      "plug": "Tidligere bevægelser",
+      "running": "Saldo {amount}",
+      "openTag": "Åben",
+      "emptyHint": "Hævninger og udgifter står her, den nyeste først.",
+      "filterLabel": "Filtrér forløbet",
+      "filterAll": "Alle",
+      "filterIn": "Ind",
+      "filterOut": "Ud",
+      "filterEmpty": "Intet i denne visning.",
+      "showOlder": "Tidligere dage",
+      "editAria": "{title}, {amount}. {stand}"
+    },
+    "edit": {
+      "title": "Redigér udgift",
+      "addTitle": "Tilføj udgift",
+      "amount": "Beløb",
+      "category": "Kategori",
+      "date": "Dato",
+      "note": "Note",
+      "notePlaceholder": "Valgfri",
+      "savedToast": "Gemt.",
+      "deletedToast": "Udgift slettet."
+    },
+    "groups": {
+      "viewToggle": "Formue efter gruppe",
+      "viewToggleHelper": "Konti, pung og fysiske aktiver som separate rækker.",
+      "konten": "Konti",
+      "kontenSub": "forbundet eller importeret",
+      "wallet": "Pung",
+      "walletSub": "Kontanter",
+      "sachwerte": "Fysiske aktiver",
+      "sachwerteSub": "Bolig, bil, værdigenstande",
+      "sachwerteOff": "Tæller, når det er slået til",
+      "sachwerteTurnOn": "Slå til",
+      "sum": "Formue = summen af grupperne",
+      "viewTogglePerson": "Gælder kun for dig.",
+      "fxExcluded": "{count, plural, one {# pung i fremmed valuta tælles ikke med} other {# punge i fremmed valuta tælles ikke med}}"
+    },
+    "deposit": {
+      "pickWallet": "Vælg pung",
+      "overspend": "Ikke nok kontanter. Pungen ville stå på {amount}.",
+      "after": "Efter bogføring {amount}",
+      "title": "Tildel indbetaling",
+      "subtitle": "Indbetaling den {date} · {amount}",
+      "helper": "Kontanter fra pungen til lønkontoen. Tæller ikke som indtægt.",
+      "book": "Bogfør",
+      "bookAnyway": "Bogfør alligevel",
+      "bookedToast": "Indbetaling bogført. Pungen står nu på {amount}.",
+      "openRow": "Indbetaling den {date}",
+      "noWalletOffer": "Indbetaling på {amount} fundet. Opret en pung?"
+    },
+    "allocation": {
+      "negativeHint": "Pung i minus, ikke i diagrammet"
+    },
+    "partner": {
+      "ownOnly": "Her lander kun hævninger fra dine egne konti."
+    }
+  }
+}

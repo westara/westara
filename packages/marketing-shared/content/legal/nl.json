@@ -1,0 +1,284 @@
+{
+  "privacy": {
+    "title": "Privacyverklaring",
+    "lead": "Westara is zo gebouwd dat financiële gegevens van het huishouden blijven privé – andere huishoudens kunnen uw gegevens niet zien en wij verkopen ze nooit. Deze verklaring licht de verwerking van persoonsgegevens toe op de openbare website (www) en in het SaaS-product (app) volgens de artikelen 13 en 14 AVG.",
+    "lastUpdatedLabel": "Laatst bijgewerkt",
+    "sections": [
+      {
+        "heading": "1. Verwerkingsverantwoordelijke",
+        "body": "De verwerkingsverantwoordelijke voor de verwerking van persoonsgegevens voor het SaaS-aanbod en de marketingwebsite is:\n\n{{operatorName}}, vennoten {{partnersJoin:en}}\n{{addressLines}}\nE-mail: {{email}}\nTelefoon: {{phone}}\n\nVertegenwoordigingsbevoegde vennoten: {{partners}}.\nRechtsvorm: {{legalForm}} (de vennoten zijn volgens Duits recht hoofdelijk aansprakelijk)."
+      },
+      {
+        "heading": "2. Toepassingsgebied",
+        "body": "Deze verklaring geldt voor de openbare marketingwebsite (bijv. westara.io / www.westara.io) en het SaaS-product (bijv. app.westara.io) waar wij verwerkingsverantwoordelijke zijn.\n\nSelf-hosted- / Sovereign-installaties slaan gegevens op op de server van de operator van de instantie. Die operator is daar aanvullend of in de eerste plaats verwerkingsverantwoordelijke; deze verklaring geldt voor zulke instanties alleen waar wij zelf gegevens verwerken (bijv. optionele telemetrie die u uitdrukkelijk inschakelt — standaard uit)."
+      },
+      {
+        "heading": "3. Welke gegevens wij verwerken",
+        "body": "Afhankelijk van het gebruik kunnen de volgende categorieën aan de orde zijn:",
+        "bullets": [
+          "Accountgegevens: e-mail, weergavenaam, gehashte wachtwoorden, sessie- en authenticatiemetadata, optionele profiel- en onboardingvelden",
+          "Sessie- en beveiligingsgegevens: bij elke aanmelding bewaren we een sessie-id, het tijdstip van aanmelding en van de laatste activiteit, een apparaataanduiding (bijv. „Firefox · macOS“) en de globale locatie (stad en land) die onze hostingprovider uit uw IP-adres afleidt. Uw IP-adres zelf bewaren we daarvoor niet. Onder „Account en beveiliging“ ziet u uw actieve sessies en kunt u één apparaat of alle andere afmelden. Meldt u zich aan vanaf een nieuw apparaat of uit een nieuw land, dan sturen we u een beveiligingsmail.",
+          "Inhoud in de app (zeer gevoelig): huishoudbudget, werkelijke uitgaven en inkomsten, portefeuille- en transactiegegevens, kasposities, Bitcoin-saldi (alleen watch-only / zpub — geen privésleutels) die u invoert of importeert",
+          "Integratiegeheimen: API-sleutels van optionele diensten (bijv. marktgegevens, xAI, eToro-leessleutels) — versleuteld opgeslagen",
+          "Betalings- en factuurgegevens: via Stripe (wij slaan geen volledige kaartnummers op); factuurmetadata voor handels- en fiscale doeleinden",
+          "Communicatie: ondersteunings- en feedbackberichten die u ons stuurt; bij uitdrukkelijke toestemming ook het bewijs en de bezorging van optionele berichten (educatie, product, nieuws); feedback die u in de app verstuurt, met de pagina waarvan die kwam en of u een antwoord wenst",
+          "Technische gegevens: IP-adres, tijdstempels, user-agent, toegangs- en foutlogboeken voor zover nodig voor exploitatie en beveiliging",
+          "Websitevoorkeuren: taal en weergave (noodzakelijke cookies / lokale opslag)",
+          "Optionele websiteanalyse: meting van gebruik en prestaties alleen met toestemming (zie Cookies)",
+          "Herkomst van de registratie: als u via een link op onze website een account aanmaakt, slaan we bij uw account op via welke link en welke campagne u kwam (gekozen tarief, positie van de link, campagneparameters). Doel: meten hoe goed onze website en campagnes werken. Rechtsgrond: art. 6 lid 1 onder f AVG; u kunt bezwaar maken (art. 21 AVG). Bewaartermijn: 12 maanden na registratie.",
+          "AI-context: voor Vraag Westara en AI-inzichten, de context die voor het verzoek is voorbereid; voor de automatische AI-inzichten op Overzicht, alleen het soort notitie, een standaardcategorie, de maand en berekende waarden (zie punt 10); voor andere automatische AI-functies, de gegevens die voor die taak nodig zijn (bijv. boekingsteksten, categorieën); nooit een volledige export van uw huishouden of portefeuillebeeld. Westara zet nooit sleutels of een export van de kluis in de inhoud van een AI-verzoek. Wat u zelf typt of plakt, gaat ongewijzigd naar de AI-aanbieder. IBAN’s die we herkennen, verwijderen we vooraf; dat lukt niet in alle gevallen",
+          "Bankimport / Open Banking (AIS): alleen als u actief koppelt; de AISP ziet de ruwe bankregels voor de lezing; Westara bewaart daarna de rekeninglijst, IBAN en houder waar de bank die levert, saldi en geboekte regels via finAPI GmbH of BANKSapi Technology GmbH",
+          "Broker-API (eToro): alleen als u leessleutels op een depot plakt — sleutels versleuteld, transacties en momentopnamen van kas en crypto in uw werkruimte; schrijfsleutels worden geweigerd. Geen PSD2-AIS",
+          "Broker-rail (WealthAPI): uitgeleverd, via omgevingsschakelaar afgeschermd, geen PSD2-AIS — dezelfde openheid als eToro; refresh versleuteld; schrijven en orders geweigerd",
+          "Broker-API (Interactive Brokers): alleen als u een Flex Web Service-token en een query-ID op een depot plakt — token versleuteld, transacties en kasmomentopnamen in uw werkruimte; geen PSD2-AIS en geen MCP. Orders worden geweigerd"
+        ]
+      },
+      {
+        "heading": "4. Verhoogde zorg voor huishoud- en financiële gegevens",
+        "body": "Huishoudbudgetten, transacties, portefeuilles en verwante inhoud zijn economisch en persoonlijk zeer gevoelig. Wij behandelen die met verhoogde zorg:",
+        "bullets": [
+          "Uw account- en financiële gegevens worden tijdens de overdracht versleuteld (TLS) en versleuteld opgeslagen bij onze hosting- en databaseproviders. De anonieme bezoekersstatistieken (Umami) draaien wij op onze eigen server; deze bevatten geen account- of financiële gegevens.",
+          "Tenantisolatie (tenant isolation) en row-level security waar die is ingevoerd",
+          "Geen gebruik van deze inhoudsgegevens voor reclame, profilering voor derden of verkoop",
+          "Toegang door personeel alleen voor gerechtvaardigde ondersteuning en alleen voor zover nodig",
+          "Bitcoin: uitsluitend zonder bewaring (watch-only / zpub); wij vragen noch bewaren privésleutels of seed phrases"
+        ]
+      },
+      {
+        "heading": "5. Doeleinden en rechtsgronden",
+        "body": "Wij verwerken gegevens alleen waar een rechtsgrond geldt:",
+        "bullets": [
+          "Art. 6(1)(b) AVG — uitvoering van de overeenkomst en precontractuele stappen (account, appfuncties, abonnement, ondersteuning, gegevensexport); verzoeken via uw eigen xAI-sleutel (zie punt 10); verwerking en, als u dat wenst, beantwoording van uw feedback (lit. b en f).",
+          "Weergave en beheer van uw actieve sessies en beveiligingsmails bij nieuwe aanmeldingen (art. 6 lid 1 onder b AVG; aanvullend onder f, bescherming van uw account tegen onbevoegde toegang)",
+          "Art. 6(1)(c) AVG — wettelijke verplichtingen (bijv. handels- en fiscale bewaring van facturen)",
+          "Art. 6 lid 1 onder f AVG — gerechtvaardigde belangen bij een veilige werking, voorkoming van misbruik, foutanalyse en productverbetering in geaggregeerde of geanonimiseerde vorm (afgewogen tegen uw rechten; minimale vastlegging in logboeken); automatische AI-functies zoals het formuleren van de notities „Nieuw voor u“ op Overzicht (bezwaar op grond van art. 21 AVG per lid in de app onder Integraties → AI) en het sorteren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst (bezwaar op grond van art. 21 AVG voor het huishouden via legal@westara.io)",
+          "Art. 6(1)(a) AVG — toestemming, in het bijzonder voor optionele analysecookies, optionele e-mailberichten (educatie, product, nieuws) na double opt-in, optionele AI-functies en vrijwillige integraties wanneer die niet al voor de overeenkomst nodig zijn; intrekken kan op elk moment met werking voor de toekomst"
+        ]
+      },
+      {
+        "heading": "6. Hosting, ontvangers en verwerkers",
+        "body": "Logo.dev. Wij halen bedrijfslogo's voor uw posities op bij Logo.dev (Logodev, Inc., VS) via onze eigen server en slaan ze tijdelijk op. Er worden geen persoonsgegevens van u, ook niet uw IP-adres, naar Logo.dev verzonden.\n\nWij gebruiken zorgvuldig gekozen dienstverleners. Waar zij persoonsgegevens in onze opdracht verwerken, steunen wij op verwerkersovereenkomsten volgens art. 28 AVG of de standaard Data Processing Agreements (DPA’s) van de aanbieders, en houden wij een intern register bij van de ingezette verwerkers. Typische ontvangers:",
+        "bullets": [
+          "Vercel Inc. — hosting en levering van website en app (edge/CDN); optionele Web Analytics en Speed Insights alleen met toestemming",
+          "Neon, Inc. — PostgreSQL-database voor het SaaS-product; productiegegevens worden in de EU gehost (doorgaans AWS eu-central-1 / Frankfurt of een andere ingestelde EU-regio)",
+          "Stripe, Inc. / Stripe Payments Europe Limited — kaartbetalingen en abonnementen (deels zelfstandig verwerkingsverantwoordelijke voor betalingsgegevens)",
+          "Resend (e-mailverzending) — Voor het verzenden van e-mails gebruiken wij Resend, Plus Five Five, Inc., 2261 Market Street #5039, San Francisco, CA 94114, VS. Daarmee versturen wij transactionele e-mails (bijv. aanmelding, bevestigingen, accountmeldingen; art. 6(1)(b) AVG) en – alleen met uw toestemming – onze nieuwsbrief, dat zijn de optionele berichten in sectie 21 (art. 6(1)(a) AVG). Verwerkt worden e-mailadres, eventueel naam en technische verzendgegevens. Met Resend is een verwerkersovereenkomst gesloten (art. 28 AVG); doorgiften naar de VS vinden plaats op basis van het adequaatheidsbesluit van de Europese Commissie inzake het EU-U.S. Data Privacy Framework (art. 45 AVG), waarvoor Resend gecertificeerd is, en aanvullend op basis van de EU-modelcontractbepalingen (art. 46(2)(c) AVG; Uitvoeringsbesluit (EU) 2021/914). De verwerking vindt hoofdzakelijk plaats in de VS; na afloop van de overeenkomst verwijdert Resend de gegevens binnen 90 dagen.",
+          "xAI — AI-functies: wanneer u Vraag Westara of AI-inzichten gebruikt, en automatisch bij bepaalde AI-functies (bijv. het formuleren van de notities „Nieuw voor u“ op Overzicht, het sorteren van nieuwe banktransacties, de dagelijkse samenvatting van uw watchlist); alleen de gegevens die voor elke taak nodig zijn. Elk lid kan voor zichzelf in de app onder Integraties → AI bezwaar maken tegen de automatische AI-inzichten op Overzicht; tegen de overige automatische functies via legal@westara.io, waarna wij ze voor het hele huishouden uitschakelen.",
+          "xAI (eigen sleutel) — alleen als u zelf een xAI-API-sleutel opslaat: verzoeken die alleen gegevens bevatten die u zelf in Westara beheert, sturen wij in uw opdracht door naar xAI. xAI treedt daarbij niet op als onze verwerker; uw eigen overeenkomst met xAI en de voorwaarden daarvan zijn van toepassing, ook wat betreft bewaring.",
+          "Sentry (Functional Software, Inc.) — foutbewaking van de applicatie; gebeurtenissen worden geschoond; geen session replay",
+          "Google LLC — optionele aanmelding met Google alleen in de Cloud (SaaS); de aanbieder ziet dat u Westara gebruikt",
+          "Apple Inc. — optioneel Sign in with Apple alleen in de Cloud (SaaS); Hide My Email kan een relayadres delen in plaats van uw postbus",
+          "finAPI GmbH of BANKSapi Technology GmbH (AISP’s in de EER onder toezicht van de BaFin) — optionele PSD2-banklezing alleen als u die koppelt en het tarief die vrijgeeft; de AISP ziet de ruwe bankregels voor de lezing; bestandsimport (CSV/CAMT) gebruikt geen AISP",
+          "eToro — optionele depotkoppeling (alleen leessleutels) als u die instelt; eToro blijft verantwoordelijk voor de brokerrekening; wij slaan de teruggegeven portefeuillegegevens op",
+          "WealthAPI — uitgeleverde broker-rail, via omgevingsschakelaar afgeschermd (geen PSD2-AIS), als u die koppelt; refresh versleuteld opgeslagen; schrijven en orders geweigerd; wij slaan de teruggegeven portefeuillegegevens op",
+          "PostHog (productanalyse) — Om Westara te verbeteren, analyseren wij het gebruik van de app, bijv. welke functies worden gebruikt. Daarvoor gebruiken wij PostHog, PostHog, Inc., 2261 Market St., #4008, San Francisco, CA 94114, VS, met gegevensopslag in de EU (Frankfurt). Wij verzenden alleen pseudonieme gebruiksgebeurtenissen met een gepseudonimiseerde (gehashte) identificatie – geen e-mailadres, geen naam, geen IP-adres en geen inhoud van transacties. De rechtsgrond is ons gerechtvaardigd belang bij een goed werkende, gebruiksvriendelijke app (art. 6(1)(f) AVG). Met PostHog is een verwerkersovereenkomst gesloten (art. 28 AVG); voor mogelijke toegang vanuit de VS gelden de EU-modelcontractbepalingen (art. 46 AVG). De gegevens worden na 12 maanden verwijderd, of eerder bij verwijdering van uw account. U kunt op elk moment bezwaar maken tegen deze analyse (art. 21 AVG) per e-mail aan legal@westara.io."
+        ]
+      },
+      {
+        "heading": "7. Internationale doorgiften (in het bijzonder de VS / xAI)",
+        "body": "Sommige aanbieders zijn gevestigd in de Verenigde Staten of andere derde landen buiten de EER, of gebruiken daar subverwerkers. Waar geen adequaatheidsbesluit geldt, steunen wij op passende waarborgen volgens art. 46 AVG — in het bijzonder de standaardcontractbepalingen van de EU (SCC’s) — plus aanvullende technische en organisatorische maatregelen (versleuteling, toegangsbeperking, dataminimalisatie).\n\nOnze AI-aanbieder (xAI) verwerkt gegevens in de VS. Gegevens gaan daarheen wanneer u Vraag Westara of AI-inzichten gebruikt, en automatisch bij bepaalde AI-functies, bijvoorbeeld bij het formuleren van de notities „Nieuw voor u“ op Overzicht, het sorteren van nieuwe banktransacties of de dagelijkse samenvatting van uw watchlist. Voor elke taak sturen we alleen de gegevens die daarvoor nodig zijn — nooit een volledige export van uw huishouden, budget of portefeuillebeeld. Boekingsteksten en namen van begunstigden kunnen zijn opgenomen. Elk lid kan voor zichzelf in de app onder Integraties → AI bezwaar maken tegen de automatische AI-inzichten op Overzicht; tegen de overige automatische AI-functies kunt u op elk moment bezwaar maken door te mailen naar legal@westara.io, waarna we ze uitzetten voor uw huishouden. Met een eigen sleutel sturen we verzoeken in uw opdracht door onder uw eigen overeenkomst met xAI. Bijzonderheden over subverwerkers staan in de DPA’s van de aanbieders.\n\nFoutbewaking (Sentry) kan een verwerker in de VS inhouden; gebeurtenissen worden geschoond en session replay wordt niet gebruikt.\n\nOptionele aanmelding met Google of Apple in de Cloud (SaaS) is een doorgifte naar een identiteitsaanbieder in de VS, alleen wanneer u die knop kiest. Self-hosted / Sovereign biedt geen sociale aanmelding.\n\nOptionele broker-API’s (eToro, WealthAPI) roepen de openbare API van de aanbieder aan wanneer u koppelt. De broker of de rail blijft zelfstandig verantwoordelijk voor die rekening en kan infrastructuur buiten de EER gebruiken, onder de eigen voorwaarden."
+      },
+      {
+        "heading": "8. Bankimport, Open Banking (AIS) en broker-API’s",
+        "body": "De primaire bankimport is een bestand dat u uploadt (CSV/CAMT). Bestandsimport gebruikt geen AISP — het is een privépad zonder vergunde lezer. Optionele live-lezing (PSD2 AIS) gebruikt finAPI GmbH of BANKSapi Technology GmbH, vergunde aanbieders van rekeninginformatiediensten (AISP’s) in de EER onder toezicht van de BaFin, alleen op uw initiatief en met machtiging van de bank, en alleen wanneer het tarief die vrijgeeft.\n\nWestara is geen AISP. Wij houden geen PSD2-certificaten, voeren geen sterke cliëntauthenticatie bij uw bank uit en slaan geen wachtwoorden, PIN’s of TAN’s van online bankieren op. De AISP die de lezing uitvoert (finAPI GmbH of BANKSapi Technology GmbH) ziet de ruwe bankregels die voor die lezing nodig zijn. Nadat u toegang bij de bank hebt goedgekeurd, ontvangen en bewaren wij in uw tenantwerkruimte: de rekeninglijst en metagegevens (inclusief IBAN en naam van de rekeninghouder waar de bank die levert), saldi en geboekte regels (tegenpartij en betalingskenmerk). Lijsten in het product tonen de laatste vier cijfers; u kunt uw gegevens exporteren of verwijderen. Betaalrekeningen komen in Inkomsten en uitgaven. Wanneer de bank op dezelfde aanmelding ook een effectenrekening toont, komen posities en transacties in Bewegingen, niet in Inkomsten en uitgaven. De eerste live-ophaling dekt ongeveer 90 dagen; latere ophalingen voegen alleen nieuwe dagen toe.\n\nLive Open Banking in de Cloud of op een Self-hosted- / Sovereign-installatie is geen „Westara-blind“ pad: de AISP ziet nog steeds de ruwe regels, en Westara bewaart nog steeds de goedgekeurde lijst, saldi en geboekte regels. Self-hosted / Sovereign blijft op bestanden gebaseerd, tenzij u zelf live-AIS koppelt.\n\nDe bank in de app ontkoppelen stopt nieuwe ophalingen en trekt de live-aanmelding in. Opgeslagen Inkomsten en uitgaven, rijen in Bewegingen en Westara-rekeningen blijven, tenzij u het optionele wissen van geïmporteerde Open-Banking-rijen op die rekeningen kiest, of totdat u ze in de app verwijdert, of totdat u uw Westara-account verwijdert. Bestandsimport blijft beschikbaar.\n\nDe AISP die de lezing uitvoert (finAPI GmbH of BANKSapi Technology GmbH) is zelfstandig verantwoordelijk voor de bankinterface en de toestemming onder de eigen AISP-vergunning. Verwerking van gegevens die in Westara worden geleverd, volgt de contractuele en privacyvoorwaarden die met de aanbieder zijn overeengekomen (inclusief art. 28 AVG waar de aanbieder als verwerker optreedt). Huishoudleden die u uitnodigt, kunnen dezelfde boeken zien volgens de deling binnen het huishouden.\n\nOptionele brokerkoppeling (eToro) is geen PSD2-AIS. U plakt leessleutels (Public / Private) van eToro op een depot. Schrijfsleutels worden geweigerd en nooit opgeslagen. Wij versleutelen de leessleutels en roepen de openbare API van eToro aan op uw initiatief. Wij bewaren de teruggegeven transacties, kasmomentopnamen en momentopnamen van cryptowallets in uw werkruimte voor Bewegingen en Posities. eToro blijft zelfstandig verantwoordelijk voor de brokerrekening. Ontkoppelen verwijdert altijd de opgeslagen sleutels en stopt verdere ophalingen. Geïmporteerde eToro-rijen blijven, tenzij u het optionele wissen op dat depot kiest. Sleutels en de ruwe eToro-historie gaan niet naar xAI. CSV-import blijft beschikbaar en gebruikt dezelfde rij-identiteit.\n\nOptionele broker-rail (WealthAPI) is uitgeleverd, via omgevingsschakelaar afgeschermd en geen PSD2-AIS — dezelfde openheid als eToro. Refresh-tokens worden versleuteld opgeslagen. Schrijftoegang en orders worden geweigerd. Ontkoppelen verwijdert altijd de opgeslagen refresh en stopt verdere ophalingen. Geïmporteerde rijen blijven, tenzij u het optionele wissen op dat depot kiest. WealthAPI blijft zelfstandig verantwoordelijk voor de brokerkoppeling.\n\nBANKSapi Technology GmbH is een tweede vergunde EER-AISP achter dezelfde adapter; die wordt alleen aangeboden wanneer operatoren hem inschakelen.\n\nTypische gegevensstroom: de app draait op Vercel; de boeken worden opgeslagen in Neon in de EU (doorgaans Frankfurt). U uploadt een bestand (geen AISP) of koppelt AIS (finAPI GmbH of BANKSapi Technology GmbH ziet de ruwe regels). Vraag Westara en de automatische AI-functies sturen de gegevens die elke taak nodig heeft naar xAI. Koersaanbieders leveren markeringen."
+      },
+      {
+        "heading": "Typische gegevensstroom",
+        "body": "Cloud-boeken staan in de EU. Dat is residentie plus een huishoudenvelop voor overgebleven IBAN’s, namen van rekeninghouders, rekeningnotities en de begunstigde van de boeking, wanneer de envelop aan staat. Het is geen belofte dat niemand de boeken kan lezen, en geen immuniteit tegen buitenlandse rechtmatige toegang. Self-hosted / Sovereign is de enige belofte van geen toegang: wij beheren die database niet.",
+        "bullets": [
+          "App (Vercel) — website en captain-app",
+          "Boeken (Neon, EU, doorgaans Frankfurt) — tenantwerkruimte; overgebleven IBAN’s / rekeninghouder / notities / begunstigde verzegeld met een sleutel per huishouden wanneer de envelop aan staat",
+          "Bestandsimport (CSV / CAMT) — privépad; geen AISP",
+          "Optionele live-AIS — finAPI GmbH of BANKSapi Technology GmbH zien de ruwe bankregels",
+          "Vraag Westara en automatische AI-functies — de gegevens die elke taak nodig heeft, naar xAI; boekingsteksten en namen van begunstigden kunnen worden meegestuurd",
+          "Koersaanbieders — alleen markeringen"
+        ]
+      },
+      {
+        "heading": "9. Cookies en vergelijkbare technieken (TDDDG)",
+        "body": "Op de marketingwebsite slaan wij op:",
+        "bullets": [
+          "Noodzakelijk: taalvoorkeur (captain-locale-preference) en weergavemodus (captain-theme-preference / lokale opslag) — nodig voor de ervaring die u vraagt; § 25(2) TDDDG / art. 6(1)(f) of (b) AVG",
+          "Optioneel (alleen met toestemming): Vercel Web Analytics en Speed Insights — bereik- en prestatiemeting; § 25(1) TDDDG / art. 6(1)(a) AVG. Optionele analysecookies worden niet geladen zonder toestemming",
+          "Wij slaan uw keuze lokaal op (captain.marketing.cookie-consent) als essential of all; u kunt die op elk moment wijzigen via Cookie-instellingen in de banner of de voettekst"
+        ]
+      },
+      {
+        "heading": "10. AI-functies",
+        "body": "AI-chathulp en AI-inzichten zijn afhankelijk van het tarief. Wanneer u ze gebruikt, wordt de voor de vraag voorbereide context naar onze AI-partner (xAI) gestuurd. We sturen nooit een volledige export van uw huishouden of portefeuillebeeld.\n\nAutomatische AI-inzichten op Overzicht („Nieuw voor u“).\nWestara berekent uit uw gegevens in de op dat moment gekozen weergave (Ik, één persoon of Alle) maximaal drie korte notities, bijvoorbeeld hoeveel een uitgavencategorie vorige maand boven uw plan lag, wat uw abonnementen per jaar kosten of welk aandeel uw grootste positie in uw beleggingen heeft. Deze berekening voert onze applicatie zelf uit, zonder AI. Alleen om de berekende notities als zin te laten formuleren, sturen we hoogstens eenmaal per dag per weergave de volgende gegevens naar xAI: het soort notitie, de naam van een standaardcategorie, de maand en de berekende bedragen of percentages. Transacties, namen van begunstigden, contracten, effecten of personen, zelf aangemaakte categorienamen en rekeninggegevens sturen we daarvoor niet. Categorieën waaruit gezondheid, godsdienst, politieke opvattingen, lidmaatschap van een vakbond of seksueel leven kunnen worden afgeleid, gebruiken we niet voor deze notities. In de weergave „Alle“ hebben de notities betrekking op de gegevens van alle leden die deze weergave omvat.\n\nDe rechtsgrond is ons gerechtvaardigd belang om uw eigen cijfers begrijpelijk voor u weer te geven (art. 6 lid 1 onder f AVG). U kunt hiertegen op elk moment bezwaar maken (art. 21 AVG), en wel elk lid voor zichzelf, rechtstreeks in de app met de schakelaar „Automatische AI-inzichten“ onder Integraties → AI. Dan tonen we de notities nog steeds, maar alleen als vaste tekst, en sturen we er niets voor naar xAI. Uw bezwaar geldt ook voor uw gegevens in de weergave „Alle“ van andere leden van uw huishouden. Deze schakelaar geldt alleen voor de notities op Overzicht, niet voor de andere automatische functies in de volgende alinea. De geformuleerde zinnen slaan we tijdelijk op in uw werkruimte en vervangen we bij de volgende verversing; ze worden met uw account verwijderd.\n\nAndere automatische AI-functies.\nHet sorteren van nieuwe banktransacties, voorstellen voor budgetregels en voor het koppelen van verbonden bankrekeningen, het toewijzen van resterende bonregels en de dagelijkse samenvatting van uw watchlist sturen de gegevens die voor die taak nodig zijn; boekingsteksten en namen van begunstigden kunnen daarin staan. De rechtsgrond is eveneens art. 6 lid 1 onder f AVG. Deze functies zijn één instelling voor het hele huishouden: maakt u bezwaar via legal@westara.io, dan schakelen we ze uit voor uw huishouden.\n\nEigen xAI-sleutel.\nAls u een eigen xAI-API-sleutel opslaat, gebruiken we die alleen voor verzoeken met gegevens die u zelf in Westara beheert (niet gegevens van andere leden van het huishouden en niet rekeningen die u als gezamenlijk of partner hebt gemarkeerd). Alle andere verzoeken lopen nooit via uw eigen sleutel. Voor verzoeken via uw sleutel geldt uw eigen overeenkomst met xAI (zie punt 6); de rechtsgrond is art. 6 lid 1 onder b AVG.\n\nAI-gegenereerde tekst markeren we in de app als zodanig. Zie Hulp (Grok / privacy) voor meer informatie. U kunt de chatgeschiedenis in de app wissen waar de functie dat toestaat. AI-uitvoer is uitsluitend vrijblijvende hulp — geen financieel, beleggings-, fiscaal, juridisch of verzekeringsadvies."
+      },
+      {
+        "heading": "11. Bewaartermijnen",
+        "body": "Wij bewaren persoonsgegevens alleen zolang dat voor de doeleinden nodig is:",
+        "bullets": [
+          "Account en app-inhoud: zolang het account bestaat en de functies dat vereisen",
+          "Sessie- en beveiligingsgegevens: zolang de sessie actief is, daarna 30 dagen na afmelden of laatste activiteit",
+          "Bewijs van verzonden beveiligingsmails: hoogstens 90 dagen",
+          "Na verwijdering van het account: wissen of anonimiseren binnen operationele termijnen (doorgaans binnen 30 dagen), tenzij een wettelijke bewaarplicht geldt",
+          "Facturen en betalingsbescheiden: doorgaans 6–10 jaar op grond van handels- en fiscaal recht",
+          "Beveiligings- en toegangslogboeken: kort (doorgaans dagen tot enkele weken), tenzij een incident langere bewaring vereist",
+          "Open-Banking-boekingen (AIS): blijven bij de app-inhoud nadat u de bank ontkoppelt, tenzij u later een afzonderlijk wissen van geïmporteerde Open-Banking-rijen op die rekeningen bevestigt, of totdat u de regels in de app verwijdert of het account verwijdert",
+          "eToro-leessleutels: verwijderd bij Ontkoppelen. Geïmporteerde eToro-rijen blijven, tenzij u het optionele wissen op dat depot kiest",
+          "WealthAPI-refresh: verwijderd bij Ontkoppelen. Geïmporteerde WealthAPI-rijen blijven, tenzij u het optionele wissen op dat depot kiest",
+          "IBKR Flex-token: verwijderd bij Ontkoppelen. Geïmporteerde IBKR-rijen blijven, tenzij u het optionele wissen op dat depot kiest",
+          "Cookietoestemming: totdat die wordt ingetrokken of de lokale opslag wordt gewist",
+          "Toestemming voor optionele berichten: het bewijs (tijdstip, tekstversie, bron, status) zolang het account bestaat en daarna binnen operationele termijnen waar wij de rechtmatigheid moeten aantonen",
+          "Feedback uit de app: tot de afhandeling, hoogstens 12 maanden",
+          "Openbare hulppagina’s: alleen het artikel en ja of nee, plus een hash van het IP-adres in plaats van het adres. Een nieuwe stem op hetzelfde artikel vervangt de oude.",
+          "Cache van AI-notities: tot de volgende verversing, uiterlijk bij verwijdering van het account"
+        ]
+      },
+      {
+        "heading": "12. Uw rechten",
+        "body": "Op grond van de AVG hebt u recht op:",
+        "bullets": [
+          "Inzage (art. 15)",
+          "Rectificatie (art. 16)",
+          "Wissing (art. 17)",
+          "Beperking van de verwerking (art. 18)",
+          "Overdraagbaarheid van gegevens (art. 20) — gestructureerd, gangbaar, machineleesbaar formaat",
+          "Bezwaar tegen verwerking op grond van gerechtvaardigde belangen (art. 21)",
+          "Intrekking van toestemming met werking voor de toekomst (art. 7(3))"
+        ]
+      },
+      {
+        "heading": "13. Uitoefening van uw rechten",
+        "body": "Export- en wisfuncties zijn beschikbaar in de accountinstellingen van het product waar dat kan. U kunt ons ook bereiken op {{email}}. Wij antwoorden binnen de wettelijke termijnen (doorgaans binnen een maand). Wij kunnen een passend identiteitsbewijs vragen."
+      },
+      {
+        "heading": "14. Klachten bij een toezichthoudende autoriteit",
+        "body": "U kunt een klacht indienen bij een toezichthoudende autoriteit, in het bijzonder in de lidstaat van uw gewone verblijfplaats, uw werkplek of de plaats van de beweerde inbreuk. Voor de zetel van de verwerkingsverantwoordelijke in Hessen (Duitsland) hoort daarbij:\n\nDe Hessische functionaris voor gegevensbescherming en informatievrijheid (HBDI)\nGustav-Stresemann-Ring 1\n65189 Wiesbaden\nDuitsland\nhttps://datenschutz.hessen.de"
+      },
+      {
+        "heading": "15. Geen verkoop voor reclame",
+        "body": "Wij verkopen uw persoonsgegevens niet aan derden voor reclame. Inhoud van het huishouden en de portefeuille wordt verwerkt om u de dienst te leveren — niet om reclameprofielen op te bouwen en niet om te verkopen aan gegevenshandelaren."
+      },
+      {
+        "heading": "16. Verplichting om gegevens te verstrekken en gevolgen van het niet verstrekken",
+        "body": "Zonder bepaalde gegevens (bijv. e-mail en authenticatie) kunnen wij geen account of overeenkomst leveren. Optionele gegevens (AI, bankimport, analysecookies) zijn niet vereist voor het gratis basisgebruik van de marketingwebsite. Het niet verstrekken van optionele gegevens beperkt alleen de betreffende optionele functies."
+      },
+      {
+        "heading": "17. Geautomatiseerde besluitvorming",
+        "body": "Wij nemen geen uitsluitend geautomatiseerde besluiten in de zin van art. 22 AVG die rechtsgevolgen of vergelijkbare aanmerkelijke gevolgen hebben. AI-uitvoer is alleen hulp en is geen bindend financieel of juridisch advies."
+      },
+      {
+        "heading": "18. Inbreuk in verband met persoonsgegevens",
+        "body": "Bij een inbreuk in verband met persoonsgegevens melden wij die aan de bevoegde toezichthoudende autoriteit volgens art. 33 AVG en — waar vereist — aan de getroffen personen volgens art. 34 AVG, indien de inbreuk waarschijnlijk een hoog risico inhoudt voor uw rechten en vrijheden."
+      },
+      {
+        "heading": "19. Gegevensbeschermingseffectbeoordeling (DPIA)",
+        "body": "Voor de verwerking van zeer gevoelige huishoud- en financiële gegevens in de SaaS-context houden wij een gegevensbeschermingseffectbeoordeling bij (art. 35 AVG) en werken wij die bij wanneer de verwerking wezenlijk verandert, waar het risico voor de rechten en vrijheden van natuurlijke personen waarschijnlijk hoog is. De uitkomsten voeden technische en organisatorische maatregelen. Een samenvatting kan op verzoek aan het adres in het colofon worden verstrekt, voor zover bedrijfsgeheimen openbaarmaking niet beletten."
+      },
+      {
+        "heading": "20. Self-hosted / Sovereign",
+        "body": "Self-hosted / Sovereign is een alternatieve beschikbaarstelling van dezelfde app, zelf gehost vanuit de broncode (vandaag een technische inrichting; een kant-en-klaar Docker-image en het Start9-pakket zijn in de maak). Boeken die Westara niet host, blijven op uw server — die modus is de belofte van geen toegang voor die boeken. Optionele uitgaande verbindingen (livekoersen, AIS, AI) zijn uw keuze; live-AIS op een thuisserver deelt nog steeds ruwe bankregels met de AISP. De operator van de instantie is doorgaans de primaire verwerkingsverantwoordelijke voor de inhoudsgegevens die daar zijn opgeslagen. Onze verantwoordelijkheid is beperkt tot de software die wij leveren en — als die er zijn — optionele diensten die wij exploiteren en die u bewust koppelt."
+      },
+      {
+        "heading": "21. Optionele berichten per e-mail",
+        "body": "Als u uitdrukkelijk toestemt, sturen wij u af en toe berichten over gezinsvermogen, het product en educatie naar het e-mailadres van uw account. Deze berichten zijn de nieuwsbrief van deze verklaring. Daarvoor is geen tweede toestemming. Uw account werkt ook zonder deze toestemming; het selectievakje is niet vooraf aangevinkt. Wij sturen de berichten pas nadat u hebt bevestigd dat het e-mailadres van u is: is uw adres nog niet bevestigd, dan gebeurt dat via de bevestigingslink in de e-mail voor accountbevestiging, die dan een vermelding van uw aanmelding bevat; is uw adres al via die link bevestigd, dan volstaat uw vinkje in het aangemelde account (double opt-in). Is het adres zonder die link als bevestigd gemarkeerd, dan sturen wij één e-mail met een bevestigingslink, en de berichten beginnen pas na die klik. Ter bewijs van uw toestemming bewaren wij uw gebruikers-id, het tijdstip, de plaats van de aanmelding in de app, de versie en de bewoording van de getoonde toestemmingstekst en de wijze van bevestiging (art. 7 lid 1 AVG), zolang u de berichten ontvangt en daarna tot het einde van de verjaringstermijn voor mogelijke vorderingen (in de regel drie jaar tot het einde van het jaar). Transactiemail (verificatie, aanmelding, facturen, beveiliging, uitnodigingen) en Radar-meldingen staan hier los van. U kunt uw toestemming te allen tijde intrekken in het profiel of via de afmeldlink in een dergelijke e-mail, met werking voor de toekomst. Deze berichten bevatten geen bedragen van het huishouden of de portefeuille."
+      }
+    ],
+    "footnote": "De formele identiteit van de aanbieder staat in het colofon. Bij strijd gaan het colofon, deze verklaring en het toepasselijke recht voor. Laatst bijgewerkt: {{policyVersion}}."
+  },
+  "terms": {
+    "title": "Gebruiksvoorwaarden",
+    "lead": "Deze voorwaarden regelen het gebruik van de Westara-website en het SaaS-product tussen u en de aanbieder.",
+    "lastUpdatedLabel": "Laatst bijgewerkt",
+    "sections": [
+      {
+        "heading": "1. Aanbieder en toepassingsgebied",
+        "body": "De aanbieder is {{operatorName}}, Inhaber {{partnersJoin:und}}, {{addressComma}} (merk: Westara; rechtsvorm: {{legalForm}}). Deze voorwaarden gelden voor de openbare website en het cloud-SaaS-aanbod. Self-hosted- / Sovereign-installaties kunnen onder afzonderlijke licentievoorwaarden vallen; de operator van de instantie is daar verantwoordelijk voor de exploitatie."
+      },
+      {
+        "heading": "2. Omschrijving van de dienst",
+        "body": "Westara biedt softwarehulpmiddelen voor een privéoverzicht van huishoudbudget, uitgaven en beleggingsvermogen (bijv. depot, contant geld, Bitcoin waar dat is vrijgegeven). Functies hangen af van het gekozen tarief, zoals beschreven op de tarievenpagina en in het account. Wij kunnen functies om een geldige reden wijzigen (bijv. beveiliging, een wetswijziging, technische ontwikkeling); dit brengt voor u geen extra kosten mee en wij informeren u duidelijk en begrijpelijk. Als een wijziging uw toegang of de bruikbaarheid meer dan slechts in geringe mate aantast, informeren wij u tijdig vooraf op een duurzame gegevensdrager; u kunt de overeenkomst dan kosteloos beëindigen binnen 30 dagen na ontvangst van de informatie of na de wijziging, afhankelijk van wat later is."
+      },
+      {
+        "heading": "3. Geen financieel, beleggings-, fiscaal of juridisch advies",
+        "body": "Westara is software om uw gegevens te ordenen en te tonen. Wij geven geen beleggingsadvies, portefeuillebeheer, fiscaal advies of juridisch advies. Kengetallen, grafieken, waarschuwingen en AI-uitvoer zijn vrijblijvende hulp en vervangen geen professioneel advies. Beslissingen blijven van u. Nogmaals: AI- en productuitvoer zijn geen aanbeveling om financiële instrumenten of crypto-activa te kopen, te verkopen of aan te houden."
+      },
+      {
+        "heading": "4. Bitcoin en crypto — zonder bewaring (non-custody)",
+        "body": "Waar Bitcoin- of cryptofuncties zijn vrijgegeven, dienen zij alleen voor het overzicht (bijv. watch-only via zpub of handmatige saldi). Wij bewaren geen privésleutels, seed phrases of crypto-activa en kunnen on-chain-transacties niet autoriseren, verzenden of terugdraaien. U alleen bent verantwoordelijk voor de beveiliging van uw wallets en sleutels."
+      },
+      {
+        "heading": "5. Registratie en account",
+        "body": "Voor de app is een account nodig. U moet juiste gegevens verstrekken, uw inloggegevens vertrouwelijk houden en ons misbruik melden. Registratie kan tijdens de vroege toegang beperkt of alleen op uitnodiging zijn. U bent verantwoordelijk voor de rechtmatigheid van gegevens die u importeert of invoert (inclusief bank- en brokergegevens)."
+      },
+      {
+        "heading": "6. Tarieven, prijzen en betaling",
+        "body": "Er zijn gratis en betaalde tarieven. De prijzen voor nieuwe overeenkomsten staan op de tarievenpagina en zijn eindprijzen. Als kleine onderneming in de zin van § 19 UStG brengen wij geen btw in rekening en vermelden wij daarom geen btw.\n\nVoor een lopend abonnement geldt de prijs die bij het sluiten van de overeenkomst is afgesproken. Een prijsverhoging voor uw lopende abonnement wordt alleen van kracht als u daar uitdrukkelijk mee instemt (bijv. door te klikken op ‘Akkoord met nieuwe prijs’). Stilzwijgen of voortgezet gebruik geldt niet als instemming. Stemt u niet in, dan loopt uw abonnement door tegen de oude prijs; wij kunnen het dan alleen regulier opzeggen met een termijn van één maand tegen het einde van de betreffende factuurperiode. Prijsverlagingen geven wij aan u door.\n\nOprichtersprijs. Voor abonnementen op de tarieven Solo of Gezin die tot en met 31 december 2026 worden afgesloten, gelden de bij het afsluiten voor dat tarief vermelde prijzen (maandelijks en jaarlijks) als oprichtersprijs, zolang het abonnement zonder onderbreking doorloopt. Een wissel tussen maandelijkse en jaarlijkse facturering binnen hetzelfde tarief laat de oprichtersprijs onverlet; dan geldt de oprichtersprijs van de nieuwe factuurperiode. Een wissel naar een ander tarief, het einde van het abonnement (ook door opzegging of een overstap naar het gratis tarief) of een overdracht beëindigt de oprichtersprijs; daarna gelden de dan geldende prijzen. Een mislukte betaling die wordt voldaan voordat het abonnement daardoor eindigt, geldt niet als onderbreking. Wijzigingen in de leden van een Gezin-abonnement hebben geen invloed op de oprichtersprijs.\n\nFacturering loopt via Stripe (kaart). Verhogingen, verlagingen en opzeggingen beheert u in het account waar dat is vrijgegeven.\n\nWissels tussen betaalde tarieven (bijv. Solo en Gezin) starten in het account. Bij kaartbetaling (Stripe) gelden de functies van het doeltarief zodra u bevestigt; ongebruikte tijd van het vorige tarief wordt naar rato verrekend: bij een verhoging met de resterende vergoeding van de lopende periode, bij een verlaging als tegoed op de volgende factuur. Een tariefwissel leidt niet tot terugbetaling op het oorspronkelijke betaalmiddel (kaart). Een wissel naar Solo vereist dat het huishouden de Solo-plaatsenlimiet (één persoon) naleeft.\n\nHet wettelijke herroepingsrecht (onderdeel 9) blijft onaangetast en is geen recht op een pro-rataterugbetaling halverwege de looptijd bij een tariefwissel."
+      },
+      {
+        "heading": "7. Proefperioden",
+        "body": "Waar een gratis proefperiode (bijv. 34 dagen) wordt aangeboden, gelden de voorwaarden van de tarievenpagina. Na de proefperiode kunnen betaalde functies eindigen, tenzij een betaald abonnement start. „Zonder creditcard“ geldt alleen waar dat uitdrukkelijk is geadverteerd en zo is ingericht."
+      },
+      {
+        "heading": "8. Looptijd, automatische verlenging en opzegging",
+        "body": "Gratis gebruik kan op elk moment eindigen door het account te verwijderen. Betaalde maandelijkse kaartabonnementen (Stripe) lopen voor de gekozen periode en verlengen automatisch voor dezelfde periode, zoals bij het afrekenen overeengekomen en door de wet toegestaan, totdat u opzegt. Na de overeengekomen looptijd lopen jaarabonnementen voor onbepaalde tijd door en kunnen zij daarna op elk moment met een opzegtermijn van één maand worden opgezegd; vooruitbetaalde bedragen voor de tijd na het einde van de overeenkomst betalen wij naar rato terug.\n\nOpzegging: bij kaartbetaling kunt u doorgaans op elk moment opzeggen met ingang van het einde van de lopende periode, via de knop „Contracten hier opzeggen“ op onze website of in het account. Na een geldige opzegging eindigt de betaalde toegang wanneer de betaalde periode afloopt; tot dan blijven de geboekte functies beschikbaar, tenzij anders overeengekomen. Opzeggen aan het einde van de periode geeft geen recht op een pro-rataterugbetaling van vooruitbetaalde vergoedingen, behalve bij een jaarabonnement na de overeengekomen looptijd. Buitengewone opzegging om gegronde reden blijft onaangetast. Bij het afrekenen en in de weergave van tarief en account vermelden wij automatische verlenging waar dat van toepassing is."
+      },
+      {
+        "heading": "9. Herroepingsrecht (consumenten in de EU/EER)",
+        "body": "Als u consument bent in de EU/EER, hebt u in beginsel een herroepingsrecht bij overeenkomsten op afstand en overeenkomsten buiten verkoopruimten. Een tariefwissel tijdens een abonnement (bijv. van Gezin naar Solo) is geen herroeping en geeft geen recht op terugbetaling naar het oorspronkelijke betaalmiddel.",
+        "bullets": [
+          "Herroepingstermijn: 14 dagen vanaf de dag waarop de overeenkomst is gesloten",
+          "Uitoefening door een duidelijke verklaring (bijv. e-mail naar het adres in het colofon of het modelformulier hieronder) vóór het einde van de termijn",
+          "Gevolgen van herroeping: wij betalen alle betalingen zonder onnodige vertraging terug, uiterlijk binnen 14 dagen nadat wij de herroeping hebben ontvangen, met hetzelfde betaalmiddel tenzij uitdrukkelijk anders overeengekomen; de terugbetaling is voor u kosteloos",
+          "Vroegtijdige uitvoering van digitale inhoud / diensten (§ 356(5) BGB): het herroepingsrecht vervalt bij een overeenkomst voor de levering van digitale inhoud die niet op een materiële drager wordt geleverd, indien wij met de uitvoering zijn begonnen nadat u (1) uitdrukkelijk hebt verzocht dat wij vóór het einde van de herroepingstermijn met de uitvoering beginnen, en (2) hebt erkend dat u daardoor uw herroepingsrecht verliest zodra de uitvoering is begonnen. Beide elementen vragen wij bij het afrekenen in het product als één gecombineerde bevestiging (selectievakje) en slaan wij op met een tijdstempel en een versiekenmerk voor het contractdossier (inclusief Stripe-metadata wanneer Stripe wordt gebruikt). Zonder die bevestiging beginnen wij de digitale uitvoering niet vroegtijdig alleen omdat de overeenkomst is gesloten"
+        ]
+      },
+      {
+        "heading": "10. Modelformulier voor herroeping",
+        "body": "Aan: {{operatorName}}, {{addressComma}}, e-mail: {{email}}\n\nIk/Wij deel/delen hierbij mee dat ik/wij de door mij/ons gesloten overeenkomst herroep/herroepen voor de volgende dienst: Westara SaaS-abonnement. Besteld op / ontvangen op: ___. Naam van de consument(en): ___. Adres van de consument(en): ___. Datum: ___. Handtekening van de consument(en) (alleen bij kennisgeving op papier): ___."
+      },
+      {
+        "heading": "11. Aanvaardbaar gebruik",
+        "body": "U krijgt een eenvoudig, niet-overdraagbaar recht om Westara te gebruiken zoals bedoeld onder uw tarief. U mag de dienst niet misbruiken, beveiliging niet omzeilen, geen malware inbrengen, geen geautomatiseerde bulkverzoeken doen buiten het bedoelde gebruik, en geen rechten van derden schenden. U bent verantwoordelijk voor de rechtmatigheid van gegevens die u importeert en voor de naleving van toepasselijke financiële en privacyregels in uw verantwoordelijkheidssfeer."
+      },
+      {
+        "heading": "12. Beschikbaarheid",
+        "body": "Wij streven naar hoge beschikbaarheid, maar garanderen geen ononderbroken toegang en geen vaste SLA, tenzij afzonderlijk schriftelijk overeengekomen. Onderhoud, overmacht en storingen bij infrastructuuraanbieders kunnen onderbrekingen veroorzaken. Bij zelf gehoste installaties is de exploitatie uw verantwoordelijkheid."
+      },
+      {
+        "heading": "13. Aansprakelijkheid",
+        "body": "Wij zijn onbeperkt aansprakelijk bij opzet en grove nalatigheid, bij letsel aan leven, lichaam of gezondheid, en onder het Produkthaftungsgesetz. Bij lichte nalatigheid zijn wij alleen aansprakelijk voor schending van wezenlijke contractuele plichten (kardinale plichten), beperkt tot de voorzienbare, typische schade. Aansprakelijkheid voor gederfde winst, indirecte schade en gegevensverlies is uitgesloten voor zover de wet dat toestaat, behalve wanneer die door opzet of grove nalatigheid is veroorzaakt. U hoort zelf regelmatig exports en back-ups te bewaren."
+      },
+      {
+        "heading": "14. Gegevensexport en wissing bij beëindiging",
+        "body": "U hebt het contractuele recht om, vóór en bij beëindiging van het account, uw persoonsgegevens en financiële inhoudsgegevens in de app te exporteren in een gestructureerd, gangbaar en machineleesbaar formaat, waar dat technisch in de app beschikbaar is of op verzoek aan {{email}}.\n\nNa verwijdering van het account wissen of anonimiseren wij uw inhouds- en accountgegevens binnen operationele termijnen (doorgaans binnen 30 dagen), tenzij een wettelijke bewaarplicht geldt (in het bijzonder factuurgegevens, doorgaans 6–10 jaar). De privacyverklaring geldt aanvullend."
+      },
+      {
+        "heading": "15. Privacy",
+        "body": "Onze privacyverklaring geldt aanvullend. Verwerkers, internationale doorgiften, cookies en rechten van betrokkenen worden daar beschreven. De privacyverklaring maakt deel uit van deze voorwaarden voor zover zij de verwerking op grond van de overeenkomst betreft."
+      },
+      {
+        "heading": "16. Wijzigingen van deze voorwaarden",
+        "body": "Wij kunnen deze voorwaarden bijwerken om gegronde redenen (bijv. wettelijke wijzigingen, nieuwe functies, beveiligingseisen). Wij informeren u op een passende manier over wezenlijke wijzigingen (bijv. e-mail of een melding in de app), met een redelijke voorafgaande kennisgeving, en noemen de beoogde ingangsdatum. Wijzigingen van de prijs of van de kern van de overeengekomen dienst worden voor consumenten alleen van kracht met hun uitdrukkelijke toestemming; stilzwijgen of voortgezet gebruik geldt niet als toestemming. Louter gunstige wijzigingen en redactionele verduidelijkingen zonder inhoudelijke wijziging kunnen na voorafgaande kennisgeving ingaan. Elke andere voor u nadelige wijziging wordt alleen van kracht met uw uitdrukkelijke toestemming. Stemt u niet in met een wijziging, dan kunnen wij de overeenkomst regulier opzeggen met een termijn van één maand tegen het einde van de betreffende factuurperiode; vooruitbetaalde vergoedingen voor de tijd daarna betalen wij naar rato terug."
+      },
+      {
+        "heading": "17. Slotbepalingen",
+        "body": "Het recht van de Bondsrepubliek Duitsland is van toepassing, met uitsluiting van het Weens Koopverdrag van de VN (CISG). Dwingende consumentenbescherming van uw woonland blijft onaangetast. De bevoegde rechter voor kooplieden is Frankfurt am Main, waar dat is toegestaan. Als een bepaling ongeldig is, blijft de rest van kracht. De Duitse versie van deze voorwaarden is juridisch bindend; versies in andere talen dienen ter informatie.\n\nContact: {{email}}\nTelefoon: {{phone}}"
+      }
+    ],
+    "footnote": "Laatst bijgewerkt: {{policyVersion}}. Gegevens van de aanbieder in het colofon. Wijzigingen in deze versie: voor lopende abonnementen geldt de bij het sluiten afgesproken prijs; prijsverhogingen gelden alleen met uw uitdrukkelijke instemming (artikel 6). Wijzigingen van de prijs of de kern van de dienst vereisen uw uitdrukkelijke toestemming (artikel 16). Verder nieuw: de oprichtersprijs (artikel 6 lid 3); wijziging van functies alleen om een geldige reden, met een kosteloos opzeggingsrecht bij meer dan geringe aantasting (artikel 2); andere nadelige wijzigingen alleen met uw uitdrukkelijke toestemming en, als u niet instemt, opzegging door ons alleen met een termijn van één maand (artikel 16); de Duitse versie is bindend (artikel 17). Opzegging van betaalde kaartabonnementen gaat via de knop „Contracten hier opzeggen“ op onze website of in het account (artikel 8). Na de overeengekomen looptijd lopen jaarabonnementen voor onbepaalde tijd door en kunnen zij met een opzegtermijn van één maand worden opgezegd; vooruitbetaalde bedragen voor de tijd daarna betalen wij naar rato terug (artikel 8)."
+  },
+  "imprintSections": [
+    {
+      "heading": "Aansprakelijkheid van de vennoten",
+      "body": "De {{legalForm}} is een personenvennootschap naar Duits burgerlijk recht (Gesellschaft bürgerlichen Rechts). De vennoten ({{partners}}) zijn hoofdelijk aansprakelijk (gesamtschuldnerisch) voor de verbintenissen van de vennootschap met hun privévermogen, voor zover de wet dat bepaalt."
+    },
+    {
+      "heading": "Inhoudelijke verantwoordelijkheid (§ 18(2) MStV / mediastaatsverdrag)",
+      "body": "Verantwoordelijk voor journalistieke / redactionele inhoud in de zin van § 18(2) MStV (Duits mediastaatsverdrag):\n\n{{partners}}\n{{addressLines}}"
+    },
+    {
+      "heading": "Geschillenbeslechting / consumentenarbitrage",
+      "body": "De Europese Commissie heeft het platform voor onlinegeschillenbeslechting (Online Dispute Resolution, ODR) op 20 juli 2025 gesloten. Een koppeling naar of deelname via dat platform is daarom niet meer beschikbaar.\n\nWij zijn niet verplicht en niet bereid deel te nemen aan geschillenbeslechting bij een consumentengeschillencommissie."
+    },
+    {
+      "heading": "Toepasselijk recht",
+      "body": "{{jurisdiction}}. De bevoegde rechter en verdere contractuele regels staan in de gebruiksvoorwaarden (AGB), waar van toepassing. Adres van de aanbieder: {{addressComma}}."
+    }
+  ],
+  "privacyCta": "Solo gratis proberen — zonder creditcard"
+}

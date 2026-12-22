@@ -1,0 +1,342 @@
+# Self-hosting Westara
+
+Westara can run on your own server in **sovereign mode**: one household per install, no subscriptions, no paywall, and your data stays in your own Postgres database.
+
+This guide has two parts:
+
+- [Try it locally](#try-it-locally): about ten minutes on your laptop. Fine for a test drive, **not for real data**.
+- [Production install](#production-install): a server you keep running, with proper database roles, HTTPS, scheduled jobs and backups.
+
+All settings are listed in [configuration.md](configuration.md).
+
+## What you get
+
+Self-hosted Westara has the full app: investments, budget, reports, import, calculators, household sharing, Bitcoin BTC watch-only addresses, and the optional AI assistant and MCP connector.
+
+A few things only exist on the hosted service, because they need commercial contracts or an operations team:
+
+- paid plans and billing (sovereign installs can show optional donation links instead)
+- bank account sync through licensed banking providers
+- sign in with Google or Apple
+- the staff operations console
+
+## Requirements
+
+| What       | Version / size                                                    |
+| ---------- | ----------------------------------------------------------------- |
+| Node.js    | 24                                                                |
+| pnpm       | 10 (`corepack enable` installs it)                                |
+| PostgreSQL | 16 or newer                                                       |
+| Memory     | 8 GB to build (the build uses up to 6 GB). Running needs far less |
+| Disk       | A few GB for the code and dependencies, plus your database        |
+
+## Try it locally
+
+This uses a throwaway Postgres in Docker. Its single user is a superuser, which **bypasses Postgres row-level security**. That's fine for a test drive, but don't put real data in it.
+
+```bash
+git clone https://github.com/westara/westara.git
+cd westara
+pnpm install
+
+docker compose -f packaging/start9/docker-compose.yml up -d   # Postgres on localhost:5433
+
+cp .env.start9.example .env.local
+ln -s ../../.env.local apps/westara/.env.local
+```
+
+In `.env.local`, set at least:
+
+```bash
+DEPLOYMENT_MODE=sovereign
+DATABASE_URL=postgresql://captain_app:captain_dev@localhost:5433/captains
+DATABASE_URL_UNPOOLED=postgresql://captain_app:captain_dev@localhost:5433/captains
+NEXTAUTH_URL=http://localhost:3003
+AUTH_URL=http://localhost:3003
+NEXTAUTH_SECRET=<output of: openssl rand -base64 32>
+AUTH_SECRET=<same value as NEXTAUTH_SECRET>
+```
+
+Then:
+
+```bash
+pnpm db:migrate && pnpm db:migrate:force-rls
+pnpm dev
+```
+
+Open http://localhost:3003. With an empty database you land on `/setup`, where you create your account. After that, the install only offers sign-in.
+
+## Production install
+
+### 1. Get the code
+
+Use a release tag, not `main`:
+
+```bash
+git clone https://github.com/westara/westara.git
+cd westara
+git checkout <latest release tag>
+pnpm install --frozen-lockfile
+```
+
+### 2. Set up Postgres with two roles
+
+Westara uses two database roles:
+
+| Role                             | Used for                                                                                                                                       | Variable                |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| **Owner** (e.g. `westara_owner`) | Migrations and a few system-wide writes                                                                                                        | `DATABASE_URL_UNPOOLED` |
+| **`captain_app`**                | Everything a signed-in user does. **Must not** be a superuser or have `BYPASSRLS`, so row-level security keeps every household's data separate | `DATABASE_URL`          |
+
+If you run Postgres in Docker, start it with the owner as the initial user and publish it only on localhost:
+
+```yaml
+# compose.yaml
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: westara_owner
+      POSTGRES_PASSWORD: ${POSTGRES_OWNER_PASSWORD}
+      POSTGRES_DB: westara
+    volumes:
+      - westara_pg:/var/lib/postgresql/data
+
+volumes:
+  westara_pg:
+```
+
+Pick a password for `captain_app`: at least 24 characters, made of letters, digits and `_ . ~ -`, so it works inside `DATABASE_URL` as it is. Generate one with `openssl rand -hex 32` (not `-base64`: its `/` breaks the URL).
+
+Then create `captain_app`, run the migrations, and grant `captain_app` its table rights. `db:provision-app-role` runs twice: before the migrations so the role exists, and after them so the grants cover every table.
+
+```bash
+export DATABASE_URL_UNPOOLED=postgresql://westara_owner:<owner password>@localhost:5432/westara
+export CAPTAIN_APP_PASSWORD=<the captain_app password>
+
+pnpm db:provision-app-role
+pnpm db:migrate
+pnpm db:migrate:force-rls
+pnpm db:provision-app-role
+```
+
+The script refuses to run as `captain_app` itself, and fails if `captain_app` could bypass row-level security. Running it again keeps the same password.
+
+To check by hand, both columns must be `f`:
+
+```bash
+psql "$DATABASE_URL_UNPOOLED" -c "SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = 'captain_app'"
+```
+
+### 3. Configure
+
+Copy the self-hosting template and link it into the app folder:
+
+```bash
+cp .env.start9.example .env.local
+ln -s ../../.env.local apps/westara/.env.local
+chmod 600 .env.local
+```
+
+Set at least these (details in [configuration.md](configuration.md)):
+
+```bash
+DEPLOYMENT_MODE=sovereign
+DATABASE_URL=postgresql://captain_app:<CAPTAIN_APP_PASSWORD>@localhost:5432/westara
+DATABASE_URL_UNPOOLED=postgresql://westara_owner:<owner password>@localhost:5432/westara
+CAPTAIN_APP_PASSWORD=<the captain_app password from step 2>
+
+NEXTAUTH_URL=https://westara.example.com
+AUTH_URL=https://westara.example.com
+NEXTAUTH_SECRET=<openssl rand -base64 32>
+AUTH_SECRET=<same value>
+
+CRON_SECRET=<openssl rand -base64 32>
+INTEGRATION_SECRETS_KEY=<openssl rand -base64 32>
+BOOK_SECRETS_KEY=<openssl rand -base64 32>
+REGISTRATION_ENABLED=false
+
+SKIP_STANDALONE_OUTPUT=1
+```
+
+**Back up `INTEGRATION_SECRETS_KEY` and `BOOK_SECRETS_KEY` somewhere safe, away from the server.** They encrypt stored API keys and sensitive book fields. Without them, a database backup can't be fully restored.
+
+### 4. Build and run
+
+```bash
+pnpm build
+pnpm start          # serves on port 3003
+```
+
+`SKIP_STANDALONE_OUTPUT=1` in `.env.local` is for `pnpm build` and `pnpm start`. Without it, the build makes the bundle the Docker image uses, and `pnpm start` warns that it doesn't fit.
+
+When it starts, the app checks its settings and prints an error or warning for anything missing.
+
+To keep it running, use a process manager. A minimal systemd unit:
+
+```ini
+# /etc/systemd/system/westara.service
+[Unit]
+Description=Westara
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/opt/westara
+ExecStart=/usr/bin/env pnpm start
+Restart=on-failure
+User=westara
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl enable --now westara
+```
+
+### 5. Put HTTPS in front
+
+Run a reverse proxy that terminates HTTPS and forwards to port 3003. With [Caddy](https://caddyserver.com/), that's two lines, and it gets the certificate for you:
+
+```
+westara.example.com {
+  reverse_proxy localhost:3003
+}
+```
+
+Make sure `NEXTAUTH_URL` and `AUTH_URL` match the public address exactly, including `https://`. Sign-in cookies depend on it.
+
+For LAN-only or Tor installs over plain `http://`, set the URL with `http://`. Cookies then work without the `Secure` flag.
+
+### 6. Create your account
+
+Open your address. An empty install sends you to `/setup`, where you create the first account. Registration then stays closed (`REGISTRATION_ENABLED=false`).
+
+To add other household members, invite them from Settings → Household. **Invites are sent by email, so they need [email delivery](configuration.md#email) set up first.** Without it, creating an invite fails. The `/setup` account itself doesn't need email.
+
+### 7. Schedule the background jobs
+
+Prices, alerts, connection syncs and data-retention clean-ups run as HTTP jobs. Westara doesn't schedule them itself yet, so call them from cron. Each call needs the `CRON_SECRET`:
+
+```bash
+#!/bin/sh
+# /usr/local/bin/westara-job, used as: westara-job /api/prices/refresh
+. /opt/westara/.env.local
+curl -fsS -m 300 -H "Authorization: Bearer $CRON_SECRET" "http://localhost:3003$1" > /dev/null
+```
+
+```cron
+# crontab -e   (times in UTC)
+*/30 * * * *  westara-job "/api/prices/refresh?shard=0&shards=1"
+0 * * * *     westara-job /api/alerts/check
+0 5 * * *     westara-job /api/momentum/compute
+0 2 * * *     westara-job /api/momentum/backfill
+0 3 * * *     westara-job /api/fleet/reconcile
+0 7 * * *     westara-job /api/watchlist/pulse-cron
+30 * * * *    westara-job /api/btc-watch/sync-cron
+30 4 * * *    westara-job /api/auth/sessions-cleanup-cron
+15 4 * * *    westara-job /api/mcp/retention-cron
+45 4 * * *    westara-job /api/feedback/purge-cron
+55 4 * * *    westara-job /api/comms/notes-consent-purge-cron
+
+# Only if you turned on these connections:
+15 6 * * *    westara-job /api/etoro-connect/sync-cron
+30 6 * * *    westara-job /api/wealthapi-connect/sync-cron
+45 6 * * *    westara-job /api/ibkr-connect/sync-cron
+```
+
+Jobs for features that only exist on the hosted service (billing, referrals, bank sync, the operations console) aren't needed.
+
+### 8. Check that it's healthy
+
+```bash
+curl -s -H "Authorization: Bearer $CRON_SECRET" https://westara.example.com/api/health
+```
+
+A healthy install answers `200` with:
+
+| Field           | Expected                                          |
+| --------------- | ------------------------------------------------- |
+| `db`            | `"ok"`                                            |
+| `env.ok`        | `true`                                            |
+| `databaseRole`  | `"captain_app"`                                   |
+| `migrations.ok` | `true`                                            |
+| `stale`         | `false` (prices refreshed in the last 30 minutes) |
+
+It answers `503` when the database is down, migrations are pending or prices are stale. Without the bearer token, it only returns `{ ok, db }`, which is enough for an uptime monitor.
+
+## Upgrading
+
+```bash
+cd /opt/westara
+git fetch --tags && git checkout <new release tag>
+pnpm install --frozen-lockfile
+pnpm db:migrate && pnpm db:migrate:force-rls
+pnpm db:provision-app-role
+pnpm build
+sudo systemctl restart westara
+```
+
+Migrations only go forward. **Back up before every upgrade** and read the release notes for breaking changes.
+
+## Backups
+
+Back up three things:
+
+1. **The database**, with the owner role:
+
+   ```bash
+   pg_dump --format=custom "$DATABASE_URL_UNPOOLED" > westara-$(date +%F).dump
+   ```
+
+2. **`.env.local`**, above all `INTEGRATION_SECRETS_KEY` and `BOOK_SECRETS_KEY`.
+3. Optionally, **your own data export** from Settings, as a portable copy.
+
+To restore, create an empty database with the same two roles, then run `pg_restore --no-owner -d <owner url> westara-<date>.dump` and `pnpm db:provision-app-role` (step 2).
+
+Test a restore once, before you need it.
+
+## What your server contacts
+
+Self-hosting is not an air gap. There is no license check and no usage reporting to Westara, and analytics and error tracking stay off unless you set your own keys for them. A default install still calls:
+
+| Service                          | Why                                                       | How to change it                                                    |
+| -------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------- |
+| Yahoo Finance, CoinGecko         | Prices for the holdings and watch list you track          | Block it, and prices go stale or stay empty. The rest keeps working |
+| OpenFIGI                         | Finds the ticker for a security you import by ISIN or WKN | Same: you then set the ticker by hand                               |
+| European Central Bank            | Daily exchange rates                                      | Same: the last known rates stay                                     |
+| mempool.space or another Esplora | Only if you add a Bitcoin BTC watch-only wallet           | Point `BTC_ESPLORA_URL` at your own node                            |
+| xbt.westara.io, run by Westara   | Only if you add a Bitcoin XBT watch-only wallet           | Point `XBT_ESPLORA_URL` at your own node                            |
+| Google Fonts, the npm registry   | Only while installing and building                        | Build elsewhere and copy the result                                 |
+
+Everything else is contacted only after you set it up: other price sources, email through Resend, xAI for the assistant, and broker connections. File import works without any of them.
+
+## Security checklist
+
+- [ ] HTTPS in front of the app (or LAN or Tor only)
+- [ ] `captain_app` is not a superuser and has no `BYPASSRLS` (check from step 2)
+- [ ] Postgres is reachable only from the app host
+- [ ] `REGISTRATION_ENABLED=false`
+- [ ] `INTEGRATION_SECRETS_KEY`, `BOOK_SECRETS_KEY`, `CRON_SECRET` and `NEXTAUTH_SECRET` are random and set
+- [ ] `.env.local` is readable only by the service user, and the encryption keys are backed up somewhere else
+- [ ] Two-factor sign-in turned on for every account (Settings → Security)
+- [ ] You upgrade when a release mentions security fixes
+
+## Docker image and Start9
+
+A ready-made Docker image and a Start9 package are in progress (`packaging/start9`). The Dockerfile builds the app, but the image doesn't run migrations or set up `captain_app` on its own yet. Until it's released, install from source as described above.
+
+## Troubleshooting
+
+| Symptom                                                       | Likely cause                                                                                   |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| The startup check reports missing settings                    | A required variable is unset. See [configuration.md](configuration.md)                         |
+| You're sent to sign-in again and again                        | `NEXTAUTH_URL` doesn't match the address in the browser (check `http` vs `https` and the port) |
+| `/api/health` reports `databaseRole` other than `captain_app` | `DATABASE_URL` uses the owner role. Switch it to `captain_app`                                 |
+| `/api/health` returns 503 with `stale: true`                  | The price job isn't running. Check the cron entries and `CRON_SECRET`                          |
+| You can't connect a Bitcoin address or a broker               | `INTEGRATION_SECRETS_KEY` is unset or not 32 bytes (`openssl rand -base64 32`)                 |
+| The build stops with "out of memory"                          | The build needs about 6 GB of RAM. Build on a bigger machine or add swap                       |

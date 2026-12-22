@@ -1,0 +1,44 @@
+{
+  "overviewInsights": {
+    "title": "Novità per Lei",
+    "templates": {
+      "week_spend_composition": "Questa settimana ha speso il {pct} in {direction, select, less {meno} other {più}} rispetto alla settimana scorsa{cause, select, one {, soprattutto {category} {move}} pair {, soprattutto {category} {move} e {category2} {move2}} other {}}.",
+      "category_pace_soft_cap": "La spesa per {category} è di {amount} sopra il piano questa settimana.",
+      "category_over_plan": "Le spese per {category} hanno superato il piano di {amount} nel mese di {month}.",
+      "contracts_due_cluster": "Contratti attivi: {amount} al mese, {due} in scadenza nei prossimi {days} giorni.",
+      "subscriptions_yearly": "Gli abbonamenti continuano: {amount} all'anno, in base all'ultimo addebito.",
+      "price_move_30d": "{name} è il maggiore movimento di prezzo in 30 giorni, {amount}."
+    },
+    "links": {
+      "week_spend_composition": "Vedi spese",
+      "category_pace_soft_cap": "Vedi spese",
+      "category_over_plan": "Vedi spese",
+      "contracts_due_cluster": "Vedi contratti",
+      "subscriptions_yearly": "Vedi contratti",
+      "price_move_30d": "Vedi posizioni"
+    },
+    "pages": {
+      "week_spend_composition": "Spese",
+      "category_pace_soft_cap": "Spese",
+      "category_over_plan": "Spese",
+      "contracts_due_cluster": "Contratti",
+      "subscriptions_yearly": "Contratti",
+      "price_move_30d": "Posizioni"
+    },
+    "hideItemAria": "Nascondi questa nota",
+    "hideAria": "Nascondi",
+    "askAria": "Chiedi a Westara",
+    "itemAria": "Nota {index} di {count}",
+    "freshness": "Al {date}",
+    "bell": {
+      "aria": "{count, plural, one {Note, # nuova} other {Note, # nuove}}",
+      "ariaEmpty": "Note",
+      "title": "Note",
+      "today": "oggi",
+      "yesterday": "ieri",
+      "row": "{page} · {day}",
+      "empty": "Niente di nuovo al momento."
+    },
+    "askPrompt": "Mi spieghi: {sentence}"
+  }
+}

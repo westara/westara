@@ -1,0 +1,785 @@
+/** Client-safe bank statement detection and parsing (Revolut, German banks, Wise, N26, generic).
+ * Supports CSV and CAMT.052 (interim) / CAMT.053 (statement) XML and ZIPs from SEPA banks.
+ */
+
+import {
+  isValidIbanFormat,
+  normalizeIban,
+} from "@/lib/captain/accounts/account-iban-shared";
+import {
+  parseCamt,
+  parseCamtZip,
+} from "@/lib/captain/ai/bank-camt-parsers-shared";
+import {
+  assignBankCsvFileOccurrences,
+  type BankCsvRefSource,
+  generateImportHash,
+} from "@/lib/captain/ai/bank-csv-types-shared";
+import { resolveBankBookingDisplay } from "@/lib/captain/budget/bank-booking-identity-shared";
+import { cashWithdrawalBookingMemo } from "@/lib/captain/budget/budget-cash-withdrawal-shared";
+import { decodeImportedFileBuffer } from "@/lib/captain/import/import-text-encoding-shared";
+
+export type BankCsvFormat =
+  | "revolut"
+  | "n26"
+  | "wise"
+  | "commerzbank"
+  | "sparkasse"
+  | "volksbank"
+  | "generic"
+  | "camt052"
+  | "camt053";
+
+export type ParsedBankTransaction = {
+  id: string;
+  date: string;
+  description: string;
+  /**
+   * Legacy content-hash key (CAMT remittance / German counterpart).
+   * Persist uses this so re-import does not duplicate after title/memo split.
+   */
+  hashDescription?: string;
+  ref?: string;
+  refSource?: BankCsvRefSource;
+  occurrence?: number;
+  amount: number;
+  currency: string;
+  flow: "expense" | "income";
+};
+
+/**
+ * Statement-level metadata from CAMT (balances + period).
+ * Used for "Statement check" integrity — not present on plain CSV.
+ */
+export type BankStatementMeta = {
+  /** Opening booked balance (OPBD / PRCD), signed. */
+  opening: number | null;
+  /** Closing booked balance (CLBD), signed. */
+  closing: number | null;
+  currency: string | null;
+  /** Statement period start YYYY-MM-DD when present. */
+  periodStart: string | null;
+  /** Statement period end YYYY-MM-DD when present. */
+  periodEnd: string | null;
+  /** Account IBAN when present. */
+  iban: string | null;
+  /**
+   * Human account label from CAMT when present.
+   * Prefer Acct/Nm (product/nickname); fall back to Acct/Ownr/Nm (holder).
+   */
+  accountName: string | null;
+  /** Servicer bank name (FinInstnId/Nm) — not the holder. */
+  institutionName: string | null;
+};
+
+export type ParseBankCsvResult = {
+  format: BankCsvFormat;
+  transactions: ParsedBankTransaction[];
+  errors: string[];
+  delimiter: "," | ";" | "\t";
+  /**
+   * Statement envelope: CAMT balances + IBAN, or CSV own-account identity
+   * (IBAN / product name) when unique. Null when the file has no usable identity.
+   */
+  statement?: BankStatementMeta | null;
+  /**
+   * True when the upload spans multiple statements/accounts
+   * (e.g. multi-XML ZIP). Integrity is deferred — do not treat as single period.
+   */
+  multiStatement?: boolean;
+};
+
+const FORMAT_LABELS: Record<BankCsvFormat, string> = {
+  revolut: "Revolut",
+  n26: "N26",
+  wise: "Wise",
+  commerzbank: "Commerzbank",
+  sparkasse: "Sparkasse",
+  volksbank: "VR / Volksbank",
+  generic: "Generic export",
+  camt052: "CAMT.052",
+  camt053: "CAMT.053",
+};
+
+const GENERIC_GERMAN_BUCHUNGSTEXT =
+  /^(kartenzahlung|basislastschrift|überweisungsgutschr|ueberweisungsgutschr|dauerauftrag|sepa|effekten|abschluss|dividende|gutschrift|lastschrift|zahlung|entgelt|gebühr|gebuehr)/i;
+
+export function bankFormatLabel(format: BankCsvFormat): string {
+  return FORMAT_LABELS[format];
+}
+
+export function isCamtFormat(format: BankCsvFormat): boolean {
+  return format === "camt052" || format === "camt053";
+}
+
+export function getCamtDisplayLabel(format: BankCsvFormat): string {
+  if (format === "camt052") return "CAMT.052 • Intraday";
+  if (format === "camt053") return "CAMT.053 • Statement";
+  return FORMAT_LABELS[format];
+}
+
+export function getFormatBadgeText(format: BankCsvFormat): string {
+  if (isCamtFormat(format)) {
+    return getCamtDisplayLabel(format);
+  }
+  return bankFormatLabel(format);
+}
+
+function parseCsvLine(line: string, delimiter: string): string[] {
+  const cells: string[] = [];
+  let current = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+      continue;
+    }
+    if (!inQuotes && ch === delimiter) {
+      cells.push(current.trim());
+      current = "";
+      continue;
+    }
+    current += ch;
+  }
+  cells.push(current.trim());
+  return cells;
+}
+
+function detectDelimiter(headerLine: string): "," | ";" | "\t" {
+  const counts = {
+    ",": (headerLine.match(/,/g) ?? []).length,
+    ";": (headerLine.match(/;/g) ?? []).length,
+    "\t": (headerLine.match(/\t/g) ?? []).length,
+  };
+  if (counts[";"] >= counts[","] && counts[";"] >= counts["\t"]) return ";";
+  if (counts["\t"] > counts[","]) return "\t";
+  return ",";
+}
+
+function normalizeHeader(cell: string): string {
+  return cell
+    .replace(/^\uFEFF/, "")
+    .replace(/^"|"$/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+function parseEuropeanAmount(raw: string): number | null {
+  const trimmed = raw.replace(/"/g, "").trim();
+  if (!trimmed) return null;
+  const negative = trimmed.startsWith("-") || trimmed.includes("(");
+  const cleaned = trimmed
+    .replace(/[()€$£\s]/g, "")
+    .replace(/\./g, "")
+    .replace(",", ".");
+  const value = Number(cleaned.replace(/[^\d.-]/g, ""));
+  if (!Number.isFinite(value)) return null;
+  return negative && value > 0 ? -value : value;
+}
+
+function parseGenericAmount(raw: string): number | null {
+  const trimmed = raw.replace(/"/g, "").trim();
+  if (!trimmed) return null;
+  const negative = trimmed.startsWith("-");
+  const normalized =
+    trimmed.includes(",") && !trimmed.includes(".")
+      ? trimmed.replace(/\./g, "").replace(",", ".")
+      : trimmed.replace(/,/g, "");
+  const value = Number(normalized.replace(/[^\d.-]/g, ""));
+  if (!Number.isFinite(value)) return null;
+  return negative && value > 0 ? -value : value;
+}
+
+function indexOfHeader(headers: string[], ...candidates: string[]): number {
+  for (const candidate of candidates) {
+    const idx = headers.findIndex((h) => h.includes(candidate));
+    if (idx >= 0) return idx;
+  }
+  return -1;
+}
+
+function merchantFromVerwendungszweck(purpose: string): string | null {
+  const trimmed = purpose.trim();
+  if (!trimmed) return null;
+  const slashPart = trimmed.split("/")[0]?.trim();
+  if (slashPart && slashPart.length > 2 && !/^\d/.test(slashPart)) {
+    return slashPart.replace(/\s+/g, " ").slice(0, 120);
+  }
+  const words = trimmed.split(/\s+/).slice(0, 6).join(" ");
+  return words.length > 2 ? words : trimmed.slice(0, 120);
+}
+
+function categorizationHintFromPurpose(
+  purpose: string,
+  bookingType: string,
+): string | null {
+  const combined = `${purpose} ${bookingType}`.toLowerCase();
+  if (
+    /visa abrechnung|kkv|mastercard abrechnung|kreditkartenabrechnung|credit card/.test(
+      combined,
+    )
+  ) {
+    return "credit card settlement";
+  }
+  if (
+    /umbuchung|intern|eigen.*konto|kontowechsel|festgeld|tagesgeld|eigene überweisung|eigene ueberweisung/.test(
+      combined,
+    )
+  ) {
+    return "internal account transfer";
+  }
+  return null;
+}
+
+function cellAt(cells: string[], idx: number): string | null {
+  if (idx < 0) return null;
+  return (cells[idx] ?? "").trim() || null;
+}
+
+function headerLooksLikeCounterparty(header: string): boolean {
+  return (
+    header.includes("zahlungsbeteiligter") ||
+    header.includes("empfänger") ||
+    header.includes("empfaenger") ||
+    header.includes("beguenstigter") ||
+    header.includes("begünstigter") ||
+    header.includes("auftraggeber")
+  );
+}
+
+/**
+ * Own-account IBAN column — Auftragskonto only.
+ * Never Empfänger / Zahlungsbeteiligter, and never N26 "Account number"
+ * or a bare "IBAN" column (those are payee fields).
+ */
+function headerIsOwnAccountIban(header: string): boolean {
+  if (headerLooksLikeCounterparty(header)) return false;
+  if (!header.includes("auftragskonto")) return false;
+  return header.includes("iban") || header === "auftragskonto";
+}
+
+/** Product / nickname of the own Giro (Bezeichnung Auftragskonto). */
+function headerIsOwnAccountName(header: string): boolean {
+  if (headerLooksLikeCounterparty(header)) return false;
+  return header.includes("bezeichnung auftragskonto");
+}
+
+/**
+ * Unique own-account IBAN + name from CSV Auftragskonto columns.
+ * Mixed IBANs / names return nulls — never guess among accounts.
+ */
+export function extractCsvOwnAccountIdentity(
+  headers: readonly string[],
+  rows: readonly string[][],
+): { iban: string | null; accountName: string | null } {
+  const ibanIdx = headers
+    .map((header, idx) => (headerIsOwnAccountIban(header) ? idx : -1))
+    .filter((idx) => idx >= 0);
+  const nameIdx = headers
+    .map((header, idx) => (headerIsOwnAccountName(header) ? idx : -1))
+    .filter((idx) => idx >= 0);
+
+  const ibans = new Set<string>();
+  const names = new Set<string>();
+  for (const cells of rows) {
+    for (const idx of ibanIdx) {
+      const iban = normalizeIban(cellAt(cells, idx));
+      if (iban && isValidIbanFormat(iban)) ibans.add(iban);
+    }
+    for (const idx of nameIdx) {
+      const name = cellAt(cells, idx);
+      if (name) names.add(name.replace(/\s+/g, " ").trim());
+    }
+  }
+
+  return {
+    iban: ibans.size === 1 ? ([...ibans][0] ?? null) : null,
+    accountName: names.size === 1 ? ([...names][0] ?? null) : null,
+  };
+}
+
+function csvStatementFromIdentity(
+  format: BankCsvFormat,
+  identity: { iban: string | null; accountName: string | null },
+): BankStatementMeta | null {
+  if (!identity.iban && !identity.accountName) return null;
+  return {
+    opening: null,
+    closing: null,
+    currency: "EUR",
+    periodStart: null,
+    periodEnd: null,
+    iban: identity.iban,
+    accountName: identity.accountName,
+    institutionName: format === "generic" ? null : bankFormatLabel(format),
+  };
+}
+
+function headerIsCombinedOtherParty(header: string): boolean {
+  const hasOriginator = header.includes("auftraggeber");
+  const hasCounterparty =
+    header.includes("empfänger") ||
+    header.includes("empfaenger") ||
+    header.includes("beguenstigter") ||
+    header.includes("begünstigter") ||
+    header.includes("zahlungspflichtiger");
+  return hasOriginator && hasCounterparty;
+}
+
+/**
+ * Other party for display. Combined columns (Zahlungsbeteiligter,
+ * Beguenstigter/Zahlungspflichtiger, Auftraggeber/Empfänger) are already
+ * flipped by the bank. Split Auftraggeber + Empfänger follow the booking
+ * sign: debit → Empfänger, credit → Auftraggeber.
+ */
+function germanDisplayCounterpart(
+  cells: string[],
+  headers: string[],
+  signedAmount: number,
+): string | null {
+  const otherIdx = indexOfHeader(
+    headers,
+    "name zahlungsbeteiligter",
+    "zahlungsbeteiligter",
+    "beguenstigter",
+    "begünstigter",
+    "zahlungspflichtiger",
+  );
+  if (otherIdx >= 0) return cellAt(cells, otherIdx);
+
+  const combinedIdx = headers.findIndex((h) => headerIsCombinedOtherParty(h));
+  if (combinedIdx >= 0) return cellAt(cells, combinedIdx);
+
+  const payeeIdx = indexOfHeader(headers, "empfänger", "empfaenger");
+  const originatorIdx = headers.findIndex(
+    (h) => h.includes("auftraggeber") && !headerIsCombinedOtherParty(h),
+  );
+
+  if (payeeIdx >= 0 && originatorIdx >= 0 && payeeIdx !== originatorIdx) {
+    const preferred = signedAmount < 0 ? payeeIdx : originatorIdx;
+    return (
+      cellAt(cells, preferred) ||
+      cellAt(cells, payeeIdx) ||
+      cellAt(cells, originatorIdx)
+    );
+  }
+  if (payeeIdx >= 0) return cellAt(cells, payeeIdx);
+  if (originatorIdx >= 0) return cellAt(cells, originatorIdx);
+  return null;
+}
+
+/** Pre-split hash still uses the historical counterpart columns. */
+function germanLegacyHashCounterpart(
+  cells: string[],
+  headers: string[],
+): string | null {
+  const idx = indexOfHeader(
+    headers,
+    "name zahlungsbeteiligter",
+    "zahlungsbeteiligter",
+    "auftraggeber",
+    "empfänger",
+    "empfaenger",
+  );
+  return cellAt(cells, idx);
+}
+
+function headerIsPurposeColumn(header: string): boolean {
+  return (
+    header.includes("verwendungszweck") ||
+    header === "svwz" ||
+    header.startsWith("svwz ") ||
+    header.endsWith(" svwz") ||
+    header.includes("zahlungsreferenz")
+  );
+}
+
+/** Join Verwendungszweck 1/2 / SVWZ. Hash still uses the first column only. */
+function germanDisplayPurpose(
+  cells: string[],
+  headers: string[],
+): string | null {
+  const parts: string[] = [];
+  headers.forEach((header, idx) => {
+    if (!headerIsPurposeColumn(header)) return;
+    const value = cellAt(cells, idx);
+    if (!value) return;
+    if (parts.some((part) => part.toLowerCase() === value.toLowerCase())) {
+      return;
+    }
+    parts.push(value);
+  });
+  return parts.length > 0 ? parts.join(" ") : null;
+}
+
+function germanBankBookingIdentity(
+  cells: string[],
+  headers: string[],
+  signedAmount: number,
+): {
+  counterpart: string | null;
+  purpose: string | null;
+  bookingType: string | null;
+} {
+  const buchungstext = cellAt(cells, indexOfHeader(headers, "buchungstext"));
+  const umsatzart = cellAt(cells, indexOfHeader(headers, "umsatzart"));
+  const textIsAtm = Boolean(
+    buchungstext && cashWithdrawalBookingMemo(buchungstext),
+  );
+  const artIsAtm = Boolean(umsatzart && cashWithdrawalBookingMemo(umsatzart));
+  let bookingType = buchungstext ?? umsatzart;
+  let purpose = germanDisplayPurpose(cells, headers);
+  // Commerzbank keeps the machine in Umsatzart and the card line in Buchungstext.
+  if (!textIsAtm && artIsAtm) {
+    bookingType = umsatzart;
+    if (!purpose && buchungstext) purpose = buchungstext;
+  }
+
+  return {
+    counterpart: germanDisplayCounterpart(cells, headers, signedAmount),
+    purpose,
+    bookingType,
+  };
+}
+
+/** Pre-title/memo description — keep hashing on this so re-import stays stable. */
+function buildGermanBankHashDescription(
+  cells: string[],
+  headers: string[],
+): string {
+  const purposeIdx = indexOfHeader(headers, "verwendungszweck");
+  const typeIdx = indexOfHeader(headers, "buchungstext", "umsatzart");
+  const counterpart = germanLegacyHashCounterpart(cells, headers);
+  const purpose = cellAt(cells, purposeIdx);
+  const bookingType = cellAt(cells, typeIdx);
+  const categorizationHint = categorizationHintFromPurpose(
+    purpose ?? "",
+    bookingType ?? "",
+  );
+
+  if (counterpart && categorizationHint) {
+    return `${counterpart} — ${categorizationHint}`;
+  }
+  if (counterpart) return counterpart;
+  if (bookingType && !GENERIC_GERMAN_BUCHUNGSTEXT.test(bookingType)) {
+    return bookingType;
+  }
+  const fromPurpose = purpose ? merchantFromVerwendungszweck(purpose) : null;
+  if (fromPurpose) return fromPurpose;
+  if (bookingType) return bookingType;
+  if (purpose) return purpose.slice(0, 120);
+  return "Bank transfer";
+}
+
+export function detectBankFormat(headers: string[]): BankCsvFormat {
+  const joined = headers.join(" ");
+  if (joined.includes("completed date") && joined.includes("description")) {
+    return "revolut";
+  }
+  if (joined.includes("payee") && joined.includes("amount (eur)")) {
+    return "n26";
+  }
+  if (
+    joined.includes("direction") &&
+    (joined.includes("amount before fees") || joined.includes("target amount"))
+  ) {
+    return "wise";
+  }
+  if (joined.includes("buchungstag") && joined.includes("betrag")) {
+    if (
+      joined.includes("zahlungsbeteiligter") ||
+      joined.includes("auftragskonto")
+    ) {
+      return "volksbank";
+    }
+    return joined.includes("sparkasse") ? "sparkasse" : "commerzbank";
+  }
+  if (joined.includes("datum") && joined.includes("betrag")) {
+    return "sparkasse";
+  }
+  return "generic";
+}
+
+function rowToTransaction(
+  cells: string[],
+  format: BankCsvFormat,
+  headers: string[],
+  lineNo: number,
+): { tx: ParsedBankTransaction | null; error?: string } {
+  const makeId = (txData?: {
+    date: string;
+    amount: number;
+    description: string;
+    flow: "expense" | "income";
+  }) => {
+    if (txData) {
+      const base = generateImportHash(txData)
+        .replace(/^bankcsv:/, "")
+        .slice(0, 16);
+      return `bankcsv:${base}-${lineNo}`;
+    }
+    return `row-${lineNo}-${cells[0]?.slice(0, 8) ?? "x"}`;
+  };
+
+  if (format === "revolut") {
+    const dateIdx = indexOfHeader(headers, "completed date", "started date");
+    const descIdx = indexOfHeader(headers, "description");
+    const amountIdx = indexOfHeader(headers, "amount");
+    const currencyIdx = indexOfHeader(headers, "currency");
+    const typeIdx = indexOfHeader(headers, "type");
+    const amount = parseGenericAmount(cells[amountIdx] ?? "");
+    if (amount == null)
+      return { tx: null, error: `Line ${lineNo}: invalid amount` };
+    const type = (cells[typeIdx] ?? "").toLowerCase();
+    const flow: "expense" | "income" =
+      amount < 0 || type.includes("card payment") || type.includes("fee")
+        ? "expense"
+        : amount > 0
+          ? "income"
+          : "expense";
+    const raw = (cells[descIdx] ?? "").trim() || "Revolut";
+    const resolved = resolveBankBookingDisplay({
+      counterpart: raw,
+      bookingType: cellAt(cells, typeIdx),
+    });
+    return {
+      tx: {
+        id: makeId(),
+        date: cells[dateIdx] ?? "",
+        description: resolved.payee,
+        hashDescription: raw,
+        amount: Math.abs(amount),
+        currency: cells[currencyIdx] ?? "EUR",
+        flow,
+      },
+    };
+  }
+
+  if (format === "n26") {
+    const dateIdx = indexOfHeader(headers, "date");
+    const descIdx = indexOfHeader(headers, "payee");
+    const refIdx = indexOfHeader(headers, "payment reference");
+    const amountIdx = indexOfHeader(headers, "amount (eur)");
+    const amount = parseEuropeanAmount(cells[amountIdx] ?? "");
+    if (amount == null)
+      return { tx: null, error: `Line ${lineNo}: invalid amount` };
+    const payee = (cells[descIdx] ?? "").trim() || "N26";
+    const typeIdx = indexOfHeader(headers, "transaction type");
+    const resolved = resolveBankBookingDisplay({
+      counterpart: payee,
+      purpose: cellAt(cells, refIdx),
+      bookingType: cellAt(cells, typeIdx),
+    });
+    return {
+      tx: {
+        id: makeId(),
+        date: cells[dateIdx] ?? "",
+        description: resolved.payee,
+        hashDescription: payee,
+        amount: Math.abs(amount),
+        currency: "EUR",
+        flow: amount < 0 ? "expense" : "income",
+      },
+    };
+  }
+
+  if (format === "wise") {
+    const dateIdx = indexOfHeader(headers, "date");
+    const merchantIdx = indexOfHeader(headers, "merchant", "target name");
+    const descIdx = indexOfHeader(headers, "description");
+    const amountIdx = indexOfHeader(
+      headers,
+      "amount",
+      "amount before fees",
+      "target amount",
+    );
+    const currencyIdx = indexOfHeader(headers, "currency", "target currency");
+    const directionIdx = indexOfHeader(headers, "direction");
+    const amount = parseGenericAmount(cells[amountIdx] ?? "");
+    if (amount == null)
+      return { tx: null, error: `Line ${lineNo}: invalid amount` };
+    const direction = (cells[directionIdx] ?? "").toLowerCase();
+    const flow: "expense" | "income" =
+      direction.includes("out") || amount < 0 ? "expense" : "income";
+    const merchant = cellAt(cells, merchantIdx);
+    const description = cellAt(cells, descIdx);
+    const resolved = resolveBankBookingDisplay({
+      counterpart: merchant || description,
+      purpose:
+        merchant && description && merchant !== description
+          ? description
+          : null,
+    });
+    return {
+      tx: {
+        id: makeId(),
+        date: cells[dateIdx] ?? "",
+        description: resolved.payee || "Wise transfer",
+        hashDescription: merchant || description || "Wise transfer",
+        amount: Math.abs(amount),
+        currency: cells[currencyIdx] ?? "EUR",
+        flow,
+      },
+    };
+  }
+
+  if (
+    format === "commerzbank" ||
+    format === "sparkasse" ||
+    format === "volksbank"
+  ) {
+    const dateIdx = indexOfHeader(
+      headers,
+      "buchungstag",
+      "datum",
+      "valuta",
+      "valutadatum",
+    );
+    const amountIdx = indexOfHeader(headers, "betrag", "umsatz");
+    const amount = parseEuropeanAmount(cells[amountIdx] ?? "");
+    if (amount == null)
+      return { tx: null, error: `Line ${lineNo}: invalid amount` };
+    const identity = germanBankBookingIdentity(cells, headers, amount);
+    const resolved = resolveBankBookingDisplay({
+      ...identity,
+      invertCardHolderSlip: true,
+    });
+    const hashDescription = buildGermanBankHashDescription(cells, headers);
+    return {
+      tx: {
+        id: makeId(),
+        date: cells[dateIdx] ?? "",
+        description: resolved.payee,
+        hashDescription,
+        amount: Math.abs(amount),
+        currency: "EUR",
+        flow: amount < 0 ? "expense" : "income",
+      },
+    };
+  }
+
+  const dateIdx = indexOfHeader(
+    headers,
+    "date",
+    "buchungstag",
+    "datum",
+    "completed date",
+  );
+  const counterpartIdx = indexOfHeader(
+    headers,
+    "payee",
+    "merchant",
+    "description",
+    "name",
+  );
+  const purposeIdx = indexOfHeader(
+    headers,
+    "note",
+    "verwendungszweck",
+    "payment reference",
+    "memo",
+  );
+  const amountIdx = indexOfHeader(headers, "amount", "betrag", "value");
+  const categoryIdx = indexOfHeader(headers, "category");
+  const amount = parseGenericAmount(cells[amountIdx] ?? "");
+  if (amount == null)
+    return { tx: null, error: `Line ${lineNo}: invalid amount` };
+  const counterpart = cellAt(cells, counterpartIdx);
+  const purpose = cellAt(cells, purposeIdx);
+  const fallback =
+    cellAt(cells, categoryIdx) || (cells[1] ?? "").trim() || "Transaction";
+  const resolved = resolveBankBookingDisplay({
+    counterpart,
+    purpose,
+    invertCardHolderSlip: true,
+  });
+  const description = counterpart || purpose ? resolved.payee : fallback;
+  return {
+    tx: {
+      id: makeId(),
+      date: cells[dateIdx] ?? cells[0] ?? "",
+      description,
+      hashDescription: counterpart || description,
+      amount: Math.abs(amount),
+      currency: "EUR",
+      flow: amount < 0 ? "expense" : "income",
+    },
+  };
+}
+
+export function parseBankCsv(text: string): ParseBankCsvResult {
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length === 0) {
+    return {
+      format: "generic",
+      transactions: [],
+      errors: ["File is empty"],
+      delimiter: ",",
+    };
+  }
+
+  const delimiter = detectDelimiter(lines[0]);
+  const headerCells = parseCsvLine(lines[0], delimiter).map(normalizeHeader);
+  const format = detectBankFormat(headerCells);
+  const transactions: ParsedBankTransaction[] = [];
+  const errors: string[] = [];
+  const dataRows: string[][] = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const cells = parseCsvLine(lines[i], delimiter);
+    if (cells.every((c) => !c)) continue;
+    dataRows.push(cells);
+    const { tx, error } = rowToTransaction(cells, format, headerCells, i + 1);
+    if (error) errors.push(error);
+    if (tx && tx.amount > 0) transactions.push(tx);
+  }
+
+  const identity = extractCsvOwnAccountIdentity(headerCells, dataRows);
+  const statement = csvStatementFromIdentity(format, identity);
+
+  return {
+    format,
+    transactions: assignBankCsvFileOccurrences(transactions),
+    errors,
+    delimiter,
+    statement,
+  };
+}
+
+export {
+  applyTxDateRangeToStatement,
+  camtStatementContainers,
+  countCamtStatementContainers,
+  extractCamtAccountName,
+  extractCamtInstitutionName,
+  extractCamtStatementMeta,
+  mergeCamtStatementChunks,
+  orderCamtStatementChunks,
+  parseCamt,
+  parseCamtZip,
+  uniqueBankStatementIdentity,
+} from "@/lib/captain/ai/bank-camt-parsers-shared";
+
+export async function parseBankFile(file: File): Promise<ParseBankCsvResult> {
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".zip")) {
+    const buf = await file.arrayBuffer();
+    return parseCamtZip(new Uint8Array(buf));
+  }
+  if (name.endsWith(".xml") || name.endsWith(".camt")) {
+    const text = decodeImportedFileBuffer(await file.arrayBuffer());
+    return parseCamt(text);
+  }
+  const text = decodeImportedFileBuffer(await file.arrayBuffer());
+  return parseBankCsv(text);
+}

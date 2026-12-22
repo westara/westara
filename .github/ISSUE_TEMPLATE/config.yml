@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/westara/westara/security/advisories/new
+    about: Please report security problems privately, not as a public issue.
+  - name: Help with the hosted service
+    url: https://www.westara.io
+    about: Account and billing questions for app.westara.io go to support, not here.

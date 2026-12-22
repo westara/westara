@@ -1,0 +1,96 @@
+{
+  "accounts": {
+    "types": {
+      "receivable": "Δανεικά χρήματα"
+    },
+    "typesList": {
+      "receivable": "Απαίτηση"
+    },
+    "netWorthBand": {
+      "groups": {
+        "receivables": "Δανεικά χρήματα"
+      }
+    },
+    "receivables": {
+      "add": "Δανεικά χρήματα",
+      "who": "Σε ποιον;",
+      "whoPlaceholder": "Αρχικά ή παρατσούκλι",
+      "whoHint": "Αρκούν τα αρχικά ή ένα παρατσούκλι",
+      "amount": "Ποσό",
+      "date": "Ημερομηνία",
+      "save": "Αποθήκευση",
+      "more": "Περισσότερα",
+      "less": "Λιγότερα",
+      "plan": "Επιστροφή",
+      "planOneOff": "Εφάπαξ",
+      "planMonthly": "Μηνιαία",
+      "planOpen": "Ανοιχτό",
+      "instalment": "Δόση",
+      "from": "από",
+      "dueOn": "Λήξη",
+      "interest": "Τόκοι",
+      "interestRate": "% ετησίως",
+      "note": "Σημείωση",
+      "include": "Μέτρηση στην περιουσία",
+      "legal": "Η Westara καταγράφει ό,τι έχετε δανείσει. Δεν μεσολαβούμε, δεν χορηγούμε πίστωση και δεν απαιτούμε τίποτα.",
+      "payment": "Είσπραξη",
+      "book": "Καταχώριση",
+      "surplus": "Το επιπλέον ως εισπραχθέντες τόκοι",
+      "stateOpen": "Σε εξέλιξη",
+      "statePartly": "Μερικώς επιστράφηκε",
+      "stateRepaid": "Επεστράφη",
+      "stateForgiven": "Χαρίστηκε",
+      "stateWrittenOff": "Διαγράφηκε",
+      "dueSince": "Δόση ανοιχτή εδώ και {days, plural, one {# ημέρα} other {# ημέρες}}",
+      "overdueSince": "Σε καθυστέρηση εδώ και {days, plural, one {# ημέρα} other {# ημέρες}}",
+      "ofAmount": "από {amount}",
+      "since": "από {date}",
+      "openWord": "ανοιχτό",
+      "nextRate": "Επόμενη δόση",
+      "onDate": "στις {date}",
+      "lent": "Δόθηκε",
+      "received": "Εισπράχθηκε",
+      "stillOpen": "Ανοιχτό",
+      "done": "Κλειστά",
+      "edit": "Επεξεργασία",
+      "forgive": "Σήμανση ως χαρισμένο",
+      "writeOff": "Σήμανση ως διαγραμμένο",
+      "reopenWriteOff": "Αναίρεση διαγραφής",
+      "reopenForgiven": "Αναίρεση χάριτος",
+      "reopenWriteOffConfirm": "Η διαγραφή φεύγει. Το ανοιχτό ποσό επιστρέφει. Οι πληρωμές μένουν.",
+      "reopenForgivenConfirm": "Η χάρη φεύγει. Το ανοιχτό ποσό επιστρέφει. Οι πληρωμές μένουν.",
+      "remove": "Διαγραφή",
+      "confirmEffect": "Δεν μετρά πια στην περιουσία. Έως τώρα εισπράχθηκαν: {amount}.",
+      "confirm": "Επιβεβαίωση",
+      "cancel": "Ακύρωση",
+      "back": "Πίσω",
+      "toast": "{amount} εισπράχθηκε · ακόμη {open} ανοιχτό",
+      "cap": "Το Free περιλαμβάνει 2 ανοιχτές απαιτήσεις.",
+      "fxMissing": "Λείπει η ισοτιμία",
+      "currency": "Νόμισμα",
+      "editTitle": "Απαίτηση",
+      "addTitle": "Δανεικά χρήματα",
+      "deleteConfirm": "Να αφαιρεθεί αυτή η απαίτηση;",
+      "menu": "Περισσότερα",
+      "timeline": "Πληρωμές",
+      "eventPayout": "Καταβλήθηκε",
+      "eventRepayment": "Επιστροφή",
+      "eventInterest": "Τόκοι που εισπράχθηκαν",
+      "eventForgiveness": "Χαρίστηκε",
+      "eventWriteOff": "Διαγράφηκε",
+      "eventAdjustment": "Προσαρμογή",
+      "planned": "Προγραμματισμένο",
+      "repaidOn": "Επεστράφη στις {date}",
+      "payoutLocked": "Το ποσό και η ημερομηνία μένουν μετά από καταχώριση πληρωμής.",
+      "closeAmount": "Ποσό",
+      "couldNotSave": "Δεν αποθηκεύτηκε."
+    }
+  },
+  "bridge": {
+    "kpi": {
+      "accountsTypeMany": {
+        "receivable": "Απαιτήσεις"
+      }
+    }
+  }
+}

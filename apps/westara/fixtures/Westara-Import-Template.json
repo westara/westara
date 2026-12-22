@@ -1,0 +1,150 @@
+{
+  "schema": "westara.import",
+  "version": 1,
+  "sheets": {
+    "Accounts": [
+      {
+        "Name": "Brokerage",
+        "Type": "Bank Portfolio",
+        "Owner": "Primary",
+        "Currency": "EUR"
+      },
+      {
+        "Name": "Bank Cash",
+        "Type": "Bank Cash",
+        "Owner": "Primary",
+        "Currency": "EUR"
+      }
+    ],
+    "Holdings": [
+      {
+        "Symbol": "AAPL",
+        "Name": "Apple Inc.",
+        "Account": "Brokerage",
+        "Qty": 10,
+        "Avg Cost": 150,
+        "Last Price": 150,
+        "Market Value": 1500,
+        "Asset Class": "us_equity",
+        "Score": 65
+      },
+      {
+        "Symbol": "BTC",
+        "Name": "Bitcoin",
+        "Account": "Brokerage",
+        "Qty": 0.5,
+        "Avg Cost": 42000,
+        "Last Price": 65000,
+        "Market Value": 32500,
+        "Asset Class": "bitcoin",
+        "Score": 70
+      },
+      {
+        "Symbol": "EUR",
+        "Name": "Cash",
+        "Account": "Bank Cash",
+        "Qty": 5000,
+        "Avg Cost": 1,
+        "Last Price": 1,
+        "Market Value": 5000,
+        "Asset Class": "cash"
+      }
+    ],
+    "Transactions": [
+      {
+        "Date": "2026-01-15",
+        "Account": "Brokerage",
+        "Symbol": "AAPL",
+        "Name": "Apple Inc.",
+        "Type": "Buy",
+        "Qty": 10,
+        "Price": 150,
+        "Amount": 1500,
+        "Fee": 1,
+        "Tax": 0,
+        "Exchange": "NASDAQ",
+        "Currency": "USD",
+        "FX Rate": 0.92
+      },
+      {
+        "Date": "2026-01-10",
+        "Account": "Brokerage",
+        "Symbol": "BTC",
+        "Name": "Bitcoin",
+        "Type": "Buy",
+        "Qty": 0.5,
+        "Price": 42000,
+        "Amount": 21000,
+        "Fee": 5,
+        "Tax": 0,
+        "Exchange": "Kraken",
+        "Currency": "EUR"
+      },
+      {
+        "Date": "2026-01-01",
+        "Account": "Bank Cash",
+        "Symbol": "EUR",
+        "Name": "Cash",
+        "Type": "Opening Balance",
+        "Qty": 5000,
+        "Price": 1,
+        "Amount": 5000,
+        "Fee": 0,
+        "Tax": 0,
+        "Exchange": "",
+        "Currency": "EUR"
+      }
+    ],
+    "Budget": [
+      {
+        "Year": 2026,
+        "Month": 1,
+        "Category": "Investing",
+        "Planned": 2000,
+        "Actual": 1850
+      }
+    ],
+    "AUM": [
+      {
+        "Date": "2026-01-31",
+        "Total AUM": 39000,
+        "Day Change": 120,
+        "BTC %": 83.3
+      }
+    ],
+    "Year-end AUM": [
+      {
+        "Year": 2022,
+        "Stocks": 0,
+        "BTC": 18000,
+        "Cash": 3000,
+        "Tax Refund": 0,
+        "Total AUM": 21000
+      },
+      {
+        "Year": 2023,
+        "Stocks": 0,
+        "BTC": 22000,
+        "Cash": 3500,
+        "Tax Refund": 500,
+        "Total AUM": 26000
+      },
+      {
+        "Year": 2024,
+        "Stocks": 0,
+        "BTC": 28000,
+        "Cash": 4500,
+        "Tax Refund": 0,
+        "Total AUM": 32500
+      },
+      {
+        "Year": 2025,
+        "Stocks": 1500,
+        "BTC": 32500,
+        "Cash": 5000,
+        "Tax Refund": 0,
+        "Total AUM": 39000
+      }
+    ]
+  }
+}

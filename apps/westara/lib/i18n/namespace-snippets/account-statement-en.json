@@ -1,0 +1,59 @@
+{
+  "accounts": {
+    "statement": {
+      "action": "Statement PDF",
+      "title": "Statement PDF",
+      "description": "Pick a start and end. The PDF lists this account's bookings.",
+      "start": "Start",
+      "end": "End",
+      "presets": {
+        "thisMonth": "This month",
+        "lastQuarter": "Last quarter",
+        "thisYear": "This year",
+        "last12Months": "Last 12 months"
+      },
+      "create": "Create PDF",
+      "creating": "Preparing PDF…",
+      "download": "Download",
+      "open": "Open",
+      "share": "Share",
+      "sharing": "Sharing…",
+      "changePeriod": "Change period",
+      "rangeError": "The end date is before the start.",
+      "tooLong": "That period has too many bookings. Choose a shorter range.",
+      "couldNot": "Could not build the statement. Try again.",
+      "ready": "PDF is ready",
+      "previewTitle": "Statement preview",
+      "bookNote": "The PDF follows the bookings in Westara.",
+      "shareText": "Statement for {account}",
+      "pdf": {
+        "title": "Account statement",
+        "opening": "Opening balance",
+        "closing": "Closing balance",
+        "inflow": "In",
+        "outflow": "Out",
+        "net": "Change",
+        "movements": "Bookings",
+        "colDate": "Date",
+        "colText": "Details",
+        "colAmount": "Amount",
+        "colBalance": "Balance",
+        "empty": "No bookings in this period",
+        "brand": "Account statement",
+        "confidential": "Confidential",
+        "personalData": "Personal data",
+        "generated": "Generated {date}",
+        "footer": "Extract from your Westara book · Not issued by a bank · westara.io",
+        "footerSecondary": "For personal use · Balances follow the bookings in Westara",
+        "pageOf": "Page {page} of {total}",
+        "showingOf": "Showing {shown} of {total}",
+        "truncatedCsv": "Choose a shorter period for every booking",
+        "ref": "Ref {ref}",
+        "snapshotNote": "The balance on the account differs from this closing figure",
+        "importedNote": "An imported statement for this period has a different closing figure",
+        "loanPrincipal": "Remaining principal",
+        "loanPrincipalHint": "Recorded balance"
+      }
+    }
+  }
+}

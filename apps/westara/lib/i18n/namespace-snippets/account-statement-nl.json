@@ -1,0 +1,59 @@
+{
+  "accounts": {
+    "statement": {
+      "action": "Afschrift als PDF",
+      "title": "Afschrift als PDF",
+      "description": "Kies een begin en een einde. De PDF zet de boekingen van deze rekening op een rij.",
+      "start": "Begin",
+      "end": "Einde",
+      "presets": {
+        "thisMonth": "Deze maand",
+        "lastQuarter": "Vorig kwartaal",
+        "thisYear": "Dit jaar",
+        "last12Months": "Afgelopen 12 maanden"
+      },
+      "create": "PDF maken",
+      "creating": "PDF wordt voorbereid…",
+      "download": "Downloaden",
+      "open": "Openen",
+      "share": "Delen",
+      "sharing": "Delen…",
+      "changePeriod": "Periode wijzigen",
+      "rangeError": "Het einde ligt vóór het begin.",
+      "tooLong": "Te veel boekingen in deze periode. Kies een kortere.",
+      "couldNot": "Het afschrift kon niet worden gemaakt. Probeer het opnieuw.",
+      "ready": "De PDF is klaar",
+      "previewTitle": "Voorbeeld van het afschrift",
+      "bookNote": "De PDF volgt de boekingen in Westara.",
+      "shareText": "Afschrift voor {account}",
+      "pdf": {
+        "title": "Rekeningafschrift",
+        "opening": "Beginsaldo",
+        "closing": "Eindsaldo",
+        "inflow": "In",
+        "outflow": "Uit",
+        "net": "Mutatie",
+        "movements": "Boekingen",
+        "colDate": "Datum",
+        "colText": "Tekst",
+        "colAmount": "Bedrag",
+        "colBalance": "Saldo",
+        "empty": "Geen boekingen in deze periode",
+        "brand": "Rekeningafschrift",
+        "confidential": "Vertrouwelijk",
+        "personalData": "Persoonsgegevens",
+        "generated": "Gemaakt {date}",
+        "footer": "Uittreksel uit uw Westara-boek · Geen bankdocument · westara.io",
+        "footerSecondary": "Voor persoonlijk gebruik · Saldi volgen de boekingen in Westara",
+        "pageOf": "Pagina {page} van {total}",
+        "showingOf": "{shown} van {total}",
+        "truncatedCsv": "Kies een kortere periode voor alle boekingen",
+        "ref": "Ref. {ref}",
+        "snapshotNote": "Het saldo op de rekening wijkt af van dit eindsaldo",
+        "importedNote": "Een geïmporteerd afschrift voor deze periode heeft een ander eindsaldo",
+        "loanPrincipal": "Restschuld",
+        "loanPrincipalHint": "Vastgelegd saldo"
+      }
+    }
+  }
+}

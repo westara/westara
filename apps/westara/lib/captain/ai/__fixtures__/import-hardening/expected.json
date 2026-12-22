@@ -1,0 +1,46 @@
+{
+  "_note": "Plan v2 §3 + F7 slot fix. add/skip = preview Hinzu/Überspringen, mirrored by persist created/skipped. F7-legacy = file 7 against plain-ref rows on a CAMT statement (pre-#360 AcctSvcrRef). Those rows count as servicer slots, so Hinzu is 60/90. F7-legacy-csv = the same plain refs on a CSV statement and stays 45/105. Re-uploading file 6 cannot heal a 0-new preview: save is disabled, so the plain-to-servicer hash upgrade does not run. Synthetic only (2023 dates, DE00 IBANs, SYNTH payees, REF refs).",
+  "fixtures": {
+    "F1": { "add": 0, "skip": 150, "warning": 0, "h1": "eligible_off" },
+    "F2a": { "add": 21, "skip": 129, "warning": 19, "h1": "eligible_off" },
+    "F2b": { "add": 2, "skip": 148, "warning": 0, "h1": "eligible_off" },
+    "F3": { "add": 1, "skip": 149, "warning": 0, "h1": "stale" },
+    "F4": { "add": 1, "skip": 149, "warning": 0, "h1": "eligible_on" },
+    "F5": { "add": 2, "skip": 148, "warning": 0, "h1": "card" },
+    "F6": { "add": 66, "skip": 84, "warning": 0, "h1": "card" },
+    "F7a-new": { "add": 60, "skip": 90, "warning": 0, "h1": "card" },
+    "F7-legacy": { "add": 60, "skip": 90, "warning": 0, "h1": "card" },
+    "F7-legacy-csv": { "add": 45, "skip": 105, "warning": 0, "h1": "card" },
+    "F7b": { "add": 58, "skip": 92, "warning": 0, "h1": "card" },
+    "F7r": { "add": 0, "skip": 150, "warning": 0, "h1": "card" }
+  },
+  "sequences": {
+    "F6>F7a-new>F7r": [66, 60, 0],
+    "F6>F7-legacy>F7r": [66, 60, 0],
+    "F6>F7-legacy-csv>F7r": [66, 45, 0],
+    "F6>F7b>F7r": [66, 58, 0],
+    "F6-legacy>F6>F7a>F7r": [66, 0, 60, 0],
+    "F6-legacy>F6>F7b>F7r": [66, 0, 58, 0]
+  },
+  "_linkNote": "F7b link (linked_import_hash). add = preview Hinzu per step, links = preview linkCount per step (== persist linked). The persist simulation links each linking line to the oldest free Holen/manual slot row on its key. F6-saved = ledger after an F6 save that did not link (prod state before this fix). F7-prefix = F7 saved before this fix (no links written).",
+  "linkSequences": {
+    "holen: F6-saved>F6>F7>F7r>F6": {
+      "add": [0, 60, 0, 0],
+      "links": [2, 0, 0, 0]
+    },
+    "manual: F6-saved>F6>F7>F7r>F6": {
+      "add": [0, 60, 0, 0],
+      "links": [2, 0, 0, 0]
+    },
+    "holen: F6-saved>F7-prefix>F6>F7>F7r": {
+      "add": [58, 0, 2, 0],
+      "links": [2, 2, 0, 0]
+    },
+    "manual: F6-saved>F7-prefix>F6>F7>F7r": {
+      "add": [58, 0, 2, 0],
+      "links": [2, 2, 0, 0]
+    },
+    "holen: F6>F7>F7r": { "add": [66, 60, 0], "links": [2, 0, 0] },
+    "manual: F6>F7>F7r": { "add": [66, 60, 0], "links": [2, 0, 0] }
+  }
+}

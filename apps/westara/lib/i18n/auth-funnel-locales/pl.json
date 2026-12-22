@@ -1,0 +1,197 @@
+{
+  "auth": {
+    "marketing": {
+      "signUp": {
+        "badge": "Witamy",
+        "subtitle": "Start jest darmowy · chronione w Niemczech.",
+        "bullets": {
+          "freePlan": "Za darmo: poranny przegląd — portfel (w tym Bitcoin), sumy w wielu walutach i budżet domowy.",
+          "euVault": "Chronione w Niemczech — tylko z Twoim logowaniem; nie sprzedawane ani udostępniane",
+          "familyPlan": "Pakiet Rodzina, gdy chcesz dzielić dostęp z innymi"
+        }
+      },
+      "grokOptionalLine": "Pomoc w czacie jest opcjonalna — aplikacja działa świetnie bez niej."
+    },
+    "bridgePreview": {
+      "homeCurrencyBadge": "Baza {currency}",
+      "homeCurrencyAria": "Sumy w {currency}",
+      "sampleBadge": "Przykład",
+      "sampleBadgeAria": "Przykładowe liczby wyłącznie poglądowo — nie dane z konta na żywo"
+    },
+    "householdPreview": {
+      "kpiHints": {
+        "incomePlanned": "Plan {amount}",
+        "spentPlanned": "Plan {amount}",
+        "netPlanned": "Plan {amount}",
+        "categories": "{count} kategorie"
+      },
+      "categoryMeta": {
+        "share": "{pct} % wydatków · plan {amount}",
+        "planUsed": "{pct} % planu wykorzystane"
+      },
+      "sampleBadge": "Przykład",
+      "sampleBadgeAria": "Przykładowe liczby wyłącznie poglądowo — nie dane z konta na żywo"
+    },
+    "confirmSignIn": {
+      "title": "Potwierdź logowanie",
+      "description": "Niektóre aplikacje pocztowe otwierają linki w podglądzie — i mogą unieważnić jednorazowy link. Naciśnij przycisk, aby dokończyć logowanie.",
+      "signingInAs": "Logowanie jako {email}",
+      "complete": "Dokończ logowanie",
+      "invalidLink": "Ten link logowania jest niekompletny albo wygasł. Poproś o nowy na stronie logowania.",
+      "backToLogin": "Wróć do logowania"
+    },
+    "form": {
+      "email": "E-mail",
+      "password": "Hasło",
+      "displayName": "Twoje imię",
+      "emailPlaceholder": "Wpisz swój adres e-mail…",
+      "passwordPlaceholder": "Wpisz swoje hasło…",
+      "namePlaceholder": "Wpisz swoje imię…",
+      "passwordMinPlaceholder": "Wybierz hasło (co najmniej 10 znaków)…",
+      "showPassword": "Pokaż hasło",
+      "hidePassword": "Ukryj hasło",
+      "accountLabel": "Konto",
+      "turnstileTrust": "Kontrola bezpieczeństwa konta",
+      "turnstileVerified": "Zweryfikowano — możesz kontynuować",
+      "turnstileRetry": "Ukończ kontrolę, aby kontynuować",
+      "validation": {
+        "emailInvalid": "Podaj prawidłowy adres e-mail",
+        "passwordRequired": "Hasło jest wymagane",
+        "passwordMin": "Co najmniej 10 znaków",
+        "nameRequired": "Imię jest wymagane"
+      },
+      "passwordReqsAria": "Wymagania hasła",
+      "passwordReqs": {
+        "minLength": "Co najmniej 10 znaków",
+        "notCommon": "Nie z najczęstszych haseł",
+        "notEmailLocal": "Nie zawiera części przed @ z e-maila"
+      }
+    },
+    "login": {
+      "views": {
+        "signin": "Zaloguj się",
+        "magic": "Zaloguj linkiem e-mail",
+        "register": "Utwórz konto"
+      },
+      "cardSubtitleRegister": "Kilka danych i jesteś w środku. Wybierz silne hasło (co najmniej 10 znaków).",
+      "banners": {
+        "verified": "E-mail potwierdzony — zaloguj się, aby zacząć.",
+        "registered": "Konto utworzone — zaloguj się, aby kontynuować."
+      },
+      "signingIn": "Logowanie…",
+      "signInWithMagic": "Zaloguj linkiem e-mail",
+      "magicIntro": "Wyślemy jednorazowy link do logowania",
+      "magicSent": "Sprawdź skrzynkę. Link jest ważny 24 godziny i działa raz — użyj przycisku w e-mailu, nie podglądu.",
+      "magicInboxHint": "Jeśli nic nie przychodzi, sprawdź spam lub promocje",
+      "sendAnotherLink": "Wyślij kolejny link",
+      "usePasswordInstead": "Użyj hasła",
+      "sendMagicLink": "Wyślij link e-mail",
+      "sending": "Wysyłanie…",
+      "creatingAccount": "Tworzenie konta…",
+      "createAccount": "Utwórz konto",
+      "alreadyHaveAccount": "Masz już konto? Zaloguj się",
+      "newHere": "Nowy tutaj?",
+      "createAnAccount": "Utwórz konto",
+      "needAccount": "Potrzebujesz konta?",
+      "createOne": "Utwórz"
+    },
+    "signUp": {
+      "title": "Załóż konto",
+      "cardSubtitle": "Szybkie potwierdzenie e-mail — i jesteś w środku.",
+      "closedTitle": "Rejestracja zamknięta",
+      "closedDescription": "Nowe konta nie są teraz otwarte. Jeśli masz już dostęp, zaloguj się poniżej.",
+      "alreadyHaveAccount": "Masz już konto?",
+      "notesConsentLabel": "Tak, wysyłajcie mi czasem notatki od Westara e-mailem: nowości o produkcie, wskazówki i wiedzę o majątku rodzinnym. Nie jest to potrzebne do konta. Mogę zrezygnować w dowolnej chwili w profilu lub linkiem w każdym e-mailu. Więcej w [polityce prywatności].",
+      "notesConsentHint": "Wypisanie w każdej chwili · nie jest wymagane do konta"
+    },
+    "verifyEmail": {
+      "badge": "Prawie gotowe",
+      "setupEyebrow": "Jeszcze jeden krok",
+      "headline": "Prawie gotowe",
+      "reassurance": "Sprawdź skrzynkę raz — aktualny przegląd będzie gotowy za około minutę.",
+      "stepHint": "Co dalej",
+      "stepsLabel": "Co dalej",
+      "marketingSubtitle": "Szybkie potwierdzenie — potem krótka konfiguracja.",
+      "titlePending": "Potwierdź e-mail",
+      "titleVerified": "Wszystko gotowe",
+      "subtitlePending": "Jeśli ten adres może odbierać e-maile, wysłaliśmy wiadomość z dalszymi krokami.",
+      "subtitleVerified": "Następnie zaloguj się — potem krótko ustawisz konto.",
+      "inboxHint": "Jeśli nic nie przychodzi, sprawdź spam lub promocje",
+      "verifying": "Potwierdzanie e-maila…",
+      "resend": "Wyślij e-mail ponownie",
+      "continueSignIn": "Przejdź do logowania",
+      "backSignIn": "Wróć do logowania",
+      "verificationFailed": "Ten link wygasł albo jest nieprawidłowy. Poproś o nowy poniżej.",
+      "resendFailed": "Nie udało się wysłać teraz. Poczekaj chwilę i spróbuj ponownie.",
+      "emailSent": "Jeśli mamy ten adres, nowy e-mail jest w drodze.",
+      "missingEmail": "Otwórz link potwierdzający z e-maila — zawiera Twój adres.",
+      "missingEmailHint": "Brak linku pod ręką? Wróć do logowania albo utwórz konto, jeśli jeszcze się nie zarejestrowałeś.",
+      "goSignUp": "Utwórz konto",
+      "steps": {
+        "confirmLink": "Otwórz wiadomość wysłaną na ten adres",
+        "signIn": "Zaloguj się na konto",
+        "setup": "Krótka konfiguracja (~1 min)",
+        "openBridge": "Otwórz Przegląd"
+      }
+    },
+    "loginPage": {
+      "headline": "Zaloguj się",
+      "subtitle": "Witamy ponownie"
+    },
+    "authConversion": {
+      "loginBrand": {
+        "aria": "Witamy ponownie w Westara",
+        "eyebrow": "Twój zarządca majątku",
+        "headline": "Buduj majątek. Miej budżet w polu widzenia.",
+        "subtitle": "Portfel, dochody i wydatki w jednym miejscu"
+      },
+      "signUpBrand": {
+        "aria": "Zacznij z Westara",
+        "eyebrow": "Twój zarządca majątku",
+        "headline": "Buduj majątek. Miej budżet w polu widzenia.",
+        "subtitle": "Portfel, dochody i wydatki w jednym miejscu"
+      }
+    },
+    "inviteOnly": {
+      "line": "Nowe konta są tutaj tylko na zaproszenie. Masz już dostęp? Zaloguj się poniżej.",
+      "cta": "Poproś o dostęp"
+    },
+    "errors": {
+      "credentialsSignin": "E-mail albo hasło nie pasują. Sprawdź i spróbuj ponownie.",
+      "emailNotVerified": "Potwierdź e-mail przed logowaniem. Sprawdź skrzynkę albo poproś o nowy link.",
+      "emailNotVerifiedCta": "Otwórz stronę potwierdzenia / wyślij e-mail ponownie",
+      "rateLimited": "Zbyt wiele prób. Poczekaj kilka minut i spróbuj ponownie.",
+      "verification": "Ten link logowania jest nieprawidłowy albo już użyty. Poproś o nowy link i naciśnij przycisk w e-mailu.",
+      "emailSignin": "Nie udało się wysłać e-maila logowania. Spróbuj za chwilę.",
+      "accessDenied": "Logowanie niedozwolone dla tego konta.",
+      "configuration": "Coś poszło nie tak po naszej stronie. Spróbuj później.",
+      "signInFailed": "Logowanie nie powiodło się. Spróbuj ponownie.",
+      "couldNotCreateAccount": "Nie udało się utworzyć konta",
+      "turnstileRequired": "Ukończ kontrolę i spróbuj ponownie.",
+      "turnstileFailed": "Weryfikacja nie powiodła się. Przejdź kontrolę ponownie."
+    },
+    "grokPrivacy": {
+      "expand": "Dowiedz się więcej"
+    }
+  },
+  "pages": {
+    "login": {
+      "title": "Zaloguj · Westara",
+      "description": "Zaloguj się do Westara — niemiecki SaaS do portfela, wydatków i dochodów w jednym przeglądzie."
+    },
+    "signUp": {
+      "title": "Rejestracja · Westara",
+      "description": "Załóż konto Westara — poranny przegląd, budżet roczny i wydatki od pierwszego dnia."
+    },
+    "verifyEmail": {
+      "title": "Potwierdź e-mail · Westara",
+      "description": "Potwierdź e-mail — potem krótka konfiguracja."
+    }
+  },
+  "profile": {
+    "language": {
+      "ariaLabel": "Język",
+      "saveFailed": "Nie udało się zapisać preferencji języka."
+    }
+  }
+}

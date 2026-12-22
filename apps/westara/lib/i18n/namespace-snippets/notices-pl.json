@@ -1,0 +1,91 @@
+{
+  "notices": {
+    "eyebrowAction": "Akcja",
+    "eyebrowHint": "Wskazówka",
+    "later": "Później",
+    "dismiss": "Zamknij wskazówkę",
+    "regionAction": "Potrzebna akcja",
+    "regionHint": "Wskazówka",
+    "snoozed": "Przesunięte na jutro.",
+    "dismissed": "Wskazówka ukryta.",
+    "fixtureStatus": "To jest podgląd, nic nie jest wysyłane.",
+    "actionFailed": "To się nie udało",
+    "sync": {
+      "title": "Synchronizacja nieudana",
+      "action": "Wczytaj ponownie",
+      "openAction": "Otwórz konto",
+      "sentence": "Ostatnie pobranie z {name} nie powiodło się.",
+      "sentencePlain": "Ostatnie pobranie nie powiodło się.",
+      "empty": {
+        "sentence": "Ostatnie pobranie z {name} nie dostarczyło danych.",
+        "sentencePlain": "Ostatnie pobranie nie dostarczyło danych."
+      }
+    },
+    "reauth": {
+      "title": "Dostęp wygasa",
+      "endedTitle": "Dostęp wygasł",
+      "action": "Odnów dostęp",
+      "sentence": "Zgoda dla {name} wkrótce się kończy, a dostęp odnawiasz w formularzu {provider}.",
+      "sentencePlain": "Zgoda wkrótce się kończy, a dostęp odnawiasz w formularzu {provider}.",
+      "neutral": {
+        "sentence": "Zgoda dla {name} wkrótce się kończy, a dostęp odnawiasz.",
+        "sentencePlain": "Zgoda wkrótce się kończy, a dostęp odnawiasz."
+      },
+      "ended": {
+        "sentence": "Zgoda dla {name} się skończyła, a dostęp odnawiasz w formularzu {provider}.",
+        "sentencePlain": "Zgoda się skończyła, a dostęp odnawiasz w formularzu {provider}."
+      },
+      "endedNeutral": {
+        "sentence": "Zgoda dla {name} się skończyła, a dostęp odnawiasz.",
+        "sentencePlain": "Zgoda się skończyła, a dostęp odnawiasz."
+      }
+    },
+    "importReview": {
+      "title": "Import wymaga sprawdzenia",
+      "action": "Sprawdź wiersze",
+      "sentence": "W pliku są wiersze, które musisz jeszcze sprawdzić."
+    },
+    "payment": {
+      "title": "Płatność otwarta",
+      "action": "Sprawdź płatność",
+      "sentence": "Ostatnia płatność za tę taryfę jest otwarta."
+    },
+    "btc": {
+      "title": "Kurs bitcoina na żywo",
+      "sentence": "Stan pochodzi z adresu obserwacji, a cena to kurs na dziś."
+    },
+    "etoro": {
+      "title": "eToro tylko czyta",
+      "sentence": "Klucz ma prawo odczytu, a Westara odmawia zapisu."
+    },
+    "family": {
+      "title": "Rodzina dzieli przegląd",
+      "sentence": "Do sześciu własnych loginów dzieli poranny przegląd, a Solo zostaje jedną osobą.",
+      "link": "Otwórz taryfy"
+    },
+    "file": {
+      "title": "Plik odczytany",
+      "sentence": "Plik jest wczytany i czeka na twoje sprawdzenie."
+    },
+    "budgetPace": {
+      "title": "Tempo planu",
+      "sentence": "Wykorzystałeś około {spentPct} % planu wydatków, a minęło około {elapsedPct} % miesiąca.",
+      "link": "Otwórz wydatki"
+    },
+    "uncategorizedBacklog": {
+      "title": "Kategoryzuj zapisy",
+      "sentence": "{count} linii wydatków to nadal Inne lub bez kategorii.",
+      "link": "Sprawdź w wydatkach"
+    },
+    "staleBookings": {
+      "title": "Odśwież wydatki",
+      "sentence": "Twój najnowszy zapis ma około {days} dni.",
+      "link": "Import lub synchronizacja"
+    },
+    "newRecurring": {
+      "title": "Nowy powtarzalny kontrahent",
+      "sentence": "{payee} pojawia się wielokrotnie w tym kwartale.",
+      "link": "Zobacz transakcje"
+    }
+  }
+}

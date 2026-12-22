@@ -1,0 +1,647 @@
+{
+  "auth": {
+    "site": {
+      "brandName": "Westara",
+      "footerTagline": "Software · Cloud SaaS · Germany",
+      "footerCopyright": "© {year} Westara",
+      "footerProductColumn": "Product",
+      "footerLegalColumn": "Legal",
+      "footerHome": "Overview",
+      "footerContact": "Contact",
+      "footerSecurity": "Security",
+      "footerAria": "Footer",
+      "cookieSettings": "Cookie settings",
+      "footerPrivacy": "Privacy",
+      "footerImprint": "Imprint",
+      "footerTerms": "Terms",
+      "footerCancelContracts": "Cancel contracts here",
+      "legalLinksNewTabHint": "Opens in a new tab",
+      "footerOverview": "Overview",
+      "footerPlans": "Plans",
+      "footerHelp": "Help",
+      "headerCta": "Start free",
+      "navAria": "Marketing site",
+      "product": "Product",
+      "plans": "Plans",
+      "overview": "Overview",
+      "help": "Help",
+      "signIn": "Sign in",
+      "learnMore": "Learn more",
+      "seePlans": "See plans",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "marketing": {
+      "brand": {
+        "badge": "Your private money overview",
+        "title": "Westara",
+        "headline": "Bring clarity to your money.\nOne private overview.",
+        "subtitle": "Still juggling bank apps and spreadsheets?\nAccounts, spending, and investments — tracked automatically.",
+        "bullets": {
+          "briefing": "Cash, depots, and Bitcoin — one morning summary",
+          "yearPlan": "Net worth in your home currency — live balances convert; history, cost basis and budgets keep their original amounts",
+          "private": "Import or log — German SaaS brings accounts together in your private overview"
+        },
+        "trustStrip": "Behind your sign-in",
+        "trustFootnote": "Secure storage · not financial advice",
+        "grokPrivacyLink": "What Ask Westara sends"
+      },
+      "signUp": {
+        "badge": "Welcome",
+        "subtitle": "Free to start",
+        "bullets": {
+          "freePlan": "Free: morning summary — portfolio (incl. Bitcoin), net worth in your home currency, and household budget. History, cost basis and budgets keep their original amounts.",
+          "euVault": "Behind your sign-in, with optional two-factor.",
+          "familyPlan": "Family plan when you want to share access with others"
+        }
+      },
+      "freePlanLine": "Free: morning summary — portfolio (incl. Bitcoin), net worth in your home currency, and household budget. History, cost basis and budgets keep their original amounts.",
+      "grokOptionalLine": "AI chat help is optional — the app works great on its own",
+      "accountSourceChips": {
+        "0": "Bank cash",
+        "1": "Portfolio depot",
+        "2": "BTC wallet"
+      }
+    },
+    "bridgePreview": {
+      "eyebrow": "Your morning summary",
+      "title": "Wealth & investments",
+      "subtitle": "What moved overnight — clear, in one place",
+      "caption": "Example view — portfolio only, household only, or both on your morning summary",
+      "sampleBadge": "Sample",
+      "sampleBadgeAria": "Sample numbers for illustration — not live account data",
+      "heroMergedCaption": "One clear overview before the day starts",
+      "ariaLabel": "Example wealth summary with sample stocks, bank cash, Bitcoin, and multi-currency totals",
+      "homeCurrencyBadge": "Home {currency}",
+      "homeCurrencyAria": "Totals shown in {currency}",
+      "holdingsEyebrow": "Holdings",
+      "holdingsTitle": "Portfolio mix",
+      "holdingsSubtitle": "Equities, Bitcoin, and cash by weight",
+      "holdingsAria": "Example portfolio mix by asset class",
+      "allocation": {
+        "equity": "Equities",
+        "us_equity": "US-listed",
+        "eu_equity": "Europe-listed",
+        "bitcoin": "Bitcoin",
+        "cash": "Bank & cash"
+      }
+    },
+    "householdPreview": {
+      "eyebrow": "Household spending",
+      "title": "This month's spending",
+      "subtitle": "Income, bills, and everyday costs — how this month is going",
+      "caption": "Example view — yours updates as you log spending",
+      "sampleBadge": "Sample",
+      "sampleBadgeAria": "Sample numbers for illustration — not live account data",
+      "ariaLabel": "Example household budget with sample income, spending, and categories",
+      "categoriesTitle": "By category",
+      "kpis": {
+        "income": "Income",
+        "spent": "Spent",
+        "net": "Left this month",
+        "planUsed": "Plan used"
+      },
+      "kpiHints": {
+        "incomePlanned": "Plan {amount}",
+        "spentPlanned": "Plan {amount}",
+        "netPlanned": "Plan {amount}",
+        "categories": "{count} categories"
+      },
+      "mood": {
+        "title": "On track",
+        "message": "Spending is lining up with your plan"
+      },
+      "categories": {
+        "rent": "Rent",
+        "groceries": "Groceries",
+        "transport": "Transport",
+        "childcare": "Childcare & school"
+      },
+      "categoryMeta": {
+        "share": "{pct} % of spending · plan {amount}",
+        "planUsed": "{pct} % of plan used"
+      }
+    },
+    "confirmSignIn": {
+      "title": "Confirm sign-in",
+      "description": "Some email apps open links before you do, which can break one-time sign-in links. Tap the button below to finish signing in.",
+      "signingInAs": "Signing in as {email}",
+      "complete": "Complete sign-in",
+      "invalidLink": "This sign-in link is incomplete or has expired. Request a new one from the sign-in page.",
+      "backToLogin": "Back to sign in"
+    },
+    "form": {
+      "email": "Email",
+      "password": "Password",
+      "displayName": "Your name",
+      "emailPlaceholder": "Enter your email…",
+      "passwordPlaceholder": "Enter your password…",
+      "namePlaceholder": "Enter your name…",
+      "passwordMinPlaceholder": "Choose a password (10+ characters)…",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "accountLabel": "Account",
+      "turnstileTrust": "Security check for your account",
+      "turnstileVerified": "Verified — you can continue",
+      "turnstileRetry": "Please complete the check to continue",
+      "passwordReqsAria": "Password requirements",
+      "passwordReqs": {
+        "minLength": "At least 10 characters",
+        "notCommon": "Not a common password",
+        "notEmailLocal": "Does not contain your email name"
+      },
+      "validation": {
+        "emailInvalid": "Enter a valid email address",
+        "passwordRequired": "Password is required",
+        "passwordMin": "At least 10 characters",
+        "nameRequired": "Name is required"
+      }
+    },
+    "login": {
+      "views": {
+        "signin": "Sign in",
+        "magic": "Forgot your password?",
+        "register": "Create account"
+      },
+      "cardSubtitleRegister": "A few details and you're in. Choose a strong password (10+ characters).",
+      "banners": {
+        "verified": "Email confirmed — sign in to finish setup",
+        "registered": "Account created — sign in to continue"
+      },
+      "signingIn": "Signing in…",
+      "signInWithMagic": "Forgot your password?",
+      "magicIntro": "We'll email a sign-in link. One click signs you in, with no password.",
+      "magicSent": "Check your inbox for a sign-in link. It's valid for 24 hours and works once — tap the button in the email, not a preview.",
+      "magicInboxHint": "If nothing arrives, look in spam or promotions",
+      "sendAnotherLink": "Send another link",
+      "usePasswordInstead": "Use password instead",
+      "sendMagicLink": "Send sign-in link",
+      "forgotPassword": "Forgot your password?",
+      "forgotSent": "We sent a link to {maskedEmail}. One click signs you in, with no password. After that you can set a new password.",
+      "forgotSentGeneric": "We sent a sign-in link. One click signs you in, with no password. After that you can set a new password.",
+      "forgotSpamHint": "Nothing arrived? Check your spam folder.",
+      "resendSignInLink": "Send again",
+      "resendSignInLinkIn": "Send again in {seconds}s",
+      "setPasswordBanner": "Set a new password?",
+      "setPasswordAction": "Set password",
+      "dismissSetPassword": "Dismiss",
+      "sending": "Sending…",
+      "creatingAccount": "Creating account…",
+      "createAccount": "Create account",
+      "alreadyHaveAccount": "Already have an account? Sign in",
+      "newHere": "New here?",
+      "createAnAccount": "Create an account",
+      "needAccount": "Need an account?",
+      "createOne": "Create one",
+      "twoFactor": {
+        "title": "Authenticator code",
+        "subtitle": "Open your authenticator app and enter the 6-digit code",
+        "codeLabel": "6-digit code",
+        "submit": "Continue",
+        "submitting": "Verifying…",
+        "useRecovery": "Use a recovery code instead",
+        "useTotp": "Use authenticator code",
+        "recoveryTitle": "Recovery code",
+        "recoverySubtitle": "Enter one unused recovery code",
+        "recoveryLabel": "Recovery code",
+        "invalid": "That code did not match",
+        "signOut": "Use another account",
+        "rateLimited": "Too many attempts. Wait a few minutes"
+      }
+    },
+    "signUp": {
+      "title": "Create your account",
+      "cardSubtitle": "One quick email confirmation — then you're in",
+      "closedTitle": "Registration closed",
+      "closedDescription": "New accounts aren't open right now. If you already have access, sign in below.",
+      "alreadyHaveAccount": "Already have an account?",
+      "notesConsentLabel": "Yes, send me occasional notes from Westara by email: product news, tips and know-how on family wealth. This isn't needed for my account. I can unsubscribe at any time in my profile or with the link in every email. More in the [privacy policy].",
+      "notesConsentHint": "Unsubscribe anytime · not required for the account"
+    },
+    "verifyEmail": {
+      "badge": "Almost there",
+      "setupEyebrow": "One step left",
+      "headline": "Almost there",
+      "reassurance": "Check your inbox once — then your live briefing is about a minute away",
+      "stepHint": "What's next",
+      "stepsLabel": "What's next",
+      "marketingSubtitle": "One quick confirmation — then a short setup",
+      "titlePending": "Confirm your email",
+      "titleVerified": "You're all set",
+      "subtitlePending": "If this address can receive mail, we sent a message with next steps.",
+      "subtitleVerified": "Sign in next — then a short setup",
+      "inboxHint": "If nothing arrives, look in spam or promotions",
+      "verifying": "Confirming your email…",
+      "resend": "Send the email again",
+      "continueSignIn": "Continue to sign in",
+      "backSignIn": "Back to sign in",
+      "verificationFailed": "That link expired or is invalid. Request a new one below.",
+      "resendFailed": "Could not send right now. Wait a moment and try again.",
+      "emailSent": "If we have this address, a fresh email is on its way",
+      "missingEmail": "Open the confirmation link from your email — it includes your address",
+      "missingEmailHint": "No link handy? Return to sign in, or create an account if you have not signed up yet",
+      "goSignUp": "Create an account",
+      "confirmCta": "Confirm email",
+      "steps": {
+        "confirmLink": "Open the message we sent to this address",
+        "signIn": "Sign in to your account",
+        "setup": "Quick setup (~1 min)",
+        "openBridge": "Open Overview"
+      }
+    },
+    "loginPage": {
+      "headline": "Sign in",
+      "subtitle": "Welcome back",
+      "trustWhisper": "Behind your sign-in"
+    },
+    "authConversion": {
+      "loginBrand": {
+        "aria": "Welcome back to Westara",
+        "eyebrow": "Your wealth manager",
+        "headline": "Grow wealth. Stay on budget.",
+        "subtitle": "Portfolio · income · spending"
+      },
+      "signUpBrand": {
+        "aria": "Start with Westara",
+        "eyebrow": "Your wealth manager",
+        "headline": "Grow wealth. Stay on budget.",
+        "subtitle": "Portfolio · income · spending"
+      }
+    },
+    "landing": {
+      "hero": {
+        "seeHowItWorks": "See how it works",
+        "trialLine": "",
+        "microLine": "Optional two-factor sign-in",
+        "proofAria": "What is included free",
+        "proofPills": {
+          "0": "Net worth in your home currency",
+          "1": "History, cost basis and budgets keep original amounts",
+          "2": "Bitcoin in treasury"
+        }
+      },
+      "privacyVault": {
+        "title": "Behind your sign-in.",
+        "subtitle": "Behind your sign-in, with optional two-factor.",
+        "pillars": {
+          "0": {
+            "title": "Yours with your login",
+            "description": "Portfolio, spending, and balances stay on your account. Others only see what you invite them to."
+          },
+          "1": {
+            "title": "Behind your sign-in",
+            "description": "Behind your sign-in. Other households never see your numbers."
+          },
+          "2": {
+            "title": "You choose what AI sees",
+            "description": "AI chat help is optional; built-in tips work without it. Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy."
+          }
+        },
+        "helpLink": "How we protect your data",
+        "footnote": "Not financial advice · Export or delete your data anytime"
+      },
+      "paths": {
+        "title": "In three steps",
+        "subtitle": "From empty to a clear morning overview",
+        "steps": {
+          "0": {
+            "title": "Create your account",
+            "body": "Short sign-up and one email confirmation"
+          },
+          "1": {
+            "title": "Bring your numbers in",
+            "body": "Import a depot, log spending — or both, in any order"
+          },
+          "2": {
+            "title": "Open your morning overview",
+            "body": "Cash, investments, Bitcoin, and budget in one private view"
+          }
+        },
+        "proofLabel": "Investments and household — whenever you’re ready",
+        "portfolio": {
+          "title": "Investments",
+          "description": "Import and log trades — see the mix and ask why a number moved"
+        },
+        "household": {
+          "title": "Household",
+          "description": "Year plan and actual spending — clear on its own, with or without a portfolio"
+        },
+        "footnote": "Start with investments, household, or both — the overview connects them when you’re ready"
+      },
+      "benefits": {
+        "title": "One clear home for real life",
+        "subtitle": "Investments and household stay independent — net worth in your home currency and Bitcoin fit when your life does. History, cost basis and budgets keep their original amounts."
+      },
+      "household": {
+        "title": "Household budget that fits real life",
+        "subtitle": "Plan the year in plain words, log what you spend, and see where you stand — optional, even without a portfolio",
+        "features": {
+          "0": {
+            "title": "Yearly budget",
+            "description": "Set income and spending targets by category — no spreadsheet formulas"
+          },
+          "1": {
+            "title": "Real spending tracker",
+            "description": "Log purchases and bills; see plan vs. actual in words you understand."
+          },
+          "2": {
+            "title": "Bank upload & AI",
+            "description": "Upload a bank statement — AI categorizes and sorts your transactions. No spreadsheets, no hours typing numbers."
+          }
+        }
+      },
+      "audience": {
+        "title": "Built for you",
+        "subtitle": "One account or shared — your choice",
+        "solo": {
+          "title": "Just you",
+          "description": "Free to start — portfolio only, household budget only, or both, however you like"
+        },
+        "family": {
+          "title": "Share access",
+          "description": "Invite people to the same clear picture — partner, roommate, adult child, or anyone you trust. Upgrade when you need more seats or extra help features."
+        },
+        "eu": {
+          "title": "Built for Europe",
+          "description": "Built with privacy in mind — your data stays secure, and you choose if you want AI chat help"
+        }
+      },
+      "socialProof": {
+        "title": "What people are saying",
+        "subtitle": "People who wanted clarity without another spreadsheet",
+        "quotes": {
+          "0": {
+            "text": "Finally I see my depot, checking account, and BTC together — without Excel",
+            "attribution": "Early user, Germany"
+          },
+          "1": {
+            "text": "We only use the household budget. Year plan and actuals — finally in words we understand.",
+            "attribution": "Early user, Austria"
+          },
+          "2": {
+            "text": "EUR salary, USD depot, a bit of Bitcoin — one number I trust in the morning",
+            "attribution": "Early user, Switzerland"
+          }
+        },
+        "trustLine": "Yours with your login · not financial advice"
+      },
+      "pricingTeaser": {
+        "compareLink": "Compare all plans"
+      },
+      "finalCta": {
+        "headline": "Ready for a clear view of your wealth?",
+        "subtitle": "Start free — cash, stocks, Bitcoin, and net worth in your home currency included; history, cost basis and budgets keep their original amounts. Add household budget when you're ready.",
+        "button": "Get started free",
+        "trustLine": "Behind your sign-in"
+      }
+    },
+    "plansPage": {
+      "eyebrow": "Pricing",
+      "ctaFree": "Get started free",
+      "ctaUpgrade": "Start free, upgrade later in your account",
+      "faqTitle": "Before you choose",
+      "helpLink": "More answers in Help",
+      "faq": {
+        "optionalModules": {
+          "q": "Do I need both portfolio and household budget?",
+          "a": "No — use one, both, or start with what you need. Your morning summary shows what you've set up and grows with you."
+        },
+        "missingOnFree": {
+          "q": "What's missing on the free plan?",
+          "a": "No live bank sync, no AI categories, and no AI chat. Morning summary, file import (CSV/CAMT), household budget, and export still work."
+        },
+        "multiCurrency": {
+          "q": "Can I mix EUR, USD, and other currencies?",
+          "a": "Yes. Pick a home currency: EUR by default, or USD, CAD, GBP, CHF or BTC. Live balances in these currencies convert into it for one net-worth number; history, cost basis and budgets keep their original amounts. Pure EUR portfolios work exactly as before."
+        },
+        "bitcoin": {
+          "q": "Does Westara support Bitcoin?",
+          "a": "Yes — Bitcoin is a first-class part of your treasury, not a side crypto tab. Track wallet or exchange balances, see live marks and weight next to cash and equities, and keep keys in your own wallet. Westara never holds your Bitcoin."
+        },
+        "privacy": {
+          "q": "Who can see my financial data?",
+          "a": "We don't sell your data. We don't use your financial data for advertising, ours or anyone else's. Product news by email only if you opt in. Live Open Banking is not Westara-blind: the BaFin-supervised account-information provider sees raw bank lines. Other households never see your numbers. People you invite on a Family plan only see what you share with them. Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy."
+        },
+        "proOrFamily": {
+          "q": "Solo or Family — which fits me?",
+          "a": "Solo is for one person: bank import with AI, AI chat help, and year-end reports — you use it alone. Family adds up to 6 people with their own logins and a shared morning summary — partner, roommate, adult child, or anyone you trust. Me / person / All is a filter, not one shared book."
+        },
+        "whenPaid": {
+          "q": "When do I need a paid plan?",
+          "a": "You start free. Upgrade when you want bank import with AI, AI chat help, or shared access with others. Solo includes a free trial — no credit card required."
+        },
+        "trial": {
+          "q": "Is there a free trial on paid plans?",
+          "a": "Yes, on Solo only. 34 days of Solo, no card, one per new household. Family has no free trial; you can upgrade to Family in your account whenever you're ready. Cancel anytime from your account."
+        },
+        "cancel": {
+          "q": "Can I cancel anytime?",
+          "a": "Yes — cancel anytime from your account. You can always download your information."
+        },
+        "sovereign": {
+          "q": "Can I use it on my own computer?",
+          "a": "Some people run it on their own server at home. Those versions include everything — optional tips to support the project, but no subscription required. Not air-gap: default marks still need the network. Details in Help."
+        }
+      }
+    },
+    "inviteOnly": {
+      "line": "New accounts are by invitation only. Already have access? Sign in below.",
+      "cta": "Request access"
+    },
+    "pricing": {
+      "title": "Plans at a glance",
+      "subtitle": "Start free. Solo: free trial — no credit card.",
+      "teaserLine": "Solo: bank import and AI · Family: share access",
+      "trialLine": "",
+      "trustLine": "Behind your sign-in",
+      "sovereignLine": "Same full app at home — no subscription.",
+      "sovereignBlockTitle": "Your own server",
+      "sovereignBlockBody": "Self-host from source (technical setup); ready-to-run Docker image and Start9 in progress. The same full app, without a subscription gate. Not air-gap: default marks still call Yahoo and CoinGecko when the box has clearnet; live AIS still shares raw lines with the AISP. Optional donations support the project. Help has the honest install path.",
+      "brokerLine": "eToro and broker CSV import",
+      "comparisonTitle": "Compare plans",
+      "comparisonIncluded": "Yes",
+      "comparisonNotIncluded": "No",
+      "comparisonComing": "Coming",
+      "comparisonLimited": "Limited availability",
+      "comparisonUnlimited": "Unlimited",
+      "comparisonSolo": "One person",
+      "comparisonMembers": "Up to {count} people",
+      "comparisonAiMessages": "{count} / month",
+      "footnote": "Final prices. No VAT is charged under Section 19 UStG (German small business scheme). Home-server versions include all features with optional donations. Paid upgrades are managed in your account.",
+      "plans": {
+        "free": {
+          "label": "Free",
+          "jobTitle": "Try it out",
+          "priceLine": "€0",
+          "priceFallback": "€0",
+          "description": "For you alone — portfolio, net worth in your home currency, and household budget; history, cost basis and budgets keep their original amounts",
+          "cta": "Get started free",
+          "includes": {
+            "0": "Morning summary — cash, investments, household",
+            "1": "Household budget & actuals",
+            "2": "File import · export"
+          },
+          "notIncluded": "No live bank sync or AI"
+        },
+        "pro": {
+          "label": "Solo",
+          "jobTitle": "One person",
+          "priceLine": "€12.99/mo · €99/yr",
+          "priceFallback": "€12.99/mo · €99/yr",
+          "yearlySavingsLabel": "Save 36 % yearly",
+          "description": "AI categories and Ask — one person only, no invites. Live bank sync: coming",
+          "badge": "Bank import & AI",
+          "cta": "Start free trial",
+          "comingSoon": "Live bank sync (Open Banking)",
+          "includes": {
+            "0": "Everything in Free",
+            "1": "AI categories & AI chat (Ask)",
+            "2": "Year-end reports"
+          },
+          "highlights": {
+            "0": "Live bank sync (Open Banking)",
+            "1": "One household",
+            "2": "AI chat help & recommendations"
+          }
+        },
+        "family": {
+          "label": "Family",
+          "jobTitle": "Share access with others",
+          "priceLine": "€17.99/mo · €139/yr",
+          "priceFallback": "€17.99/mo · €139/yr",
+          "yearlySavingsLabel": "Save 35 % yearly",
+          "description": "Up to six people with their own logins and a shared morning summary. Me / person / All is a filter, not one shared book",
+          "badge": "Shared access",
+          "cta": "Choose Family",
+          "includes": {
+            "0": "Everything in Solo",
+            "1": "Invite people (up to 6)",
+            "2": "Shared morning summary",
+            "3": "Me / person / All filter — not one shared book"
+          },
+          "highlights": {
+            "0": "Own logins & shared morning summary",
+            "1": "Up to 6 people",
+            "2": "AI chat help & recommendations"
+          }
+        }
+      },
+      "comparison": {
+        "rows": {
+          "max_household_members": "People",
+          "max_ai_messages_month": "AI credits / month",
+          "max_symbols": "Investments",
+          "household_budget": "Household budget & actuals",
+          "household_invites": "Shared morning summary",
+          "two_factor": "Two-factor login (authenticator app)",
+          "budget_intelligence": "Bank import with AI",
+          "bank_open_banking": "Bank connection (read-only)",
+          "ai_chat": "AI chat help",
+          "advanced_reports": "Year-end & performance reports",
+          "data_export": "Export your data"
+        }
+      }
+    },
+    "grokPrivacy": {
+      "title": "What Ask Westara sends",
+      "summary": "Ask Westara is AI chat included on Solo and Family (not on Free). Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
+      "dpaLine": "Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
+      "bullets": {
+        "equities": "Ask Westara uses figures already on screen — holdings, spending, cash by account name. Westara never puts keys or a vault export into the content of an AI request. Anything you type or paste yourself goes to the AI provider as written. IBANs we detect are removed first; this doesn't work in every case",
+        "budget": "Same Me / person / All filter as your money pages. Nothing is written to your books without Confirm",
+        "vault": "Built-in tips still work when chat is off or you've reached your limit"
+      },
+      "footnote": "Not financial advice. If you type private details into chat, later messages may include them — you can clear the chat anytime.",
+      "expand": "Learn more"
+    },
+    "householdInvite": {
+      "loadingAria": "Loading invite",
+      "marketing": {
+        "badge": "Family invitation",
+        "subtitle": "Join your household's shared money view",
+        "bullets": {
+          "shared": "See the same savings and spending picture together",
+          "roles": "Different access levels for each person — full access or view only",
+          "email": "Accept with the email address that received this invite"
+        }
+      },
+      "title": "Family invitation",
+      "titleAccepted": "Welcome",
+      "subtitleReview": "Review your family invitation",
+      "subtitleInvited": "{inviterName} invited you to {householdName}",
+      "subtitleJoined": "You've joined {householdName}",
+      "householdFallback": "the household",
+      "roleLabel": "Your access",
+      "inviteEmailLabel": "Invite email",
+      "errors": {
+        "missingToken": "This invite link looks incomplete.",
+        "notFound": "Invite not found.",
+        "expired": "This invite has expired. Ask the person who invited you for a new one.",
+        "acceptFailed": "Could not accept invite."
+      },
+      "emailMismatch": "Sign in as {email} to accept this invite",
+      "emailLockedHint": "This invitation is for {email}",
+      "goToDashboard": "Go to your summary",
+      "signInToAccept": "Sign in to accept",
+      "createAccount": "Create account",
+      "switchAccount": "Switch account",
+      "acceptInvite": "Accept invite",
+      "joining": "Joining…",
+      "roles": {
+        "owner": "Owner",
+        "admin": "Admin",
+        "member": "Member",
+        "viewer": "View only"
+      }
+    },
+    "sovereignSetup": {
+      "marketing": {
+        "badge": "Runs on your own server",
+        "subtitle": "Your wealth stays on this device — private by design",
+        "bullets": {
+          "local": "Your information stays on your home server",
+          "noPaywall": "No subscription required",
+          "donation": "Optional support for the project — never required"
+        }
+      },
+      "eyebrow": "First-time setup",
+      "title": "Welcome",
+      "subtitle": "Create the main account for this home server. New sign-ups close after setup unless you turn them back on.",
+      "nameLabel": "Your name",
+      "submit": "Launch Westara",
+      "submitting": "Setting things up…",
+      "alreadySetUp": "Already set up?",
+      "errors": {
+        "invalidInput": "Please check your details and try again",
+        "setupFailed": "Setup failed — please try again"
+      }
+    },
+    "oauth": {
+      "continueGoogle": "Continue with Google",
+      "continueApple": "Continue with Apple",
+      "divider": "or"
+    },
+    "errors": {
+      "credentialsSignin": "Email or password didn't match. Please check and try again.",
+      "emailNotVerified": "Please confirm your email before signing in. Check your inbox or request a new link.",
+      "emailNotVerifiedCta": "Open confirmation page / resend email",
+      "rateLimited": "Too many tries. Please wait a few minutes and try again.",
+      "verification": "That sign-in link isn't valid or was already used. Request a new link, then tap the button in the email.",
+      "emailSignin": "Couldn't send the sign-in email. Please try again in a moment.",
+      "accessDenied": "Sign-in wasn't allowed for this account.",
+      "configuration": "Something went wrong on our end. Please try again later.",
+      "signInFailed": "Sign-in failed. Please try again.",
+      "couldNotCreateAccount": "Could not create account",
+      "oauthAccountNotLinked": "This email already has a Westara account. Sign in with email or a sign-in link, then connect Google or Apple in Settings.",
+      "oauthRegistrationClosed": "New accounts are not open right now. If you already have an account, sign in with email or a sign-in link.",
+      "oauthInviteEmailMismatch": "Use the email address this invitation was sent to.",
+      "oauthAppleRelayInvite": "Apple Hide My Email cannot be used to accept this invitation. Sign in or create an account with the invited email.",
+      "oauthEmailUnverified": "That sign-in provider did not share a verified email. Use email and password or a sign-in link.",
+      "oauthDisabled": "Social sign-in is not available.",
+      "oauthLinkRequiresIntent": "Connect this provider from Settings.",
+      "oauthLinkEmailMismatch": "That Google account uses a different email. Sign in with the matching mailbox, or connect Apple Hide My Email from Settings.",
+      "turnstileRequired": "Please complete the verification check and try again.",
+      "turnstileFailed": "Verification failed. Please complete the check again."
+    }
+  }
+}

@@ -1,0 +1,647 @@
+{
+  "auth": {
+    "site": {
+      "footerCancelContracts": "Cancelar contratos aquí",
+      "brandName": "Westara",
+      "footerTagline": "Software · Cloud SaaS · Alemania",
+      "footerCopyright": "© {year} Westara",
+      "footerProductColumn": "Producto",
+      "footerLegalColumn": "Legal",
+      "footerHome": "Resumen",
+      "footerContact": "Contacto",
+      "footerSecurity": "Seguridad",
+      "footerAria": "Pie de página",
+      "cookieSettings": "Ajustes de cookies",
+      "footerPrivacy": "Privacidad",
+      "footerImprint": "Aviso legal",
+      "footerTerms": "Condiciones",
+      "legalLinksNewTabHint": "Se abre en una pestaña nueva",
+      "footerOverview": "Resumen",
+      "footerPlans": "Tarifas",
+      "footerHelp": "Ayuda",
+      "headerCta": "Empezar gratis",
+      "navAria": "Sitio de marketing",
+      "product": "Producto",
+      "plans": "Tarifas",
+      "overview": "Resumen",
+      "help": "Ayuda",
+      "signIn": "Iniciar sesión",
+      "learnMore": "Saber más",
+      "seePlans": "Ver tarifas",
+      "openMenu": "Abrir menú",
+      "closeMenu": "Cerrar menú"
+    },
+    "oauth": {
+      "continueGoogle": "Continuar con Google",
+      "continueApple": "Continuar con Apple",
+      "divider": "o"
+    },
+    "errors": {
+      "oauthAccountNotLinked": "Este correo ya tiene una cuenta de Westara. Inicie sesión con correo o un enlace de acceso y luego conecte Google o Apple en Ajustes.",
+      "oauthRegistrationClosed": "Las cuentas nuevas no están abiertas ahora. Si ya tiene una cuenta, inicie sesión con correo o un enlace de acceso.",
+      "oauthInviteEmailMismatch": "Use la dirección de correo a la que se envió esta invitación.",
+      "oauthAppleRelayInvite": "Ocultar mi correo de Apple no se puede usar para aceptar esta invitación. Inicie sesión o cree una cuenta con el correo invitado.",
+      "oauthEmailUnverified": "Ese proveedor de acceso no compartió un correo verificado. Use correo y contraseña o un enlace de acceso.",
+      "oauthDisabled": "El acceso social no está disponible.",
+      "oauthLinkRequiresIntent": "Conecte este proveedor desde Ajustes.",
+      "oauthLinkEmailMismatch": "Esa cuenta de Google usa otro correo. Inicie sesión con el buzón coincidente o conecte Apple Hide My Email en Ajustes.",
+      "credentialsSignin": "El correo o la contraseña no coinciden. Compruébelos e inténtelo de nuevo.",
+      "emailNotVerified": "Confirme su correo antes de iniciar sesión. Revise la bandeja o solicite un nuevo enlace.",
+      "emailNotVerifiedCta": "Abrir la página de confirmación / reenviar correo",
+      "rateLimited": "Demasiados intentos. Espere unos minutos e inténtelo de nuevo.",
+      "verification": "Ese enlace de acceso no es válido o ya se usó. Solicite uno nuevo y pulse el botón del correo.",
+      "emailSignin": "No se pudo enviar el correo de acceso. Inténtelo de nuevo en un momento.",
+      "accessDenied": "No se permitió el acceso a esta cuenta.",
+      "configuration": "Algo falló de nuestro lado. Inténtelo más tarde.",
+      "signInFailed": "No se pudo iniciar sesión. Inténtelo de nuevo.",
+      "couldNotCreateAccount": "No se pudo crear la cuenta",
+      "turnstileRequired": "Complete la comprobación e inténtelo de nuevo.",
+      "turnstileFailed": "La verificación falló. Complete la comprobación otra vez."
+    },
+    "login": {
+      "forgotPassword": "¿Ha olvidado su contraseña?",
+      "magicIntro": "Le enviaremos un enlace de acceso. Un clic inicia su sesión, sin contraseña.",
+      "sendMagicLink": "Enviar enlace de acceso",
+      "forgotSent": "Le hemos enviado un enlace a {maskedEmail}. Un clic inicia su sesión, sin contraseña. Después puede definir una contraseña nueva.",
+      "forgotSentGeneric": "Le hemos enviado un enlace de acceso. Un clic inicia su sesión, sin contraseña. Después puede definir una contraseña nueva.",
+      "forgotSpamHint": "¿No ha llegado? Mire en la carpeta de spam.",
+      "resendSignInLink": "Enviar de nuevo",
+      "resendSignInLinkIn": "Enviar de nuevo en {seconds}s",
+      "setPasswordBanner": "¿Definir una contraseña nueva?",
+      "setPasswordAction": "Definir contraseña",
+      "dismissSetPassword": "Cerrar",
+      "twoFactor": {
+        "title": "Código de la app de autenticación",
+        "subtitle": "Abra su app de autenticación e introduzca el código de 6 dígitos",
+        "codeLabel": "Código de 6 dígitos",
+        "submit": "Continuar",
+        "submitting": "Verificando…",
+        "useRecovery": "Usar un código de recuperación",
+        "useTotp": "Usar código de la app",
+        "recoveryTitle": "Código de recuperación",
+        "recoverySubtitle": "Introduzca un código de recuperación sin usar",
+        "recoveryLabel": "Código de recuperación",
+        "invalid": "El código no coincide",
+        "signOut": "Usar otra cuenta",
+        "rateLimited": "Demasiados intentos. Espere unos minutos"
+      },
+      "views": {
+        "signin": "Iniciar sesión",
+        "magic": "Acceder con un enlace por correo",
+        "register": "Crear cuenta"
+      },
+      "cardSubtitleRegister": "Unos datos y listo. Elija una contraseña segura (10+ caracteres).",
+      "banners": {
+        "verified": "Correo confirmado — inicie sesión para terminar la configuración",
+        "registered": "Cuenta creada — inicie sesión para continuar"
+      },
+      "signingIn": "Iniciando sesión…",
+      "signInWithMagic": "Acceder con un enlace por correo",
+      "magicSent": "Revise su bandeja de entrada. El enlace es válido 24 horas y solo una vez — pulse el botón del correo, no una vista previa.",
+      "magicInboxHint": "Si no llega, revise spam o promociones",
+      "sendAnotherLink": "Enviar otro enlace",
+      "usePasswordInstead": "Usar contraseña",
+      "sending": "Enviando…",
+      "creatingAccount": "Creando la cuenta…",
+      "createAccount": "Crear cuenta",
+      "alreadyHaveAccount": "¿Ya tiene una cuenta? Iniciar sesión",
+      "newHere": "¿Primera vez aquí?",
+      "createAnAccount": "Crear una cuenta",
+      "needAccount": "¿Necesita una cuenta?",
+      "createOne": "Crear una"
+    },
+    "marketing": {
+      "brand": {
+        "badge": "Su gestor patrimonial personal",
+        "title": "Westara",
+        "headline": "Cartera, presupuesto, efectivo — una mirada clara.",
+        "subtitle": "¿Sigue saltando entre el banco y las hojas de cálculo?\nUn resumen privado por la mañana para todo.",
+        "bullets": {
+          "briefing": "Efectivo, depósitos y Bitcoin — un resumen por la mañana",
+          "yearPlan": "Patrimonio en su divisa base — los saldos en vivo se convierten; el historial, el coste de adquisición y los presupuestos conservan sus importes originales",
+          "private": "Importe o anote — el SaaS alemán reúne las cuentas en su resumen privado"
+        },
+        "trustStrip": "Tras su acceso",
+        "trustFootnote": "Almacenamiento seguro · no es asesoramiento financiero",
+        "grokPrivacyLink": "Qué envía Preguntar a Westara"
+      },
+      "signUp": {
+        "badge": "Bienvenido",
+        "subtitle": "Gratis para empezar",
+        "bullets": {
+          "freePlan": "Gratis: un resumen sereno por la mañana — cartera (incluido Bitcoin), patrimonio en su divisa base y presupuesto familiar. El historial, el coste de adquisición y los presupuestos conservan sus importes originales.",
+          "euVault": "Tras su acceso, con verificación en dos pasos opcional.",
+          "familyPlan": "Tarifa Familia cuando quiera compartir el acceso con otras personas"
+        }
+      },
+      "freePlanLine": "Gratis: un resumen sereno por la mañana — cartera (incluido Bitcoin), patrimonio en su divisa base y presupuesto familiar. El historial, el coste de adquisición y los presupuestos conservan sus importes originales.",
+      "grokOptionalLine": "La ayuda por chat es opcional — la aplicación funciona perfectamente por sí sola",
+      "accountSourceChips": {
+        "0": "Efectivo del banco",
+        "1": "Depósito de cartera",
+        "2": "Monedero BTC"
+      }
+    },
+    "bridgePreview": {
+      "eyebrow": "Su resumen de la mañana",
+      "title": "Patrimonio e inversiones",
+      "subtitle": "Qué se movió por la noche — claro, en un solo lugar",
+      "caption": "Vista de ejemplo — solo cartera, solo hogar, o ambos en su resumen de la mañana",
+      "sampleBadge": "Ejemplo",
+      "sampleBadgeAria": "Cifras de ejemplo — no son datos de una cuenta real",
+      "heroMergedCaption": "Una mirada clara antes de que empiece el día",
+      "ariaLabel": "Ejemplo de resumen patrimonial con acciones de muestra, efectivo bancario, Bitcoin y totales en varias divisas",
+      "homeCurrencyBadge": "Base {currency}",
+      "homeCurrencyAria": "Totales en {currency}",
+      "holdingsEyebrow": "Posiciones",
+      "holdingsTitle": "Composición de la cartera",
+      "holdingsSubtitle": "Acciones, Bitcoin y efectivo por peso",
+      "holdingsAria": "Ejemplo de composición de cartera por tipo de activo",
+      "allocation": {
+        "equity": "Acciones",
+        "us_equity": "Cotizadas en EE. UU.",
+        "eu_equity": "Cotizadas en Europa",
+        "bitcoin": "Bitcoin",
+        "cash": "Banco y efectivo"
+      }
+    },
+    "householdPreview": {
+      "eyebrow": "Gastos del hogar",
+      "title": "Gastos de este mes",
+      "subtitle": "Ingresos, facturas y gastos del día a día — cómo va el mes",
+      "caption": "Vista de ejemplo — la suya se actualiza al anotar gastos",
+      "sampleBadge": "Ejemplo",
+      "sampleBadgeAria": "Cifras de ejemplo — no son datos de una cuenta real",
+      "ariaLabel": "Ejemplo de presupuesto familiar con ingresos, gastos y categorías de muestra",
+      "categoriesTitle": "Por categoría",
+      "kpis": {
+        "income": "Ingresos",
+        "spent": "Gastado",
+        "net": "Queda este mes",
+        "planUsed": "Del plan"
+      },
+      "kpiHints": {
+        "incomePlanned": "Plan {amount}",
+        "spentPlanned": "Plan {amount}",
+        "netPlanned": "Plan {amount}",
+        "categories": "{count} categorías"
+      },
+      "mood": {
+        "title": "En el plan",
+        "message": "El gasto encaja con su plan"
+      },
+      "categories": {
+        "rent": "Alquiler",
+        "groceries": "Alimentación",
+        "transport": "Transporte",
+        "childcare": "Guardería y colegio"
+      },
+      "categoryMeta": {
+        "share": "{pct} % del gasto · plan {amount}",
+        "planUsed": "{pct} % del plan"
+      }
+    },
+    "confirmSignIn": {
+      "title": "Confirmar el acceso",
+      "description": "Algunas aplicaciones de correo abren los enlaces antes que usted y pueden invalidar un enlace de un solo uso. Pulse el botón para terminar de iniciar sesión.",
+      "signingInAs": "Iniciando sesión como {email}",
+      "complete": "Completar el acceso",
+      "invalidLink": "Este enlace de acceso está incompleto o ha caducado. Solicite uno nuevo en la página de inicio de sesión.",
+      "backToLogin": "Volver a iniciar sesión"
+    },
+    "form": {
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "displayName": "Su nombre",
+      "emailPlaceholder": "Introduzca su correo…",
+      "passwordPlaceholder": "Introduzca su contraseña…",
+      "namePlaceholder": "Introduzca su nombre…",
+      "passwordMinPlaceholder": "Elija una contraseña (10+ caracteres)…",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña",
+      "accountLabel": "Cuenta",
+      "turnstileTrust": "Comprobación de seguridad de su cuenta",
+      "turnstileVerified": "Verificado — puede continuar",
+      "turnstileRetry": "Complete la comprobación para continuar",
+      "passwordReqsAria": "Requisitos de contraseña",
+      "passwordReqs": {
+        "minLength": "Al menos 10 caracteres",
+        "notCommon": "No es una contraseña habitual",
+        "notEmailLocal": "No contiene su nombre de correo"
+      },
+      "validation": {
+        "emailInvalid": "Introduzca un correo válido",
+        "passwordRequired": "La contraseña es obligatoria",
+        "passwordMin": "Al menos 10 caracteres",
+        "nameRequired": "El nombre es obligatorio"
+      }
+    },
+    "signUp": {
+      "title": "Cree su cuenta",
+      "cardSubtitle": "Una confirmación rápida por correo — y listo",
+      "closedTitle": "Registro cerrado",
+      "closedDescription": "Ahora mismo no hay altas nuevas. Si ya tiene acceso, inicie sesión abajo.",
+      "alreadyHaveAccount": "¿Ya tiene una cuenta?",
+      "notesConsentLabel": "Sí, envíame notas ocasionales de Westara por correo: novedades del producto, consejos y conocimiento sobre el patrimonio familiar. No hace falta para mi cuenta. Puedo darme de baja en cualquier momento en mi perfil o con el enlace de cada correo. Más en la [política de privacidad].",
+      "notesConsentHint": "Puede darse de baja cuando quiera · no hace falta para usar la cuenta"
+    },
+    "verifyEmail": {
+      "badge": "Ya casi",
+      "setupEyebrow": "Un paso más",
+      "headline": "Ya casi",
+      "reassurance": "Revise su bandeja una vez — su resumen en vivo estará listo en aproximadamente un minuto",
+      "stepHint": "Siguientes pasos",
+      "stepsLabel": "Siguientes pasos",
+      "marketingSubtitle": "Una confirmación rápida — luego una configuración breve",
+      "titlePending": "Confirme su correo",
+      "titleVerified": "Todo listo",
+      "subtitlePending": "Si esta dirección puede recibir correo, enviamos un mensaje con los siguientes pasos.",
+      "subtitleVerified": "Inicie sesión a continuación — luego una configuración breve",
+      "inboxHint": "Si no llega, revise spam o promociones",
+      "verifying": "Confirmando su correo…",
+      "resend": "Enviar el correo de nuevo",
+      "continueSignIn": "Continuar e iniciar sesión",
+      "backSignIn": "Volver a iniciar sesión",
+      "verificationFailed": "Ese enlace caducó o no es válido. Solicite uno nuevo abajo.",
+      "resendFailed": "No se pudo enviar ahora. Espere un momento e inténtelo de nuevo.",
+      "emailSent": "Si tenemos esta dirección, un nuevo correo está en camino",
+      "missingEmail": "Abra el enlace de confirmación de su correo — incluye su dirección",
+      "missingEmailHint": "¿Sin enlace? Vuelva a iniciar sesión o cree una cuenta si aún no se ha registrado",
+      "goSignUp": "Crear una cuenta",
+      "confirmCta": "Confirmar correo",
+      "steps": {
+        "confirmLink": "Abra el mensaje que enviamos a esta dirección",
+        "signIn": "Inicie sesión en su cuenta",
+        "setup": "Configuración rápida (~1 min)",
+        "openBridge": "Abra el resumen"
+      }
+    },
+    "loginPage": {
+      "headline": "Iniciar sesión",
+      "subtitle": "Bienvenido de nuevo",
+      "trustWhisper": "Tras su acceso"
+    },
+    "authConversion": {
+      "loginBrand": {
+        "aria": "Bienvenido de nuevo a Westara",
+        "eyebrow": "Su gestor patrimonial",
+        "headline": "Haga crecer su patrimonio. Controle el presupuesto.",
+        "subtitle": "Cartera · ingresos · gastos"
+      },
+      "signUpBrand": {
+        "aria": "Empiece con Westara",
+        "eyebrow": "Su gestor patrimonial",
+        "headline": "Haga crecer su patrimonio. Controle el presupuesto.",
+        "subtitle": "Cartera · ingresos · gastos"
+      }
+    },
+    "landing": {
+      "hero": {
+        "seeHowItWorks": "Cómo funciona",
+        "trialLine": "Prueba gratis · sin tarjeta",
+        "microLine": "Verificación en dos pasos opcional",
+        "proofAria": "Qué incluye la tarifa Gratis",
+        "proofPills": {
+          "0": "Patrimonio en divisa base",
+          "1": "Historial, coste de adquisición y presupuestos en importes originales",
+          "2": "Bitcoin en el patrimonio"
+        }
+      },
+      "privacyVault": {
+        "title": "Tras su acceso.",
+        "subtitle": "Tras su acceso, con verificación en dos pasos opcional.",
+        "pillars": {
+          "0": {
+            "title": "Su acceso, sus datos",
+            "description": "Cartera, gastos y saldos se quedan en su cuenta. Los demás solo ven lo que usted invite a ver."
+          },
+          "1": {
+            "title": "Tras su acceso",
+            "description": "Tras su acceso. Otros hogares nunca ven sus cifras."
+          },
+          "2": {
+            "title": "Usted elige qué ve la IA",
+            "description": "La ayuda por chat es opcional; los consejos integrados funcionan sin ella. Sus datos se almacenan en la UE. Cuando hace una pregunta en el chat, y automáticamente en algunas funciones de IA (p. ej., al clasificar nuevos movimientos bancarios o en el resumen diario de la lista de seguimiento), enviamos los datos necesarios para esa tarea a un proveedor de IA en EE. UU. Encontrará los detalles en nuestra política de privacidad."
+          }
+        },
+        "helpLink": "Cómo protegemos sus datos",
+        "footnote": "No es asesoramiento financiero · Exporte o elimine sus datos cuando quiera"
+      },
+      "paths": {
+        "title": "En tres pasos",
+        "subtitle": "De cero a un resumen claro por la mañana",
+        "steps": {
+          "0": {
+            "title": "Cree su cuenta",
+            "body": "Un registro breve y una confirmación por correo"
+          },
+          "1": {
+            "title": "Traiga sus cifras",
+            "body": "Importe un depósito, anote gastos — o ambos, en el orden que prefiera"
+          },
+          "2": {
+            "title": "Abra su resumen de la mañana",
+            "body": "Efectivo, inversiones, Bitcoin y presupuesto en una vista privada"
+          }
+        },
+        "proofLabel": "Inversiones y hogar — cuando usted quiera",
+        "portfolio": {
+          "title": "Inversiones",
+          "description": "Importe y anote operaciones — vea la composición y pregunte por qué se movió una cifra"
+        },
+        "household": {
+          "title": "Hogar",
+          "description": "Plan anual y gasto real — claro por sí solo, con o sin cartera"
+        },
+        "footnote": "Empiece por las inversiones, el hogar o ambos — el resumen los une cuando usted quiera"
+      },
+      "benefits": {
+        "title": "Un lugar claro para el día a día",
+        "subtitle": "Inversiones y hogar siguen independientes — el patrimonio en su divisa base y Bitcoin encajan cuando su vida lo hace. El historial, el coste de adquisición y los presupuestos conservan sus importes originales."
+      },
+      "household": {
+        "title": "Presupuesto familiar que encaja con el día a día",
+        "subtitle": "Planifique el año con palabras claras, anote lo que gasta y vea dónde está — opcional, incluso sin cartera",
+        "features": {
+          "0": {
+            "title": "Presupuesto anual",
+            "description": "Fije objetivos de ingresos y gastos por categoría — sin fórmulas de hoja de cálculo"
+          },
+          "1": {
+            "title": "Seguimiento del gasto real",
+            "description": "Anote compras y facturas; vea plan frente a real con palabras que entiende."
+          },
+          "2": {
+            "title": "Extracto bancario e IA",
+            "description": "Suba un extracto — la IA categoriza y ordena los movimientos. Sin hojas de cálculo ni horas tecleando cifras."
+          }
+        }
+      },
+      "audience": {
+        "title": "Hecho para usted",
+        "subtitle": "Una cuenta o compartida — usted elige",
+        "solo": {
+          "title": "Solo usted",
+          "description": "Gratis para empezar — solo cartera, solo presupuesto familiar, o ambos, como prefiera"
+        },
+        "family": {
+          "title": "Compartir el acceso",
+          "description": "Invite a otras personas a la misma imagen clara — pareja, compañero de piso, un hijo adulto o quien usted confíe. Cambie de tarifa cuando necesite más plazas o más ayuda."
+        },
+        "eu": {
+          "title": "Hecho para Europa",
+          "description": "Pensado para la privacidad — sus datos se quedan seguros y usted decide si quiere ayuda por chat con IA"
+        }
+      },
+      "socialProof": {
+        "title": "Lo que cuentan quienes ya lo usan",
+        "subtitle": "Quienes buscaban claridad sin otra hoja de cálculo",
+        "quotes": {
+          "0": {
+            "text": "Por fin veo el depósito, la cuenta corriente y el BTC juntos — sin Excel",
+            "attribution": "Usuario inicial, Alemania"
+          },
+          "1": {
+            "text": "Solo usamos el presupuesto del hogar. Plan anual y real — por fin con nuestras palabras.",
+            "attribution": "Usuaria inicial, Austria"
+          },
+          "2": {
+            "text": "Sueldo en EUR, depósito en USD, un poco de Bitcoin — una cifra en la que confío por la mañana",
+            "attribution": "Usuario inicial, Suiza"
+          }
+        },
+        "trustLine": "Solo con su acceso · no es asesoramiento financiero"
+      },
+      "pricingTeaser": {
+        "compareLink": "Comparar todas las tarifas"
+      },
+      "finalCta": {
+        "headline": "¿Quiere ver su patrimonio con claridad?",
+        "subtitle": "Empiece gratis — efectivo, acciones, Bitcoin y patrimonio en su divisa base incluidos; el historial, el coste de adquisición y los presupuestos conservan sus importes originales. Añada el presupuesto familiar cuando quiera.",
+        "button": "Empezar gratis",
+        "trustLine": "Tras su acceso"
+      }
+    },
+    "plansPage": {
+      "eyebrow": "Precios",
+      "ctaFree": "Empezar gratis",
+      "ctaUpgrade": "Empiece gratis, mejore la tarifa después en su cuenta",
+      "faqTitle": "Antes de elegir",
+      "helpLink": "Más respuestas en Ayuda",
+      "faq": {
+        "optionalModules": {
+          "q": "¿Necesito cartera y presupuesto familiar?",
+          "a": "No — use uno, ambos o empiece por lo que necesite. El resumen de la mañana muestra lo que haya configurado y crece con usted."
+        },
+        "missingOnFree": {
+          "q": "¿Qué falta en la tarifa Gratis?",
+          "a": "Sin invitaciones, sin importación bancaria con piloto automático de IA, ni ayuda por chat. El resumen de la mañana, la cartera (incluido Bitcoin), los totales en varias divisas, el presupuesto familiar y la exportación siguen disponibles."
+        },
+        "multiCurrency": {
+          "q": "¿Puedo mezclar EUR, USD y otras divisas?",
+          "a": "Sí. Elija una divisa base: EUR por defecto, o USD, CAD, GBP, CHF o BTC. Los saldos en vivo en estas divisas se convierten a ella para una sola cifra de patrimonio; el historial, el coste de adquisición y los presupuestos conservan sus importes originales. Las carteras solo en EUR funcionan como siempre."
+        },
+        "bitcoin": {
+          "q": "¿Westara admite Bitcoin?",
+          "a": "Sí — Bitcoin forma parte de su patrimonio, no de una pestaña aparte de cripto. Siga saldos de monedero o de exchange, vea precios en vivo y el peso junto al efectivo y las acciones, y conserve las claves en su monedero. Westara nunca custodia su Bitcoin."
+        },
+        "privacy": {
+          "q": "¿Quién puede ver mis datos financieros?",
+          "a": "No vendemos sus datos. No utilizamos sus datos financieros para publicidad, ni propia ni de terceros. Solo recibe novedades del producto por correo electrónico si da su consentimiento. Otros hogares no ven sus cifras. Las personas que invite en la tarifa Familia solo ven lo que usted comparta. Sus datos se almacenan en la UE. Cuando hace una pregunta en el chat, y automáticamente en algunas funciones de IA (p. ej., al clasificar nuevos movimientos bancarios o en el resumen diario de la lista de seguimiento), enviamos los datos necesarios para esa tarea a un proveedor de IA en EE. UU. Encontrará los detalles en nuestra política de privacidad."
+        },
+        "proOrFamily": {
+          "q": "¿Solo o Familia — cuál me conviene?",
+          "a": "Solo es para una persona: importación bancaria con IA, ayuda por chat e informes de fin de año — lo usa usted solo. Familia añade hasta 6 personas con acceso propio y un resumen de la mañana compartido — pareja, compañero de piso, un hijo adulto o quien usted confíe. Yo / persona / Todos es un filtro, no un libro común."
+        },
+        "whenPaid": {
+          "q": "¿Cuándo necesito una tarifa de pago?",
+          "a": "Empiece gratis. Pase a una tarifa de pago cuando quiera importación bancaria con IA, ayuda por chat o acceso compartido. Solo incluye una prueba gratis — sin tarjeta."
+        },
+        "trial": {
+          "q": "¿Hay prueba gratis en las tarifas de pago?",
+          "a": "Sí, solo en Solo. 34 días de Solo, sin tarjeta, una por hogar nuevo. Familia no tiene prueba gratis; puede cambiar a Familia en su cuenta en cualquier momento. Cancele cuando quiera desde su cuenta."
+        },
+        "cancel": {
+          "q": "¿Puedo cancelar en cualquier momento?",
+          "a": "Sí — cancele cuando quiera desde su cuenta. Siempre puede descargar su información."
+        },
+        "sovereign": {
+          "q": "¿Puedo usarlo en mi propio ordenador?",
+          "a": "Algunas personas lo ejecutan en un servidor en casa. Esas versiones lo incluyen todo — propinas opcionales para apoyar el proyecto, pero sin suscripción."
+        }
+      }
+    },
+    "inviteOnly": {
+      "line": "Las cuentas nuevas son solo por invitación aquí. ¿Ya tiene acceso? Inicie sesión abajo.",
+      "cta": "Solicitar acceso"
+    },
+    "pricing": {
+      "title": "Tarifas de un vistazo",
+      "subtitle": "Empiece gratis. Solo: prueba gratis — sin tarjeta.",
+      "teaserLine": "Solo: importación bancaria e IA · Familia: acceso compartido",
+      "trialLine": "",
+      "trustLine": "Tras su acceso",
+      "sovereignLine": "La misma aplicación completa en casa, sin suscripción.",
+      "sovereignBlockTitle": "Su propio servidor",
+      "sovereignBlockBody": "Autoalojamiento desde el código fuente (configuración técnica); imagen Docker lista para usar y Start9 en desarrollo. La misma aplicación completa, sin muro de pago. No es air-gap: las marcas por defecto siguen llamando a Yahoo y CoinGecko cuando hay clearnet; el AIS en vivo sigue compartiendo las líneas brutas con el AISP. Las donaciones son opcionales. La Ayuda tiene el camino de instalación honesto.",
+      "brokerLine": "eToro e importación CSV de bróker",
+      "comparisonTitle": "Comparar tarifas",
+      "comparisonIncluded": "Sí",
+      "comparisonNotIncluded": "No",
+      "comparisonComing": "Próximamente",
+      "comparisonLimited": "disponibilidad limitada",
+      "comparisonUnlimited": "Ilimitado",
+      "comparisonSolo": "Una persona",
+      "comparisonMembers": "Hasta {count} personas",
+      "comparisonAiMessages": "{count} / mes",
+      "footnote": "Las versiones en servidor doméstico incluyen todas las funciones; las donaciones son opcionales. Las mejoras de pago se gestionan en su cuenta.",
+      "plans": {
+        "free": {
+          "label": "Gratis",
+          "jobTitle": "Para empezar",
+          "priceLine": "0 €",
+          "priceFallback": "0 €",
+          "description": "Para usted solo — cartera, patrimonio en su divisa base y presupuesto familiar; el historial, el coste de adquisición y los presupuestos conservan sus importes originales",
+          "cta": "Empezar gratis",
+          "includes": {
+            "0": "Resumen de la mañana — efectivo, acciones, totales en varias divisas",
+            "1": "Presupuesto del hogar y gasto real",
+            "2": "Exporte sus datos"
+          },
+          "notIncluded": "Sin invitaciones, importación bancaria con IA ni ayuda por chat"
+        },
+        "pro": {
+          "label": "Solo",
+          "jobTitle": "Una persona",
+          "priceLine": "12,99 €/mes · 99 €/año",
+          "priceFallback": "12,99 €/mes · 99 €/año",
+          "yearlySavingsLabel": "Ahorre un 36 % al año",
+          "description": "Más inversiones, importación bancaria con IA y ayuda por chat — una sola persona — sin invitaciones",
+          "badge": "Con IA",
+          "cta": "Probar gratis",
+          "comingSoon": "Sincronización bancaria en vivo (Open Banking)",
+          "includes": {
+            "0": "Todo lo de Gratis",
+            "1": "Importación bancaria y piloto automático con IA",
+            "2": "Ayuda por chat, análisis e informes de fin de año"
+          },
+          "highlights": {
+            "0": "Sincronización bancaria en vivo (Open Banking)",
+            "1": "Un hogar",
+            "2": "Ayuda por chat y recomendaciones"
+          }
+        },
+        "family": {
+          "label": "Familia",
+          "jobTitle": "Compartir el acceso",
+          "priceLine": "17,99 €/mes · 139 €/año",
+          "priceFallback": "17,99 €/mes · 139 €/año",
+          "yearlySavingsLabel": "Ahorre un 35 % al año",
+          "description": "Hasta seis personas con acceso propio y un resumen de la mañana compartido. Yo / persona / Todos es un filtro, no un libro común",
+          "badge": "Acceso compartido",
+          "cta": "Elegir Familia",
+          "includes": {
+            "0": "Todo lo de Solo",
+            "1": "Invitar personas (hasta 6)",
+            "2": "Acceso propio y resumen de la mañana compartido",
+            "3": "Filtro Yo / persona / Todos — no un libro común"
+          },
+          "highlights": {
+            "0": "Acceso propio y resumen de la mañana compartido",
+            "1": "Hasta 6 personas",
+            "2": "Ayuda por chat y recomendaciones"
+          }
+        }
+      },
+      "comparison": {
+        "rows": {
+          "max_household_members": "Personas en el hogar",
+          "max_ai_messages_month": "Créditos de IA / mes",
+          "max_symbols": "Inversiones",
+          "household_budget": "Presupuesto del hogar y real",
+          "household_invites": "Invitar personas",
+          "two_factor": "Inicio de sesión en dos pasos (app de autenticación)",
+          "budget_intelligence": "Importación bancaria con IA",
+          "bank_open_banking": "Conexión bancaria (solo lectura)",
+          "ai_chat": "Ayuda por chat de IA",
+          "advanced_reports": "Informes de fin de año y de rendimiento",
+          "data_export": "Exportar sus datos"
+        }
+      }
+    },
+    "grokPrivacy": {
+      "title": "Qué envía Preguntar a Westara",
+      "summary": "La ayuda por chat (IA) está incluida en Solo y Familia, no en Gratis. Sus datos se almacenan en la UE. Cuando hace una pregunta en el chat, y automáticamente en algunas funciones de IA (p. ej., al clasificar nuevos movimientos bancarios o en el resumen diario de la lista de seguimiento), enviamos los datos necesarios para esa tarea a un proveedor de IA en EE. UU. Encontrará los detalles en nuestra política de privacidad.",
+      "dpaLine": "Sus datos se almacenan en la UE. Cuando hace una pregunta en el chat, y automáticamente en algunas funciones de IA (p. ej., al clasificar nuevos movimientos bancarios o en el resumen diario de la lista de seguimiento), enviamos los datos necesarios para esa tarea a un proveedor de IA en EE. UU. Encontrará los detalles en nuestra política de privacidad.",
+      "bullets": {
+        "equities": "Preguntar a Westara usa las cifras que ya ve en pantalla — posiciones, gastos, efectivo por nombre de cuenta. Westara nunca incluye claves ni una exportación del archivo en el contenido de una solicitud de IA. Lo que usted escriba o pegue llega al proveedor de IA tal cual. Los IBAN que reconocemos se eliminan antes; esto no funciona en todos los casos",
+        "budget": "El mismo filtro Yo / persona / Todos que en sus páginas de dinero. Nada se escribe en sus libros sin Confirmar",
+        "vault": "Los consejos integrados siguen funcionando si el chat está apagado o ha llegado al límite"
+      },
+      "footnote": "No es asesoramiento financiero. Si escribe datos privados en el chat, los mensajes siguientes pueden incluirlos — puede borrar el chat cuando quiera.",
+      "expand": "Saber más"
+    },
+    "householdInvite": {
+      "loadingAria": "Cargando la invitación",
+      "marketing": {
+        "badge": "Invitación familiar",
+        "subtitle": "Únase a la vista compartida del dinero de su hogar",
+        "bullets": {
+          "shared": "Vean juntos la misma imagen de ahorro y gasto",
+          "roles": "Distintos niveles de acceso para cada persona — acceso completo o solo consulta",
+          "email": "Acepte con el correo que recibió esta invitación"
+        }
+      },
+      "title": "Invitación familiar",
+      "titleAccepted": "Bienvenido",
+      "subtitleReview": "Revise su invitación familiar",
+      "subtitleInvited": "{inviterName} le ha invitado a {householdName}",
+      "subtitleJoined": "Se ha unido a {householdName}",
+      "householdFallback": "el hogar",
+      "roleLabel": "Su acceso",
+      "inviteEmailLabel": "Correo de la invitación",
+      "errors": {
+        "missingToken": "Este enlace de invitación parece incompleto.",
+        "notFound": "Invitación no encontrada.",
+        "expired": "Esta invitación ha caducado. Pida una nueva a quien le invitó.",
+        "acceptFailed": "No se pudo aceptar la invitación."
+      },
+      "emailMismatch": "Inicie sesión como {email} para aceptar esta invitación",
+      "emailLockedHint": "Esta invitación es para {email}",
+      "goToDashboard": "Ir a su resumen",
+      "signInToAccept": "Inicie sesión para aceptar",
+      "createAccount": "Crear cuenta",
+      "switchAccount": "Cambiar de cuenta",
+      "acceptInvite": "Aceptar invitación",
+      "joining": "Uniéndose…",
+      "roles": {
+        "owner": "Titular",
+        "admin": "Admin",
+        "member": "Miembro",
+        "viewer": "Solo consulta"
+      }
+    },
+    "sovereignSetup": {
+      "marketing": {
+        "badge": "Funciona en su propio servidor",
+        "subtitle": "Su patrimonio se queda en este dispositivo — privado por diseño",
+        "bullets": {
+          "local": "Su información se queda en su servidor de casa",
+          "noPaywall": "Sin suscripción",
+          "donation": "Apoyo opcional al proyecto — nunca obligatorio"
+        }
+      },
+      "eyebrow": "Primera configuración",
+      "title": "Bienvenido",
+      "subtitle": "Cree la cuenta principal de este servidor de casa. Tras la configuración se cierran las altas nuevas, salvo que las vuelva a activar.",
+      "nameLabel": "Su nombre",
+      "submit": "Iniciar Westara",
+      "submitting": "Configurando…",
+      "alreadySetUp": "¿Ya está configurado?",
+      "errors": {
+        "invalidInput": "Compruebe sus datos e inténtelo de nuevo",
+        "setupFailed": "La configuración falló — inténtelo de nuevo"
+      }
+    }
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "auth": {
+    "marketing": {
+      "signUp": {
+        "badge": "Bienvenue",
+        "subtitle": "Gratuit pour commencer · protégé en Allemagne.",
+        "bullets": {
+          "freePlan": "Gratuit : aperçu du matin — portefeuille (dont Bitcoin), totaux multi-devises et budget du foyer.",
+          "euVault": "Protégé en Allemagne — uniquement avec votre connexion ; ni vendu, ni partagé",
+          "familyPlan": "Offre Famille, le jour où vous voulez partager l’accès"
+        }
+      },
+      "grokOptionalLine": "L’aide par chat est facultative — l’application fonctionne très bien seule."
+    },
+    "bridgePreview": {
+      "homeCurrencyBadge": "Base {currency}",
+      "homeCurrencyAria": "Totaux en {currency}",
+      "sampleBadge": "Exemple",
+      "sampleBadgeAria": "Chiffres d’exemple, à titre illustratif — pas les données d’un compte réel"
+    },
+    "householdPreview": {
+      "kpiHints": {
+        "incomePlanned": "Plan {amount}",
+        "spentPlanned": "Plan {amount}",
+        "netPlanned": "Plan {amount}",
+        "categories": "{count} catégories"
+      },
+      "categoryMeta": {
+        "share": "{pct} % des dépenses · plan {amount}",
+        "planUsed": "{pct} % du plan utilisé"
+      },
+      "sampleBadge": "Exemple",
+      "sampleBadgeAria": "Chiffres d’exemple, à titre illustratif — pas les données d’un compte réel"
+    },
+    "confirmSignIn": {
+      "title": "Confirmer la connexion",
+      "description": "Certaines applications de messagerie ouvrent les liens avant vous et peuvent invalider un lien à usage unique. Utilisez le bouton ci-dessous pour terminer la connexion.",
+      "signingInAs": "Connexion en tant que {email}",
+      "complete": "Terminer la connexion",
+      "invalidLink": "Ce lien de connexion est incomplet ou a expiré. Demandez-en un nouveau depuis la page de connexion.",
+      "backToLogin": "Retour à la connexion"
+    },
+    "form": {
+      "email": "E-mail",
+      "password": "Mot de passe",
+      "displayName": "Votre nom",
+      "emailPlaceholder": "Saisissez votre e-mail…",
+      "passwordPlaceholder": "Saisissez votre mot de passe…",
+      "namePlaceholder": "Saisissez votre nom…",
+      "passwordMinPlaceholder": "Choisissez un mot de passe (10 caractères ou plus)…",
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe",
+      "accountLabel": "Compte",
+      "turnstileTrust": "Vérification de sécurité pour votre compte",
+      "turnstileVerified": "Vérifié — vous pouvez continuer",
+      "turnstileRetry": "Veuillez terminer la vérification pour continuer",
+      "validation": {
+        "emailInvalid": "Saisissez une adresse e-mail valide",
+        "passwordRequired": "Le mot de passe est requis",
+        "passwordMin": "Au moins 10 caractères",
+        "nameRequired": "Le nom est requis"
+      },
+      "passwordReqsAria": "Exigences du mot de passe",
+      "passwordReqs": {
+        "minLength": "Au moins 10 caractères",
+        "notCommon": "Pas un mot de passe courant",
+        "notEmailLocal": "Ne contient pas votre identifiant e-mail"
+      }
+    },
+    "login": {
+      "views": {
+        "signin": "Se connecter",
+        "magic": "Se connecter par lien e-mail",
+        "register": "Créer un compte"
+      },
+      "cardSubtitleRegister": "Quelques informations, et c’est parti. Choisissez un mot de passe solide (10 caractères ou plus).",
+      "banners": {
+        "verified": "E-mail confirmé — connectez-vous pour terminer la configuration.",
+        "registered": "Compte créé — connectez-vous pour continuer."
+      },
+      "signingIn": "Connexion…",
+      "signInWithMagic": "Se connecter par lien e-mail",
+      "magicIntro": "Nous vous enverrons un lien de connexion à usage unique",
+      "magicSent": "Vérifiez votre boîte de réception. Le lien est valable 24 h et ne fonctionne qu’une fois — utilisez le bouton dans l’e-mail, pas un aperçu.",
+      "magicInboxHint": "S’il n’arrive pas, vérifiez les indésirables ou les promotions",
+      "sendAnotherLink": "Envoyer un autre lien",
+      "usePasswordInstead": "Utiliser le mot de passe",
+      "sendMagicLink": "Envoyer le lien e-mail",
+      "sending": "Envoi…",
+      "creatingAccount": "Création du compte…",
+      "createAccount": "Créer un compte",
+      "alreadyHaveAccount": "Vous avez déjà un compte ? Se connecter",
+      "newHere": "Nouveau ici ?",
+      "createAnAccount": "Créer un compte",
+      "needAccount": "Besoin d’un compte ?",
+      "createOne": "En créer un"
+    },
+    "signUp": {
+      "title": "Créez votre compte",
+      "cardSubtitle": "Une confirmation e-mail rapide — puis c’est parti.",
+      "closedTitle": "Inscriptions fermées",
+      "closedDescription": "Les nouveaux comptes ne sont pas ouverts pour le moment. Si vous avez déjà accès, connectez-vous ci-dessous.",
+      "alreadyHaveAccount": "Vous avez déjà un compte ?",
+      "notesConsentLabel": "Oui, envoyez-moi de temps à autre des notes de Westara par e-mail : actualités du produit, conseils et savoir-faire sur le patrimoine familial. Ce n’est pas nécessaire pour mon compte. Je peux me désabonner à tout moment dans mon profil ou avec le lien de chaque e-mail. Plus dans la [politique de confidentialité].",
+      "notesConsentHint": "Désinscription à tout moment · pas nécessaire pour le compte"
+    },
+    "verifyEmail": {
+      "badge": "Plus qu’une étape",
+      "setupEyebrow": "Il reste une étape",
+      "headline": "Plus qu’une étape",
+      "reassurance": "Vérifiez votre boîte une fois — votre aperçu en direct arrive en environ une minute.",
+      "stepHint": "Et ensuite",
+      "stepsLabel": "Et ensuite",
+      "marketingSubtitle": "Une confirmation rapide — puis une courte configuration.",
+      "titlePending": "Confirmez votre e-mail",
+      "titleVerified": "Tout est prêt",
+      "subtitlePending": "Si cette adresse peut recevoir des e-mails, nous avons envoyé un message avec la suite.",
+      "subtitleVerified": "Connectez-vous ensuite — puis une courte configuration.",
+      "inboxHint": "S’il n’arrive pas, vérifiez les indésirables ou les promotions",
+      "verifying": "Confirmation de votre e-mail…",
+      "resend": "Renvoyer l’e-mail",
+      "continueSignIn": "Continuer vers la connexion",
+      "backSignIn": "Retour à la connexion",
+      "verificationFailed": "Ce lien a expiré ou n’est pas valide. Demandez-en un nouveau ci-dessous.",
+      "resendFailed": "Envoi impossible pour le moment. Patientez un instant et réessayez.",
+      "emailSent": "Si nous connaissons cette adresse, un nouvel e-mail est en route.",
+      "missingEmail": "Ouvrez le lien de confirmation de votre e-mail — il contient votre adresse.",
+      "missingEmailHint": "Pas de lien sous la main ? Revenez à la connexion, ou créez un compte si vous n’êtes pas encore inscrit.",
+      "goSignUp": "Créer un compte",
+      "steps": {
+        "confirmLink": "Ouvrez le message envoyé à cette adresse",
+        "signIn": "Connectez-vous à votre compte",
+        "setup": "Configuration rapide (~1 min)",
+        "openBridge": "Ouvrir l’aperçu"
+      }
+    },
+    "loginPage": {
+      "headline": "Connexion",
+      "subtitle": "Heureux de vous revoir"
+    },
+    "authConversion": {
+      "loginBrand": {
+        "aria": "Heureux de vous revoir sur Westara",
+        "eyebrow": "Votre gestion de patrimoine",
+        "headline": "Faire grandir le patrimoine. Tenir le budget.",
+        "subtitle": "Portefeuille, revenus et dépenses au même endroit"
+      },
+      "signUpBrand": {
+        "aria": "Commencez avec Westara",
+        "eyebrow": "Votre gestion de patrimoine",
+        "headline": "Faire grandir le patrimoine. Tenir le budget.",
+        "subtitle": "Portefeuille, revenus et dépenses au même endroit"
+      }
+    },
+    "inviteOnly": {
+      "line": "Ici, les nouveaux comptes sont uniquement sur invitation. Vous avez déjà accès ? Connectez-vous ci-dessous.",
+      "cta": "Demander un accès"
+    },
+    "errors": {
+      "credentialsSignin": "E-mail ou mot de passe incorrect. Vérifiez et réessayez.",
+      "emailNotVerified": "Confirmez votre e-mail avant de vous connecter. Vérifiez votre boîte ou demandez un nouveau lien.",
+      "emailNotVerifiedCta": "Ouvrir la page de confirmation / renvoyer l’e-mail",
+      "rateLimited": "Trop de tentatives. Attendez quelques minutes et réessayez.",
+      "verification": "Ce lien de connexion n’est pas valide ou a déjà été utilisé. Demandez un nouveau lien, puis utilisez le bouton dans l’e-mail.",
+      "emailSignin": "Impossible d’envoyer l’e-mail de connexion. Réessayez dans un instant.",
+      "accessDenied": "La connexion n’est pas autorisée pour ce compte.",
+      "configuration": "Un problème est survenu de notre côté. Réessayez plus tard.",
+      "signInFailed": "Échec de la connexion. Réessayez.",
+      "couldNotCreateAccount": "Impossible de créer le compte",
+      "turnstileRequired": "Terminez la vérification et réessayez.",
+      "turnstileFailed": "Échec de la vérification. Refaites le contrôle."
+    },
+    "grokPrivacy": {
+      "expand": "En savoir plus"
+    }
+  },
+  "pages": {
+    "login": {
+      "title": "Connexion · Westara",
+      "description": "Connectez-vous à Westara — SaaS allemand pour l’épargne, les dépenses et les revenus du foyer, en une seule vue."
+    },
+    "signUp": {
+      "title": "Inscription · Westara",
+      "description": "Créez votre compte Westara — aperçu du matin, budget annuel et suivi des dépenses dès le premier jour."
+    },
+    "verifyEmail": {
+      "title": "Confirmer l’e-mail · Westara",
+      "description": "Confirmez votre e-mail — puis une courte configuration."
+    }
+  },
+  "profile": {
+    "language": {
+      "ariaLabel": "Langue",
+      "saveFailed": "Impossible d’enregistrer la préférence de langue."
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "notices": {
+    "eyebrowAction": "Handling",
+    "eyebrowHint": "Bemærk",
+    "later": "Senere",
+    "dismiss": "Luk bemærkning",
+    "regionAction": "Handling nødvendig",
+    "regionHint": "Bemærk",
+    "snoozed": "Flyttet til i morgen.",
+    "dismissed": "Bemærkning skjult.",
+    "fixtureStatus": "Dette er en forhåndsvisning, der sendes intet.",
+    "actionFailed": "Det lykkedes ikke",
+    "sync": {
+      "title": "Sync mislykkedes",
+      "action": "Hent igen",
+      "openAction": "Åbn kontoen",
+      "sentence": "Den seneste hentning fra {name} mislykkedes.",
+      "sentencePlain": "Den seneste hentning mislykkedes.",
+      "empty": {
+        "sentence": "Den seneste hentning fra {name} gav ingen data.",
+        "sentencePlain": "Den seneste hentning gav ingen data."
+      }
+    },
+    "reauth": {
+      "title": "Adgang udløber",
+      "endedTitle": "Adgang er udløbet",
+      "action": "Forny adgangen",
+      "sentence": "Samtykket for {name} udløber snart, og du fornyer adgangen i formularen fra {provider}.",
+      "sentencePlain": "Samtykket udløber snart, og du fornyer adgangen i formularen fra {provider}.",
+      "neutral": {
+        "sentence": "Samtykket for {name} udløber snart, og du fornyer adgangen.",
+        "sentencePlain": "Samtykket udløber snart, og du fornyer adgangen."
+      },
+      "ended": {
+        "sentence": "Samtykket for {name} er udløbet, og du fornyer adgangen i formularen fra {provider}.",
+        "sentencePlain": "Samtykket er udløbet, og du fornyer adgangen i formularen fra {provider}."
+      },
+      "endedNeutral": {
+        "sentence": "Samtykket for {name} er udløbet, og du fornyer adgangen.",
+        "sentencePlain": "Samtykket er udløbet, og du fornyer adgangen."
+      }
+    },
+    "importReview": {
+      "title": "Import skal tjekkes",
+      "action": "Tjek rækkerne",
+      "sentence": "Filen har rækker, du stadig skal tjekke."
+    },
+    "payment": {
+      "title": "Betaling er åben",
+      "action": "Tjek betalingen",
+      "sentence": "Den seneste betaling for denne tarif er åben."
+    },
+    "btc": {
+      "title": "Bitcoinpris er aktuel",
+      "sentence": "Saldoen kommer fra observationsadressen, og prisen er dagens kurs."
+    },
+    "etoro": {
+      "title": "eToro læser kun",
+      "sentence": "Nøglen har læserettigheder, og Westara afviser skriverettigheder."
+    },
+    "family": {
+      "title": "Familie deler overblikket",
+      "sentence": "Op til seks egne logins deler morgenoverblikket, og Solo forbliver én person.",
+      "link": "Åbn tarifferne"
+    },
+    "file": {
+      "title": "Filen er læst",
+      "sentence": "Filen er indlæst og venter på din gennemgang."
+    },
+    "budgetPace": {
+      "title": "Planens tempo",
+      "sentence": "Du har brugt omkring {spentPct} % af udgiftsplanen, mens omkring {elapsedPct} % af måneden er gået.",
+      "link": "Åbn udgifter"
+    },
+    "uncategorizedBacklog": {
+      "title": "Kategoriser posteringer",
+      "sentence": "{count} udgiftslinjer er stadig Andet eller uden kategori.",
+      "link": "Gennemse i udgifter"
+    },
+    "staleBookings": {
+      "title": "Opdater udgifter",
+      "sentence": "Din nyeste postering er omkring {days} dage gammel.",
+      "link": "Import eller synk"
+    },
+    "newRecurring": {
+      "title": "Ny gentagen modpart",
+      "sentence": "{payee} dukker op flere gange i dette kvartal.",
+      "link": "Se posteringer"
+    }
+  }
+}

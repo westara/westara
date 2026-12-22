@@ -1,0 +1,44 @@
+{
+  "overviewInsights": {
+    "title": "Nyt for dig",
+    "templates": {
+      "week_spend_composition": "Denne uge er der brugt {pct} {direction, select, less {mindre} other {mere}} end sidste uge{cause, select, one {, især {category} {move}} pair {, især {category} {move} og {category2} {move2}} other {}}.",
+      "category_pace_soft_cap": "Udgifter til {category} ligger {amount} over planen i denne uge.",
+      "category_over_plan": "Udgifter til {category} lå {amount} over planen i {month}.",
+      "contracts_due_cluster": "Aktive kontrakter: {amount} om måneden, {due} forfalder inden for de næste {days} dage.",
+      "subscriptions_yearly": "Abonnementer kører videre: {amount} om året, ifølge seneste træk.",
+      "price_move_30d": "{name} er den største kursbevægelse på 30 dage, {amount}."
+    },
+    "links": {
+      "week_spend_composition": "Se forbrug",
+      "category_pace_soft_cap": "Se forbrug",
+      "category_over_plan": "Se forbrug",
+      "contracts_due_cluster": "Se kontrakter",
+      "subscriptions_yearly": "Se kontrakter",
+      "price_move_30d": "Se positioner"
+    },
+    "pages": {
+      "week_spend_composition": "Forbrug",
+      "category_pace_soft_cap": "Forbrug",
+      "category_over_plan": "Forbrug",
+      "contracts_due_cluster": "Kontrakter",
+      "subscriptions_yearly": "Kontrakter",
+      "price_move_30d": "Positioner"
+    },
+    "hideItemAria": "Skjul denne note",
+    "hideAria": "Skjul",
+    "askAria": "Spørg Westara om det",
+    "itemAria": "Note {index} af {count}",
+    "freshness": "Pr. {date}",
+    "bell": {
+      "aria": "{count, plural, one {Noter, # ny} other {Noter, # nye}}",
+      "ariaEmpty": "Noter",
+      "title": "Noter",
+      "today": "i dag",
+      "yesterday": "i går",
+      "row": "{page} · {day}",
+      "empty": "Intet nyt lige nu."
+    },
+    "askPrompt": "Forklar: {sentence}"
+  }
+}

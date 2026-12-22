@@ -1,0 +1,152 @@
+{
+  "connections": {
+    "catalogLabel": "Banken und Broker",
+    "category": {
+      "bank": "Bank",
+      "broker": "Broker"
+    },
+    "action": {
+      "connect": "Verbinden",
+      "connected": "Verbunden",
+      "coming": "Bald verfügbar",
+      "unavailable": "Nicht verfügbar",
+      "error": "Fehler",
+      "import": "CSV-Import"
+    },
+    "value": {
+      "finapi": "Salden, Buchungen und Depot automatisch",
+      "banksapi": "Zweiter Bankzugang, sobald wir ihn einschalten",
+      "etoro": "Depot, Käufe und Dividenden automatisch",
+      "ibkr": "CSV-Import für Positionen, Bargeld und Dividenden",
+      "robinhood": "Positionen und Bargeld aus der CSV-Datei"
+    },
+    "sandboxMeta": "Sandbox",
+    "trust": {
+      "readOnly": "Nur lesen",
+      "revocable": "Jederzeit trennbar",
+      "booksInFrankfurt": "Hinter deinem Login"
+    },
+    "status": {
+      "lastSync": "Letzter Abruf {when}",
+      "accounts": "{count, plural, one {# Konto} other {# Konten}}",
+      "errors": "{count, plural, one {# Fehler} other {# Fehler}}",
+      "reconsentIn": "Freigabe fällig in {days, plural, one {# Tag} other {# Tagen}}",
+      "reconsentToday": "Freigabe heute fällig",
+      "reconsentOverdue": "Freigabe überfällig"
+    },
+    "menu": {
+      "more": "Weitere Aktionen für {provider}",
+      "docs": "Doku",
+      "privacy": "Datenschutz",
+      "sync": "Abrufen",
+      "disconnect": "Trennen",
+      "renew": "Freigabe erneuern",
+      "addAccounts": "Konten hinzufügen"
+    },
+    "toast": {
+      "syncOk": "Abgerufen",
+      "syncFailed": "Abruf fehlgeschlagen. Gespeichertes bleibt.",
+      "disconnectOk": "Getrennt",
+      "disconnectFailed": "Trennen nicht fertig",
+      "noDepot": "Lege zuerst ein Depot an"
+    },
+    "flow": {
+      "step": "Schritt {current} von {total}",
+      "close": "Schließen",
+      "back": "Zurück",
+      "next": "Weiter",
+      "aboutTitle": "Über {provider}",
+      "readOnly": "Der Zugriff ist nur zum Lesen.",
+      "passwordBank": "Deine Bank-Zugangsdaten und TANs gibst du nicht bei Westara ein, sondern im Formular deiner Bankverbindung (bei manchen Banken auch direkt auf der Seite deiner Bank). Das Formular betreibt ein von der BaFin beaufsichtigter Kontoinformationsdienstleister.",
+      "passwordBroker": "eToro verbindest du mit einem API-Schlüssel mit Leserechten, den du selbst bei eToro erstellst. Schlüssel mit Schreibrechten lehnt Westara ab.",
+      "passwordFlex": "Ein Flex-Token kann keine Orders aufgeben.",
+      "passwordNone": "Hier gibt es keine Anmeldung. Westara fragt kein Passwort ab.",
+      "revocable": "Du kannst jederzeit trennen. Gespeicherte Buchungen bleiben, bis du sie löschst.",
+      "consentTitle": "Bei {provider}: wähle alle Konten aus",
+      "consentTitleKey": "Bei {provider}: Leseschlüssel einfügen",
+      "consentTitleFlex": "Bei {provider}: Flex-Token einfügen",
+      "consentTitleClosed": "Bei {provider}: hier noch geschlossen",
+      "consentContinue": "Weiter zur Anmeldung",
+      "consentContinueKey": "Weiter zum Leseschlüssel",
+      "dataIntro": "Was geteilt wird, und warum",
+      "successTitle": "{count, plural, one {# Konto gefunden} other {# Konten gefunden}}",
+      "successEmpty": "Noch keine Konten auf dieser Verbindung",
+      "addMore": "Weitere Konten hinzufügen?",
+      "errorTitle": "Das ist nicht fertig geworden",
+      "errorBody": "Der Anbieter hat keine fertige Verbindung zurückgegeben. Du kannst es erneut versuchen.",
+      "tryAgain": "Erneut versuchen",
+      "reconsentTitle": "Die Freigabe braucht eine Erneuerung",
+      "reconsentBody": "Die Freigabe läuft ab. Zugangsdaten und TANs gibst du im Formular deiner Bankverbindung ein, nicht bei Westara.",
+      "renew": "Freigabe erneuern",
+      "consentContinueFlex": "Weiter zum Flex-Token"
+    },
+    "about": {
+      "finapi": "Westara führt die Bankanmeldung über einen von der BaFin beaufsichtigten Kontoinformationsdienst. Zugangsdaten und TANs gibst du im Formular deiner Bankverbindung ein, nicht bei Westara.",
+      "banksapi": "Ein zweiter Kontoinformationsdienst für Bankkonten. Hier ist diese Verbindung noch geschlossen.",
+      "etoro": "eToro kann einen reinen Leseschlüssel für dein echtes Depot teilen. Schreibschlüssel werden abgelehnt.",
+      "ibkr": "Den CSV-Import für Interactive Brokers kannst du nutzen. Wenn Flex angeboten wird, fügst du den Flex-Token ein. Ein Flex-Token kann keine Orders aufgeben.",
+      "robinhood": "Robinhood hat keine öffentliche Lese-API. Den CSV-Import kannst du nutzen. Eine Live-Verbindung gibt es hier nicht."
+    },
+    "consent": {
+      "finapi": "Auf der nächsten Seite wählst du deine Bank und danach alle Konten für Westara.",
+      "banksapi": "Es gibt keinen Anmeldeschritt, solange diese Verbindung geschlossen ist.",
+      "etoro": "Lege bei eToro einen reinen Leseschlüssel an und füge ihn hier ein. Er gilt für dieses Depot.",
+      "ibkr": "Die CSV-Datei lädst du über Import hoch. Den Flex-Token fügst du hier ein, wenn diese Verbindung angeboten wird.",
+      "robinhood": "Es gibt keinen Anmeldeschritt. Die Datei importierst du über Import."
+    },
+    "scope": {
+      "finapi": {
+        "balances": "Salden, damit die Konten zur Bank passen",
+        "bookings": "Buchungen, damit Einnahmen und Ausgaben in Westara landen",
+        "custody": "Depotbestände, damit das Depot aktuell bleibt"
+      },
+      "banksapi": {
+        "balances": "Salden, damit die Konten zur Bank passen",
+        "bookings": "Buchungen, damit Einnahmen und Ausgaben in Westara landen",
+        "custody": "Depotbestände, damit das Depot aktuell bleibt"
+      },
+      "etoro": {
+        "positions": "Positionen, damit das Depot zu eToro passt",
+        "trades": "Käufe und Verkäufe, damit das Logbuch sich füllt",
+        "dividends": "Dividenden, damit die Erträge im Depot landen",
+        "cash": "Bargeld, damit der Saldo sichtbar ist"
+      },
+      "ibkr": {
+        "positions": "Positionen aus dem Flex-Bericht",
+        "cash": "Bargeld aus dem Flex-Bericht",
+        "dividends": "Dividenden aus dem Flex-Bericht"
+      },
+      "robinhood": {
+        "positions": "Positionen aus der CSV-Datei",
+        "cash": "Bargeld aus der CSV-Datei"
+      }
+    },
+    "depotStep": {
+      "createTitle": "{broker}-Depot anlegen",
+      "chooseTitle": "Depot für {broker} wählen",
+      "etoroHint": "eToro-Positionen werden in ein Depot synchronisiert. Barguthaben wird automatisch ergänzt.",
+      "brokerHint": "{broker}-Positionen werden in ein Depot synchronisiert.",
+      "loading": "Konten werden geladen…",
+      "targetLabel": "Depot",
+      "createNewOption": "+ Neues Depot anlegen",
+      "nameLabel": "Depotname",
+      "namePlaceholder": "z. B. {broker}",
+      "currencyLabel": "Auszugswährung",
+      "ownerLabel": "Inhaber",
+      "ownerPlaceholder": "Optional",
+      "deferredHint": "Das Depot wird beim Verbinden automatisch angelegt.",
+      "immediateHint": "Das Depot wird direkt vor der Anmeldung angelegt.",
+      "existingHint": "Positionen landen in {name}.",
+      "continueToKeys": "Weiter",
+      "createAndConnect": "Depot anlegen & verbinden",
+      "createAndContinue": "Depot anlegen & weiter",
+      "continueToBroker": "Weiter zu {broker}",
+      "summaryDepot": "Depot",
+      "summaryNewBadge": "Neu",
+      "changeDepot": "Ändern",
+      "invalidName": "Depotname eingeben",
+      "createFailed": "Depot konnte nicht angelegt werden",
+      "loadFailed": "Konten konnten nicht geladen werden"
+    }
+  }
+}

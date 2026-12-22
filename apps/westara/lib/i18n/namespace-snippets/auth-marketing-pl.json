@@ -1,0 +1,647 @@
+{
+  "auth": {
+    "site": {
+      "footerCancelContracts": "Wypowiedz umowy tutaj",
+      "brandName": "Westara",
+      "footerTagline": "Software · Cloud SaaS · Niemcy",
+      "footerCopyright": "© {year} Westara",
+      "footerProductColumn": "Produkt",
+      "footerLegalColumn": "Informacje prawne",
+      "footerHome": "Przegląd",
+      "footerContact": "Kontakt",
+      "footerSecurity": "Bezpieczeństwo",
+      "footerAria": "Stopka",
+      "cookieSettings": "Ustawienia plików cookie",
+      "footerPrivacy": "Prywatność",
+      "footerImprint": "Nota prawna",
+      "footerTerms": "Regulamin",
+      "legalLinksNewTabHint": "Otwiera się w nowej karcie",
+      "footerOverview": "Przegląd",
+      "footerPlans": "Pakiety",
+      "footerHelp": "Pomoc",
+      "headerCta": "Zacznij za darmo",
+      "navAria": "Witryna marketingowa",
+      "product": "Produkt",
+      "plans": "Pakiety",
+      "overview": "Przegląd",
+      "help": "Pomoc",
+      "signIn": "Zaloguj się",
+      "learnMore": "Dowiedz się więcej",
+      "seePlans": "Zobacz pakiety",
+      "openMenu": "Otwórz menu",
+      "closeMenu": "Zamknij menu"
+    },
+    "oauth": {
+      "continueGoogle": "Kontynuuj z Google",
+      "continueApple": "Kontynuuj z Apple",
+      "divider": "lub"
+    },
+    "errors": {
+      "oauthAccountNotLinked": "Ten e-mail ma już konto Westara. Zaloguj się e-mailem lub linkiem do logowania, a potem połącz Google lub Apple w Ustawieniach.",
+      "oauthRegistrationClosed": "Nowe konta nie są teraz otwarte. Jeśli już masz konto, zaloguj się e-mailem lub linkiem do logowania.",
+      "oauthInviteEmailMismatch": "Użyj adresu e-mail, na który wysłano to zaproszenie.",
+      "oauthAppleRelayInvite": "Ukryj mój e-mail Apple nie może być użyte do przyjęcia tego zaproszenia. Zaloguj się lub utwórz konto na zaproszony e-mail.",
+      "oauthEmailUnverified": "Ten dostawca logowania nie udostępnił zweryfikowanego e-maila. Użyj e-maila i hasła lub linku do logowania.",
+      "oauthDisabled": "Logowanie społecznościowe jest niedostępne.",
+      "oauthLinkRequiresIntent": "Połącz tego dostawcę w Ustawieniach.",
+      "oauthLinkEmailMismatch": "To konto Google używa innego e-maila. Zaloguj się na pasującą skrzynkę albo połącz Apple Hide My Email w Ustawieniach.",
+      "credentialsSignin": "E-mail albo hasło się nie zgadzają. Sprawdź i spróbuj ponownie.",
+      "emailNotVerified": "Potwierdź e-mail przed zalogowaniem. Sprawdź skrzynkę albo poproś o nowy link.",
+      "emailNotVerifiedCta": "Otwórz stronę potwierdzenia / wyślij e-mail ponownie",
+      "rateLimited": "Zbyt wiele prób. Poczekaj kilka minut i spróbuj ponownie.",
+      "verification": "Ten link do logowania jest nieprawidłowy albo został już użyty. Poproś o nowy, potem stuknij przycisk w e-mailu.",
+      "emailSignin": "Nie udało się wysłać e-maila do logowania. Spróbuj za chwilę.",
+      "accessDenied": "Logowanie nie zostało dozwolone dla tego konta.",
+      "configuration": "Coś poszło nie tak po naszej stronie. Spróbuj później.",
+      "signInFailed": "Logowanie nieudane. Spróbuj ponownie.",
+      "couldNotCreateAccount": "Nie udało się utworzyć konta",
+      "turnstileRequired": "Dokończ kontrolę weryfikacji i spróbuj ponownie.",
+      "turnstileFailed": "Weryfikacja nieudana. Dokończ kontrolę ponownie."
+    },
+    "login": {
+      "forgotPassword": "Nie pamiętasz hasła?",
+      "magicIntro": "Wyślemy ci link do logowania. Jedno kliknięcie loguje cię bez hasła.",
+      "sendMagicLink": "Wyślij link do logowania",
+      "forgotSent": "Wysłaliśmy link na {maskedEmail}. Jedno kliknięcie loguje cię bez hasła. Potem możesz ustawić nowe hasło.",
+      "forgotSentGeneric": "Wysłaliśmy ci link do logowania. Jedno kliknięcie loguje cię bez hasła. Potem możesz ustawić nowe hasło.",
+      "forgotSpamHint": "Nic nie doszło? Sprawdź folder spam.",
+      "resendSignInLink": "Wyślij ponownie",
+      "resendSignInLinkIn": "Wyślij ponownie za {seconds}s",
+      "setPasswordBanner": "Ustawić nowe hasło?",
+      "setPasswordAction": "Ustaw hasło",
+      "dismissSetPassword": "Zamknij",
+      "twoFactor": {
+        "title": "Kod z aplikacji uwierzytelniającej",
+        "subtitle": "Otwórz aplikację uwierzytelniającą i wpisz 6-cyfrowy kod",
+        "codeLabel": "Kod 6-cyfrowy",
+        "submit": "Dalej",
+        "submitting": "Weryfikacja…",
+        "useRecovery": "Użyj kodu odzyskiwania",
+        "useTotp": "Użyj kodu z aplikacji",
+        "recoveryTitle": "Kod odzyskiwania",
+        "recoverySubtitle": "Wpisz nieużyty kod odzyskiwania",
+        "recoveryLabel": "Kod odzyskiwania",
+        "invalid": "Ten kod nie pasuje",
+        "signOut": "Użyj innego konta",
+        "rateLimited": "Zbyt wiele prób. Odczekaj kilka minut"
+      },
+      "views": {
+        "signin": "Zaloguj się",
+        "magic": "Zaloguj się linkiem z e-maila",
+        "register": "Utwórz konto"
+      },
+      "cardSubtitleRegister": "Kilka danych i jesteś w środku. Wybierz mocne hasło (10+ znaków).",
+      "banners": {
+        "verified": "E-mail potwierdzony — zaloguj się, by dokończyć konfigurację",
+        "registered": "Konto utworzone — zaloguj się, by iść dalej"
+      },
+      "signingIn": "Logowanie…",
+      "signInWithMagic": "Zaloguj się linkiem z e-maila",
+      "magicSent": "Sprawdź skrzynkę — link do logowania. Ważny 24 godziny i działa raz — stuknij przycisk w e-mailu, nie podgląd.",
+      "magicInboxHint": "Jeśli nic nie przychodzi, sprawdź spam albo oferty",
+      "sendAnotherLink": "Wyślij kolejny link",
+      "usePasswordInstead": "Użyj hasła",
+      "sending": "Wysyłanie…",
+      "creatingAccount": "Tworzenie konta…",
+      "createAccount": "Utwórz konto",
+      "alreadyHaveAccount": "Masz już konto? Zaloguj się",
+      "newHere": "Pierwszy raz?",
+      "createAnAccount": "Utwórz konto",
+      "needAccount": "Potrzebujesz konta?",
+      "createOne": "Utwórz"
+    },
+    "marketing": {
+      "brand": {
+        "badge": "Twój osobisty zarządca majątku",
+        "title": "Westara",
+        "headline": "Portfel, budżet, pieniądze — jeden jasny obraz.",
+        "subtitle": "Wciąż przeskakujesz między aplikacjami banku i arkuszami?\nJeden prywatny poranny przegląd wszystkiego.",
+        "bullets": {
+          "briefing": "Środki, rachunki maklerskie i Bitcoin — jeden poranny przegląd",
+          "yearPlan": "Majątek w Twojej walucie bazowej — bieżące salda są przeliczane; historia, koszt nabycia i budżety zachowują pierwotne kwoty",
+          "private": "Importuj albo zapisuj sam — niemiecki SaaS zbiera konta w prywatnym przeglądzie"
+        },
+        "trustStrip": "Za Państwa logowaniem",
+        "trustFootnote": "Bezpieczne przechowywanie · to nie jest porada finansowa",
+        "grokPrivacyLink": "Co wysyła Zapytaj Westarę"
+      },
+      "signUp": {
+        "badge": "Witamy",
+        "subtitle": "Za darmo na start",
+        "bullets": {
+          "freePlan": "Za darmo: poranny przegląd — portfel (w tym Bitcoin), majątek w Twojej walucie bazowej i budżet domowy. Historia, koszt nabycia i budżety zachowują pierwotne kwoty.",
+          "euVault": "Za Państwa logowaniem, z opcjonalnym uwierzytelnianiem dwuskładnikowym.",
+          "familyPlan": "Pakiet Rodzina, gdy chcesz udostępnić dostęp innym"
+        }
+      },
+      "freePlanLine": "Za darmo: poranny przegląd — portfel (w tym Bitcoin), majątek w Twojej walucie bazowej i budżet domowy. Historia, koszt nabycia i budżety zachowują pierwotne kwoty.",
+      "grokOptionalLine": "Pomoc w czacie AI jest opcjonalna — aplikacja działa świetnie sama",
+      "accountSourceChips": {
+        "0": "Środki w banku",
+        "1": "Rachunek maklerski",
+        "2": "Portfel BTC"
+      }
+    },
+    "bridgePreview": {
+      "eyebrow": "Twój poranny przegląd",
+      "title": "Majątek i inwestycje",
+      "subtitle": "Co zmieniło się w nocy — jasno, w jednym miejscu",
+      "caption": "Przykład — sam portfel, samo gospodarstwo albo oba w porannym przeglądzie",
+      "sampleBadge": "Przykład",
+      "sampleBadgeAria": "Przykładowe liczby do ilustracji — nie dane konta na żywo",
+      "heroMergedCaption": "Jeden jasny przegląd, zanim zacznie się dzień",
+      "ariaLabel": "Przykład przeglądu majątku z próbnymi akcjami, środkami w banku, Bitcoinem i sumami w wielu walutach",
+      "homeCurrencyBadge": "Baza {currency}",
+      "homeCurrencyAria": "Sumy w {currency}",
+      "holdingsEyebrow": "Pozycje",
+      "holdingsTitle": "Skład portfela",
+      "holdingsSubtitle": "Akcje, Bitcoin i płynność według wagi",
+      "holdingsAria": "Przykład składu portfela według klasy aktywów",
+      "allocation": {
+        "equity": "Akcje",
+        "us_equity": "Giełda USA",
+        "eu_equity": "Giełda europejska",
+        "bitcoin": "Bitcoin",
+        "cash": "Bank i środki"
+      }
+    },
+    "householdPreview": {
+      "eyebrow": "Wydatki domowe",
+      "title": "Wydatki w tym miesiącu",
+      "subtitle": "Dochody, rachunki i codzienne koszty — jak idzie miesiąc",
+      "caption": "Przykład — Twój aktualizuje się, gdy zapisujesz wydatki",
+      "sampleBadge": "Przykład",
+      "sampleBadgeAria": "Przykładowe liczby do ilustracji — nie dane konta na żywo",
+      "ariaLabel": "Przykład budżetu domowego z próbnymi dochodami, wydatkami i kategoriami",
+      "categoriesTitle": "Według kategorii",
+      "kpis": {
+        "income": "Dochody",
+        "spent": "Wydano",
+        "net": "Zostaje w miesiącu",
+        "planUsed": "Plan"
+      },
+      "kpiHints": {
+        "incomePlanned": "Plan {amount}",
+        "spentPlanned": "Plan {amount}",
+        "netPlanned": "Plan {amount}",
+        "categories": "{count} kategorii"
+      },
+      "mood": {
+        "title": "W planie",
+        "message": "Wydatki idą zgodnie z Twoim planem"
+      },
+      "categories": {
+        "rent": "Czynsz",
+        "groceries": "Zakupy",
+        "transport": "Transport",
+        "childcare": "Opieka i szkoła"
+      },
+      "categoryMeta": {
+        "share": "{pct} % wydatków · plan {amount}",
+        "planUsed": "{pct} % planu wykorzystane"
+      }
+    },
+    "confirmSignIn": {
+      "title": "Potwierdź logowanie",
+      "description": "Niektóre aplikacje poczty otwierają linki zanim Ty to zrobisz, co psuje jednorazowe linki do logowania. Stuknij przycisk poniżej, by dokończyć logowanie.",
+      "signingInAs": "Logowanie jako {email}",
+      "complete": "Dokończ logowanie",
+      "invalidLink": "Ten link do logowania jest niekompletny albo wygasł. Poproś o nowy na stronie logowania.",
+      "backToLogin": "Wróć do logowania"
+    },
+    "form": {
+      "email": "E-mail",
+      "password": "Hasło",
+      "displayName": "Twoje imię",
+      "emailPlaceholder": "Wpisz swój e-mail…",
+      "passwordPlaceholder": "Wpisz swoje hasło…",
+      "namePlaceholder": "Wpisz swoje imię…",
+      "passwordMinPlaceholder": "Wybierz hasło (10+ znaków)…",
+      "showPassword": "Pokaż hasło",
+      "hidePassword": "Ukryj hasło",
+      "accountLabel": "Konto",
+      "turnstileTrust": "Kontrola bezpieczeństwa konta",
+      "turnstileVerified": "Zweryfikowano — możesz iść dalej",
+      "turnstileRetry": "Dokończ kontrolę, by iść dalej",
+      "passwordReqsAria": "Wymagania hasła",
+      "passwordReqs": {
+        "minLength": "Co najmniej 10 znaków",
+        "notCommon": "Nie jest popularnym hasłem",
+        "notEmailLocal": "Nie zawiera Twojej nazwy z e-maila"
+      },
+      "validation": {
+        "emailInvalid": "Podaj prawidłowy adres e-mail",
+        "passwordRequired": "Hasło jest wymagane",
+        "passwordMin": "Co najmniej 10 znaków",
+        "nameRequired": "Imię jest wymagane"
+      }
+    },
+    "signUp": {
+      "title": "Utwórz konto",
+      "cardSubtitle": "Jedno szybkie potwierdzenie e-mail — i jesteś w środku",
+      "closedTitle": "Rejestracja zamknięta",
+      "closedDescription": "Nowe konta nie są teraz otwarte. Jeśli masz już dostęp, zaloguj się poniżej.",
+      "alreadyHaveAccount": "Masz już konto?",
+      "notesConsentLabel": "Tak, wysyłajcie mi czasem notatki od Westara e-mailem: nowości o produkcie, wskazówki i wiedzę o majątku rodzinnym. Nie jest to potrzebne do konta. Mogę zrezygnować w dowolnej chwili w profilu lub linkiem w każdym e-mailu. Więcej w [polityce prywatności].",
+      "notesConsentHint": "Wypiszesz się w każdej chwili · nie jest wymagane do konta"
+    },
+    "verifyEmail": {
+      "badge": "Prawie gotowe",
+      "setupEyebrow": "Został jeden krok",
+      "headline": "Prawie gotowe",
+      "reassurance": "Zerknij do skrzynki raz — potem poranny przegląd jest o minutę stąd",
+      "stepHint": "Co dalej",
+      "stepsLabel": "Co dalej",
+      "marketingSubtitle": "Jedno szybkie potwierdzenie — potem krótka konfiguracja",
+      "titlePending": "Potwierdź e-mail",
+      "titleVerified": "Wszystko gotowe",
+      "subtitlePending": "Jeśli ten adres może odbierać e-maile, wysłaliśmy wiadomość z dalszymi krokami.",
+      "subtitleVerified": "Następnie zaloguj się — potem krótka konfiguracja",
+      "inboxHint": "Jeśli nic nie przychodzi, sprawdź spam albo oferty",
+      "verifying": "Potwierdzam e-mail…",
+      "resend": "Wyślij e-mail ponownie",
+      "continueSignIn": "Przejdź do logowania",
+      "backSignIn": "Wróć do logowania",
+      "verificationFailed": "Ten link wygasł albo jest nieprawidłowy. Poproś o nowy poniżej.",
+      "resendFailed": "Nie udało się wysłać teraz. Poczekaj chwilę i spróbuj ponownie.",
+      "emailSent": "Jeśli mamy ten adres, nowy e-mail jest w drodze",
+      "missingEmail": "Otwórz link potwierdzenia z e-maila — zawiera Twój adres",
+      "missingEmailHint": "Nie masz linku pod ręką? Wróć do logowania albo utwórz konto, jeśli jeszcze nie masz konta",
+      "goSignUp": "Utwórz konto",
+      "confirmCta": "Potwierdź e-mail",
+      "steps": {
+        "confirmLink": "Otwórz wiadomość wysłaną na ten adres",
+        "signIn": "Zaloguj się na konto",
+        "setup": "Krótka konfiguracja (~1 min)",
+        "openBridge": "Otwórz Przegląd"
+      }
+    },
+    "loginPage": {
+      "headline": "Zaloguj się",
+      "subtitle": "Witamy z powrotem",
+      "trustWhisper": "Za Państwa logowaniem"
+    },
+    "authConversion": {
+      "loginBrand": {
+        "aria": "Witamy z powrotem w Westarze",
+        "eyebrow": "Twój zarządca majątku",
+        "headline": "Pomnażaj majątek. Trzymaj budżet.",
+        "subtitle": "Portfel · dochody · wydatki"
+      },
+      "signUpBrand": {
+        "aria": "Zacznij z Westarą",
+        "eyebrow": "Twój zarządca majątku",
+        "headline": "Pomnażaj majątek. Trzymaj budżet.",
+        "subtitle": "Portfel · dochody · wydatki"
+      }
+    },
+    "landing": {
+      "hero": {
+        "seeHowItWorks": "Jak to działa",
+        "trialLine": "Za darmo na próbę · bez karty",
+        "microLine": "Opcjonalne logowanie dwuskładnikowe",
+        "proofAria": "Co jest w pakiecie Za darmo",
+        "proofPills": {
+          "0": "Majątek w walucie bazowej",
+          "1": "Historia, koszt nabycia i budżety w pierwotnych kwotach",
+          "2": "Bitcoin w majątku"
+        }
+      },
+      "privacyVault": {
+        "title": "Za Państwa logowaniem.",
+        "subtitle": "Za Państwa logowaniem, z opcjonalnym uwierzytelnianiem dwuskładnikowym.",
+        "pillars": {
+          "0": {
+            "title": "Twoje z logowaniem",
+            "description": "Portfel, wydatki i salda zostają na Twoim koncie. Inni widzą tylko to, do czego ich zaprosisz."
+          },
+          "1": {
+            "title": "Za Państwa logowaniem",
+            "description": "Za Państwa logowaniem. Inne gospodarstwa domowe nie widzą Państwa danych."
+          },
+          "2": {
+            "title": "Ty decydujesz, co widzi AI",
+            "description": "Pomoc w czacie AI jest opcjonalna; wbudowane wskazówki działają bez niej. Twoje dane przechowujemy w UE. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności."
+          }
+        },
+        "helpLink": "Jak chronimy Twoje dane",
+        "footnote": "To nie jest porada finansowa · Eksportuj albo usuń dane w każdej chwili"
+      },
+      "paths": {
+        "title": "W trzech krokach",
+        "subtitle": "Od pustego ekranu do jasnego porannego przeglądu",
+        "steps": {
+          "0": {
+            "title": "Utwórz konto",
+            "body": "Krótka rejestracja i jedno potwierdzenie e-mail"
+          },
+          "1": {
+            "title": "Wprowadź swoje liczby",
+            "body": "Zaimportuj rachunek maklerski, zapisz wydatki — albo jedno i drugie, w dowolnej kolejności"
+          },
+          "2": {
+            "title": "Otwórz poranny przegląd",
+            "body": "Środki, inwestycje, Bitcoin i budżet w jednym prywatnym widoku"
+          }
+        },
+        "proofLabel": "Inwestycje i dom — kiedy zechcesz",
+        "portfolio": {
+          "title": "Inwestycje",
+          "description": "Importuj i zapisuj transakcje — zobacz skład i zapytaj, dlaczego liczba się ruszyła"
+        },
+        "household": {
+          "title": "Dom",
+          "description": "Plan roczny i rzeczywiste wydatki — jasne same w sobie, z portfelem albo bez"
+        },
+        "footnote": "Zacznij od inwestycji, domu albo obu — przegląd łączy je, gdy zechcesz"
+      },
+      "benefits": {
+        "title": "Jedno jasne miejsce na prawdziwe życie",
+        "subtitle": "Inwestycje i gospodarstwo zostają niezależne — majątek w Twojej walucie bazowej i Bitcoin pasują, gdy pasuje Twoje życie. Historia, koszt nabycia i budżety zachowują pierwotne kwoty."
+      },
+      "household": {
+        "title": "Budżet domowy, który pasuje do życia",
+        "subtitle": "Zaplanuj rok prostymi słowami, zapisuj wydatki i zobacz, gdzie jesteś — opcjonalnie, nawet bez portfela",
+        "features": {
+          "0": {
+            "title": "Budżet roczny",
+            "description": "Ustaw cele dochodów i wydatków według kategorii — bez formuł w arkuszu"
+          },
+          "1": {
+            "title": "Śledzenie realnych wydatków",
+            "description": "Zapisuj zakupy i rachunki; zobacz plan vs rzeczywiste słowami, które rozumiesz."
+          },
+          "2": {
+            "title": "Wyciąg bankowy i AI",
+            "description": "Wgraj wyciąg — AI kategoryzuje i sortuje transakcje. Bez arkuszy, bez godzin wpisywania liczb."
+          }
+        }
+      },
+      "audience": {
+        "title": "Zrobione dla Ciebie",
+        "subtitle": "Jedno konto albo wspólne — Twój wybór",
+        "solo": {
+          "title": "Tylko Ty",
+          "description": "Za darmo na start — sam portfel, sam budżet domowy albo oba, jak lubisz"
+        },
+        "family": {
+          "title": "Udostępnij dostęp",
+          "description": "Zaproś osoby do tego samego jasnego obrazu — partner, współlokator, dorosłe dziecko albo ktokolwiek, komu ufasz. Przejdź wyżej, gdy potrzebujesz więcej miejsc albo dodatkowej pomocy."
+        },
+        "eu": {
+          "title": "Zrobione dla Europy",
+          "description": "Z myślą o prywatności — dane zostają bezpieczne, a Ty decydujesz, czy chcesz pomocy w czacie AI"
+        }
+      },
+      "socialProof": {
+        "title": "Co mówią użytkownicy",
+        "subtitle": "Dla tych, którzy chcieli jasności bez kolejnego arkusza",
+        "quotes": {
+          "0": {
+            "text": "Wreszcie widzę rachunek maklerski, konto i BTC razem — bez Excela",
+            "attribution": "Jeden z pierwszych użytkowników, Niemcy"
+          },
+          "1": {
+            "text": "Korzystamy tylko z budżetu domowego. Plan roczny i rzeczywiste — wreszcie słowami, które rozumiemy.",
+            "attribution": "Jedna z pierwszych użytkowniczek, Austria"
+          },
+          "2": {
+            "text": "Pensja w EUR, rachunek w USD, trochę Bitcoina — jedna liczba, której ufam rano",
+            "attribution": "Jeden z pierwszych użytkowników, Szwajcaria"
+          }
+        },
+        "trustLine": "Twoje z logowaniem · to nie jest porada finansowa"
+      },
+      "pricingTeaser": {
+        "compareLink": "Porównaj wszystkie pakiety"
+      },
+      "finalCta": {
+        "headline": "Gotowy na jasny obraz swojego majątku?",
+        "subtitle": "Zacznij za darmo — środki, akcje, Bitcoin i majątek w Twojej walucie bazowej wliczone; historia, koszt nabycia i budżety zachowują pierwotne kwoty. Dodaj budżet domowy, gdy zechcesz.",
+        "button": "Zacznij za darmo",
+        "trustLine": "Za Państwa logowaniem"
+      }
+    },
+    "plansPage": {
+      "eyebrow": "Cennik",
+      "ctaFree": "Zacznij za darmo",
+      "ctaUpgrade": "Zacznij za darmo — rozbuduj później na koncie",
+      "faqTitle": "Zanim wybierzesz",
+      "helpLink": "Więcej odpowiedzi w Pomocy",
+      "faq": {
+        "optionalModules": {
+          "q": "Czy potrzebuję i portfela, i budżetu domowego?",
+          "a": "Nie — weź jedno, oba albo tylko to, czego potrzebujesz. Poranny przegląd pokazuje to, co ustawisz, i rośnie razem z Tobą."
+        },
+        "missingOnFree": {
+          "q": "Czego brakuje w pakiecie darmowym?",
+          "a": "Bez zaproszeń, bez importu bankowego z autopilotem AI, bez pomocy w czacie. Poranny przegląd, portfel (w tym Bitcoin), sumy w wielu walutach, budżet domowy i eksport nadal działają."
+        },
+        "multiCurrency": {
+          "q": "Czy mogę łączyć EUR, USD i inne waluty?",
+          "a": "Tak. Wybierz walutę bazową: domyślnie EUR albo USD, CAD, GBP, CHF lub BTC. Bieżące salda w tych walutach są przeliczane na jedną kwotę majątku; historia, koszt nabycia i budżety zachowują pierwotne kwoty. Portfele tylko w EUR działają jak wcześniej."
+        },
+        "bitcoin": {
+          "q": "Czy Westara obsługuje Bitcoin?",
+          "a": "Tak — Bitcoin jest pełnoprawną częścią majątku, nie boczną zakładką krypto. Śledź salda portfela albo giełdy, kurs na żywo i wagę obok płynności i akcji; klucze zostają w Twoim portfelu. Westara nigdy nie przechowuje Twojego Bitcoina."
+        },
+        "privacy": {
+          "q": "Kto może widzieć moje dane finansowe?",
+          "a": "Nie sprzedajemy Państwa danych. Danych finansowych nie wykorzystujemy do reklam – ani własnych, ani cudzych. Informacje o produkcie e-mailem wysyłamy wyłącznie po wyrażeniu zgody. Inne gospodarstwa nigdy nie widzą Twoich liczb. Osoby zaproszone w pakiecie Rodzina widzą tylko to, czym się podzielisz. Twoje dane przechowujemy w UE. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności."
+        },
+        "proOrFamily": {
+          "q": "Solo czy Rodzina — co dla mnie?",
+          "a": "Solo jest dla jednej osoby: import bankowy z AI, pomoc w czacie i raporty roczne — używasz sam. Rodzina dodaje do 6 osób z własnym logowaniem i wspólnym porannym przeglądem — partner, współlokator, dorosłe dziecko albo ktokolwiek, komu ufasz. Ja / osoba / Wszyscy to filtr, a nie jedna wspólna księga."
+        },
+        "whenPaid": {
+          "q": "Kiedy potrzebuję pakietu płatnego?",
+          "a": "Zaczynasz za darmo. Przejdź wyżej, gdy chcesz import bankowy z AI, pomoc w czacie albo wspólny dostęp z innymi. Solo: darmowy okres próbny — bez karty."
+        },
+        "trial": {
+          "q": "Czy jest darmowa próba pakietów płatnych?",
+          "a": "Tak, tylko w Solo. 34 dni Solo, bez karty, jeden na nowe gospodarstwo domowe. Rodzina nie ma darmowego okresu próbnego; na Rodzinę przejdziesz na koncie w dowolnym momencie. Anulujesz w każdej chwili na koncie."
+        },
+        "cancel": {
+          "q": "Czy mogę anulować w każdej chwili?",
+          "a": "Tak — anulujesz w każdej chwili na koncie. Zawsze możesz pobrać swoje dane."
+        },
+        "sovereign": {
+          "q": "Czy mogę używać tego na własnym komputerze?",
+          "a": "Niektórzy uruchamiają to na własnym serwerze w domu. Te wersje obejmują wszystko — opcjonalne darowizny wspierają projekt, ale subskrypcja nie jest wymagana."
+        }
+      }
+    },
+    "inviteOnly": {
+      "line": "Nowe konta tylko z zaproszenia. Masz już dostęp? Zaloguj się poniżej.",
+      "cta": "Poproś o dostęp"
+    },
+    "pricing": {
+      "title": "Pakiety w skrócie",
+      "subtitle": "Zacznij za darmo. Solo: darmowy okres próbny — bez karty.",
+      "teaserLine": "Solo: import bankowy i AI · Rodzina: wspólny dostęp",
+      "trialLine": "",
+      "trustLine": "Za Państwa logowaniem",
+      "sovereignLine": "Ta sama pełna aplikacja w domu — bez subskrypcji.",
+      "sovereignBlockTitle": "Własny serwer",
+      "sovereignBlockBody": "Własny hosting ze źródeł (konfiguracja techniczna); gotowy obraz Docker i Start9 w przygotowaniu. Ta sama pełna aplikacja, bez paywalla. To nie air-gap: domyślne kursy nadal wołają Yahoo i CoinGecko, gdy jest clearnet; żywy AIS nadal udostępnia surowe wiersze AISP. Opcjonalne darowizny wspierają projekt. Pomoc ma uczciwą ścieżkę instalacji.",
+      "brokerLine": "eToro i import CSV od brokera",
+      "comparisonTitle": "Porównaj pakiety",
+      "comparisonIncluded": "Tak",
+      "comparisonNotIncluded": "Nie",
+      "comparisonComing": "Wkrótce",
+      "comparisonLimited": "ograniczona dostępność",
+      "comparisonUnlimited": "Bez limitu",
+      "comparisonSolo": "Jedna osoba",
+      "comparisonMembers": "Do {count} osób",
+      "comparisonAiMessages": "{count} / miesiąc",
+      "footnote": "Wersje na serwer domowy obejmują wszystkie funkcje; darowizny są opcjonalne. Pakietami płatnymi zarządzasz na koncie.",
+      "plans": {
+        "free": {
+          "label": "Za darmo",
+          "jobTitle": "Na start",
+          "priceLine": "0 €",
+          "priceFallback": "0 €",
+          "description": "Tylko dla Ciebie — portfel, majątek w Twojej walucie bazowej i budżet domowy; historia, koszt nabycia i budżety zachowują pierwotne kwoty",
+          "cta": "Zacznij za darmo",
+          "includes": {
+            "0": "Poranny przegląd — środki, akcje, sumy w wielu walutach",
+            "1": "Budżet domowy i realne wydatki",
+            "2": "Eksport danych"
+          },
+          "notIncluded": "Bez zaproszeń, importu bankowego z AI ani pomocy w czacie"
+        },
+        "pro": {
+          "label": "Solo",
+          "jobTitle": "Jedna osoba",
+          "priceLine": "12,99 €/mies. · 99 €/rok",
+          "priceFallback": "12,99 €/mies. · 99 €/rok",
+          "yearlySavingsLabel": "Oszczędź 36 % rocznie",
+          "description": "Więcej inwestycji, import bankowy z AI i pomoc w czacie — tylko jedna osoba — bez zaproszeń",
+          "badge": "Z AI",
+          "cta": "Wypróbuj za darmo",
+          "comingSoon": "Live bank (Open Banking)",
+          "includes": {
+            "0": "Wszystko z pakietu Za darmo",
+            "1": "Import bankowy i autopilot AI",
+            "2": "Pomoc w czacie, analizy i raporty roczne"
+          },
+          "highlights": {
+            "0": "Live bank (Open Banking)",
+            "1": "Jedno gospodarstwo",
+            "2": "Pomoc w czacie i rekomendacje"
+          }
+        },
+        "family": {
+          "label": "Rodzina",
+          "jobTitle": "Udostępnij dostęp innym",
+          "priceLine": "17,99 €/mies. · 139 €/rok",
+          "priceFallback": "17,99 €/mies. · 139 €/rok",
+          "yearlySavingsLabel": "Oszczędź 35 % rocznie",
+          "description": "Do sześciu osób z własnym logowaniem i wspólnym porannym przeglądem. Ja / osoba / Wszyscy to filtr, a nie jedna wspólna księga",
+          "badge": "Wspólny dostęp",
+          "cta": "Wybierz Rodzinę",
+          "includes": {
+            "0": "Wszystko z Solo",
+            "1": "Zaproś osoby (do 6)",
+            "2": "Własne logowanie i wspólny poranny przegląd",
+            "3": "Filtr Ja / osoba / Wszyscy — nie jedna wspólna księga"
+          },
+          "highlights": {
+            "0": "Własne logowanie i wspólny poranny przegląd",
+            "1": "Do 6 osób",
+            "2": "Pomoc w czacie i rekomendacje"
+          }
+        }
+      },
+      "comparison": {
+        "rows": {
+          "max_household_members": "Członkowie gospodarstwa",
+          "max_ai_messages_month": "Kredyty AI / miesiąc",
+          "max_symbols": "Inwestycje",
+          "household_budget": "Budżet domowy i rzeczywiste",
+          "household_invites": "Zaproś osoby",
+          "two_factor": "Logowanie dwuskładnikowe (aplikacja uwierzytelniająca)",
+          "budget_intelligence": "Import bankowy z AI",
+          "bank_open_banking": "Połączenie z bankiem (tylko do odczytu)",
+          "ai_chat": "Pomoc czatu AI",
+          "advanced_reports": "Raporty roczne i wyników",
+          "data_export": "Eksport danych"
+        }
+      }
+    },
+    "grokPrivacy": {
+      "title": "Co wysyła Zapytaj Westarę",
+      "summary": "Pomoc w czacie (AI) jest wliczona w Solo i Rodzinę, nie w pakiet Za darmo. Twoje dane przechowujemy w UE. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności.",
+      "dpaLine": "Twoje dane przechowujemy w UE. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności.",
+      "bullets": {
+        "equities": "Zapytaj Westarę korzysta z liczb już na ekranie — pozycje, wydatki, środki według nazwy konta. Westara nigdy nie umieszcza kluczy ani eksportu sejfu w treści zapytania do AI. Treści samodzielnie wpisane lub wklejone trafiają do dostawcy AI w niezmienionej postaci. Rozpoznane numery IBAN usuwamy wcześniej; nie zawsze się to udaje",
+        "budget": "Ten sam filtr Ja / osoba / Wszyscy co na stronach pieniędzy. Nic nie jest zapisywane bez Potwierdź",
+        "vault": "Wbudowane wskazówki działają, gdy czat jest wyłączony albo osiągniesz limit"
+      },
+      "footnote": "To nie jest porada finansowa. Jeśli wpiszesz prywatne szczegóły do czatu, późniejsze wiadomości mogą je zawierać — czat wyczyścisz w każdej chwili.",
+      "expand": "Więcej"
+    },
+    "householdInvite": {
+      "loadingAria": "Wczytuję zaproszenie",
+      "marketing": {
+        "badge": "Zaproszenie rodzinne",
+        "subtitle": "Dołącz do wspólnego widoku pieniędzy gospodarstwa",
+        "bullets": {
+          "shared": "Zobaczcie ten sam obraz oszczędności i wydatków razem",
+          "roles": "Różne poziomy dostępu dla każdej osoby — pełny albo tylko podgląd",
+          "email": "Zaakceptuj adresem e-mail, na który przyszło to zaproszenie"
+        }
+      },
+      "title": "Zaproszenie rodzinne",
+      "titleAccepted": "Witamy",
+      "subtitleReview": "Sprawdź zaproszenie rodzinne",
+      "subtitleInvited": "{inviterName} zaprasza Cię do {householdName}",
+      "subtitleJoined": "Jesteś już w {householdName}",
+      "householdFallback": "gospodarstwa",
+      "roleLabel": "Twój dostęp",
+      "inviteEmailLabel": "E-mail zaproszenia",
+      "errors": {
+        "missingToken": "Ten link zaproszenia wygląda na niekompletny.",
+        "notFound": "Nie znaleziono zaproszenia.",
+        "expired": "To zaproszenie wygasło. Poproś osobę, która Cię zaprosiła, o nowe.",
+        "acceptFailed": "Nie udało się przyjąć zaproszenia."
+      },
+      "emailMismatch": "Zaloguj się jako {email}, by przyjąć to zaproszenie",
+      "emailLockedHint": "To zaproszenie jest dla {email}",
+      "goToDashboard": "Przejdź do przeglądu",
+      "signInToAccept": "Zaloguj się, by przyjąć",
+      "createAccount": "Utwórz konto",
+      "switchAccount": "Zmień konto",
+      "acceptInvite": "Przyjmij zaproszenie",
+      "joining": "Dołączanie…",
+      "roles": {
+        "owner": "Właściciel",
+        "admin": "Admin",
+        "member": "Członek",
+        "viewer": "Tylko podgląd"
+      }
+    },
+    "sovereignSetup": {
+      "marketing": {
+        "badge": "Działa na Twoim serwerze",
+        "subtitle": "Twój majątek zostaje na tym urządzeniu — prywatne z założenia",
+        "bullets": {
+          "local": "Twoje dane zostają na serwerze domowym",
+          "noPaywall": "Bez wymaganej subskrypcji",
+          "donation": "Opcjonalne wsparcie projektu — nigdy nie wymagane"
+        }
+      },
+      "eyebrow": "Pierwsza konfiguracja",
+      "title": "Witamy",
+      "subtitle": "Utwórz główne konto dla tego serwera domowego. Nowe rejestracje zamykają się po konfiguracji, chyba że włączysz je z powrotem.",
+      "nameLabel": "Twoje imię",
+      "submit": "Uruchom Westarę",
+      "submitting": "Ustawiam…",
+      "alreadySetUp": "Już skonfigurowane?",
+      "errors": {
+        "invalidInput": "Sprawdź dane i spróbuj ponownie",
+        "setupFailed": "Konfiguracja nieudana — spróbuj ponownie"
+      }
+    }
+  }
+}

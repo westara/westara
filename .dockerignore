@@ -1,0 +1,37 @@
+# Build context for packaging/start9/Dockerfile (docker build ... .)
+# Secrets never enter the image: runtime settings come from --env-file.
+.env
+.env.*
+!.env.example
+!.env.*.example
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+
+# Rebuilt inside the image
+**/node_modules
+**/.next
+**/.turbo
+**/*.tsbuildinfo
+
+# Not needed to build the app
+.git
+.github
+.vercel
+.neon
+.cache
+.claude
+.agents
+.grok
+.grok-prompts
+.playwright-mcp
+.e2e-artifacts
+playwright-report
+**/test-results
+shots
+design
+agent
+global
+skills
+**/.DS_Store

@@ -1,0 +1,38 @@
+import type { EntitlementSnapshot } from "@/lib/entitlements/catalog-shared";
+
+import type { DeploymentMode } from "./mode-shared";
+
+/** Serializable deployment context passed to the client provider. */
+export type DeploymentRuntime = {
+  mode: DeploymentMode;
+  label: string;
+  registrationEnabled: boolean;
+  /** SaaS Google button — Ops Google flag + secrets + not Vercel preview. */
+  googleLoginEnabled: boolean;
+  /** SaaS Apple button — Ops Apple flag + secrets + not Vercel preview. */
+  appleLoginEnabled: boolean;
+  /** Effective Turnstile enforcement (keys + env + Ops kill). */
+  turnstileEnforced: boolean;
+  donationsEnabled: boolean;
+  subscriptionsEnabled: boolean;
+  aiEnabledByDefault: boolean;
+  showSovereignBanner: boolean;
+  showUpgradePrompts: boolean;
+  /** MCP connector — the read-only connector for AI clients. Off by default. */
+  mcpConnectorEnabled: boolean;
+  /** Ops Datenexport restore. False unless the platform flag is exactly true. */
+  dataExportRestoreEnabled: boolean;
+  /**
+   * Display-only SaaS price labels — live public GTM offers first,
+   * then catalog seed (DEFAULT_OFFER_SEED) — no env display vars.
+   */
+  saasPriceLabels: {
+    pro: string | null;
+    family: string | null;
+  };
+};
+
+export type DeploymentClientState = {
+  runtime: DeploymentRuntime;
+  entitlements: EntitlementSnapshot | null;
+};

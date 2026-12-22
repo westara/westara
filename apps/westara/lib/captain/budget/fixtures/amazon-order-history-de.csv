@@ -1,0 +1,13 @@
+Website,Order ID,Order Date,Currency,Total Amount,ASIN,Product Name,Original Quantity,Order Status,Department,Shipment Item Subtotal,Shipment Item Subtotal Tax,Shipment Status,Total Discounts,Payment Method Type,Shipping Address,Gift Message,Carrier Name & Tracking Number,Item Serial Number,Billing Address
+Amazon.de,302-1111111-0000001,2026-09-01,EUR,19.99,B00GROC,Organic oats,1,Closed,Grocery,19.99,0,Shipped,0,Visa - 0000,"100 Example Street","Happy birthday",DHL 000000000000,SN000000,"100 Example Street"
+Amazon.de,302-9990000-1111111,2025-05-22T12:00:00Z,EUR,14.95,B00HB01,Anonymized serum,1,Closed,Health and Beauty,68.02,12.92,Shipped,0,Visa - 0000,"100 Example Street",,DHL 111111111111,,"100 Example Street"
+Amazon.de,302-9990000-1111111,2025-05-22T12:00:00Z,EUR,50,B00KT01,Anonymized mixer,1,Closed,Kitchen,68.02,12.92,Shipped,0,Visa - 0000,"100 Example Street",,DHL 111111111111,,"100 Example Street"
+Amazon.de,302-9990000-1111111,2025-05-22T12:00:00Z,EUR,15.99,B00KT02,Anonymized bowl,1,Closed,Kitchen,68.02,12.92,Shipped,0,Visa - 0000,"100 Example Street",,DHL 111111111111,,"100 Example Street"
+Amazon.de,302-2222222-0000002,2026-09-08,EUR,30.00,B00GIFT,Anonymized pan,1,Closed,Kitchen,30.00,0,Shipped,0,Gift Certificate/Card and Visa - 0000,"100 Example Street",,DHL 222222222222,,"100 Example Street"
+Amazon.de,302-3333333-0000003,2026-09-02,EUR,10.00,B00DISC,Anonymized tea,1,Closed,Grocery,10.00,0,Shipped,'-22.98',Visa - 0000,"100 Example Street",,DHL 333333333333,,"100 Example Street"
+Amazon.de,302-4444444-0000004,2006-03-15,EUR,9.99,B00OLD1,Vintage kettle,1,Closed,Kitchen,9.99,0,Shipped,0,Visa - 0000,"100 Example Street",,DHL 444444444444,,"100 Example Street"
+Amazon.de,302-5555555-0000005,2026-09-01,EUR,0,B00CANC,Cancelled item,0,Cancelled,Not Available,0,0,Not Available,0,Not Available,"100 Example Street",,,,"100 Example Street"
+Amazon.de,302-6666666-0000006,2026-09-01,EUR,0,B00ZERO,Zero closed,0,Closed,Kitchen,0,0,Not Available,0,Visa - 0000,"100 Example Street",,,,"100 Example Street"
+Amazon.de,302-7777777-0000007,2026-09-03,EUR,12.00,B00SPRT,Anonymized balls,2,Closed,Sports,12.00,0,Shipped,0,Visa - 0000,"100 Example Street",,DHL 555555555555,,"100 Example Street"
+Amazon.de,302-8888888-0000008,2026-09-04,EUR,20.00,B00TOOL,Anonymized wrench,1,Closed,Tools & Home Improvement,20.00,0,Shipped,0,Visa - 0000,"100 Example Street",,DHL 666666666666,,"100 Example Street"
+Amazon.de,302-8888888-0000008,2026-09-04,EUR,15.00,B00TL02,Anonymized bit set,1,Closed,Tools & Home Improvement,15.00,0,Shipped,0,Visa - 0000,"100 Example Street",,UPS 777777777777,,"100 Example Street"

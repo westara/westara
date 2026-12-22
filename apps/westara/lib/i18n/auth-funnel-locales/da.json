@@ -1,0 +1,197 @@
+{
+  "auth": {
+    "marketing": {
+      "signUp": {
+        "badge": "Velkommen",
+        "subtitle": "Det er gratis at starte · beskyttet i Tyskland.",
+        "bullets": {
+          "freePlan": "Gratis: morgenoverblik — portefølje (inkl. Bitcoin), totaler i flere valutaer og husstandsbudget.",
+          "euVault": "Beskyttet i Tyskland — kun med dine loginoplysninger; sælges eller deles ikke",
+          "familyPlan": "Familieabonnement, når du vil dele adgang med andre"
+        }
+      },
+      "grokOptionalLine": "Hjælp via chat er valgfri — appen fungerer fint uden."
+    },
+    "bridgePreview": {
+      "homeCurrencyBadge": "Basis {currency}",
+      "homeCurrencyAria": "Totaler i {currency}",
+      "sampleBadge": "Eksempel",
+      "sampleBadgeAria": "Eksempeltal til illustration — ikke live kontodata"
+    },
+    "householdPreview": {
+      "kpiHints": {
+        "incomePlanned": "Plan {amount}",
+        "spentPlanned": "Plan {amount}",
+        "netPlanned": "Plan {amount}",
+        "categories": "{count} kategorier"
+      },
+      "categoryMeta": {
+        "share": "{pct} % af forbruget · plan {amount}",
+        "planUsed": "{pct} % af planen brugt"
+      },
+      "sampleBadge": "Eksempel",
+      "sampleBadgeAria": "Eksempeltal til illustration — ikke live kontodata"
+    },
+    "confirmSignIn": {
+      "title": "Bekræft login",
+      "description": "Nogle mailapps åbner links i en forhåndsvisning — og kan dermed ødelægge et engangslink. Tryk på knappen for at fuldføre login.",
+      "signingInAs": "Logger ind som {email}",
+      "complete": "Fuldfør login",
+      "invalidLink": "Dette loginlink er ufuldstændigt eller udløbet. Anmod om et nyt på loginsiden.",
+      "backToLogin": "Tilbage til login"
+    },
+    "form": {
+      "email": "E-mail",
+      "password": "Adgangskode",
+      "displayName": "Dit navn",
+      "emailPlaceholder": "Indtast din e-mailadresse…",
+      "passwordPlaceholder": "Indtast din adgangskode…",
+      "namePlaceholder": "Indtast dit navn…",
+      "passwordMinPlaceholder": "Vælg en adgangskode (mindst 10 tegn)…",
+      "showPassword": "Vis adgangskode",
+      "hidePassword": "Skjul adgangskode",
+      "accountLabel": "Konto",
+      "turnstileTrust": "Sikkerhedstjek for din konto",
+      "turnstileVerified": "Bekræftet — du kan fortsætte",
+      "turnstileRetry": "Gennemfør tjekket for at fortsætte",
+      "validation": {
+        "emailInvalid": "Indtast en gyldig e-mailadresse",
+        "passwordRequired": "Adgangskode er påkrævet",
+        "passwordMin": "Mindst 10 tegn",
+        "nameRequired": "Navn er påkrævet"
+      },
+      "passwordReqsAria": "Adgangskodekrav",
+      "passwordReqs": {
+        "minLength": "Mindst 10 tegn",
+        "notCommon": "Ikke en almindelig adgangskode",
+        "notEmailLocal": "Indeholder ikke delen før @ i din e-mail"
+      }
+    },
+    "login": {
+      "views": {
+        "signin": "Log ind",
+        "magic": "Log ind med e-maillink",
+        "register": "Opret konto"
+      },
+      "cardSubtitleRegister": "Et par oplysninger, og du er inde. Vælg en stærk adgangskode (mindst 10 tegn).",
+      "banners": {
+        "verified": "E-mail bekræftet — log ind for at komme i gang.",
+        "registered": "Konto oprettet — log ind for at fortsætte."
+      },
+      "signingIn": "Logger ind…",
+      "signInWithMagic": "Log ind med e-maillink",
+      "magicIntro": "Vi sender dig et engangs-loginlink",
+      "magicSent": "Tjek din indbakke. Linket gælder 24 timer og virker én gang — brug knappen i mailen, ikke en forhåndsvisning.",
+      "magicInboxHint": "Hvis intet kommer, tjek spam eller kampagner",
+      "sendAnotherLink": "Send et nyt link",
+      "usePasswordInstead": "Brug adgangskode",
+      "sendMagicLink": "Send e-maillink",
+      "sending": "Sender…",
+      "creatingAccount": "Opretter konto…",
+      "createAccount": "Opret konto",
+      "alreadyHaveAccount": "Har du allerede en konto? Log ind",
+      "newHere": "Ny her?",
+      "createAnAccount": "Opret en konto",
+      "needAccount": "Brug for en konto?",
+      "createOne": "Opret en"
+    },
+    "signUp": {
+      "title": "Opret din konto",
+      "cardSubtitle": "Én hurtig e-mailbekræftelse — så er du inde.",
+      "closedTitle": "Registrering lukket",
+      "closedDescription": "Nye konti er ikke åbne lige nu. Har du allerede adgang, så log ind nedenfor.",
+      "alreadyHaveAccount": "Har du allerede en konto?",
+      "notesConsentLabel": "Ja, send mig af og til noter fra Westara på e-mail: produktnyheder, tips og viden om familieformue. Det er ikke nødvendigt for min konto. Jeg kan afmelde mig når som helst i min profil eller via linket i hver e-mail. Mere i [privatlivspolitikken].",
+      "notesConsentHint": "Afmeld når som helst · ikke nødvendigt for kontoen"
+    },
+    "verifyEmail": {
+      "badge": "Næsten færdig",
+      "setupEyebrow": "Ét trin tilbage",
+      "headline": "Næsten færdig",
+      "reassurance": "Tjek indbakken én gang — dit aktuelle overblik er klar om ca. et minut.",
+      "stepHint": "Hvad nu",
+      "stepsLabel": "Hvad nu",
+      "marketingSubtitle": "Én hurtig bekræftelse — derefter en kort opsætning.",
+      "titlePending": "Bekræft din e-mail",
+      "titleVerified": "Du er klar",
+      "subtitlePending": "Hvis denne adresse kan modtage e-mail, sendte vi en besked med næste skridt.",
+      "subtitleVerified": "Log ind bagefter — så sætter du kontoen kort op.",
+      "inboxHint": "Hvis intet kommer, tjek spam eller kampagner",
+      "verifying": "Bekræfter din e-mail…",
+      "resend": "Send e-mailen igen",
+      "continueSignIn": "Fortsæt til login",
+      "backSignIn": "Tilbage til login",
+      "verificationFailed": "Det link er udløbet eller ugyldigt. Anmod om et nyt nedenfor.",
+      "resendFailed": "Kunne ikke sende lige nu. Vent et øjeblik, og prøv igen.",
+      "emailSent": "Hvis vi har denne adresse, er en ny e-mail på vej.",
+      "missingEmail": "Åbn bekræftelseslinket fra din e-mail — det indeholder din adresse.",
+      "missingEmailHint": "Intet link ved hånden? Gå tilbage til login, eller opret en konto, hvis du ikke er tilmeldt endnu.",
+      "goSignUp": "Opret en konto",
+      "steps": {
+        "confirmLink": "Åbn beskeden, vi sendte til denne adresse",
+        "signIn": "Log ind på din konto",
+        "setup": "Kort opsætning (~1 min)",
+        "openBridge": "Åbn Overblik"
+      }
+    },
+    "loginPage": {
+      "headline": "Log ind",
+      "subtitle": "Velkommen tilbage"
+    },
+    "authConversion": {
+      "loginBrand": {
+        "aria": "Velkommen tilbage til Westara",
+        "eyebrow": "Din formueforvalter",
+        "headline": "Lad formuen vokse. Hold budgettet i syne.",
+        "subtitle": "Portefølje, indkomst og forbrug ét sted"
+      },
+      "signUpBrand": {
+        "aria": "Kom i gang med Westara",
+        "eyebrow": "Din formueforvalter",
+        "headline": "Lad formuen vokse. Hold budgettet i syne.",
+        "subtitle": "Portefølje, indkomst og forbrug ét sted"
+      }
+    },
+    "inviteOnly": {
+      "line": "Nye konti er her kun på invitation. Har du allerede adgang? Log ind nedenfor.",
+      "cta": "Anmod om adgang"
+    },
+    "errors": {
+      "credentialsSignin": "E-mail eller adgangskode matchede ikke. Tjek, og prøv igen.",
+      "emailNotVerified": "Bekræft din e-mail, før du logger ind. Tjek indbakken, eller anmod om et nyt link.",
+      "emailNotVerifiedCta": "Åbn bekræftelsesside / send e-mail igen",
+      "rateLimited": "For mange forsøg. Vent et par minutter, og prøv igen.",
+      "verification": "Det loginlink er ugyldigt eller allerede brugt. Anmod om et nyt link, og tryk på knappen i mailen.",
+      "emailSignin": "Kunne ikke sende loginmail. Prøv igen om et øjeblik.",
+      "accessDenied": "Login er ikke tilladt for denne konto.",
+      "configuration": "Noget gik galt hos os. Prøv igen senere.",
+      "signInFailed": "Login mislykkedes. Prøv igen.",
+      "couldNotCreateAccount": "Kontoen kunne ikke oprettes",
+      "turnstileRequired": "Gennemfør tjekket, og prøv igen.",
+      "turnstileFailed": "Bekræftelsen mislykkedes. Gennemfør tjekket igen."
+    },
+    "grokPrivacy": {
+      "expand": "Læs mere"
+    }
+  },
+  "pages": {
+    "login": {
+      "title": "Log ind · Westara",
+      "description": "Log ind på Westara — tysk SaaS til portefølje, forbrug og indkomst i ét overblik."
+    },
+    "signUp": {
+      "title": "Opret konto · Westara",
+      "description": "Opret din Westara-konto — morgenoverblik, årsbudget og forbrug fra dag ét."
+    },
+    "verifyEmail": {
+      "title": "Bekræft e-mail · Westara",
+      "description": "Bekræft din e-mail — derefter en kort opsætning."
+    }
+  },
+  "profile": {
+    "language": {
+      "ariaLabel": "Sprog",
+      "saveFailed": "Sprogpræferencen kunne ikke gemmes."
+    }
+  }
+}

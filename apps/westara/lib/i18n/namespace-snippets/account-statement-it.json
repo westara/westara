@@ -1,0 +1,59 @@
+{
+  "accounts": {
+    "statement": {
+      "action": "Estratto in PDF",
+      "title": "Estratto in PDF",
+      "description": "Scelga inizio e fine. Il PDF elenca i movimenti di questo conto.",
+      "start": "Inizio",
+      "end": "Fine",
+      "presets": {
+        "thisMonth": "Questo mese",
+        "lastQuarter": "Trimestre scorso",
+        "thisYear": "Quest'anno",
+        "last12Months": "Ultimi 12 mesi"
+      },
+      "create": "Crea PDF",
+      "creating": "Preparazione del PDF…",
+      "download": "Scarica",
+      "open": "Apri",
+      "share": "Condividi",
+      "sharing": "Condivisione…",
+      "changePeriod": "Cambia periodo",
+      "rangeError": "La fine è prima dell'inizio.",
+      "tooLong": "Troppi movimenti in questo periodo. Ne scelga uno più breve.",
+      "couldNot": "Non è stato possibile creare l'estratto. Riprovi.",
+      "ready": "Il PDF è pronto",
+      "previewTitle": "Anteprima dell'estratto",
+      "bookNote": "Il PDF segue i movimenti in Westara.",
+      "shareText": "Estratto per {account}",
+      "pdf": {
+        "title": "Estratto conto",
+        "opening": "Saldo iniziale",
+        "closing": "Saldo finale",
+        "inflow": "Entrate",
+        "outflow": "Uscite",
+        "net": "Variazione",
+        "movements": "Movimenti",
+        "colDate": "Data",
+        "colText": "Testo",
+        "colAmount": "Importo",
+        "colBalance": "Saldo",
+        "empty": "Nessun movimento in questo periodo",
+        "brand": "Estratto conto",
+        "confidential": "Riservato",
+        "personalData": "Dati personali",
+        "generated": "Creato il {date}",
+        "footer": "Estratto dal suo libro Westara · Non è un documento bancario · westara.io",
+        "footerSecondary": "Per uso personale · I saldi seguono i movimenti in Westara",
+        "pageOf": "Pagina {page} di {total}",
+        "showingOf": "{shown} di {total}",
+        "truncatedCsv": "Scelga un periodo più breve per tutti i movimenti",
+        "ref": "Rif. {ref}",
+        "snapshotNote": "Il saldo del conto differisce da questo saldo finale",
+        "importedNote": "Un estratto importato per questo periodo ha un altro saldo finale",
+        "loanPrincipal": "Capitale residuo",
+        "loanPrincipalHint": "Saldo registrato"
+      }
+    }
+  }
+}

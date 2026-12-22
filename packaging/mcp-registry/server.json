@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.westara/mcp",
+  "title": "Westara Software",
+  "description": "Read-only view of the Westara data you share. No transfers or trades. Not financial advice.",
+  "version": "1.0.1",
+  "websiteUrl": "https://westara.io",
+  "icons": [
+    {
+      "src": "https://app.westara.io/brand/westara-mark-256.png",
+      "mimeType": "image/png",
+      "sizes": ["256x256"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://app.westara.io/api/mcp"
+    }
+  ]
+}

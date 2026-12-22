@@ -1,0 +1,59 @@
+{
+  "accounts": {
+    "statement": {
+      "action": "Wyciąg jako PDF",
+      "title": "Wyciąg jako PDF",
+      "description": "Wybierz początek i koniec. PDF wymienia księgowania tego konta.",
+      "start": "Początek",
+      "end": "Koniec",
+      "presets": {
+        "thisMonth": "Ten miesiąc",
+        "lastQuarter": "Ostatni kwartał",
+        "thisYear": "Ten rok",
+        "last12Months": "Ostatnie 12 miesięcy"
+      },
+      "create": "Utwórz PDF",
+      "creating": "Przygotowywanie PDF…",
+      "download": "Pobierz",
+      "open": "Otwórz",
+      "share": "Udostępnij",
+      "sharing": "Udostępnianie…",
+      "changePeriod": "Zmień okres",
+      "rangeError": "Koniec jest przed początkiem.",
+      "tooLong": "Za dużo księgowań w tym okresie. Wybierz krótszy.",
+      "couldNot": "Nie udało się utworzyć wyciągu. Spróbuj ponownie.",
+      "ready": "PDF jest gotowy",
+      "previewTitle": "Podgląd wyciągu",
+      "bookNote": "PDF wynika z księgowań w Westara.",
+      "shareText": "Wyciąg dla {account}",
+      "pdf": {
+        "title": "Wyciąg z konta",
+        "opening": "Saldo początkowe",
+        "closing": "Saldo końcowe",
+        "inflow": "Wpływy",
+        "outflow": "Wypływy",
+        "net": "Zmiana",
+        "movements": "Księgowania",
+        "colDate": "Data",
+        "colText": "Tekst",
+        "colAmount": "Kwota",
+        "colBalance": "Saldo",
+        "empty": "Brak księgowań w tym okresie",
+        "brand": "Wyciąg z konta",
+        "confidential": "Poufne",
+        "personalData": "Dane osobowe",
+        "generated": "Utworzono {date}",
+        "footer": "Wyciąg z twojej księgi Westara · To nie dokument banku · westara.io",
+        "footerSecondary": "Do użytku prywatnego · Salda wynikają z księgowań w Westara",
+        "pageOf": "Strona {page} z {total}",
+        "showingOf": "{shown} z {total}",
+        "truncatedCsv": "Wybierz krótszy okres, aby zobaczyć wszystkie księgowania",
+        "ref": "Ref. {ref}",
+        "snapshotNote": "Saldo na koncie różni się od tego salda końcowego",
+        "importedNote": "Zaimportowany wyciąg za ten okres ma inne saldo końcowe",
+        "loanPrincipal": "Kapitał pozostały",
+        "loanPrincipalHint": "Zapisane saldo"
+      }
+    }
+  }
+}

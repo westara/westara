@@ -1,0 +1,17 @@
+{
+  "whatsNew": {
+    "title": "Τι νέο υπάρχει",
+    "description": "Τι άλλαξε σε αυτή την έκδοση.",
+    "close": "Κλείσιμο",
+    "done": "Έτοιμο",
+    "helpful": "Χρήσιμο",
+    "notHelpful": "Όχι χρήσιμο",
+    "commentLabel": "Σχόλιο",
+    "commentPlaceholder": "Προαιρετικό σχόλιο",
+    "commentRemaining": "{count, plural, one {Απομένει # χαρακτήρας} other {Απομένουν # χαρακτήρες}}",
+    "sendComment": "Αποστολή σχολίου",
+    "retry": "Δοκιμάστε ξανά",
+    "voteError": "Η ψήφος δεν αποθηκεύτηκε.",
+    "voteSaved": "Ευχαριστούμε, αποθηκεύτηκε"
+  }
+}

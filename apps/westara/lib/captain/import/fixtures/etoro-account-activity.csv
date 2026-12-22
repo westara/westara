@@ -1,0 +1,11 @@
+Date,Type,Details,Amount,Units,Open Rate,Close Rate,Spread,Profit,Position ID,Asset type,ISIN,Leverage,Copied From,Currency
+2026-01-02,Deposit,Bank Transfer,2000.00,0,0,0,0,0,,,,1,,USD
+2026-01-15,Open Position,AAPL,1500.00,10,150.00,0,0,0,1001,Stocks,US0378331005,1,,USD
+2026-02-20,Profit/Loss of Trade,AAPL,1620.00,10,150.00,162.00,0,120.00,1001,Stocks,US0378331005,1,,USD
+2026-02-20,Dividend,AAPL,25.00,10,0,0,0,25.00,1001,Stocks,US0378331005,1,,USD
+2026-03-01,Withdrawal,Bank Transfer,-500.00,0,0,0,0,0,,,,1,,USD
+2026-01-18,Open Position,GOLD,400.00,2,200.00,0,0,0,2002,CFD,,5,,USD
+2026-01-19,Open Position,NSDQ100,800.00,1,800.00,0,0,0,2003,Indices,,10,,USD
+2026-01-21,Open Position,TSLA,900.00,3,300.00,0,0,0,3003,Stocks,US88160R1014,5,,USD
+2026-01-22,Open Position,MSFT,1200.00,4,300.00,0,0,0,4004,Stocks,US5949181045,1,ProTrader,USD
+2026-01-23,Open Position,BTC,1000.00,0.02,50000.00,0,0,0,5005,Crypto,,1,,USD

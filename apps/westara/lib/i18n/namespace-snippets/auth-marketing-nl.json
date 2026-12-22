@@ -1,0 +1,647 @@
+{
+  "auth": {
+    "site": {
+      "footerCancelContracts": "Contracten hier opzeggen",
+      "brandName": "Westara",
+      "footerTagline": "Software · Cloud-SaaS · Duitsland",
+      "footerCopyright": "© {year} Westara",
+      "footerProductColumn": "Product",
+      "footerLegalColumn": "Juridisch",
+      "footerHome": "Overzicht",
+      "footerContact": "Contact",
+      "footerSecurity": "Beveiliging",
+      "footerAria": "Voettekst",
+      "cookieSettings": "Cookie-instellingen",
+      "footerPrivacy": "Privacy",
+      "footerImprint": "Impressum",
+      "footerTerms": "Voorwaarden",
+      "legalLinksNewTabHint": "Opent in een nieuw tabblad",
+      "footerOverview": "Overzicht",
+      "footerPlans": "Tarieven",
+      "footerHelp": "Help",
+      "headerCta": "Gratis starten",
+      "navAria": "Marketingsite",
+      "product": "Product",
+      "plans": "Tarieven",
+      "overview": "Overzicht",
+      "help": "Help",
+      "signIn": "Inloggen",
+      "learnMore": "Meer informatie",
+      "seePlans": "Tarieven bekijken",
+      "openMenu": "Menu openen",
+      "closeMenu": "Menu sluiten"
+    },
+    "oauth": {
+      "continueGoogle": "Doorgaan met Google",
+      "continueApple": "Doorgaan met Apple",
+      "divider": "of"
+    },
+    "errors": {
+      "oauthAccountNotLinked": "Dit e-mailadres heeft al een Westara-account. Log in met e-mail of een aanmeldlink en koppel daarna Google of Apple in Instellingen.",
+      "oauthRegistrationClosed": "Nieuwe accounts zijn nu niet open. Als je al een account hebt, log dan in met e-mail of een aanmeldlink.",
+      "oauthInviteEmailMismatch": "Gebruik het e-mailadres waarnaar deze uitnodiging is gestuurd.",
+      "oauthAppleRelayInvite": "Apple Verberg mijn e-mail kan niet worden gebruikt om deze uitnodiging te accepteren. Log in of maak een account met het uitgenodigde e-mailadres.",
+      "oauthEmailUnverified": "Die aanmeldprovider deelde geen geverifieerd e-mailadres. Gebruik e-mail en wachtwoord of een aanmeldlink.",
+      "oauthDisabled": "Sociale aanmelding is niet beschikbaar.",
+      "oauthLinkRequiresIntent": "Koppel deze provider via Instellingen.",
+      "oauthLinkEmailMismatch": "Dat Google-account gebruikt een ander e-mailadres. Log in met het juiste adres of koppel Apple Hide My Email in Instellingen.",
+      "credentialsSignin": "E-mail of wachtwoord klopt niet. Controleer en probeer het opnieuw.",
+      "emailNotVerified": "Bevestig uw e-mail voordat u inlogt. Controleer uw inbox of vraag een nieuwe link aan.",
+      "emailNotVerifiedCta": "Bevestigingspagina openen / e-mail opnieuw versturen",
+      "rateLimited": "Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.",
+      "verification": "Die inloglink is ongeldig of al gebruikt. Vraag een nieuwe link aan en tik daarna op de knop in de e-mail.",
+      "emailSignin": "De inlogmail kon niet worden verstuurd. Probeer het zo opnieuw.",
+      "accessDenied": "Inloggen was niet toegestaan voor dit account.",
+      "configuration": "Er ging iets mis aan onze kant. Probeer het later opnieuw.",
+      "signInFailed": "Inloggen mislukt. Probeer het opnieuw.",
+      "couldNotCreateAccount": "Account aanmaken mislukt",
+      "turnstileRequired": "Rond de verificatiecheck af en probeer het opnieuw.",
+      "turnstileFailed": "Verificatie mislukt. Rond de check opnieuw af."
+    },
+    "login": {
+      "forgotPassword": "Wachtwoord vergeten?",
+      "magicIntro": "We sturen u een aanmeldlink. Eén klik meldt u aan, zonder wachtwoord.",
+      "sendMagicLink": "Aanmeldlink versturen",
+      "forgotSent": "We hebben een link naar {maskedEmail} gestuurd. Eén klik meldt u aan, zonder wachtwoord. Daarna kunt u een nieuw wachtwoord instellen.",
+      "forgotSentGeneric": "We hebben u een aanmeldlink gestuurd. Eén klik meldt u aan, zonder wachtwoord. Daarna kunt u een nieuw wachtwoord instellen.",
+      "forgotSpamHint": "Niets aangekomen? Kijk in de map met ongewenste e-mail.",
+      "resendSignInLink": "Opnieuw versturen",
+      "resendSignInLinkIn": "Opnieuw versturen over {seconds}s",
+      "setPasswordBanner": "Nieuw wachtwoord instellen?",
+      "setPasswordAction": "Wachtwoord instellen",
+      "dismissSetPassword": "Sluiten",
+      "twoFactor": {
+        "title": "Authenticator-code",
+        "subtitle": "Open uw authenticator-app en voer de 6-cijferige code in",
+        "codeLabel": "6-cijferige code",
+        "submit": "Doorgaan",
+        "submitting": "Controleren…",
+        "useRecovery": "Liever een herstelcode gebruiken",
+        "useTotp": "Authenticator-code gebruiken",
+        "recoveryTitle": "Herstelcode",
+        "recoverySubtitle": "Voer een ongebruikte herstelcode in",
+        "recoveryLabel": "Herstelcode",
+        "invalid": "Deze code klopt niet",
+        "signOut": "Ander account gebruiken",
+        "rateLimited": "Te veel pogingen. Wacht een paar minuten"
+      },
+      "views": {
+        "signin": "Inloggen",
+        "magic": "Inloggen met e-maillink",
+        "register": "Account aanmaken"
+      },
+      "cardSubtitleRegister": "Een paar gegevens en u bent binnen. Kies een sterk wachtwoord (10+ tekens).",
+      "banners": {
+        "verified": "E-mail bevestigd — log in om de instelling af te ronden",
+        "registered": "Account aangemaakt — log in om verder te gaan"
+      },
+      "signingIn": "Bezig met inloggen…",
+      "signInWithMagic": "Inloggen met e-maillink",
+      "magicSent": "Controleer uw inbox op een inloglink. Deze is 24 uur geldig en werkt één keer — tik op de knop in de e-mail, niet op een voorbeeld.",
+      "magicInboxHint": "Als er niets binnenkomt, kijk in spam of promoties",
+      "sendAnotherLink": "Nog een link versturen",
+      "usePasswordInstead": "Liever wachtwoord",
+      "sending": "Versturen…",
+      "creatingAccount": "Account aanmaken…",
+      "createAccount": "Account aanmaken",
+      "alreadyHaveAccount": "Al een account? Inloggen",
+      "newHere": "Nieuw hier?",
+      "createAnAccount": "Account aanmaken",
+      "needAccount": "Account nodig?",
+      "createOne": "Aanmaken"
+    },
+    "marketing": {
+      "brand": {
+        "badge": "Uw persoonlijke vermogensbeheerder",
+        "title": "Westara",
+        "headline": "Portefeuille, begroting, liquide middelen — één helder beeld.",
+        "subtitle": "Nog steeds jongleren met bankapps en spreadsheets?\nEén privé-ochtendoverzicht voor alles.",
+        "bullets": {
+          "briefing": "Liquide middelen, depots en Bitcoin — één ochtendsamenvatting",
+          "yearPlan": "Vermogen in uw basisvaluta — live saldi worden omgerekend; historie, kostprijs en budgetten behouden hun oorspronkelijke bedragen",
+          "private": "Importeren of vastleggen — Duitse SaaS brengt rekeningen samen in uw privé-overzicht"
+        },
+        "trustStrip": "Achter uw inlog",
+        "trustFootnote": "Veilige opslag · geen financieel advies",
+        "grokPrivacyLink": "Wat Vraag Westara verstuurt"
+      },
+      "signUp": {
+        "badge": "Welkom",
+        "subtitle": "Gratis starten",
+        "bullets": {
+          "freePlan": "Gratis: ochtendsamenvatting — portefeuille (incl. Bitcoin), vermogen in uw basisvaluta en huishoudbudget. Historie, kostprijs en budgetten behouden hun oorspronkelijke bedragen.",
+          "euVault": "Achter uw inlog, met optionele tweestapsverificatie.",
+          "familyPlan": "Tarief Gezin wanneer u toegang met anderen wilt delen"
+        }
+      },
+      "freePlanLine": "Gratis: ochtendsamenvatting — portefeuille (incl. Bitcoin), vermogen in uw basisvaluta en huishoudbudget. Historie, kostprijs en budgetten behouden hun oorspronkelijke bedragen.",
+      "grokOptionalLine": "AI-chathulp is optioneel — de app werkt uitstekend zonder",
+      "accountSourceChips": {
+        "0": "Banktegoed",
+        "1": "Effectendepot",
+        "2": "BTC-portemonnee"
+      }
+    },
+    "bridgePreview": {
+      "eyebrow": "Uw ochtendsamenvatting",
+      "title": "Vermogen & beleggingen",
+      "subtitle": "Wat 's nachts bewoog — helder, op één plek",
+      "caption": "Voorbeeldweergave — alleen portefeuille, alleen huishouden, of beide op uw ochtendsamenvatting",
+      "sampleBadge": "Voorbeeld",
+      "sampleBadgeAria": "Voorbeeldcijfers ter illustratie — geen live-rekeninggegevens",
+      "heroMergedCaption": "Eén helder overzicht voordat de dag begint",
+      "ariaLabel": "Voorbeeld van vermogenssamenvatting met voorbeeld-aandelen, banktegoed, Bitcoin en totalen in meerdere valuta's",
+      "homeCurrencyBadge": "Basis {currency}",
+      "homeCurrencyAria": "Totalen in {currency}",
+      "holdingsEyebrow": "Posities",
+      "holdingsTitle": "Portefeuilleverdeling",
+      "holdingsSubtitle": "Aandelen, Bitcoin en liquide middelen naar gewicht",
+      "holdingsAria": "Voorbeeld van portefeuilleverdeling per activaklasse",
+      "allocation": {
+        "equity": "Aandelen",
+        "us_equity": "VS-genoteerd",
+        "eu_equity": "Europa-genoteerd",
+        "bitcoin": "Bitcoin",
+        "cash": "Bank & liquide middelen"
+      }
+    },
+    "householdPreview": {
+      "eyebrow": "Huishouduitgaven",
+      "title": "Uitgaven deze maand",
+      "subtitle": "Inkomsten, rekeningen en dagelijkse kosten — hoe deze maand loopt",
+      "caption": "Voorbeeldweergave — de uwe werkt bij als u uitgaven vastlegt",
+      "sampleBadge": "Voorbeeld",
+      "sampleBadgeAria": "Voorbeeldcijfers ter illustratie — geen live-rekeninggegevens",
+      "ariaLabel": "Voorbeeld van huishoudbudget met voorbeeldinkomsten, uitgaven en categorieën",
+      "categoriesTitle": "Per categorie",
+      "kpis": {
+        "income": "Inkomsten",
+        "spent": "Uitgegeven",
+        "net": "Over deze maand",
+        "planUsed": "Plan gebruikt"
+      },
+      "kpiHints": {
+        "incomePlanned": "Plan {amount}",
+        "spentPlanned": "Plan {amount}",
+        "netPlanned": "Plan {amount}",
+        "categories": "{count} categorieën"
+      },
+      "mood": {
+        "title": "Op koers",
+        "message": "Uitgaven sluiten aan bij uw plan"
+      },
+      "categories": {
+        "rent": "Huur",
+        "groceries": "Boodschappen",
+        "transport": "Vervoer",
+        "childcare": "Kinderopvang en school"
+      },
+      "categoryMeta": {
+        "share": "{pct} % van de uitgaven · plan {amount}",
+        "planUsed": "{pct} % van het plan gebruikt"
+      }
+    },
+    "confirmSignIn": {
+      "title": "Inloggen bevestigen",
+      "description": "Sommige e-mailapps openen links voordat u dat doet, waardoor eenmalige inloglinks kapotgaan. Tik op de knop hieronder om het inloggen af te ronden.",
+      "signingInAs": "Inloggen als {email}",
+      "complete": "Inloggen afronden",
+      "invalidLink": "Deze inloglink is onvolledig of verlopen. Vraag een nieuwe aan op de inlogpagina.",
+      "backToLogin": "Terug naar inloggen"
+    },
+    "form": {
+      "email": "E-mail",
+      "password": "Wachtwoord",
+      "displayName": "Uw naam",
+      "emailPlaceholder": "Voer uw e-mailadres in…",
+      "passwordPlaceholder": "Voer uw wachtwoord in…",
+      "namePlaceholder": "Voer uw naam in…",
+      "passwordMinPlaceholder": "Kies een wachtwoord (10+ tekens)…",
+      "showPassword": "Wachtwoord tonen",
+      "hidePassword": "Wachtwoord verbergen",
+      "accountLabel": "Account",
+      "turnstileTrust": "Beveiligingscheck voor uw account",
+      "turnstileVerified": "Geverifieerd — u kunt doorgaan",
+      "turnstileRetry": "Rond de check af om door te gaan",
+      "passwordReqsAria": "Wachtwoordeisen",
+      "passwordReqs": {
+        "minLength": "Minstens 10 tekens",
+        "notCommon": "Geen veelgebruikt wachtwoord",
+        "notEmailLocal": "Bevat niet uw e-mailnaam"
+      },
+      "validation": {
+        "emailInvalid": "Voer een geldig e-mailadres in",
+        "passwordRequired": "Wachtwoord is verplicht",
+        "passwordMin": "Minstens 10 tekens",
+        "nameRequired": "Naam is verplicht"
+      }
+    },
+    "signUp": {
+      "title": "Account aanmaken",
+      "cardSubtitle": "Eén korte e-mailbevestiging — daarna bent u binnen",
+      "closedTitle": "Registratie gesloten",
+      "closedDescription": "Nieuwe accounts zijn nu niet open. Hebt u al toegang, log dan hieronder in.",
+      "alreadyHaveAccount": "Al een account?",
+      "notesConsentLabel": "Ja, stuur mij af en toe notities van Westara per e-mail: productnieuws, tips en kennis over gezinsvermogen. Dit is niet nodig voor mijn account. Ik kan me op elk moment afmelden in mijn profiel of via de link in elke e-mail. Meer in het [privacybeleid].",
+      "notesConsentHint": "Altijd uitschrijven · niet nodig voor het account"
+    },
+    "verifyEmail": {
+      "badge": "Bijna klaar",
+      "setupEyebrow": "Nog één stap",
+      "headline": "Bijna klaar",
+      "reassurance": "Controleer uw inbox één keer — daarna is uw live-overzicht ongeveer een minuut verwijderd",
+      "stepHint": "Wat volgt",
+      "stepsLabel": "Wat volgt",
+      "marketingSubtitle": "Eén korte bevestiging — daarna een korte instelling",
+      "titlePending": "Bevestig uw e-mail",
+      "titleVerified": "Alles is gereed",
+      "subtitlePending": "Als dit adres e-mail kan ontvangen, stuurden we een bericht met de volgende stappen.",
+      "subtitleVerified": "Daarna inloggen — dan een korte instelling",
+      "inboxHint": "Als er niets binnenkomt, kijk in spam of promoties",
+      "verifying": "E-mail bevestigen…",
+      "resend": "E-mail opnieuw sturen",
+      "continueSignIn": "Doorgaan naar inloggen",
+      "backSignIn": "Terug naar inloggen",
+      "verificationFailed": "Die link is verlopen of ongeldig. Vraag hieronder een nieuwe aan.",
+      "resendFailed": "Versturen lukt nu niet. Wacht even en probeer het opnieuw.",
+      "emailSent": "Als we dit adres kennen, is een nieuwe e-mail onderweg",
+      "missingEmail": "Open de bevestigingslink uit uw e-mail — die bevat uw adres",
+      "missingEmailHint": "Geen link bij de hand? Ga terug naar inloggen, of maak een account aan als u zich nog niet hebt geregistreerd",
+      "goSignUp": "Account aanmaken",
+      "confirmCta": "E-mail bevestigen",
+      "steps": {
+        "confirmLink": "Open het bericht dat we naar dit adres stuurden",
+        "signIn": "Log in op uw account",
+        "setup": "Korte instelling (~1 min)",
+        "openBridge": "Overzicht openen"
+      }
+    },
+    "loginPage": {
+      "headline": "Inloggen",
+      "subtitle": "Welkom terug",
+      "trustWhisper": "Achter uw inlog"
+    },
+    "authConversion": {
+      "loginBrand": {
+        "aria": "Welkom terug bij Westara",
+        "eyebrow": "Uw vermogensbeheerder",
+        "headline": "Vermogen laten groeien. Blijf bij het plan.",
+        "subtitle": "Portefeuille · inkomsten · uitgaven"
+      },
+      "signUpBrand": {
+        "aria": "Starten met Westara",
+        "eyebrow": "Uw vermogensbeheerder",
+        "headline": "Vermogen laten groeien. Blijf bij het plan.",
+        "subtitle": "Portefeuille · inkomsten · uitgaven"
+      }
+    },
+    "landing": {
+      "hero": {
+        "seeHowItWorks": "Zo werkt het",
+        "trialLine": "Gratis proberen · geen creditcard",
+        "microLine": "Optionele tweestapsverificatie",
+        "proofAria": "Wat gratis inbegrepen is",
+        "proofPills": {
+          "0": "Vermogen in basisvaluta",
+          "1": "Historie, kostprijs en budgetten in oorspronkelijke bedragen",
+          "2": "Bitcoin in het vermogen"
+        }
+      },
+      "privacyVault": {
+        "title": "Achter uw inlog.",
+        "subtitle": "Achter uw inlog, met optionele tweestapsverificatie.",
+        "pillars": {
+          "0": {
+            "title": "Van u met uw inlog",
+            "description": "Portefeuille, uitgaven en saldi blijven op uw account. Anderen zien alleen wat u hen laat zien."
+          },
+          "1": {
+            "title": "Achter uw inlog",
+            "description": "Achter uw inlog. Andere huishoudens zien uw cijfers nooit."
+          },
+          "2": {
+            "title": "U kiest wat AI ziet",
+            "description": "AI-chathulp is optioneel; ingebouwde tips werken zonder. Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
+          }
+        },
+        "helpLink": "Hoe we uw gegevens beschermen",
+        "footnote": "Geen financieel advies · Exporteer of verwijder uw gegevens wanneer u wilt"
+      },
+      "paths": {
+        "title": "In drie stappen",
+        "subtitle": "Van leeg naar een helder ochtendoverzicht",
+        "steps": {
+          "0": {
+            "title": "Account aanmaken",
+            "body": "Korte registratie en één e-mailbevestiging"
+          },
+          "1": {
+            "title": "Uw cijfers binnenhalen",
+            "body": "Importeer een depot, leg uitgaven vast — of beide, in willekeurige volgorde"
+          },
+          "2": {
+            "title": "Open uw ochtendoverzicht",
+            "body": "Liquide middelen, beleggingen, Bitcoin en begroting in één privébeeld"
+          }
+        },
+        "proofLabel": "Beleggingen en huishouden — wanneer u zover bent",
+        "portfolio": {
+          "title": "Beleggingen",
+          "description": "Importeer en leg transacties vast — zie de verdeling en vraag waarom een cijfer bewoog"
+        },
+        "household": {
+          "title": "Huishouden",
+          "description": "Jaarplan en werkelijke uitgaven — helder op zich, met of zonder portefeuille"
+        },
+        "footnote": "Begin met beleggingen, huishouden of beide — het overzicht verbindt ze wanneer u zover bent"
+      },
+      "benefits": {
+        "title": "Eén helder thuis voor het echte leven",
+        "subtitle": "Beleggingen en huishouden blijven onafhankelijk — vermogen in uw basisvaluta en Bitcoin sluiten aan wanneer uw leven dat doet. Historie, kostprijs en budgetten behouden hun oorspronkelijke bedragen."
+      },
+      "household": {
+        "title": "Huishoudbudget dat bij het echte leven past",
+        "subtitle": "Plan het jaar in gewone woorden, leg uitgaven vast en zie waar u staat — optioneel, ook zonder portefeuille",
+        "features": {
+          "0": {
+            "title": "Jaarbegroting",
+            "description": "Stel inkomsten- en uitgavendoelen per categorie in — geen spreadsheetformules"
+          },
+          "1": {
+            "title": "Werkelijke uitgaven",
+            "description": "Leg aankopen en rekeningen vast; zie plan vs. werkelijk in woorden die u begrijpt."
+          },
+          "2": {
+            "title": "Bankupload en AI",
+            "description": "Upload een bankafschrift — AI categoriseert en sorteert uw transacties. Geen spreadsheets, geen uren cijfers intypen."
+          }
+        }
+      },
+      "audience": {
+        "title": "Gemaakt voor u",
+        "subtitle": "Eén account of gedeeld — uw keuze",
+        "solo": {
+          "title": "Alleen u",
+          "description": "Gratis starten — alleen portefeuille, alleen huishoudbudget, of beide, zoals u wilt"
+        },
+        "family": {
+          "title": "Toegang delen",
+          "description": "Nodig mensen uit tot hetzelfde heldere beeld — partner, huisgenoot, volwassen kind of wie u vertrouwt. Stap over wanneer u meer plekken of extra hulpfuncties nodig hebt."
+        },
+        "eu": {
+          "title": "Gemaakt voor Europa",
+          "description": "Gebouwd met privacy in gedachten — uw gegevens blijven veilig, en u kiest of u AI-chathulp wilt"
+        }
+      },
+      "socialProof": {
+        "title": "Wat mensen zeggen",
+        "subtitle": "Mensen die helderheid wilden zonder nog een spreadsheet",
+        "quotes": {
+          "0": {
+            "text": "Eindelijk zie ik mijn depot, betaalrekening en BTC samen — zonder Excel",
+            "attribution": "Vroege gebruiker, Duitsland"
+          },
+          "1": {
+            "text": "Wij gebruiken alleen het huishoudbudget. Jaarplan en Werkelijk — eindelijk in woorden die we begrijpen.",
+            "attribution": "Vroege gebruiker, Oostenrijk"
+          },
+          "2": {
+            "text": "EUR-salaris, USD-depot, een beetje Bitcoin — één cijfer dat ik 's ochtends vertrouw",
+            "attribution": "Vroege gebruiker, Zwitserland"
+          }
+        },
+        "trustLine": "Van u met uw inlog · geen financieel advies"
+      },
+      "pricingTeaser": {
+        "compareLink": "Alle tarieven vergelijken"
+      },
+      "finalCta": {
+        "headline": "Klaar voor een helder beeld van uw vermogen?",
+        "subtitle": "Gratis starten — liquide middelen, aandelen, Bitcoin en vermogen in uw basisvaluta inbegrepen; historie, kostprijs en budgetten behouden hun oorspronkelijke bedragen. Voeg huishoudbudget toe wanneer u zover bent.",
+        "button": "Gratis starten",
+        "trustLine": "Achter uw inlog"
+      }
+    },
+    "plansPage": {
+      "eyebrow": "Tarieven",
+      "ctaFree": "Gratis starten",
+      "ctaUpgrade": "Gratis starten, later in uw account overstappen",
+      "faqTitle": "Voordat u kiest",
+      "helpLink": "Meer antwoorden in Help",
+      "faq": {
+        "optionalModules": {
+          "q": "Heb ik zowel portefeuille als huishoudbudget nodig?",
+          "a": "Nee — gebruik één, beide, of begin met wat u nodig hebt. Uw ochtendsamenvatting toont wat u hebt ingesteld en groeit met u mee."
+        },
+        "missingOnFree": {
+          "q": "Wat ontbreekt op het gratis tarief?",
+          "a": "Geen uitnodigingen, geen bankimport met AI-autopilot, geen AI-chathulp,. Ochtendsamenvatting, portefeuille (inclusief Bitcoin), totalen in meerdere valuta's, huishoudbudget en gegevensexport blijven werken."
+        },
+        "multiCurrency": {
+          "q": "Kan ik EUR, USD en andere valuta's mengen?",
+          "a": "Ja. Kies een basisvaluta: standaard EUR, of USD, CAD, GBP, CHF of BTC. Live saldi in deze valuta's worden omgerekend tot één vermogenscijfer; historie, kostprijs en budgetten behouden hun oorspronkelijke bedragen. Zuivere EUR-portefeuilles werken precies als voorheen."
+        },
+        "bitcoin": {
+          "q": "Ondersteunt Westara Bitcoin?",
+          "a": "Ja — Bitcoin is een volwaardig deel van uw vermogen, geen zijtabblad crypto. Volg wallet- of exchange-saldi, zie live koersen en gewicht naast liquide middelen en aandelen, en houd sleutels in uw eigen wallet. Westara bewaart nooit uw Bitcoin."
+        },
+        "privacy": {
+          "q": "Wie kan mijn financiële gegevens zien?",
+          "a": "Wij verkopen uw gegevens niet. Wij gebruiken uw financiële gegevens niet voor reclame, niet voor die van ons en niet voor die van anderen. Productnieuws per e-mail ontvangt u alleen als u daarmee instemt. Andere huishoudens zien uw cijfers nooit. Mensen die u uitnodigt op tarief Gezin zien alleen wat u met hen deelt. Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
+        },
+        "proOrFamily": {
+          "q": "Solo of Gezin — wat past bij mij?",
+          "a": "Solo is voor één persoon: bankimport met AI, AI-chathulp en jaareinde-rapporten — u gebruikt het alleen. Gezin voegt tot 6 personen toe met een eigen login en een gedeeld ochtendoverzicht — partner, huisgenoot, volwassen kind of wie u vertrouwt. Ik / persoon / Alle is een filter, geen gedeeld boek."
+        },
+        "whenPaid": {
+          "q": "Wanneer heb ik een betaald tarief nodig?",
+          "a": "U start gratis. Stap over wanneer u bankimport met AI, AI-chathulp of gedeelde toegang met anderen wilt. Solo: gratis proberen — geen creditcard nodig."
+        },
+        "trial": {
+          "q": "Is er een proefperiode op betaalde tarieven?",
+          "a": "Ja, alleen voor Solo. 34 dagen Solo, zonder creditcard, één per nieuw huishouden. Gezin heeft geen gratis proefperiode; u kunt op elk moment in uw account overstappen op Gezin. Altijd opzeggen vanuit uw account."
+        },
+        "cancel": {
+          "q": "Kan ik altijd opzeggen?",
+          "a": "Ja — zeg altijd op vanuit uw account. U kunt uw gegevens altijd downloaden."
+        },
+        "sovereign": {
+          "q": "Kan ik het op mijn eigen computer gebruiken?",
+          "a": "Sommigen draaien het op een eigen server thuis. Die versies bevatten alles — optionele steun voor het project, maar geen abonnement nodig."
+        }
+      }
+    },
+    "inviteOnly": {
+      "line": "Nieuwe accounts alleen op uitnodiging. Al toegang? Log hieronder in.",
+      "cta": "Toegang aanvragen"
+    },
+    "pricing": {
+      "title": "Tarieven in één oogopslag",
+      "subtitle": "Gratis starten. Solo: gratis proberen — geen creditcard.",
+      "teaserLine": "Solo: bankimport en AI · Gezin: toegang delen",
+      "trialLine": "",
+      "trustLine": "Achter uw inlog",
+      "sovereignLine": "Dezelfde volledige app thuis — zonder abonnement.",
+      "sovereignBlockTitle": "Uw eigen server",
+      "sovereignBlockBody": "Zelf hosten vanaf de broncode (technische installatie); kant-en-klaar Docker-image en Start9 in de maak. Dezelfde volledige app, zonder betaalmuur. Geen air-gap: standaardkoersen bellen nog Yahoo en CoinGecko als de box clearnet heeft; live AIS deelt nog steeds ruwe regels met de AISP. Optionele donaties steunen het project. Help heeft het eerlijke installatiepad.",
+      "brokerLine": "eToro en CSV-import van brokers",
+      "comparisonTitle": "Tarieven vergelijken",
+      "comparisonIncluded": "Ja",
+      "comparisonNotIncluded": "Nee",
+      "comparisonComing": "Binnenkort",
+      "comparisonLimited": "Beperkt beschikbaar",
+      "comparisonUnlimited": "Onbeperkt",
+      "comparisonSolo": "Eén persoon",
+      "comparisonMembers": "Tot {count} personen",
+      "comparisonAiMessages": "{count} / maand",
+      "footnote": "Versies voor de thuisserver bevatten alle functies met optionele donaties. Betaalde tarieven beheert u in uw account.",
+      "plans": {
+        "free": {
+          "label": "Gratis",
+          "jobTitle": "Uitproberen",
+          "priceLine": "€0",
+          "priceFallback": "€0",
+          "description": "Alleen voor u — portefeuille, vermogen in uw basisvaluta en huishoudbudget; historie, kostprijs en budgetten behouden hun oorspronkelijke bedragen",
+          "cta": "Gratis starten",
+          "includes": {
+            "0": "Ochtendsamenvatting — liquide middelen, aandelen, totalen in meerdere valuta's",
+            "1": "Huishoudbudget en werkelijke uitgaven",
+            "2": "Uw gegevens exporteren"
+          },
+          "notIncluded": "Geen uitnodigingen, bankimport met AI of AI-chathulp"
+        },
+        "pro": {
+          "label": "Solo",
+          "jobTitle": "Eén persoon",
+          "priceLine": "€12,99/mnd · €99/jr",
+          "priceFallback": "€12,99/mnd · €99/jr",
+          "yearlySavingsLabel": "36 % besparen per jaar",
+          "description": "Meer beleggingen, bankimport met AI en AI-chathulp — alleen voor één persoon — geen uitnodigingen",
+          "badge": "AI inbegrepen",
+          "cta": "Gratis proberen",
+          "comingSoon": "Live banksync (Open Banking)",
+          "includes": {
+            "0": "Alles van Gratis",
+            "1": "Bankimport en AI-autopilot",
+            "2": "AI-chathulp, inzichten en jaareinde-rapporten"
+          },
+          "highlights": {
+            "0": "Live banksync (Open Banking)",
+            "1": "Eén huishouden",
+            "2": "AI-chathulp en aanbevelingen"
+          }
+        },
+        "family": {
+          "label": "Gezin",
+          "jobTitle": "Toegang delen met anderen",
+          "priceLine": "€17,99/mnd · €139/jr",
+          "priceFallback": "€17,99/mnd · €139/jr",
+          "yearlySavingsLabel": "35 % besparen per jaar",
+          "description": "Tot zes personen met een eigen login en een gedeeld ochtendoverzicht. Ik / persoon / Alle is een filter, geen gedeeld boek",
+          "badge": "Gedeelde toegang",
+          "cta": "Kies Gezin",
+          "includes": {
+            "0": "Alles van Solo",
+            "1": "Mensen uitnodigen (tot 6)",
+            "2": "Eigen login en gedeeld ochtendoverzicht",
+            "3": "Filter Ik / persoon / Alle — geen gedeeld boek"
+          },
+          "highlights": {
+            "0": "Eigen login en gedeeld ochtendoverzicht",
+            "1": "Tot 6 personen",
+            "2": "AI-chathulp en aanbevelingen"
+          }
+        }
+      },
+      "comparison": {
+        "rows": {
+          "max_household_members": "Huishoudleden",
+          "max_ai_messages_month": "AI-credits / maand",
+          "max_symbols": "Beleggingen",
+          "household_budget": "Huishoudbudget en Werkelijk",
+          "household_invites": "Mensen uitnodigen",
+          "two_factor": "Inloggen in twee stappen (authenticator-app)",
+          "budget_intelligence": "Bankimport met AI",
+          "bank_open_banking": "Bankkoppeling (alleen-lezen)",
+          "ai_chat": "AI-chathulp",
+          "advanced_reports": "Jaareinde- en performancerapporten",
+          "data_export": "Uw gegevens exporteren"
+        }
+      }
+    },
+    "grokPrivacy": {
+      "title": "Wat Vraag Westara verstuurt",
+      "summary": "Chathulp (AI) is inbegrepen bij Solo en Gezin, niet bij Gratis. Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring.",
+      "dpaLine": "Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring.",
+      "bullets": {
+        "equities": "Vraag Westara gebruikt cijfers die al op het scherm staan — posities, uitgaven, liquide middelen per rekeningsnaam. Westara zet nooit sleutels of een export van de kluis in de inhoud van een AI-verzoek. Wat u zelf typt of plakt, gaat ongewijzigd naar de AI-aanbieder. IBAN’s die we herkennen, verwijderen we vooraf; dat lukt niet in alle gevallen",
+        "budget": "Hetzelfde filter Ik / persoon / Alle als op uw geldpagina's. Niets wordt in uw boeken geschreven zonder Bevestigen",
+        "vault": "Ingebouwde tips werken nog als chat uit staat of u uw limiet hebt bereikt"
+      },
+      "footnote": "Geen financieel advies. Als u privégegevens in de chat typt, kunnen latere berichten die bevatten — u kunt de chat altijd wissen.",
+      "expand": "Meer informatie"
+    },
+    "householdInvite": {
+      "loadingAria": "Uitnodiging laden",
+      "marketing": {
+        "badge": "Gezinsuitnodiging",
+        "subtitle": "Sluit u aan bij het gedeelde geldsbeeld van uw huishouden",
+        "bullets": {
+          "shared": "Zie hetzelfde spaar- en uitgavenbeeld samen",
+          "roles": "Verschillende toegangsniveaus per persoon — volledige toegang of alleen bekijken",
+          "email": "Accepteer met het e-mailadres dat deze uitnodiging ontving"
+        }
+      },
+      "title": "Gezinsuitnodiging",
+      "titleAccepted": "Welkom",
+      "subtitleReview": "Bekijk uw gezinsuitnodiging",
+      "subtitleInvited": "{inviterName} heeft u uitgenodigd voor {householdName}",
+      "subtitleJoined": "U bent lid van {householdName}",
+      "householdFallback": "het huishouden",
+      "roleLabel": "Uw toegang",
+      "inviteEmailLabel": "Uitnodigings-e-mail",
+      "errors": {
+        "missingToken": "Deze uitnodigingslink lijkt onvolledig.",
+        "notFound": "Uitnodiging niet gevonden.",
+        "expired": "Deze uitnodiging is verlopen. Vraag de persoon die u uitnodigde om een nieuwe.",
+        "acceptFailed": "Uitnodiging accepteren mislukt."
+      },
+      "emailMismatch": "Log in als {email} om deze uitnodiging te accepteren",
+      "emailLockedHint": "Deze uitnodiging is voor {email}",
+      "goToDashboard": "Naar uw samenvatting",
+      "signInToAccept": "Inloggen om te accepteren",
+      "createAccount": "Account aanmaken",
+      "switchAccount": "Account wisselen",
+      "acceptInvite": "Uitnodiging accepteren",
+      "joining": "Bezig met toetreden…",
+      "roles": {
+        "owner": "Eigenaar",
+        "admin": "Beheerder",
+        "member": "Lid",
+        "viewer": "Alleen bekijken"
+      }
+    },
+    "sovereignSetup": {
+      "marketing": {
+        "badge": "Draait op uw eigen server",
+        "subtitle": "Uw vermogen blijft op dit apparaat — privé van ontwerp",
+        "bullets": {
+          "local": "Uw gegevens blijven op uw thuisserver",
+          "noPaywall": "Geen abonnement nodig",
+          "donation": "Optionele steun voor het project — nooit verplicht"
+        }
+      },
+      "eyebrow": "Eerste instelling",
+      "title": "Welkom",
+      "subtitle": "Maak het hoofdaccount voor deze thuisserver. Nieuwe registraties sluiten na de instelling, tenzij u ze weer aanzet.",
+      "nameLabel": "Uw naam",
+      "submit": "Westara starten",
+      "submitting": "Bezig met instellen…",
+      "alreadySetUp": "Al ingesteld?",
+      "errors": {
+        "invalidInput": "Controleer uw gegevens en probeer het opnieuw",
+        "setupFailed": "Instellen mislukt — probeer het opnieuw"
+      }
+    }
+  }
+}

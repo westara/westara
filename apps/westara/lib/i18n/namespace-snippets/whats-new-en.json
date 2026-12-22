@@ -1,0 +1,17 @@
+{
+  "whatsNew": {
+    "title": "What's new",
+    "description": "What changed in this release.",
+    "close": "Close",
+    "done": "Done",
+    "helpful": "Helpful",
+    "notHelpful": "Not helpful",
+    "commentLabel": "Comment",
+    "commentPlaceholder": "Optional comment",
+    "commentRemaining": "{count, plural, one {# character left} other {# characters left}}",
+    "sendComment": "Send comment",
+    "retry": "Try again",
+    "voteError": "That vote did not save.",
+    "voteSaved": "Thanks, saved"
+  }
+}

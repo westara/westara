@@ -1,0 +1,96 @@
+{
+  "accounts": {
+    "types": {
+      "receivable": "Udlånte penge"
+    },
+    "typesList": {
+      "receivable": "Tilgodehavende"
+    },
+    "netWorthBand": {
+      "groups": {
+        "receivables": "Udlånte penge"
+      }
+    },
+    "receivables": {
+      "add": "Penge udlånt",
+      "who": "Til hvem?",
+      "whoPlaceholder": "Initialer eller kaldenavn",
+      "whoHint": "Initialer eller et kaldenavn er nok",
+      "amount": "Beløb",
+      "date": "Dato",
+      "save": "Gem",
+      "more": "Flere detaljer",
+      "less": "Færre detaljer",
+      "plan": "Tilbagebetaling",
+      "planOneOff": "Én gang",
+      "planMonthly": "Månedlig",
+      "planOpen": "Åben",
+      "instalment": "Ydelse",
+      "from": "fra",
+      "dueOn": "Forfalder",
+      "interest": "Rente",
+      "interestRate": "% p.a.",
+      "note": "Note",
+      "include": "Tæl med i formuen",
+      "legal": "Westara noterer, hvad du har lånt ud. Vi formidler ikke, yder ikke lån og inddriver intet.",
+      "payment": "Betaling modtaget",
+      "book": "Bogfør",
+      "surplus": "Bogfør det ekstra som modtaget rente",
+      "stateOpen": "I gang",
+      "statePartly": "Delvist tilbage",
+      "stateRepaid": "Tilbagebetalt",
+      "stateForgiven": "Eftergivet",
+      "stateWrittenOff": "Afskrevet",
+      "dueSince": "Ydelse åben i {days, plural, one {# dag} other {# dage}}",
+      "overdueSince": "Forfalden i {days, plural, one {# dag} other {# dage}}",
+      "ofAmount": "af {amount}",
+      "since": "siden {date}",
+      "openWord": "åben",
+      "nextRate": "Næste ydelse",
+      "onDate": "den {date}",
+      "lent": "Udlånt",
+      "received": "Modtaget",
+      "stillOpen": "Åben",
+      "done": "Lukket",
+      "edit": "Rediger",
+      "forgive": "Markér som eftergivet",
+      "writeOff": "Markér som afskrevet",
+      "reopenWriteOff": "Fortryd afskrivning",
+      "reopenForgiven": "Fortryd eftergivelse",
+      "reopenWriteOffConfirm": "Afskrivningen fjernes. Det åbne beløb vender tilbage. Betalinger bliver.",
+      "reopenForgivenConfirm": "Eftergivelsen fjernes. Det åbne beløb vender tilbage. Betalinger bliver.",
+      "remove": "Slet",
+      "confirmEffect": "Tæller ikke længere med i formuen. Modtaget indtil nu: {amount}.",
+      "confirm": "Bekræft",
+      "cancel": "Annuller",
+      "back": "Tilbage",
+      "toast": "{amount} modtaget · stadig {open} åben",
+      "cap": "Free indeholder 2 åbne tilgodehavender.",
+      "fxMissing": "Kurs mangler",
+      "currency": "Valuta",
+      "editTitle": "Tilgodehavende",
+      "addTitle": "Penge udlånt",
+      "deleteConfirm": "Fjern dette tilgodehavende?",
+      "menu": "Flere handlinger",
+      "timeline": "Betalinger",
+      "eventPayout": "Udbetalt",
+      "eventRepayment": "Tilbagebetaling",
+      "eventInterest": "Rente modtaget",
+      "eventForgiveness": "Eftergivet",
+      "eventWriteOff": "Afskrevet",
+      "eventAdjustment": "Justering",
+      "planned": "Planlagt",
+      "repaidOn": "Tilbagebetalt den {date}",
+      "payoutLocked": "Beløb og dato bliver stående, når en betaling er bogført.",
+      "closeAmount": "Beløb",
+      "couldNotSave": "Det blev ikke gemt."
+    }
+  },
+  "bridge": {
+    "kpi": {
+      "accountsTypeMany": {
+        "receivable": "Tilgodehavender"
+      }
+    }
+  }
+}

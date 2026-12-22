@@ -1,0 +1,80 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules/
+.pnpm-store/
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+# Read-only fixture census. Never commit.
+docs/test-data/fixture-cleanup-candidates.md
+**/playwright-report/
+**/test-results/
+/blob-report/
+.playwright-e2e-port
+**/.playwright-e2e-port
+**/e2e/.auth/
+/.e2e-artifacts/
+**/.e2e-artifacts/
+.playwright-mcp/
+
+# next.js
+/.next/
+**/.next/
+/out/
+
+# Build-time copies of allowlisted in-app docs (Brand Lab + Ops sheets)
+apps/westara/.generated/
+
+# production
+/build
+
+# misc
+.DS_Store
+/.demo-login
+**/.demo-login
+.cache/
+__pycache__/
+**/fixtures/2026_InvTracker_SHARED.xlsx
+*.pyc
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+!.env.start9.example
+!.env.saas.example
+!.env.e2e.local.example
+# local symlink into product app is fine; still ignore real env content
+apps/westara/.env.local
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+**/next-env.d.ts
+
+# Session stamps (not the short STATUS.md / DONE.md digests)
+DONE-*.md
+RESEARCH.md
+
+# Bot HOTFIX fallback when ops-env-log.md is not on this machine
+/.local/
+
+
+# Livecheck local / CI output (JSON + failure shots)
+quality/livecheck/results/

@@ -1,0 +1,298 @@
+{
+  "calculators": {
+    "nav": {
+      "ariaLabel": "Kalkulatory",
+      "tabs": {
+        "fire": {
+          "label": "FIRE",
+          "ariaLabel": "Niezależność finansowa (FIRE), ilustracja"
+        },
+        "loan": {
+          "label": "Kredyt",
+          "ariaLabel": "Kalkulator kredytu: rata, odsetki, saldo zadłużenia"
+        },
+        "investment": {
+          "label": "Inwestycja",
+          "ariaLabel": "Kalkulator inwestycji: wartość dziś, stopa zwrotu, okres zwrotu"
+        }
+      }
+    },
+    "fire": {
+      "intro": "Ilustracja na podstawie Twoich liczb. Stopę wypłat i stopę zwrotu wybierasz sam. Westara nie ustawia wartości domyślnych.",
+      "inputsTitle": "Twoje założenia",
+      "resultsTitle": "Ilustracja",
+      "basis": {
+        "aria": "Majątek początkowy",
+        "liquid": "Gotówka, papiery wartościowe, Bitcoin",
+        "withSachwerte": "Plus dom i kosztowności",
+        "hint": "Majątek początkowy: {amount}"
+      },
+      "incomplete": "Brakuje kursu dla co najmniej jednej pozycji lub nieruchomości, więc majątek początkowy jest niepełny.",
+      "inputs": {
+        "annualSpend": "Wydatki roczne",
+        "annualSpendFill": "Budżet",
+        "annualSpendFillAria": "Wpisz średnią roczną z budżetu",
+        "annualSpendHint": "Ø {amount} miesięcznie z ostatnich {months} miesięcy budżetu",
+        "annualSpendNoData": "Twój budżet ma mniej niż 3 zamknięte miesiące z rzeczywistymi danymi. Wpisz kwotę roczną.",
+        "monthlySaving": "Oszczędności miesięczne",
+        "monthlySavingFill": "Budżet",
+        "monthlySavingFillAria": "Wpisz Ø dochody minus Ø wydatki z budżetu",
+        "monthlySavingHint": "Ø dochody minus Ø wydatki w budżecie: {amount} miesięcznie",
+        "withdrawalRate": "Roczna stopa wypłat",
+        "withdrawalRateHint": "Tę stopę wybierasz sam. Westara nie ustawia żadnej.",
+        "realReturn": "Realna stopa zwrotu rocznie (opcjonalnie)",
+        "realReturnHint": "Puste pole oznacza stałe tempo bez zwrotu.",
+        "targetYears": "Cel w latach (opcjonalnie)",
+        "targetYearsHint": "Pokazuje miesięczne oszczędności, które zamkną lukę w tym czasie."
+      },
+      "issues": {
+        "spend_missing": "Wpisz swoje wydatki roczne.",
+        "rate_missing": "Wpisz stopę wypłat, aby zobaczyć ilustrację.",
+        "rate_out_of_range": "Stopa wypłat musi być większa niż 0 % i wynosić najwyżej 20 %.",
+        "return_out_of_range": "Stopa zwrotu musi mieścić się między −10 % a 20 %.",
+        "target_years_out_of_range": "Cel musi wynosić od 1 do 100 lat."
+      },
+      "results": {
+        "target": "Majątek docelowy",
+        "targetHint": "Wydatki roczne ÷ stopa wypłat",
+        "gap": "Luka",
+        "gapHint": "Majątek docelowy minus majątek początkowy",
+        "years": "Lata przy Twoich oszczędnościach",
+        "yearsHint": "Przy wpisanych oszczędnościach i stopie zwrotu",
+        "yearsValue": "{years} lat",
+        "reached": "Osiągnięto",
+        "never": "Nieosiągalne przy tych oszczędnościach",
+        "beyond": "Ponad {max} lat",
+        "monthlyNeeded": "Oszczędności miesięczne na {years} lat",
+        "monthlyNeededHint": "Zamyka lukę przy wpisanej stopie zwrotu"
+      },
+      "cards": {
+        "reserve": "Poduszka finansowa",
+        "reserveValue": "{months} mies.",
+        "reserveHint": "Gotówka ÷ Ø wydatki miesięczne",
+        "reserveNoData": "Wymaga 3 zamkniętych miesięcy z rzeczywistymi danymi w budżecie",
+        "reserveCash": "Gotówka",
+        "reserveSpending": "Ø wydatki miesięczne",
+        "fees": "Opłaty, ostatnie 12 miesięcy",
+        "feesHint": "{pct} papierów wartościowych i Bitcoina · od {date}",
+        "feesHintNoInvested": "Zaksięgowane w dzienniku od {date}",
+        "title": "Z Twoich ksiąg",
+        "details": "Szczegóły",
+        "feesOnTrades": "Przy kupnie i sprzedaży",
+        "feesBookings": "Zaksięgowane opłaty",
+        "byAccount": "Według konta",
+        "otherAccounts": "Pozostałe konta ({count})",
+        "feesLogNote": "Linki otwierają {page} za {years}."
+      },
+      "disclaimer": "Ilustracja na podstawie Twoich danych, nie obietnica. Bez emerytury, podatków i inflacji, chyba że uwzględnia je Twoja stopa zwrotu. To nie jest doradztwo inwestycyjne.",
+      "formulasLegend": "A roczne wydatki · w stopa wypłaty · W majątek początkowy · S miesięczne oszczędzanie · i miesięczny realny zwrot = (1 + roczny realny zwrot)^(1/12) − 1 · n miesięcy, dla oszczędzania: cel w latach × 12. Bez zwrotu: n = G ÷ S."
+    },
+    "loan": {
+      "intro": "Kredyt z jedną stałą ratą miesięczną odsetek i kapitału (rata równa). Oprocentowanie wpisujesz sam. Westara nie ustawia wartości domyślnych.",
+      "inputsTitle": "Twój kredyt",
+      "resultsTitle": "Ilustracja",
+      "mode": {
+        "aria": "Oblicz na podstawie",
+        "term": "Okres",
+        "payment": "Rata miesięczna"
+      },
+      "inputs": {
+        "principal": "Kwota kredytu",
+        "rate": "Oprocentowanie roczne",
+        "rateHint": "Oprocentowanie nominalne z oferty. Wybierasz je sam.",
+        "termYears": "Okres w latach",
+        "termYearsHint": "Do pełnej spłaty kredytu",
+        "monthlyPayment": "Rata miesięczna",
+        "monthlyPaymentHint": "Odsetki i kapitał razem",
+        "fixedYears": "Okres stałej stopy w latach (opcjonalnie)",
+        "fixedYearsHint": "Pokazuje, ile jeszcze jesteś winien, gdy kończy się stała stopa."
+      },
+      "issues": {
+        "principal_missing": "Wpisz kwotę kredytu.",
+        "rate_missing": "Wpisz oprocentowanie, aby zobaczyć ilustrację.",
+        "rate_out_of_range": "Oprocentowanie musi wynosić od 0 % do 30 %.",
+        "term_missing": "Wpisz okres w latach.",
+        "term_out_of_range": "Kredyt musi zostać spłacony w ciągu od 1 miesiąca do 50 lat.",
+        "payment_missing": "Wpisz ratę miesięczną.",
+        "payment_too_low": "Rata nie pokrywa odsetek, więc kredyt nigdy nie zostanie spłacony.",
+        "fixed_years_out_of_range": "Okres stałej stopy musi być większy od 0 i wynosić najwyżej 50 lat."
+      },
+      "results": {
+        "payment": "Rata miesięczna",
+        "paymentHint": "Odsetki i kapitał, co miesiąc tyle samo",
+        "duration": "Spłacony w",
+        "durationValue": "{years} lat",
+        "durationHint": "Rat miesięcznych: {months}; ostatnia może być mniejsza",
+        "totalInterest": "Odsetki łącznie",
+        "totalInterestHint": "Przez cały okres",
+        "totalPaid": "Zapłacono łącznie",
+        "totalPaidHint": "Kwota kredytu plus odsetki",
+        "balanceAfterFixed": "Saldo po {years} latach",
+        "balanceAfterFixedHint": "Do tego czasu zapłacono {interest} odsetek"
+      },
+      "chart": {
+        "title": "Odsetki i spłata kapitału w roku",
+        "interest": "Odsetki",
+        "repayment": "Spłata kapitału",
+        "aria": "Odsetki i spłata kapitału w kolejnych latach, łącznie {years} lat. Odsetki łącznie {interest}."
+      },
+      "table": {
+        "title": "Harmonogram spłaty",
+        "year": "Rok",
+        "payment": "Zapłacono",
+        "interest": "Odsetki",
+        "repayment": "Spłata kapitału",
+        "balance": "Saldo"
+      },
+      "disclaimer": "Ilustracja zwykłego kredytu w ratach równych na podstawie Twoich danych, nie oferta. Prawdziwe kredyty mogą się różnić: opłaty, nadpłaty, zmiany oprocentowania i terminy płatności. To nie jest doradztwo finansowe.",
+      "help": {
+        "rate": "Nominalna stopa roczna z oferty. Co miesiąc jedna dwunasta naliczana jest od salda.",
+        "payment": "Ta sama kwota co miesiąc. Na początku większość to odsetki; w miarę spadku salda więcej idzie na spłatę kapitału.",
+        "balanceAfterFixed": "Ile pozostaje do spłaty, gdy kończy się stała stopa. Tę kwotę zwykle refinansuje się po stopie oferowanej w tym czasie.",
+        "chart": "Każdy słupek to rok płatności: spłata kapitału na dole, odsetki na górze. Przy okresie stałej stopy przerywana linia pokazuje jego koniec."
+      },
+      "formulasLegend": "P kwota kredytu · i = stopa roczna ÷ 12 · n miesięcy · A rata miesięczna · B saldo na początku miesiąca. Przy 0 %: A = P ÷ n."
+    },
+    "investment": {
+      "intro": "Część ceny na kredyt, reszta z własnych pieniędzy, potem roczny wpływ netto. Pokazuje, co zostaje Ci po ratach kredytu i ile to jest warte dziś przy stopie zwrotu, której oczekujesz. Westara nie ustawia wartości domyślnych.",
+      "inputsTitle": "Twoja inwestycja",
+      "resultsTitle": "Ilustracja",
+      "sections": {
+        "financing": "Cena i kredyt",
+        "inflows": "Wpływy",
+        "valuation": "Stopa zwrotu i dyskontowanie",
+        "sensitivity": "Wrażliwość (opcjonalnie)"
+      },
+      "inflowMode": {
+        "aria": "Wpływ",
+        "steady": "Co roku tyle samo",
+        "perYear": "Na rok"
+      },
+      "discountBasis": {
+        "aria": "Dyskontuj według",
+        "equity": "Koszt kapitału własnego",
+        "wacc": "WACC",
+        "equityHint": "Wartość dziś dyskontuje to, co zostaje Ci po kredycie, według Twojego kosztu kapitału własnego.",
+        "waccHint": "Wartość dziś dyskontuje według WACC, jak w starym portalu partnerskim. Koszt kredytu liczy się wtedy w przepływach i w stopie."
+      },
+      "inputs": {
+        "investment": "Cena lub inwestycja",
+        "investmentHint": "Wszystko, co płacisz na początku",
+        "loanShare": "Część na kredyt (opcjonalnie)",
+        "loanShareHint": "Puste oznacza brak kredytu: wszystko z własnych pieniędzy.",
+        "loanRate": "Oprocentowanie kredytu rocznie",
+        "loanRateHint": "Oprocentowanie nominalne z oferty",
+        "loanTerm": "Okres kredytu w latach",
+        "loanTermHint": "Jeśli trwa dłużej niż wpływy, reszta jest spłacana w ostatnim roku.",
+        "bankFee": "Prowizja bankowa (opcjonalnie)",
+        "bankFeeHint": "Jednorazowa, w procentach kredytu, płatna na początku",
+        "annualInflow": "Wpływ netto w 1. roku",
+        "annualInflowHint": "Rocznie po kosztach bieżących, na przykład czynsz minus koszty",
+        "years": "Lata",
+        "yearsHint": "Jak długo trwa wpływ",
+        "growth": "Roczny wzrost lub inflacja (opcjonalnie)",
+        "growthHint": "Dotyczy wpływu od 2. roku, na przykład podwyżek czynszu lub inflacji. Puste oznacza bez zmian.",
+        "residual": "Wartość sprzedaży na końcu (opcjonalnie)",
+        "residualHint": "Dodawana do ostatniego roku",
+        "perYearHint": "Przed wzrostem: wzrost poniżej jest doliczany od 2. roku.",
+        "perYearNeedsYears": "Najpierw wpisz lata, aby dostać jedno pole na rok.",
+        "perYearLabel": "Rok {year}",
+        "costOfEquity": "Koszt kapitału własnego rocznie",
+        "costOfEquityHint": "Stopa zwrotu, jaką mają przynieść Twoje pieniądze. Wybierasz ją sam.",
+        "taxRate": "Stawka podatku (opcjonalnie)",
+        "taxRateHint": "Tylko dla WACC: odsetki od kredytu obniżają podatek. Puste oznacza brak.",
+        "sensitivityHint": "Wzrost od, do i liczba kroków dla tabeli poniżej. Puste pokazuje Twój wzrost ±2 punkty.",
+        "sensitivityFrom": "Od",
+        "sensitivityTo": "Do",
+        "sensitivitySteps": "Kroki"
+      },
+      "issues": {
+        "investment_missing": "Wpisz cenę lub inwestycję.",
+        "inflow_missing": "Wpisz wpływ netto, dla każdego roku, jeśli podajesz je na rok.",
+        "years_missing": "Wpisz, przez ile lat trwa wpływ.",
+        "years_out_of_range": "Wpływ musi trwać od 1 do 50 lat.",
+        "loan_share_out_of_range": "Część na kredyt musi wynosić od 0 % do 100 %.",
+        "loan_rate_missing": "Wpisz oprocentowanie kredytu.",
+        "loan_rate_out_of_range": "Oprocentowanie kredytu musi wynosić od 0 % do 30 %.",
+        "loan_term_missing": "Wpisz okres kredytu.",
+        "loan_term_out_of_range": "Okres kredytu musi wynosić od 1 do 50 lat.",
+        "bank_fee_out_of_range": "Prowizja bankowa musi wynosić od 0 % do 10 %.",
+        "growth_out_of_range": "Wzrost musi wynosić od −20 % do 20 %.",
+        "residual_out_of_range": "Wartość sprzedaży nie może być ujemna.",
+        "cost_of_equity_missing": "Wpisz koszt kapitału własnego, aby zobaczyć ilustrację.",
+        "cost_of_equity_out_of_range": "Koszt kapitału własnego musi wynosić od 0 % do 50 %.",
+        "tax_rate_out_of_range": "Stawka podatku musi wynosić od 0 % do 100 %.",
+        "sensitivity_incomplete": "Dla zakresu wrażliwości wypełnij od, do i kroki.",
+        "sensitivity_out_of_range": "Zakres musi rosnąć od niskiego do wysokiego w granicach −20 % i 20 %, w 2–11 krokach."
+      },
+      "results": {
+        "equity": "Twoje własne pieniądze",
+        "equityHint": "{loan} na kredyt · {fee} prowizji bankowej",
+        "equityHintNoFee": "{loan} na kredyt",
+        "equityHintNoLoan": "Bez kredytu",
+        "payment": "Miesięczna rata kredytu",
+        "paymentHint": "{interest} odsetek w wpisanych latach",
+        "npv": "Wartość dziś (NPV)",
+        "npvHint": "Twoje przepływy, zdyskontowane według oczekiwanej stopy zwrotu",
+        "irr": "Stopa zwrotu Twoich pieniędzy (IRR)",
+        "irrHint": "Rocznie, po ratach kredytu",
+        "irrNone": "Brak",
+        "irrNoneHint": "Twoje przepływy nigdy nie zmieniają się z minusa na plus",
+        "payback": "Okres zwrotu",
+        "paybackValue": "{years} lat",
+        "paybackNever": "Nie w ciągu {years} lat",
+        "paybackHint": "Gdy suma narastająco staje się dodatnia",
+        "totalNet": "Łącznie zostaje Ci",
+        "totalNetHint": "Wszystkie lata razem, bez dyskontowania",
+        "wacc": "WACC",
+        "waccHint": "Wartość dziś zdyskontowana według {rate}"
+      },
+      "chart": {
+        "title": "Co zostaje Ci w roku",
+        "net": "Netto w roku",
+        "cumulative": "Suma narastająco",
+        "aria": "Przepływ netto w kolejnych latach, łącznie {years} lat. Suma narastająco na końcu {total}."
+      },
+      "sensitivity": {
+        "title": "Jeśli wpływ rośnie szybciej lub wolniej",
+        "growth": "Wzrost rocznie",
+        "npv": "Wartość dziś",
+        "irr": "IRR",
+        "yours": "Twój wpis"
+      },
+      "table": {
+        "title": "Rok po roku",
+        "year": "Rok",
+        "start": "Start",
+        "inflow": "Wpływ",
+        "debtService": "Raty kredytu",
+        "net": "Zostaje Ci",
+        "cumulative": "Suma narastająco"
+      },
+      "disclaimer": "Ilustracja na podstawie Twoich danych, nie prognoza. Bez podatków, chyba że Twój wpływ jest już po opodatkowaniu. To nie jest doradztwo inwestycyjne.",
+      "help": {
+        "investment": "Pełna kwota na start: cena zakupu plus montaż, wyposażenie i koszty jednorazowe. Udział kredytu poniżej liczy się od tej kwoty.",
+        "loanShare": "50 oznacza połowę z kredytu, połowę z własnych pieniędzy. Większy kredyt wymaga mniej własnych pieniędzy na start, ale dodaje raty co roku.",
+        "loanRate": "Nominalna stopa roczna. Co miesiąc jedna dwunasta naliczana jest od salda; miesięczna rata odsetek i spłaty kapitału pozostaje taka sama.",
+        "bankFee": "Jednorazowa opłata od kwoty kredytu, płatna na start. Zwiększa Twój wkład na start i koszt kredytu.",
+        "annualInflow": "Ile inwestycja przynosi rocznie po kosztach bieżących, przed ratami, na przykład czynsz minus utrzymanie i ubezpieczenie. Raty odejmowane są osobno.",
+        "growth": "Podnosi wpływ co roku od 2. roku, na przykład przez podwyżki czynszu lub inflację. Tabela wrażliwości pokazuje ten sam rachunek przy innych stopach.",
+        "costOfEquity": "Zwrot, jakiego oczekujesz od własnych pieniędzy w tym projekcie. Wartość dziś dyskontuje Twoje przepływy tą stopą: powyżej zera projekt zarabia więcej, poniżej zera mniej.",
+        "taxRate": "Odsetki od kredytu obniżają zysk do opodatkowania, więc po podatku kredyt kosztuje swoją stopę × (1 − stawka podatku). Używane tylko do WACC.",
+        "npv": "Przepływ z każdego roku, łącznie z Twoim wkładem na start, zdyskontowany na dziś i zsumowany. Powyżej zera przepływy dają więcej niż użyta stopa, poniżej zera mniej.",
+        "irr": "Roczna stopa, przy której wartość dziś Twoich przepływów wynosi dokładnie zero, po ratach. Porównaj ją ze zwrotem, jakiego oczekujesz od własnych pieniędzy.",
+        "wacc": "Średni ważony koszt kapitału: oczekiwany zwrot na Twojej części i oprocentowanie kredytu po podatku na części z kredytu, każde ważone udziałem w cenie.",
+        "equity": "Część ceny, którą płacisz sam: cena minus kredyt. Opłata bankowa dochodzi na start. To pieniądze narażone na ryzyko.",
+        "payment": "Stała miesięczna rata odsetek i spłaty kapitału. Jeśli miesięczny wpływ jest niższy, różnica musi pochodzić skądinąd.",
+        "chart": "Rok 0 to Twój wkład na start. Każdy kolejny słupek to wpływ minus raty; linia to suma narastająco. Słupek poniżej zera to rok, w którym raty są wyższe niż wpływ."
+      },
+      "formulasLegend": "C cena · s udział kredytu · f prowizja bankowa · D kredyt · E Twoje własne pieniądze · F prowizja w pieniądzu · I₁ wpływ netto w 1. roku · g roczny wzrost · R wartość sprzedaży, tylko w ostatnim roku · Lₜ raty kredytu w roku t, w ostatnim roku plus pozostałe saldo · k koszt kapitału własnego k_E lub WACC · i_D oprocentowanie kredytu · τ stawka podatku · t lata, 0 = start. Okres zwrotu interpolowany jest w ciągu roku."
+    },
+    "shared": {
+      "showAllYears": "Pokaż wszystkie lata ({count})",
+      "showFewerYears": "Pokaż mniej",
+      "about": "Informacje: {label}",
+      "formulasTitle": "Jak to liczymy"
+    }
+  }
+}

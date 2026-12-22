@@ -1,0 +1,68 @@
+# Public CI. GitHub-hosted runners only: never add self-hosted runners to a
+# public repository, because pull requests from forks would run on them.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: westara_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # Throwaway CI values only. No repository secrets are used.
+      DATABASE_URL: postgresql://captain_app:ci-captain-app-password@localhost:5432/westara_ci
+      DATABASE_URL_UNPOOLED: postgresql://postgres:postgres@localhost:5432/westara_ci
+      NEXTAUTH_SECRET: ci-secret-for-build-only-min-32-chars
+      AUTH_SECRET: ci-secret-for-build-only-min-32-chars
+      NEXTAUTH_URL: http://localhost:3003
+      AUTH_URL: http://localhost:3003
+      NEXT_TELEMETRY_DISABLED: "1"
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      # The TypeScript and build steps need more than the runner's 7 GB of RAM.
+      - name: Add swap
+        run: |
+          sudo fallocate -l 8G /swapfile-ci
+          sudo chmod 600 /swapfile-ci
+          sudo mkswap /swapfile-ci
+          sudo swapon /swapfile-ci
+      - run: pnpm install --frozen-lockfile
+      # Role before migrate (migrations GRANT to captain_app), grants after.
+      - run: pnpm exec tsx scripts/ensure-ci-captain-app-role.mts
+      - run: pnpm db:migrate
+      - run: pnpm db:migrate:force-rls
+      - run: pnpm exec tsx scripts/ensure-ci-captain-app-role.mts
+      - run: pnpm check
+      - run: pnpm audit:gate
+      - run: pnpm test
+      - run: pnpm build

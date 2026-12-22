@@ -1,0 +1,17 @@
+{
+  "whatsNew": {
+    "title": "Nouveautés",
+    "description": "Ce qui a changé dans cette version.",
+    "close": "Fermer",
+    "done": "Terminé",
+    "helpful": "Utile",
+    "notHelpful": "Pas utile",
+    "commentLabel": "Commentaire",
+    "commentPlaceholder": "Commentaire facultatif",
+    "commentRemaining": "{count, plural, one {# caractère restant} other {# caractères restants}}",
+    "sendComment": "Envoyer le commentaire",
+    "retry": "Réessayer",
+    "voteError": "Le vote n'a pas été enregistré.",
+    "voteSaved": "Merci, c'est enregistré"
+  }
+}

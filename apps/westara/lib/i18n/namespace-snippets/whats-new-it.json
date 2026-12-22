@@ -1,0 +1,17 @@
+{
+  "whatsNew": {
+    "title": "Novità",
+    "description": "Cosa è cambiato in questa versione.",
+    "close": "Chiudi",
+    "done": "Fatto",
+    "helpful": "Utile",
+    "notHelpful": "Non utile",
+    "commentLabel": "Commento",
+    "commentPlaceholder": "Commento facoltativo",
+    "commentRemaining": "{count, plural, one {# carattere rimasto} other {# caratteri rimasti}}",
+    "sendComment": "Invia commento",
+    "retry": "Riprova",
+    "voteError": "Il voto non è stato salvato.",
+    "voteSaved": "Grazie, salvato"
+  }
+}

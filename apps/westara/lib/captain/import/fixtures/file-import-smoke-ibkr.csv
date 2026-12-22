@@ -1,0 +1,2 @@
+ClientAccountID,Symbol,Description,AssetClass,Buy/Sell,Quantity,TradePrice,IBCommission,CurrencyPrimary,FXRateToBase,TradeDate,IBExecID,LevelOfDetail,Open/CloseIndicator
+U4481001,E2EIBK,E2E IBKR Co,STK,BUY,5,8.00,0,EUR,1,20260115,e2e-ibkr-exec-1,EXECUTION,O

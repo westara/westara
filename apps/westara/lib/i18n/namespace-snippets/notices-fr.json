@@ -1,0 +1,91 @@
+{
+  "notices": {
+    "eyebrowAction": "Action",
+    "eyebrowHint": "Note",
+    "later": "Plus tard",
+    "dismiss": "Fermer la note",
+    "regionAction": "Action requise",
+    "regionHint": "Note",
+    "snoozed": "Reporté à demain.",
+    "dismissed": "Note masquée.",
+    "fixtureStatus": "Ceci est un aperçu, rien n’est envoyé.",
+    "actionFailed": "Cela n’a pas marché",
+    "sync": {
+      "title": "Synchro échouée",
+      "action": "Chargez à nouveau",
+      "openAction": "Ouvrez le compte",
+      "sentence": "Le dernier relevé de {name} a échoué.",
+      "sentencePlain": "Le dernier relevé a échoué.",
+      "empty": {
+        "sentence": "Le dernier relevé de {name} n’a fourni aucune donnée.",
+        "sentencePlain": "Le dernier relevé n’a fourni aucune donnée."
+      }
+    },
+    "reauth": {
+      "title": "L’accès se termine",
+      "endedTitle": "L’accès a expiré",
+      "action": "Renouvelez l’accès",
+      "sentence": "Le consentement pour {name} se termine bientôt, et vous renouvelez l’accès dans le formulaire de {provider}.",
+      "sentencePlain": "Le consentement se termine bientôt, et vous renouvelez l’accès dans le formulaire de {provider}.",
+      "neutral": {
+        "sentence": "Le consentement pour {name} se termine bientôt, et vous renouvelez l’accès.",
+        "sentencePlain": "Le consentement se termine bientôt, et vous renouvelez l’accès."
+      },
+      "ended": {
+        "sentence": "Le consentement pour {name} est terminé, et vous renouvelez l’accès dans le formulaire de {provider}.",
+        "sentencePlain": "Le consentement est terminé, et vous renouvelez l’accès dans le formulaire de {provider}."
+      },
+      "endedNeutral": {
+        "sentence": "Le consentement pour {name} est terminé, et vous renouvelez l’accès.",
+        "sentencePlain": "Le consentement est terminé, et vous renouvelez l’accès."
+      }
+    },
+    "importReview": {
+      "title": "Import à vérifier",
+      "action": "Vérifiez les lignes",
+      "sentence": "Le fichier contient des lignes que vous devez encore vérifier."
+    },
+    "payment": {
+      "title": "Paiement ouvert",
+      "action": "Vérifiez le paiement",
+      "sentence": "Le dernier paiement de ce tarif est ouvert."
+    },
+    "btc": {
+      "title": "Prix du Bitcoin à jour",
+      "sentence": "Le solde vient de l’adresse d’observation, et le prix est le cours du jour."
+    },
+    "etoro": {
+      "title": "eToro en lecture seule",
+      "sentence": "La clé a un droit de lecture, et Westara refuse l’écriture."
+    },
+    "family": {
+      "title": "La famille partage l’aperçu",
+      "sentence": "Jusqu’à six identifiants propres partagent l’aperçu du matin, et Solo reste une personne.",
+      "link": "Ouvrez les tarifs"
+    },
+    "file": {
+      "title": "Fichier lu",
+      "sentence": "Le fichier est lu et attend votre vérification."
+    },
+    "budgetPace": {
+      "title": "Rythme du plan",
+      "sentence": "Vous avez utilisé environ {spentPct} % du plan de dépenses alors qu’environ {elapsedPct} % du mois est passé.",
+      "link": "Ouvrir les dépenses"
+    },
+    "uncategorizedBacklog": {
+      "title": "Catégoriser les écritures",
+      "sentence": "{count} lignes de dépenses sont encore Autre ou sans catégorie.",
+      "link": "Vérifier dans Dépenses"
+    },
+    "staleBookings": {
+      "title": "Actualiser les dépenses",
+      "sentence": "Votre écriture la plus récente date d’environ {days} jours.",
+      "link": "Importer ou synchroniser"
+    },
+    "newRecurring": {
+      "title": "Nouveau bénéficiaire récurrent",
+      "sentence": "{payee} apparaît plusieurs fois ce trimestre.",
+      "link": "Voir les opérations"
+    }
+  }
+}

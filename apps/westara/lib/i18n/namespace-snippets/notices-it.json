@@ -1,0 +1,91 @@
+{
+  "notices": {
+    "eyebrowAction": "Azione",
+    "eyebrowHint": "Nota",
+    "later": "Più tardi",
+    "dismiss": "Chiudi nota",
+    "regionAction": "Azione necessaria",
+    "regionHint": "Nota",
+    "snoozed": "Spostato a domani.",
+    "dismissed": "Nota nascosta.",
+    "fixtureStatus": "Questa è un’anteprima, non viene inviato nulla.",
+    "actionFailed": "Non ha funzionato",
+    "sync": {
+      "title": "Sync non riuscito",
+      "action": "Carichi di nuovo",
+      "openAction": "Apra il conto",
+      "sentence": "L’ultimo scaricamento da {name} non è riuscito.",
+      "sentencePlain": "L’ultimo scaricamento non è riuscito.",
+      "empty": {
+        "sentence": "L’ultimo scaricamento da {name} non ha fornito dati.",
+        "sentencePlain": "L’ultimo scaricamento non ha fornito dati."
+      }
+    },
+    "reauth": {
+      "title": "L’accesso sta scadendo",
+      "endedTitle": "L’accesso è scaduto",
+      "action": "Rinnovi l’accesso",
+      "sentence": "Il consenso per {name} termina presto e l’accesso si rinnova nel modulo di {provider}.",
+      "sentencePlain": "Il consenso termina presto e l’accesso si rinnova nel modulo di {provider}.",
+      "neutral": {
+        "sentence": "Il consenso per {name} termina presto e l’accesso si rinnova.",
+        "sentencePlain": "Il consenso termina presto e l’accesso si rinnova."
+      },
+      "ended": {
+        "sentence": "Il consenso per {name} è terminato e l’accesso si rinnova nel modulo di {provider}.",
+        "sentencePlain": "Il consenso è terminato e l’accesso si rinnova nel modulo di {provider}."
+      },
+      "endedNeutral": {
+        "sentence": "Il consenso per {name} è terminato e l’accesso si rinnova.",
+        "sentencePlain": "Il consenso è terminato e l’accesso si rinnova."
+      }
+    },
+    "importReview": {
+      "title": "Import da controllare",
+      "action": "Controlli le righe",
+      "sentence": "Nel file ci sono righe che deve ancora controllare."
+    },
+    "payment": {
+      "title": "Pagamento aperto",
+      "action": "Controlli il pagamento",
+      "sentence": "L’ultimo pagamento di questa tariffa è aperto."
+    },
+    "btc": {
+      "title": "Prezzo Bitcoin aggiornato",
+      "sentence": "Il saldo viene dall’indirizzo di sola osservazione e il prezzo è il corso di oggi."
+    },
+    "etoro": {
+      "title": "eToro in sola lettura",
+      "sentence": "La chiave ha diritti di lettura e Westara rifiuta la scrittura."
+    },
+    "family": {
+      "title": "Panoramica di famiglia",
+      "sentence": "Fino a sei accessi propri condividono la panoramica del mattino, e Solo resta una persona.",
+      "link": "Apra le tariffe"
+    },
+    "file": {
+      "title": "File letto",
+      "sentence": "Il file è stato letto e attende il Suo controllo."
+    },
+    "budgetPace": {
+      "title": "Ritmo del piano",
+      "sentence": "Ha utilizzato circa il {spentPct} % del piano spese mentre circa il {elapsedPct} % del mese è trascorso.",
+      "link": "Aprire le spese"
+    },
+    "uncategorizedBacklog": {
+      "title": "Categorizzare le registrazioni",
+      "sentence": "{count} righe di spesa sono ancora Altro o senza categoria.",
+      "link": "Controllare in Spese"
+    },
+    "staleBookings": {
+      "title": "Aggiornare le spese",
+      "sentence": "La registrazione più recente ha circa {days} giorni.",
+      "link": "Importare o sincronizzare"
+    },
+    "newRecurring": {
+      "title": "Nuovo beneficiario ricorrente",
+      "sentence": "{payee} compare più volte questo trimestre.",
+      "link": "Vedi movimenti"
+    }
+  }
+}

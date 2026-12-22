@@ -1,0 +1,298 @@
+{
+  "calculators": {
+    "nav": {
+      "ariaLabel": "Calculateurs",
+      "tabs": {
+        "fire": {
+          "label": "FIRE",
+          "ariaLabel": "Indépendance financière (FIRE), illustration"
+        },
+        "loan": {
+          "label": "Prêt",
+          "ariaLabel": "Calculateur de prêt : mensualité, intérêts, capital restant dû"
+        },
+        "investment": {
+          "label": "Investissement",
+          "ariaLabel": "Calculateur d’investissement : valeur actuelle, rendement, retour sur investissement"
+        }
+      }
+    },
+    "fire": {
+      "intro": "Une illustration à partir de vos propres chiffres. Vous choisissez le taux de retrait et le rendement. Westara ne fixe aucune valeur par défaut.",
+      "inputsTitle": "Vos hypothèses",
+      "resultsTitle": "Illustration",
+      "basis": {
+        "aria": "Patrimoine de départ",
+        "liquid": "Liquidités, titres, Bitcoin",
+        "withSachwerte": "Plus maison et biens",
+        "hint": "Patrimoine de départ : {amount}"
+      },
+      "incomplete": "Un taux de change manque pour au moins une position ou un logement : le patrimoine de départ est incomplet.",
+      "inputs": {
+        "annualSpend": "Dépenses annuelles",
+        "annualSpendFill": "Budget",
+        "annualSpendFillAria": "Remplir avec la moyenne annuelle de votre budget",
+        "annualSpendHint": "Ø {amount} par mois sur les {months} derniers mois de votre budget",
+        "annualSpendNoData": "Votre budget compte moins de 3 mois clôturés avec des réels. Saisissez un montant annuel.",
+        "monthlySaving": "Épargne mensuelle",
+        "monthlySavingFill": "Budget",
+        "monthlySavingFillAria": "Remplir avec Ø revenus moins Ø dépenses de votre budget",
+        "monthlySavingHint": "Ø revenus moins Ø dépenses dans votre budget : {amount} par mois",
+        "withdrawalRate": "Taux de retrait annuel",
+        "withdrawalRateHint": "Vous choisissez ce taux. Westara n’en fixe aucun.",
+        "realReturn": "Rendement réel annuel (facultatif)",
+        "realReturnHint": "Vide signifie un rythme constant sans rendement.",
+        "targetYears": "Objectif en années (facultatif)",
+        "targetYearsHint": "Affiche l’épargne mensuelle qui comblerait l’écart dans ce délai."
+      },
+      "issues": {
+        "spend_missing": "Saisissez vos dépenses annuelles.",
+        "rate_missing": "Saisissez un taux de retrait pour voir l’illustration.",
+        "rate_out_of_range": "Le taux de retrait doit être supérieur à 0 % et au plus 20 %.",
+        "return_out_of_range": "Le rendement doit être compris entre −10 % et 20 %.",
+        "target_years_out_of_range": "L’objectif doit être compris entre 1 et 100 ans."
+      },
+      "results": {
+        "target": "Patrimoine cible",
+        "targetHint": "Dépenses annuelles ÷ taux de retrait",
+        "gap": "Écart",
+        "gapHint": "Patrimoine cible moins patrimoine de départ",
+        "years": "Années avec votre épargne",
+        "yearsHint": "Avec l’épargne et le rendement saisis",
+        "yearsValue": "{years} ans",
+        "reached": "Atteint",
+        "never": "Non atteint avec cette épargne",
+        "beyond": "Plus de {max} ans",
+        "monthlyNeeded": "Épargne mensuelle pour {years} ans",
+        "monthlyNeededHint": "Comble l’écart avec le rendement saisi"
+      },
+      "cards": {
+        "reserve": "Réserve",
+        "reserveValue": "{months} mois",
+        "reserveHint": "Liquidités ÷ Ø dépenses mensuelles",
+        "reserveNoData": "Nécessite 3 mois clôturés avec des réels dans le budget",
+        "reserveCash": "Liquidités",
+        "reserveSpending": "Ø dépenses mensuelles",
+        "fees": "Frais, 12 derniers mois",
+        "feesHint": "{pct} des titres et du Bitcoin · depuis le {date}",
+        "feesHintNoInvested": "Enregistrés dans le journal depuis le {date}",
+        "title": "D’après vos livres",
+        "details": "Détails",
+        "feesOnTrades": "Sur achats et ventes",
+        "feesBookings": "Frais comptabilisés",
+        "byAccount": "Par compte",
+        "otherAccounts": "Autres comptes ({count})",
+        "feesLogNote": "Les liens ouvrent {page} pour {years}."
+      },
+      "disclaimer": "Une illustration à partir de vos propres saisies, pas une promesse. Sans retraite, impôts ni inflation sauf si votre rendement les inclut. Pas un conseil en investissement.",
+      "formulasLegend": "A dépenses annuelles · w taux de retrait · W patrimoine de départ · S épargne mensuelle · i rendement réel mensuel = (1 + rendement réel annuel)^(1/12) − 1 · n mois, pour l’épargne : objectif en années × 12. Sans rendement : n = G ÷ S."
+    },
+    "loan": {
+      "intro": "Un prêt avec une mensualité fixe d’intérêts et d’amortissement (prêt amortissable). Vous saisissez le taux vous-même. Westara ne fixe aucune valeur par défaut.",
+      "inputsTitle": "Votre prêt",
+      "resultsTitle": "Illustration",
+      "mode": {
+        "aria": "Calculer à partir de",
+        "term": "Durée",
+        "payment": "Mensualité"
+      },
+      "inputs": {
+        "principal": "Montant du prêt",
+        "rate": "Taux d’intérêt annuel",
+        "rateHint": "Le taux nominal de l’offre. Vous le choisissez.",
+        "termYears": "Durée en années",
+        "termYearsHint": "Jusqu’au remboursement complet du prêt",
+        "monthlyPayment": "Mensualité",
+        "monthlyPaymentHint": "Intérêts et amortissement ensemble",
+        "fixedYears": "Période à taux fixe en années (facultatif)",
+        "fixedYearsHint": "Indique ce que vous devez encore à la fin du taux fixe."
+      },
+      "issues": {
+        "principal_missing": "Saisissez le montant du prêt.",
+        "rate_missing": "Saisissez un taux d’intérêt pour voir l’illustration.",
+        "rate_out_of_range": "Le taux doit être compris entre 0 % et 30 %.",
+        "term_missing": "Saisissez une durée en années.",
+        "term_out_of_range": "Le prêt doit être remboursé entre 1 mois et 50 ans.",
+        "payment_missing": "Saisissez une mensualité.",
+        "payment_too_low": "La mensualité ne couvre pas les intérêts : le prêt n’est jamais remboursé.",
+        "fixed_years_out_of_range": "La période à taux fixe doit être supérieure à 0 et d’au plus 50 ans."
+      },
+      "results": {
+        "payment": "Mensualité",
+        "paymentHint": "Intérêts et amortissement, identique chaque mois",
+        "duration": "Remboursé en",
+        "durationValue": "{years} ans",
+        "durationHint": "{months} mensualités ; la dernière peut être plus faible",
+        "totalInterest": "Intérêts totaux",
+        "totalInterestHint": "Sur toute la durée",
+        "totalPaid": "Total payé",
+        "totalPaidHint": "Montant du prêt plus intérêts",
+        "balanceAfterFixed": "Restant dû après {years} ans",
+        "balanceAfterFixedHint": "{interest} d’intérêts payés d’ici là"
+      },
+      "chart": {
+        "title": "Intérêts et amortissement par an",
+        "interest": "Intérêts",
+        "repayment": "Amortissement",
+        "aria": "Intérêts et amortissement par an sur {years} ans. Intérêts totaux {interest}."
+      },
+      "table": {
+        "title": "Tableau d’amortissement",
+        "year": "Année",
+        "payment": "Payé",
+        "interest": "Intérêts",
+        "repayment": "Amortissement",
+        "balance": "Restant dû"
+      },
+      "disclaimer": "Une illustration d’un prêt amortissable classique à partir de vos propres saisies, pas une offre. Les prêts réels peuvent différer : frais, remboursements anticipés, changements de taux et dates de paiement. Pas un conseil financier.",
+      "help": {
+        "rate": "Le taux nominal annuel de l’offre. Chaque mois, un douzième s’applique au restant dû.",
+        "payment": "Le même montant chaque mois. Au début, l’essentiel est de l’intérêt ; à mesure que le restant dû baisse, une plus grande part va à l’amortissement.",
+        "balanceAfterFixed": "Ce qui reste dû à la fin du taux fixe. Ce montant est généralement refinancé au taux proposé à ce moment-là.",
+        "chart": "Chaque barre représente une année de paiements : amortissement en bas, intérêts en haut. Avec une période à taux fixe, une ligne pointillée en marque la fin."
+      },
+      "formulasLegend": "P montant du prêt · i = taux annuel ÷ 12 · n mois · A mensualité · B restant dû en début de mois. À 0 % : A = P ÷ n."
+    },
+    "investment": {
+      "intro": "Une partie du prix financée par un prêt, le reste par votre propre argent, puis un flux net annuel. Montre ce qui vous reste après les mensualités du prêt et ce que cela vaut aujourd’hui au rendement que vous exigez. Westara ne fixe aucune valeur par défaut.",
+      "inputsTitle": "Votre investissement",
+      "resultsTitle": "Illustration",
+      "sections": {
+        "financing": "Prix et prêt",
+        "inflows": "Flux entrants",
+        "valuation": "Rendement et actualisation",
+        "sensitivity": "Sensibilité (facultatif)"
+      },
+      "inflowMode": {
+        "aria": "Flux entrant",
+        "steady": "Identique chaque année",
+        "perYear": "Par année"
+      },
+      "discountBasis": {
+        "aria": "Actualiser au",
+        "equity": "Coût des fonds propres",
+        "wacc": "CMPC",
+        "equityHint": "La valeur actuelle actualise ce qui vous reste après le prêt à votre coût des fonds propres.",
+        "waccHint": "La valeur actuelle actualise au CMPC (WACC), comme l’ancien portail partenaires. Le coût du prêt compte alors dans les flux et dans le taux."
+      },
+      "inputs": {
+        "investment": "Prix ou investissement",
+        "investmentHint": "Tout ce que vous payez au départ",
+        "loanShare": "Part financée par un prêt (facultatif)",
+        "loanShareHint": "Vide signifie sans prêt : tout avec votre propre argent.",
+        "loanRate": "Taux du prêt annuel",
+        "loanRateHint": "Le taux nominal de l’offre",
+        "loanTerm": "Durée du prêt en années",
+        "loanTermHint": "S’il dure plus longtemps que les flux, le reste est remboursé la dernière année.",
+        "bankFee": "Frais bancaires (facultatif)",
+        "bankFeeHint": "Uniques, en pourcentage du prêt, payés au départ",
+        "annualInflow": "Flux net la 1re année",
+        "annualInflowHint": "Par an après les frais courants, par exemple loyer moins charges",
+        "years": "Années",
+        "yearsHint": "Durée du flux entrant",
+        "growth": "Croissance annuelle ou inflation (facultatif)",
+        "growthHint": "Appliquée au flux à partir de la 2e année, par exemple hausses de loyer ou inflation. Vide signifie constant.",
+        "residual": "Valeur de revente à la fin (facultatif)",
+        "residualHint": "Ajoutée à la dernière année",
+        "perYearHint": "Avant croissance : la croissance ci-dessous s’ajoute à partir de la 2e année.",
+        "perYearNeedsYears": "Saisissez d’abord les années pour obtenir un champ par année.",
+        "perYearLabel": "Année {year}",
+        "costOfEquity": "Coût des fonds propres annuel",
+        "costOfEquityHint": "Le rendement que votre propre argent doit rapporter. Vous le choisissez.",
+        "taxRate": "Taux d’imposition (facultatif)",
+        "taxRateHint": "Uniquement pour le CMPC : les intérêts du prêt réduisent l’impôt. Vide signifie aucun.",
+        "sensitivityHint": "Croissance de, à et nombre de pas pour le tableau ci-dessous. Vide affiche votre croissance ±2 points.",
+        "sensitivityFrom": "De",
+        "sensitivityTo": "À",
+        "sensitivitySteps": "Pas"
+      },
+      "issues": {
+        "investment_missing": "Saisissez le prix ou l’investissement.",
+        "inflow_missing": "Saisissez le flux net, pour chaque année si vous les indiquez par année.",
+        "years_missing": "Saisissez le nombre d’années du flux entrant.",
+        "years_out_of_range": "Le flux doit durer entre 1 et 50 ans.",
+        "loan_share_out_of_range": "La part du prêt doit être comprise entre 0 % et 100 %.",
+        "loan_rate_missing": "Saisissez le taux du prêt.",
+        "loan_rate_out_of_range": "Le taux du prêt doit être compris entre 0 % et 30 %.",
+        "loan_term_missing": "Saisissez la durée du prêt.",
+        "loan_term_out_of_range": "La durée du prêt doit être comprise entre 1 et 50 ans.",
+        "bank_fee_out_of_range": "Les frais bancaires doivent être compris entre 0 % et 10 %.",
+        "growth_out_of_range": "La croissance doit être comprise entre −20 % et 20 %.",
+        "residual_out_of_range": "La valeur de revente ne peut pas être négative.",
+        "cost_of_equity_missing": "Saisissez votre coût des fonds propres pour voir l’illustration.",
+        "cost_of_equity_out_of_range": "Le coût des fonds propres doit être compris entre 0 % et 50 %.",
+        "tax_rate_out_of_range": "Le taux d’imposition doit être compris entre 0 % et 100 %.",
+        "sensitivity_incomplete": "Pour une plage de sensibilité, remplissez de, à et pas.",
+        "sensitivity_out_of_range": "La plage doit aller du plus bas au plus haut entre −20 % et 20 %, en 2 à 11 pas."
+      },
+      "results": {
+        "equity": "Votre propre argent",
+        "equityHint": "{loan} par prêt · {fee} de frais bancaires",
+        "equityHintNoFee": "{loan} par prêt",
+        "equityHintNoLoan": "Sans prêt",
+        "payment": "Mensualité du prêt",
+        "paymentHint": "{interest} d’intérêts sur les années saisies",
+        "npv": "Valeur actuelle (VAN)",
+        "npvHint": "Vos flux, actualisés au rendement que vous exigez",
+        "irr": "Rendement de votre argent (TRI)",
+        "irrHint": "Par an, après les mensualités du prêt",
+        "irrNone": "Aucun",
+        "irrNoneHint": "Vos flux ne passent jamais du négatif au positif",
+        "payback": "Délai de récupération",
+        "paybackValue": "{years} ans",
+        "paybackNever": "Pas en {years} ans",
+        "paybackHint": "Quand le cumul devient positif",
+        "totalNet": "Total qui vous reste",
+        "totalNetHint": "Toutes les années additionnées, sans actualisation",
+        "wacc": "CMPC",
+        "waccHint": "Valeur actuelle actualisée à {rate}"
+      },
+      "chart": {
+        "title": "Ce qui vous reste par an",
+        "net": "Net par an",
+        "cumulative": "Cumul",
+        "aria": "Flux net par an sur {years} ans. Cumul à la fin {total}."
+      },
+      "sensitivity": {
+        "title": "Si le flux croît plus vite ou plus lentement",
+        "growth": "Croissance par an",
+        "npv": "Valeur actuelle",
+        "irr": "TRI",
+        "yours": "votre saisie"
+      },
+      "table": {
+        "title": "Année par année",
+        "year": "Année",
+        "start": "Départ",
+        "inflow": "Flux entrant",
+        "debtService": "Mensualités du prêt",
+        "net": "Il vous reste",
+        "cumulative": "Cumul"
+      },
+      "disclaimer": "Une illustration à partir de vos propres saisies, pas une prévision. Sans impôts, sauf si votre flux est déjà après impôts. Pas un conseil en investissement.",
+      "help": {
+        "investment": "Le montant total au départ : prix d’achat plus installation, équipement et frais ponctuels. La part financée par prêt ci-dessous porte sur ce montant.",
+        "loanShare": "50 signifie moitié empruntée, moitié avec votre propre argent. Un prêt plus important demande moins d’argent propre au départ, mais ajoute des mensualités chaque année.",
+        "loanRate": "Le taux nominal annuel. Chaque mois, un douzième s’applique au restant dû ; la mensualité d’intérêts et d’amortissement reste la même.",
+        "bankFee": "Des frais uniques sur le montant du prêt, payés au départ. Ils augmentent votre mise de départ et le coût du prêt.",
+        "annualInflow": "Ce que l’investissement rapporte par an après ses charges courantes, avant les mensualités, par exemple un loyer moins l’entretien et l’assurance. Les mensualités sont déduites à part.",
+        "growth": "Augmente le flux chaque année à partir de la 2e année, par exemple hausses de loyer ou inflation. Le tableau de sensibilité montre le même calcul à d’autres taux.",
+        "costOfEquity": "Le rendement que vous exigez de votre propre argent dans ce projet. La valeur actuelle actualise vos flux à ce taux : au-dessus de zéro, le projet rapporte plus ; en dessous, moins.",
+        "taxRate": "Les intérêts du prêt réduisent le bénéfice imposable : après impôt, le prêt coûte son taux × (1 − taux d’imposition). Utilisé uniquement pour le WACC.",
+        "npv": "Le flux de chaque année, y compris votre mise de départ, actualisé à aujourd’hui et additionné. Au-dessus de zéro, les flux rapportent plus que le taux utilisé ; en dessous, moins.",
+        "irr": "Le taux annuel pour lequel la valeur actuelle de vos flux est exactement nulle, après mensualités. Comparez-le au rendement que vous exigez de votre propre argent.",
+        "wacc": "Coût moyen pondéré du capital : votre rendement exigé sur votre part propre et le taux du prêt après impôt sur la part empruntée, chacun pondéré par sa part du prix.",
+        "equity": "La part du prix que vous payez vous-même : prix moins prêt. Les frais bancaires s’ajoutent au départ. C’est l’argent exposé au risque.",
+        "payment": "Mensualité fixe d’intérêts et d’amortissement. Si le flux mensuel est plus faible, la différence doit venir d’ailleurs.",
+        "chart": "L’année 0 est votre mise de départ. Chaque barre suivante est le flux moins les mensualités ; la ligne est le cumul. Une barre sous zéro est une année où les mensualités dépassent le flux."
+      },
+      "formulasLegend": "C prix · s part financée par prêt · f frais bancaires · D prêt · E votre propre argent · F frais en montant · I₁ flux net la 1re année · g croissance annuelle · R valeur de revente, dernière année seulement · Lₜ mensualités de l’année t, plus le restant dû la dernière année · k coût des fonds propres k_E ou WACC · i_D taux du prêt · τ taux d’imposition · t années, 0 = départ. Le délai de récupération est interpolé dans l’année."
+    },
+    "shared": {
+      "showAllYears": "Afficher les {count} années",
+      "showFewerYears": "Afficher moins",
+      "about": "À propos de : {label}",
+      "formulasTitle": "Mode de calcul"
+    }
+  }
+}

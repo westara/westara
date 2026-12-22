@@ -1,0 +1,44 @@
+{
+  "overviewInsights": {
+    "title": "Neu für dich",
+    "templates": {
+      "week_spend_composition": "Diese Woche wurde {pct} {direction, select, less {weniger} other {mehr}} ausgegeben als letzte Woche{cause, select, one {, vor allem {category} {move}} pair {, vor allem {category} {move} und {category2} {move2}} other {}}.",
+      "category_pace_soft_cap": "Ausgaben für {category} liegen diese Woche {amount} über dem Plan.",
+      "category_over_plan": "Ausgaben für {category} lagen im {month} {amount} über dem Plan.",
+      "contracts_due_cluster": "Laufende Verträge: {amount} im Monat, {due} in den nächsten {days} Tagen fällig.",
+      "subscriptions_yearly": "Abos laufen weiter: {amount} pro Jahr, laut letzter Abbuchung.",
+      "price_move_30d": "{name} ist die größte Kursbewegung in 30 Tagen, {amount}."
+    },
+    "links": {
+      "week_spend_composition": "Ausgaben ansehen",
+      "category_pace_soft_cap": "Ausgaben ansehen",
+      "category_over_plan": "Ausgaben ansehen",
+      "contracts_due_cluster": "Verträge ansehen",
+      "subscriptions_yearly": "Verträge ansehen",
+      "price_move_30d": "Finanzwerte ansehen"
+    },
+    "pages": {
+      "week_spend_composition": "Ausgaben",
+      "category_pace_soft_cap": "Ausgaben",
+      "category_over_plan": "Ausgaben",
+      "contracts_due_cluster": "Verträge",
+      "subscriptions_yearly": "Verträge",
+      "price_move_30d": "Finanzwerte"
+    },
+    "hideItemAria": "Diesen Hinweis ausblenden",
+    "hideAria": "Ausblenden",
+    "askAria": "Westara dazu fragen",
+    "itemAria": "Hinweis {index} von {count}",
+    "freshness": "Stand {date}",
+    "bell": {
+      "aria": "{count, plural, one {Hinweise, # neu} other {Hinweise, # neu}}",
+      "ariaEmpty": "Hinweise",
+      "title": "Hinweise",
+      "today": "heute",
+      "yesterday": "gestern",
+      "row": "{page} · {day}",
+      "empty": "Gerade nichts Neues."
+    },
+    "askPrompt": "Erklär mir: {sentence}"
+  }
+}

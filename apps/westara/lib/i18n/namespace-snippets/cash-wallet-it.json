@@ -1,0 +1,278 @@
+{
+  "cash": {
+    "card": {
+      "title": "Contanti",
+      "openOther": "{count} prelievi aperti · {amount}",
+      "split": "Suddividi",
+      "done": "Tutto suddiviso",
+      "createWallet": "Crea portafoglio",
+      "emptyHint": "Ancora nessun portafoglio.",
+      "nothingOpen": "Niente in sospeso.",
+      "openFrom": "In sospeso: {amount} dal prelievo del {date}.",
+      "viewAll": "Vedi tutto",
+      "householdTotal": "Totale famiglia",
+      "emptyFace": "Portafoglio",
+      "emptyText": "Ancora nessun portafoglio.",
+      "firstExplainer": "Creato dopo il prelievo del {date}. Conta una sola volta nel patrimonio.",
+      "openOne": "{amount} in sospeso · prelievo {date}",
+      "openMany": "{count, plural, one {# prelievo in sospeso} other {# prelievi in sospeso}} · {amount}",
+      "noteOpen": "{count, plural, one {Annota il prelievo} other {Annota i prelievi}}",
+      "assign": "Assegna",
+      "openHint": "Già nel budget come contanti spesi. Suddividere è facoltativo.",
+      "negativeHint": "Speso più di quanto c’è nel portafoglio.",
+      "yourStand": "Il tuo saldo",
+      "ownerWallet": "Portafoglio · {name}",
+      "settingsLink": "Impostazioni",
+      "depositOpen": "Versamento {amount} · da quale portafoglio?",
+      "fxOnlyEur": "Nel patrimonio contano solo i portafogli in EUR.",
+      "fxBadge": "Fuori dal patrimonio"
+    },
+    "empty": {
+      "foundOne": "{count} prelievo trovato. Creare un portafoglio?",
+      "foundOther": "{count} prelievi trovati. Creare un portafoglio?",
+      "create": "Crea portafoglio",
+      "foundExistingOne": "{count} prelievo trovato. Aggiungerlo al portafoglio?",
+      "foundExistingOther": "{count} prelievi trovati. Aggiungerli al portafoglio?",
+      "importExisting": "Aggiungi al portafoglio"
+    },
+    "toast": {
+      "created": "Portafoglio creato",
+      "undo": "Annulla",
+      "saving": "Salvataggio …",
+      "saved": "Salvato",
+      "error": "Salvataggio non riuscito. Riprovi.",
+      "createError": "Impossibile creare il portafoglio. Riprovi.",
+      "walletOwnOnly": "Scelga quel membro per il suo portafoglio, oppure usi il Suo.",
+      "splitDisabled": "La suddivisione è disattivata"
+    },
+    "wallet": {
+      "defaultName": "Portafoglio {ownerLabel}"
+    },
+    "sheet": {
+      "title": "Prelievo {date} · {payee}",
+      "amountLabel": "Importo",
+      "open": "aperto: {amount}",
+      "presetsAria": "Scelga un importo",
+      "recent": "Recenti",
+      "more": "Altro",
+      "less": "Meno",
+      "notePlaceholder": "Nota (facoltativa)",
+      "restInfo": "Il resto di {amount} resta nel portafoglio",
+      "remain": "{amount} restano nel portafoglio",
+      "standLine": "{amount} nel portafoglio",
+      "fillAll": "Tutto",
+      "fillAllAria": "Importo intero {amount}",
+      "save": "Salva",
+      "addAnother": "+ Altro"
+    },
+    "validation": {
+      "overOpen": "Più dell’aperto",
+      "empty": "Inserisca un importo",
+      "overBalance": "Più di quanto c’è nel portafoglio.",
+      "category": "Scelga una categoria."
+    },
+    "categoryName": "Contanti spesi",
+    "settings": {
+      "autoCategory": {
+        "label": "Registra automaticamente i prelievi come «{category}»",
+        "helper": "Solo per prelievi in sospeso non ancora suddivisi. L'importo viene scalato dal portafoglio e non conta due volte.",
+        "shortLabel": "I prelievi vanno nella categoria «{category}»",
+        "shortHint": "Prelievi aperti come {category}",
+        "title": "Registrare automaticamente",
+        "body": "I prelievi aperti contano come «{category}»."
+      },
+      "category": {
+        "label": "Categoria",
+        "helper": "Categoria di sistema fissa, separata dalle altre."
+      },
+      "more": "Altre impostazioni",
+      "tin": {
+        "label": "Conto",
+        "change": "Cambia",
+        "changeAria": "Cambia conto",
+        "hint": "I prelievi vanno su questo conto.",
+        "rule": "Riconosciuto in «{needle}»",
+        "ruleAs": "mostrato come {title}",
+        "ruleNamed": "Riconosciuto in «{needle}», mostrato come {name}",
+        "row": "I prelievi vanno sul conto del portafoglio:",
+        "ruleLabel": "Riconoscimento della regola, testo della registrazione:",
+        "title": "Conto",
+        "body": "I nuovi prelievi arrivano qui.",
+        "stay": "Gli importi già registrati restano sul conto precedente."
+      },
+      "recognition": {
+        "title": "Riconoscimento",
+        "body": "Il testo «{needle}» conta come prelievo. Gli altri testi restano come sono.",
+        "bodyAs": "Il testo «{needle}» conta come prelievo e compare come {title}. Le parole si cambiano nella regola.",
+        "bodyArmed": "«{needle}» va nel portafoglio. Gli altri testi restano come sono.",
+        "bodyIdle": "«{needle}» è riconosciuto e conta come spesa. Gli altri testi restano come sono.",
+        "armAria": "Manda «{needle}» nel portafoglio",
+        "disarmAria": "Lascia «{needle}» come spesa",
+        "openAria": "Apri la regola «{needle}»"
+      },
+      "sectionTitle": "Prelievi",
+      "texts": {
+        "idle": "Conta come spesa.",
+        "armed": "Va nel portafoglio."
+      }
+    },
+    "page": {
+      "wallet": "Portafoglio",
+      "back": "Panoramica",
+      "expense": "Spesa",
+      "editExpense": "Modifica spesa",
+      "changeCategory": "Cambia categoria",
+      "category": "Categoria",
+      "date": "Data",
+      "note": "Nota",
+      "delete": "Elimina",
+      "deleted": "Spesa eliminata.",
+      "history": "Cronologia",
+      "historyEmpty": "Ancora nessun movimento in contanti.",
+      "openTitle": "Prelievi in sospeso",
+      "negativeHint": "Il prossimo prelievo si aggiunge al saldo.",
+      "withdrawal": "Prelievo",
+      "member": "Membro",
+      "deleteConfirm": "Eliminare davvero?",
+      "deletedDeposit": "Versamento eliminato.",
+      "settingsTitle": "Impostazioni",
+      "autoTitle": "Registrato come contanti spesi",
+      "autoBooked": "{amount} il {date} registrato come contanti spesi",
+      "yourBookings": "Le Sue registrazioni",
+      "title": "Portafoglio",
+      "openRow": "Prelievo del {date}",
+      "historyTitle": "Cronologia",
+      "historyHint": "Tocchi una riga per modificarla",
+      "today": "Oggi",
+      "yesterday": "Ieri",
+      "statWithdrawals": "Prelievi",
+      "statExpenses": "Spese",
+      "fxHint": "In {currency}. Non viene convertito e non conta nel patrimonio."
+    },
+    "walletLabel": "Portafoglio",
+    "accountRowLabel": "Portafoglio",
+    "viewAll": "Vedi tutto",
+    "actions": {
+      "split": "Suddividi",
+      "view": "Vedi",
+      "retry": "Riprova",
+      "expense": "Spesa",
+      "done": "Fatto",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "delete": "Elimina",
+      "undo": "Annulla"
+    },
+    "errors": {
+      "loadFailed": "Impossibile caricare il portafoglio.",
+      "saveFailed": "Non salvato. Riprovi, per favore.",
+      "amountRequired": "Inserisca un importo.",
+      "undoFailed": "Impossibile annullare.",
+      "entryNotFound": "Questa voce non esiste più."
+    },
+    "aria": {
+      "card": "Apri portafoglio, saldo {amount}",
+      "dismissExplainer": "Chiudi avviso",
+      "back": "Torna alla panoramica",
+      "splitPreset": "{amount} per {category}",
+      "remainingLive": "Restano {amount}, restano in Contanti spesi",
+      "selected": "Selezionato",
+      "closeSheet": "Chiudi",
+      "chip": "Categoria {category}",
+      "pickWallet": "{name}, saldo {amount}",
+      "negative": "Portafoglio in negativo, saldo {amount}",
+      "fxWallet": "Portafoglio in {currency}, fuori dal patrimonio",
+      "noteOpen": "{count, plural, one {Annota un prelievo} other {Annota # prelievi}}",
+      "assign": "{count, plural, one {Assegna una registrazione} other {Assegna # registrazioni}}"
+    },
+    "split": {
+      "title": "Suddividi",
+      "subtitle": "Prelievo del {date} · {amount}",
+      "remaining": "Restano {amount}",
+      "remainingHelper": "resta in Contanti spesi",
+      "restStays": "resta nel portafoglio",
+      "doneToast": "Suddiviso. {amount} registrati come spese.",
+      "donePrefix": "Suddiviso ·",
+      "tooMuch": "Supera l’importo del prelievo.",
+      "step": "Passo {step} di {total}",
+      "addLine": "Altra spesa",
+      "undo": "Annulla suddivisione",
+      "undoHelper": "Dopo, l'intero prelievo torna in sospeso.",
+      "remainderOpen": "{amount} resta in sospeso in Contanti spesi.",
+      "chipsRecent": "Recenti",
+      "chipsAll": "Tutte le categorie"
+    },
+    "recategorize": {
+      "title": "Cambia categoria",
+      "subtitle": "Spesa del {date} · {amount}",
+      "savedToast": "Categoria modificata."
+    },
+    "history": {
+      "type": {
+        "withdrawal": "Prelievo",
+        "deposit": "Versamento sul conto corrente",
+        "expense": "Spesa"
+      },
+      "splitTag": "Suddiviso",
+      "opening": "Saldo iniziale",
+      "arrived": "Nel portafoglio",
+      "left": "Dal portafoglio",
+      "plug": "Movimenti precedenti",
+      "running": "Saldo {amount}",
+      "openTag": "In sospeso",
+      "emptyHint": "Prelievi e spese compaiono qui, il più recente per primo.",
+      "filterLabel": "Filtra lo storico",
+      "filterAll": "Tutto",
+      "filterIn": "Entrate",
+      "filterOut": "Uscite",
+      "filterEmpty": "Niente in questa vista.",
+      "showOlder": "Giorni precedenti",
+      "editAria": "{title}, {amount}. {stand}"
+    },
+    "edit": {
+      "title": "Modifica spesa",
+      "addTitle": "Aggiungi spesa",
+      "amount": "Importo",
+      "category": "Categoria",
+      "date": "Data",
+      "note": "Nota",
+      "notePlaceholder": "Facoltativa",
+      "savedToast": "Salvato.",
+      "deletedToast": "Spesa eliminata."
+    },
+    "groups": {
+      "viewToggle": "Patrimonio per gruppi",
+      "viewToggleHelper": "Conti, portafoglio e beni reali su righe separate.",
+      "konten": "Conti",
+      "kontenSub": "collegati o importati",
+      "wallet": "Portafoglio",
+      "walletSub": "Contanti",
+      "sachwerte": "Beni reali",
+      "sachwerteSub": "Casa, auto, oggetti di valore",
+      "sachwerteOff": "Conta se attivato",
+      "sachwerteTurnOn": "Attiva",
+      "sum": "Patrimonio = somma dei gruppi",
+      "viewTogglePerson": "Vale solo per il Suo profilo.",
+      "fxExcluded": "{count, plural, one {# portafoglio in valuta non conteggiato} other {# portafogli in valuta non conteggiati}}"
+    },
+    "deposit": {
+      "pickWallet": "Scegli il portafoglio",
+      "overspend": "Contanti insufficienti. Il portafoglio sarebbe a {amount}.",
+      "after": "Dopo la registrazione {amount}",
+      "title": "Assegna il versamento",
+      "subtitle": "Versamento del {date} · {amount}",
+      "helper": "Contanti dal portafoglio al conto corrente. Non conta come entrata.",
+      "book": "Registra",
+      "bookAnyway": "Registra comunque",
+      "bookedToast": "Versamento registrato. Portafoglio: {amount}.",
+      "openRow": "Versamento del {date}",
+      "noWalletOffer": "Trovato un versamento di {amount}. Creare un portafoglio?"
+    },
+    "allocation": {
+      "negativeHint": "Portafoglio in negativo, non nel grafico"
+    },
+    "partner": {
+      "ownOnly": "Qui compaiono solo i prelievi dai Suoi conti."
+    }
+  }
+}

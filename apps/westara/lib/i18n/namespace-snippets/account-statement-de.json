@@ -1,0 +1,59 @@
+{
+  "accounts": {
+    "statement": {
+      "action": "Auszug als PDF",
+      "title": "Auszug als PDF",
+      "description": "Wähle Anfang und Ende. Das PDF listet die Buchungen dieses Kontos.",
+      "start": "Anfang",
+      "end": "Ende",
+      "presets": {
+        "thisMonth": "Dieser Monat",
+        "lastQuarter": "Letztes Quartal",
+        "thisYear": "Dieses Jahr",
+        "last12Months": "Letzte 12 Monate"
+      },
+      "create": "PDF erstellen",
+      "creating": "PDF wird vorbereitet…",
+      "download": "Herunterladen",
+      "open": "Öffnen",
+      "share": "Teilen",
+      "sharing": "Wird geteilt…",
+      "changePeriod": "Zeitraum ändern",
+      "rangeError": "Das Ende liegt vor dem Anfang.",
+      "tooLong": "In diesem Zeitraum sind zu viele Buchungen. Wähle einen kürzeren.",
+      "couldNot": "Der Auszug konnte nicht erstellt werden. Versuch es noch einmal.",
+      "ready": "PDF ist bereit",
+      "previewTitle": "Auszugsvorschau",
+      "bookNote": "Das PDF folgt den Buchungen in Westara.",
+      "shareText": "Auszug für {account}",
+      "pdf": {
+        "title": "Kontoauszug",
+        "opening": "Anfangssaldo",
+        "closing": "Endsaldo",
+        "inflow": "Eingänge",
+        "outflow": "Ausgänge",
+        "net": "Veränderung",
+        "movements": "Buchungen",
+        "colDate": "Datum",
+        "colText": "Text",
+        "colAmount": "Betrag",
+        "colBalance": "Saldo",
+        "empty": "Keine Buchungen in diesem Zeitraum",
+        "brand": "Kontoauszug",
+        "confidential": "Vertraulich",
+        "personalData": "Personenbezogene Daten",
+        "generated": "Erstellt {date}",
+        "footer": "Auszug aus deinem Westara-Buch · Kein Bankdokument · westara.io",
+        "footerSecondary": "Für den privaten Gebrauch · Salden folgen den Buchungen in Westara",
+        "pageOf": "Seite {page} von {total}",
+        "showingOf": "{shown} von {total}",
+        "truncatedCsv": "Für alle Buchungen einen kürzeren Zeitraum wählen",
+        "ref": "Ref {ref}",
+        "snapshotNote": "Der Stand auf dem Konto weicht von diesem Endsaldo ab",
+        "importedNote": "Ein importierter Auszug für diesen Zeitraum hat einen anderen Endsaldo",
+        "loanPrincipal": "Restschuld",
+        "loanPrincipalHint": "Erfasster Stand"
+      }
+    }
+  }
+}

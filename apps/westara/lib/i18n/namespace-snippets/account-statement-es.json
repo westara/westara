@@ -1,0 +1,59 @@
+{
+  "accounts": {
+    "statement": {
+      "action": "Extracto en PDF",
+      "title": "Extracto en PDF",
+      "description": "Elige inicio y fin. El PDF lista los apuntes de esta cuenta.",
+      "start": "Inicio",
+      "end": "Fin",
+      "presets": {
+        "thisMonth": "Este mes",
+        "lastQuarter": "Trimestre pasado",
+        "thisYear": "Este año",
+        "last12Months": "Últimos 12 meses"
+      },
+      "create": "Crear PDF",
+      "creating": "Preparando el PDF…",
+      "download": "Descargar",
+      "open": "Abrir",
+      "share": "Compartir",
+      "sharing": "Compartiendo…",
+      "changePeriod": "Cambiar periodo",
+      "rangeError": "El fin es anterior al inicio.",
+      "tooLong": "Hay demasiados apuntes en este periodo. Elige uno más corto.",
+      "couldNot": "No se pudo crear el extracto. Inténtalo de nuevo.",
+      "ready": "El PDF está listo",
+      "previewTitle": "Vista del extracto",
+      "bookNote": "El PDF sigue los apuntes en Westara.",
+      "shareText": "Extracto de {account}",
+      "pdf": {
+        "title": "Extracto de cuenta",
+        "opening": "Saldo inicial",
+        "closing": "Saldo final",
+        "inflow": "Entradas",
+        "outflow": "Salidas",
+        "net": "Variación",
+        "movements": "Apuntes",
+        "colDate": "Fecha",
+        "colText": "Texto",
+        "colAmount": "Importe",
+        "colBalance": "Saldo",
+        "empty": "Ningún apunte en este periodo",
+        "brand": "Extracto de cuenta",
+        "confidential": "Confidencial",
+        "personalData": "Datos personales",
+        "generated": "Generado {date}",
+        "footer": "Extracto de tu libro Westara · No lo emite un banco · westara.io",
+        "footerSecondary": "Para uso personal · Los saldos siguen los apuntes en Westara",
+        "pageOf": "Página {page} de {total}",
+        "showingOf": "{shown} de {total}",
+        "truncatedCsv": "Elige un periodo más corto para ver todos los apuntes",
+        "ref": "Ref. {ref}",
+        "snapshotNote": "El saldo de la cuenta no coincide con este saldo final",
+        "importedNote": "Un extracto importado de este periodo tiene otro saldo final",
+        "loanPrincipal": "Capital pendiente",
+        "loanPrincipalHint": "Saldo registrado"
+      }
+    }
+  }
+}

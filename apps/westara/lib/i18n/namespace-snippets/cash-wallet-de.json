@@ -1,0 +1,278 @@
+{
+  "cash": {
+    "card": {
+      "title": "Geld",
+      "openOther": "{count} Abhebungen offen · {amount}",
+      "split": "Aufteilen",
+      "done": "Alles aufgeteilt",
+      "createWallet": "Portemonnaie anlegen",
+      "emptyHint": "Noch kein Portemonnaie.",
+      "nothingOpen": "Nichts offen.",
+      "openFrom": "Offen: {amount} von Abhebung am {date}.",
+      "viewAll": "Alle",
+      "householdTotal": "Haushalt gesamt",
+      "emptyFace": "Portemonnaie",
+      "emptyText": "Noch kein Portemonnaie.",
+      "firstExplainer": "Angelegt nach der Abhebung vom {date}. Zählt einmal im Vermögen.",
+      "openOne": "{amount} offen · Abhebung {date}",
+      "openMany": "{count, plural, one {# Abhebung offen} other {# Abhebungen offen}} · {amount}",
+      "noteOpen": "{count, plural, one {Abhebung notieren} other {Abhebungen notieren}}",
+      "assign": "Zuordnen",
+      "openHint": "Schon als Bargeld im Budget. Aufteilen ist optional.",
+      "negativeHint": "Mehr ausgegeben als im Portemonnaie.",
+      "yourStand": "Dein Stand",
+      "ownerWallet": "Portemonnaie · {name}",
+      "settingsLink": "Einstellungen",
+      "depositOpen": "Einzahlung {amount} · aus welchem Portemonnaie?",
+      "fxOnlyEur": "Nur EUR-Portemonnaies zählen im Vermögen.",
+      "fxBadge": "Nicht im Vermögen"
+    },
+    "empty": {
+      "foundOne": "{count} Abhebung gefunden. Portemonnaie anlegen?",
+      "foundOther": "{count} Abhebungen gefunden. Portemonnaie anlegen?",
+      "create": "Portemonnaie anlegen",
+      "foundExistingOne": "{count} Abhebung gefunden. Ins Portemonnaie übernehmen?",
+      "foundExistingOther": "{count} Abhebungen gefunden. Ins Portemonnaie übernehmen?",
+      "importExisting": "Übernehmen"
+    },
+    "toast": {
+      "created": "Portemonnaie angelegt",
+      "undo": "Rückgängig",
+      "saving": "Wird gespeichert …",
+      "saved": "Gespeichert",
+      "error": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "createError": "Portemonnaie konnte nicht angelegt werden. Bitte erneut versuchen.",
+      "walletOwnOnly": "Wähle das Haushaltsmitglied für dessen Portemonnaie — oder buche in dein eigenes.",
+      "splitDisabled": "Aufteilen ist deaktiviert"
+    },
+    "wallet": {
+      "defaultName": "Portemonnaie {ownerLabel}"
+    },
+    "sheet": {
+      "title": "Abhebung {date} · {payee}",
+      "amountLabel": "Betrag",
+      "open": "offen: {amount}",
+      "presetsAria": "Betrag schnell wählen",
+      "recent": "Zuletzt",
+      "more": "Mehr",
+      "less": "Weniger",
+      "notePlaceholder": "Notiz (optional)",
+      "restInfo": "Rest {amount} bleibt im Portemonnaie",
+      "remain": "{amount} bleiben im Portemonnaie",
+      "standLine": "{amount} im Portemonnaie",
+      "fillAll": "Alles",
+      "fillAllAria": "Vollen Betrag {amount}",
+      "save": "Speichern",
+      "addAnother": "+ Weitere"
+    },
+    "validation": {
+      "overOpen": "Mehr als offen",
+      "empty": "Betrag eingeben",
+      "overBalance": "Mehr als im Portemonnaie.",
+      "category": "Kategorie wählen."
+    },
+    "categoryName": "Bargeld ausgegeben",
+    "settings": {
+      "autoCategory": {
+        "label": "Abhebungen automatisch als „{category}“ buchen",
+        "helper": "Gilt nur für offene, noch nicht aufgeteilte Abhebungen. Der Betrag wird vom Portemonnaie abgezogen und zählt nicht doppelt.",
+        "shortLabel": "Abhebungen werden in Kategorie „{category}“ geschoben",
+        "shortHint": "Offene Abhebungen als {category}",
+        "title": "Automatisch buchen",
+        "body": "Offene Abhebungen zählen als „{category}“."
+      },
+      "category": {
+        "label": "Kategorie",
+        "helper": "Feste Systemkategorie, getrennt von den übrigen Kategorien."
+      },
+      "more": "Mehr Einstellungen",
+      "tin": {
+        "label": "Konto",
+        "change": "Ändern",
+        "changeAria": "Konto ändern",
+        "hint": "Abhebungen gehen auf dieses Konto.",
+        "rule": "Erkannt an „{needle}“",
+        "ruleAs": "angezeigt als {title}",
+        "ruleNamed": "Erkannt an „{needle}“, angezeigt als {name}",
+        "row": "Abhebungen gehen auf das Portemonnaie-Konto:",
+        "ruleLabel": "Regel Erkennung Buchungstext:",
+        "title": "Konto",
+        "body": "Neue Abhebungen landen hier.",
+        "stay": "Schon gebuchte Beträge bleiben auf dem bisherigen Konto."
+      },
+      "recognition": {
+        "title": "Erkennung",
+        "body": "Der Buchungstext „{needle}“ gilt als Abhebung. Andere Texte bleiben unverändert.",
+        "bodyAs": "Der Buchungstext „{needle}“ gilt als Abhebung und erscheint als {title}. Zum Ändern öffnest du die Regel.",
+        "bodyArmed": "„{needle}“ geht ins Portemonnaie. Andere Texte bleiben unverändert.",
+        "bodyIdle": "„{needle}“ ist erkannt und zählt als Ausgabe. Andere Texte bleiben unverändert.",
+        "armAria": "„{needle}“ ins Portemonnaie",
+        "disarmAria": "„{needle}“ als Ausgabe lassen",
+        "openAria": "Regel für „{needle}“ öffnen"
+      },
+      "sectionTitle": "Abhebungen",
+      "texts": {
+        "idle": "Zählt als Ausgabe.",
+        "armed": "Geht ins Portemonnaie."
+      }
+    },
+    "page": {
+      "wallet": "Portemonnaie",
+      "back": "Übersicht",
+      "expense": "Ausgabe",
+      "editExpense": "Ausgabe bearbeiten",
+      "changeCategory": "Kategorie ändern",
+      "category": "Kategorie",
+      "date": "Datum",
+      "note": "Notiz",
+      "delete": "Löschen",
+      "deleted": "Ausgabe gelöscht.",
+      "history": "Verlauf",
+      "historyEmpty": "Noch keine Bargeldbuchungen.",
+      "openTitle": "Offene Abhebungen",
+      "negativeHint": "Die nächste Abhebung kommt zum Stand dazu.",
+      "withdrawal": "Abhebung",
+      "member": "Mitglied",
+      "deleteConfirm": "Wirklich löschen?",
+      "deletedDeposit": "Einzahlung gelöscht.",
+      "settingsTitle": "Einstellungen",
+      "autoTitle": "Als Bargeld ausgegeben gebucht",
+      "autoBooked": "{amount} am {date} als Bargeld ausgegeben gebucht",
+      "yourBookings": "Deine Buchungen",
+      "title": "Portemonnaie",
+      "openRow": "Abhebung am {date}",
+      "historyTitle": "Verlauf",
+      "historyHint": "Antippen zum Bearbeiten",
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "statWithdrawals": "Abhebungen",
+      "statExpenses": "Ausgaben",
+      "fxHint": "In {currency}. Wird nicht umgerechnet und zählt nicht im Vermögen."
+    },
+    "walletLabel": "Portemonnaie",
+    "accountRowLabel": "Portemonnaie",
+    "viewAll": "Alle",
+    "actions": {
+      "split": "Aufteilen",
+      "view": "Ansehen",
+      "retry": "Erneut versuchen",
+      "expense": "Ausgabe",
+      "done": "Fertig",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "delete": "Löschen",
+      "undo": "Rückgängig"
+    },
+    "errors": {
+      "loadFailed": "Portemonnaie konnte nicht geladen werden.",
+      "saveFailed": "Nicht gespeichert. Bitte erneut versuchen.",
+      "amountRequired": "Bitte einen Betrag eingeben.",
+      "undoFailed": "Konnte nicht rückgängig gemacht werden.",
+      "entryNotFound": "Diesen Eintrag gibt es nicht mehr."
+    },
+    "aria": {
+      "card": "Portemonnaie öffnen, Stand {amount}",
+      "dismissExplainer": "Hinweis schließen",
+      "back": "Zurück zur Übersicht",
+      "splitPreset": "{amount} für {category}",
+      "remainingLive": "Noch {amount}, bleibt in Bargeld ausgegeben",
+      "selected": "Ausgewählt",
+      "closeSheet": "Schließen",
+      "chip": "Kategorie {category}",
+      "pickWallet": "{name}, Stand {amount}",
+      "negative": "Portemonnaie im Minus, Stand {amount}",
+      "fxWallet": "Portemonnaie in {currency}, zählt nicht im Vermögen",
+      "noteOpen": "{count, plural, one {Eine Abhebung notieren} other {# Abhebungen notieren}}",
+      "assign": "{count, plural, one {Eine Buchung zuordnen} other {# Buchungen zuordnen}}"
+    },
+    "split": {
+      "title": "Aufteilen",
+      "subtitle": "Abhebung am {date} · {amount}",
+      "remaining": "Noch {amount}",
+      "remainingHelper": "bleibt in Bargeld ausgegeben",
+      "restStays": "bleibt im Portemonnaie",
+      "doneToast": "Aufgeteilt. {amount} als Ausgaben gebucht.",
+      "donePrefix": "Aufgeteilt ·",
+      "tooMuch": "Mehr als der Betrag der Abhebung.",
+      "step": "Schritt {step} von {total}",
+      "addLine": "Weitere Ausgabe",
+      "undo": "Aufteilen rückgängig",
+      "undoHelper": "Danach ist die ganze Abhebung wieder offen.",
+      "remainderOpen": "{amount} bleiben offen in Bargeld ausgegeben.",
+      "chipsRecent": "Zuletzt",
+      "chipsAll": "Alle Kategorien"
+    },
+    "recategorize": {
+      "title": "Kategorie ändern",
+      "subtitle": "Ausgabe am {date} · {amount}",
+      "savedToast": "Kategorie geändert."
+    },
+    "history": {
+      "type": {
+        "withdrawal": "Abhebung",
+        "deposit": "Einzahlung aufs Girokonto",
+        "expense": "Ausgabe"
+      },
+      "splitTag": "Aufgeteilt",
+      "opening": "Anfangsbestand",
+      "arrived": "Ins Portemonnaie",
+      "left": "Aus dem Portemonnaie",
+      "plug": "Ältere Bewegungen",
+      "running": "Stand {amount}",
+      "openTag": "Offen",
+      "emptyHint": "Abhebungen und Ausgaben stehen hier, die neueste zuerst.",
+      "filterLabel": "Verlauf filtern",
+      "filterAll": "Alle",
+      "filterIn": "Rein",
+      "filterOut": "Raus",
+      "filterEmpty": "Nichts in dieser Ansicht.",
+      "showOlder": "Ältere Tage",
+      "editAria": "{title}, {amount}. {stand}"
+    },
+    "edit": {
+      "title": "Ausgabe bearbeiten",
+      "addTitle": "Ausgabe eintragen",
+      "amount": "Betrag",
+      "category": "Kategorie",
+      "date": "Datum",
+      "note": "Notiz",
+      "notePlaceholder": "Optional",
+      "savedToast": "Gespeichert.",
+      "deletedToast": "Ausgabe gelöscht."
+    },
+    "groups": {
+      "viewToggle": "Vermögen nach Gruppen",
+      "viewToggleHelper": "Konten, Portemonnaie und Sachwerte als eigene Zeilen.",
+      "konten": "Konten",
+      "kontenSub": "verbunden oder importiert",
+      "wallet": "Portemonnaie",
+      "walletSub": "Geld",
+      "sachwerte": "Sachwerte",
+      "sachwerteSub": "Haus, Auto, Wertgegenstände",
+      "sachwerteOff": "Zählt, wenn eingeschaltet",
+      "sachwerteTurnOn": "Einschalten",
+      "sum": "Vermögen = Summe der Gruppen",
+      "viewTogglePerson": "Gilt nur für dich.",
+      "fxExcluded": "{count, plural, one {# Portemonnaie in Fremdwährung nicht gezählt} other {# Portemonnaies in Fremdwährung nicht gezählt}}"
+    },
+    "deposit": {
+      "pickWallet": "Portemonnaie wählen",
+      "overspend": "Nicht genug Bargeld. Das Portemonnaie wäre {amount}.",
+      "after": "Nach dem Buchen {amount}",
+      "title": "Einzahlung zuordnen",
+      "subtitle": "Einzahlung am {date} · {amount}",
+      "helper": "Bargeld aus dem Portemonnaie aufs Girokonto. Zählt nicht als Einnahme.",
+      "book": "Buchen",
+      "bookAnyway": "Trotzdem buchen",
+      "bookedToast": "Einzahlung gebucht. Portemonnaie jetzt {amount}.",
+      "openRow": "Einzahlung am {date}",
+      "noWalletOffer": "Einzahlung {amount} gefunden. Portemonnaie anlegen?"
+    },
+    "allocation": {
+      "negativeHint": "Portemonnaie im Minus, nicht im Diagramm"
+    },
+    "partner": {
+      "ownOnly": "Hier landen nur Abhebungen von deinen eigenen Konten."
+    }
+  }
+}

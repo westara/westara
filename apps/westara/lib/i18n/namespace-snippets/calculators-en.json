@@ -1,0 +1,298 @@
+{
+  "calculators": {
+    "nav": {
+      "ariaLabel": "Calculators",
+      "tabs": {
+        "fire": {
+          "label": "FIRE",
+          "ariaLabel": "Financial independence (FIRE) illustration"
+        },
+        "loan": {
+          "label": "Loan",
+          "ariaLabel": "Loan calculator: payment, interest, balance"
+        },
+        "investment": {
+          "label": "Investment",
+          "ariaLabel": "Investment calculator: value today, return, payback"
+        }
+      }
+    },
+    "fire": {
+      "intro": "An illustration built from your own numbers. You choose the withdrawal rate and any return. Westara sets no defaults.",
+      "inputsTitle": "Your assumptions",
+      "resultsTitle": "Illustration",
+      "basis": {
+        "aria": "Starting wealth",
+        "liquid": "Cash, securities, Bitcoin",
+        "withSachwerte": "Plus home & valuables",
+        "hint": "Starting wealth: {amount}"
+      },
+      "incomplete": "A rate is missing for at least one holding or home, so the starting wealth is incomplete.",
+      "inputs": {
+        "annualSpend": "Yearly spending",
+        "annualSpendFill": "Budget",
+        "annualSpendFillAria": "Fill in the yearly average from your budget",
+        "annualSpendHint": "Ø {amount} per month over the last {months} months in your budget",
+        "annualSpendNoData": "Your budget has fewer than 3 closed months with actuals. Type a yearly amount.",
+        "monthlySaving": "Monthly saving",
+        "monthlySavingFill": "Budget",
+        "monthlySavingFillAria": "Fill in Ø income minus Ø spending from your budget",
+        "monthlySavingHint": "Ø income minus Ø spending in your budget: {amount} per month",
+        "withdrawalRate": "Withdrawal rate per year",
+        "withdrawalRateHint": "You choose this rate. Westara sets none.",
+        "realReturn": "Real return per year (optional)",
+        "realReturnHint": "Empty means a flat pace with no return.",
+        "targetYears": "Target in years (optional)",
+        "targetYearsHint": "Shows the monthly saving that would close the gap in that time."
+      },
+      "issues": {
+        "spend_missing": "Enter your yearly spending.",
+        "rate_missing": "Enter a withdrawal rate to see the illustration.",
+        "rate_out_of_range": "The withdrawal rate must be above 0 % and at most 20 %.",
+        "return_out_of_range": "The return must be between −10 % and 20 %.",
+        "target_years_out_of_range": "The target must be between 1 and 100 years."
+      },
+      "results": {
+        "target": "Target wealth",
+        "targetHint": "Yearly spending ÷ withdrawal rate",
+        "gap": "Gap",
+        "gapHint": "Target wealth minus starting wealth",
+        "years": "Years at your saving",
+        "yearsHint": "At the saving and return you entered",
+        "yearsValue": "{years} years",
+        "reached": "Reached",
+        "never": "Not reached at this saving",
+        "beyond": "More than {max} years",
+        "monthlyNeeded": "Monthly saving for {years} years",
+        "monthlyNeededHint": "Closes the gap at the return you entered"
+      },
+      "cards": {
+        "reserve": "Reserve",
+        "reserveValue": "{months} months",
+        "reserveHint": "Cash ÷ Ø monthly spending",
+        "reserveNoData": "Needs 3 closed months of budget actuals",
+        "reserveCash": "Cash",
+        "reserveSpending": "Ø monthly spending",
+        "fees": "Fees, last 12 months",
+        "feesHint": "{pct} of securities and Bitcoin · since {date}",
+        "feesHintNoInvested": "Booked in the logbook since {date}",
+        "title": "From your books",
+        "details": "Details",
+        "feesOnTrades": "On buys and sells",
+        "feesBookings": "Fee bookings",
+        "byAccount": "By account",
+        "otherAccounts": "Other accounts ({count})",
+        "feesLogNote": "Links open {page} for {years}."
+      },
+      "disclaimer": "An illustration from your own entries, not a promise. No pension, tax or inflation unless your return includes them. Not investment advice.",
+      "formulasLegend": "A yearly spending · w withdrawal rate · W starting wealth · S monthly saving · i monthly real return = (1 + yearly real return)^(1/12) − 1 · n months, for the monthly saving: target in years × 12. Without a return: n = G ÷ S."
+    },
+    "loan": {
+      "intro": "A loan with one fixed monthly payment of interest and repayment (annuity). You type the rate. Westara sets no defaults.",
+      "inputsTitle": "Your loan",
+      "resultsTitle": "Illustration",
+      "mode": {
+        "aria": "Calculate from",
+        "term": "Term",
+        "payment": "Monthly payment"
+      },
+      "inputs": {
+        "principal": "Loan amount",
+        "rate": "Interest rate per year",
+        "rateHint": "The nominal rate from the offer. You choose it.",
+        "termYears": "Term in years",
+        "termYearsHint": "Until the loan is fully repaid",
+        "monthlyPayment": "Monthly payment",
+        "monthlyPaymentHint": "Interest and repayment together",
+        "fixedYears": "Fixed-rate period in years (optional)",
+        "fixedYearsHint": "Shows what you still owe when the fixed rate ends."
+      },
+      "issues": {
+        "principal_missing": "Enter the loan amount.",
+        "rate_missing": "Enter an interest rate to see the illustration.",
+        "rate_out_of_range": "The rate must be between 0 % and 30 %.",
+        "term_missing": "Enter a term in years.",
+        "term_out_of_range": "The loan must be repaid within 1 month and 50 years.",
+        "payment_missing": "Enter a monthly payment.",
+        "payment_too_low": "The payment does not cover the interest, so the loan is never repaid.",
+        "fixed_years_out_of_range": "The fixed-rate period must be above 0 and at most 50 years."
+      },
+      "results": {
+        "payment": "Monthly payment",
+        "paymentHint": "Interest and repayment, the same every month",
+        "duration": "Repaid in",
+        "durationValue": "{years} years",
+        "durationHint": "{months} monthly payments; the last may be smaller",
+        "totalInterest": "Total interest",
+        "totalInterestHint": "Over the whole term",
+        "totalPaid": "Total paid",
+        "totalPaidHint": "Loan amount plus interest",
+        "balanceAfterFixed": "Still owed after {years} years",
+        "balanceAfterFixedHint": "{interest} interest paid by then"
+      },
+      "chart": {
+        "title": "Interest and repayment per year",
+        "interest": "Interest",
+        "repayment": "Repayment",
+        "aria": "Interest and repayment per year over {years} years. Total interest {interest}."
+      },
+      "table": {
+        "title": "Repayment plan",
+        "year": "Year",
+        "payment": "Paid",
+        "interest": "Interest",
+        "repayment": "Repayment",
+        "balance": "Still owed"
+      },
+      "disclaimer": "An illustration of a standard annuity loan from your own entries, not an offer. Real loans can differ: fees, extra repayments, rate changes and payment dates. Not financial advice.",
+      "help": {
+        "rate": "The nominal yearly rate from the offer. Each month a twelfth of it applies to what is still owed.",
+        "payment": "The same amount every month. At first most of it is interest; as the balance falls, more of it goes to repayment.",
+        "balanceAfterFixed": "What is still owed when the fixed rate ends. This amount is usually refinanced at the rate on offer then.",
+        "chart": "Each bar is one year of payments: repayment at the bottom, interest on top. With a fixed-rate period, a dashed line marks where it ends."
+      },
+      "formulasLegend": "P loan amount · i = yearly rate ÷ 12 · n months · A monthly payment · B still owed at the start of the month. At 0 %: A = P ÷ n."
+    },
+    "investment": {
+      "intro": "Part of the price on a loan, the rest from your own money, then a yearly net inflow. Shows what is left for you after the loan payments and what that is worth today at the return you require. Westara sets no defaults.",
+      "inputsTitle": "Your investment",
+      "resultsTitle": "Illustration",
+      "sections": {
+        "financing": "Price and loan",
+        "inflows": "Inflows",
+        "valuation": "Return and discounting",
+        "sensitivity": "Sensitivity (optional)"
+      },
+      "inflowMode": {
+        "aria": "Inflow",
+        "steady": "Same each year",
+        "perYear": "Per year"
+      },
+      "discountBasis": {
+        "aria": "Discount at",
+        "equity": "Cost of equity",
+        "wacc": "WACC",
+        "equityHint": "Value today discounts what is left for you after the loan at your cost of equity.",
+        "waccHint": "Value today discounts at the WACC, as the old Partner Portal did. The loan cost then counts in the flows and in the rate."
+      },
+      "inputs": {
+        "investment": "Price or investment",
+        "investmentHint": "Everything you pay at the start",
+        "loanShare": "Share on a loan (optional)",
+        "loanShareHint": "Empty means no loan: all your own money.",
+        "loanRate": "Loan interest rate per year",
+        "loanRateHint": "The nominal rate from the offer",
+        "loanTerm": "Loan term in years",
+        "loanTermHint": "If it runs longer than the inflows, the rest is repaid in the last year.",
+        "bankFee": "Bank fee (optional)",
+        "bankFeeHint": "One-off, in percent of the loan, paid at the start",
+        "annualInflow": "Net inflow in year 1",
+        "annualInflowHint": "Per year after running costs, for example rent minus costs",
+        "years": "Years",
+        "yearsHint": "How long the inflow runs",
+        "growth": "Yearly growth or inflation (optional)",
+        "growthHint": "Applied to the inflow from year 2, for example rent increases or inflation. Empty means flat.",
+        "residual": "Sale value at the end (optional)",
+        "residualHint": "Added to the last year",
+        "perYearHint": "Before growth: the growth below is applied on top from year 2.",
+        "perYearNeedsYears": "Enter the years first to get one field per year.",
+        "perYearLabel": "Year {year}",
+        "costOfEquity": "Cost of equity per year",
+        "costOfEquityHint": "The return your own money should earn. You choose it.",
+        "taxRate": "Tax rate (optional)",
+        "taxRateHint": "Only for the WACC: loan interest lowers tax. Empty means none.",
+        "sensitivityHint": "Growth from, to and number of steps for the table below. Empty shows your growth ±2 points.",
+        "sensitivityFrom": "From",
+        "sensitivityTo": "To",
+        "sensitivitySteps": "Steps"
+      },
+      "issues": {
+        "investment_missing": "Enter the price or investment.",
+        "inflow_missing": "Enter the net inflow, for every year when you list them per year.",
+        "years_missing": "Enter how many years the inflow runs.",
+        "years_out_of_range": "The inflow must run between 1 and 50 years.",
+        "loan_share_out_of_range": "The loan share must be between 0 % and 100 %.",
+        "loan_rate_missing": "Enter the loan interest rate.",
+        "loan_rate_out_of_range": "The loan rate must be between 0 % and 30 %.",
+        "loan_term_missing": "Enter the loan term.",
+        "loan_term_out_of_range": "The loan term must be between 1 and 50 years.",
+        "bank_fee_out_of_range": "The bank fee must be between 0 % and 10 %.",
+        "growth_out_of_range": "The growth must be between −20 % and 20 %.",
+        "residual_out_of_range": "The sale value cannot be negative.",
+        "cost_of_equity_missing": "Enter your cost of equity to see the illustration.",
+        "cost_of_equity_out_of_range": "The cost of equity must be between 0 % and 50 %.",
+        "tax_rate_out_of_range": "The tax rate must be between 0 % and 100 %.",
+        "sensitivity_incomplete": "For a sensitivity range, fill in from, to and steps.",
+        "sensitivity_out_of_range": "The range must run from low to high within −20 % and 20 %, in 2 to 11 steps."
+      },
+      "results": {
+        "equity": "Your own money",
+        "equityHint": "{loan} on a loan · {fee} bank fee",
+        "equityHintNoFee": "{loan} on a loan",
+        "equityHintNoLoan": "No loan",
+        "payment": "Monthly loan payment",
+        "paymentHint": "{interest} interest within the years you entered",
+        "npv": "Value today (NPV)",
+        "npvHint": "Your cash flows, discounted at your required return",
+        "irr": "Return on your money (IRR)",
+        "irrHint": "Per year, after the loan payments",
+        "irrNone": "None",
+        "irrNoneHint": "Your cash flows never turn from minus to plus",
+        "payback": "Payback",
+        "paybackValue": "{years} years",
+        "paybackNever": "Not within {years} years",
+        "paybackHint": "When the running total turns positive",
+        "totalNet": "Total left for you",
+        "totalNetHint": "All years added up, not discounted",
+        "wacc": "WACC",
+        "waccHint": "Value today discounted at {rate}"
+      },
+      "chart": {
+        "title": "What is left for you per year",
+        "net": "Net per year",
+        "cumulative": "Running total",
+        "aria": "Net cash flow per year over {years} years. Running total at the end {total}."
+      },
+      "sensitivity": {
+        "title": "If the inflow grows faster or slower",
+        "growth": "Growth per year",
+        "npv": "Value today",
+        "irr": "IRR",
+        "yours": "your entry"
+      },
+      "table": {
+        "title": "Year by year",
+        "year": "Year",
+        "start": "Start",
+        "inflow": "Inflow",
+        "debtService": "Loan payments",
+        "net": "Left for you",
+        "cumulative": "Running total"
+      },
+      "disclaimer": "An illustration from your own entries, not a forecast. No tax unless your inflow is after tax. Not investment advice.",
+      "help": {
+        "investment": "The full amount at the start: purchase price plus setup, fittings and one-off costs. The loan share below is taken from this amount.",
+        "loanShare": "50 means half borrowed, half your own money. A larger loan needs less of your own money at the start but adds loan payments every year.",
+        "loanRate": "The nominal yearly rate. Each month a twelfth of it applies to what is still owed; the monthly payment of interest and repayment stays the same.",
+        "bankFee": "A one-off fee on the loan amount, paid at the start. It adds to what you put in at the start and to the cost of the loan.",
+        "annualInflow": "What the investment brings in per year after its running costs, before loan payments, for example rent minus upkeep and insurance. Loan payments are taken off separately.",
+        "growth": "Raises the inflow every year from year 2, for example rent increases or inflation. The sensitivity table shows the same calculation at other rates.",
+        "costOfEquity": "The return you require on your own money in this project. Value today discounts your flows at this rate: above zero, the project earns more than that; below zero, less.",
+        "taxRate": "Loan interest lowers taxable profit, so after tax the loan costs its rate × (1 − tax rate). Only used for WACC.",
+        "npv": "Every year's flow, including what you put in at the start, discounted to today and added up. Above zero, the flows earn more than the rate used; below zero, less.",
+        "irr": "The yearly rate at which the value today of your flows is exactly zero, after loan payments. Compare it with the return you require on your own money.",
+        "wacc": "Weighted average cost of capital: your required return on your own share and the after-tax loan rate on the loan share, each weighted by its share of the price.",
+        "equity": "The part of the price you pay yourself: price minus loan. The bank fee comes on top at the start. This is the money at risk.",
+        "payment": "Fixed monthly payment of interest and repayment. If the monthly inflow is lower, the difference has to come from elsewhere.",
+        "chart": "Year 0 is what you put in at the start. Each later bar is the inflow minus loan payments; the line is the running total. A bar below zero is a year in which the loan payments are larger than the inflow."
+      },
+      "formulasLegend": "C price · s loan share · f bank fee · D loan · E your own money · F bank fee in money · I₁ net inflow in year 1 · g yearly growth · R sale value, last year only · Lₜ loan payments in year t, plus any balance still open in the last year · k cost of equity k_E, or WACC · i_D loan rate · τ tax rate · t years, 0 = start. Payback is interpolated within the year."
+    },
+    "shared": {
+      "showAllYears": "Show all {count} years",
+      "showFewerYears": "Show fewer",
+      "about": "About {label}",
+      "formulasTitle": "How it's calculated"
+    }
+  }
+}

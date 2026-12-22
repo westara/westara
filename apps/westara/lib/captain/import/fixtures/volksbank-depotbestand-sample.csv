@@ -1,0 +1,18 @@
+RZBK 0001 VR Bank
+
+Depotbestand
+
+
+BIC; MUSTDEFFXXX; ;;Datum/Uhrzeit; 31.08.2026/12:00; ;;
+Konto; DE00000000000000000000; ;;Depot; 12340042; ;;
+Auftraggeber; Sample Captain; ;;Depotinhaber; Sample Captain; ;;
+Sortiert nach:; Assetklassen; ; 
+
+Name;WKN;Stück/Nominal;Fälligkeit;Aktueller Kurs;Kurswert in EUR;Kursgewinn/-verlust in %;Kursgewinn/-verlust in EUR;
+COCA-COLA CO., THE DL-,25;850663;1.000 Stk.;;60,00 EUR;60.000,00;-4,00;-2.500,00;
+MICROSOFT CORP.   DL-,001;870747;10 Stk.;;400,00 EUR;4.000,00;-;-;
+APPLE INC.       DL-,0001;865985;20 Stk.;;200,00 EUR;4.000,00;-2,44;-100,00;
+
+Gesamtkurswert in EUR:; 68.000,00; ;;; ; ;;
+Kursgewinn/-verlust in EUR:; -2.600,00; ;;; ; ;;
+Kursgewinn/-verlust in %:; -3,68; ;;

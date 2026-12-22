@@ -1,0 +1,96 @@
+{
+  "accounts": {
+    "types": {
+      "receivable": "Pożyczone pieniądze"
+    },
+    "typesList": {
+      "receivable": "Należność"
+    },
+    "netWorthBand": {
+      "groups": {
+        "receivables": "Pożyczone pieniądze"
+      }
+    },
+    "receivables": {
+      "add": "Pożyczone pieniądze",
+      "who": "Komu?",
+      "whoPlaceholder": "Inicjały lub przezwisko",
+      "whoHint": "Wystarczą inicjały albo przezwisko",
+      "amount": "Kwota",
+      "date": "Data",
+      "save": "Zapisz",
+      "more": "Więcej szczegółów",
+      "less": "Mniej szczegółów",
+      "plan": "Spłata",
+      "planOneOff": "Jednorazowo",
+      "planMonthly": "Co miesiąc",
+      "planOpen": "Otwarte",
+      "instalment": "Rata",
+      "from": "od",
+      "dueOn": "Termin",
+      "interest": "Odsetki",
+      "interestRate": "% w skali roku",
+      "note": "Notatka",
+      "include": "Licz w majątku",
+      "legal": "Westara zapisuje, co zostało pożyczone. Nie pośredniczymy, nie udzielamy kredytów i niczego nie egzekwujemy.",
+      "payment": "Otrzymana płatność",
+      "book": "Zapisz",
+      "surplus": "Nadwyżkę zapisz jako otrzymane odsetki",
+      "stateOpen": "Trwa",
+      "statePartly": "Częściowo spłacone",
+      "stateRepaid": "Spłacone",
+      "stateForgiven": "Umorzone",
+      "stateWrittenOff": "Odpisane",
+      "dueSince": "Rata otwarta od {days, plural, one {# dnia} few {# dni} many {# dni} other {# dnia}}",
+      "overdueSince": "Po terminie od {days, plural, one {# dnia} few {# dni} many {# dni} other {# dnia}}",
+      "ofAmount": "z {amount}",
+      "since": "od {date}",
+      "openWord": "otwarte",
+      "nextRate": "Następna rata",
+      "onDate": "dnia {date}",
+      "lent": "Pożyczone",
+      "received": "Otrzymane",
+      "stillOpen": "Otwarte",
+      "done": "Zamknięte",
+      "edit": "Edytuj",
+      "forgive": "Oznacz jako umorzone",
+      "writeOff": "Oznacz jako odpisane",
+      "reopenWriteOff": "Cofnij odpis",
+      "reopenForgiven": "Cofnij umorzenie",
+      "reopenWriteOffConfirm": "Odpis znika. Otwarta kwota wraca. Spłaty zostają.",
+      "reopenForgivenConfirm": "Umorzenie znika. Otwarta kwota wraca. Spłaty zostają.",
+      "remove": "Usuń",
+      "confirmEffect": "Nie liczy się już do majątku. Dotąd otrzymano: {amount}.",
+      "confirm": "Potwierdź",
+      "cancel": "Anuluj",
+      "back": "Wstecz",
+      "toast": "{amount} otrzymano · nadal {open} otwarte",
+      "cap": "Taryfa Free obejmuje 2 otwarte należności.",
+      "fxMissing": "Brak kursu",
+      "currency": "Waluta",
+      "editTitle": "Należność",
+      "addTitle": "Pożyczone pieniądze",
+      "deleteConfirm": "Usunąć tę należność?",
+      "menu": "Więcej działań",
+      "timeline": "Płatności",
+      "eventPayout": "Wypłacone",
+      "eventRepayment": "Spłata",
+      "eventInterest": "Otrzymane odsetki",
+      "eventForgiveness": "Umorzone",
+      "eventWriteOff": "Odpisane",
+      "eventAdjustment": "Korekta",
+      "planned": "Planowane",
+      "repaidOn": "Spłacone {date}",
+      "payoutLocked": "Kwota i data zostają po zapisaniu płatności.",
+      "closeAmount": "Kwota",
+      "couldNotSave": "Nie udało się zapisać."
+    }
+  },
+  "bridge": {
+    "kpi": {
+      "accountsTypeMany": {
+        "receivable": "Należności"
+      }
+    }
+  }
+}

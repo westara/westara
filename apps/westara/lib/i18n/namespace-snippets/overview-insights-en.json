@@ -1,0 +1,44 @@
+{
+  "overviewInsights": {
+    "title": "New for you",
+    "templates": {
+      "week_spend_composition": "Spending was {pct} {direction, select, less {less} other {more}} this week than last week{cause, select, one {, mainly {category} {move}} pair {, mainly {category} {move} and {category2} {move2}} other {}}.",
+      "category_pace_soft_cap": "Spending on {category} is {amount} over plan this week.",
+      "category_over_plan": "Spending on {category} was {amount} over plan in {month}.",
+      "contracts_due_cluster": "Active contracts: {amount} per month, {due} due in the next {days} days.",
+      "subscriptions_yearly": "Subscriptions keep running: {amount} a year, based on the last debit.",
+      "price_move_30d": "{name} is the largest 30-day price move, {amount}."
+    },
+    "links": {
+      "week_spend_composition": "View spending",
+      "category_pace_soft_cap": "View spending",
+      "category_over_plan": "View spending",
+      "contracts_due_cluster": "View contracts",
+      "subscriptions_yearly": "View contracts",
+      "price_move_30d": "View holdings"
+    },
+    "pages": {
+      "week_spend_composition": "Spending",
+      "category_pace_soft_cap": "Spending",
+      "category_over_plan": "Spending",
+      "contracts_due_cluster": "Contracts",
+      "subscriptions_yearly": "Contracts",
+      "price_move_30d": "Holdings"
+    },
+    "hideItemAria": "Hide this note",
+    "hideAria": "Hide",
+    "askAria": "Ask Westara about this",
+    "itemAria": "Note {index} of {count}",
+    "freshness": "As of {date}",
+    "bell": {
+      "aria": "{count, plural, one {Notes, # new} other {Notes, # new}}",
+      "ariaEmpty": "Notes",
+      "title": "Notes",
+      "today": "today",
+      "yesterday": "yesterday",
+      "row": "{page} · {day}",
+      "empty": "Nothing new right now."
+    },
+    "askPrompt": "Explain: {sentence}"
+  }
+}

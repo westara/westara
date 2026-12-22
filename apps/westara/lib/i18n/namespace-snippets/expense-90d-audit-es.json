@@ -1,0 +1,25 @@
+{
+  "expense90dAudit": {
+    "title": "Destacado en 90 días",
+    "why": "¿Por qué?",
+    "dismissAria": "Ocultar este aviso",
+    "reasons": {
+      "category_mover": "más que en los 90 días anteriores",
+      "spike": "por encima del importe habitual",
+      "new_recurring": "intervalo e importe parecidos"
+    },
+    "whyBody": {
+      "category_mover": "{current90} en los últimos 90 días. En los 90 días anteriores fueron {previous90}. Diferencia: {delta}.",
+      "spike": "{amount} este mes. Importe habitual en los 90 días anteriores: {usual}.",
+      "new_recurring": "{count} movimientos este trimestre, unos {amount} en total, con intervalo e importe parecidos."
+    },
+    "chips": {
+      "count": "{count}×"
+    },
+    "links": {
+      "category_mover": "Ver movimientos",
+      "spike": "Abrir movimiento",
+      "new_recurring": "Contratos"
+    }
+  }
+}

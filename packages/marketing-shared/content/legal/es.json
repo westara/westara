@@ -1,0 +1,284 @@
+{
+  "privacy": {
+    "title": "Política de privacidad",
+    "lead": "Westara está construido para que los datos financieros del hogar sigan siendo privados: otros hogares no pueden ver sus datos y nunca los vendemos. Este aviso explica el tratamiento de datos personales en el sitio público (www) y en el producto SaaS (app) conforme a los Art. 13 y Art. 14 del RGPD.",
+    "lastUpdatedLabel": "Última actualización",
+    "sections": [
+      {
+        "heading": "1. Responsable del tratamiento",
+        "body": "El responsable del tratamiento de datos personales de la oferta SaaS y del sitio de marketing es:\n\n{{operatorName}}, socios {{partnersJoin:y}}\n{{addressLines}}\nCorreo electrónico: {{email}}\nTeléfono: {{phone}}\n\nSocios gerentes: {{partners}}.\nForma jurídica: {{legalForm}} (los socios responden de forma solidaria conforme al derecho alemán)."
+      },
+      {
+        "heading": "2. Ámbito",
+        "body": "Esta política cubre el sitio público de marketing (p. ej. westara.io / www.westara.io) y el producto SaaS (p. ej. app.westara.io) cuando actuamos como responsables del tratamiento.\n\nLos despliegues Self-hosted / Sovereign almacenan los datos en el servidor del operador de la instancia. Ese operador es allí, además o de forma principal, el responsable del tratamiento; esta política se aplica a tales instancias solo cuando nosotros mismos tratamos datos (p. ej. telemetría opcional que usted activa de forma expresa — desactivada por defecto)."
+      },
+      {
+        "heading": "3. Qué datos tratamos",
+        "body": "Según el uso, pueden aplicarse las categorías siguientes:",
+        "bullets": [
+          "Datos de cuenta: correo electrónico, nombre mostrado, contraseñas con hash, metadatos de sesión y de autenticación, campos opcionales de perfil y de incorporación",
+          "Datos de sesión y de seguridad: en cada inicio de sesión guardamos un identificador de sesión, el momento del inicio y de la última actividad, una denominación del dispositivo (p. ej. «Firefox · macOS») y la ubicación aproximada (ciudad y país) que nuestro proveedor de alojamiento deduce de su dirección IP. No guardamos la propia dirección IP para esto. En «Cuenta y seguridad» ve usted sus sesiones activas y puede cerrar la sesión en un dispositivo o en todos los demás. Si inicia sesión desde un dispositivo nuevo o desde un país nuevo, le enviamos un correo de seguridad.",
+          "Contenido en la app (muy sensible): presupuesto del hogar, gastos e ingresos reales, datos de cartera y de operaciones, posiciones de efectivo, saldos de Bitcoin (solo lectura / zpub — sin claves privadas) que usted introduce o importa",
+          "Secretos de integración: claves API de servicios opcionales (p. ej. datos de mercado, xAI, claves de lectura de eToro) — almacenadas cifradas",
+          "Datos de pago y de facturación: a través de Stripe (no almacenamos los números de tarjeta completos); metadatos de factura con fines mercantiles y fiscales",
+          "Comunicaciones: mensajes de soporte o de comentarios que usted nos envía; con consentimiento expreso, el registro y el envío de notas opcionales (educación, producto, noticias); comentarios que usted envía en la app, con la página de la que proceden y su deseo de una respuesta",
+          "Datos técnicos: dirección IP, marcas de tiempo, user agent, registros de acceso y de error en la medida necesaria para la explotación y la seguridad",
+          "Preferencias del sitio: idioma y tema (cookies esenciales / almacenamiento local)",
+          "Analítica web opcional: medición de uso y de rendimiento solo con consentimiento (véase Cookies)",
+          "Origen del registro: si usted crea una cuenta a través de un enlace de nuestro sitio web, guardamos con su cuenta por qué enlace y desde qué campaña llegó (tarifa elegida, posición del enlace, parámetros de campaña). Finalidad: medir la eficacia de nuestro sitio web y de nuestras campañas. Base jurídica: art. 6(1)(f) del RGPD; puede oponerse (art. 21 del RGPD). Conservación: 12 meses desde el registro.",
+          "Contexto de IA: para Preguntar a Westara y los análisis de IA, el contexto preparado para la solicitud; para la información de IA automática en el Resumen, solo el tipo de observación, una categoría estándar, el mes y los valores calculados (véase la sección 10); para otras funciones de IA automáticas, los datos necesarios para esa tarea (p. ej. textos de movimientos, categorías); nunca una exportación completa de la imagen de su hogar o de su cartera. Westara nunca incluye claves ni una exportación del cofre en el contenido de una solicitud de IA. Lo que usted escriba o pegue llega al proveedor de IA tal cual. Los IBAN que reconocemos se eliminan antes; esto no funciona en todos los casos",
+          "Importación bancaria / open banking (AIS): solo si usted conecta de forma activa; el AISP ve las líneas bancarias en bruto para la lectura; Westara almacena después la lista de cuentas, el IBAN y el titular cuando el banco los facilita, los saldos y las líneas apuntadas, a través de finAPI GmbH o BANKSapi Technology GmbH",
+          "API de bróker (eToro): solo si usted pega claves de lectura en un depósito — claves cifradas, operaciones e instantáneas de efectivo y de cripto en su espacio de trabajo; las claves de escritura se rechazan. No es PSD2 AIS",
+          "Raíl de bróker (WealthAPI): entregado, condicionado por el entorno, no es PSD2 AIS — la misma claridad que con eToro; el refresh va cifrado; la escritura y las órdenes se rechazan",
+          "API de bróker (Interactive Brokers): solo si usted pega un token de Flex Web Service y un ID de consulta en un depósito — token cifrado, operaciones e instantáneas de efectivo en su espacio de trabajo; no es PSD2 AIS ni MCP. Las órdenes se rechazan"
+        ]
+      },
+      {
+        "heading": "4. Cuidado reforzado de los datos del hogar y financieros",
+        "body": "Los presupuestos del hogar, las operaciones, las carteras y el contenido relacionado son económica y personalmente muy sensibles. Aplicamos un cuidado reforzado:",
+        "bullets": [
+          "Sus datos de cuenta y sus datos financieros se cifran durante la transmisión (TLS) y se almacenan cifrados en nuestros proveedores de alojamiento y de bases de datos. La medición anónima de audiencia (Umami) la operamos en nuestro propio servidor; no contiene datos de cuenta ni datos financieros.",
+          "Aislamiento por cuenta (tenant isolation) y seguridad a nivel de fila (row-level security), cuando está implementada",
+          "No usamos estos datos de contenido para publicidad, elaboración de perfiles para terceros ni venta",
+          "El acceso del personal solo para un soporte legítimo y solo en la medida necesaria",
+          "Bitcoin: solo sin custodia (solo lectura / zpub); ni solicitamos ni almacenamos claves privadas ni frases semilla"
+        ]
+      },
+      {
+        "heading": "5. Fines y bases jurídicas",
+        "body": "Tratamos datos solo cuando se aplica una base jurídica:",
+        "bullets": [
+          "Art. 6(1)(b) RGPD — ejecución del contrato y medidas precontractuales (cuenta, funciones de la app, suscripción, soporte, exportación de datos); solicitudes realizadas con su propia clave de xAI (véase la sección 10); tratamiento y, si usted lo desea, respuesta a sus comentarios (lit. b y f).",
+          "Mostrar y gestionar sus sesiones activas, así como correos de seguridad en inicios de sesión nuevos (art. 6(1)(b) RGPD; de forma complementaria (f), protección de su cuenta frente a un acceso no autorizado)",
+          "Art. 6(1)(c) RGPD — obligaciones legales (p. ej. conservación mercantil y fiscal de las facturas)",
+          "Art. 6(1)(f) RGPD — intereses legítimos en una explotación segura, la prevención de abusos, el análisis de errores y la mejora del producto de forma agregada o anonimizada (ponderados frente a sus derechos; registro mínimo); funciones de IA automáticas como la redacción de las observaciones «Novedades para usted» en el Resumen (oposición conforme al art. 21 del RGPD por cada miembro en la app, en Integraciones → IA) y la clasificación de nuevos movimientos bancarios o el resumen diario de su lista de seguimiento (oposición conforme al art. 21 del RGPD para el hogar en legal@westara.io)",
+          "Art. 6(1)(a) RGPD — consentimiento, en particular para cookies de analítica opcionales, notas opcionales por correo (educación, producto, noticias) tras el doble opt-in, funciones de IA opcionales e integraciones voluntarias cuando no sean ya necesarias para el contrato; retirada en cualquier momento con efectos para el futuro"
+        ]
+      },
+      {
+        "heading": "6. Alojamiento, destinatarios y encargados del tratamiento",
+        "body": "Logo.dev. Obtenemos los logotipos de las empresas de sus posiciones de Logo.dev (Logodev, Inc., EE. UU.) a través de nuestro propio servidor y los almacenamos en caché. No se envía a Logo.dev ningún dato personal suyo, incluida su dirección IP.\n\nRecurrimos a proveedores elegidos con cuidado. Cuando tratan datos personales por nuestra cuenta, nos basamos en contratos de encargo del tratamiento conforme al Art. 28 del RGPD o en los Data Processing Agreements (DPA) estándar de los proveedores, y mantenemos un registro interno de los encargados en uso. Destinatarios típicos:",
+        "bullets": [
+          "Vercel Inc. — alojamiento y entrega del sitio y de la app (edge/CDN); Web Analytics y Speed Insights opcionales solo con consentimiento",
+          "Neon, Inc. — base de datos PostgreSQL del producto SaaS; los datos de producción se alojan en la UE (normalmente AWS eu-central-1 / Fráncfort u otra región de la UE configurada)",
+          "Stripe, Inc. / Stripe Payments Europe Limited — pagos con tarjeta y suscripciones (en parte responsable independiente de los datos de pago)",
+          "Resend (envío de correos electrónicos) — Para enviar correos electrónicos utilizamos Resend, Plus Five Five, Inc., 2261 Market Street #5039, San Francisco, CA 94114, EE. UU. A través de él enviamos correos transaccionales (p. ej., inicio de sesión, confirmaciones, avisos de la cuenta; art. 6(1)(b) RGPD) y – solo con su consentimiento – nuestro boletín, que son las notas opcionales de la sección 21 (art. 6(1)(a) RGPD). Se tratan la dirección de correo electrónico, en su caso el nombre y datos técnicos de envío. Con Resend existe un contrato de encargo del tratamiento (art. 28 RGPD); las transferencias a EE. UU. se basan en la decisión de adecuación de la Comisión Europea relativa al EU-U.S. Data Privacy Framework (art. 45 RGPD), en virtud del cual Resend está certificado, y, de forma complementaria, en las cláusulas contractuales tipo de la UE (art. 46(2)(c) RGPD; Decisión de Ejecución (UE) 2021/914). El tratamiento se realiza principalmente en EE. UU.; tras la finalización del contrato, Resend elimina los datos en un plazo de 90 días.",
+          "xAI — funciones de IA: cuando usted usa Preguntar a Westara o los análisis de IA, y de forma automática en determinadas funciones de IA (p. ej., redacción de las observaciones «Novedades para usted» en el Resumen, clasificación de nuevos movimientos bancarios, resumen diario de su lista de seguimiento); solo los datos necesarios para cada tarea. Cada miembro puede oponerse por sí mismo a la información de IA automática en el Resumen desde la app, en Integraciones → IA; a las demás funciones automáticas, en legal@westara.io, y en ese caso las desactivamos para todo el hogar.",
+          "xAI (clave propia) — solo si usted mismo guarda una clave de API de xAI: transmitimos a xAI, por encargo suyo, las solicitudes que solo contienen datos que usted mismo gestiona en Westara. En ese caso, xAI no actúa como nuestro encargado del tratamiento; se aplican su propio contrato con xAI y sus condiciones, también en materia de conservación.",
+          "Sentry (Functional Software, Inc.) — supervisión de errores de la aplicación; los eventos se depuran; sin session replay",
+          "Google LLC — inicio de sesión opcional con Google solo en la nube (SaaS); el proveedor ve que usted usa Westara",
+          "Apple Inc. — Sign in with Apple opcional solo en la nube (SaaS); Hide My Email puede compartir una dirección de retransmisión en lugar de su buzón",
+          "finAPI GmbH o BANKSapi Technology GmbH (AISP supervisados por la BaFin, EEE) — lectura bancaria PSD2 opcional solo si usted la conecta y la tarifa la habilita; el AISP ve las líneas bancarias en bruto para la lectura; la importación de archivo (CSV/CAMT) no usa un AISP",
+          "eToro — conexión opcional de depósito (solo claves de lectura) si usted la configura; eToro sigue siendo responsable de la cuenta de bróker; almacenamos los datos de cartera devueltos",
+          "WealthAPI — raíl de bróker entregado y condicionado por el entorno (no es PSD2 AIS) si usted lo conecta; el refresh se almacena cifrado; la escritura y las órdenes se rechazan; almacenamos los datos de cartera devueltos",
+          "PostHog (análisis de producto) — Para mejorar Westara, analizamos el uso de la app, p. ej., qué funciones se utilizan. Para ello utilizamos PostHog, PostHog, Inc., 2261 Market St., #4008, San Francisco, CA 94114, EE. UU., con almacenamiento de datos en la UE (Fráncfort). Solo transmitimos eventos de uso seudonimizados con un identificador seudonimizado (hash): ninguna dirección de correo electrónico, ningún nombre, ninguna dirección IP y ningún contenido de movimientos. La base jurídica es nuestro interés legítimo en una app funcional y fácil de usar (art. 6(1)(f) RGPD). Con PostHog existe un contrato de encargo del tratamiento (art. 28 RGPD); para un posible acceso desde EE. UU. se aplican las cláusulas contractuales tipo de la UE (art. 46 RGPD). Los datos se eliminan transcurridos 12 meses, o antes si se elimina su cuenta. Puede oponerse a este análisis en cualquier momento (art. 21 RGPD) por correo electrónico a legal@westara.io."
+        ]
+      },
+      {
+        "heading": "7. Transferencias internacionales (en especial EE. UU. / xAI)",
+        "body": "Algunos proveedores están establecidos, o usan subencargados, en los Estados Unidos o en otros países terceros fuera del EEE. Cuando no se aplica una decisión de adecuación, nos basamos en garantías adecuadas conforme al Art. 46 del RGPD — en particular las cláusulas contractuales tipo de la UE (SCC) — más medidas técnicas y organizativas complementarias (cifrado, restricción de acceso, minimización de datos).\n\nNuestro proveedor de IA (xAI) trata datos en EE. UU. Los datos se envían allí cuando usted usa Preguntar a Westara o los análisis de IA y, de forma automática, en determinadas funciones de IA, por ejemplo al redactar las observaciones «Novedades para usted» en el Resumen, al clasificar nuevos movimientos bancarios o para el resumen diario de su lista de seguimiento. Para cada tarea enviamos solo los datos que necesita — nunca una exportación completa de la imagen de su hogar, presupuesto o cartera. Pueden incluirse textos de movimientos y nombres de beneficiarios. Cada miembro puede oponerse por sí mismo a la información de IA automática en el Resumen desde la app, en Integraciones → IA; usted puede oponerse en cualquier momento a las demás funciones automáticas de IA escribiendo a legal@westara.io, y en ese caso las desactivamos para su hogar. Con una clave propia, transmitimos las solicitudes por encargo suyo en el marco de su propio contrato con xAI. Los detalles de los subencargados figuran en los DPA de los proveedores.\n\nLa supervisión de errores (Sentry) puede implicar un encargado en EE. UU.; los eventos se depuran y no se usa session replay.\n\nEl inicio de sesión opcional con Google o Apple en la nube (SaaS) es una transferencia a un proveedor de identidad de EE. UU., solo cuando usted elige ese botón. Self-hosted / Sovereign no ofrece inicio de sesión social.\n\nLas API de bróker opcionales (eToro, WealthAPI) llaman a la API pública del proveedor cuando usted conecta. El bróker o el raíl sigue siendo responsable de forma independiente de esa cuenta y puede usar infraestructura fuera del EEE, conforme a sus propias condiciones."
+      },
+      {
+        "heading": "8. Importación bancaria, open banking (AIS) y API de bróker",
+        "body": "La importación bancaria principal es un archivo que usted sube (CSV/CAMT). La importación de archivo no usa un AISP: es una vía privada, sin lector con licencia. La lectura en directo opcional (PSD2 AIS) usa finAPI GmbH o BANKSapi Technology GmbH, proveedores de servicios de información sobre cuentas (AISP) con licencia en el EEE, supervisados por la BaFin, solo por iniciativa suya y con la autorización del banco, y solo cuando la tarifa lo habilita.\n\nWestara no es un AISP. No tenemos certificados PSD2, no realizamos la autenticación reforzada del cliente con su banco y no almacenamos contraseñas de banca en línea, PIN ni TAN. El AISP que realiza la lectura (finAPI GmbH o BANKSapi Technology GmbH) ve las líneas bancarias en bruto necesarias para esa lectura. Después de que usted apruebe el acceso en el banco, recibimos y almacenamos en el espacio de trabajo de su cuenta: la lista de cuentas y los metadatos (incluido el IBAN y el nombre del titular cuando el banco los facilita), los saldos y las líneas apuntadas (contraparte y concepto). Las listas del producto muestran los últimos cuatro dígitos; usted puede exportar o borrar sus datos. Las cuentas de pago aterrizan en Ingresos y gastos. Cuando el banco también expone una cuenta de valores en el mismo acceso, las posiciones y las operaciones aterrizan en Movimientos, no en Ingresos y gastos. La primera lectura en directo cubre unos 90 días; las posteriores solo añaden días nuevos.\n\nEl open banking en directo en la nube o en una instalación Self-hosted / Sovereign no es una vía “Westara-blind”: el AISP sigue viendo las líneas en bruto, y Westara sigue almacenando la lista aprobada, los saldos y las líneas apuntadas. Self-hosted / Sovereign sigue basado en archivos, salvo que usted mismo conecte el AIS en directo.\n\nDesconectar el banco en la app detiene las lecturas nuevas y revoca el acceso en directo. Los datos de Ingresos y gastos, las filas de Movimientos y las cuentas de Westara permanecen, salvo que usted elija el borrado opcional de las filas de open banking importadas en esas cuentas, o hasta que las borre en la app, o hasta que borre su cuenta de Westara. La importación de archivo sigue disponible.\n\nEl AISP que realiza la lectura (finAPI GmbH o BANKSapi Technology GmbH) es responsable de forma independiente de la interfaz bancaria y del consentimiento conforme a su licencia de AISP. El tratamiento de los datos entregados a Westara sigue las condiciones contractuales y de privacidad acordadas con el proveedor (incluido el Art. 28 del RGPD cuando el proveedor actúa como encargado del tratamiento). Los miembros del hogar que usted invite pueden ver los mismos libros según el uso compartido del hogar.\n\nLa conexión opcional de bróker (eToro) no es PSD2 AIS. Usted pega claves de lectura (Public / Private) de eToro en un depósito. Las claves de escritura se rechazan y nunca se almacenan. Ciframos las claves de lectura y llamamos a la API pública de eToro por iniciativa suya. Almacenamos las operaciones, las instantáneas de efectivo y las instantáneas de monederos cripto devueltas en su espacio de trabajo para Movimientos y Posiciones. eToro sigue siendo responsable de forma independiente de la cuenta de bróker. Desconectar borra siempre las claves almacenadas y detiene las lecturas posteriores. Las filas de eToro importadas permanecen, salvo que usted elija el borrado opcional en ese depósito. Las claves y el historial bruto de eToro no se envían a xAI. La importación CSV sigue disponible y usa la misma identidad de fila.\n\nEl raíl de bróker opcional (WealthAPI) está entregado, condicionado por el entorno, y no es PSD2 AIS — la misma claridad que con eToro. Los tokens de refresh se almacenan cifrados. El acceso de escritura y las órdenes se rechazan. Desconectar borra siempre el refresh almacenado y detiene las lecturas posteriores. Las filas importadas permanecen, salvo que usted elija el borrado opcional en ese depósito. WealthAPI sigue siendo responsable de forma independiente de la conexión de bróker.\n\nBANKSapi Technology GmbH es un segundo AISP del EEE con licencia, detrás del mismo adaptador; solo se ofrece cuando los operadores lo activan.\n\nFlujo de datos típico: la app se ejecuta en Vercel; los libros se almacenan en Neon en la UE (normalmente Fráncfort). Usted sube un archivo (sin AISP) o conecta AIS (finAPI GmbH o BANKSapi Technology GmbH ve las líneas en bruto). Preguntar a Westara y las funciones automáticas de IA envían a xAI los datos que necesita cada tarea. Los proveedores de precios aportan las marcas."
+      },
+      {
+        "heading": "Flujo de datos típico",
+        "body": "Los libros en la nube están en la UE. Eso es residencia más un sobre del hogar para los IBAN residuales, los nombres del titular, las notas de cuenta y el beneficiario del apunte, cuando el sobre está activo. No es una promesa de que nadie pueda leer los libros, ni inmunidad frente al acceso lícito extranjero. Self-hosted / Sovereign es la única promesa de no acceso: no operamos esa base de datos.",
+        "bullets": [
+          "App (Vercel) — sitio web y aplicación captain",
+          "Libros (Neon, UE, normalmente Fráncfort) — espacio de trabajo de la cuenta; IBAN residuales / titular / notas / beneficiario sellados con una clave por hogar cuando el sobre está activo",
+          "Importación de archivo (CSV / CAMT) — vía privada; sin AISP",
+          "AIS en directo opcional — finAPI GmbH o BANKSapi Technology GmbH ven las líneas bancarias en bruto",
+          "Preguntar a Westara y funciones automáticas de IA — los datos que necesita cada tarea, a xAI; pueden incluirse textos de movimientos y nombres de beneficiarios",
+          "Proveedores de precios — solo marcas"
+        ]
+      },
+      {
+        "heading": "9. Cookies y tecnologías similares (TDDDG)",
+        "body": "En el sitio de marketing almacenamos:",
+        "bullets": [
+          "Esenciales: preferencia de idioma (captain-locale-preference) y modo de visualización (captain-theme-preference / almacenamiento local) — necesarios para la experiencia que usted solicita; § 25(2) TDDDG / Art. 6(1)(f) o (b) RGPD",
+          "Opcionales (solo con consentimiento): Vercel Web Analytics y Speed Insights — medición de alcance y de rendimiento; § 25(1) TDDDG / Art. 6(1)(a) RGPD. Las cookies de analítica opcionales no se cargan sin consentimiento",
+          "Almacenamos su elección en local (captain.marketing.cookie-consent) como essential o all; puede cambiarla en cualquier momento en Ajustes de cookies, en el banner o en el pie"
+        ]
+      },
+      {
+        "heading": "10. Funciones de IA",
+        "body": "La ayuda por chat de IA y los análisis de IA dependen de la tarifa. Cuando usted los usa, se envía a nuestro socio de IA (xAI) el contexto preparado para la pregunta. Nunca enviamos una exportación completa de la imagen de su hogar o de su cartera.\n\nInformación de IA automática en el Resumen («Novedades para usted»).\nWestara calcula a partir de sus datos, en la vista que tenga seleccionada (Yo, una persona o Todos), hasta tres observaciones breves, por ejemplo cuánto superó su plan una categoría de gastos el mes pasado, cuánto le cuestan al año sus suscripciones o qué parte de sus inversiones representa su mayor posición. Este cálculo lo hace nuestra propia aplicación, sin IA. Solo para que las observaciones ya calculadas se redacten como una frase, enviamos a xAI, como máximo una vez al día por vista, estos datos: el tipo de observación, el nombre de una categoría estándar, el mes y los importes o porcentajes calculados. Para ello no enviamos movimientos, nombres de beneficiarios, contratos, valores o personas, nombres de categorías creados por usted ni datos de cuentas. No utilizamos para estas observaciones categorías que puedan revelar la salud, la religión, las opiniones políticas, la afiliación sindical o la vida sexual. En la vista «Todos», las observaciones se refieren a los datos de todos los miembros que abarca esa vista.\n\nLa base jurídica es nuestro interés legítimo en presentarle de forma comprensible sus propias cifras (art. 6(1)(f) RGPD). Usted puede oponerse en cualquier momento (art. 21 del RGPD), cada miembro por sí mismo, directamente en la app con el interruptor «Información de IA automática» en Integraciones → IA. En ese caso seguimos mostrando las observaciones, pero solo como texto fijo, y no enviamos nada a xAI para ellas. Su oposición también se aplica a sus datos en la vista «Todos» de otros miembros de su hogar. Este interruptor solo afecta a las observaciones del Resumen, no a las demás funciones automáticas del párrafo siguiente. Guardamos temporalmente las frases redactadas en su espacio de trabajo y las sustituimos en la siguiente actualización; se eliminan junto con su cuenta.\n\nOtras funciones de IA automáticas.\nLa clasificación de nuevos movimientos bancarios, las sugerencias de reglas de presupuesto y de asignación de cuentas bancarias conectadas, la asignación de las partidas restantes de los recibos y el resumen diario de su lista de seguimiento envían los datos necesarios para cada tarea; pueden incluirse textos de movimientos y nombres de beneficiarios. La base jurídica es también el art. 6(1)(f) RGPD. Estas funciones son un ajuste para todo el hogar: si usted se opone en legal@westara.io, las desactivamos para su hogar.\n\nClave propia de xAI.\nSi usted guarda una clave de API de xAI propia, solo la usamos para solicitudes con datos que usted mismo gestiona en Westara (no datos de otros miembros del hogar ni cuentas que haya marcado como conjuntas o de pareja). Las demás solicitudes nunca usan su clave propia. A las solicitudes realizadas con su clave se aplica su propio contrato con xAI (véase la sección 6); la base jurídica es el art. 6(1)(b) RGPD.\n\nIdentificamos en la app los textos generados por IA. Véase la Ayuda (Grok / privacidad) para más información. Puede borrar el historial del chat en la app cuando la función lo permite. Las salidas de IA son solo ayuda no vinculante — no asesoramiento financiero, de inversión, fiscal, jurídico ni de seguros."
+      },
+      {
+        "heading": "11. Conservación",
+        "body": "Conservamos los datos personales solo el tiempo necesario para los fines:",
+        "bullets": [
+          "Cuenta y contenido de la app: mientras la cuenta exista y las funciones lo requieran",
+          "Datos de sesión y de seguridad: mientras la sesión está activa y, después, 30 días desde el cierre de sesión o la última actividad",
+          "Registro de envío de los correos de seguridad: como máximo 90 días",
+          "Tras borrar la cuenta: supresión o anonimización en plazos operativos (normalmente en 30 días), salvo que se aplique una conservación legal",
+          "Facturas y registros de pago: normalmente de 6 a 10 años conforme al derecho mercantil y fiscal",
+          "Registros de seguridad y de acceso: a corto plazo (normalmente de días a unas pocas semanas), salvo que un incidente exija una conservación más larga",
+          "Apuntes de open banking (AIS): permanecen con el contenido de la app después de que usted desconecte el banco, salvo que más tarde confirme un borrado separado de las filas de open banking importadas en esas cuentas, o hasta que borre las líneas en la app o borre la cuenta",
+          "Claves de lectura de eToro: se borran al desconectar. Las filas de eToro importadas permanecen, salvo que usted elija el borrado opcional en ese depósito",
+          "Refresh de WealthAPI: se borra al desconectar. Las filas de WealthAPI importadas permanecen, salvo que usted elija el borrado opcional en ese depósito",
+          "Token Flex de IBKR: se borra al desconectar. Las filas de IBKR importadas permanecen, salvo que usted elija el borrado opcional en ese depósito",
+          "Consentimiento de cookies: hasta que se retire o se borre el almacenamiento local",
+          "Consentimiento de las notas opcionales: el registro de prueba (momento, versión del texto, origen, estado) mientras la cuenta exista y después, en los plazos operativos en los que debamos demostrar la licitud",
+          "Comentarios en la app: hasta su tramitación, como máximo 12 meses",
+          "Páginas de ayuda públicas: solo el artículo y sí o no, más un hash de la dirección IP en lugar de la dirección. Un voto nuevo sobre el mismo artículo sustituye al anterior.",
+          "Caché de observaciones de IA: hasta la siguiente actualización, a más tardar al eliminar la cuenta"
+        ]
+      },
+      {
+        "heading": "12. Sus derechos",
+        "body": "Conforme al RGPD, usted tiene derecho a:",
+        "bullets": [
+          "Acceso (Art. 15)",
+          "Rectificación (Art. 16)",
+          "Supresión (Art. 17)",
+          "Limitación del tratamiento (Art. 18)",
+          "Portabilidad de los datos (Art. 20) — formato estructurado, de uso común y lectura mecánica",
+          "Oponerse al tratamiento basado en intereses legítimos (Art. 21)",
+          "Retirar el consentimiento con efectos para el futuro (Art. 7(3))"
+        ]
+      },
+      {
+        "heading": "13. Ejercicio de sus derechos",
+        "body": "Los controles de exportación y de borrado están disponibles en los ajustes de la cuenta del producto cuando es posible. También puede escribirnos a {{email}}. Respondemos en los plazos legales (normalmente en el plazo de un mes). Podemos pedir una prueba de identidad adecuada."
+      },
+      {
+        "heading": "14. Reclamaciones ante una autoridad de control",
+        "body": "Puede presentar una reclamación ante una autoridad de control, en particular en el Estado miembro de su residencia habitual, de su lugar de trabajo o del lugar de la supuesta infracción. Para la sede del responsable en Hesse (Alemania), la autoridad competente incluye:\n\nEl Comisionado de Hesse para la Protección de Datos y la Libertad de Información (HBDI)\nGustav-Stresemann-Ring 1\n65189 Wiesbaden\nAlemania\nhttps://datenschutz.hessen.de"
+      },
+      {
+        "heading": "15. Sin venta con fines publicitarios",
+        "body": "No vendemos sus datos personales a terceros con fines publicitarios. El contenido del hogar y de la cartera se trata para prestarle el servicio — no para crear perfiles publicitarios ni para venderlo a intermediarios de datos."
+      },
+      {
+        "heading": "16. Obligación de facilitar datos y consecuencias de no facilitarlos",
+        "body": "Sin determinados datos (p. ej. el correo electrónico y la autenticación) no podemos prestar una cuenta ni un contrato. Los datos opcionales (IA, importación bancaria, cookies de analítica) no son necesarios para el uso básico gratuito del sitio de marketing. No facilitar datos opcionales solo limita las funciones opcionales correspondientes."
+      },
+      {
+        "heading": "17. Decisiones automatizadas",
+        "body": "No adoptamos decisiones exclusivamente automatizadas conforme al Art. 22 del RGPD que produzcan efectos jurídicos o efectos significativos similares. Las salidas de IA son solo ayuda y no constituyen asesoramiento financiero o jurídico vinculante."
+      },
+      {
+        "heading": "18. Violación de la seguridad de los datos personales",
+        "body": "En caso de una violación de la seguridad de los datos personales, notificamos a la autoridad de control competente conforme al Art. 33 del RGPD y — cuando sea necesario — a las personas afectadas conforme al Art. 34 del RGPD, si es probable que la violación entrañe un alto riesgo para sus derechos y libertades."
+      },
+      {
+        "heading": "19. Evaluación de impacto relativa a la protección de datos (DPIA)",
+        "body": "Para el tratamiento de datos del hogar y financieros muy sensibles en el contexto SaaS mantenemos una evaluación de impacto relativa a la protección de datos (Art. 35 RGPD) y la actualizamos cuando el tratamiento cambia de forma sustancial, si es probable que el riesgo para los derechos y libertades de las personas físicas sea alto. Los resultados alimentan las medidas técnicas y organizativas. Puede facilitarse un resumen, previa solicitud, en la dirección del aviso legal, cuando los secretos comerciales no impidan la comunicación."
+      },
+      {
+        "heading": "20. Self-hosted / Sovereign",
+        "body": "Self-hosted / Sovereign es un despliegue alternativo de la misma app, autoalojado a partir del código fuente (configuración técnica hoy; una imagen Docker lista para usar y el paquete Start9 están en preparación). Los libros que Westara no aloja permanecen en su servidor: ese modo es la promesa de no acceso para esos libros. Las conexiones salientes opcionales (precios en directo, AIS, IA) las decide usted; el AIS en directo en un servidor doméstico sigue compartiendo las líneas bancarias en bruto con el AISP. El operador de la instancia suele ser el responsable principal de los datos de contenido almacenados allí. Nuestra responsabilidad se limita al software que proporcionamos y, en su caso, a los servicios opcionales que operamos y que usted conecta de forma deliberada."
+      },
+      {
+        "heading": "21. Notas opcionales por correo electrónico",
+        "body": "Si usted consiente de forma expresa, le enviamos ocasionalmente notas sobre el patrimonio familiar, el producto y la educación a la dirección de correo de su cuenta. Estas notas son el boletín de esta declaración. No hay un segundo consentimiento para ello. Su cuenta funciona también sin este consentimiento; la casilla no está premarcada. Enviamos las notas solo después de que usted haya confirmado que la dirección de correo le pertenece: si su dirección aún no está confirmada, ello se hace mediante el enlace de confirmación del correo de verificación de la cuenta, que entonces incluye una indicación de su registro; si su dirección ya está confirmada mediante ese enlace, basta su marca en la cuenta con la sesión iniciada (doble opt-in). Si la dirección se marcó como confirmada sin ese enlace, enviamos un correo con un enlace de confirmación, y las notas empiezan solo después de ese clic. Para acreditar su consentimiento guardamos su identificador de usuario, el momento, el lugar del registro en la aplicación, la versión y el texto mostrado del consentimiento, así como el método de confirmación (art. 7, apdo. 1, RGPD), mientras reciba las notas y después hasta que termine el plazo de prescripción de posibles reclamaciones (por regla general tres años hasta el final del año). El correo transaccional (verificación, inicio de sesión, facturas, seguridad, invitaciones) y las notificaciones de Radar son independientes de esto. Puede retirar su consentimiento en cualquier momento en el perfil o mediante el enlace de baja de ese correo, con efectos para el futuro. Estas notas no contienen cifras del hogar ni de la cartera."
+      }
+    ],
+    "footnote": "La identidad formal del proveedor figura en el aviso legal. En caso de conflicto, prevalecen el aviso legal, esta política y el derecho aplicable. Última actualización: {{policyVersion}}."
+  },
+  "terms": {
+    "title": "Condiciones de uso",
+    "lead": "Estas condiciones regulan el uso del sitio web de Westara y del producto SaaS entre usted y el proveedor.",
+    "lastUpdatedLabel": "Última actualización",
+    "sections": [
+      {
+        "heading": "1. Proveedor y ámbito",
+        "body": "El proveedor es {{operatorName}}, Inhaber {{partnersJoin:und}}, {{addressComma}} (marca: Westara; forma jurídica: {{legalForm}}). Estas condiciones se aplican al sitio público y a la oferta SaaS en la nube. Las instalaciones Self-hosted / Sovereign pueden quedar sujetas a condiciones de licencia separadas; el operador de la instancia es allí responsable de la explotación."
+      },
+      {
+        "heading": "2. Descripción del servicio",
+        "body": "Westara proporciona herramientas de software para una vista privada del presupuesto del hogar, los gastos y los activos de inversión (p. ej. depósito, efectivo, Bitcoin cuando está habilitado). Las funciones dependen de la tarifa elegida, tal como se describe en la página de tarifas y en la cuenta. Podemos modificar funciones por un motivo válido (p. ej., seguridad, cambio legislativo, desarrollo técnico); ello no le supone costes adicionales y le informamos de forma clara y comprensible. Si un cambio afecta a su acceso o a la utilidad del servicio de forma más que menor, le informamos con antelación suficiente en un soporte duradero; en ese caso puede resolver el contrato sin coste en un plazo de 30 días desde la recepción de la información o desde el cambio, lo que ocurra más tarde."
+      },
+      {
+        "heading": "3. Sin asesoramiento financiero, de inversión, fiscal ni jurídico",
+        "body": "Westara es software para organizar y mostrar sus datos. No prestamos asesoramiento de inversión, gestión de cartera, asesoramiento fiscal ni asesoramiento jurídico. Las métricas, los gráficos, las alertas y las salidas de IA son ayuda no vinculante y no sustituyen el asesoramiento profesional. Las decisiones siguen siendo suyas. De nuevo: las salidas de IA y del producto no son una recomendación de comprar, vender o mantener instrumentos financieros o criptoactivos."
+      },
+      {
+        "heading": "4. Bitcoin y cripto — sin custodia",
+        "body": "Cuando las funciones de Bitcoin o de cripto están habilitadas, sirven solo para la vista (p. ej. solo lectura mediante zpub o saldos manuales). No custodiamos claves privadas, frases semilla ni criptoactivos, y no podemos autorizar, enviar ni revertir transacciones on-chain. Usted es el único responsable de la seguridad de sus monederos y de sus claves."
+      },
+      {
+        "heading": "5. Registro y cuenta",
+        "body": "La app requiere una cuenta. Usted debe facilitar información exacta, mantener la confidencialidad de las credenciales y avisarnos de un uso indebido. El registro puede estar limitado o ser solo por invitación durante el acceso anticipado. Usted es responsable de la licitud de los datos que importa o introduce (incluidos los datos bancarios y de bróker)."
+      },
+      {
+        "heading": "6. Tarifas, precios y pago",
+        "body": "Están disponibles tarifas gratuitas y de pago. Los precios para contratos nuevos figuran en la página de tarifas y son precios finales. Como pequeña empresa en el sentido del § 19 UStG, no cobramos IVA y, por tanto, no lo desglosamos.\n\nA una suscripción en curso se le aplica el precio acordado al celebrar el contrato. Un aumento de precio de su suscripción en curso solo surte efecto si usted lo acepta expresamente (p. ej., haciendo clic en «Aceptar el nuevo precio»). El silencio o el uso continuado no se consideran aceptación. Si usted no lo acepta, su suscripción continúa al precio anterior; en ese caso solo podemos resolverla de forma ordinaria con un preaviso de un mes para el final del periodo de facturación correspondiente. Le trasladamos las bajadas de precio.\n\nPrecio fundador. Para las suscripciones de las tarifas Solo o Familia contratadas hasta el 31 de diciembre de 2026 inclusive, los precios indicados para esa tarifa en el momento de la contratación (mensual y anual) se aplican como precio fundador mientras la suscripción continúe sin interrupción. Un cambio entre facturación mensual y anual dentro de la misma tarifa no afecta al precio fundador; se aplica entonces el precio fundador del nuevo periodo de facturación. El cambio a otra tarifa, la finalización de la suscripción (también por resolución o paso a la tarifa gratuita) o una cesión ponen fin al precio fundador; a partir de entonces rigen los precios de ese momento. Un pago fallido que se abone antes de que la suscripción termine por ese motivo no se considera una interrupción. Los cambios en los miembros de una suscripción Familia no afectan al precio fundador.\n\nLa facturación se realiza a través de Stripe (tarjeta). Las subidas de tarifa, las bajadas y las cancelaciones se gestionan en la cuenta cuando están habilitadas.\n\nLos cambios de tarifa de pago (p. ej. Solo y Familia) se inician en la cuenta. En la facturación con tarjeta (Stripe), las funciones de la tarifa de destino se aplican cuando usted confirma; el tiempo no usado de la tarifa anterior se prorratea: en una subida, contra el cargo restante del periodo en curso; en una bajada, como crédito en la factura siguiente. Un cambio de tarifa no reembolsa el medio de pago original (tarjeta). El cambio a Solo exige que el hogar cumpla el límite de plaza de Solo (una persona).\n\nEl derecho legal de desistimiento (sección 9) permanece intacto y no es un derecho a un reembolso prorrateado a mitad de periodo por cambiar de tarifa."
+      },
+      {
+        "heading": "7. Pruebas",
+        "body": "Cuando se ofrece una prueba gratuita (p. ej. 34 días), se aplican las condiciones de la página de tarifas. Tras la prueba, las funciones de pago pueden terminar salvo que comience una suscripción de pago. «Sin tarjeta de crédito» solo se aplica cuando se anuncia de forma expresa y está así implementado."
+      },
+      {
+        "heading": "8. Duración, renovación automática y cancelación",
+        "body": "El uso gratuito puede terminar en cualquier momento borrando la cuenta. Las suscripciones mensuales de pago con tarjeta (Stripe) duran el periodo elegido y se renuevan de forma automática por el mismo periodo, según lo acordado en el pago y en la medida permitida por la ley, hasta que usted cancele. Tras el plazo acordado, las suscripciones anuales continúan por tiempo indefinido y pueden cancelarse en cualquier momento con un preaviso de un mes; reembolsamos de forma prorrateada las cuotas pagadas por adelantado correspondientes al tiempo posterior al fin del contrato.\n\nCancelación: en la facturación con tarjeta usted puede normalmente cancelar en cualquier momento con efectos al final del periodo en curso, mediante el botón «Cancelar contratos aquí» en nuestro sitio web o en la cuenta. Tras una cancelación eficaz, el acceso de pago termina cuando expira el periodo pagado; hasta entonces las funciones contratadas siguen disponibles, salvo pacto distinto. Cancelar al final del periodo no da derecho a un reembolso prorrateado de las cuotas ya pagadas, salvo en una suscripción anual una vez transcurrido el plazo acordado. La resolución extraordinaria por causa justificada permanece intacta. El pago y la presentación de la tarifa y de la cuenta indicarán la renovación automática cuando se aplique."
+      },
+      {
+        "heading": "9. Derecho de desistimiento (consumidores de la UE/EEE)",
+        "body": "Si usted es consumidor en la UE/EEE, tiene en general un derecho de desistimiento en los contratos a distancia y en los contratos celebrados fuera del establecimiento. Cambiar de tarifa durante una suscripción (p. ej. de Familia a Solo) no es un desistimiento y no da derecho a un reembolso en el medio de pago original.",
+        "bullets": [
+          "Plazo de desistimiento: 14 días desde el día en que se celebra el contrato",
+          "Ejercicio mediante una declaración clara (p. ej. un correo a la dirección del aviso legal o el formulario modelo siguiente) antes del vencimiento del plazo",
+          "Efectos del desistimiento: reembolsamos todos los pagos sin dilación indebida y, a más tardar, en el plazo de 14 días desde que recibimos el desistimiento, con el mismo medio de pago salvo pacto expreso en contrario; el reembolso es gratuito para usted",
+          "Ejecución anticipada de contenidos / servicios digitales (§ 356(5) BGB): el derecho de desistimiento se extingue en un contrato de suministro de contenidos digitales no facilitados en un soporte material si hemos comenzado la ejecución después de que usted (1) haya solicitado de forma expresa que empecemos la ejecución antes de que termine el plazo de desistimiento, y (2) haya reconocido que, con ello, pierde su derecho de desistimiento una vez comenzada la ejecución. Recogemos ambos elementos en el pago del producto como un único control afirmativo combinado (casilla) y los almacenamos con marca de tiempo y marcador de versión para el expediente contractual (incluidos los metadatos de Stripe cuando se usa Stripe). Sin esa confirmación no comenzamos la ejecución digital de forma anticipada por el solo hecho de que el contrato se haya celebrado"
+        ]
+      },
+      {
+        "heading": "10. Formulario modelo de desistimiento",
+        "body": "A: {{operatorName}}, {{addressComma}}, correo electrónico: {{email}}\n\nPor la presente, yo/nosotros desisto/desistimos del contrato celebrado por mí/nosotros para el servicio siguiente: suscripción SaaS de Westara. Pedido el / recibido el: ___. Nombre del/de los consumidor(es): ___. Dirección del/de los consumidor(es): ___. Fecha: ___. Firma del/de los consumidor(es) (solo si se notifica en papel): ___."
+      },
+      {
+        "heading": "11. Uso aceptable",
+        "body": "Usted recibe un derecho simple y no transferible a usar Westara conforme a su finalidad y a su tarifa. No debe abusar del servicio, eludir la seguridad, introducir programas maliciosos, realizar consultas masivas automatizadas más allá del uso previsto, ni vulnerar derechos de terceros. Usted es responsable de la licitud de los datos que importa y del cumplimiento de las normas financieras y de privacidad aplicables en su ámbito de responsabilidad."
+      },
+      {
+        "heading": "12. Disponibilidad",
+        "body": "Buscamos una alta disponibilidad, pero no garantizamos un acceso ininterrumpido ni un SLA fijo, salvo pacto escrito separado. El mantenimiento, la fuerza mayor y las interrupciones de los proveedores de infraestructura pueden causar cortes. En las instalaciones autoalojadas, la explotación es responsabilidad suya."
+      },
+      {
+        "heading": "13. Responsabilidad",
+        "body": "Respondemos sin límite por dolo y negligencia grave, por lesión de la vida, el cuerpo o la salud, y conforme a la Ley de responsabilidad por productos (Produkthaftungsgesetz). Por negligencia leve respondemos solo por el incumplimiento de obligaciones contractuales esenciales (obligaciones cardinales), limitado al daño previsible y típico del contrato. La responsabilidad por lucro cesante, daños indirectos y pérdida de datos queda excluida en la medida permitida por la ley, salvo que los hayamos causado con dolo o negligencia grave. Usted debe conservar sus propias exportaciones y copias de seguridad periódicas."
+      },
+      {
+        "heading": "14. Exportación de datos y borrado al terminar",
+        "body": "Usted tiene un derecho contractual, antes y al terminar la cuenta, a exportar sus datos personales y el contenido financiero de la app en un formato estructurado, de uso común y de lectura mecánica, cuando esté técnicamente disponible en la app o previa solicitud a {{email}}.\n\nTras borrar la cuenta, suprimimos o anonimizamos su contenido y los datos de la cuenta en plazos operativos (normalmente en 30 días), salvo que se aplique una conservación legal (en particular los datos de factura, normalmente de 6 a 10 años). La política de privacidad se aplica además."
+      },
+      {
+        "heading": "15. Privacidad",
+        "body": "Nuestra política de privacidad se aplica además. Los encargados del tratamiento, las transferencias internacionales, las cookies y los derechos de los interesados se describen allí. La política de privacidad forma parte de estas condiciones en la medida en que concierne al tratamiento en el marco del contrato."
+      },
+      {
+        "heading": "16. Cambios de estas condiciones",
+        "body": "Podemos actualizar estas condiciones por motivos válidos (p. ej. cambios legales, funciones nuevas, requisitos de seguridad). Le informaremos de los cambios sustanciales de forma adecuada (p. ej. correo electrónico o aviso en la app) con una antelación razonable e indicaremos la fecha de efectos prevista. Los cambios del precio o del núcleo de la prestación contractual solo surten efecto para los consumidores con su consentimiento expreso; el silencio o el uso continuado no se consideran consentimiento. Los cambios puramente favorables y las aclaraciones de redacción sin cambio de contenido pueden surtir efecto tras un aviso previo. Cualquier otro cambio desfavorable para usted solo surte efecto con su consentimiento expreso. Si usted no acepta un cambio, podemos resolver el contrato de forma ordinaria con un preaviso de un mes para el final del periodo de facturación correspondiente; le reembolsamos a prorrata las cuotas pagadas por adelantado por el tiempo posterior."
+      },
+      {
+        "heading": "17. Disposiciones finales",
+        "body": "Se aplica el derecho de la República Federal de Alemania, con exclusión de la CISG de las Naciones Unidas. Las protecciones imperativas de los consumidores de su país de residencia permanecen intactas. El fuero para comerciantes es Frankfurt am Main cuando la ley lo permite. Si alguna cláusula es inválida, el resto permanece en vigor. La versión alemana de estas condiciones es la jurídicamente vinculante; las versiones en otros idiomas tienen carácter informativo.\n\nContacto: {{email}}\nTeléfono: {{phone}}"
+      }
+    ],
+    "footnote": "Última actualización: {{policyVersion}}. Datos del proveedor en el aviso legal. Cambios en esta versión: a las suscripciones en curso se les aplica el precio acordado al contratar; los aumentos de precio solo surten efecto con su aceptación expresa (cláusula 6). Los cambios del precio o del núcleo de la prestación requieren su consentimiento expreso (cláusula 16). También es nuevo: el precio fundador (cláusula 6, apartado 3); cambios de funciones solo por un motivo válido, con derecho a resolver sin coste si el perjuicio es más que menor (cláusula 2); otros cambios desfavorables solo con su consentimiento expreso y, si usted no los acepta, resolución por nuestra parte solo con un preaviso de un mes (cláusula 16); la versión alemana es la vinculante (cláusula 17). La cancelación de las suscripciones de pago con tarjeta se hace mediante el botón «Cancelar contratos aquí» en nuestro sitio web o en la cuenta (cláusula 8). Tras el plazo acordado, las suscripciones anuales continúan por tiempo indefinido y pueden cancelarse con un preaviso de un mes; las cuotas pagadas por adelantado correspondientes al tiempo posterior se reembolsan de forma prorrateada (cláusula 8)."
+  },
+  "imprintSections": [
+    {
+      "heading": "Responsabilidad de los socios",
+      "body": "La {{legalForm}} es una sociedad civil de derecho alemán (Gesellschaft bürgerlichen Rechts). Los socios ({{partners}}) responden de forma solidaria (gesamtschuldnerisch) de las obligaciones de la sociedad con su patrimonio personal, en la medida prevista por la ley."
+    },
+    {
+      "heading": "Responsabilidad del contenido (§ 18(2) MStV / tratado interestatal de medios)",
+      "body": "Responsable de los contenidos periodísticos / editoriales en el sentido del § 18(2) MStV (tratado interestatal alemán de medios):\n\n{{partners}}\n{{addressLines}}"
+    },
+    {
+      "heading": "Resolución de litigios / arbitraje de consumo",
+      "body": "La Comisión Europea cerró la plataforma de resolución de litigios en línea (ODR) el 20 de julio de 2025. Enlazar con esa plataforma, o participar a través de ella, ya no está disponible.\n\nNo estamos obligados ni dispuestos a participar en procedimientos de resolución de litigios ante una junta de arbitraje de consumo."
+    },
+    {
+      "heading": "Derecho aplicable",
+      "body": "{{jurisdiction}}. El fuero y las demás reglas contractuales figuran en las condiciones de uso (AGB), cuando proceda. Dirección del proveedor: {{addressComma}}."
+    }
+  ],
+  "privacyCta": "Pruebe Solo gratis — sin tarjeta de crédito"
+}

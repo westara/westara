@@ -1,0 +1,493 @@
+{
+  "brand": {
+    "name": "Westara",
+    "tagline": "Westara Software — portefølje og formueforvaltning, SaaS | Tyskland",
+    "badge": "Din personlige formueforvalter",
+    "headline": "Investeringer, husstand, kontanter - ét blik.",
+    "subtitle": "Skifter du stadig mellem bankapps og regneark?\nÉt privat morgenoverblik over det hele.",
+    "trustStrip": "Bag dit login",
+    "footerTagline": "Software · Cloud SaaS · Tyskland",
+    "freePlanLine": "Gratis: et roligt morgenoverblik over portefølje, Bitcoin og husstandsbudget.",
+    "headerCta": "Prøv gratis",
+    "signInCta": "Log ind",
+    "seePlansCta": "Se priser",
+    "bullets": [
+      "Konti, portefølje og Bitcoin — ét morgenoverblik",
+      "Formue i din basisvaluta — aktuelle saldi omregnes; historik, anskaffelsessum og budgetter beholder deres oprindelige beløb",
+      "Importér eller registrér selv — Westara samler det i dit private overblik"
+    ],
+    "softwareName": "Westara Software",
+    "seoTitle": "Westara — SaaS-platform til portefølje og formueforvaltning | Tyskland",
+    "metaDescription": "Westara er tysk SaaS til portefølje og formue: konti, investeringer, Bitcoin, budget og forbrug i ét privat overblik. Udviklet i Tyskland.",
+    "alreadyHaveAccount": "Har du allerede en konto?",
+    "footerCopyright": "© {year} Westara"
+  },
+  "nav": {
+    "product": "Produkt",
+    "plans": "Priser",
+    "help": "Hjælp",
+    "howItWorks": "Sådan virker det",
+    "security": "Sikkerhed",
+    "pricing": "Priser",
+    "navAria": "Westara Softwares website",
+    "footerAria": "Sidefod",
+    "privacy": "Privatliv",
+    "imprint": "Juridiske oplysninger",
+    "terms": "Vilkår",
+    "footerCancelContracts": "Opsig aftaler her",
+    "cookieSettings": "Cookieindstillinger",
+    "language": "Sprog",
+    "languageSwitchTo": "Skift sprog til {code}",
+    "languageMenuAria": "Sprog, {current}",
+    "languageListAria": "Vælg sprog",
+    "theme": "Udseende",
+    "themeDark": "Nat",
+    "themeLight": "Dag",
+    "themeSystem": "Auto",
+    "openMenu": "Åbn menu",
+    "closeMenu": "Luk menu",
+    "menuAria": "Sidemenu",
+    "skipToContent": "Spring til indholdet",
+    "sourcesAria": "Kontokilder",
+    "heatmapAria": "Eksempel på positionernes bevægelse",
+    "homeBack": "← Hjem",
+    "featureColumn": "Funktion",
+    "languageChangeFailed": "Sproget kunne ikke ændres. Prøv igen.",
+    "appLanguagesNote": "I Westara-appen kan du vælge engelsk, tysk, spansk, fransk, italiensk, portugisisk, nederlandsk, dansk, polsk, græsk og russisk.",
+    "backToTop": "Til toppen",
+    "footerProductColumn": "Produkt",
+    "footerLegalColumn": "Juridisk",
+    "footerContact": "Kontakt",
+    "footerSecurity": "Sikkerhed",
+    "footerHome": "Overblik",
+    "footerBrand": "Pressekit"
+  },
+  "landing": {
+    "hero": {
+      "seeHowItWorks": "Sådan virker det",
+      "microLine": "Valgfri totrinslogin",
+      "mergeLine": "Ét klart overblik, før dagen starter.",
+      "secondaryCta": "Selv-host",
+      "trialLine": "",
+      "proofPointsAria": "Hvad overblikket dækker",
+      "proofPoints": [
+        "Budgettere husstanden",
+        "Følge investeringer",
+        "Se tilbagevendende abonnementer",
+        "Kategorisere udgifter automatisk"
+      ]
+    },
+    "oneSystem": {
+      "title": "Dit morgenoverblik",
+      "subtitle": "Investeringer, penge og budget — sammen, før dagen starter.",
+      "destinationMeta": "Alt ét sted"
+    },
+    "paths": {
+      "title": "På tre trin",
+      "subtitle": "Fra en tom skærm til et klart morgenoverblik",
+      "portfolio": {
+        "title": "Investeringer",
+        "description": "Importér og følg med — se sammensætningen, og spørg hvorfor et tal flyttede sig."
+      },
+      "household": {
+        "title": "Husstand",
+        "description": "Årsplan og faktiske udgifter — klart i sig selv, med eller uden portefølje."
+      },
+      "steps": [
+        {
+          "title": "Opret din konto",
+          "body": "Kort tilmelding og én e-mailbekræftelse"
+        },
+        {
+          "title": "Bring dine tal ind",
+          "body": "Importér investeringer, registrér forbrug — eller begge, i vilkårlig rækkefølge"
+        },
+        {
+          "title": "Åbn dit morgenoverblik",
+          "body": "Penge, investeringer, Bitcoin og budget i én privat visning"
+        }
+      ],
+      "proofLabel": "Investeringer og husstand — når du vil",
+      "footnote": "Start med investeringer, husstand eller begge — overblikket forbinder dem, når du er klar"
+    },
+    "privacyVault": {
+      "title": "Bag dit login.",
+      "subtitle": "Bag dit login, med valgfri totrinsbekræftelse.",
+      "pillars": [
+        {
+          "id": "yours",
+          "title": "Dit login, dine data",
+          "description": "Portefølje, forbrug og saldi bliver på din konto. Andre ser kun det, du deler."
+        },
+        {
+          "id": "eu",
+          "title": "Bag dit login",
+          "description": "Bag dit login. Andre husstande ser aldrig dine tal."
+        },
+        {
+          "id": "ai-choice",
+          "title": "AI kun når du vælger det",
+          "description": "Hjælp via chat er valgfri. Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
+        }
+      ],
+      "helpLink": "Sådan beskytter vi dine data",
+      "footnote": "Ikke finansiel rådgivning · Eksportér eller slet dine data, når du vil"
+    },
+    "howItWorks": {
+      "title": "På tre trin",
+      "subtitle": "Fra en tom skærm til et klart morgenoverblik",
+      "steps": [
+        {
+          "title": "Opret din konto",
+          "body": "Kort tilmelding og én e-mailbekræftelse"
+        },
+        {
+          "title": "Bring dine tal ind",
+          "body": "Importér investeringer, registrér forbrug — eller begge, i vilkårlig rækkefølge"
+        },
+        {
+          "title": "Åbn dit morgenoverblik",
+          "body": "Penge, investeringer, Bitcoin og budget i én privat visning"
+        }
+      ]
+    },
+    "finalCta": {
+      "headline": "Klar til et tydeligt billede af din formue?",
+      "trialLine": "Det fulde overblik gratis · bankimport og AI inkluderet",
+      "subtitle": "Start gratis. Opgrader, når du vil have bankimport og AI, der hjælper med arbejdet.",
+      "button": "Kom gratis i gang",
+      "trustLine": "Bag dit login",
+      "plansLink": "Sammenlign alle priser"
+    },
+    "socialProof": {
+      "title": "Hvad folk siger",
+      "subtitle": "Til dem, der ville have klarhed uden endnu et regneark.",
+      "quotes": [
+        {
+          "text": "Endelig ser jeg værdipapirer, lønkonto og bitcoin samlet — uden Excel.",
+          "attribution": "En af de første brugere, Tyskland"
+        },
+        {
+          "text": "Vi bruger kun husstandsbudgettet. Årsplan og faktiske tal — endelig på vores eget sprog.",
+          "attribution": "En af de første brugere, Østrig"
+        },
+        {
+          "text": "Løn i euro, konto i dollar, lidt bitcoin — ét tal jeg stoler på hver morgen.",
+          "attribution": "En af de første brugere, Schweiz"
+        }
+      ],
+      "trustLine": "Kun med dine loginoplysninger · ikke finansiel rådgivning"
+    },
+    "aiHelp": {
+      "title": "AI, der hjælper med arbejdet",
+      "subtitle": "Forklar tal, sorter import, besvar spørgsmål — når du beder om det. Altid valgfrit.",
+      "pillars": [
+        {
+          "id": "explain",
+          "title": "Forklar mine tal",
+          "description": "Rolige svar om morgenoverblik, budget og positioner — hvorfor noget flyttede sig."
+        },
+        {
+          "id": "sort",
+          "title": "Mindre manuel sortering",
+          "description": "Bankimport og kategorier med AI-hjælp — mindre tid i regneark."
+        }
+      ],
+      "footnote": "Ikke finansiel rådgivning · Du vælger, hvornår AI er tændt · Solo og Familie til fuld hjælp",
+      "surface": {
+        "eyebrow": "Indblik",
+        "question": "Hvorfor steg udgifterne i denne måned?",
+        "lines": [
+          "Dagligvarer og transport lå over planen.",
+          "Indkomsten fulgte planen — måneden er stadig i plus.",
+          "Stil gerne et opfølgende spørgsmål på budgetskærmen."
+        ],
+        "promptLabel": "Spørg Westara…",
+        "promptHint": "f.eks. Hvor kan jeg spare uden at skade planen?"
+      },
+      "sectionEyebrow": "AI"
+    }
+  },
+  "accountSourceChips": ["Bankindestående", "Portefølje", "Bitcoin-klar"],
+  "bridgePreview": {
+    "eyebrow": "Dit morgenoverblik",
+    "title": "Formue og investeringer",
+    "subtitle": "Hvad der rørte sig i nattens løb — roligt og ét sted.",
+    "heroMergedCaption": "Ét klart overblik, før dagen starter.",
+    "ariaLabel": "Eksempel på formue: aktier, bankindestående, Bitcoin og totaler i flere valutaer",
+    "heatmapAria": "Eksempel på positionernes bevægelse",
+    "sourcesAria": "Kontokilder",
+    "allocationAria": "Eksempel på fordeling efter aktivklasse",
+    "homeCurrencyBadge": "Basis EUR",
+    "totalLabel": "I alt",
+    "netWorth": "Formue",
+    "equities": "Aktier",
+    "cash": "Penge",
+    "bitcoin": "Bitcoin",
+    "allocation": {
+      "equity": "Aktier",
+      "us_equity": "Amerikansk børs",
+      "eu_equity": "Europæisk børs",
+      "bitcoin": "Bitcoin",
+      "cash": "Bank og likvider"
+    },
+    "holdingsEyebrow": "Positioner",
+    "holdingsTitle": "Største positioner",
+    "holdingsSubtitle": "Efter vægt — de største navne",
+    "holdingsAria": "Eksempel på de største positioner efter vægt",
+    "holdingsOther": "Øvrige"
+  },
+  "householdPreview": {
+    "eyebrow": "Husstandsforbrug",
+    "title": "Forbrug denne måned",
+    "subtitle": "Indkomst, regninger og hverdagsudgifter — hvordan måneden går.",
+    "caption": "Eksempel — dit opdateres, når du registrerer forbrug.",
+    "ariaLabel": "Eksempel på husstandsbudget: indkomst, forbrug og kategorier",
+    "planUsedAria": "Plan: {label}",
+    "categoriesTitle": "Efter kategori",
+    "kpis": {
+      "income": "Indkomst",
+      "spent": "Brugt",
+      "net": "Tilbage denne måned",
+      "planUsed": "Plan brugt",
+      "planned": "Plan"
+    },
+    "mood": {
+      "title": "På sporet",
+      "message": "Forbruget følger din plan."
+    },
+    "categories": {
+      "rent": "Husleje",
+      "groceries": "Dagligvarer",
+      "transport": "Transport",
+      "childcare": "Pasning og skole"
+    }
+  },
+  "helpUi": {
+    "searchPlaceholder": "Søg i hjælpen…",
+    "searchAriaLabel": "Søg i hjælpeartikler",
+    "clearSearchAria": "Ryd søgning",
+    "clearSearchLabel": "Ryd",
+    "resultOne": "1 resultat",
+    "resultMany": "{count} resultater",
+    "topicsSummary": "{answers} svar · {topics} emner",
+    "noMatchesTitle": "Ingen træffere",
+    "noMatchesHint": "Prøv: valuta, ticker, import, kurser eller eksport.",
+    "resourcesHeading": "Mere hjælp og kontakt",
+    "trustLine": "Bag dit login",
+    "allTopicsLabel": "Alle",
+    "topicsNavAria": "Hjælpeemner",
+    "suggestedQueries": ["budget", "import", "privacy"],
+    "header": {
+      "eyebrow": "Support",
+      "title": "Hjælp og ofte stillede spørgsmål",
+      "description": "Svar om opsparing, budgetter, forbrug, import og privatliv — uden at logge ind.",
+      "getStartedFree": "Kom gratis i gang",
+      "signIn": "Log ind"
+    }
+  },
+  "grokPrivacy": {
+    "title": "Hvad chathjælpen ser",
+    "summary": "Chathjælp (AI) er inkluderet i Solo og Familie, ikke i Gratis.",
+    "dpaLine": "Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik.",
+    "bullets": [
+      "Spørgsmål om investeringer: hvilke aktier du har, og hvordan de klarer sig — ikke din samlede formue, banksaldo eller Bitcoin i chatten",
+      "Spørgsmål om forbrug: plan og faktisk kun for den åbne skærm",
+      "Indbyggede tips virker også uden chat eller når grænsen er nået"
+    ],
+    "footnote": "Ikke finansiel rådgivning. Hvis du skriver private detaljer i chatten, kan senere beskeder indeholde dem — du kan rydde chatten når som helst."
+  },
+  "cookieConsent": {
+    "title": "Cookies og analyse",
+    "body": "Nødvendige cookies til sprog og udseende. Valgfri analyse (Vercel Web Analytics og Speed Insights) kun med dit samtykke — det hjælper os med at forbedre sitet. Nærmere i privatlivspolitikken.",
+    "acceptAll": "Acceptér alle",
+    "essentialOnly": "Kun nødvendige",
+    "privacyLink": "Privatliv",
+    "settingsLink": "Cookieindstillinger",
+    "ariaLabel": "Samtykke til cookies"
+  },
+  "imprintChrome": {
+    "title": "Juridiske oplysninger",
+    "lead": "Juridiske oplysninger i henhold til § 5 i den tyske lov om digitale tjenester (DDG) — identifikation af udbyderen Westara GbR (varemærke: Westara Software) (SaaS til portefølje- og husstandsformue, Tyskland).",
+    "labels": {
+      "service": "Tjeneste / brand",
+      "operator": "Udbyder",
+      "legalForm": "Selskabsform",
+      "partners": "Tegningsberettigede partnere (vertretungsberechtigte Gesellschafter)",
+      "address": "Adresse",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "jurisdiction": "Gældende ret",
+      "contact": "Kontakt",
+      "contentResponsibility": "Indholdsansvarlig (§ 18 Abs. 2 MStV)",
+      "jointLiability": "Partnernes hæftelse",
+      "disputeResolution": "Tvistbilæggelse / forbrugerklage"
+    },
+    "phonePending": "[TELEFON_NUMMER] — erstat med et rigtigt tysk telefonnummer før produktion (påkrævet efter § 5 DDG)",
+    "lastUpdatedLabel": "Opdateret",
+    "footnote": "Westara er produktbrandet for det nævnte interessentskab. Spørgsmål om kontrakt, privatliv eller support: kontaktoplysningerne ovenfor eller hjælpesiden."
+  },
+  "plansPage": {
+    "eyebrow": "Priser",
+    "title": "Priser på et øjeblik",
+    "subtitle": "Prøv Solo gratis, derefter Gratis med begrænsninger.",
+    "trialLine": "Solo-prøve: 34 dage, intet kort, én pr. ny husstand. AI inkluderet. Live-banksync: kommer snart.",
+    "trustLine": "Bag dit login",
+    "teaserLine": "Solo: bankimport og AI · Familie: del adgang",
+    "comparisonTitle": "Sammenlign priser",
+    "comparisonIncluded": "Ja",
+    "comparisonNotIncluded": "—",
+    "comparisonComing": "Kommer snart",
+    "comparisonLimited": "Begrænset tilgængelighed",
+    "comparisonUnlimited": "Ubegrænset",
+    "comparisonSolo": "Kun dig",
+    "comparisonMembers": "Op til {count} personer",
+    "footnote": "Slutpriser. Der opkræves ikke moms i henhold til § 19 i den tyske momslov (UStG, ordning for små virksomheder). Hjemmeserverudgaver inkluderer alle funktioner; donationer er valgfrie. Det betalte abonnement administrerer du på din konto. Prøve, opsigelse og fortrydelse: se {terms}.",
+    "sovereignLine": "Samme fulde app derhjemme — uden abonnement.",
+    "sovereignBlockTitle": "Din egen server",
+    "sovereignBlockBody": "Selvhosting fra kildekoden (teknisk opsætning); et klar-til-brug Docker-image og Start9 er under udvikling. Samme fulde app, uden betalingsmur. Ikke air-gap: standardkurser kalder stadig Yahoo og CoinGecko, når boksen har clearnet; live AIS deler stadig rå linjer med AISP. Valgfrie donationer støtter projektet. Hjælp har den ærlige installationsvej.",
+    "sovereignLink": "Sådan selvhoster du",
+    "faqTitle": "Ofte stillede spørgsmål",
+    "helpLink": "Flere svar under Hjælp",
+    "ctaFree": "Kom gratis i gang",
+    "ctaUpgrade": "Start gratis — opgrader senere på din konto",
+    "plans": [
+      {
+        "slug": "free",
+        "planId": "saas_free",
+        "label": "Gratis",
+        "jobTitle": "Til at prøve",
+        "priceFallback": "0 €",
+        "description": "Til dig alene — portefølje, formue i din basisvaluta, Bitcoin og husstandsbudget. Historik, anskaffelsessum og budgetter beholder deres oprindelige beløb.",
+        "badge": null,
+        "cta": "Kom gratis i gang",
+        "includes": [
+          "Morgenoverblik — kontanter, investeringer, husstand",
+          "Husstandsbudget og realiseret",
+          "Filimport · eksport"
+        ],
+        "notIncluded": "Ingen live-banksync eller AI",
+        "recommended": false
+      },
+      {
+        "slug": "pro",
+        "planId": "saas_pro",
+        "label": "Solo",
+        "jobTitle": "Kun til dig",
+        "priceFallback": "12,99 €/md. · 99 €/år",
+        "description": "Flere investeringer, bankimport med AI og chathjælp — til én person, uden partnerinvitationer.",
+        "badge": "Bankimport og AI",
+        "cta": "Prøv gratis",
+        "includes": [
+          "Alt fra Gratis",
+          "AI-kategorier og AI-chat (Ask)",
+          "Årsrapporter"
+        ],
+        "comingSoon": "Live-banksync (Open Banking)",
+        "recommended": true,
+        "yearlySavingsLabel": "Spar 36 % om året"
+      },
+      {
+        "slug": "family",
+        "planId": "saas_family",
+        "label": "Familie",
+        "jobTitle": "Del adgang med andre",
+        "priceFallback": "17,99 €/md. · 139 €/år",
+        "description": "Op til seks personer med egne logins og et delt morgenoverblik. Mig / person / Alle er et filter, ikke én fælles bog.",
+        "badge": "Delt adgang",
+        "cta": "Vælg Familie",
+        "includes": [
+          "Alt fra Solo",
+          "Inviter personer (op til 6)",
+          "Delt morgenoverblik",
+          "Filter Mig / person / Alle — ikke én fælles bog"
+        ],
+        "recommended": false,
+        "yearlySavingsLabel": "Spar 35 % om året"
+      }
+    ],
+    "comparisonRows": [
+      {
+        "id": "bank_open_banking",
+        "label": "Bankforbindelse (kun læseadgang)"
+      },
+      {
+        "id": "budget_intelligence",
+        "label": "Bankimport med AI"
+      },
+      {
+        "id": "max_ai_messages_month",
+        "label": "AI-kreditter / måned"
+      },
+      {
+        "id": "max_symbols",
+        "label": "Investeringer"
+      },
+      {
+        "id": "max_household_members",
+        "label": "Personer"
+      },
+      {
+        "id": "household_invites",
+        "label": "Delt morgenoverblik"
+      },
+      {
+        "id": "two_factor",
+        "label": "Totrinslogin (authenticator-app)"
+      }
+    ],
+    "faq": [
+      {
+        "id": "optionalModules",
+        "question": "Skal jeg bruge både portefølje og husstandsbudget?",
+        "answer": "Nej. Brug den ene, begge eller kun det, du har brug for nu. Morgenoverblikket viser det, du har sat op, og vokser med dig."
+      },
+      {
+        "id": "missingOnFree",
+        "question": "Hvad mangler på det gratis abonnement?",
+        "answer": "Ingen live-banksync, ingen AI-kategorier og ingen AI-chat. Morgenoverblik, filimport (CSV/CAMT), budget og eksport virker stadig."
+      },
+      {
+        "id": "multiCurrency",
+        "question": "Kan jeg blande euro, dollar og andre valutaer?",
+        "answer": "Ja. Vælg en basisvaluta: EUR som standard, eller USD, CAD, GBP, CHF eller BTC. Aktuelle saldi i disse valutaer omregnes til ét formuetal; historik, anskaffelsessum og budgetter beholder deres oprindelige beløb. En portefølje kun i EUR virker som du er vant til."
+      },
+      {
+        "id": "bitcoin",
+        "question": "Understøtter Westara Bitcoin?",
+        "answer": "Ja. Bitcoin er en del af det samlede formuebillede, ikke en særskilt krypto-fane. Følg wallet- eller exchange-saldi, aktuelle kurser og vægt ved siden af konti og aktier; nøglerne forbliver dine. Westara opbevarer aldrig din Bitcoin."
+      },
+      {
+        "id": "privacy",
+        "question": "Hvem kan se mine økonomiske data?",
+        "answer": "Kun du — med dine loginoplysninger. Vi sælger ikke dine data. Vi bruger ikke dine økonomiske data til reklame – hverken vores egen eller andres. Produktnyheder på e-mail får du kun, hvis du siger ja til det. Andre husstande ser aldrig dine tal. Partnere ser kun det, du inviterer til på Familie. Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
+      },
+      {
+        "id": "proOrFamily",
+        "question": "Solo eller Familie — hvad passer til mig?",
+        "answer": "Solo er til én person: bankimport med AI, chathjælp og årsrapporter — du bruger det alene. Familie giver op til 6 personer egne logins og et delt morgenoverblik — partner, bofælle, voksent barn eller hvem du stoler på. Mig / person / Alle er et filter, ikke én fælles bog."
+      },
+      {
+        "id": "whenPaid",
+        "question": "Hvornår har jeg brug for et betalt abonnement?",
+        "answer": "Du starter gratis. Opgrader, når du vil have bankimport med AI, chathjælp eller delt adgang med andre. Solo: gratis prøve — intet kort."
+      },
+      {
+        "id": "trial",
+        "question": "Er der gratis prøve på betalte abonnementer?",
+        "answer": "Ja, kun på Solo. 34 dage med Solo, uden kort, én pr. ny husstand. Familie har ingen gratis prøve; du kan skifte til Familie på din konto, når du er klar. Opsig når som helst fra din konto."
+      },
+      {
+        "id": "cancel",
+        "question": "Kan jeg opsige når som helst?",
+        "answer": "Ja. Opsig når som helst fra din konto. Du kan altid downloade dine oplysninger."
+      },
+      {
+        "id": "sovereign",
+        "question": "Kan jeg selv hoste Westara?",
+        "answer": "Ja — selvhosting fra kildekoden (teknisk opsætning); et klar-til-brug Docker-image og Start9 er under udvikling. Samme fulde app, intet abonnement eller grænser; donationer er valgfrie. Valgfri udgående forbindelser (kurser, AIS, AI) er dit valg; live AIS på en hjemmeserver deler stadig rå linjer med AISP. Cloud-SaaS er stadig det nemmeste for de fleste."
+      }
+    ],
+    "comparisonAiMessages": "{count} / måned"
+  }
+}

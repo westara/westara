@@ -1,0 +1,110 @@
+{
+  "import": {
+    "brokers": {
+      "auto": {
+        "autoDetectLead": "Vælg en mægler, eller slip en CSV- / Westara JSON-fil — vi genkender automatisk Volksbank, Comdirect, Trade Republic, eToro, Robinhood og tilpassede layouts"
+      },
+      "robinhood": {
+        "label": "Robinhood",
+        "shortLabel": "Robinhood",
+        "hint": "Konto → Rapporter og kontoudtog → opret en CSV. Det tager ofte omkring 2 timer. Krypto henter du separat",
+        "steps": {
+          "0": {
+            "label": "Konto",
+            "detail": "Åbn Robinhood på nettet eller i appen"
+          },
+          "1": {
+            "label": "Rapporter og kontoudtog",
+            "detail": "Konto → Rapporter og kontoudtog → Opret rapport"
+          },
+          "2": {
+            "label": "Vent på CSV-filen",
+            "detail": "Ofte omkring 2 timer, nogle gange op til 24 timer. Krypto er en separat fil"
+          },
+          "3": {
+            "label": "Upload her",
+            "detail": "Slip CSV-filen her"
+          }
+        }
+      }
+    },
+    "prep": {
+      "robinhoodMapped": "Robinhood-CSV — {count} transaktioner tilknyttet",
+      "robinhoodMappedSkipped": "Robinhood-CSV — {count} transaktioner tilknyttet, {skipped} rækker sprunget over"
+    },
+    "validation": {
+      "robinhoodEuQuantity": "Denne Robinhood Europe-fil har ingen mængdekolonne. Tilføj Quantity eller Menge, før du importerer. Westara gætter ikke en mængde ud fra beløbet.",
+      "robinhoodNoRows": "Ingen Robinhood-rækker blev tilknyttet. Tjek, at filen er en aktivitets- eller krypto-CSV.",
+      "notRobinhoodFile": "Dette er ikke en Robinhood-fil.",
+      "csvNeedsDateColumn": "Ingen datokolonne. Mæglerfiler skal have en dato, f.eks. Date eller Datum.",
+      "csvNeedsTypeColumn": "Ingen typekolonne. Mæglerfiler skal have en type som Køb, Salg eller Udbytte.",
+      "bankStatementFile": "Denne fil er et kontoudtog. Åbn den under Kontoudtog."
+    },
+    "toasts": {
+      "resultNothingTitle": "Intet importeret",
+      "resultUnknownAccount": "{count, plural, one {række sprunget over, ukendt konto} other {rækker sprunget over, ukendt konto}}",
+      "resultMissingFx": "{count, plural, one {række sprunget over, ingen valutakurs} other {rækker sprunget over, ingen valutakurs}}",
+      "resultErrors": "{count, plural, one {række ikke importeret} other {rækker ikke importeret}}"
+    },
+    "transactionAccounts": {
+      "sourceDepot": "Depot {number}",
+      "sourceCaption": "Fra filen",
+      "confirmTarget": "{count} nye posteringer på {account}",
+      "confirmTargetOne": "1 ny postering på {account}",
+      "confirmNoNew": "Ingen nye posteringer på {account}",
+      "confirmChooseDepot": "Vælg et depot — filen navngiver ikke et",
+      "showFileRows": "Rækker i filen",
+      "hideFileRows": "Skjul rækker"
+    },
+    "quickImport": {
+      "importToAccount": "Importér {count} posteringer til {account}",
+      "importToAccountOne": "Importér 1 postering til {account}",
+      "importNoNew": "Ingen nye posteringer"
+    },
+    "yearEndAum": {
+      "helpLink": "Sådan virker årsafslutningsimport",
+      "helpLinkAria": "Åbn hjælp om import af årsafslutningsformue"
+    },
+    "wizard": {
+      "unifiedDropTitle": "Slip en mægler- eller bankfil",
+      "unifiedDropSubtitle": "Depothandler eller kontoudtog — genkendes automatisk",
+      "unifiedFormatLine": "CSV · CAMT XML · ZIP · Westara JSON",
+      "brokerDropHint": "Depothandler, gebyrer og skat",
+      "bankDropHint": "Udgifter og indtægter",
+      "nothingNew": "Intet nyt at importere",
+      "alreadyInLogbook": "{count, plural, one {Denne handel er allerede i logbogen.} other {Disse # handler er allerede i logbogen.}}",
+      "autoRoute": {
+        "ambiguousTitle": "Hvor hører denne fil til?",
+        "ambiguousDetail": "Kunne ikke genkende {fileName} automatisk. Vælg hvordan den skal åbnes:",
+        "openAsBroker": "Mægleraktivitet",
+        "openAsBank": "Kontoudtog",
+        "unsupportedPdfTitle": "PDF-filer kan ikke importeres direkte",
+        "unsupportedPdfDetail": "Eksportér transaktioner som CSV eller CAMT (XML) fra din bank eller mægler i stedet.",
+        "unsupportedSheetTitle": "Gem regneark som CSV først",
+        "unsupportedSheetDetail": "Åbn {fileName} i Excel eller Numbers, eksportér som CSV, og slip filen her.",
+        "unsupportedOtherTitle": "Denne filtype understøttes ikke",
+        "unsupportedOtherDetail": "Slip en mægler-CSV, Westara JSON eller et kontoudtog (CSV, CAMT XML eller ZIP).",
+        "showExportSteps": "Sådan eksporterer du",
+        "dismiss": "Luk"
+      },
+      "laneMismatch": {
+        "bankFile": "Denne fil er et kontoudtog.",
+        "brokerFile": "Denne fil er mægleraktivitet.",
+        "bankDetail": "Udgifter og indtægter hører til under Kontoudtog.",
+        "brokerDetail": "Depothandler hører til under Mægleraktivitet.",
+        "useBank": "Åbn som kontoudtog",
+        "useBroker": "Åbn som mægleraktivitet"
+      }
+    },
+    "api": {
+      "staleAsOf": "Der er allerede gemt en nyere kontantsaldo for denne konto. Bekræft for at overskrive den med denne ældre dato."
+    },
+    "cash": {
+      "staleConfirm": "Der er allerede gemt en nyere kontantsaldo for denne konto. Bekræft for at overskrive den med denne ældre dato.",
+      "staleTitle": "Overskriv en nyere saldo?",
+      "staleCancel": "Behold nyere saldo",
+      "staleForce": "Overskriv",
+      "openingPrevious": "tidligere {amount} € @ {date}"
+    }
+  }
+}

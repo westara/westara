@@ -1,0 +1,1 @@
+UPDATE "budget_entries" SET "entry_kind" = 'variable', "recurrence" = '' WHERE "category" = 'Donations';
