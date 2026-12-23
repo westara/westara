@@ -237,9 +237,8 @@ describe("fixture delete checks", () => {
       ).ok,
     ).toBe(false);
     expect(
-      productionFixtureDeleteHost(
-        `${prod}?options=endpoint%3Dep-example-e2e`,
-      ).ok,
+      productionFixtureDeleteHost(`${prod}?options=endpoint%3Dep-example-e2e`)
+        .ok,
     ).toBe(false);
     expect(productionFixtureDeleteHost("").ok).toBe(false);
     expect(
