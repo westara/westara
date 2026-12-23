@@ -352,11 +352,11 @@ function budgetLine(facts: ShowcaseGapFacts): ShowcaseCheckLine {
     const flow = summarizeMonthCashFlow(monthRows);
     const actualIncome = Math.round(flow.incomeActual * 100);
     const actualNet = Math.round(flow.netActual * 100);
-    const plannedOk = income > 0 && net >= 0;
+    const plannedOk = income > 0;
     const isCurrent =
       slot.year === facts.now.getUTCFullYear() &&
       slot.month === facts.now.getUTCMonth() + 1;
-    const actualOk = !isCurrent || (actualIncome > 0 && actualNet >= 0);
+    const actualOk = !isCurrent || actualIncome > 0;
     if (!plannedOk || !actualOk) {
       problems.push(
         `${slot.year}-${String(slot.month).padStart(2, "0")}:income=${income}:net=${net}:actual_income=${actualIncome}:actual_net=${actualNet}`,

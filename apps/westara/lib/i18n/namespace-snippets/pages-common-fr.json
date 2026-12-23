@@ -763,7 +763,32 @@
       "details": "Données du contrat",
       "notesPlaceholder": "Remarque facultative…",
       "customerNumberHint": "Enregistré — saisissez un nouveau numéro pour le remplacer",
-      "invalidAmount": "Saisissez un montant valide."
+      "invalidAmount": "Saisissez un montant valide.",
+      "found": {
+        "title": "{count, plural, one {# paiement régulier trouvé} other {# paiements réguliers trouvés}}",
+        "perMonth": "par mois",
+        "rowPerMonth": "{amount} par mois",
+        "hint": "Ouvrez une ligne si quelque chose ne va pas",
+        "confirm": "{count, plural, one {Confirmer le contrat} other {Confirmer # contrats}}",
+        "later": "Plus tard",
+        "rejected": "{name} n’est pas un contrat.",
+        "undo": "Annuler",
+        "failedTitle": "Non confirmé",
+        "failedBody": "{count, plural, one {Cela n’a pas fonctionné. La suggestion est toujours là.} other {Cela n’a pas fonctionné. Les # suggestions sont toujours là.}}",
+        "changedBody": "Vos suggestions viennent de changer. Vérifiez-les à nouveau.",
+        "retry": "Réessayer",
+        "done": "{count, plural, one {# contrat confirmé} other {# contrats confirmés}}",
+        "view": "Voir les contrats",
+        "label": "Paiements réguliers",
+        "noneTitle": "Aucun trouvé pour l’instant",
+        "noneBody": "Westara a besoin d’écritures sur 3 mois au moins. Les vôtres vont du {from} au {to}.",
+        "older": "Importer un relevé plus ancien",
+        "every": "{cadence, select, weekly {{amount} chaque semaine} monthly {{amount} chaque mois} quarterly {{amount} tous les trois mois} yearly {{amount} chaque année} other {{amount}}}",
+        "evidence": "{cadence, select, weekly {Westara a trouvé {count} débits à une semaine d’intervalle.} monthly {Westara a trouvé {count} débits à un mois d’intervalle.} quarterly {Westara a trouvé {count} débits à trois mois d’intervalle.} yearly {Westara a trouvé {count} débits à un an d’intervalle.} other {Westara a trouvé {count} débits qui concordent.}}",
+        "rejectHint": "« Pas un contrat » retire {name} de la liste. Les écritures restent.",
+        "reject": "Pas un contrat",
+        "edit": "Modifier le nom ou le montant"
+      }
     },
     "bridge": {
       "description": "Où vous en êtes et vers où cela va",
@@ -1152,7 +1177,7 @@
       "eyebrow": "Souverain",
       "shellDescription": "Un don pour le service",
       "phases": {
-        "donationsOpen": "Dons ouverts",
+        "donationsOpen": "Soutien volontaire ouvert",
         "configureAddresses": "Configurer les adresses"
       },
       "card": {
@@ -1170,7 +1195,39 @@
         "opening": "Ouverture du paiement…",
         "alreadyMonthly": "Vous soutenez déjà chaque mois",
         "endMonthly": "Arrêter le soutien mensuel"
-      }
+      },
+      "intro": {
+        "title": "Soutenir Westara GbR",
+        "description": "L’auto-hébergement fonctionne sans abonnement. Les contributions volontaires en Bitcoin BTC sont privilégiées ; le soutien par carte est facultatif.",
+        "recurringBadge": "Soutien mensuel",
+        "supporterBadge": "Soutien",
+        "supportingSince": "Soutien depuis le {date}"
+      },
+      "unconfigured": {
+        "title": "Aucune option de contribution configurée",
+        "description": "Aucune adresse de contribution n’est configurée sur ce serveur auto-hébergé. Vous pouvez suivre ou soutenir Westara GbR sur GitHub.",
+        "sourceLink": "Ouvrir Westara sur GitHub"
+      },
+      "ownerOnlyStripe": "Seul le propriétaire du foyer peut lancer un soutien par carte pour {household}. Les contributions QR en Bitcoin BTC fonctionnent pour toute personne équipée d’un portefeuille.",
+      "stripeNotConfigured": "Le soutien par carte est activé, mais le paiement n’est pas encore configuré sur ce serveur.",
+      "crypto": {
+        "title": "Contributions en Bitcoin BTC",
+        "preferred": "Préféré",
+        "description": "Scannez le QR avec votre portefeuille : Lightning, Bitcoin BTC on-chain ou Liquid. Sans compte, sans intermédiaire.",
+        "methodsAria": "Méthodes de contribution Bitcoin BTC",
+        "qrAria": "QR code de contribution {label}",
+        "scanHint": "Scannez avec votre portefeuille {label}",
+        "addressLabel": "Adresse {label}",
+        "copied": "Copié",
+        "copyAddress": "Copier l’adresse {label}",
+        "hints": {
+          "lightning": "Privilégié : instantané, frais réduits. Scannez avec n’importe quel portefeuille Lightning.",
+          "bitcoin": "Bitcoin BTC on-chain : vérifiez dans votre portefeuille avant d’envoyer.",
+          "liquid": "Liquid Network : Bitcoin BTC rapide et confidentiel sur une chaîne latérale."
+        }
+      },
+      "legalNotice": "Contribution volontaire à Westara GbR (opérateur commercial). Pas un organisme caritatif, non déductible fiscalement, et aucun reçu fiscal n’est délivré.",
+      "imprintLink": "Mentions légales (Impressum)"
     },
     "settingsAiUsage": {
       "title": "Utilisation de l’IA",
@@ -1289,7 +1346,9 @@
         "desktop": "Ordinateur",
         "phone": "Téléphone",
         "language": "Langue",
-        "close": "Fermer"
+        "close": "Fermer",
+        "sourceCode": "Code source",
+        "licenseAgpl": "Westara · GNU AGPL-3.0-only"
       },
       "accountMenuAria": "Menu du compte de {name}",
       "sessionActive": "Connecté · session active",
@@ -1298,7 +1357,14 @@
       "settings": "Paramètres",
       "signOut": "Se déconnecter",
       "language": "Langue",
-      "sovereignDeployment": "Sovereign"
+      "sovereignDeployment": "Sovereign",
+      "reportIssue": "Signaler un problème",
+      "sovereignBanner": {
+        "title": "Mode auto-hébergé",
+        "body": "Fonctionne sur votre propre serveur. Vos comptes restent dans votre propre base de données.",
+        "supportLink": "Soutenir Westara GbR",
+        "dismissAria": "Fermer la bannière du mode auto-hébergé"
+      }
     },
     "items": {
       "budgetAi": "Aperçus",
@@ -1370,7 +1436,8 @@
       "navAria": "Juridique",
       "privacy": "Confidentialité",
       "imprint": "Mentions légales",
-      "opensInNewTab": "S’ouvre dans un nouvel onglet"
+      "opensInNewTab": "S’ouvre dans un nouvel onglet",
+      "sourceCode": "Code source (AGPL-3.0)"
     },
     "feedback": {
       "ariaLabel": "Donner votre avis"

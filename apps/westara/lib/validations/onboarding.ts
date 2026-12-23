@@ -59,6 +59,9 @@ export const sovereignSetupSchema = z
     email: z.string().email(),
     password: z.string().min(10).max(128),
     displayName: z.string().trim().min(1).max(80),
+    baseCurrency: supportedCurrencySchema.optional(),
+    timezone: ianaTimezoneSchema.optional(),
+    setupToken: z.string().trim().max(256).optional(),
   })
   .strict();
 

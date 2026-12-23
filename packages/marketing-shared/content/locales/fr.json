@@ -299,7 +299,7 @@
   },
   "cookieConsent": {
     "title": "Cookies et mesure d’audience",
-    "body": "Des cookies essentiels pour la langue et l’apparence. Une mesure d’audience facultative (Vercel Web Analytics et Speed Insights) uniquement avec votre accord — elle nous aide à améliorer le site. Détails dans la politique de confidentialité.",
+    "body": "Des cookies essentiels pour la langue et l’apparence. Une mesure d’audience facultative (Vercel Web Analytics et Speed Insights) uniquement avec votre accord — elle nous aide à améliorer le site.",
     "acceptAll": "Tout accepter",
     "essentialOnly": "Essentiels uniquement",
     "privacyLink": "Confidentialité",

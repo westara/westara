@@ -1,5 +1,6 @@
 /** Client-safe household name defaults (signup / Einrichten). */
 
+import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
 import {
   CAPTAIN_LOCALES,
   type CaptainLocale,
@@ -123,7 +124,7 @@ export function resolveOnboardingHouseholdNameToApply(input: {
   const typed = input.householdName?.trim();
   if (typed) return typed;
   const locale = normalizeCaptainLocale(input.locale) ?? "en";
-  const display = input.displayName.trim();
+  const display = givenDisplayName(input.displayName);
   if (display) return formatHouseholdNameDefault(locale, display);
   return HOUSEHOLD_NAME_UNNAMED[locale];
 }

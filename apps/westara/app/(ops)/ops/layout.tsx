@@ -3,6 +3,7 @@ import { getLocale } from "next-intl/server";
 
 import { StandaloneLegalLinks } from "@/components/captain/standalone-legal-links";
 import { OpsShell } from "@/components/ops/ops-shell";
+import { isSovereign } from "@/lib/deployment/mode";
 import { loadOpsLayoutData } from "@/lib/ops/ops-layout-data";
 import { PRODUCT_OPS_ROBOTS } from "@/lib/seo/product-robots-shared";
 
@@ -23,10 +24,12 @@ export default async function OpsLayout({
   return (
     <OpsShell userEmail={userEmail} permissions={permissions}>
       {children}
-      <StandaloneLegalLinks
-        locale={locale}
-        className="standalone-legal-links--consent-clear mt-8"
-      />
+      {isSovereign() ? null : (
+        <StandaloneLegalLinks
+          locale={locale}
+          className="standalone-legal-links--consent-clear mt-8"
+        />
+      )}
     </OpsShell>
   );
 }

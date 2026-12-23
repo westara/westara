@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
+import { Keyboard, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -21,7 +21,10 @@ import {
 import { OpsSupportAccentPill } from "@/components/ops/ops-support-status-mark";
 import { OpsTableFrame } from "@/components/ops/ops-table-frame";
 import { StatusPill } from "@/components/ops/status-pill";
-import { planLabel } from "@/components/ops/tenant-search-ui-shared";
+import {
+  opsTableRowShouldOpen,
+  planLabel,
+} from "@/components/ops/tenant-search-ui-shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -215,20 +218,33 @@ export function OpsSupportQueuePanel() {
         description="In-app Hilfe & Kontakt. First reply within 2 working days."
         backHref="/ops"
         actions={
-          <Button
-            size="sm"
-            variant="outline"
-            className="gap-1.5"
-            disabled={isFetching}
-            aria-label={isFetching ? "Refreshing…" : "Refresh support queue"}
-            onClick={() => void refetch()}
-          >
-            <RefreshCw
-              className={cn("size-3.5", isFetching && "ops-spin")}
-              aria-hidden
-            />
-            Refresh
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="gap-1.5 text-[var(--ops-muted)] hover:text-[var(--ops-fg)]"
+              aria-expanded={helpOpen}
+              onClick={() => setHelpOpen((open) => !open)}
+            >
+              <Keyboard className="size-3.5" aria-hidden />
+              Shortcuts (?)
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5"
+              disabled={isFetching}
+              aria-label={isFetching ? "Refreshing…" : "Refresh support queue"}
+              onClick={() => void refetch()}
+            >
+              <RefreshCw
+                className={cn("size-3.5", isFetching && "ops-spin")}
+                aria-hidden
+              />
+              Refresh
+            </Button>
+          </div>
         }
       />
 
@@ -244,7 +260,7 @@ export function OpsSupportQueuePanel() {
           id="ops-support-search"
           value={draftQuery}
           aria-label="Search tickets"
-          placeholder="Ref, subject, or email"
+          placeholder="Ref, subject, or email (/)"
           className="h-11 sm:h-9 sm:max-w-xs"
           onChange={(event) => setDraftQuery(event.target.value)}
         />
@@ -390,6 +406,7 @@ function SupportQueueTable({
   now: Date;
   view: OpsSupportQueueView;
 }) {
+  const router = useRouter();
   return (
     <OpsTableFrame>
       <Table>
@@ -411,7 +428,22 @@ function SupportQueueTable({
             const who = ticket.name || ticket.email;
             const href = opsSupportTicketPath(ticket.ref, view);
             return (
-              <TableRow key={ticket.ref}>
+              <TableRow
+                key={ticket.ref}
+                tabIndex={0}
+                className="cursor-pointer"
+                aria-label={`Open ${ticket.ref} ${ticket.subject}`}
+                onClick={(event) => {
+                  if (!opsTableRowShouldOpen(event)) return;
+                  router.push(href);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" && event.key !== " ") return;
+                  if (!opsTableRowShouldOpen(event)) return;
+                  event.preventDefault();
+                  router.push(href);
+                }}
+              >
                 <TableCell className="font-mono text-sm">
                   <Link
                     href={href}

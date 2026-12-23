@@ -48,3 +48,19 @@ export async function fetchAccountsSettingsClient(): Promise<
   }
   return data.accounts;
 }
+
+/**
+ * The account as the server sees it now: what is on it, or that nobody knows.
+ * Best effort: null when it cannot be read.
+ */
+export async function readAccountSettingsRow(
+  accountId: string | null,
+): Promise<AccountSettingsRow | null> {
+  if (!accountId) return null;
+  try {
+    const rows = await fetchAccountsSettingsClient();
+    return rows.find((row) => row.id === accountId) ?? null;
+  } catch {
+    return null;
+  }
+}

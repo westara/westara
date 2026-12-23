@@ -1,3 +1,8 @@
+import {
+  givenDisplayName,
+  PLACEHOLDER_DISPLAY_NAME,
+} from "@/lib/captain/profile/placeholder-name-shared";
+
 export type CaptainDisplayIdentityInput = {
   displayName?: string | null;
   name?: string | null;
@@ -18,17 +23,31 @@ export function captainDisplayNameFromEmail(email: string): string {
 /**
  * Single precedence for captain-facing UI:
  * profiles.display_name → users.name → email-derived label.
+ * The "no name yet" marker is not a name, so the email label shows instead.
  */
 export function resolveCaptainDisplayName(
   input: CaptainDisplayIdentityInput,
 ): string {
-  const fromProfile = input.displayName?.trim();
-  if (fromProfile) return fromProfile;
+  return (
+    givenDisplayName(input.displayName) ||
+    givenDisplayName(input.name) ||
+    captainDisplayNameFromEmail(input.email)
+  );
+}
 
-  const fromAuth = input.name?.trim();
-  if (fromAuth) return fromAuth;
-
-  return captainDisplayNameFromEmail(input.email);
+/**
+ * The name to store and to greet with: what the person gave, else the marker.
+ * Never the mailbox, so nobody is greeted as "Info" or "Mm1982".
+ */
+export function storedCaptainDisplayName(input: {
+  displayName?: string | null;
+  name?: string | null;
+}): string {
+  return (
+    givenDisplayName(input.displayName) ||
+    givenDisplayName(input.name) ||
+    PLACEHOLDER_DISPLAY_NAME
+  );
 }
 
 export function captainInitialsFromDisplayName(displayName: string): string {
@@ -45,7 +64,7 @@ export function captainInitials(
   email: string,
   displayName?: string | null,
 ): string {
-  const resolved = displayName?.trim();
+  const resolved = givenDisplayName(displayName);
   if (resolved) return captainInitialsFromDisplayName(resolved);
   return captainInitialsFromEmail(email);
 }

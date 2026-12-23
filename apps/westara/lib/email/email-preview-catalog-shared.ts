@@ -3,7 +3,11 @@
  * Renders the same builders the send paths use — never Resend.
  */
 
-import { assertEmailAssetOrigin } from "@captain/brand-shared";
+import {
+  assertEmailAssetOrigin,
+  SITE_PALETTES,
+  WESTARA_EMAIL_PALETTE,
+} from "@captain/brand-shared";
 
 import {
   applyAuthMailAddress,
@@ -773,8 +777,9 @@ export function renderEmailPreview(input: {
   return null;
 }
 
-/** Inbox chrome around the cream canvas — slightly darker so the card reads. */
-export const EMAIL_PREVIEW_INBOX_CHROME = "#d8d2c4";
+/** Inbox chrome around the mail canvas — one step darker so the card reads. */
+export const EMAIL_PREVIEW_INBOX_CHROME =
+  SITE_PALETTES[WESTARA_EMAIL_PALETTE].light.canvasDeep;
 
 /**
  * Phone iframe padding — percent of the screen so the white card clears

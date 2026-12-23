@@ -26,8 +26,11 @@ export async function POST(request: Request) {
     const personFilter = parseHouseholdPersonFilter(
       new URL(request.url).searchParams.get(HOUSEHOLD_PERSON_QUERY),
     );
-    const rows = await runContractPatternScan(userId, personFilter);
-    return NextResponse.json({ ok: true, rows });
+    const { rows, summary } = await runContractPatternScan(
+      userId,
+      personFilter,
+    );
+    return NextResponse.json({ ok: true, rows, summary });
   } catch (error) {
     const forbidden = mapHouseholdWriteError(error, requestId);
     if (forbidden) return forbidden;

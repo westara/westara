@@ -61,6 +61,8 @@ vi.mock("@/lib/deployment/mode", () => ({
 vi.mock("@/lib/auth/household-invite-email", () => ({
   sendHouseholdInviteEmail: vi.fn(),
   canSendHouseholdInviteEmail: () => true,
+  buildHouseholdInviteUrl: (token: string) =>
+    `https://app.westara.io/invite/${token}`,
 }));
 vi.mock("@/lib/household/access", () => ({
   assertCanManageMembers: vi.fn(async () => "owner"),
@@ -162,7 +164,7 @@ describe("seat checks run under a per-household lock inside the transaction", ()
         email: "new@example.com",
         role: "member",
       }),
-    ).resolves.toEqual({ inviteId: "inv-new" });
+    ).resolves.toEqual({ inviteId: "inv-new", emailSent: true });
     const txOps = ops.filter((op) => op.startsWith("tx:") || op === "quota");
     expect(txOps).toEqual([
       "tx:lock",

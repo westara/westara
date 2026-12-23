@@ -1,7 +1,7 @@
 "use client";
 
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -22,6 +22,7 @@ import { OpsPageTabs } from "@/components/ops/ops-detail-sheet";
 import { OpsEmptyState } from "@/components/ops/ops-empty-state";
 import { OpsErrorCard } from "@/components/ops/ops-error-card";
 import { OpsPageHeader } from "@/components/ops/ops-page-header";
+import { OpsSelect } from "@/components/ops/ops-select";
 import { OpsTableFrame } from "@/components/ops/ops-table-frame";
 import { planLabel } from "@/components/ops/tenant-search-ui-shared";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,7 @@ import {
   type OpsFeedbackDetail,
   type OpsFeedbackFilters,
   type OpsFeedbackListItem,
+  type OpsFeedbackSlaSummary,
   type OpsFeedbackStatus,
   opsFeedbackSentimentOptions,
   opsFeedbackStatusOptions,
@@ -96,28 +98,22 @@ const EMPTY_REPLY_COUNTS: OpsFeedbackReplyCounts = {
   keine: 0,
 };
 
-function hasExtraFilters(filters: FeedbackFilters): boolean {
-  return Boolean(
-    filters.topic ||
-      filters.sentiment ||
-      filters.negativeOnly ||
-      filters.plan ||
-      filters.pagePath ||
-      filters.status ||
-      filters.from ||
-      filters.to ||
-      filters.replyStatus ||
-      filters.replyWish,
-  );
+function countExtraFilters(filters: FeedbackFilters): number {
+  let n = 0;
+  if (filters.topic) n += 1;
+  if (filters.sentiment) n += 1;
+  if (filters.negativeOnly) n += 1;
+  if (filters.plan) n += 1;
+  if (filters.pagePath) n += 1;
+  if (filters.status) n += 1;
+  if (filters.from) n += 1;
+  if (filters.to) n += 1;
+  if (filters.replyStatus) n += 1;
+  if (filters.replyWish) n += 1;
+  return n;
 }
 
-const FEEDBACK_VIEWS = [
-  { id: "website", label: "Inbox Website Form" },
-  { id: "app", label: "Inbox App Feedback" },
-  { id: "votes", label: "Votes" },
-] as const;
-
-type FeedbackView = (typeof FEEDBACK_VIEWS)[number]["id"];
+type FeedbackView = "app" | "website" | "votes";
 
 function feedbackViewHref(view: FeedbackView): string {
   if (view === "votes") return "/ops/feedback?tab=votes";
@@ -223,18 +219,50 @@ export function OpsFeedbackInboxPanel({
     [activeFilters],
   );
 
+  const extraFilterCount = countExtraFilters(activeFilters);
+  const [filtersOpen, setFiltersOpen] = useState(() => extraFilterCount > 0);
+  const showFilters = filtersOpen || extraFilterCount > 0;
+
   const { data, isLoading, error, isFetching } = useQuery({
     queryKey: ["ops-feedback-inbox", queryString],
     queryFn: () =>
       fetchOpsJson<{
         entries: OpsFeedbackListItem[];
+        sla?: OpsFeedbackSlaSummary;
         replyCounts?: OpsFeedbackReplyCounts;
+        contactNewCount?: number;
       }>(`/api/ops/feedback${queryString}`),
     enabled: isCaptains,
   });
 
+  const [websiteNewCountFromChild, setWebsiteNewCountFromChild] = useState<
+    number | undefined
+  >(undefined);
   const entries = useMemo(() => data?.entries ?? [], [data?.entries]);
   const replyCounts = data?.replyCounts ?? EMPTY_REPLY_COUNTS;
+  const appOpenCount = data?.sla?.openCount;
+  const websiteNewCount = websiteNewCountFromChild ?? data?.contactNewCount;
+
+  const feedbackTabs = useMemo(
+    () => [
+      {
+        id: "app" as const,
+        label:
+          appOpenCount != null
+            ? `App feedback ${appOpenCount}`
+            : "App feedback",
+      },
+      {
+        id: "website" as const,
+        label:
+          websiteNewCount != null
+            ? `Website contact ${websiteNewCount}`
+            : "Website contact",
+      },
+      { id: "votes" as const, label: "Votes" },
+    ],
+    [appOpenCount, websiteNewCount],
+  );
 
   const {
     data: detailData,
@@ -421,19 +449,18 @@ export function OpsFeedbackInboxPanel({
         }
       />
 
-      <div className="space-y-2">
-        <OpsPageTabs
-          aria-label="Feedback"
-          tabs={FEEDBACK_VIEWS}
-          activeTab={view}
-          onTabChange={setView}
-        />
-        {tab === "inbox" ? (
-          <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <OpsPageTabs
+            aria-label="Feedback"
+            tabs={feedbackTabs}
+            activeTab={view}
+            onTabChange={setView}
+          />
+          {tab === "inbox" ? (
             <FeedbackAlertPrefs confirmToken={searchParams.get("wa")} />
-            {isCaptains ? <FeedbackRetentionNote /> : null}
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </div>
 
       {tab === "votes" ? (
@@ -450,14 +477,22 @@ export function OpsFeedbackInboxPanel({
             <OpsHelpUsefulStatsPanel embedded />
           </section>
           <section className="space-y-3">
-            <div>
-              <h2 className="text-base font-medium text-[var(--ops-fg)]">
-                Grok
-              </h2>
-              <p className="text-sm text-[var(--ops-muted)]">
-                Thumbs on Ask, Explain, insights, and Übersicht. No captain
-                text.
-              </p>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <h2 className="text-base font-medium text-[var(--ops-fg)]">
+                  Grok
+                </h2>
+                <p className="text-sm text-[var(--ops-muted)]">
+                  Thumbs on Ask, Explain, insights, and Übersicht. No captain
+                  text.
+                </p>
+              </div>
+              <Link
+                href="/ops/ai"
+                className="captain-focus-ring text-sm font-medium text-[var(--ops-fg)] underline-offset-2 hover:underline"
+              >
+                AI routing & models →
+              </Link>
             </div>
             <OpsAiFeedbackPanel />
           </section>
@@ -465,93 +500,212 @@ export function OpsFeedbackInboxPanel({
       ) : null}
 
       {isWebsite ? (
-        <OpsContactInboxPanel embedded canManage={canManage} />
+        <OpsContactInboxPanel
+          embedded
+          canManage={canManage}
+          onNewCount={setWebsiteNewCountFromChild}
+        />
       ) : null}
 
       {isCaptains ? (
         <>
           <form
-            className="flex flex-wrap items-center gap-2"
+            className="space-y-3"
             onSubmit={(event) => {
               event.preventDefault();
               replaceFilters(draftFilters);
             }}
           >
-            <Input
-              value={draftFilters.q}
-              onChange={(event) =>
-                setDraftFilters((prev) => ({
-                  ...prev,
-                  q: event.target.value,
-                }))
-              }
-              placeholder="Message text, not email"
-              aria-label="Message text"
-              className="captain-input h-11 sm:h-10 sm:max-w-xs"
-            />
-            <Button type="submit" size="sm" className="min-h-11 sm:min-h-9">
-              Search
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="min-h-11 sm:min-h-9"
-              onClick={() => {
-                setDraftFilters(DEFAULT_FILTERS);
-                replaceFilters(DEFAULT_FILTERS);
-              }}
-            >
-              Clear
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                value={draftFilters.q}
+                onChange={(event) =>
+                  setDraftFilters((prev) => ({
+                    ...prev,
+                    q: event.target.value,
+                  }))
+                }
+                placeholder="Message text, not email"
+                aria-label="Message text"
+                className="captain-input h-11 sm:h-9 sm:max-w-xs"
+              />
+              <Button type="submit" size="sm" className="min-h-11 sm:min-h-9">
+                Search
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={showFilters ? "secondary" : "outline"}
+                className="min-h-11 gap-1.5 sm:min-h-9"
+                aria-expanded={showFilters}
+                onClick={() => setFiltersOpen((open) => !open)}
+              >
+                <SlidersHorizontal className="size-3.5" aria-hidden />
+                Filters
+                {extraFilterCount > 0 ? (
+                  <span className="rounded-full bg-[var(--ops-accent)]/20 px-1.5 py-0.5 text-[11px] font-medium text-[var(--ops-accent)] tabular-nums">
+                    {extraFilterCount}
+                  </span>
+                ) : null}
+              </Button>
+              {extraFilterCount > 0 || draftFilters.q ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="min-h-11 sm:min-h-9"
+                  onClick={() => {
+                    setDraftFilters(DEFAULT_FILTERS);
+                    replaceFilters(DEFAULT_FILTERS);
+                    setFiltersOpen(false);
+                  }}
+                >
+                  Clear
+                </Button>
+              ) : null}
+            </div>
 
-            <details
-              key={hasExtraFilters(activeFilters) ? "more-open" : "more-shut"}
-              {...(hasExtraFilters(activeFilters) ? { open: true } : {})}
-              className="rounded-md border border-[var(--ops-border)] px-3 py-2"
-            >
-              <summary className="cursor-pointer text-sm text-[var(--ops-fg)]">
-                More filters
-              </summary>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <select
+            {showFilters ? (
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--ops-border)] bg-[var(--ops-panel)] p-3">
+                <OpsSelect<FeedbackFilters["replyStatus"]>
+                  size="sm"
                   value={draftFilters.replyStatus}
-                  onChange={(event) => {
-                    const replyStatus = event.target
-                      .value as FeedbackFilters["replyStatus"];
+                  onValueChange={(replyStatus) => {
                     const next = { ...draftFilters, replyStatus };
                     setDraftFilters(next);
                     replaceFilters(next);
                   }}
-                  className="captain-input captain-focus-ring h-11 text-sm sm:h-10"
                   aria-label="Reply status"
-                >
-                  <option value="">Any reply status</option>
-                  {OPS_FEEDBACK_REPLY_STATUSES.map((status) => (
-                    <option key={status} value={status}>
-                      {REPLY_SCAN_LABELS[status]} · {replyCounts[status]}
-                    </option>
-                  ))}
-                </select>
-                <select
+                  options={[
+                    { value: "", label: "Any reply status" },
+                    ...OPS_FEEDBACK_REPLY_STATUSES.map((status) => ({
+                      value: status,
+                      label: `${REPLY_SCAN_LABELS[status]} · ${replyCounts[status]}`,
+                    })),
+                  ]}
+                />
+                <OpsSelect<FeedbackFilters["replyWish"]>
+                  size="sm"
                   value={draftFilters.replyWish}
-                  onChange={(event) => {
+                  onValueChange={(replyWish) => {
+                    const next = { ...draftFilters, replyWish };
+                    setDraftFilters(next);
+                    replaceFilters(next);
+                  }}
+                  aria-label="Reply asked"
+                  options={[
+                    { value: "", label: "Any reply wish" },
+                    { value: "yes", label: "Asked for a reply" },
+                    { value: "no", label: "No reply asked" },
+                  ]}
+                />
+                <OpsSelect
+                  size="sm"
+                  value={draftFilters.status}
+                  onValueChange={(status) => {
+                    const next = { ...draftFilters, status };
+                    setDraftFilters(next);
+                    replaceFilters(next);
+                  }}
+                  aria-label="Status"
+                  options={[
+                    { value: "", label: "All statuses" },
+                    ...opsFeedbackStatusOptions().map((status) => ({
+                      value: status,
+                      label: OPS_FEEDBACK_STATUS_LABELS[status],
+                    })),
+                  ]}
+                />
+                <OpsSelect
+                  size="sm"
+                  value={draftFilters.topic}
+                  onValueChange={(topic) => {
+                    const next = { ...draftFilters, topic };
+                    setDraftFilters(next);
+                    replaceFilters(next);
+                  }}
+                  aria-label="Topic"
+                  options={[
+                    { value: "", label: "All topics" },
+                    ...opsFeedbackTopicOptions().map((topic) => ({
+                      value: topic,
+                      label: OPS_FEEDBACK_TOPIC_LABELS[topic],
+                    })),
+                  ]}
+                />
+                <OpsSelect
+                  size="sm"
+                  value={draftFilters.sentiment}
+                  onValueChange={(sentiment) => {
                     const next = {
                       ...draftFilters,
-                      replyWish: event.target
-                        .value as FeedbackFilters["replyWish"],
+                      sentiment,
+                      negativeOnly: false,
                     };
                     setDraftFilters(next);
                     replaceFilters(next);
                   }}
-                  className="captain-input captain-focus-ring h-11 text-sm sm:h-10"
-                  aria-label="Reply asked"
-                >
-                  <option value="">Any reply wish</option>
-                  <option value="yes">Asked for a reply</option>
-                  <option value="no">No reply asked</option>
-                </select>
-                <label className="flex min-h-11 items-center gap-2 px-1 text-sm text-[var(--ops-fg)] sm:min-h-10">
+                  aria-label="Sentiment"
+                  options={[
+                    { value: "", label: "All sentiment" },
+                    ...opsFeedbackSentimentOptions().map((sentiment) => ({
+                      value: sentiment,
+                      label: sentiment,
+                    })),
+                  ]}
+                />
+                <OpsSelect
+                  size="sm"
+                  value={draftFilters.plan}
+                  onValueChange={(plan) => {
+                    const next = { ...draftFilters, plan };
+                    setDraftFilters(next);
+                    replaceFilters(next);
+                  }}
+                  aria-label="Tariff"
+                  options={[
+                    { value: "", label: "All tariffs" },
+                    ...OPS_FEEDBACK_PLAN_FILTERS.map((plan) => ({
+                      value: plan,
+                      label: OPS_FEEDBACK_PLAN_FILTER_LABELS[plan],
+                    })),
+                  ]}
+                />
+                <Input
+                  value={draftFilters.pagePath}
+                  onChange={(event) =>
+                    setDraftFilters((prev) => ({
+                      ...prev,
+                      pagePath: event.target.value,
+                    }))
+                  }
+                  placeholder="Page path"
+                  aria-label="Page path"
+                  className="captain-input h-10 sm:h-9 sm:max-w-[12rem]"
+                />
+                <LocaleDateInput
+                  value={draftFilters.from}
+                  onChange={(from) => {
+                    const next = { ...draftFilters, from };
+                    setDraftFilters(next);
+                    replaceFilters(next);
+                  }}
+                  className="h-10 rounded-md border border-input bg-transparent px-2.5 text-sm sm:h-9"
+                  wrapperClassName="w-[11.25rem] shrink-0"
+                  aria-label="From date"
+                />
+                <LocaleDateInput
+                  value={draftFilters.to}
+                  onChange={(to) => {
+                    const next = { ...draftFilters, to };
+                    setDraftFilters(next);
+                    replaceFilters(next);
+                  }}
+                  className="h-10 rounded-md border border-input bg-transparent px-2.5 text-sm sm:h-9"
+                  wrapperClassName="w-[11.25rem] shrink-0"
+                  aria-label="To date"
+                />
+                <label className="flex min-h-10 items-center gap-2 px-1 text-sm text-[var(--ops-fg)] sm:min-h-9">
                   <input
                     type="checkbox"
                     className="size-4 rounded border-input"
@@ -568,117 +722,8 @@ export function OpsFeedbackInboxPanel({
                   />
                   Negative only
                 </label>
-                <select
-                  value={draftFilters.status}
-                  onChange={(event) => {
-                    const next = {
-                      ...draftFilters,
-                      status: event.target.value,
-                    };
-                    setDraftFilters(next);
-                    replaceFilters(next);
-                  }}
-                  className="captain-input captain-focus-ring h-11 text-sm sm:h-10"
-                  aria-label="Status"
-                >
-                  <option value="">All statuses</option>
-                  {opsFeedbackStatusOptions().map((status) => (
-                    <option key={status} value={status}>
-                      {OPS_FEEDBACK_STATUS_LABELS[status]}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={draftFilters.topic}
-                  onChange={(event) => {
-                    const next = { ...draftFilters, topic: event.target.value };
-                    setDraftFilters(next);
-                    replaceFilters(next);
-                  }}
-                  className="captain-input captain-focus-ring h-11 text-sm sm:h-10"
-                  aria-label="Topic"
-                >
-                  <option value="">All topics</option>
-                  {opsFeedbackTopicOptions().map((topic) => (
-                    <option key={topic} value={topic}>
-                      {OPS_FEEDBACK_TOPIC_LABELS[topic]}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={draftFilters.sentiment}
-                  onChange={(event) => {
-                    const next = {
-                      ...draftFilters,
-                      sentiment: event.target.value,
-                      negativeOnly: false,
-                    };
-                    setDraftFilters(next);
-                    replaceFilters(next);
-                  }}
-                  className="captain-input captain-focus-ring h-11 text-sm sm:h-10"
-                  aria-label="Sentiment"
-                >
-                  <option value="">All sentiment</option>
-                  {opsFeedbackSentimentOptions().map((sentiment) => (
-                    <option key={sentiment} value={sentiment}>
-                      {sentiment}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={draftFilters.plan}
-                  onChange={(event) => {
-                    const next = { ...draftFilters, plan: event.target.value };
-                    setDraftFilters(next);
-                    replaceFilters(next);
-                  }}
-                  className="captain-input captain-focus-ring h-11 text-sm sm:h-10"
-                  aria-label="Tariff"
-                >
-                  <option value="">All tariffs</option>
-                  {OPS_FEEDBACK_PLAN_FILTERS.map((plan) => (
-                    <option key={plan} value={plan}>
-                      {OPS_FEEDBACK_PLAN_FILTER_LABELS[plan]}
-                    </option>
-                  ))}
-                </select>
-                <Input
-                  value={draftFilters.pagePath}
-                  onChange={(event) =>
-                    setDraftFilters((prev) => ({
-                      ...prev,
-                      pagePath: event.target.value,
-                    }))
-                  }
-                  placeholder="Page path"
-                  aria-label="Page path"
-                  className="captain-input h-11 sm:h-10 sm:max-w-[12rem]"
-                />
-                <LocaleDateInput
-                  value={draftFilters.from}
-                  onChange={(from) => {
-                    const next = { ...draftFilters, from };
-                    setDraftFilters(next);
-                    replaceFilters(next);
-                  }}
-                  className="h-11 rounded-md border border-input bg-transparent px-2.5 text-sm sm:h-10"
-                  wrapperClassName="w-[11.25rem] shrink-0"
-                  aria-label="From date"
-                />
-                <LocaleDateInput
-                  value={draftFilters.to}
-                  onChange={(to) => {
-                    const next = { ...draftFilters, to };
-                    setDraftFilters(next);
-                    replaceFilters(next);
-                  }}
-                  className="h-11 rounded-md border border-input bg-transparent px-2.5 text-sm sm:h-10"
-                  wrapperClassName="w-[11.25rem] shrink-0"
-                  aria-label="To date"
-                />
               </div>
-            </details>
+            ) : null}
           </form>
 
           {error ? (
@@ -774,6 +819,8 @@ export function OpsFeedbackInboxPanel({
               Loading…
             </p>
           ) : null}
+
+          <FeedbackRetentionNote />
 
           <FeedbackDetailSheet
             open={sheetOpen}

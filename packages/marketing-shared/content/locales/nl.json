@@ -299,7 +299,7 @@
   },
   "cookieConsent": {
     "title": "Cookies en analyse",
-    "body": "Noodzakelijke cookies voor taal en weergave. Optionele analyse (Vercel Web Analytics en Speed Insights) alleen met uw toestemming — die helpt ons de site te verbeteren. Bijzonderheden staan in het privacybeleid.",
+    "body": "Noodzakelijke cookies voor taal en weergave. Optionele analyse (Vercel Web Analytics en Speed Insights) alleen met uw toestemming — die helpt ons de site te verbeteren.",
     "acceptAll": "Alles accepteren",
     "essentialOnly": "Alleen noodzakelijk",
     "privacyLink": "Privacy",

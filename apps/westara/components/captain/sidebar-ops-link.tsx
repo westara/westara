@@ -11,6 +11,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useOptionalDeploymentRuntime } from "@/providers/deployment-provider";
 
 type SidebarOpsLinkProps = {
   isCollapsed: boolean;
@@ -19,6 +20,9 @@ type SidebarOpsLinkProps = {
 export function SidebarOpsLink({ isCollapsed }: SidebarOpsLinkProps) {
   const pathname = usePathname();
   const tItems = useTranslations("nav.items");
+  const isSovereign = useOptionalDeploymentRuntime()?.mode === "sovereign";
+
+  if (isSovereign) return null;
 
   const label = tItems("ops");
   const isActive =

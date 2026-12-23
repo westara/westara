@@ -3204,10 +3204,10 @@
     "supportedFormatsLink": "Unterstützte Formate",
     "supportedFormatsAria": "Unterstützte Kontoauszug-Formate",
     "uploadAria": "Kontoauszug hochladen",
-    "dragDropHint": "Bank-Export-Datei hierher ziehen · max. 500 Zeilen",
+    "dragDropHint": "Bank-Export-Datei hierher ziehen",
     "dropzoneTitle": "Datei hier ablegen",
     "dropzoneSubtitle": "Format wird automatisch erkannt",
-    "dropzoneFormatLine": "CSV oder CAMT · max. 500 Zeilen",
+    "dropzoneFormatLine": "CSV oder CAMT · max. {max} Zeilen",
     "dropzoneLoading": "Wird analysiert…",
     "parseErrorTitle": "Datei konnte nicht gelesen werden",
     "chooseCsv": "Datei wählen",
@@ -3253,7 +3253,10 @@
         "amount": "Ohne Betrag",
         "duplicate": "Duplikat",
         "openBanking": "Schon von Holen",
-        "visibleRow": "Schon vorhanden · gleicher Tag und Betrag"
+        "visibleRow": "Schon vorhanden · gleicher Tag und Betrag",
+        "duplicateMatched": "Schon gespeichert · {date}, {amount}",
+        "openBankingMatched": "Schon von Holen · {date}, {amount}",
+        "visibleRowMatched": "Schon gespeichert · {date}, {amount}"
       }
     },
     "merge": {
@@ -3370,7 +3373,8 @@
       "softSkipCount": "{count, plural, one {# davon übersprungen: Buchung mit gleichem Tag und Betrag schon vorhanden} other {# davon übersprungen: Buchungen mit gleichem Tag und Betrag schon vorhanden}}",
       "linkCount": "{count, plural, one {# vorhandene Buchung wird mit dem Kontoauszug verknüpft} other {# vorhandene Buchungen werden mit dem Kontoauszug verknüpft}}",
       "crossAccountWarning": "{count, plural, one {# Zeile gibt es möglicherweise schon auf {account} (gleiches Datum, Betrag, Verwendungszweck)} other {# Zeilen gibt es möglicherweise schon auf {account} (gleiches Datum, Betrag, Verwendungszweck)}}",
-      "crossAccountMeHint": "Konten anderer Haushaltsmitglieder werden in dieser Ansicht nicht geprüft"
+      "crossAccountMeHint": "Konten anderer Haushaltsmitglieder werden in dieser Ansicht nicht geprüft",
+      "takesBalance": "Den Kontostand übernimmt Westara beim Speichern mit."
     },
     "captainsAdvice": "Hinweis",
     "chartSpent": "Ausgegeben",
@@ -3456,7 +3460,8 @@
       "readingCsv": "Lese Datei…",
       "parsing": "Parse…",
       "processingInBrowser": "Verarbeite im Browser…",
-      "refiningGrok": "Verfeinere Kategorien mit Grok…"
+      "refiningGrok": "Verfeinere Kategorien mit Grok…",
+      "openingPreview": "Import-Vorschau wird geöffnet…"
     },
     "camt": {
       "corruptedFile": "CAMT-Datei konnte nicht gelesen werden. Das Archiv oder die XML-Datei ist möglicherweise beschädigt.",
@@ -3513,7 +3518,9 @@
       "openingLabel": "Anfangssaldo",
       "closingLabel": "Endsaldo",
       "manualBalancesHint": "Optional — beide eingeben, um dieselbe Auszug-Prüfung zu nutzen, wenn Salden in der Datei fehlen. Speichern bleibt immer möglich.",
-      "gapPlainLine": "Bankauszug {period}: Differenz {delta} — Anfang + Umsätze ≠ Endsaldo"
+      "gapPlainLine": "Bankauszug {period}: Differenz {delta} — Anfang + Umsätze ≠ Endsaldo",
+      "printedLabel": "Kontostand laut Bank",
+      "printedOn": "am {date}"
     },
     "habit": {
       "neverImported": "Importiere einen Kontoauszug, um Istwerte aktuell zu halten — jedes unterstützte Format",
@@ -3546,7 +3553,101 @@
     },
     "insightsToggle": "Einblicke",
     "insightsToggleAria": "Diagramme und KI-Hinweise ein- oder ausblenden",
-    "insightsSummary": "Diagramme und KI-Hinweise"
+    "insightsSummary": "Diagramme und KI-Hinweise",
+    "readProblem": {
+      "empty": {
+        "title": "Diese Datei ist leer",
+        "body": "Lade die Umsätze bei deiner Bank noch einmal herunter."
+      },
+      "no_table": {
+        "title": "In dieser Datei steht keine Umsatzliste",
+        "body": "Westara braucht eine Zeile mit Spaltennamen, zum Beispiel Datum, Empfänger und Betrag. Oft hilft es, bei der Bank „CSV“ oder „CAMT“ statt „Excel“ zu wählen."
+      },
+      "no_amount": {
+        "title": "In dieser Datei fehlt die Spalte mit dem Betrag",
+        "body": "Westara hat das Datum gefunden, aber keinen Betrag. Oft hilft es, bei der Bank „CSV“ oder „CAMT“ statt „Excel“ zu wählen."
+      },
+      "no_date": {
+        "title": "In dieser Datei fehlt das Datum",
+        "body": "Westara hat den Betrag gefunden, aber kein lesbares Datum. Oft hilft es, bei der Bank „CSV“ oder „CAMT“ statt „Excel“ zu wählen."
+      },
+      "no_rows": {
+        "title": "In dieser Datei stehen keine Umsätze",
+        "body": "Die Datei ist lesbar, aber leer. Wähle bei deiner Bank einen längeren Zeitraum."
+      },
+      "no_amount_values": {
+        "title": "Die Beträge in dieser Datei sind nicht lesbar",
+        "body": "Die Spalte ist da, aber Westara erkennt darin keinen Betrag. Melde uns das Format, damit wir es prüfen."
+      },
+      "corrupted": {
+        "title": "Diese Datei ist beschädigt",
+        "body": "Lade sie bei deiner Bank noch einmal herunter und versuche es erneut."
+      },
+      "broker_file": {
+        "title": "Das sind Depotumsätze",
+        "body": "Hier geht es um dein Konto. Importiere diese Datei unter Depotumsätze."
+      },
+      "wrong_type": {
+        "title": "Diesen Dateityp kann Westara nicht lesen",
+        "body": "Wähle bei deiner Bank „CSV“ oder „CAMT“ statt PDF oder Excel."
+      },
+      "chooseOther": "Andere Datei wählen",
+      "reportTitle": "Format melden",
+      "reportHint": "Nur die Spaltennamen, keine Umsätze",
+      "reportBody": "Westara kann die Datei meiner Bank nicht lesen.\n\nMeine Bank: \nSpaltennamen: {columns}"
+    },
+    "fileGuide": {
+      "title": "So bekommst du die richtige Datei",
+      "hint": "In drei Schritten",
+      "step1": "Öffne im Online-Banking die Umsätze deines Kontos.",
+      "step2": "Exportiere sie als CSV oder CAMT, nicht als PDF oder Excel.",
+      "step3": "Wähle die Datei hier aus. Du musst nichts darin ändern.",
+      "banks": "Westara erkennt: {banks}.",
+      "other": "Andere Banken gehen auch, wenn die Datei Spalten für Datum, Empfänger und Betrag hat."
+    },
+    "leftOut": {
+      "unread": "Ohne lesbaren Betrag, nicht dabei: {count}",
+      "pending": "Von der Bank nur vorgemerkt, nicht dabei: {count}",
+      "otherList": "Aus einer zweiten Umsatzliste, nicht dabei: {count}. Exportiere diese Liste als eigene Datei."
+    },
+    "saved": {
+      "title": "{count, plural, one {# Buchung gespeichert} other {# Buchungen gespeichert}}",
+      "titleNone": "Keine neuen Buchungen",
+      "titleFailed": "Nichts gespeichert",
+      "titleBalance": "Kontostand gespeichert",
+      "range": "{account}, {from} bis {to}",
+      "balanceOn": "Kontostand am {date}",
+      "fromBankFile": "Aus deiner {bank}-Datei übernommen",
+      "fromFile": "Aus deiner Datei übernommen",
+      "change": "Ändern",
+      "cancel": "Abbrechen",
+      "entered": "Von dir eingetragen",
+      "kept": "Bleibt so",
+      "keptOlder": "{days, plural, one {Bleibt so. Deine Datei ist einen Tag älter.} other {Bleibt so. Deine Datei ist # Tage älter.}}",
+      "keptSame": "Stimmt mit deiner Datei überein",
+      "keptOther": "Bleibt so. In deiner Datei stehen {amount}.",
+      "keptComputed": "Berechnet aus deinem Kontostand vom {date} und den Buchungen danach",
+      "negative": "Zählt als Minus zu deinem Vermögen",
+      "restore": "Zurück auf {amount} vom {date}",
+      "askBody": "In deiner Datei steht kein Kontostand. Trag ihn ein, dann kennt Westara auch dein Vermögen.",
+      "failedLabel": "Kontostand",
+      "failedTitle": "Nicht gespeichert",
+      "failedBody": "{count, plural, one {Deine Buchung ist da. Nur der Kontostand fehlt noch.} other {Deine # Buchungen sind da. Nur der Kontostand fehlt noch.}}",
+      "retry": "Noch einmal versuchen",
+      "savedHeading": "Gespeichert",
+      "bookings": "{count, plural, one {# Buchung} other {# Buchungen}}",
+      "categorized": "Einer Kategorie zugeordnet",
+      "categorizedOf": "{done} von {total}",
+      "replaced": "{count, plural, one {# frühere Buchung aus einem Import ersetzt} other {# frühere Buchungen aus einem Import ersetzt}}",
+      "linked": "{count, plural, one {Mit einer vorhandenen Buchung verknüpft} other {Mit # vorhandenen Buchungen verknüpft}}",
+      "toOverview": "Zur Übersicht",
+      "viewBookings": "Buchungen ansehen",
+      "recurring": "Regelmäßige Zahlungen",
+      "recurringConfirm": "Bestätigst du auf der Übersicht",
+      "recurringFound": "{count} gefunden",
+      "recurringNone": "Noch keine",
+      "recurringNeeds": "Dafür braucht Westara Buchungen aus mindestens 3 Monaten"
+    }
   },
   "bankAis": {
     "title": "Open Banking",
@@ -4431,6 +4532,25 @@
       "pdfFailed": "PDF-Export fehlgeschlagen",
       "csvExported": "Konten exportiert",
       "csvExportedDescription": "{count} Konten"
+    },
+    "balance": {
+      "unknown": "Unbekannt",
+      "enter": "Kontostand eintragen",
+      "enterFor": "Kontostand eintragen: {name}",
+      "save": "Kontostand speichern",
+      "saveFailed": "Der Kontostand wurde nicht gespeichert. Versuch es noch einmal.",
+      "later": "Später eintragen",
+      "fieldToday": "Kontostand heute, {date}",
+      "fieldOn": "Kontostand am {date}",
+      "sheetTitle": "Was ist heute auf dem Konto?",
+      "sheetHint": "Trag den Kontostand ein, dann kennt Westara auch dein Vermögen.",
+      "invalid": "Trag einen Betrag ein, zum Beispiel 1250",
+      "wealthLabel": "Dein Vermögen",
+      "wealthUnknown": "Noch unbekannt",
+      "wealthUnknownBody": "{count, plural, one {Eine Buchung ist da, der Kontostand fehlt} other {# Buchungen sind da, der Kontostand fehlt}}",
+      "wealthWithout": "{count, plural, one {Ohne {name}, dort fehlt der Kontostand} other {Ohne # Konten, dort fehlt der Kontostand}}",
+      "rowMeta": "{count, plural, one {# Buchung, {date}} other {# Buchungen bis {date}}}",
+      "asOf": "{count, plural, one {# Konto, Stand {date}} other {# Konten, Stand {date}}}"
     }
   },
   "instrumentSetup": {

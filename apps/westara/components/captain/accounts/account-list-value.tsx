@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   FormattedAmount,
   FormattedNumericText,
@@ -96,6 +98,20 @@ export function AccountListValue({
   linkedHomeFxMissing?: boolean;
 }) {
   const copy = useAccountsCopy();
+  const tBalance = useTranslations("accounts.balance");
+  if (row.balanceMissing) {
+    return (
+      <span
+        className={cn(
+          "text-muted-foreground",
+          className,
+          "font-sans font-normal",
+        )}
+      >
+        {tBalance("unknown")}
+      </span>
+    );
+  }
   if (isReceivableAccountType(row.accountType) && row.receivable) {
     const view = row.receivable;
     const baseAmount = view.openBalanceBase;

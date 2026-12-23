@@ -299,7 +299,7 @@
   },
   "cookieConsent": {
     "title": "Cookies y analítica",
-    "body": "Cookies esenciales para el idioma y la apariencia. La analítica opcional (Vercel Web Analytics y Speed Insights) solo se activa con su consentimiento y nos ayuda a mejorar el sitio. Detalles en la política de privacidad.",
+    "body": "Cookies esenciales para el idioma y la apariencia. La analítica opcional (Vercel Web Analytics y Speed Insights) solo se activa con su consentimiento y nos ayuda a mejorar el sitio.",
     "acceptAll": "Aceptar todo",
     "essentialOnly": "Solo esenciales",
     "privacyLink": "Privacidad",

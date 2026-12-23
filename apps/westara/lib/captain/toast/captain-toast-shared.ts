@@ -95,6 +95,8 @@ export function captainToastShouldSwallowLeave(args: {
 /** Stable Sonner ids so re-pushes replace instead of stacking. */
 export const CAPTAIN_TOAST_ID = {
   undo: "captain-undo",
+  /** „Noch nichts gespeichert“ over a bank file that waits for its save. */
+  bankImportUnsaved: "captain-bank-import-unsaved",
 } as const;
 
 /** Max concurrent toasts in the viewport. */

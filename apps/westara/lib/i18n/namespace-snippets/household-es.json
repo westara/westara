@@ -266,7 +266,12 @@
       "send": "Enviar invitación",
       "expires": "caduca",
       "revokeAria": "Revocar invitación",
-      "empty": "Aún no hay invitaciones pendientes"
+      "empty": "Aún no hay invitaciones pendientes",
+      "linkReadyTitle": "Enlace de invitación listo para {email}",
+      "linkOnlyTitle": "Comparta este enlace de invitación con {email}",
+      "linkOnceHint": "Se muestra una sola vez. Compártalo en privado: la persona podrá crear su contraseña y unirse directamente.",
+      "copyLink": "Copiar enlace",
+      "linkCopied": "Copiado"
     },
     "nav": {
       "ariaLabel": "Secciones del hogar",
@@ -307,7 +312,9 @@
       "ownershipTransferred": "Propiedad transferida",
       "deleted": "Hogar disuelto",
       "sharingEnded": "Uso compartido terminado",
-      "illiquidUpdated": "Casa y bienes updated"
+      "illiquidUpdated": "Casa y bienes updated",
+      "inviteLinkCreated": "Enlace de invitación creado",
+      "inviteLinkCopied": "Enlace de invitación copiado"
     },
     "common": {
       "unlimited": "Ilimitado",

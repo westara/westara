@@ -3551,6 +3551,25 @@
       "pdfFailed": "PDF-eksport mislykkedes",
       "csvExported": "Konti eksporteret",
       "csvExportedDescription": "{count} konti"
+    },
+    "balance": {
+      "unknown": "Ukendt",
+      "enter": "Indtast saldo",
+      "enterFor": "Indtast saldo: {name}",
+      "save": "Gem saldo",
+      "saveFailed": "Saldoen blev ikke gemt. Prøv igen.",
+      "later": "Indtast senere",
+      "fieldToday": "Saldo i dag, {date}",
+      "fieldOn": "Saldo den {date}",
+      "sheetTitle": "Hvad står der på kontoen i dag?",
+      "sheetHint": "Indtast saldoen, så kender Westara også din formue.",
+      "invalid": "Indtast et beløb, for eksempel 1250",
+      "wealthLabel": "Din formue",
+      "wealthUnknown": "Endnu ukendt",
+      "wealthUnknownBody": "{count, plural, one {Én postering er på plads, saldoen mangler} other {# posteringer er på plads, saldoen mangler}}",
+      "wealthWithout": "{count, plural, one {Uden {name}, saldoen mangler} other {Uden # konti, saldoen mangler}}",
+      "rowMeta": "{count, plural, one {# postering, {date}} other {# posteringer til og med {date}}}",
+      "asOf": "{count, plural, one {# konto, pr. {date}} other {# konti, pr. {date}}}"
     }
   },
   "bankCsv": {
@@ -3638,10 +3657,10 @@
     "supportedFormatsLink": "Understøttede formater",
     "supportedFormatsAria": "Understøttede kontoudtogsformater",
     "uploadAria": "Upload kontoudtog",
-    "dragDropHint": "Træk og slip en bankeksport her · max 500 rækker",
+    "dragDropHint": "Træk og slip en bankeksport her",
     "dropzoneTitle": "Slip filen her",
     "dropzoneSubtitle": "Vi genkender formatet automatisk",
-    "dropzoneFormatLine": "CSV eller CAMT · op til 500 rækker",
+    "dropzoneFormatLine": "CSV eller CAMT · op til {max} rækker",
     "dropzoneLoading": "Analyserer…",
     "parseErrorTitle": "Kunne ikke læse filen",
     "chooseCsv": "Vælg fil",
@@ -3687,7 +3706,10 @@
         "amount": "Intet beløb",
         "duplicate": "Dublet",
         "openBanking": "Open Banking",
-        "visibleRow": "Findes allerede · samme dag og beløb"
+        "visibleRow": "Findes allerede · samme dag og beløb",
+        "duplicateMatched": "Allerede gemt · {date}, {amount}",
+        "openBankingMatched": "Open Banking · {date}, {amount}",
+        "visibleRowMatched": "Allerede gemt · {date}, {amount}"
       }
     },
     "merge": {
@@ -3804,7 +3826,8 @@
       "softSkipCount": "{count, plural, one {# af dem springes over: en postering med samme dag og beløb findes allerede} other {# af dem springes over: posteringer med samme dag og beløb findes allerede}}",
       "linkCount": "{count, plural, one {# eksisterende postering knyttes til kontoudtoget} other {# eksisterende posteringer knyttes til kontoudtoget}}",
       "crossAccountWarning": "{count, plural, one {# linje findes muligvis allerede på {account} (samme dato, beløb og tekst)} other {# linjer findes muligvis allerede på {account} (samme dato, beløb og tekst)}}",
-      "crossAccountMeHint": "Andre husstandsmedlemmers konti tjekkes ikke i denne visning"
+      "crossAccountMeHint": "Andre husstandsmedlemmers konti tjekkes ikke i denne visning",
+      "takesBalance": "Westara overtager saldoen, når du gemmer."
     },
     "captainsAdvice": "Råd",
     "chartSpent": "Brugt",
@@ -3820,7 +3843,8 @@
       "readingCsv": "Læser fil…",
       "parsing": "Læser…",
       "processingInBrowser": "Behandler i browseren…",
-      "refiningGrok": "Finjusterer kategorier med Grok…"
+      "refiningGrok": "Finjusterer kategorier med Grok…",
+      "openingPreview": "Åbner importvisning…"
     },
     "camt": {
       "corruptedFile": "Kunne ikke læse CAMT-filen. Arkivet eller XML kan være beskadiget.",
@@ -3877,7 +3901,9 @@
       "openingLabel": "Startsaldo",
       "closingLabel": "Slutsaldo",
       "manualBalancesHint": "Valgfrit — indtast begge for at køre samme udtogstjek, når saldi mangler i filen. Blokerer aldrig gem.",
-      "gapPlainLine": "Kontoudtog {period}: afvigelse {delta} — start + transaktioner ≠ slut"
+      "gapPlainLine": "Kontoudtog {period}: afvigelse {delta} — start + transaktioner ≠ slut",
+      "printedLabel": "Saldo ifølge banken",
+      "printedOn": "den {date}"
     },
     "habit": {
       "neverImported": "Importér et kontoudtog for at holde Faktisk ajour — ethvert understøttet format",
@@ -3910,7 +3936,101 @@
     },
     "insightsToggle": "Indsigter",
     "insightsToggleAria": "Vis eller skjul diagrammer og AI-noter",
-    "insightsSummary": "Diagrammer og AI-noter"
+    "insightsSummary": "Diagrammer og AI-noter",
+    "readProblem": {
+      "empty": {
+        "title": "Filen er tom",
+        "body": "Hent posteringerne hos din bank en gang til."
+      },
+      "no_table": {
+        "title": "Der er ingen liste med posteringer i filen",
+        "body": "Westara skal bruge en linje med kolonnenavne, for eksempel dato, modtager og beløb. Det hjælper ofte at vælge “CSV” eller “CAMT” i stedet for “Excel” hos banken."
+      },
+      "no_amount": {
+        "title": "Kolonnen med beløbet mangler i filen",
+        "body": "Westara har fundet datoen, men intet beløb. Det hjælper ofte at vælge “CSV” eller “CAMT” i stedet for “Excel” hos banken."
+      },
+      "no_date": {
+        "title": "Datoen mangler i filen",
+        "body": "Westara har fundet beløbet, men ingen læsbar dato. Det hjælper ofte at vælge “CSV” eller “CAMT” i stedet for “Excel” hos banken."
+      },
+      "no_rows": {
+        "title": "Der er ingen posteringer i filen",
+        "body": "Filen kan læses, men den er tom. Vælg en længere periode hos din bank."
+      },
+      "no_amount_values": {
+        "title": "Beløbene i filen kan ikke læses",
+        "body": "Kolonnen er der, men Westara genkender intet beløb i den. Indberet formatet, så vi kan tjekke det."
+      },
+      "corrupted": {
+        "title": "Filen er beskadiget",
+        "body": "Hent den hos din bank en gang til, og prøv igen."
+      },
+      "broker_file": {
+        "title": "Det er værdipapirhandler",
+        "body": "Denne import er til din bankkonto. Importér filen under værdipapirhandler."
+      },
+      "wrong_type": {
+        "title": "Westara kan ikke læse denne filtype",
+        "body": "Vælg “CSV” eller “CAMT” i stedet for PDF eller Excel hos din bank."
+      },
+      "chooseOther": "Vælg en anden fil",
+      "reportTitle": "Indberet formatet",
+      "reportHint": "Kun kolonnenavne, ingen posteringer",
+      "reportBody": "Westara kan ikke læse filen fra min bank.\n\nMin bank: \nKolonnenavne: {columns}"
+    },
+    "fileGuide": {
+      "title": "Sådan får du den rigtige fil",
+      "hint": "I tre trin",
+      "step1": "Åbn posteringerne på din konto i netbanken.",
+      "step2": "Eksportér dem som CSV eller CAMT, ikke som PDF eller Excel.",
+      "step3": "Vælg filen her. Du skal ikke ændre noget i den.",
+      "banks": "Westara genkender: {banks}.",
+      "other": "Andre banker virker også, hvis filen har kolonner til dato, modtager og beløb."
+    },
+    "leftOut": {
+      "unread": "Uden læsbart beløb, ikke med: {count}",
+      "pending": "Kun varslet af banken, ikke med: {count}",
+      "otherList": "Fra en anden liste med posteringer, ikke med: {count}. Eksportér den liste som sin egen fil."
+    },
+    "saved": {
+      "title": "{count, plural, one {# postering gemt} other {# posteringer gemt}}",
+      "titleNone": "Ingen nye posteringer",
+      "titleFailed": "Intet gemt",
+      "titleBalance": "Saldo gemt",
+      "range": "{account}, {from} til {to}",
+      "balanceOn": "Saldo den {date}",
+      "fromBankFile": "Hentet fra din {bank}-fil",
+      "fromFile": "Hentet fra din fil",
+      "change": "Ret",
+      "cancel": "Annuller",
+      "entered": "Indtastet af dig",
+      "kept": "Uændret",
+      "keptOlder": "{days, plural, one {Uændret. Din fil er én dag ældre.} other {Uændret. Din fil er # dage ældre.}}",
+      "keptSame": "Stemmer med din fil",
+      "keptOther": "Uændret. I din fil står der {amount}.",
+      "keptComputed": "Beregnet ud fra din saldo den {date} og posteringerne derefter",
+      "negative": "Tæller som minus i din formue",
+      "restore": "Tilbage til {amount} fra {date}",
+      "askBody": "Der står ingen saldo i din fil. Indtast den, så kender Westara også din formue.",
+      "failedLabel": "Saldo",
+      "failedTitle": "Ikke gemt",
+      "failedBody": "{count, plural, one {Din postering er på plads. Kun saldoen mangler.} other {Dine # posteringer er på plads. Kun saldoen mangler.}}",
+      "retry": "Prøv igen",
+      "savedHeading": "Gemt",
+      "bookings": "{count, plural, one {# postering} other {# posteringer}}",
+      "categorized": "Har fået en kategori",
+      "categorizedOf": "{done} af {total}",
+      "replaced": "{count, plural, one {# tidligere importeret postering erstattet} other {# tidligere importerede posteringer erstattet}}",
+      "linked": "{count, plural, one {Knyttet til en eksisterende postering} other {Knyttet til # eksisterende posteringer}}",
+      "toOverview": "Til overblikket",
+      "viewBookings": "Se posteringer",
+      "recurring": "Faste betalinger",
+      "recurringConfirm": "Du bekræfter dem på overblikket",
+      "recurringFound": "{count} fundet",
+      "recurringNone": "Ingen endnu",
+      "recurringNeeds": "Det kræver posteringer fra mindst 3 måneder"
+    }
   },
   "logbook": {
     "toolbar": {

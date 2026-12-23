@@ -2,8 +2,9 @@
 
 import { SETTINGS_BILLING_PATH } from "@captain/billing-shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { Crown, Loader2, Trash2 } from "lucide-react";
+import { Check, Copy, Crown, Loader2, Trash2, X } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { BudgetDefaultCategoriesEditor } from "@/components/captain/budget-default-categories-editor";
 import { CaptainConfirmDialog } from "@/components/captain/captain-confirm-dialog";
@@ -69,6 +70,7 @@ function roleBadgeClass(role: string): string {
  */
 export function HouseholdSettings() {
   const h = useHouseholdCopy();
+  const tHousehold = useTranslations("household");
   const queryClient = useQueryClient();
   const { toastCaptainError } = useCaptainErrorToast();
   const { illiquidEnabled, setIlliquidEnabled } = useCaptainIlliquid();
@@ -82,6 +84,12 @@ export function HouseholdSettings() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<InviteRole>("member");
   const [sendingInvite, setSendingInvite] = useState(false);
+  const [createdInviteLink, setCreatedInviteLink] = useState<{
+    email: string;
+    url: string;
+    emailSent: boolean;
+  } | null>(null);
+  const [inviteLinkCopied, setInviteLinkCopied] = useState(false);
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [roleChangingId, setRoleChangingId] = useState<string | null>(null);
@@ -222,18 +230,32 @@ export function HouseholdSettings() {
           });
           if (named.overview) setOverview(named.overview);
         }
-        const data = await captainFetchJson<{ invites?: HouseholdInviteRow[] }>(
-          "/api/settings/household/invites",
-          {
-            method: "POST",
-            body: JSON.stringify({ email: inviteEmail, role: inviteRole }),
-          },
-        );
+        const submittedEmail = inviteEmail.trim();
+        const data = await captainFetchJson<{
+          invites?: HouseholdInviteRow[];
+          inviteUrl?: string;
+          emailSent?: boolean;
+        }>("/api/settings/household/invites", {
+          method: "POST",
+          body: JSON.stringify({ email: submittedEmail, role: inviteRole }),
+        });
         setInvites(data.invites ?? []);
         setInviteEmail("");
+        if (data.inviteUrl) {
+          setCreatedInviteLink({
+            email: submittedEmail,
+            url: data.inviteUrl,
+            emailSent: data.emailSent !== false,
+          });
+          setInviteLinkCopied(false);
+        }
         noteInviteSent();
         await reload();
-        toast.success(h.toasts.inviteSent);
+        toast.success(
+          data.emailSent === false
+            ? tHousehold("toasts.inviteLinkCreated")
+            : h.toasts.inviteSent,
+        );
       } catch (err) {
         toastCaptainError(h.errors.sendInvite, err);
       }
@@ -691,6 +713,74 @@ export function HouseholdSettings() {
               {h.invites.cannotInviteDesc}
             </div>
           )}
+
+          {createdInviteLink ? (
+            <div
+              className="mx-4 mb-3 rounded-xl border border-[var(--captain-gold)]/35 bg-[var(--captain-gold)]/8 p-3.5 text-sm"
+              role="status"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 space-y-1">
+                  <p className="font-medium text-foreground">
+                    {createdInviteLink.emailSent
+                      ? tHousehold("invites.linkReadyTitle", {
+                          email: createdInviteLink.email,
+                        })
+                      : tHousehold("invites.linkOnlyTitle", {
+                          email: createdInviteLink.email,
+                        })}
+                  </p>
+                  <p className="captain-type-meta text-muted-foreground">
+                    {tHousehold("invites.linkOnceHint")}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="captain-touch shrink-0"
+                  aria-label={h.common.cancel}
+                  onClick={() => setCreatedInviteLink(null)}
+                >
+                  <X className="size-4" aria-hidden />
+                </Button>
+              </div>
+              <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
+                <code className="block min-w-0 flex-1 truncate rounded-md border border-border/60 bg-background/80 px-2.5 py-1.5 font-mono text-xs text-foreground">
+                  {createdInviteLink.url}
+                </code>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="captain-touch h-9 shrink-0"
+                  onClick={() => {
+                    void navigator.clipboard
+                      .writeText(createdInviteLink.url)
+                      .then(() => {
+                        setInviteLinkCopied(true);
+                        toast.success(tHousehold("toasts.inviteLinkCopied"));
+                      })
+                      .catch(() => {
+                        toast.error(h.errors.sendInvite);
+                      });
+                  }}
+                >
+                  {inviteLinkCopied ? (
+                    <>
+                      <Check className="size-3.5" aria-hidden />
+                      {tHousehold("invites.linkCopied")}
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="size-3.5" aria-hidden />
+                      {tHousehold("invites.copyLink")}
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          ) : null}
 
           {invites.length > 0 ? (
             invites.map((invite) => (

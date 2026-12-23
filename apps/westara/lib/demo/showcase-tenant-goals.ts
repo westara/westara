@@ -1,6 +1,6 @@
 /**
  * Sparziele for the Familie Sommer book.
- * Progress is the linked Sparkonto balance / target.
+ * Progress is the linked account balance / target.
  * Targets sit so clock endings land between 20% and 90%.
  */
 
@@ -14,33 +14,24 @@ export function showcaseSavingsGoals(): ShowcaseGoal[] {
       owner: "jan",
       accountKey: "notgroschen",
       name: "Notgroschen",
-      /** ~6.845 € ending → ~80%. */
-      targetCents: cents(8_500),
+      /** ~19,700 € ending → ~66%. */
+      targetCents: cents(30_000),
     },
     {
       id: sid("goal:urlaub"),
       owner: "lena",
-      accountKey: "urlaub",
+      accountKey: "giroLena",
       name: "Urlaub & Auto",
-      /** One goal per Sparkonto, so Sparziele and Übersicht read one %. ~1.990 € → ~25%. */
-      targetCents: cents(8_000),
+      /** ~2,050 € ending → ~51%. */
+      targetCents: cents(4_000),
     },
     {
       id: sid("goal:eigenkapital"),
       owner: "jan",
-      accountKey: "bauspar",
+      accountKey: "joint",
       name: "Eigenkapital Wohnung",
-      /** ~4.429 € ending → ~40%. */
-      targetCents: cents(11_000),
-    },
-    {
-      id: sid("goal:paul"),
-      /** Paul is a viewer. 0195 lets only owner/member write goals, so Jan keeps it. */
-      owner: "jan",
-      accountKey: "paulSpar",
-      name: "Sparbuch Paul",
-      /** 780 € ending → 52%. */
-      targetCents: cents(1_500),
+      /** ~1,900 € ending → ~48%. */
+      targetCents: cents(4_000),
     },
   ];
 }

@@ -49,14 +49,14 @@
       "emailNotVerified": "Bevestig uw e-mail voordat u inlogt. Controleer uw inbox of vraag een nieuwe link aan.",
       "emailNotVerifiedCta": "Bevestigingspagina openen / e-mail opnieuw versturen",
       "rateLimited": "Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.",
-      "verification": "Die inloglink is ongeldig of al gebruikt. Vraag een nieuwe link aan en tik daarna op de knop in de e-mail.",
+      "verification": "Deze link is verlopen of al gebruikt. We sturen u graag een nieuwe.",
       "emailSignin": "De inlogmail kon niet worden verstuurd. Probeer het zo opnieuw.",
       "accessDenied": "Inloggen was niet toegestaan voor dit account.",
       "configuration": "Er ging iets mis aan onze kant. Probeer het later opnieuw.",
       "signInFailed": "Inloggen mislukt. Probeer het opnieuw.",
       "couldNotCreateAccount": "Account aanmaken mislukt",
       "turnstileRequired": "Rond de verificatiecheck af en probeer het opnieuw.",
-      "turnstileFailed": "Verificatie mislukt. Rond de check opnieuw af."
+      "turnstileFailed": "Dat is niet gelukt. Probeer het opnieuw."
     },
     "login": {
       "forgotPassword": "Wachtwoord vergeten?",
@@ -265,7 +265,7 @@
       "verificationFailed": "Die link is verlopen of ongeldig. Vraag hieronder een nieuwe aan.",
       "resendFailed": "Versturen lukt nu niet. Wacht even en probeer het opnieuw.",
       "emailSent": "Als we dit adres kennen, is een nieuwe e-mail onderweg",
-      "missingEmail": "Open de bevestigingslink uit uw e-mail — die bevat uw adres",
+      "missingEmail": "Deze link is onvolledig. Open hem opnieuw vanuit de e-mail.",
       "missingEmailHint": "Geen link bij de hand? Ga terug naar inloggen, of maak een account aan als u zich nog niet hebt geregistreerd",
       "goSignUp": "Account aanmaken",
       "confirmCta": "E-mail bevestigen",
@@ -602,7 +602,7 @@
       "inviteEmailLabel": "Uitnodigings-e-mail",
       "errors": {
         "missingToken": "Deze uitnodigingslink lijkt onvolledig.",
-        "notFound": "Uitnodiging niet gevonden.",
+        "notFound": "Deze uitnodiging is niet meer geldig. Vraag de afzender om een nieuwe.",
         "expired": "Deze uitnodiging is verlopen. Vraag de persoon die u uitnodigde om een nieuwe.",
         "acceptFailed": "Uitnodiging accepteren mislukt."
       },
@@ -640,7 +640,64 @@
       "alreadySetUp": "Al ingesteld?",
       "errors": {
         "invalidInput": "Controleer uw gegevens en probeer het opnieuw",
-        "setupFailed": "Instellen mislukt — probeer het opnieuw"
+        "setupFailed": "Instellen mislukt — probeer het opnieuw",
+        "passwordMismatch": "De wachtwoorden komen niet overeen.",
+        "setupTokenRequired": "Voer de installatiecode voor deze server in."
+      },
+      "confirmPasswordLabel": "Wachtwoord bevestigen",
+      "currencyLabel": "Hoofdvaluta",
+      "setupTokenLabel": "Installatiecode"
+    },
+    "stage": {
+      "offer": {
+        "aria": "Dit krijgt u",
+        "headline": "{days} dagen <em>gratis.</em>",
+        "lead": "Zonder betaalgegevens. Stopt vanzelf.",
+        "todayTitle": "Vandaag",
+        "todayBody": "Solo is open: vermogen, huishoudboekje, contracten en AI.",
+        "endTitle": "Na {days} dagen",
+        "endBody": "U gaat automatisch verder met Gratis: € 0, zonder abonnement.",
+        "anytimeTitle": "Altijd",
+        "anytimeBody": "Uw gegevens exporteren of het account verwijderen."
+      },
+      "brand": {
+        "aria": "Over Westara",
+        "headline": "Weten waar u <em>staat.</em>",
+        "lead": "Vermogen en huishoudboekje op één plek.",
+        "netWorth": "Nettowaarde",
+        "sample": "Voorbeeldgegevens"
+      },
+      "signUp": {
+        "sub": "Alleen uw e-mail. Geen wachtwoord nodig.",
+        "terms": "Als u een account aanmaakt, gaat u akkoord met onze <terms>voorwaarden</terms>. Hoe wij gegevens verwerken, staat in het <privacy>privacybeleid</privacy>.",
+        "inviteCode": "Uitnodigingscode invoeren"
+      },
+      "inbox": {
+        "title": "Kijk in uw <em>inbox.</em>",
+        "sent": "We hebben u een link gestuurd. Eén klik en u bent binnen.",
+        "setPassword": "Daarna kunt u een nieuw wachtwoord kiezen.",
+        "spam": "Niets ontvangen? Kijk in de spammap.",
+        "openProvider": "{provider} openen",
+        "changeEmail": "Ander e-mailadres",
+        "resend": "Opnieuw sturen",
+        "resendIn": "Opnieuw sturen over {seconds} s"
+      },
+      "login": {
+        "title": "Welkom <em>terug.</em>",
+        "linkInstead": "Link per e-mail in plaats van wachtwoord",
+        "linkTitle": "Inloggen met een <em>link.</em>",
+        "linkSub": "We sturen u een link. Eén klik en u bent binnen.",
+        "forgotTitle": "Wachtwoord <em>vergeten?</em>",
+        "forgotSub": "We sturen u een link. Daarna kunt u een nieuw wachtwoord kiezen.",
+        "sendLink": "Link sturen",
+        "usePassword": "Inloggen met wachtwoord",
+        "noEmailRecoveryHint": "E-mailverzending is niet ingesteld op deze server. Neem contact op met de serverbeheerder of gebruik de herstelactie om een wachtwoord te resetten."
+      },
+      "confirm": {
+        "newTitle": "Bijna <em>klaar.</em>",
+        "newCta": "Mijn account openen",
+        "invalidTitle": "Deze link <em>werkt niet meer.</em>",
+        "newLink": "Nieuwe link sturen"
       }
     }
   }

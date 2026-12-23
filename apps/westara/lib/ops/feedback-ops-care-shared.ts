@@ -386,7 +386,7 @@ function flushPlaintextEmailBuffer(
     const inner = lines
       .map((line) => escapeEmailHtml(line.replace(/^>\s?/, "")))
       .join("<br />");
-    return `<blockquote style="margin:0 0 16px 0;padding:12px 14px;border-left:3px solid ${WESTARA_EMAIL_LAYOUT.hairline};background:${WESTARA_EMAIL_LAYOUT.canvas};color:${WESTARA_EMAIL_LAYOUT.muted};font-family:${WESTARA_EMAIL_LAYOUT.fontFamily};font-size:14px;line-height:1.55;">${inner}</blockquote>`;
+    return `<blockquote class="wst-panel" style="margin:0 0 16px 0;${WESTARA_EMAIL_STYLE.panel}border-left:3px solid ${WESTARA_EMAIL_LAYOUT.hairline};border-radius:0 8px 8px 0;">${inner}</blockquote>`;
   }
   const inner = lines.map((line) => escapeEmailHtml(line)).join("<br />");
   return `<p style="${WESTARA_EMAIL_STYLE.body}">${inner}</p>`;

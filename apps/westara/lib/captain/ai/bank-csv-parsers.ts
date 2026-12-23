@@ -11,12 +11,31 @@ import {
   parseCamtZip,
 } from "@/lib/captain/ai/bank-camt-parsers-shared";
 import {
+  type BankCsvIssue,
+  columnIndex,
+  describeMissingTable,
+  detectDelimiter,
+  expandBankCsvYear,
+  findBookingTable,
+  isBookingTableHeader,
+  isPendingBankCsvRow,
+  normalizeHeader,
+  parseBankCsvAmount,
+  parseCsvLine,
+  reportableColumns,
+} from "@/lib/captain/ai/bank-csv-layout-shared";
+import {
+  type BankCsvPrintedBalance,
+  readBankCsvPrintedBalance,
+} from "@/lib/captain/ai/bank-csv-printed-balance-shared";
+import {
   assignBankCsvFileOccurrences,
   type BankCsvRefSource,
   generateImportHash,
 } from "@/lib/captain/ai/bank-csv-types-shared";
 import { resolveBankBookingDisplay } from "@/lib/captain/budget/bank-booking-identity-shared";
 import { cashWithdrawalBookingMemo } from "@/lib/captain/budget/budget-cash-withdrawal-shared";
+import { parseGermanDateInput } from "@/lib/captain/core/date-input-shared";
 import { decodeImportedFileBuffer } from "@/lib/captain/import/import-text-encoding-shared";
 
 export type BankCsvFormat =
@@ -26,6 +45,9 @@ export type BankCsvFormat =
   | "commerzbank"
   | "sparkasse"
   | "volksbank"
+  | "dkb"
+  | "ing"
+  | "comdirect"
   | "generic"
   | "camt052"
   | "camt053";
@@ -83,10 +105,23 @@ export type ParseBankCsvResult = {
    */
   statement?: BankStatementMeta | null;
   /**
+   * Account balance the bank printed above the booking table, with its own
+   * day. Not a statement closing: the file has no opening to check it against.
+   */
+  printedBalance?: BankCsvPrintedBalance | null;
+  /**
    * True when the upload spans multiple statements/accounts
    * (e.g. multi-XML ZIP). Integrity is deferred — do not treat as single period.
    */
   multiStatement?: boolean;
+  /** Why the file gave no bookings. Set only when `transactions` is empty. */
+  issue?: BankCsvIssue;
+  /** Dated lines left out because their amount is not readable. */
+  unreadRowCount?: number;
+  /** Lines the bank marks as announced, not booked. Left out on purpose. */
+  pendingRowCount?: number;
+  /** Lines below a second list in the same file. Left out, never mixed in. */
+  otherListRowCount?: number;
 };
 
 const FORMAT_LABELS: Record<BankCsvFormat, string> = {
@@ -96,6 +131,9 @@ const FORMAT_LABELS: Record<BankCsvFormat, string> = {
   commerzbank: "Commerzbank",
   sparkasse: "Sparkasse",
   volksbank: "VR / Volksbank",
+  dkb: "DKB",
+  ing: "ING",
+  comdirect: "comdirect",
   generic: "Generic export",
   camt052: "CAMT.052",
   camt053: "CAMT.053",
@@ -123,78 +161,6 @@ export function getFormatBadgeText(format: BankCsvFormat): string {
     return getCamtDisplayLabel(format);
   }
   return bankFormatLabel(format);
-}
-
-function parseCsvLine(line: string, delimiter: string): string[] {
-  const cells: string[] = [];
-  let current = "";
-  let inQuotes = false;
-
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-      continue;
-    }
-    if (!inQuotes && ch === delimiter) {
-      cells.push(current.trim());
-      current = "";
-      continue;
-    }
-    current += ch;
-  }
-  cells.push(current.trim());
-  return cells;
-}
-
-function detectDelimiter(headerLine: string): "," | ";" | "\t" {
-  const counts = {
-    ",": (headerLine.match(/,/g) ?? []).length,
-    ";": (headerLine.match(/;/g) ?? []).length,
-    "\t": (headerLine.match(/\t/g) ?? []).length,
-  };
-  if (counts[";"] >= counts[","] && counts[";"] >= counts["\t"]) return ";";
-  if (counts["\t"] > counts[","]) return "\t";
-  return ",";
-}
-
-function normalizeHeader(cell: string): string {
-  return cell
-    .replace(/^\uFEFF/, "")
-    .replace(/^"|"$/g, "")
-    .trim()
-    .toLowerCase();
-}
-
-function parseEuropeanAmount(raw: string): number | null {
-  const trimmed = raw.replace(/"/g, "").trim();
-  if (!trimmed) return null;
-  const negative = trimmed.startsWith("-") || trimmed.includes("(");
-  const cleaned = trimmed
-    .replace(/[()€$£\s]/g, "")
-    .replace(/\./g, "")
-    .replace(",", ".");
-  const value = Number(cleaned.replace(/[^\d.-]/g, ""));
-  if (!Number.isFinite(value)) return null;
-  return negative && value > 0 ? -value : value;
-}
-
-function parseGenericAmount(raw: string): number | null {
-  const trimmed = raw.replace(/"/g, "").trim();
-  if (!trimmed) return null;
-  const negative = trimmed.startsWith("-");
-  const normalized =
-    trimmed.includes(",") && !trimmed.includes(".")
-      ? trimmed.replace(/\./g, "").replace(",", ".")
-      : trimmed.replace(/,/g, "");
-  const value = Number(normalized.replace(/[^\d.-]/g, ""));
-  if (!Number.isFinite(value)) return null;
-  return negative && value > 0 ? -value : value;
 }
 
 function indexOfHeader(headers: string[], ...candidates: string[]): number {
@@ -358,8 +324,11 @@ function germanDisplayCounterpart(
   if (combinedIdx >= 0) return cellAt(cells, combinedIdx);
 
   const payeeIdx = indexOfHeader(headers, "empfänger", "empfaenger");
+  // DKB names the two sides "Zahlungspflichtige*r" and "Zahlungsempfänger*in".
   const originatorIdx = headers.findIndex(
-    (h) => h.includes("auftraggeber") && !headerIsCombinedOtherParty(h),
+    (h) =>
+      (h.includes("auftraggeber") || h.startsWith("zahlungspflichtige*")) &&
+      !headerIsCombinedOtherParty(h),
   );
 
   if (payeeIdx >= 0 && originatorIdx >= 0 && payeeIdx !== originatorIdx) {
@@ -449,6 +418,40 @@ function germanBankBookingIdentity(
   };
 }
 
+/**
+ * comdirect packs the other party and the purpose into one Buchungstext:
+ * "Auftraggeber: … Buchungstext: …" (or "Empfänger: … Kto/IBAN: … ").
+ */
+function comdirectBookingIdentity(
+  cells: string[],
+  headers: string[],
+): {
+  counterpart: string | null;
+  purpose: string | null;
+  bookingType: string | null;
+} {
+  const text = cellAt(cells, indexOfHeader(headers, "buchungstext")) ?? "";
+  const label = "(?:Auftraggeber|Empfänger|Kto/IBAN|BLZ/BIC|Buchungstext):";
+  const part = (name: string) =>
+    text
+      .match(new RegExp(`(?:${name}):\\s*(.*?)\\s*(?=${label}|$)`, "i"))?.[1]
+      ?.trim() || null;
+  const purpose = part("Buchungstext");
+  return {
+    counterpart: part("Auftraggeber|Empfänger"),
+    purpose: purpose ?? (text || null),
+    bookingType: cellAt(cells, indexOfHeader(headers, "vorgang")),
+  };
+}
+
+function germanDateColumn(headers: readonly string[]): number {
+  return columnIndex(
+    headers,
+    ["buchungstag", "buchungsdatum", "buchung", "datum"],
+    ["buchungstag", "buchungsdatum", "datum", "valuta"],
+  );
+}
+
 /** Pre-title/memo description — keep hashing on this so re-import stays stable. */
 function buildGermanBankHashDescription(
   cells: string[],
@@ -483,7 +486,10 @@ export function detectBankFormat(headers: string[]): BankCsvFormat {
   if (joined.includes("completed date") && joined.includes("description")) {
     return "revolut";
   }
-  if (joined.includes("payee") && joined.includes("amount (eur)")) {
+  if (
+    (joined.includes("payee") || headers.includes("partner name")) &&
+    joined.includes("amount (eur)")
+  ) {
     return "n26";
   }
   if (
@@ -491,6 +497,24 @@ export function detectBankFormat(headers: string[]): BankCsvFormat {
     (joined.includes("amount before fees") || joined.includes("target amount"))
   ) {
     return "wise";
+  }
+  if (
+    joined.includes("zahlungspflichtige*r") &&
+    joined.includes("zahlungsempfänger*in")
+  ) {
+    return "dkb";
+  }
+  if (headers.includes("buchung") && headers.includes("wertstellungsdatum")) {
+    return "ing";
+  }
+  if (joined.includes("buchungstag") && joined.includes("umsatz in ")) {
+    return "comdirect";
+  }
+  if (
+    headers.includes("auftragskonto") &&
+    joined.includes("beguenstigter/zahlungspflichtiger")
+  ) {
+    return "sparkasse";
   }
   if (joined.includes("buchungstag") && joined.includes("betrag")) {
     if (
@@ -534,7 +558,7 @@ function rowToTransaction(
     const amountIdx = indexOfHeader(headers, "amount");
     const currencyIdx = indexOfHeader(headers, "currency");
     const typeIdx = indexOfHeader(headers, "type");
-    const amount = parseGenericAmount(cells[amountIdx] ?? "");
+    const amount = parseBankCsvAmount(cells[amountIdx] ?? "", "decimal");
     if (amount == null)
       return { tx: null, error: `Line ${lineNo}: invalid amount` };
     const type = (cells[typeIdx] ?? "").toLowerCase();
@@ -564,19 +588,22 @@ function rowToTransaction(
 
   if (format === "n26") {
     const dateIdx = indexOfHeader(headers, "date");
-    const descIdx = indexOfHeader(headers, "payee");
+    const descIdx = indexOfHeader(headers, "payee", "partner name");
     const refIdx = indexOfHeader(headers, "payment reference");
     const amountIdx = indexOfHeader(headers, "amount (eur)");
-    const amount = parseEuropeanAmount(cells[amountIdx] ?? "");
+    const amount = parseBankCsvAmount(cells[amountIdx] ?? "", "decimal");
     if (amount == null)
       return { tx: null, error: `Line ${lineNo}: invalid amount` };
-    const payee = (cells[descIdx] ?? "").trim() || "N26";
-    const typeIdx = indexOfHeader(headers, "transaction type");
+    const purpose = cellAt(cells, refIdx);
+    const typeIdx = indexOfHeader(headers, "transaction type", "type");
+    const named = cellAt(cells, descIdx);
     const resolved = resolveBankBookingDisplay({
-      counterpart: payee,
-      purpose: cellAt(cells, refIdx),
+      counterpart: named ?? (purpose ? null : "N26"),
+      purpose,
       bookingType: cellAt(cells, typeIdx),
     });
+    // A line without a partner (a fee) is known by its purpose.
+    const payee = named ?? resolved.payee;
     return {
       tx: {
         id: makeId(),
@@ -602,7 +629,7 @@ function rowToTransaction(
     );
     const currencyIdx = indexOfHeader(headers, "currency", "target currency");
     const directionIdx = indexOfHeader(headers, "direction");
-    const amount = parseGenericAmount(cells[amountIdx] ?? "");
+    const amount = parseBankCsvAmount(cells[amountIdx] ?? "", "decimal");
     if (amount == null)
       return { tx: null, error: `Line ${lineNo}: invalid amount` };
     const direction = (cells[directionIdx] ?? "").toLowerCase();
@@ -633,20 +660,24 @@ function rowToTransaction(
   if (
     format === "commerzbank" ||
     format === "sparkasse" ||
-    format === "volksbank"
+    format === "volksbank" ||
+    format === "dkb" ||
+    format === "ing" ||
+    format === "comdirect"
   ) {
-    const dateIdx = indexOfHeader(
+    const dateIdx = germanDateColumn(headers);
+    const amountIdx = columnIndex(
       headers,
-      "buchungstag",
-      "datum",
-      "valuta",
-      "valutadatum",
+      ["betrag"],
+      ["betrag", "umsatz in ", "umsatz"],
     );
-    const amountIdx = indexOfHeader(headers, "betrag", "umsatz");
-    const amount = parseEuropeanAmount(cells[amountIdx] ?? "");
+    const amount = parseBankCsvAmount(cells[amountIdx] ?? "", "grouping");
     if (amount == null)
       return { tx: null, error: `Line ${lineNo}: invalid amount` };
-    const identity = germanBankBookingIdentity(cells, headers, amount);
+    const identity =
+      format === "comdirect"
+        ? comdirectBookingIdentity(cells, headers)
+        : germanBankBookingIdentity(cells, headers, amount);
     const resolved = resolveBankBookingDisplay({
       ...identity,
       invertCardHolderSlip: true,
@@ -688,7 +719,7 @@ function rowToTransaction(
   );
   const amountIdx = indexOfHeader(headers, "amount", "betrag", "value");
   const categoryIdx = indexOfHeader(headers, "category");
-  const amount = parseGenericAmount(cells[amountIdx] ?? "");
+  const amount = parseBankCsvAmount(cells[amountIdx] ?? "", "decimal");
   if (amount == null)
     return { tx: null, error: `Line ${lineNo}: invalid amount` };
   const counterpart = cellAt(cells, counterpartIdx);
@@ -714,38 +745,112 @@ function rowToTransaction(
   };
 }
 
+/** Same reading as the review step: `DD.MM.YYYY` or a leading ISO day. */
+function readBankDate(date: string): string | null {
+  return (
+    parseGermanDateInput(date.trim()) ??
+    date.match(/^\s*(\d{4}-\d{2}-\d{2})/)?.[1] ??
+    null
+  );
+}
+
+function isReadableBankDate(date: string): boolean {
+  return readBankDate(date) !== null;
+}
+
+function lastBankDate(rows: readonly { date: string }[]): string | null {
+  return rows.reduce<string | null>((last, row) => {
+    const day = readBankDate(row.date);
+    return day && (!last || day > last) ? day : last;
+  }, null);
+}
+
+function unreadableBankCsv(
+  issue: BankCsvIssue,
+  errors: string[],
+  delimiter: ParseBankCsvResult["delimiter"] = ",",
+  format: BankCsvFormat = "generic",
+): ParseBankCsvResult {
+  return { format, transactions: [], errors, delimiter, issue };
+}
+
 export function parseBankCsv(text: string): ParseBankCsvResult {
   const lines = text
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
   if (lines.length === 0) {
-    return {
-      format: "generic",
-      transactions: [],
-      errors: ["File is empty"],
-      delimiter: ",",
-    };
+    return unreadableBankCsv({ code: "empty", columns: [] }, ["File is empty"]);
   }
 
-  const delimiter = detectDelimiter(lines[0]);
-  const headerCells = parseCsvLine(lines[0], delimiter).map(normalizeHeader);
+  // Files without a known date column keep the first line as column names.
+  const table = findBookingTable(lines);
+  const headerIndex = table?.index ?? 0;
+  const delimiter = table?.delimiter ?? detectDelimiter(lines[0]);
+  const rawHeader = parseCsvLine(lines[headerIndex] ?? "", delimiter);
+  const headerCells = rawHeader.map(normalizeHeader);
   const format = detectBankFormat(headerCells);
   const transactions: ParsedBankTransaction[] = [];
   const errors: string[] = [];
   const dataRows: string[][] = [];
+  let rowsSeen = 0;
+  let unreadRowCount = 0;
+  let pendingRowCount = 0;
+  let otherListRowCount = 0;
+  let inOtherList = false;
 
-  for (let i = 1; i < lines.length; i++) {
+  for (let i = headerIndex + 1; i < lines.length; i++) {
     const cells = parseCsvLine(lines[i], delimiter);
     if (cells.every((c) => !c)) continue;
+    if (table && isBookingTableHeader(cells)) {
+      inOtherList = true;
+      continue;
+    }
+    const dated = cells.some((cell) =>
+      isReadableBankDate(expandBankCsvYear(cell)),
+    );
+    if (inOtherList) {
+      if (dated) otherListRowCount += 1;
+      continue;
+    }
+    if (isPendingBankCsvRow(cells, headerCells, cells[0] ?? "")) {
+      pendingRowCount += 1;
+      continue;
+    }
     dataRows.push(cells);
     const { tx, error } = rowToTransaction(cells, format, headerCells, i + 1);
-    if (error) errors.push(error);
-    if (tx && tx.amount > 0) transactions.push(tx);
+    if (dated || tx) rowsSeen += 1;
+    if (error) {
+      errors.push(error);
+      if (dated) unreadRowCount += 1;
+    }
+    if (tx && tx.amount > 0) {
+      transactions.push({ ...tx, date: expandBankCsvYear(tx.date) });
+    }
+  }
+
+  if (!transactions.some((tx) => isReadableBankDate(tx.date))) {
+    const columns = reportableColumns(rawHeader);
+    const issue: BankCsvIssue = !table
+      ? describeMissingTable(lines)
+      : rowsSeen === 0
+        ? { code: "no_rows", columns }
+        : transactions.length > 0
+          ? { code: "no_date", columns }
+          : { code: "no_amount_values", columns };
+    return {
+      ...unreadableBankCsv(issue, errors, delimiter, format),
+      ...(pendingRowCount > 0 ? { pendingRowCount } : {}),
+    };
   }
 
   const identity = extractCsvOwnAccountIdentity(headerCells, dataRows);
   const statement = csvStatementFromIdentity(format, identity);
+  const printedBalance = readBankCsvPrintedBalance(
+    lines.slice(0, headerIndex),
+    delimiter,
+    lastBankDate(transactions),
+  );
 
   return {
     format,
@@ -753,6 +858,10 @@ export function parseBankCsv(text: string): ParseBankCsvResult {
     errors,
     delimiter,
     statement,
+    ...(printedBalance ? { printedBalance } : {}),
+    ...(unreadRowCount > 0 ? { unreadRowCount } : {}),
+    ...(pendingRowCount > 0 ? { pendingRowCount } : {}),
+    ...(otherListRowCount > 0 ? { otherListRowCount } : {}),
   };
 }
 

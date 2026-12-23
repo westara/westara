@@ -70,9 +70,31 @@ export function openBankStatementImport(
   if (snapshot.length > 0) {
     detail.files = snapshot;
   }
-  window.dispatchEvent(
-    new CustomEvent(CAPTAIN_OPEN_BANK_IMPORT_EVENT, { detail }),
-  );
+  const event = new CustomEvent(CAPTAIN_OPEN_BANK_IMPORT_EVENT, { detail });
+  waitingBankImport = event;
+  window.dispatchEvent(event);
+}
+
+/**
+ * The request to open the sheet that nobody has taken yet. A page with
+ * `?import=1` asks while it mounts, before the host at the end of the shell
+ * listens. The host picks it up when it starts.
+ */
+let waitingBankImport: Event | null = null;
+
+/** Host only: open the sheet on every request, the one already waiting too. */
+export function listenForBankStatementImport(
+  onOpen: (files: File[] | null) => void,
+): () => void {
+  const handle = (event: Event) => {
+    waitingBankImport = null;
+    onOpen(filesFromBankImportEvent(event));
+  };
+  window.addEventListener(CAPTAIN_OPEN_BANK_IMPORT_EVENT, handle);
+  if (waitingBankImport) handle(waitingBankImport);
+  return () => {
+    window.removeEventListener(CAPTAIN_OPEN_BANK_IMPORT_EVENT, handle);
+  };
 }
 
 /** Tell the page under the sheet that new bookings were saved. */

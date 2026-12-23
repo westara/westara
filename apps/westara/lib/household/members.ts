@@ -1,6 +1,7 @@
 import "server-only";
 
 import { eq, sql } from "drizzle-orm";
+import { resolveCaptainDisplayName } from "@/lib/captain/profile/user-display";
 
 import { withServiceDb } from "@/lib/db";
 import { users } from "@/lib/db/auth-schema";
@@ -77,7 +78,7 @@ export async function listHouseholdMembers(
         return {
           userId: row.userId,
           email: row.email,
-          displayName: row.displayName?.trim() || row.email,
+          displayName: resolveCaptainDisplayName(row),
           role: effectiveRole,
           isOwner,
           joinedAt: row.joinedAt.toISOString(),

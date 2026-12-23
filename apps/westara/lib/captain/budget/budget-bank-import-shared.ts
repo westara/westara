@@ -11,6 +11,13 @@ export const BUDGET_SPEND_IMPORT_OPEN_VALUE = "1";
  */
 export type BankImportModalSaveChrome = {
   ready: boolean;
+  /**
+   * `choose_file`: the file could not be read, the footer offers another.
+   * `saved`: the last page, with its own heading and a second action.
+   */
+  kind?: "save" | "choose_file" | "saved";
+  heading?: { title: string; sub: string | null };
+  secondary?: { label: string; onAction: () => void };
   saveDisabled: boolean;
   applying: boolean;
   saveLabel: string;

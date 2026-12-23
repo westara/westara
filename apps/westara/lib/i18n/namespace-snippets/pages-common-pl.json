@@ -763,7 +763,32 @@
       "details": "Dane umowy",
       "notesPlaceholder": "Opcjonalna uwaga…",
       "customerNumberHint": "Zapisano — wpisz nowy numer, aby zastąpić",
-      "invalidAmount": "Wpisz prawidłową kwotę."
+      "invalidAmount": "Wpisz prawidłową kwotę.",
+      "found": {
+        "title": "{count, plural, one {Znaleziono # stałą płatność} few {Znaleziono # stałe płatności} many {Znaleziono # stałych płatności} other {Znaleziono # stałej płatności}}",
+        "perMonth": "miesięcznie",
+        "rowPerMonth": "{amount} miesięcznie",
+        "hint": "Otwórz wiersz, jeśli coś się nie zgadza",
+        "confirm": "{count, plural, one {Potwierdź umowę} few {Potwierdź # umowy} many {Potwierdź # umów} other {Potwierdź # umowy}}",
+        "later": "Później",
+        "rejected": "{name} to nie umowa.",
+        "undo": "Cofnij",
+        "failedTitle": "Niepotwierdzone",
+        "failedBody": "{count, plural, one {Nie udało się. Propozycja nadal tu jest.} few {Nie udało się. Wszystkie # propozycje nadal tu są.} many {Nie udało się. Wszystkie # propozycji nadal tu jest.} other {Nie udało się. Wszystkie propozycje (#) nadal tu są.}}",
+        "changedBody": "Twoje propozycje właśnie się zmieniły. Sprawdź je jeszcze raz.",
+        "retry": "Spróbuj ponownie",
+        "done": "{count, plural, one {Potwierdzono # umowę} few {Potwierdzono # umowy} many {Potwierdzono # umów} other {Potwierdzono # umowy}}",
+        "view": "Zobacz umowy",
+        "label": "Stałe płatności",
+        "noneTitle": "Jeszcze nic nie znaleziono",
+        "noneBody": "Westara potrzebuje do tego księgowań z co najmniej 3 miesięcy. Twoje obejmują okres od {from} do {to}.",
+        "older": "Importuj starszy wyciąg",
+        "every": "{cadence, select, weekly {{amount} co tydzień} monthly {{amount} co miesiąc} quarterly {{amount} co trzy miesiące} yearly {{amount} co rok} other {{amount}}}",
+        "evidence": "{cadence, select, weekly {Westara znalazła {count, plural, one {# obciążenie} few {# obciążenia} many {# obciążeń} other {# obciążenia}} w odstępach tygodnia.} monthly {Westara znalazła {count, plural, one {# obciążenie} few {# obciążenia} many {# obciążeń} other {# obciążenia}} w odstępach miesiąca.} quarterly {Westara znalazła {count, plural, one {# obciążenie} few {# obciążenia} many {# obciążeń} other {# obciążenia}} w odstępach trzech miesięcy.} yearly {Westara znalazła {count, plural, one {# obciążenie} few {# obciążenia} many {# obciążeń} other {# obciążenia}} w odstępach roku.} other {Westara znalazła {count, plural, one {# pasujące obciążenie} few {# pasujące obciążenia} many {# pasujących obciążeń} other {# pasującego obciążenia}}.}}",
+        "rejectHint": "„To nie umowa” usuwa z listy: {name}. Księgowania zostają.",
+        "reject": "To nie umowa",
+        "edit": "Zmień nazwę lub kwotę"
+      }
     },
     "bridge": {
       "description": "Gdzie stoisz i dokąd to zmierza",
@@ -1152,7 +1177,7 @@
       "eyebrow": "Sovereign",
       "shellDescription": "Dobrowolny datek na działanie",
       "phases": {
-        "donationsOpen": "Darowizny otwarte",
+        "donationsOpen": "Dobrowolne wsparcie otwarte",
         "configureAddresses": "Skonfiguruj adresy"
       },
       "card": {
@@ -1170,7 +1195,39 @@
         "opening": "Otwieranie płatności…",
         "alreadyMonthly": "Wspierasz już co miesiąc",
         "endMonthly": "Zakończ miesięczne wsparcie"
-      }
+      },
+      "intro": {
+        "title": "Wesprzyj Westara GbR",
+        "description": "Własny serwer oznacza brak barier subskrypcyjnych. Preferujemy dobrowolne wpłaty Bitcoin BTC; wsparcie kartą jest opcjonalne.",
+        "recurringBadge": "Stały wspierający",
+        "supporterBadge": "Wspierający",
+        "supportingSince": "Wspiera od {date}"
+      },
+      "unconfigured": {
+        "title": "Brak skonfigurowanych adresów wsparcia",
+        "description": "Na tym serwerze nie skonfigurowano adresów wsparcia. Możesz śledzić lub wspierać Westara GbR na GitHubie.",
+        "sourceLink": "Otwórz Westara na GitHubie"
+      },
+      "ownerOnlyStripe": "Tylko właściciel gospodarstwa domowego może uruchomić wsparcie kartą dla {household}. Wpłaty QR Bitcoin BTC działają dla każdego z portfelem.",
+      "stripeNotConfigured": "Wsparcie kartą jest włączone, ale płatności nie są jeszcze skonfigurowane na tym serwerze.",
+      "crypto": {
+        "title": "Wsparcie Bitcoin BTC",
+        "preferred": "Preferowane",
+        "description": "Zeskanuj kod QR portfelem: Lightning, on-chain Bitcoin BTC lub Liquid. Bez konta, bez pośredników.",
+        "methodsAria": "Metody wsparcia Bitcoin BTC",
+        "qrAria": "Kod QR wsparcia {label}",
+        "scanHint": "Zeskanuj portfelem {label}",
+        "addressLabel": "Adres {label}",
+        "copied": "Skopiowano",
+        "copyAddress": "Kopiuj adres {label}",
+        "hints": {
+          "lightning": "Preferowane: natychmiastowe, niskie opłaty. Zeskanuj dowolnym portfelem Lightning.",
+          "bitcoin": "On-chain Bitcoin BTC: potwierdź w portfelu przed wysłaniem.",
+          "liquid": "Liquid Network: szybki, poufny Bitcoin BTC w sieci bocznej."
+        }
+      },
+      "legalNotice": "Dobrowolne wsparcie dla Westara GbR (podmiot komercyjny). Nie jest to organizacja charytatywna ani darowizna odliczana od podatku; nie wystawiamy potwierdzeń darowizny.",
+      "imprintLink": "Informacje prawne (Impressum)"
     },
     "settingsAiUsage": {
       "title": "Zużycie AI",
@@ -1289,7 +1346,9 @@
         "desktop": "Komputer",
         "phone": "Telefon",
         "language": "Język",
-        "close": "Zamknij"
+        "close": "Zamknij",
+        "sourceCode": "Kod źródłowy",
+        "licenseAgpl": "Westara · GNU AGPL-3.0-only"
       },
       "accountMenuAria": "Menu konta {name}",
       "sessionActive": "Zalogowano · sesja aktywna",
@@ -1298,7 +1357,14 @@
       "settings": "Ustawienia",
       "signOut": "Wyloguj się",
       "language": "Język",
-      "sovereignDeployment": "Sovereign"
+      "sovereignDeployment": "Sovereign",
+      "reportIssue": "Zgłoś problem",
+      "sovereignBanner": {
+        "title": "Tryb self-hosted",
+        "body": "Działa na Twoim własnym serwerze. Twoje księgi pozostają w Twojej własnej bazie danych.",
+        "supportLink": "Wesprzyj Westara GbR",
+        "dismissAria": "Zamknij baner trybu self-hosted"
+      }
     },
     "items": {
       "budgetAi": "Spostrzeżenia",
@@ -1370,7 +1436,8 @@
       "navAria": "Informacje prawne",
       "privacy": "Prywatność",
       "imprint": "Nota prawna",
-      "opensInNewTab": "Otwiera się w nowej karcie"
+      "opensInNewTab": "Otwiera się w nowej karcie",
+      "sourceCode": "Kod źródłowy (AGPL-3.0)"
     },
     "feedback": {
       "ariaLabel": "Wyślij opinię"

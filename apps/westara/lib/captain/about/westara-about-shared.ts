@@ -1,6 +1,12 @@
 /** Product name on the About card and the first line of the copy payload. */
 export const WESTARA_SOFTWARE_NAME = "Westara Software";
 
+/** Public open-source repository (AGPL-3.0-only). */
+export const WESTARA_SOURCE_CODE_URL = "https://github.com/westara/westara";
+
+/** Public issue tracker for self-hosted installs (replaces SaaS feedback DB). */
+export const WESTARA_ISSUES_URL = "https://github.com/westara/westara/issues";
+
 /** In-app Hilfe & Lernen. The account menu opens this, not the marketing site. */
 export const WESTARA_HELP_LEARN_HREF = "/help";
 

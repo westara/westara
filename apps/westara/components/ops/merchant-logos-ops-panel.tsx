@@ -2,13 +2,16 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
+import Link from "next/link";
 
+import { HoldingLogoOpsCard } from "@/components/ops/holding-logo-ops-card";
 import {
   MERCHANT_LOGOS_OPS_QUERY_KEY,
   MerchantLogoQueue,
 } from "@/components/ops/merchant-logos-ops-queue";
 import { MerchantLogoSeeds } from "@/components/ops/merchant-logos-ops-seeds";
 import { OpsErrorCard } from "@/components/ops/ops-error-card";
+import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { HealthStatusPill, StatusPill } from "@/components/ops/status-pill";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,7 +36,7 @@ type LogosResponse = {
 function CountRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="text-[var(--ops-fg-muted)]">{label}</span>
+      <span className="text-[var(--ops-muted)]">{label}</span>
       <span className="font-mono text-sm tabular-nums">{value}</span>
     </div>
   );
@@ -52,22 +55,39 @@ export function MerchantLogosOpsPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button
-          size="sm"
-          variant="outline"
-          className="gap-1.5"
-          disabled={isFetching}
-          aria-label={isFetching ? "Refreshing…" : "Refresh Logo.dev posture"}
-          onClick={() => void refetch()}
-        >
-          <RefreshCw
-            className={cn("size-3.5", isFetching && "ops-spin")}
-            aria-hidden
-          />
-          Refresh
-        </Button>
-      </div>
+      <OpsPageHeader
+        title="Merchant marks"
+        description="Logo.dev keys, suggested shops by language, and pin queue. Pinning stores the mark first; category lock is next."
+        backHref="/ops"
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/ops/budget/brands"
+              className="captain-focus-ring inline-flex h-8 items-center rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] px-2.5 text-xs font-medium text-[var(--ops-fg)] hover:bg-[var(--ops-hover)]"
+            >
+              Category locks →
+            </Link>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5"
+              disabled={isFetching}
+              aria-label={
+                isFetching ? "Refreshing…" : "Refresh Logo.dev posture"
+              }
+              onClick={() => void refetch()}
+            >
+              <RefreshCw
+                className={cn("size-3.5", isFetching && "ops-spin")}
+                aria-hidden
+              />
+              Refresh
+            </Button>
+          </div>
+        }
+      />
+
+      <HoldingLogoOpsCard />
 
       {isLoading ? (
         <div className="space-y-4" role="status" aria-busy="true">
@@ -88,12 +108,20 @@ export function MerchantLogosOpsPanel() {
 
       {report ? (
         <>
-          <div className="flex flex-wrap items-center gap-3">
+          <section
+            aria-label="Logo.dev status"
+            className={cn(
+              "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border bg-[var(--ops-panel)] px-4 py-3 sm:px-5",
+              report.status === "ok" && "border-[var(--ops-border)]",
+              report.status === "warn" &&
+                "border-amber-500/35 dark:border-amber-500/30",
+              report.status === "error" &&
+                "border-red-500/35 dark:border-red-500/30",
+            )}
+          >
             <HealthStatusPill status={report.status} detail={report.detail} />
-            <p className="text-sm text-[var(--ops-fg-muted)]">
-              {report.detail}
-            </p>
-          </div>
+            <p className="text-sm text-[var(--ops-muted)]">{report.detail}</p>
+          </section>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <Card className="border-[var(--ops-border)] bg-[var(--ops-panel)] shadow-none">
@@ -147,7 +175,7 @@ export function MerchantLogosOpsPanel() {
                     />
                   </>
                 ) : (
-                  <p className="text-[var(--ops-fg-muted)]">Cache unread</p>
+                  <p className="text-[var(--ops-muted)]">Cache unread</p>
                 )}
               </CardContent>
             </Card>

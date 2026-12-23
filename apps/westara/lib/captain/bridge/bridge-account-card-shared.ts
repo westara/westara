@@ -54,6 +54,8 @@ export type BridgeAccountSummaryId =
 export type BridgeAccountCardSource = {
   /** Account id. Required to attach a live mark. */
   id?: string;
+  /** "Girokonto" or a bank's name keeps the account out of cash on hand. */
+  name?: string | null;
   accountType: string;
   isActive?: boolean;
   aisRemoteKind?: string | null;
@@ -364,6 +366,7 @@ export function bridgeDesignatedPortemonnaiePresent(
 
 export function bridgeAccountSummaryId(
   input: {
+    name?: string | null;
     accountType: string;
     aisRemoteKind?: string | null;
     hasBankLink?: boolean;

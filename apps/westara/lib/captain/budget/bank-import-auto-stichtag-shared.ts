@@ -27,6 +27,9 @@ export type BankImportAutoStichtagDecision =
  * Backfill, card and stale files never move the Stichtag. A switch the user
  * turned off (S2-2) and a file whose lines are card slips, even when the
  * file is named as a Giro (S3-7), never advance it either. Default is on.
+ *
+ * A balance the bank printed in a CSV (`printedByBank`) has no opening to
+ * check against, so the balanced check does not apply. Every other guard does.
  */
 export function decideBankImportAutoStichtag(input: {
   eligibility: BankImportFleetCashEligibility;
@@ -38,6 +41,8 @@ export function decideBankImportAutoStichtag(input: {
   switchIntentionallyOff?: boolean;
   /** The file's lines read as card slips (S3-7: never moves the Stichtag). */
   statementCardSlips?: boolean;
+  /** The figure is the bank's own printed balance; `periodEnd` is its day. */
+  printedByBank?: boolean;
 }): BankImportAutoStichtagDecision {
   const { eligibility } = input;
   if (input.switchIntentionallyOff) {
@@ -52,7 +57,7 @@ export function decideBankImportAutoStichtag(input: {
   if (eligibility.requiresCardConfirm) {
     return { advance: false, reason: "card_account" };
   }
-  if (input.fileStatus !== "balanced") {
+  if (input.fileStatus !== "balanced" && input.printedByBank !== true) {
     return { advance: false, reason: "not_balanced" };
   }
   const periodEnd = isIsoDateString(input.periodEnd)

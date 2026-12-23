@@ -129,7 +129,9 @@
         "desktop": "Desktop",
         "phone": "Telefon",
         "language": "Sprache",
-        "close": "Schließen"
+        "close": "Schließen",
+        "sourceCode": "Quellcode",
+        "licenseAgpl": "Westara · GNU AGPL-3.0-only"
       },
       "whatsNew": "Neu",
       "whatsNewUnread": "Neue Updates",
@@ -139,6 +141,13 @@
         "allUpdates": "Alle Updates ansehen",
         "close": "Schließen",
         "empty": "Bald mehr."
+      },
+      "reportIssue": "Problem melden",
+      "sovereignBanner": {
+        "title": "Selbst gehostet",
+        "body": "Läuft auf deinem eigenen Server. Deine Bücher bleiben in deiner eigenen Datenbank.",
+        "supportLink": "Westara GbR unterstützen",
+        "dismissAria": "Hinweis zum selbst gehosteten Modus schließen"
       }
     },
     "feedback": {
@@ -148,7 +157,8 @@
       "navAria": "Rechtliches",
       "privacy": "Datenschutz",
       "imprint": "Impressum",
-      "opensInNewTab": "Öffnet in neuem Tab"
+      "opensInNewTab": "Öffnet in neuem Tab",
+      "sourceCode": "Quellcode (AGPL-3.0)"
     }
   },
   "profile": {
@@ -2081,7 +2091,39 @@
         "opening": "Kasse wird geöffnet…",
         "alreadyMonthly": "Du unterstützt schon monatlich",
         "endMonthly": "Monatliche Unterstützung beenden"
-      }
+      },
+      "intro": {
+        "title": "Westara GbR unterstützen",
+        "description": "Selbst gehostet bedeutet keine Abo-Schranken. Freiwillige Bitcoin-BTC-Beiträge sind bevorzugt; Unterstützung per Karte ist optional.",
+        "recurringBadge": "Monatliche Unterstützung",
+        "supporterBadge": "Unterstützer",
+        "supportingSince": "Unterstützt seit {date}"
+      },
+      "unconfigured": {
+        "title": "Keine Beitragsadressen hinterlegt",
+        "description": "Auf diesem selbst gehosteten Server sind keine Beitragsadressen hinterlegt. Du kannst Westara GbR auf GitHub verfolgen oder unterstützen.",
+        "sourceLink": "Westara auf GitHub öffnen"
+      },
+      "ownerOnlyStripe": "Nur der Haushalts-Eigentümer kann Karten-Unterstützung für {household} starten. Bitcoin-BTC-QR-Beiträge funktionieren für alle mit einer Wallet.",
+      "stripeNotConfigured": "Karten-Unterstützung ist aktiviert, aber der Checkout ist auf diesem Server noch nicht eingerichtet.",
+      "crypto": {
+        "title": "Bitcoin-BTC-Unterstützung",
+        "preferred": "Bevorzugt",
+        "description": "QR-Code mit deiner Wallet scannen: Lightning, On-Chain-Bitcoin BTC oder Liquid. Ohne Konto, ohne Zwischenhändler.",
+        "methodsAria": "Bitcoin-BTC-Beitragsmethoden",
+        "qrAria": "{label}-Beitrags-QR-Code",
+        "scanHint": "Mit deiner {label}-Wallet scannen",
+        "addressLabel": "{label}-Adresse",
+        "copied": "Kopiert",
+        "copyAddress": "{label}-Adresse kopieren",
+        "hints": {
+          "lightning": "Bevorzugt: sofort und geringe Gebühren. Mit jeder Lightning-Wallet scannen.",
+          "bitcoin": "On-Chain-Bitcoin BTC: vor dem Senden in deiner Wallet prüfen.",
+          "liquid": "Liquid Network: schnelle, vertrauliche Bitcoin BTC auf einer Sidechain."
+        }
+      },
+      "legalNotice": "Freiwilliger Beitrag an die Westara GbR (gewerblicher Anbieter). Keine gemeinnützige Organisation, keine steuerlich absetzbare Spende und keine Zuwendungsbestätigung.",
+      "imprintLink": "Impressum"
     },
     "settingsAiUsage": {
       "title": "KI-Nutzung",
@@ -2313,7 +2355,32 @@
       "saveChanges": "Änderungen speichern",
       "deleteContract": "Vertrag löschen",
       "addShort": "Vertrag",
-      "actionsAria": "Weitere Vertragsaktionen"
+      "actionsAria": "Weitere Vertragsaktionen",
+      "found": {
+        "title": "{count, plural, one {# regelmäßige Zahlung gefunden} other {# regelmäßige Zahlungen gefunden}}",
+        "perMonth": "im Monat",
+        "rowPerMonth": "{amount} im Monat",
+        "hint": "Öffne eine Zeile, wenn etwas nicht stimmt",
+        "confirm": "{count, plural, one {Vertrag bestätigen} other {# Verträge bestätigen}}",
+        "later": "Später",
+        "rejected": "{name} ist kein Vertrag.",
+        "undo": "Rückgängig",
+        "failedTitle": "Nicht bestätigt",
+        "failedBody": "{count, plural, one {Das hat nicht geklappt. Der Vorschlag ist noch da.} other {Das hat nicht geklappt. Alle # Vorschläge sind noch da.}}",
+        "changedBody": "Deine Vorschläge haben sich gerade geändert. Sieh sie dir noch einmal an.",
+        "retry": "Noch einmal versuchen",
+        "done": "{count, plural, one {# Vertrag bestätigt} other {# Verträge bestätigt}}",
+        "view": "Verträge ansehen",
+        "label": "Regelmäßige Zahlungen",
+        "noneTitle": "Noch keine gefunden",
+        "noneBody": "Dafür braucht Westara Buchungen aus mindestens 3 Monaten. Deine reichen vom {from} bis {to}.",
+        "older": "Älteren Auszug importieren",
+        "every": "{cadence, select, weekly {{amount} jede Woche} monthly {{amount} jeden Monat} quarterly {{amount} alle drei Monate} yearly {{amount} jedes Jahr} other {{amount}}}",
+        "evidence": "{cadence, select, weekly {Westara hat {count} Abbuchungen im Abstand von einer Woche gefunden.} monthly {Westara hat {count} Abbuchungen im Abstand von einem Monat gefunden.} quarterly {Westara hat {count} Abbuchungen im Abstand von drei Monaten gefunden.} yearly {Westara hat {count} Abbuchungen im Abstand von einem Jahr gefunden.} other {Westara hat {count} passende Abbuchungen gefunden.}}",
+        "rejectHint": "„Kein Vertrag“ nimmt {name} aus der Liste. Die Buchungen bleiben.",
+        "reject": "Kein Vertrag",
+        "edit": "Name oder Betrag ändern"
+      }
     },
     "savingsGoals": {
       "title": "Sparziele",
@@ -6238,6 +6305,25 @@
     },
     "picker": {
       "label": "Konto"
+    },
+    "balance": {
+      "unknown": "Unbekannt",
+      "enter": "Kontostand eintragen",
+      "enterFor": "Kontostand eintragen: {name}",
+      "save": "Kontostand speichern",
+      "saveFailed": "Der Kontostand wurde nicht gespeichert. Versuch es noch einmal.",
+      "later": "Später eintragen",
+      "fieldToday": "Kontostand heute, {date}",
+      "fieldOn": "Kontostand am {date}",
+      "sheetTitle": "Was ist heute auf dem Konto?",
+      "sheetHint": "Trag den Kontostand ein, dann kennt Westara auch dein Vermögen.",
+      "invalid": "Trag einen Betrag ein, zum Beispiel 1250",
+      "wealthLabel": "Dein Vermögen",
+      "wealthUnknown": "Noch unbekannt",
+      "wealthUnknownBody": "{count, plural, one {Eine Buchung ist da, der Kontostand fehlt} other {# Buchungen sind da, der Kontostand fehlt}}",
+      "wealthWithout": "{count, plural, one {Ohne {name}, dort fehlt der Kontostand} other {Ohne # Konten, dort fehlt der Kontostand}}",
+      "rowMeta": "{count, plural, one {# Buchung, {date}} other {# Buchungen bis {date}}}",
+      "asOf": "{count, plural, one {# Konto, Stand {date}} other {# Konten, Stand {date}}}"
     }
   },
   "logbook": {
@@ -7461,7 +7547,7 @@
     "supportedFormatsLink": "Unterstützte Formate",
     "supportedFormatsAria": "Unterstützte Kontoauszug-Formate",
     "uploadAria": "Kontoauszug hochladen",
-    "dragDropHint": "Bank-Export-Datei hierher ziehen · max. 500 Zeilen",
+    "dragDropHint": "Bank-Export-Datei hierher ziehen",
     "dropzoneTitle": "Datei hier ablegen",
     "dropzoneSubtitle": "Format wird automatisch erkannt",
     "dropzoneLoading": "Wird analysiert…",
@@ -7508,7 +7594,10 @@
         "amount": "Ohne Betrag",
         "duplicate": "Duplikat",
         "openBanking": "Schon von Holen",
-        "visibleRow": "Schon vorhanden · gleicher Tag und Betrag"
+        "visibleRow": "Schon vorhanden · gleicher Tag und Betrag",
+        "duplicateMatched": "Schon gespeichert · {date}, {amount}",
+        "openBankingMatched": "Schon von Holen · {date}, {amount}",
+        "visibleRowMatched": "Schon gespeichert · {date}, {amount}"
       }
     },
     "merge": {
@@ -7627,7 +7716,8 @@
       "softSkipCount": "{count, plural, one {# davon übersprungen: Buchung mit gleichem Tag und Betrag schon vorhanden} other {# davon übersprungen: Buchungen mit gleichem Tag und Betrag schon vorhanden}}",
       "crossAccountWarning": "{count, plural, one {# Zeile gibt es möglicherweise schon auf {account} (gleiches Datum, Betrag, Verwendungszweck)} other {# Zeilen gibt es möglicherweise schon auf {account} (gleiches Datum, Betrag, Verwendungszweck)}}",
       "crossAccountMeHint": "Konten anderer Haushaltsmitglieder werden in dieser Ansicht nicht geprüft",
-      "linkCount": "{count, plural, one {# vorhandene Buchung wird mit dem Kontoauszug verknüpft} other {# vorhandene Buchungen werden mit dem Kontoauszug verknüpft}}"
+      "linkCount": "{count, plural, one {# vorhandene Buchung wird mit dem Kontoauszug verknüpft} other {# vorhandene Buchungen werden mit dem Kontoauszug verknüpft}}",
+      "takesBalance": "Den Kontostand übernimmt Westara beim Speichern mit."
     },
     "captainsAdvice": "Hinweis",
     "chartSpent": "Ausgegeben",
@@ -7713,7 +7803,8 @@
       "readingCsv": "Lese Datei…",
       "parsing": "Parse…",
       "processingInBrowser": "Verarbeite im Browser…",
-      "refiningGrok": "Verfeinere Kategorien mit Grok…"
+      "refiningGrok": "Verfeinere Kategorien mit Grok…",
+      "openingPreview": "Import-Vorschau wird geöffnet…"
     },
     "camt": {
       "corruptedFile": "CAMT-Datei konnte nicht gelesen werden. Das Archiv oder die XML-Datei ist möglicherweise beschädigt.",
@@ -7770,7 +7861,9 @@
       "openingLabel": "Anfangssaldo",
       "closingLabel": "Endsaldo",
       "manualBalancesHint": "Optional — beide eingeben, um dieselbe Auszug-Prüfung zu nutzen, wenn Salden in der Datei fehlen. Speichern bleibt immer möglich.",
-      "gapPlainLine": "Bankauszug {period}: Differenz {delta} — Anfang + Umsätze ≠ Endsaldo"
+      "gapPlainLine": "Bankauszug {period}: Differenz {delta} — Anfang + Umsätze ≠ Endsaldo",
+      "printedLabel": "Kontostand laut Bank",
+      "printedOn": "am {date}"
     },
     "habit": {
       "neverImported": "Importiere einen Kontoauszug, um Istwerte aktuell zu halten — jedes unterstützte Format",
@@ -7805,7 +7898,101 @@
     "insightsToggleAria": "Diagramme und KI-Hinweise ein- oder ausblenden",
     "insightsSummary": "Diagramme und KI-Hinweise",
     "parseErrorTitle": "Datei konnte nicht gelesen werden",
-    "dropzoneFormatLine": "CSV oder CAMT · max. 500 Zeilen"
+    "dropzoneFormatLine": "CSV oder CAMT · max. {max} Zeilen",
+    "readProblem": {
+      "empty": {
+        "title": "Diese Datei ist leer",
+        "body": "Lade die Umsätze bei deiner Bank noch einmal herunter."
+      },
+      "no_table": {
+        "title": "In dieser Datei steht keine Umsatzliste",
+        "body": "Westara braucht eine Zeile mit Spaltennamen, zum Beispiel Datum, Empfänger und Betrag. Oft hilft es, bei der Bank „CSV“ oder „CAMT“ statt „Excel“ zu wählen."
+      },
+      "no_amount": {
+        "title": "In dieser Datei fehlt die Spalte mit dem Betrag",
+        "body": "Westara hat das Datum gefunden, aber keinen Betrag. Oft hilft es, bei der Bank „CSV“ oder „CAMT“ statt „Excel“ zu wählen."
+      },
+      "no_date": {
+        "title": "In dieser Datei fehlt das Datum",
+        "body": "Westara hat den Betrag gefunden, aber kein lesbares Datum. Oft hilft es, bei der Bank „CSV“ oder „CAMT“ statt „Excel“ zu wählen."
+      },
+      "no_rows": {
+        "title": "In dieser Datei stehen keine Umsätze",
+        "body": "Die Datei ist lesbar, aber leer. Wähle bei deiner Bank einen längeren Zeitraum."
+      },
+      "no_amount_values": {
+        "title": "Die Beträge in dieser Datei sind nicht lesbar",
+        "body": "Die Spalte ist da, aber Westara erkennt darin keinen Betrag. Melde uns das Format, damit wir es prüfen."
+      },
+      "corrupted": {
+        "title": "Diese Datei ist beschädigt",
+        "body": "Lade sie bei deiner Bank noch einmal herunter und versuche es erneut."
+      },
+      "broker_file": {
+        "title": "Das sind Depotumsätze",
+        "body": "Hier geht es um dein Konto. Importiere diese Datei unter Depotumsätze."
+      },
+      "wrong_type": {
+        "title": "Diesen Dateityp kann Westara nicht lesen",
+        "body": "Wähle bei deiner Bank „CSV“ oder „CAMT“ statt PDF oder Excel."
+      },
+      "chooseOther": "Andere Datei wählen",
+      "reportTitle": "Format melden",
+      "reportHint": "Nur die Spaltennamen, keine Umsätze",
+      "reportBody": "Westara kann die Datei meiner Bank nicht lesen.\n\nMeine Bank: \nSpaltennamen: {columns}"
+    },
+    "fileGuide": {
+      "title": "So bekommst du die richtige Datei",
+      "hint": "In drei Schritten",
+      "step1": "Öffne im Online-Banking die Umsätze deines Kontos.",
+      "step2": "Exportiere sie als CSV oder CAMT, nicht als PDF oder Excel.",
+      "step3": "Wähle die Datei hier aus. Du musst nichts darin ändern.",
+      "banks": "Westara erkennt: {banks}.",
+      "other": "Andere Banken gehen auch, wenn die Datei Spalten für Datum, Empfänger und Betrag hat."
+    },
+    "leftOut": {
+      "unread": "Ohne lesbaren Betrag, nicht dabei: {count}",
+      "pending": "Von der Bank nur vorgemerkt, nicht dabei: {count}",
+      "otherList": "Aus einer zweiten Umsatzliste, nicht dabei: {count}. Exportiere diese Liste als eigene Datei."
+    },
+    "saved": {
+      "title": "{count, plural, one {# Buchung gespeichert} other {# Buchungen gespeichert}}",
+      "titleNone": "Keine neuen Buchungen",
+      "titleFailed": "Nichts gespeichert",
+      "titleBalance": "Kontostand gespeichert",
+      "range": "{account}, {from} bis {to}",
+      "balanceOn": "Kontostand am {date}",
+      "fromBankFile": "Aus deiner {bank}-Datei übernommen",
+      "fromFile": "Aus deiner Datei übernommen",
+      "change": "Ändern",
+      "cancel": "Abbrechen",
+      "entered": "Von dir eingetragen",
+      "kept": "Bleibt so",
+      "keptOlder": "{days, plural, one {Bleibt so. Deine Datei ist einen Tag älter.} other {Bleibt so. Deine Datei ist # Tage älter.}}",
+      "keptSame": "Stimmt mit deiner Datei überein",
+      "keptOther": "Bleibt so. In deiner Datei stehen {amount}.",
+      "keptComputed": "Berechnet aus deinem Kontostand vom {date} und den Buchungen danach",
+      "negative": "Zählt als Minus zu deinem Vermögen",
+      "restore": "Zurück auf {amount} vom {date}",
+      "askBody": "In deiner Datei steht kein Kontostand. Trag ihn ein, dann kennt Westara auch dein Vermögen.",
+      "failedLabel": "Kontostand",
+      "failedTitle": "Nicht gespeichert",
+      "failedBody": "{count, plural, one {Deine Buchung ist da. Nur der Kontostand fehlt noch.} other {Deine # Buchungen sind da. Nur der Kontostand fehlt noch.}}",
+      "retry": "Noch einmal versuchen",
+      "savedHeading": "Gespeichert",
+      "bookings": "{count, plural, one {# Buchung} other {# Buchungen}}",
+      "categorized": "Einer Kategorie zugeordnet",
+      "categorizedOf": "{done} von {total}",
+      "replaced": "{count, plural, one {# frühere Buchung aus einem Import ersetzt} other {# frühere Buchungen aus einem Import ersetzt}}",
+      "linked": "{count, plural, one {Mit einer vorhandenen Buchung verknüpft} other {Mit # vorhandenen Buchungen verknüpft}}",
+      "toOverview": "Zur Übersicht",
+      "viewBookings": "Buchungen ansehen",
+      "recurring": "Regelmäßige Zahlungen",
+      "recurringConfirm": "Bestätigst du auf der Übersicht",
+      "recurringFound": "{count} gefunden",
+      "recurringNone": "Noch keine",
+      "recurringNeeds": "Dafür braucht Westara Buchungen aus mindestens 3 Monaten"
+    }
   },
   "aiCopy": {
     "defaultSuccess": "Kopiert",
@@ -8149,7 +8336,7 @@
       "stepsLabel": "So geht es weiter",
       "inboxHint": "Falls nichts ankommt: Spam oder Werbung prüfen",
       "resendFailed": "Senden gerade nicht möglich. Bitte kurz warten und erneut versuchen.",
-      "missingEmail": "Öffne den Bestätigungslink aus deiner E-Mail — er enthält deine Adresse",
+      "missingEmail": "Dieser Link ist unvollständig. Öffne ihn noch einmal aus der E-Mail.",
       "missingEmailHint": "Kein Link zur Hand? Zur Anmeldung zurück, oder Konto erstellen, falls du noch nicht registriert bist",
       "goSignUp": "Konto erstellen",
       "confirmCta": "E-Mail bestätigen"
@@ -8201,7 +8388,7 @@
             "1": "KI-Kategorien & KI-Chat (Ask)",
             "2": "Jahresberichte"
           },
-          "yearlySavingsLabel": "36 % sparen im Jahr"
+          "yearlySavingsLabel": "36 % sparen im Jahr"
         },
         "family": {
           "label": "Familie",
@@ -8222,7 +8409,7 @@
             "2": "Gemeinsame Morgen-Übersicht",
             "3": "Filter Ich / Person / Alle — kein gemeinsames Buch"
           },
-          "yearlySavingsLabel": "35 % sparen im Jahr"
+          "yearlySavingsLabel": "35 % sparen im Jahr"
         }
       },
       "teaserLine": "Solo: Bank-Import und KI · Familie: Zugang teilen",
@@ -8274,14 +8461,14 @@
       "emailNotVerified": "Bitte E-Mail vor der Anmeldung bestätigen. Posteingang prüfen oder neuen Link anfordern.",
       "emailNotVerifiedCta": "Bestätigungsseite öffnen / E-Mail erneut senden",
       "rateLimited": "Zu viele Versuche. Bitte ein paar Minuten warten.",
-      "verification": "Dieser Anmelde-Link ist ungültig oder bereits genutzt. Neuen Link anfordern, dann den Button in der E-Mail tippen.",
+      "verification": "Dieser Link ist abgelaufen oder wurde schon benutzt. Wir schicken dir gern einen neuen.",
       "emailSignin": "Anmelde-E-Mail konnte nicht gesendet werden. Gleich nochmal versuchen.",
       "accessDenied": "Anmeldung für dieses Konto nicht erlaubt.",
       "configuration": "Bei uns ist etwas schiefgelaufen. Bitte später erneut versuchen.",
       "signInFailed": "Anmeldung fehlgeschlagen. Bitte erneut versuchen.",
       "couldNotCreateAccount": "Konto konnte nicht erstellt werden",
       "turnstileRequired": "Bitte die Prüfung abschließen und erneut versuchen.",
-      "turnstileFailed": "Prüfung fehlgeschlagen. Bitte die Prüfung erneut abschließen.",
+      "turnstileFailed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
       "oauthAccountNotLinked": "Diese E-Mail hat bereits ein Westara-Konto. Melde dich mit E-Mail oder einem Anmeldelink an und verbinde Google oder Apple danach in den Einstellungen.",
       "oauthRegistrationClosed": "Neue Konten sind derzeit nicht offen. Wenn du schon ein Konto hast, melde dich mit E-Mail oder einem Anmeldelink an.",
       "oauthInviteEmailMismatch": "Nutze die E-Mail-Adresse, an die diese Einladung gesendet wurde.",
@@ -8493,7 +8680,7 @@
       "inviteEmailLabel": "Einladungs-E-Mail",
       "errors": {
         "missingToken": "Dieser Einladungslink sieht unvollständig aus.",
-        "notFound": "Einladung nicht gefunden.",
+        "notFound": "Diese Einladung gilt nicht mehr. Bitte die einladende Person um eine neue.",
         "expired": "Diese Einladung ist abgelaufen. Bitte die einladende Person um eine neue.",
         "acceptFailed": "Einladung konnte nicht angenommen werden."
       },
@@ -8531,8 +8718,13 @@
       "alreadySetUp": "Bereits eingerichtet?",
       "errors": {
         "invalidInput": "Bitte Angaben prüfen und erneut versuchen",
-        "setupFailed": "Einrichtung fehlgeschlagen — bitte erneut versuchen"
-      }
+        "setupFailed": "Einrichtung fehlgeschlagen — bitte erneut versuchen",
+        "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+        "setupTokenRequired": "Gib den Einrichtungscode dieses Servers ein."
+      },
+      "confirmPasswordLabel": "Passwort bestätigen",
+      "currencyLabel": "Hauptwährung",
+      "setupTokenLabel": "Einrichtungscode"
     },
     "confirmSignIn": {
       "title": "Anmeldung bestätigen",
@@ -8596,6 +8788,58 @@
       "continueGoogle": "Weiter mit Google",
       "continueApple": "Weiter mit Apple",
       "divider": "oder"
+    },
+    "stage": {
+      "offer": {
+        "aria": "Das bekommst du",
+        "headline": "{days} Tage <em>gratis.</em>",
+        "lead": "Ohne Zahlungsdaten. Endet von selbst.",
+        "todayTitle": "Heute",
+        "todayBody": "Solo ist offen: Vermögen, Haushaltsbuch, Verträge und KI.",
+        "endTitle": "Nach {days} Tagen",
+        "endBody": "Du machst automatisch im Tarif Kostenlos weiter: 0 €, ohne Abo.",
+        "anytimeTitle": "Jederzeit",
+        "anytimeBody": "Deine Daten exportieren oder das Konto löschen."
+      },
+      "brand": {
+        "aria": "Über Westara",
+        "headline": "Wissen, wo du <em>stehst.</em>",
+        "lead": "Vermögen und Haushaltsbuch an einem Ort.",
+        "netWorth": "Nettovermögen",
+        "sample": "Beispieldaten"
+      },
+      "signUp": {
+        "sub": "Nur deine E-Mail. Kein Passwort nötig.",
+        "terms": "Wenn du ein Konto erstellst, akzeptierst du unsere <terms>AGB</terms>. Wie wir Daten verarbeiten, steht im <privacy>Datenschutz</privacy>.",
+        "inviteCode": "Einladungscode eingeben"
+      },
+      "inbox": {
+        "title": "Schau in dein <em>Postfach.</em>",
+        "sent": "Wir haben dir einen Link geschickt. Ein Klick, und du bist drin.",
+        "setPassword": "Danach kannst du ein neues Passwort festlegen.",
+        "spam": "Nichts da? Schau im Spam-Ordner nach.",
+        "openProvider": "{provider} öffnen",
+        "changeEmail": "Andere E-Mail-Adresse",
+        "resend": "Erneut senden",
+        "resendIn": "Erneut senden in {seconds} s"
+      },
+      "login": {
+        "title": "Willkommen <em>zurück.</em>",
+        "linkInstead": "Link per E-Mail statt Passwort",
+        "linkTitle": "Anmelden per <em>Link.</em>",
+        "linkSub": "Wir schicken dir einen Link. Ein Klick, und du bist drin.",
+        "forgotTitle": "Passwort <em>vergessen?</em>",
+        "forgotSub": "Wir schicken dir einen Link. Danach kannst du ein neues Passwort festlegen.",
+        "sendLink": "Link schicken",
+        "usePassword": "Mit Passwort anmelden",
+        "noEmailRecoveryHint": "Auf diesem Server ist kein E-Mail-Versand eingerichtet. Zum Zurücksetzen eines Passworts wende dich an den Server-Admin oder nutze die Passwort-Wiederherstellung."
+      },
+      "confirm": {
+        "newTitle": "Fast <em>geschafft.</em>",
+        "newCta": "Konto öffnen",
+        "invalidTitle": "Dieser Link gilt <em>nicht mehr.</em>",
+        "newLink": "Neuen Link schicken"
+      }
     }
   },
   "import": {
@@ -9557,7 +9801,7 @@
         "whenBeforeLogbook": "Jahre, bevor du vollständige Transaktionshistorie in Westara hattest",
         "formatTitle": "Dateiformat",
         "formatRequired": "Pflichtspalten: Year, Total AUM",
-        "formatOptional": "Optional: As Of Date, Stocks, BTC, Cash, Tax Refund",
+        "formatOptional": "Optional: As Of Date, Stocks, BTC, Cash, Tax Refund (separat erfasst; nicht im Gesamtvermögen enthalten)",
         "formatSheet": "CSV mit Kopfzeile (Jahr, Total AUM erforderlich)",
         "downloadExample": "Beispiel-CSV herunterladen",
         "parsing": "Datei wird geparst…",
@@ -10237,7 +10481,9 @@
       "roleUpdated": "Rolle aktualisiert",
       "memberRemoved": "Mitglied entfernt",
       "sharingEnded": "Teilen beendet",
-      "illiquidUpdated": "Sachwerte aktualisiert"
+      "illiquidUpdated": "Sachwerte aktualisiert",
+      "inviteLinkCreated": "Einladungslink erstellt",
+      "inviteLinkCopied": "Einladungslink kopiert"
     },
     "common": {
       "unlimited": "Unbegrenzt",
@@ -10301,7 +10547,12 @@
       "revokeAria": "Einladung widerrufen",
       "empty": "Noch keine ausstehenden Einladungen",
       "namePrompt": "Wie heißt euer Haushalt?",
-      "nameHint": "Der Name steht in der Einladung."
+      "nameHint": "Der Name steht in der Einladung.",
+      "linkReadyTitle": "Einladungslink für {email} bereit",
+      "linkOnlyTitle": "Einladungslink für {email} teilen",
+      "linkOnceHint": "Wird einmalig angezeigt. Privat weitergeben: Die Person kann direkt ein Passwort setzen und beitreten.",
+      "copyLink": "Link kopieren",
+      "linkCopied": "Kopiert"
     },
     "usage": {
       "sovereign": "Alle Funktionen sind im Sovereign-Modus aktiviert"
@@ -12352,5 +12603,8 @@
       "body": "Die Daten konnten nicht geladen werden. Versuch es noch einmal.",
       "cta": "Erneut versuchen"
     }
+  },
+  "demo": {
+    "bannerLabel": "Demo · Fiktive Daten"
   }
 }

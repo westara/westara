@@ -2,7 +2,6 @@
  * Types for the Familie Sommer showcase book.
  */
 
-import type { XBT_MANUAL_FOOTNOTE_KEY } from "@/lib/captain/pricing/xbt-live-shared";
 import type { buildAumSnapshotBreakdown } from "@/lib/captain/reports/aum-snapshot-breakdown-shared";
 
 import type { HoldingSeed, ShowcasePersonKey } from "./showcase-tenant-config";
@@ -167,6 +166,20 @@ export type ShowcaseSnapshot = {
   breakdown: ReturnType<typeof buildAumSnapshotBreakdown>;
 };
 
+export type ShowcaseYearEndAum = {
+  id: string;
+  owner: ShowcasePersonKey;
+  year: number;
+  asOfDate: string;
+  totalAumCents: number;
+  stocksCents: number;
+  btcCents: number;
+  cashCents: number;
+  taxRefundCents: number;
+  btcWeightPct: number;
+  notes: string;
+};
+
 export type ShowcaseWatch = {
   id: string;
   owner: ShowcasePersonKey;
@@ -228,7 +241,6 @@ export type ShowcaseAiCredit = {
 export type ShowcasePlan = {
   salaryFullTime: string;
   salaryPartTime: string;
-  xbtFootnoteKey: typeof XBT_MANUAL_FOOTNOTE_KEY;
   variableScale: number;
   netWorthCents: number;
   holdingsCents: number;
@@ -249,6 +261,7 @@ export type ShowcasePlan = {
   statements: ShowcaseStatement[];
   goals: ShowcaseGoal[];
   snapshots: ShowcaseSnapshot[];
+  yearEndAum: ShowcaseYearEndAum[];
   watchlist: ShowcaseWatch[];
   alerts: ShowcaseAlert[];
   importJobs: ShowcaseImportJob[];

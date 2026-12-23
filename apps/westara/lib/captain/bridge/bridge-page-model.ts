@@ -28,6 +28,10 @@ import {
   bridgeLoanRepaid,
 } from "@/lib/captain/bridge/bridge-loan-repaid-shared";
 import {
+  bridgeBalancesAsOf,
+  bridgeMissingBalances,
+} from "@/lib/captain/bridge/bridge-missing-balance-shared";
+import {
   type BridgeMorningInclude,
   loadBridgeMorningSnapshot,
 } from "@/lib/captain/bridge/bridge-morning-snapshot";
@@ -56,7 +60,10 @@ import {
   offsetBridgeNetWorthTrend,
   sliceBridgeNetWorthTrend,
 } from "@/lib/captain/bridge/family-wealth-shared";
-import { bridgeMorningStoryInput } from "@/lib/captain/bridge/first-net-worth-progress-shared";
+import {
+  bridgeMorningStoryInput,
+  realNetWorthIsShown,
+} from "@/lib/captain/bridge/first-net-worth-progress-shared";
 import { hasHouseholdSnapshotSignal } from "@/lib/captain/bridge/household-snapshot-export";
 import {
   loadBridgeIlliquidLoanTips,
@@ -389,7 +396,21 @@ export async function loadBridgePageModel({
   const showHouseholdWealth =
     wealthScope === "household" &&
     (displayedTrend != null || accountCard != null);
-  const showWealthChapter = showFullWealth || showHouseholdWealth;
+  // Bookings but no balance, and nothing else to value: the total is unknown,
+  // so no chapter may draw it as 0.
+  const missingBalances = bridgeMissingBalances(accountRows, userId);
+  const wealthUnknown =
+    missingBalances.length > 0 &&
+    !realNetWorthIsShown({
+      showWealthChapter: true,
+      hasFleetData: data.hasFleetData,
+      illiquidNet: data.illiquidNet,
+      receivableNet: data.receivableNet,
+      loanTotal: loanObligation.total,
+      cashValue: data.treasury.cashValue,
+    });
+  const showWealthChapter =
+    !wealthUnknown && (showFullWealth || showHouseholdWealth);
   const morningStoryInput = bridgeMorningStoryInput(
     onboardingSnapshot,
     activationFeatures,
@@ -496,6 +517,7 @@ export async function loadBridgePageModel({
     ? {
         label: tContracts("committed"),
         unit: perMonthUnit(tContracts("committedHint")),
+        monthly: contractsCommittedSnap.monthly,
         value: formatMoney(
           contractsCommittedSnap.monthly,
           data.baseCurrency,
@@ -709,6 +731,9 @@ export async function loadBridgePageModel({
     showWealthChapter,
     morningStoryInput,
     firstNetWorthFacts,
+    missingBalances,
+    wealthUnknown,
+    balancesAsOf: bridgeBalancesAsOf(accountRows),
     showHouseholdChrome,
     showHouseholdOverview,
     hideEmptyChromeCandidate,

@@ -3551,6 +3551,25 @@
       "pdfFailed": "Eksport PDF nie wyszedł",
       "csvExported": "Konta wyeksportowane",
       "csvExportedDescription": "{count} kont"
+    },
+    "balance": {
+      "unknown": "Nieznane",
+      "enter": "Wpisz saldo",
+      "enterFor": "Wpisz saldo: {name}",
+      "save": "Zapisz saldo",
+      "saveFailed": "Saldo nie zostało zapisane. Spróbuj ponownie.",
+      "later": "Wpisz później",
+      "fieldToday": "Saldo dzisiaj, {date}",
+      "fieldOn": "Saldo na {date}",
+      "sheetTitle": "Ile jest dziś na koncie?",
+      "sheetHint": "Wpisz saldo, a Westara pozna też Twój majątek.",
+      "invalid": "Wpisz kwotę, na przykład 1250",
+      "wealthLabel": "Twój majątek",
+      "wealthUnknown": "Jeszcze nieznany",
+      "wealthUnknownBody": "{count, plural, one {Jest # księgowanie, brakuje salda konta} few {Są # księgowania, brakuje salda konta} many {Jest # księgowań, brakuje salda konta} other {Jest # księgowania, brakuje salda konta}}",
+      "wealthWithout": "{count, plural, one {Bez konta {name}, brakuje jego salda} few {Bez # kont, brakuje ich salda} many {Bez # kont, brakuje ich salda} other {Bez # konta, brakuje ich salda}}",
+      "rowMeta": "{count, plural, one {# księgowanie, {date}} few {# księgowania do {date}} many {# księgowań do {date}} other {# księgowania do {date}}}",
+      "asOf": "{count, plural, one {# konto, stan na {date}} few {# konta, stan na {date}} many {# kont, stan na {date}} other {# konta, stan na {date}}}"
     }
   },
   "bankCsv": {
@@ -3638,10 +3657,10 @@
     "supportedFormatsLink": "Obsługiwane formaty",
     "supportedFormatsAria": "Obsługiwane formaty wyciągów bankowych",
     "uploadAria": "Wgraj wyciąg bankowy",
-    "dragDropHint": "Przeciągnij tu eksport z banku · max 500 wierszy",
+    "dragDropHint": "Przeciągnij tu eksport z banku",
     "dropzoneTitle": "Upuść plik tutaj",
     "dropzoneSubtitle": "Format rozpoznamy automatycznie",
-    "dropzoneFormatLine": "CSV lub CAMT · do 500 wierszy",
+    "dropzoneFormatLine": "CSV lub CAMT · do {max} wierszy",
     "dropzoneLoading": "Analizujemy…",
     "parseErrorTitle": "Nie można odczytać pliku",
     "chooseCsv": "Wybierz plik",
@@ -3687,7 +3706,10 @@
         "amount": "Brak kwoty",
         "duplicate": "Duplikat",
         "openBanking": "Open Banking",
-        "visibleRow": "Już jest · ten sam dzień i kwota"
+        "visibleRow": "Już jest · ten sam dzień i kwota",
+        "duplicateMatched": "Już zapisano · {date}, {amount}",
+        "openBankingMatched": "Open Banking · {date}, {amount}",
+        "visibleRowMatched": "Już zapisano · {date}, {amount}"
       }
     },
     "merge": {
@@ -3804,7 +3826,8 @@
       "softSkipCount": "{count, plural, one {# z nich pominięty: operacja z tym samym dniem i kwotą już istnieje} few {# z nich pominięte: operacja z tym samym dniem i kwotą już istnieje} many {# z nich pominiętych: operacja z tym samym dniem i kwotą już istnieje} other {# z nich pominiętego: operacja z tym samym dniem i kwotą już istnieje}}",
       "linkCount": "{count, plural, one {# istniejąca operacja zostanie powiązana z wyciągiem} few {# istniejące operacje zostaną powiązane z wyciągiem} many {# istniejących operacji zostanie powiązanych z wyciągiem} other {# istniejącej operacji zostanie powiązane z wyciągiem}}",
       "crossAccountWarning": "{count, plural, one {# pozycja może już istnieć na {account} (ta sama data, kwota i tytuł)} few {# pozycje mogą już istnieć na {account} (ta sama data, kwota i tytuł)} many {# pozycji może już istnieć na {account} (ta sama data, kwota i tytuł)} other {# pozycji może już istnieć na {account} (ta sama data, kwota i tytuł)}}",
-      "crossAccountMeHint": "W tym widoku konta innych członków gospodarstwa nie są sprawdzane"
+      "crossAccountMeHint": "W tym widoku konta innych członków gospodarstwa nie są sprawdzane",
+      "takesBalance": "Westara przejmie saldo przy zapisywaniu."
     },
     "captainsAdvice": "Wskazówka",
     "chartSpent": "Wydane",
@@ -3820,7 +3843,8 @@
       "readingCsv": "Czytamy plik…",
       "parsing": "Odczytujemy…",
       "processingInBrowser": "Przetwarzamy w przeglądarce…",
-      "refiningGrok": "Dopracowujemy kategorie z Grokiem…"
+      "refiningGrok": "Dopracowujemy kategorie z Grokiem…",
+      "openingPreview": "Otwieramy podgląd importu…"
     },
     "camt": {
       "corruptedFile": "Nie udało się odczytać pliku CAMT. Archiwum lub XML może być uszkodzone.",
@@ -3877,7 +3901,9 @@
       "openingLabel": "Saldo otwarcia",
       "closingLabel": "Saldo końcowe",
       "manualBalancesHint": "Opcjonalnie — podaj oba, żeby uruchomić tę samą kontrolę, gdy w pliku nie ma sald. Nigdy nie blokuje zapisu.",
-      "gapPlainLine": "Wyciąg {period}: różnica {delta} — otwarcie + transakcje ≠ zamknięcie"
+      "gapPlainLine": "Wyciąg {period}: różnica {delta} — otwarcie + transakcje ≠ zamknięcie",
+      "printedLabel": "Saldo według banku",
+      "printedOn": "na {date}"
     },
     "habit": {
       "neverImported": "Zaimportuj wyciąg bankowy, żeby Rzeczywiste były na bieżąco — dowolny obsługiwany format",
@@ -3910,7 +3936,101 @@
     },
     "insightsToggle": "Analizy",
     "insightsToggleAria": "Pokaż lub ukryj wykresy i notatki AI",
-    "insightsSummary": "Wykresy i notatki AI"
+    "insightsSummary": "Wykresy i notatki AI",
+    "readProblem": {
+      "empty": {
+        "title": "Ten plik jest pusty",
+        "body": "Pobierz transakcje z banku jeszcze raz."
+      },
+      "no_table": {
+        "title": "W tym pliku nie ma listy transakcji",
+        "body": "Westara potrzebuje wiersza z nazwami kolumn, na przykład data, odbiorca i kwota. Często pomaga wybór „CSV” lub „CAMT” zamiast „Excel” w banku."
+      },
+      "no_amount": {
+        "title": "W tym pliku brakuje kolumny z kwotą",
+        "body": "Westara znalazła datę, ale żadnej kwoty. Często pomaga wybór „CSV” lub „CAMT” zamiast „Excel” w banku."
+      },
+      "no_date": {
+        "title": "W tym pliku brakuje daty",
+        "body": "Westara znalazła kwotę, ale żadnej czytelnej daty. Często pomaga wybór „CSV” lub „CAMT” zamiast „Excel” w banku."
+      },
+      "no_rows": {
+        "title": "W tym pliku nie ma transakcji",
+        "body": "Plik da się odczytać, ale jest pusty. Wybierz w banku dłuższy okres."
+      },
+      "no_amount_values": {
+        "title": "Nie da się odczytać kwot w tym pliku",
+        "body": "Kolumna jest, ale Westara nie rozpoznaje w niej żadnej kwoty. Zgłoś nam format, a go sprawdzimy."
+      },
+      "corrupted": {
+        "title": "Ten plik jest uszkodzony",
+        "body": "Pobierz go z banku jeszcze raz i spróbuj ponownie."
+      },
+      "broker_file": {
+        "title": "To są transakcje na papierach wartościowych",
+        "body": "Ten import dotyczy konta bankowego. Zaimportuj ten plik w transakcjach na papierach wartościowych."
+      },
+      "wrong_type": {
+        "title": "Westara nie odczyta tego typu pliku",
+        "body": "Wybierz w banku „CSV” lub „CAMT” zamiast PDF lub Excel."
+      },
+      "chooseOther": "Wybierz inny plik",
+      "reportTitle": "Zgłoś format",
+      "reportHint": "Tylko nazwy kolumn, bez transakcji",
+      "reportBody": "Westara nie może odczytać pliku z mojego banku.\n\nMój bank: \nNazwy kolumn: {columns}"
+    },
+    "fileGuide": {
+      "title": "Jak pobrać właściwy plik",
+      "hint": "W trzech krokach",
+      "step1": "Otwórz w bankowości internetowej transakcje swojego konta.",
+      "step2": "Wyeksportuj je jako CSV lub CAMT, nie jako PDF ani Excel.",
+      "step3": "Wybierz plik tutaj. Nie musisz w nim nic zmieniać.",
+      "banks": "Westara rozpoznaje: {banks}.",
+      "other": "Inne banki też zadziałają, jeśli plik ma kolumny z datą, odbiorcą i kwotą."
+    },
+    "leftOut": {
+      "unread": "Bez czytelnej kwoty, pominięte: {count}",
+      "pending": "Tylko zapowiedziane przez bank, pominięte: {count}",
+      "otherList": "Z drugiej listy transakcji, pominięte: {count}. Wyeksportuj tę listę jako osobny plik."
+    },
+    "saved": {
+      "title": "{count, plural, one {Zapisano # księgowanie} few {Zapisano # księgowania} many {Zapisano # księgowań} other {Zapisano # księgowania}}",
+      "titleNone": "Brak nowych księgowań",
+      "titleFailed": "Nic nie zapisano",
+      "titleBalance": "Saldo zapisane",
+      "range": "{account}, od {from} do {to}",
+      "balanceOn": "Saldo na {date}",
+      "fromBankFile": "Przejęte z Twojego pliku {bank}",
+      "fromFile": "Przejęte z Twojego pliku",
+      "change": "Zmień",
+      "cancel": "Anuluj",
+      "entered": "Wpisane przez Ciebie",
+      "kept": "Bez zmian",
+      "keptOlder": "{days, plural, one {Bez zmian. Twój plik jest o jeden dzień starszy.} few {Bez zmian. Twój plik jest o # dni starszy.} many {Bez zmian. Twój plik jest o # dni starszy.} other {Bez zmian. Twój plik jest o # dnia starszy.}}",
+      "keptSame": "Zgadza się z Twoim plikiem",
+      "keptOther": "Bez zmian. W Twoim pliku jest {amount}.",
+      "keptComputed": "Obliczone z Twojego salda na {date} i późniejszych księgowań",
+      "negative": "Liczy się na minus w Twoim majątku",
+      "restore": "Wróć do {amount} z {date}",
+      "askBody": "W Twoim pliku nie ma salda. Wpisz je, a Westara pozna też Twój majątek.",
+      "failedLabel": "Saldo",
+      "failedTitle": "Niezapisane",
+      "failedBody": "{count, plural, one {Twoje księgowanie jest zapisane. Brakuje tylko salda.} few {Twoje # księgowania są zapisane. Brakuje tylko salda.} many {Zapisano # księgowań. Brakuje tylko salda.} other {Zapisano # księgowania. Brakuje tylko salda.}}",
+      "retry": "Spróbuj ponownie",
+      "savedHeading": "Zapisano",
+      "bookings": "{count, plural, one {# księgowanie} few {# księgowania} many {# księgowań} other {# księgowania}}",
+      "categorized": "Z przypisaną kategorią",
+      "categorizedOf": "{done} z {total}",
+      "replaced": "{count, plural, one {Zastąpiono # wcześniej zaimportowane księgowanie} few {Zastąpiono # wcześniej zaimportowane księgowania} many {Zastąpiono # wcześniej zaimportowanych księgowań} other {Zastąpiono # wcześniej zaimportowanego księgowania}}",
+      "linked": "{count, plural, one {Powiązano z # istniejącym księgowaniem} few {Powiązano z # istniejącymi księgowaniami} many {Powiązano z # istniejącymi księgowaniami} other {Powiązano z # istniejącego księgowania}}",
+      "toOverview": "Do przeglądu",
+      "viewBookings": "Zobacz księgowania",
+      "recurring": "Stałe płatności",
+      "recurringConfirm": "Potwierdzisz je w przeglądzie",
+      "recurringFound": "Znaleziono {count}",
+      "recurringNone": "Jeszcze nic",
+      "recurringNeeds": "Westara potrzebuje do tego księgowań z co najmniej 3 miesięcy"
+    }
   },
   "logbook": {
     "toolbar": {

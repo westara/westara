@@ -1,6 +1,6 @@
 import { BUDGET_ACCOUNT_TRANSFER_CATEGORY } from "@/lib/captain/budget/budget-categories-shared";
 /**
- * Ledger close for the Familie Sommer book: lots, sweeps, budget, snapshots.
+ * Ledger close for the Familie Sommer book: lots, sweeps, budget, snapshots, year-end AUM.
  */
 
 import { BUDGET_TRANSACTION_ROLLUP_NOTES } from "@/lib/captain/budget/budget-rollup-shared";
@@ -8,8 +8,6 @@ import { normalizeRulePattern } from "@/lib/captain/budget/budget-rule-conflicts
 
 import {
   SHOWCASE,
-  SHOWCASE_CLOCK,
-  SHOWCASE_CRYPTO_BUYS,
   SHOWCASE_OPENING_DATE,
   type ShowcasePersonKey,
 } from "./showcase-tenant-config";
@@ -35,6 +33,7 @@ import type {
   ShowcaseRule,
   ShowcaseSnapshot,
   ShowcaseStatement,
+  ShowcaseYearEndAum,
 } from "./showcase-tenant-types";
 
 export function bookDividendsAndSale(
@@ -47,22 +46,22 @@ export function bookDividendsAndSale(
       key: "alv",
       month: "2026-05",
       cents: cents(SHOWCASE.dividends.allianzEur),
-      payee: "Allianz",
+      payee: "Allianz SE Dividende",
       account: "giroJan",
     },
     {
       key: "sap",
       month: "2026-05",
       cents: cents(SHOWCASE.dividends.sapEur),
-      payee: "SAP",
+      payee: "SAP SE Dividende",
       account: "giroLena",
     },
     {
-      key: "dws",
-      month: "2026-10",
-      cents: cents(SHOWCASE.dividends.dwsEur),
-      payee: "DWS",
-      account: "giroJan",
+      key: "sie",
+      month: "2026-02",
+      cents: cents(SHOWCASE.dividends.siemensEur),
+      payee: "Siemens AG Dividende",
+      account: "giroLena",
     },
   ];
   for (const line of lines) {
@@ -91,146 +90,33 @@ export function bookDividendsAndSale(
       amountCents: line.cents,
     });
   }
-  const eth = holdings.find((row) => row.key === "eth");
-  if (!eth) return;
+  // Small realized equity sale (SAP partial trim) on 2026-04-16 for /reports/realized.
+  const sap = holdings.find((row) => row.key === "sap");
+  if (!sap) return;
   push({
     accountKey: "giroLena",
     date: "2026-04-16",
-    payee: "Ethereum",
-    cents: cents(SHOWCASE.ethSaleProceedsEur),
+    payee: "DKB Wertpapierverkauf",
+    cents: cents(SHOWCASE.sapSaleProceedsEur),
     flow: "income",
     category: "Asset Sale Proceeds",
     contractKey: null,
     transferPairId: null,
   });
-  const sellPrice = eth.price * 0.92;
-  const soldQty = cents(SHOWCASE.ethSaleProceedsEur) / 100 / sellPrice;
+  const sellPrice = sap.price * 0.94;
+  const soldQty = cents(SHOWCASE.sapSaleProceedsEur) / 100 / sellPrice;
   logbook.push({
-    id: sid("sell:eth"),
-    owner: eth.owner,
-    accountKey: eth.accountKey,
-    symbol: eth.symbol,
-    name: eth.name,
+    id: sid("sell:sap"),
+    owner: sap.owner,
+    accountKey: sap.accountKey,
+    symbol: sap.symbol,
+    name: sap.name,
     transactionType: "sell",
     date: "2026-04-16",
     quantity: soldQty,
     price: sellPrice,
-    amountCents: cents(SHOWCASE.ethSaleProceedsEur),
+    amountCents: cents(SHOWCASE.sapSaleProceedsEur),
   });
-}
-
-function weightedUnits(quantity: number, weights: readonly number[]): number[] {
-  const units = Math.round(quantity * 1e8);
-  const sum = weights.reduce((total, weight) => total + weight, 0);
-  if (!(sum > 0) || units <= 0) {
-    throw new Error("Showcase crypto buy weights need a quantity");
-  }
-  let used = 0;
-  return weights.map((weight, index) => {
-    if (index === weights.length - 1) return units - used;
-    const share = Math.max(0, Math.floor((units * weight) / sum));
-    used += share;
-    return share;
-  });
-}
-
-export function bookExchangeAndXbt(
-  holdings: readonly ShowcaseHolding[],
-  push: (row: Omit<ShowcaseBooking, "id" | "owner">) => void,
-  logbook: ShowcaseLog[],
-): void {
-  const exchange = holdings.find((row) => row.key === "btcExchange");
-  const xbt = holdings.find((row) => row.key === "xbt");
-  if (exchange) {
-    const buys = SHOWCASE_CRYPTO_BUYS.btcExchange;
-    if (buys.length !== 12) {
-      throw new Error("Showcase BTC exchange buys must cover 12 lots");
-    }
-    const bookUnits = weightedUnits(
-      exchange.quantity,
-      buys.map((row) => row.weight),
-    );
-    const each = Math.floor((exchange.quantity * 10000) / 12) / 10000;
-    let used = 0;
-    for (let i = 0; i < 12; i += 1) {
-      const cashQty =
-        i === 11 ? Number((exchange.quantity - used).toFixed(8)) : each;
-      used += cashQty;
-      const amount = Math.round(cashQty * exchange.price * 0.9 * 100);
-      const month = months()[i];
-      const buy = buys[i];
-      if (!month || !buy) continue;
-      push({
-        accountKey: "giroLena",
-        date: dateOn(month, 8),
-        payee: "Bitcoin",
-        cents: amount,
-        flow: "expense",
-        category: "Account transfer",
-        contractKey: null,
-        transferPairId: null,
-      });
-      const qty = (bookUnits[i] ?? 0) / 1e8;
-      const bookAmount = Math.round(qty * exchange.price * 100);
-      logbook.push({
-        id: sid(`buy:btc-x:${month.key}`),
-        owner: exchange.owner,
-        accountKey: exchange.accountKey,
-        symbol: exchange.symbol,
-        name: exchange.name,
-        transactionType: "buy",
-        date: buy.date,
-        quantity: qty,
-        price: qty > 0 ? bookAmount / 100 / qty : exchange.price,
-        amountCents: bookAmount,
-      });
-    }
-  }
-  if (xbt) {
-    const slices = [0.2, 0.25, 0.25, 0.3];
-    // Cash stays on these days. The logbook dates are SHOWCASE_CRYPTO_BUYS.
-    const dates = ["2026-09-08", "2026-09-22", "2026-10-06", "2026-10-20"];
-    let used = 0;
-    slices.forEach((slice, index) => {
-      const qty =
-        index === slices.length - 1
-          ? Number((xbt.quantity - used).toFixed(8))
-          : Number((xbt.quantity * slice).toFixed(8));
-      used += qty;
-      const amount = Math.round(qty * xbt.price * 0.85 * 100);
-      push({
-        accountKey: "giroJan",
-        date: dates[index] ?? SHOWCASE_CLOCK,
-        payee: "Bitcoin XBT",
-        cents: amount,
-        flow: "expense",
-        category: "Account transfer",
-        contractKey: null,
-        transferPairId: null,
-      });
-    });
-    const buys = SHOWCASE_CRYPTO_BUYS.xbt;
-    const bookUnits = weightedUnits(
-      xbt.quantity,
-      buys.map((row) => row.weight),
-    );
-    buys.forEach((buy, index) => {
-      const qty = (bookUnits[index] ?? 0) / 1e8;
-      const amount = Math.round(qty * xbt.price * 100);
-      logbook.push({
-        id: sid(`buy:xbt:${index}`),
-        owner: xbt.owner,
-        accountKey: xbt.accountKey,
-        symbol: xbt.symbol,
-        name: xbt.name,
-        transactionType: "buy",
-        date: buy.date,
-        quantity: qty,
-        price: qty > 0 ? amount / 100 / qty : xbt.price,
-        amountCents: amount,
-      });
-    });
-  }
 }
 
 export function bookOpeningLots(
@@ -256,17 +142,7 @@ export function bookOpeningLots(
       .reduce((sum, row) => sum + row.quantity, 0);
     const openingQty = Number((holding.quantity - bought + sold).toFixed(8));
     if (openingQty <= 0.0000001) continue;
-    const amount = Math.round(openingQty * holding.price * 0.82 * 100);
-    const scheduled =
-      holding.key === "btc"
-        ? SHOWCASE_CRYPTO_BUYS.btc
-        : holding.key === "eth"
-          ? SHOWCASE_CRYPTO_BUYS.eth
-          : null;
-    const buyDate = scheduled?.[0]?.date ?? SHOWCASE_OPENING_DATE;
-    if (holding.key === "eth" && !(buyDate < "2026-04-16")) {
-      throw new Error("Showcase ETH buy must stay before the sale");
-    }
+    const amount = Math.round(openingQty * holding.price * 0.85 * 100);
     logbook.push({
       id: sid(`lot:${holding.key}`),
       owner: holding.owner,
@@ -274,7 +150,7 @@ export function bookOpeningLots(
       symbol: holding.symbol,
       name: holding.name,
       transactionType: "buy",
-      date: buyDate,
+      date: SHOWCASE_OPENING_DATE,
       quantity: openingQty,
       price: amount / 100 / openingQty,
       amountCents: amount,
@@ -313,7 +189,7 @@ export function spreadCardPayments(
   bookMonths.forEach((month, index) => {
     const amount = index === bookMonths.length - 1 ? payments - used : each;
     used += amount;
-    pair("giroJan", "card", amount, dateOn(month, 25), "DKB Visa");
+    pair("giroJan", "card", amount, dateOn(month, 26), "Santander Kreditkarte");
   });
 }
 
@@ -327,8 +203,10 @@ export function flattenOperating(
     (row) =>
       row.accountType === "bank_cash" &&
       row.key !== "notgroschen" &&
+      row.key !== "festgeld" &&
       row.key !== "urlaub" &&
-      row.key !== "bauspar",
+      row.key !== "bauspar" &&
+      row.key !== "travelCash",
   );
   for (const month of bookMonths) {
     for (const row of operating) {
@@ -337,7 +215,7 @@ export function flattenOperating(
         push({
           accountKey: row.key,
           date: month.end,
-          payee: "ING",
+          payee: "ING Tagesgeld",
           cents: net,
           flow: "expense",
           category: "Account transfer",
@@ -347,7 +225,7 @@ export function flattenOperating(
         push({
           accountKey: "notgroschen",
           date: month.end,
-          payee: "ING",
+          payee: "ING Tagesgeld",
           cents: net,
           flow: "income",
           category: "Account transfer",
@@ -355,13 +233,13 @@ export function flattenOperating(
           transferPairId: sid(`sweep:${row.key}:${month.key}`),
         });
       } else if (net < 0) {
-        // Day 1, before variable spends. A month-end fill posts after the
-        // wallet already went negative (Portemonnaie −21,90 € on 2026-10-12).
-        const fillDay = dateOn(month, 1);
+        // First banking day of the month, before variable spends. Keeps every running balance >= 0.
+        const fillDay =
+          month.key === "2026-01" ? dateOn(month, 2) : dateOn(month, 1);
         push({
           accountKey: "notgroschen",
           date: fillDay,
-          payee: "ING",
+          payee: "ING Tagesgeld",
           cents: -net,
           flow: "expense",
           category: "Account transfer",
@@ -371,7 +249,7 @@ export function flattenOperating(
         push({
           accountKey: row.key,
           date: fillDay,
-          payee: "ING",
+          payee: "ING Tagesgeld",
           cents: -net,
           flow: "income",
           category: "Account transfer",
@@ -398,17 +276,14 @@ export function closeShowcaseOperating(
 
 /**
  * Leave a modest surplus on the Giro accounts in October.
- * The sweep had been zeroing each month, so the year ended where it opened.
- * Jan finishes +1,240 € and Lena +380 €. The joint account keeps a small
- * drift so its year is not flat. Notgroschen pays those cents. Its opening
- * is higher by the same amount, so the cash total and the 325k identity stay.
+ * Notgroschen pays those cents so the household cash total stays exact.
  */
 export function leaveGiroDrift(
   push: (row: Omit<ShowcaseBooking, "id" | "owner">) => void,
 ): void {
-  const day = "2026-10-30";
+  const day = "2026-12-30";
   const drifts = [
-    { from: "notgroschen", to: "giroJan", cents: 124_000 },
+    { from: "notgroschen", to: "giroJan", cents: 100_000 },
     { from: "notgroschen", to: "giroLena", cents: 38_000 },
     { from: "notgroschen", to: "joint", cents: 1_260 },
   ];
@@ -417,7 +292,7 @@ export function leaveGiroDrift(
     push({
       accountKey: row.from,
       date: day,
-      payee: "ING",
+      payee: "ING Tagesgeld",
       cents: row.cents,
       flow: "expense",
       category: "Account transfer",
@@ -427,7 +302,7 @@ export function leaveGiroDrift(
     push({
       accountKey: row.to,
       date: day,
-      payee: "ING",
+      payee: "ING Tagesgeld",
       cents: row.cents,
       flow: "income",
       category: "Account transfer",
@@ -492,8 +367,6 @@ export function buildEntries(
   }
   const entries: ShowcaseEntry[] = [];
   for (const row of groups.values()) {
-    // Own-account moves are not budget lines. A rollup here shows as a
-    // "Kontotransfer 0,00 €" plan row.
     if (row.category === BUDGET_ACCOUNT_TRANSFER_CATEGORY) continue;
     entries.push({
       id: sid(
@@ -526,7 +399,7 @@ export function buildEntries(
           ? Math.round(contract.cents / 3)
           : contract.cents;
     for (const month of months()) {
-      if (contract.key === "sky" && month.key > "2026-03") continue;
+      if (contract.key === "sportChannel" && month.key > "2026-03") continue;
       const key = `${contract.owner}:${month.key}:${contract.category}:${contract.cadence}`;
       const existing = fixed.get(key);
       if (existing) {
@@ -700,6 +573,108 @@ export function buildSnapshots(
   return replayShowcaseSnapshots({ accounts, holdings, logbook, bookings });
 }
 
+/**
+ * Multi-year /reports/aum (Jahresend-Vermögen) entries for 2022–2025,
+ * anchored to Scio v2 Section E3 (zero BTC, owner = jan so household report
+ * shows one clean row per year without double-counting).
+ * The 2025 entry is derived directly from the 2025-12-31 household snapshot.
+ */
+export function buildYearEndAum(
+  snapshots: readonly ShowcaseSnapshot[],
+): ShowcaseYearEndAum[] {
+  const dec2025 = snapshots.filter((row) => row.date === "2025-12-31");
+  const cash2025 = dec2025.reduce((sum, row) => sum + row.cashCents, 0);
+  const invested2025 = dec2025.reduce((sum, row) => sum + row.investedCents, 0);
+  const btc2025 = dec2025.reduce(
+    (sum, row) => sum + Math.round(row.totalCents * row.btcWeight),
+    0,
+  );
+  const stocks2025 = Math.max(0, invested2025 - btc2025);
+  const total2025 = cash2025 + stocks2025 + btc2025;
+  const btcWeight2025 =
+    total2025 > 0 ? Number(((btc2025 / total2025) * 100).toFixed(2)) : 0;
+
+  const dec2026 = snapshots.filter((row) => row.date === "2026-12-31");
+  const cash2026 = dec2026.reduce((sum, row) => sum + row.cashCents, 0);
+  const invested2026 = dec2026.reduce((sum, row) => sum + row.investedCents, 0);
+  const btc2026 = dec2026.reduce(
+    (sum, row) => sum + Math.round(row.totalCents * row.btcWeight),
+    0,
+  );
+  const stocks2026 = Math.max(0, invested2026 - btc2026);
+  const total2026 = cash2026 + stocks2026 + btc2026;
+  const btcWeight2026 =
+    total2026 > 0 ? Number(((btc2026 / total2026) * 100).toFixed(2)) : 0;
+
+  return [
+    {
+      id: sid("year-end-aum:2022"),
+      owner: "jan",
+      year: 2022,
+      asOfDate: "2022-12-31",
+      totalAumCents: cents(24_800),
+      stocksCents: cents(10_400),
+      btcCents: 0,
+      cashCents: cents(14_400),
+      taxRefundCents: cents(1_120),
+      btcWeightPct: 0,
+      notes: "Wohnungskauf abgeschlossen, Rücklagen neu aufgebaut",
+    },
+    {
+      id: sid("year-end-aum:2023"),
+      owner: "jan",
+      year: 2023,
+      asOfDate: "2023-12-31",
+      totalAumCents: cents(30_300),
+      stocksCents: cents(14_500),
+      btcCents: 0,
+      cashCents: cents(15_800),
+      taxRefundCents: cents(1_180),
+      btcWeightPct: 0,
+      notes: "ETF-Sparplan gestartet, Notgroschen weiter gefüllt",
+    },
+    {
+      id: sid("year-end-aum:2024"),
+      owner: "jan",
+      year: 2024,
+      asOfDate: "2024-12-31",
+      totalAumCents: cents(39_300),
+      stocksCents: cents(20_900),
+      btcCents: 0,
+      cashCents: cents(18_400),
+      taxRefundCents: cents(1_240),
+      btcWeightPct: 0,
+      notes: "Solides Börsenjahr, Urlaubs- und Reparaturpuffer ausgebaut",
+    },
+    {
+      id: sid("year-end-aum:2025"),
+      owner: "jan",
+      year: 2025,
+      asOfDate: "2025-12-31",
+      totalAumCents: total2025,
+      stocksCents: stocks2025,
+      btcCents: btc2025,
+      cashCents: cash2025,
+      taxRefundCents: cents(SHOWCASE.taxRefundEur),
+      btcWeightPct: btcWeight2025,
+      notes: "Jahresabschluss 2025 (Opening-Stand vor Volljahr 2026)",
+    },
+    {
+      id: sid("year-end-aum:2026"),
+      owner: "jan",
+      year: 2026,
+      asOfDate: "2026-12-31",
+      totalAumCents: total2026,
+      stocksCents: stocks2026,
+      btcCents: btc2026,
+      cashCents: cash2026,
+      taxRefundCents: cents(SHOWCASE.taxRefundEur),
+      btcWeightPct: btcWeight2026,
+      notes: "Volljahr 2026 nach Urlaub, Autowechsel und Weihnachten",
+    },
+  ];
+}
+
 export function rateOf(bookings: readonly ShowcaseBooking[]): number {
   let income = 0;
   let consumption = 0;
@@ -717,7 +692,7 @@ export function memberViewOf(
   holdings: readonly ShowcaseHolding[],
   bookings: readonly ShowcaseBooking[],
 ): ShowcasePlan["memberViews"] {
-  const people: ShowcasePersonKey[] = ["jan", "lena", "mia", "paul"];
+  const people: ShowcasePersonKey[] = ["jan", "lena", "mia"];
   const views = {} as ShowcasePlan["memberViews"];
   for (const person of people) {
     views[person] = {

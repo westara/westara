@@ -25,7 +25,10 @@ import { isStaffUser } from "@/lib/ops/staff-roles";
 
 async function buildDeepHealthPayload() {
   const env = checkProductionEnv();
-  const version = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local";
+  const version =
+    process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ??
+    process.env.WESTARA_GIT_COMMIT?.slice(0, 7) ??
+    "local";
   const release = WESTARA_PRODUCT_VERSION;
   const databaseUrl = normalizeDatabaseUrl(process.env.DATABASE_URL);
   const databaseRole = databaseRoleFromUrl(databaseUrl);

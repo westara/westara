@@ -18,6 +18,7 @@ import {
 } from "@/components/captain/intelligence/ai-generated-label";
 import { ProfileToggleSwitch } from "@/components/captain/profile-toggle-switch";
 import { Button } from "@/components/ui/button";
+import { LocaleNumberInput } from "@/components/ui/german-number-input";
 import { Input } from "@/components/ui/input";
 import { useBudgetAutopilotCopy } from "@/hooks/use-budget-autopilot-copy";
 import { useBudgetCategoryOptions } from "@/hooks/use-budget-category-options";
@@ -29,6 +30,11 @@ import {
   type BudgetFlow,
 } from "@/lib/captain/budget/budget-categories-shared";
 import { BUDGET_ACTUALS_CATEGORY_ICON_STYLE } from "@/lib/captain/budget/budget-category-icons-shared";
+import {
+  BUDGET_MONEY_INPUT_FORMAT,
+  formatBudgetMoneyInput,
+  parseBudgetMoneyInput,
+} from "@/lib/captain/budget/budget-money-input-shared";
 import {
   acceptBudgetRuleSuggestionsClient,
   type SuggestBudgetRulesClientResult,
@@ -91,12 +97,11 @@ function confidenceBadgeClass(
   return "border border-border/50 bg-muted/60 text-muted-foreground";
 }
 
-function parseOptionalAmount(raw: string): number | null {
-  const trimmed = raw.trim().replace(",", ".");
-  if (!trimmed) return null;
-  const n = Number(trimmed);
-  if (!Number.isFinite(n) || n <= 0) return null;
-  return Math.round(n * 100) / 100;
+/** Empty, zero or unreadable means any amount. */
+function parseRuleBound(raw: string): number | null {
+  const amount = parseBudgetMoneyInput(raw);
+  if (amount == null || amount <= 0) return null;
+  return Math.round(amount * 100) / 100;
 }
 
 function recountMatch(
@@ -732,24 +737,21 @@ function BudgetRulesSuggestSheetBody({
                                     >
                                       {suggestCopy.amountMinLabel}
                                     </label>
-                                    <Input
+                                    <LocaleNumberInput
                                       id={`${formId}-${item.clientKey}-min`}
-                                      inputMode="decimal"
                                       placeholder={
                                         suggestCopy.amountAnyPlaceholder
                                       }
-                                      value={
-                                        item.amountMin != null
-                                          ? String(item.amountMin)
-                                          : ""
-                                      }
-                                      onChange={(e) =>
+                                      value={formatBudgetMoneyInput(
+                                        item.amountMin,
+                                      )}
+                                      onChange={(raw) =>
                                         updateItem(item.clientKey, {
-                                          amountMin: parseOptionalAmount(
-                                            e.target.value,
-                                          ),
+                                          amountMin: parseRuleBound(raw),
                                         })
                                       }
+                                      {...BUDGET_MONEY_INPUT_FORMAT}
+                                      parseValue={parseBudgetMoneyInput}
                                       className="captain-touch h-11 font-mono text-sm sm:h-9"
                                     />
                                   </div>
@@ -760,24 +762,21 @@ function BudgetRulesSuggestSheetBody({
                                     >
                                       {suggestCopy.amountMaxLabel}
                                     </label>
-                                    <Input
+                                    <LocaleNumberInput
                                       id={`${formId}-${item.clientKey}-max`}
-                                      inputMode="decimal"
                                       placeholder={
                                         suggestCopy.amountAnyPlaceholder
                                       }
-                                      value={
-                                        item.amountMax != null
-                                          ? String(item.amountMax)
-                                          : ""
-                                      }
-                                      onChange={(e) =>
+                                      value={formatBudgetMoneyInput(
+                                        item.amountMax,
+                                      )}
+                                      onChange={(raw) =>
                                         updateItem(item.clientKey, {
-                                          amountMax: parseOptionalAmount(
-                                            e.target.value,
-                                          ),
+                                          amountMax: parseRuleBound(raw),
                                         })
                                       }
+                                      {...BUDGET_MONEY_INPUT_FORMAT}
+                                      parseValue={parseBudgetMoneyInput}
                                       className="captain-touch h-11 font-mono text-sm sm:h-9"
                                     />
                                   </div>

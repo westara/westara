@@ -1,5 +1,6 @@
 "use client";
 
+import { WESTARA_EMAIL_LAYOUT } from "@captain/brand-shared";
 import {
   buildLegalEmailFooterHtml,
   legalEmailFooterLabels,
@@ -134,6 +135,7 @@ export function EmailPreviewGallery({
         body.operator,
         body.hrefs,
         legalEmailFooterLabels(locale),
+        WESTARA_EMAIL_LAYOUT.muted,
       );
     },
     staleTime: 30_000,

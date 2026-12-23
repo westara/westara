@@ -1,10 +1,17 @@
 import { createTranslator } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const { scan } = vi.hoisted(() => ({ scan: vi.fn() }));
+vi.mock("@/lib/captain/contracts/contracts-api-client", () => ({
+  scanHouseholdContractsClient: scan,
+}));
+
 import {
+  buildBankImportStatementEnvelope,
   type CardFleetCashConfirmValues,
   confirmCardFleetCash,
   crossAccountWarningForImport,
+  lookForContractsAfterSave,
 } from "@/hooks/use-bank-csv-import-save-helpers";
 import { formatDate, formatEur } from "@/lib/captain/core/formatters";
 import de from "@/messages/de.json";
@@ -163,5 +170,68 @@ describe("crossAccountWarningForImport: viewer id under Me (#360 S3-10)", () => 
     expect(
       crossAccountWarningForImport({ ...base, viewerUserId: viewer })?.count,
     ).toBe(1);
+  });
+});
+
+describe("buildBankImportStatementEnvelope", () => {
+  it("sends the opening and closing balance typed by hand as money", () => {
+    const envelope = buildBankImportStatementEnvelope({
+      parseSummary: { format: "csv" },
+      effectiveIntegrity: { status: "unknown", opening: null, closing: null },
+      manualOpening: "3.214",
+      manualClosing: "-1.250,40",
+      importAccountId: "acct",
+    } as unknown as Parameters<typeof buildBankImportStatementEnvelope>[0]);
+    expect(envelope).toMatchObject({
+      opening: 3214,
+      closing: -1250.4,
+      source: "csv_manual",
+    });
+  });
+});
+
+describe("lookForContractsAfterSave", () => {
+  afterEach(() => scan.mockReset());
+
+  const five = { waiting: 5, tooShort: null };
+  const run = async (input: { enabled?: boolean; created?: number } = {}) => {
+    const onSummary = vi.fn();
+    const onFound = vi.fn();
+    await lookForContractsAfterSave({
+      enabled: true,
+      created: 12,
+      ...input,
+      onSummary,
+      onFound,
+    });
+    return { onSummary, onFound };
+  };
+
+  it("tells the last page and the overview what waits", async () => {
+    scan.mockResolvedValue({ rows: [], summary: five });
+    const { onSummary, onFound } = await run();
+    expect(onSummary).toHaveBeenCalledWith(five);
+    expect(onFound).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the overview alone when nothing waits", async () => {
+    const summary = { waiting: 0, tooShort: null };
+    scan.mockResolvedValue({ rows: [], summary });
+    const { onSummary, onFound } = await run();
+    expect(onSummary).toHaveBeenCalledWith(summary);
+    expect(onFound).not.toHaveBeenCalled();
+  });
+
+  it("does not look with the module off or without a new booking", async () => {
+    await run({ enabled: false });
+    await run({ created: 0 });
+    expect(scan).not.toHaveBeenCalled();
+  });
+
+  it("never turns a saved import into an error", async () => {
+    scan.mockRejectedValue(new Error("offline"));
+    const { onSummary, onFound } = await run();
+    expect(onSummary).not.toHaveBeenCalled();
+    expect(onFound).not.toHaveBeenCalled();
   });
 });

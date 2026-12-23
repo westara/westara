@@ -1,20 +1,25 @@
 "use client";
 
-import { Loader2, Shield } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { z } from "zod";
+import { useTranslations } from "next-intl";
+import { type FormEvent, useEffect, useState } from "react";
+import { AuthFieldError } from "@/components/auth/auth-field-error";
 import {
-  AuthAlert,
-  AuthFlowShell,
-  AuthFormCard,
-} from "@/components/auth/auth-flow-shell";
-import { AuthMarketingPanel } from "@/components/auth/auth-marketing-panel";
-import { Button } from "@/components/ui/button";
+  AuthStage,
+  AuthStageHeader,
+  AuthStageNote,
+} from "@/components/auth/auth-stage";
+import {
+  StageButton,
+  StageEmailField,
+} from "@/components/auth/auth-stage-controls";
+import { LoginPasswordInput } from "@/components/auth/login-password-input";
+import {
+  PASSWORD_REQUIREMENTS_LIST_ID,
+  PasswordRequirementsChecklist,
+} from "@/components/auth/password-requirements-checklist";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { PasswordInput } from "@/components/ui/password-input";
 import { useAuthCopy } from "@/hooks/use-auth-copy";
 import {
   CaptainFetchError,
@@ -23,34 +28,95 @@ import {
 import {
   navigateAfterCredentialsSignIn,
   signInWithCredentials,
+  warmCredentialsCsrf,
 } from "@/lib/auth/auth-credentials-signin-client";
+import {
+  firstUnmetPasswordRequirement,
+  passwordRequirementsAllMet,
+} from "@/lib/auth/password";
+import { isValidIanaTimezone } from "@/lib/captain/profile/timezone-shared";
 import { withBusy } from "@/lib/react/with-busy-shared";
 
-export function SovereignSetupScreen() {
+const SETUP_CURRENCIES = ["EUR", "USD", "CHF", "GBP", "CAD", "BTC"] as const;
+type SetupCurrency = (typeof SETUP_CURRENCIES)[number];
+
+function detectBrowserTimezone(): string {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && isValidIanaTimezone(tz)) return tz;
+  } catch {
+    /* ignore */
+  }
+  return "Europe/Berlin";
+}
+
+type SovereignSetupScreenProps = {
+  siteHomeHref?: string;
+  privacyHref?: string;
+  requiresSetupToken?: boolean;
+};
+
+export function SovereignSetupScreen({
+  siteHomeHref,
+  privacyHref,
+  requiresSetupToken = false,
+}: SovereignSetupScreenProps) {
   const router = useRouter();
   const auth = useAuthCopy();
   const setup = auth.sovereignSetup;
+  const tSetup = useTranslations("auth.sovereignSetup");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [baseCurrency, setBaseCurrency] = useState<SetupCurrency>("EUR");
+  const [setupToken, setSetupToken] = useState("");
 
-  const setupSchema = z.object({
-    displayName: z.string().trim().min(1).max(80),
-    email: z.string().email(),
-    password: z.string().min(10).max(128),
-  });
+  useEffect(() => {
+    warmCredentialsCsrf();
+  }, []);
 
-  async function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setFormError(null);
+    setFieldErrors({});
 
-    const parsed = setupSchema.safeParse({ displayName, email, password });
+    const parsed = auth.signUpSchema.safeParse({
+      displayName,
+      email: email.trim(),
+      password,
+    });
     if (!parsed.success) {
-      setFormError(
-        parsed.error.issues[0]?.message ?? setup.errors.invalidInput,
-      );
+      const errors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? "");
+        if (key && !errors[key]) errors[key] = issue.message;
+      }
+      setFieldErrors(errors);
+      return;
+    }
+
+    const unmet = firstUnmetPasswordRequirement(parsed.data.password, {
+      email: parsed.data.email,
+    });
+    if (unmet) {
+      setFieldErrors({ password: auth.form.passwordReqs[unmet] });
+      return;
+    }
+
+    if (confirmPassword !== parsed.data.password) {
+      setFieldErrors({
+        confirmPassword: tSetup("errors.passwordMismatch"),
+      });
+      return;
+    }
+
+    if (requiresSetupToken && !setupToken.trim()) {
+      setFieldErrors({ setupToken: tSetup("errors.setupTokenRequired") });
       return;
     }
 
@@ -62,6 +128,9 @@ export function SovereignSetupScreen() {
           method: "POST",
           body: JSON.stringify({
             ...parsed.data,
+            baseCurrency,
+            timezone: detectBrowserTimezone(),
+            ...(requiresSetupToken ? { setupToken: setupToken.trim() } : {}),
           }),
         });
 
@@ -90,104 +159,143 @@ export function SovereignSetupScreen() {
     });
   }
 
-  return (
-    <AuthFlowShell
-      accent="sovereign"
-      marketing={
-        <AuthMarketingPanel
-          badge={setup.marketing.badge}
-          subtitle={setup.marketing.subtitle}
-          bullets={setup.marketing.bullets.map((text) => ({ text }))}
-        />
-      }
-    >
-      <AuthFormCard accent="sovereign">
-        {/* Mode-safe amber chip — amber-200 alone washes out on light surfaces */}
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-600/25 bg-amber-500/10 px-3 py-1 text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/8 dark:text-amber-200/90">
-          <Shield
-            className="size-3.5 shrink-0 text-amber-700 dark:text-amber-400"
-            aria-hidden
-          />
-          <span className="captain-type-label normal-case tracking-normal">
-            {setup.eyebrow}
-          </span>
-        </div>
-        <h2 className="font-[family-name:var(--font-captain-display)] text-xl font-semibold tracking-tight">
-          {setup.title}
-        </h2>
-        <p className="mt-1.5 text-sm text-muted-foreground">{setup.subtitle}</p>
+  const nameErrorId = fieldErrors.displayName ? "setup-name-error" : undefined;
+  const confirmErrorId = fieldErrors.confirmPassword
+    ? "setup-confirm-error"
+    : undefined;
+  const tokenErrorId = fieldErrors.setupToken ? "setup-token-error" : undefined;
 
+  return (
+    <AuthStage siteHomeHref={siteHomeHref} privacyHref={privacyHref}>
+      <AuthStageHeader title={setup.title} sub={setup.subtitle} />
+      <div className="auth-stage__body">
         {formError ? (
-          <div className="mt-4">
-            <AuthAlert>{formError}</AuthAlert>
-          </div>
+          <AuthStageNote tone="error">{formError}</AuthStageNote>
         ) : null}
 
-        <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
-          <div className="space-y-2">
-            <Label htmlFor="setup-name">{setup.nameLabel}</Label>
+        <form
+          onSubmit={(event) => void onSubmit(event)}
+          className="auth-stage__stack"
+          noValidate
+        >
+          <div className="auth-field">
+            <label htmlFor="setup-name">{setup.nameLabel}</label>
             <Input
               id="setup-name"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder={auth.form.namePlaceholder}
-              className="captain-input captain-touch h-11 min-h-11 sm:h-10 sm:min-h-10"
+              className="auth-conversion-input"
               autoComplete="name"
+              aria-invalid={fieldErrors.displayName ? true : undefined}
+              aria-describedby={nameErrorId}
             />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="setup-email">{auth.form.email}</Label>
-            <Input
-              id="setup-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={auth.form.emailPlaceholder}
-              className="captain-input captain-touch h-11 min-h-11 sm:h-10 sm:min-h-10"
-              autoComplete="email"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="setup-password">{auth.form.password}</Label>
-            <PasswordInput
-              id="setup-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={auth.form.passwordMinPlaceholder}
-              className="captain-input captain-touch h-11 min-h-11 sm:h-10 sm:min-h-10"
-              autoComplete="new-password"
-              showLabel={auth.form.showPassword}
-              hideLabel={auth.form.hidePassword}
-            />
+            <AuthFieldError id={nameErrorId}>
+              {fieldErrors.displayName}
+            </AuthFieldError>
           </div>
 
-          <Button
-            variant="gold"
+          <StageEmailField
+            id="setup-email"
+            value={email}
+            onChange={setEmail}
+            error={fieldErrors.email}
+          />
+
+          <LoginPasswordInput
+            id="setup-password"
+            label={auth.form.password}
+            value={password}
+            onChange={setPassword}
+            showPassword={showPassword}
+            onToggleShowPassword={() => setShowPassword((v) => !v)}
+            showLabel={auth.form.showPassword}
+            hideLabel={auth.form.hidePassword}
+            autoComplete="new-password"
+            error={fieldErrors.password}
+            describedBy={password ? PASSWORD_REQUIREMENTS_LIST_ID : undefined}
+          />
+
+          <PasswordRequirementsChecklist
+            password={password}
+            email={email}
+            ariaLabel={auth.form.passwordReqsAria}
+            labels={auth.form.passwordReqs}
+          />
+
+          <div className="auth-field">
+            <label htmlFor="setup-confirm-password">
+              {tSetup("confirmPasswordLabel")}
+            </label>
+            <Input
+              id="setup-confirm-password"
+              type={showPassword ? "text" : "password"}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="auth-conversion-input"
+              autoComplete="new-password"
+              aria-invalid={fieldErrors.confirmPassword ? true : undefined}
+              aria-describedby={confirmErrorId}
+            />
+            <AuthFieldError id={confirmErrorId}>
+              {fieldErrors.confirmPassword}
+            </AuthFieldError>
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="setup-currency">{tSetup("currencyLabel")}</label>
+            <select
+              id="setup-currency"
+              value={baseCurrency}
+              onChange={(e) => setBaseCurrency(e.target.value as SetupCurrency)}
+              className="auth-conversion-input h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              {SETUP_CURRENCIES.map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {requiresSetupToken ? (
+            <div className="auth-field">
+              <label htmlFor="setup-token">{tSetup("setupTokenLabel")}</label>
+              <Input
+                id="setup-token"
+                value={setupToken}
+                onChange={(e) => setSetupToken(e.target.value)}
+                className="auth-conversion-input"
+                autoComplete="off"
+                spellCheck={false}
+                aria-invalid={fieldErrors.setupToken ? true : undefined}
+                aria-describedby={tokenErrorId}
+              />
+              <AuthFieldError id={tokenErrorId}>
+                {fieldErrors.setupToken}
+              </AuthFieldError>
+            </div>
+          ) : null}
+
+          <StageButton
             type="submit"
-            disabled={submitting}
-            className="onboarding-primary-cta captain-touch captain-bg-gold captain-bg-gold-hover h-12 min-h-12 w-full font-semibold captain-text-on-gold sm:h-11 sm:min-h-11"
+            busy={submitting}
+            disabled={
+              password.length > 0 &&
+              !passwordRequirementsAllMet(password, { email })
+            }
           >
-            {submitting ? (
-              <>
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-                {setup.submitting}
-              </>
-            ) : (
-              setup.submit
-            )}
-          </Button>
+            {submitting ? setup.submitting : setup.submit}
+          </StageButton>
         </form>
 
-        <p className="captain-type-meta mt-6 text-center text-muted-foreground">
+        <p className="auth-stage__switch">
           {setup.alreadySetUp}{" "}
-          <Link
-            href="/login"
-            className="text-[var(--captain-gold)] underline-offset-2 hover:underline"
-          >
+          <Link href="/login" className="auth-link">
             {auth.site.signIn}
           </Link>
         </p>
-      </AuthFormCard>
-    </AuthFlowShell>
+      </div>
+    </AuthStage>
   );
 }

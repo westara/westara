@@ -9,6 +9,7 @@ import {
   bankAisHubConnectOffer,
   bankAisIntegrationsShowsUnavailable,
   bankAisIntegrationsStripStatus,
+  bankAisOffersNewLink,
 } from "@/lib/captain/bank-ais/bank-ais-chrome-shared";
 
 describe("bankAisChromeConfigured", () => {
@@ -180,5 +181,20 @@ describe("bankAisIntegrationsShowsUnavailable", () => {
   it("is only the adapter-off empty copy, not paused new-connects", () => {
     expect(bankAisIntegrationsShowsUnavailable(false)).toBe(true);
     expect(bankAisIntegrationsShowsUnavailable(true)).toBe(false);
+  });
+});
+
+describe("bankAisOffersNewLink", () => {
+  it("is true only when a new link can be made", () => {
+    expect(bankAisOffersNewLink({ configured: true })).toBe(true);
+    expect(
+      bankAisOffersNewLink({ configured: true, connectsEnabled: true }),
+    ).toBe(true);
+    expect(
+      bankAisOffersNewLink({ configured: true, connectsEnabled: false }),
+    ).toBe(false);
+    expect(
+      bankAisOffersNewLink({ configured: false, connectsEnabled: true }),
+    ).toBe(false);
   });
 });

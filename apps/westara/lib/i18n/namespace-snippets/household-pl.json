@@ -266,7 +266,12 @@
       "send": "Wyślij zaproszenie",
       "expires": "wygasa",
       "revokeAria": "Unieważnij zaproszenie",
-      "empty": "Nie ma jeszcze oczekujących zaproszeń"
+      "empty": "Nie ma jeszcze oczekujących zaproszeń",
+      "linkReadyTitle": "Link zaproszenia gotowy dla {email}",
+      "linkOnlyTitle": "Udostępnij ten link zaproszenia osobie {email}",
+      "linkOnceHint": "Wyświetlany tylko raz. Przekaż go prywatnie. Odbiorca może ustawić hasło i od razu dołączyć.",
+      "copyLink": "Kopiuj link",
+      "linkCopied": "Skopiowano"
     },
     "nav": {
       "ariaLabel": "Sekcje gospodarstwa",
@@ -307,7 +312,9 @@
       "ownershipTransferred": "Przekazano własność",
       "deleted": "Rozwiązano gospodarstwo",
       "sharingEnded": "Zakończono udostępnianie",
-      "illiquidUpdated": "Dom i kosztowności updated"
+      "illiquidUpdated": "Dom i kosztowności updated",
+      "inviteLinkCreated": "Utworzono link zaproszenia",
+      "inviteLinkCopied": "Skopiowano link zaproszenia"
     },
     "common": {
       "unlimited": "Bez limitu",

@@ -8,6 +8,8 @@ Westara stores people's financial data, so we take reports seriously and answer 
 
 Report it privately through GitHub: go to the **Security** tab of this repository and choose **Report a vulnerability**. Only the maintainers can see the report.
 
+If you can't use GitHub, email **support@westara.io** with "Security" in the subject. How we handle your personal data is described in our [privacy policy](https://www.westara.io/privacy).
+
 Please include:
 
 - what an attacker could do, and what they would need first (an account, a household invite, network access)
@@ -29,7 +31,7 @@ We keep you updated, credit you in the release notes if you want, and agree a di
 **In scope**
 
 - The code in this repository: the app, the shared packages and the self-hosting image
-- The hosted service at app.westara.io, as long as you only use accounts and data that are yours
+- Issues that also affect the hosted service at app.westara.io, as long as you find and reproduce them on your own self-hosted install
 
 **Out of scope**
 
@@ -41,11 +43,10 @@ We keep you updated, credit you in the release notes if you want, and agree a di
 
 ## Testing rules
 
-- Test on your own install whenever you can.
-- On the hosted service, never access, change or delete other people's data. Stop and report as soon as you see data that isn't yours.
-- No automated scanning that floods the hosted service.
+- Test only on your own self-hosted install. Don't run security tests against app.westara.io or other hosted infrastructure.
+- Never access, change or delete other people's data. Stop and report as soon as you see data that isn't yours.
 
-If you follow these rules in good faith, we won't take legal action against you for your research.
+If you follow these rules in good faith, Westara GbR will not bring civil claims or file a criminal complaint where not legally required. We can't waive public prosecution under German criminal law (StGB); that decision lies with the authorities.
 
 ## Supported versions
 

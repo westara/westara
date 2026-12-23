@@ -3,10 +3,13 @@ import "server-only";
 import { sql } from "drizzle-orm";
 
 import {
+  buildFunnelAttribution,
   buildFunnelWeeks,
   countFirstNetWorthCohort,
   countFirstSessionRealBookCohort,
   countPaidStartUnknown,
+  FUNNEL_ATTRIBUTION_WINDOW_DAYS,
+  type FunnelAttributionReport,
   type FunnelHouseholdFact,
   type FunnelWeek,
   paidStartUnknownFromCell,
@@ -30,6 +33,11 @@ export type ProductFunnelReport = {
    * same Berlin day onboarding finished. Counts stay here.
    */
   firstSession7d: { signUps: number; reached: number };
+  /**
+   * Rolling 28-day aggregate signup attribution (`utm_source`, `utm_campaign`, `ref`)
+   * joined to cohort outcomes. Counts only, no user identifiers.
+   */
+  attribution28d: FunnelAttributionReport;
 };
 
 const LOOKBACK_MS = 100 * 86_400_000;
@@ -220,12 +228,18 @@ export async function loadProductFunnelWeeks(
           SELECT COALESCE(array_agg(d.day::text ORDER BY d.day), ARRAY[]::text[])
           FROM household_login_days d
           WHERE d.household_id = h.id
-        ) AS login_days
+        ) AS login_days,
+        sa.utm_source AS utm_source,
+        sa.utm_medium AS utm_medium,
+        sa.utm_campaign AS utm_campaign,
+        sa.utm_content AS utm_content,
+        sa.ref AS ref_code
       FROM households h
       JOIN users u ON u.id = h.owner_id
       LEFT JOIN profiles pr ON pr.id = h.owner_id
       LEFT JOIN user_settings us ON us.user_id = h.owner_id
       LEFT JOIN household_billing hb ON hb.household_id = h.id
+      LEFT JOIN signup_attributions sa ON sa.user_id = h.owner_id
       WHERE h.created_at >= ${since}::timestamptz
     `);
     // paid_start_unknown_households — every active card payer, not the signup window.
@@ -254,6 +268,11 @@ export async function loadProductFunnelWeeks(
     ),
     netWorth7d: countFirstNetWorthCohort(facts, now),
     firstSession7d: countFirstSessionRealBookCohort(facts, now),
+    attribution28d: buildFunnelAttribution(
+      facts,
+      now,
+      FUNNEL_ATTRIBUTION_WINDOW_DAYS,
+    ),
   };
 }
 
@@ -336,5 +355,10 @@ function factFromRow(row: Record<string, unknown>): FunnelHouseholdFact {
     paidStartUnknown: paidStartUnknownFromCell(row.stripe_paid_start_unknown),
     trialUsedAt: isoInstant(row.trial_used_at),
     firstNetWorthAt: isoInstant(row.first_net_worth_at),
+    utmSource: typeof row.utm_source === "string" ? row.utm_source : null,
+    utmMedium: typeof row.utm_medium === "string" ? row.utm_medium : null,
+    utmCampaign: typeof row.utm_campaign === "string" ? row.utm_campaign : null,
+    utmContent: typeof row.utm_content === "string" ? row.utm_content : null,
+    refCode: typeof row.ref_code === "string" ? row.ref_code : null,
   };
 }

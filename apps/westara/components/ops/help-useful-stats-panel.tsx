@@ -1,7 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, RefreshCw, ThumbsDown, ThumbsUp } from "lucide-react";
+import {
+  BookOpen,
+  ExternalLink,
+  RefreshCw,
+  ThumbsDown,
+  ThumbsUp,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { OpsEmptyState } from "@/components/ops/ops-empty-state";
@@ -158,6 +164,14 @@ export function OpsHelpUsefulStatsPanel({
   );
 }
 
+const SAFE_HELP_SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
+
+function helpArticleHref(itemId: string): string | null {
+  const cleaned = itemId.trim().replace(/^\/?help\//, "");
+  if (!SAFE_HELP_SLUG.test(cleaned)) return null;
+  return `https://www.westara.io/help/${encodeURIComponent(cleaned)}`;
+}
+
 function GuideVotesTable({
   title,
   icon,
@@ -193,33 +207,51 @@ function GuideVotesTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((row) => (
-                <TableRow key={row.itemId}>
-                  <TableCell className="break-all font-mono text-sm">
-                    {row.itemId}
-                  </TableCell>
-                  <TableCell
-                    data-label="Yes"
-                    className="text-right tabular-nums text-[var(--ops-muted)]"
-                  >
-                    {row.yesCount}
-                  </TableCell>
-                  <TableCell
-                    data-label="No"
-                    className="text-right tabular-nums text-[var(--ops-muted)]"
-                  >
-                    {row.noCount}
-                  </TableCell>
-                  <TableCell
-                    data-label={emphasize === "no" ? "No %" : "Total"}
-                    className="text-right tabular-nums text-[var(--ops-muted)]"
-                  >
-                    {emphasize === "no"
-                      ? formatHelpUsefulNoRate(row.noRate)
-                      : row.total}
-                  </TableCell>
-                </TableRow>
-              ))}
+              {rows.map((row) => {
+                const href = helpArticleHref(row.itemId);
+                return (
+                  <TableRow key={row.itemId}>
+                    <TableCell className="break-all font-mono text-sm">
+                      {href ? (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="captain-focus-ring inline-flex items-center gap-1.5 text-[var(--ops-fg)] underline-offset-2 hover:underline"
+                        >
+                          <span>{row.itemId}</span>
+                          <ExternalLink
+                            className="size-3 shrink-0 text-[var(--ops-muted)]"
+                            aria-hidden
+                          />
+                        </a>
+                      ) : (
+                        row.itemId
+                      )}
+                    </TableCell>
+                    <TableCell
+                      data-label="Yes"
+                      className="text-right tabular-nums text-[var(--ops-muted)]"
+                    >
+                      {row.yesCount}
+                    </TableCell>
+                    <TableCell
+                      data-label="No"
+                      className="text-right tabular-nums text-[var(--ops-muted)]"
+                    >
+                      {row.noCount}
+                    </TableCell>
+                    <TableCell
+                      data-label={emphasize === "no" ? "No %" : "Total"}
+                      className="text-right tabular-nums text-[var(--ops-muted)]"
+                    >
+                      {emphasize === "no"
+                        ? formatHelpUsefulNoRate(row.noRate)
+                        : row.total}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </div>

@@ -30,8 +30,26 @@ import {
   clampActivationStatsCohortDays,
   DEFAULT_ACTIVATION_STATS_COHORT_DAYS,
 } from "@/lib/ops/activation-stats-shared";
+import { planIdShortLabel } from "@/lib/ops/ops-cockpit-labels-shared";
 import { formatOpsWhen } from "@/lib/ops/ops-time-shared";
 import { cn } from "@/lib/utils";
+
+const CTA_STEP_LABELS: Record<string, string> = {
+  "setup-accounts": "Set up accounts",
+  "plan-budget": "Plan budget",
+  "btc-watch": "Bitcoin wallet",
+  "import-files": "Import files",
+  "connect-bank": "Connect bank",
+  "invite-family": "Invite family",
+};
+
+function formatCtaStepLabel(stepId: string): string {
+  const fromCatalog =
+    ACTIVATION_STAT_STEP_LABELS[
+      stepId as keyof typeof ACTIVATION_STAT_STEP_LABELS
+    ]?.en;
+  return fromCatalog ?? CTA_STEP_LABELS[stepId] ?? stepId;
+}
 
 const QUERY_KEY = ["ops-marketing-activation-settings"] as const;
 const STATS_QUERY_KEY = ["ops-marketing-activation-stats"] as const;
@@ -231,7 +249,7 @@ function OpsMarketingActivationStatsCard() {
           <div className="space-y-1">
             <CardTitle className="flex items-center gap-2 text-base">
               <BarChart3 className="size-4 text-[var(--ops-muted)]" />
-              Einrichtung funnel
+              Setup funnel
             </CardTitle>
             <CardDescription className="max-w-2xl text-sm leading-relaxed">
               Aggregate setup completion for tenants who signed up in the last{" "}
@@ -365,8 +383,8 @@ function OpsMarketingActivationStatsCard() {
                           key={row.planId}
                           className="border-b border-[var(--ops-border)]/60"
                         >
-                          <td className="py-1.5 font-mono text-sm">
-                            {row.planId}
+                          <td className="py-1.5 text-sm font-medium">
+                            {planIdShortLabel(row.planId)}
                           </td>
                           <td
                             data-label="Tenants"
@@ -415,7 +433,9 @@ function OpsMarketingActivationStatsCard() {
                 <ul className="space-y-1 text-sm">
                   {data.ctaClicks.map((row) => (
                     <li key={row.stepId} className="flex justify-between gap-3">
-                      <span className="font-mono text-xs">{row.stepId}</span>
+                      <span className="text-sm">
+                        {formatCtaStepLabel(row.stepId)}
+                      </span>
                       <span className="font-mono text-xs text-[var(--ops-muted)]">
                         {row.tenants}
                       </span>

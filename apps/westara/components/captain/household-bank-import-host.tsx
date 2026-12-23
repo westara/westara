@@ -5,8 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { BankStatementImportSheet } from "@/components/captain/intelligence/bank-statement-import-sheet";
 import {
-  CAPTAIN_OPEN_BANK_IMPORT_EVENT,
-  filesFromBankImportEvent,
+  listenForBankStatementImport,
   notifyBankImportSaved,
 } from "@/lib/captain/import/quick-import-shared";
 import {
@@ -34,24 +33,21 @@ export function HouseholdBankImportHost() {
     if (!next) setPendingFiles(null);
   }, []);
 
-  useEffect(() => {
-    const onOpen = (event: Event) => {
-      const files = filesFromBankImportEvent(event);
-      if (files) setPendingFiles(files);
-      else setPendingFiles(null);
-      setOpen(true);
-    };
-    window.addEventListener(CAPTAIN_OPEN_BANK_IMPORT_EVENT, onOpen);
-    return () => {
-      window.removeEventListener(CAPTAIN_OPEN_BANK_IMPORT_EVENT, onOpen);
-    };
-  }, []);
+  useEffect(
+    () =>
+      listenForBankStatementImport((files) => {
+        setPendingFiles(files);
+        setOpen(true);
+      }),
+    [],
+  );
 
   return (
     <BankStatementImportSheet
       open={open}
       onOpenChange={handleOpenChange}
       initialFiles={pendingFiles}
+      onBalanceSaved={() => router.refresh()}
       onImportComplete={() => {
         notifyBankImportSaved();
         router.refresh();

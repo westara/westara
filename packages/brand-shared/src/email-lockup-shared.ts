@@ -1,66 +1,60 @@
 /**
  * Transactional email brand lockup — pure HTML builders (no React / Resend).
  *
- * Layout: white page, one left-aligned 560 px column,
- * small crane + wordmark top-left, navy CTA (gold in dark mode), hairline
+ * Layout: one left-aligned 560 px letter on a tinted canvas, small crane +
+ * wordmark top-left, serif headline, one CTA (gold in dark mode), hairline
  * footer with the company line on every mail, preheader, dark-mode CSS.
+ * Colours come from `email-palette-shared.ts`; there is no hex in this file.
  */
 
-import { WESTARA_BRAND, westaraBrandAbsoluteUrl } from "./assets-shared";
+import { westaraBrandAbsoluteUrl } from "./assets-shared";
+import { westaraEmailColors } from "./email-palette-shared";
 import {
   WESTARA_BRAND_WORDMARK,
   WESTARA_LOCKUP_SURFACES,
 } from "./lockup-shared";
 
-const CTA_BG = WESTARA_BRAND.navy;
-const CTA_TEXT = "#FFFFFF";
+const { light: LIGHT, dark: DARK } = westaraEmailColors();
 const FONT =
   "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+/** Mail cannot load the website's Source Serif 4; Georgia is the closest installed face. */
+const HEADLINE_FONT = "Georgia,'Times New Roman',Times,serif";
 
-/** Inline tokens shared by every transactional template. */
+/** Inline tokens shared by every transactional template (light mode). */
 export const WESTARA_EMAIL_LAYOUT = {
   fontFamily: FONT,
-  /** Tokens (16.10): cream canvas, white card. */
-  canvas: "#F3EFE4",
-  card: "#FFFFFF",
-  ink: "#2C2A26",
-  muted: "#6F6B64",
-  whisper: "#6F6B64",
-  hairline: "#E8E4D8",
-  panel: "#F8F5EE",
-  navy: WESTARA_BRAND.navy,
-  /** Light CTA = navy; dark mode swaps to gold via the media query. */
-  cta: CTA_BG,
-  goldCta: WESTARA_BRAND.goldCta,
+  canvas: LIGHT.canvas,
+  card: LIGHT.page,
+  panel: LIGHT.panel,
+  headline: LIGHT.headline,
+  ink: LIGHT.ink,
+  muted: LIGHT.muted,
+  whisper: LIGHT.muted,
+  link: LIGHT.link,
+  hairline: LIGHT.hairline,
+  accent: LIGHT.accent,
+  cta: LIGHT.cta,
+  ctaText: LIGHT.ctaText,
   /** Single content column (ADVICE: shell 600, content 560). */
   cardMaxWidthPx: 560,
-  cardRadiusPx: 12,
+  cardRadiusPx: 14,
   /** Small mark top-left (36 px). */
   lockupMarkPx: 36,
   lockupWordmarkPx: 16,
 } as const;
 
 /** Dark tokens — applied only through `prefers-color-scheme` / Outlook hooks. */
-export const WESTARA_EMAIL_DARK = {
-  canvas: "#051629",
-  page: "#0A2540",
-  headline: "#F3EFE4",
-  ink: "#E9E4D6",
-  muted: "#A9A398",
-  hairline: "#1F3B5C",
-  panel: "#0F2D4D",
-  ctaBg: WESTARA_BRAND.goldCta,
-  ctaText: WESTARA_BRAND.navy,
-  link: WESTARA_BRAND.goldCta,
-} as const;
+export const WESTARA_EMAIL_DARK = DARK;
 
 export type WestaraEmailAlign = "center" | "left";
 
 /** Complete `style` values for inner copy (parent td owns text-align). */
 export const WESTARA_EMAIL_STYLE = {
-  headline: `margin:0 0 16px 0;font-family:${FONT};font-size:26px;line-height:1.25;font-weight:600;letter-spacing:-0.02em;color:${WESTARA_BRAND.navy};`,
+  headline: `margin:0 0 16px 0;font-family:${HEADLINE_FONT};font-size:28px;line-height:1.2;font-weight:400;letter-spacing:-0.01em;color:${LIGHT.headline};`,
   body: `margin:0 0 16px 0;font-family:${FONT};font-size:15px;line-height:1.6;color:${WESTARA_EMAIL_LAYOUT.ink};`,
-  section: `margin:24px 0 8px 0;font-family:${FONT};font-size:12px;line-height:1.4;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${WESTARA_BRAND.navy};`,
+  section: `margin:24px 0 8px 0;font-family:${FONT};font-size:12px;line-height:1.4;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${LIGHT.headline};`,
+  /** Quote or box inside the letter. Pair with `class="wst-panel"`. */
+  panel: `padding:14px 16px;background:${LIGHT.panel};border-radius:8px;font-family:${FONT};font-size:14px;line-height:1.55;color:${LIGHT.ink};text-align:left;`,
   whisper: `margin:16px 0 0 0;font-family:${FONT};font-size:14px;line-height:1.55;color:${WESTARA_EMAIL_LAYOUT.whisper};`,
 } as const;
 
@@ -133,7 +127,7 @@ export function buildWestaraEmailBrandHeaderHtml(
     <td valign="middle" style="padding:0;font-size:0;line-height:0;">
       <img src="${markUrl}" width="${markPx}" height="${markPx}" alt="" style="display:block;border:0;outline:none;" />
     </td>
-    <td valign="middle" style="padding:0 0 0 12px;font-family:${FONT};font-size:${wordPx}px;line-height:1.1;mso-line-height-rule:exactly;font-weight:600;letter-spacing:-0.02em;color:${WESTARA_BRAND.navy};" class="wst-word">
+    <td valign="middle" style="padding:0 0 0 12px;font-family:${FONT};font-size:${wordPx}px;line-height:1.1;mso-line-height-rule:exactly;font-weight:600;letter-spacing:-0.02em;color:${LIGHT.headline};" class="wst-word">
       ${name}
     </td>
   </tr>
@@ -141,7 +135,7 @@ export function buildWestaraEmailBrandHeaderHtml(
 }
 
 /**
- * Navy CTA button (white label); dark mode swaps to gold fill + navy label.
+ * The one action of a mail: the palette's CTA by day, gold by night.
  * Full-width wrapper + inner shrink-wrap so `td align="center"` still has a
  * tap target when the parent card is left-aligned (iOS Mail ignores
  * `margin:auto` on a shrink-wrapped table). `target="_blank"` opens the
@@ -158,8 +152,8 @@ export function buildWestaraEmailCtaButtonHtml(
     <td align="left">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0">
         <tr>
-          <td align="center" bgcolor="${CTA_BG}" class="wst-cta" style="background:${CTA_BG};border:1px solid ${CTA_BG};border-radius:8px;">
-            <a href="${safeHref}" target="_blank" class="wst-cta-a" style="display:inline-block;padding:14px 28px;background:${CTA_BG};color:${CTA_TEXT};font-family:${FONT};font-size:14px;font-weight:600;letter-spacing:0.01em;line-height:1.2;text-decoration:none;border-radius:8px;">${safeLabel}</a>
+          <td align="center" bgcolor="${LIGHT.cta}" class="wst-cta" style="background:${LIGHT.cta};border:1px solid ${LIGHT.cta};border-radius:999px;">
+            <a href="${safeHref}" target="_blank" class="wst-cta-a" style="display:inline-block;padding:14px 28px;background:${LIGHT.cta};color:${LIGHT.ctaText};font-family:${FONT};font-size:15px;font-weight:600;letter-spacing:0.01em;line-height:1.2;text-decoration:none;border-radius:999px;">${safeLabel}</a>
           </td>
         </tr>
       </table>
@@ -168,7 +162,7 @@ export function buildWestaraEmailCtaButtonHtml(
 </table>`;
 }
 
-/** Escaped navy headline for invite / auth / simple CTA mail. */
+/** Escaped headline for invite / auth / simple CTA mail. */
 export function buildWestaraEmailHeadlineHtml(text: string): string {
   const safe = escapeEmailHtml(text.trim());
   if (!safe) return "";
@@ -184,21 +178,29 @@ export function buildWestaraEmailParagraphHtml(
   return `<p${cls} style="${WESTARA_EMAIL_STYLE[kind]}">${html}</p>`;
 }
 
+/** What someone wrote, quoted back to them. Escapes both parts. */
+export function buildWestaraEmailQuoteHtml(
+  label: string,
+  quotedText: string,
+): string {
+  return `${buildWestaraEmailParagraphHtml(escapeEmailHtml(label), "section")}<blockquote class="wst-panel" style="margin:0;${WESTARA_EMAIL_STYLE.panel}border-left:3px solid ${LIGHT.accent};border-radius:0 8px 8px 0;">${escapeEmailHtml(quotedText)}</blockquote>`;
+}
+
 /** `<style>` for clients that honour `prefers-color-scheme` (+ Outlook.com `[data-ogsc]`). */
 export function buildWestaraEmailDarkModeCss(): string {
-  const d = WESTARA_EMAIL_DARK;
-  const navy = WESTARA_BRAND.navy;
+  const d = DARK;
   const rules = (scope: string) =>
     [
       `${scope} .wst-canvas{background:${d.canvas} !important;}`,
       `${scope} .wst-page{background:${d.page} !important;}`,
       `${scope} .wst-body,${scope} .wst-body p,${scope} .wst-body td,${scope} .wst-body li,${scope} .wst-body div{color:${d.ink} !important;}`,
-      `${scope} .wst-body .wst-h,${scope} .wst-word,${scope} .wst-body [style*="color:${navy}"]{color:${d.headline} !important;}`,
+      `${scope} .wst-body .wst-h,${scope} .wst-word{color:${d.headline} !important;}`,
       `${scope} .wst-body p.wst-muted{color:${d.muted} !important;}`,
       `${scope} .wst-body a{color:${d.link} !important;}`,
-      `${scope} .wst-body [style*="background:#F8F5EE"]{background:${d.panel} !important;color:${d.ink} !important;}`,
-      `${scope} .wst-cta{background:${d.ctaBg} !important;border-color:${d.ctaBg} !important;}`,
-      `${scope} .wst-body a.wst-cta-a{background:${d.ctaBg} !important;color:${d.ctaText} !important;}`,
+      `${scope} .wst-body .wst-panel{background:${d.panel} !important;color:${d.ink} !important;}`,
+      `${scope} .wst-body .wst-row{border-color:${d.hairline} !important;}`,
+      `${scope} .wst-cta{background:${d.cta} !important;border-color:${d.cta} !important;}`,
+      `${scope} .wst-body a.wst-cta-a{background:${d.cta} !important;color:${d.ctaText} !important;}`,
       `${scope} .wst-foot,${scope} .wst-foot div,${scope} .wst-foot p,${scope} .wst-foot a{color:${d.muted} !important;border-color:${d.hairline} !important;}`,
     ].join("");
   return `:root{color-scheme:light dark;supported-color-schemes:light dark;}@media (prefers-color-scheme: dark){${rules("")}}${rules("[data-ogsc]")}`;
@@ -221,7 +223,7 @@ function legalFooterBlockHtml(legalFooterHtml: string | undefined): string {
 
 /**
  * The one shared transactional layout: full HTML document with color-scheme
- * meta + dark-mode CSS, hidden preheader, 560 px single column on white,
+ * meta + dark-mode CSS, hidden preheader, 560 px single column,
  * small mark top-left, body, hairline footer with the company line.
  * Body may contain trusted copy-pack HTML; escape user fragments first.
  * `align` is kept for call-site compatibility; the column is always left-aligned.
@@ -257,7 +259,7 @@ export function buildWestaraEmailDocumentHtml(parts: {
 ${preheader}<table role="presentation" class="wst-canvas" bgcolor="${canvas}" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0;padding:0;background:${canvas};">
   <tr>
     <td align="center" style="padding:40px 20px;">
-      <table role="presentation" class="wst-page" bgcolor="${WESTARA_EMAIL_LAYOUT.card}" cellpadding="0" cellspacing="0" border="0" width="${max}" style="width:100%;max-width:${max}px;background:${WESTARA_EMAIL_LAYOUT.card};">
+      <table role="presentation" class="wst-page" bgcolor="${WESTARA_EMAIL_LAYOUT.card}" cellpadding="0" cellspacing="0" border="0" width="${max}" style="width:100%;max-width:${max}px;background:${WESTARA_EMAIL_LAYOUT.card};border-radius:${WESTARA_EMAIL_LAYOUT.cardRadiusPx}px;border-collapse:separate;">
         <tr>
           <td align="left" style="padding:32px 32px 24px 32px;font-family:${FONT};">
             ${header}
@@ -288,7 +290,7 @@ export function buildWestaraBrandedEmailHtml(parts: {
   expiresHtml: string;
   /** Quiet company identity + Imprint/Privacy — already escaped HTML. */
   legalFooterHtml?: string;
-  /** Plain-text navy headline (escaped). */
+  /** Plain-text headline (escaped). */
   headline?: string;
   /** Plain-text greeting, escaped here. Omitted when there is no real name. */
   greeting?: string;

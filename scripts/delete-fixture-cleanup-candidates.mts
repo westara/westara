@@ -7,7 +7,7 @@
  *
  * Aborts before any DELETE when:
  * - pg-connection-string's host is not the production compute
- *   (ep-misty-silence-asv3urzz, direct or pooler, on neon.tech)
+ *   (ep-example-prod-000000, direct or pooler, on neon.tech)
  *   The client is opened with those parsed fields, not the raw URL.
  * - any candidate email is not a disposable fixture
  * - any candidate shares a household with a real user

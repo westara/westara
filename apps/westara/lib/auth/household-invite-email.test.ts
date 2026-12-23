@@ -43,7 +43,8 @@ describe("buildHouseholdInviteEmailHtml", () => {
       "Accept invitation: https://app.westara.io/invite?token=abc",
     );
     expect(text).toContain("Westara GbR");
-    expect(text).toContain("Sign up with this email first.");
+    // Accepting is enough: nobody has to register first.
+    expect(text).not.toMatch(/sign up|register/i);
   });
 });
 

@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 
 import { OpsCompedPlanPanel } from "@/components/ops/comped-plan-panel";
+import { OpsMarketingPartnerRefsCard } from "@/components/ops/marketing-partner-refs-card";
 import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { OpsTestCaptainProvisionPanel } from "@/components/ops/test-captain-provision-panel";
 import {
@@ -45,6 +46,7 @@ export function OpsGrantsWorkspace() {
       />
       <div className="space-y-6">
         <OpsCompedPlanPanel />
+        <OpsMarketingPartnerRefsCard />
         <OpsTestCaptainProvisionPanel />
       </div>
     </>

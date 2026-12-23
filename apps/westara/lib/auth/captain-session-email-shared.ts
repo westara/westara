@@ -217,8 +217,8 @@ function signInFactRowsHtml(
           ? "none"
           : `1px solid ${WESTARA_EMAIL_LAYOUT.hairline}`;
       return `<tr>
-    <td style="padding:8px 0;border-bottom:${border};font-family:${WESTARA_EMAIL_LAYOUT.fontFamily};font-size:15px;line-height:1.45;color:${WESTARA_EMAIL_LAYOUT.ink};">
-      <span style="font-weight:600;color:${WESTARA_EMAIL_LAYOUT.navy};">${escapeSessionEmailHtml(row.label)}</span>: ${escapeSessionEmailHtml(row.value)}
+    <td class="wst-row" style="padding:8px 0;border-bottom:${border};font-family:${WESTARA_EMAIL_LAYOUT.fontFamily};font-size:15px;line-height:1.45;color:${WESTARA_EMAIL_LAYOUT.ink};">
+      <span style="font-weight:600;">${escapeSessionEmailHtml(row.label)}</span>: ${escapeSessionEmailHtml(row.value)}
     </td>
   </tr>`;
     })
@@ -227,7 +227,7 @@ function signInFactRowsHtml(
 }
 
 function signInActionLinkHtml(href: string, label: string): string {
-  return `<a href="${escapeSessionEmailHtml(href)}" target="_blank" style="color:${WESTARA_EMAIL_LAYOUT.navy};font-weight:600;text-decoration:underline;">${escapeSessionEmailHtml(label)}</a>`;
+  return `<a href="${escapeSessionEmailHtml(href)}" target="_blank" style="color:${WESTARA_EMAIL_LAYOUT.link};font-weight:600;text-decoration:underline;">${escapeSessionEmailHtml(label)}</a>`;
 }
 
 export function buildNewSignInEmail(input: {

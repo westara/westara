@@ -30,13 +30,14 @@ When the app starts, it checks its settings. A missing required value stops it w
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `INTEGRATION_SECRETS_KEY` | 32-byte key (base64) that encrypts stored API keys and Bitcoin watch-only keys. **Required** to connect Bitcoin addresses or brokers                         |
 | `BOOK_SECRETS_KEY`        | 32-byte key (base64) that encrypts sensitive budget fields: IBANs, account-holder names, notes, payees. Use a different value from `INTEGRATION_SECRETS_KEY` |
-| `REGISTRATION_ENABLED`    | Set to `false`. The first account is created at `/setup`; after that, people join by household invite only (which needs [email](#email))                     |
+| `REGISTRATION_ENABLED`    | Set to `false`. The first account is created at `/setup`; after that, people join by household invite (copyable link or optional [email](#email))            |
+| `SOVEREIGN_SETUP_TOKEN`   | Optional one-time code required on `/setup` until the first account exists — useful if the server is publicly reachable before first-time setup              |
 
 **Back up both keys outside the server.** Encrypted fields can't be read without them, and a changed key doesn't decrypt old data.
 
 ## Email
 
-Household invites, sign-in links, email verification and password reset send email. Westara sends through [Resend](https://resend.com) only; there is no SMTP option yet. Without these two variables, the `/setup` account works, but invites and those emails fail.
+Optional on self-hosted installs. Household invites work without email (Westara generates a one-time link you can copy and share privately), and account passwords can be recovered via the CLI (`node scripts/reset-captain-password.mjs`). If you also want emailed invites, magic-link sign-in, and email password resets, configure [Resend](https://resend.com):
 
 | Variable         | What it does                                                                                                |
 | ---------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -61,15 +62,15 @@ Users can also add their own market-data keys under Settings → Integrations.
 
 Tracks balances of Bitcoin BTC addresses and extended public keys. Westara never holds private keys.
 
-| Variable                          | What it does                                                                                                                                                        |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BTC_ESPLORA_URL`                 | Esplora API used for lookups, e.g. your own node's `https://…/api`. Plain `http://` is allowed in sovereign mode, for a node on your LAN. Defaults to mempool.space |
-| `XBT_ESPLORA_URL`                 | Esplora API for Bitcoin XBT (the BLAKE2b chain). Defaults to `https://xbt.westara.io/api`, which Westara runs, so it sees the addresses you look up                 |
-| `ESPLORA_FALLBACK_HOSTS`          | Comma-separated `https://` Esplora hosts to try when the main one fails                                                                                             |
-| `BTC_WATCH_SYNC_ENABLED`          | `false` stops the background balance sync                                                                                                                           |
-| `BTC_WATCH_ALLOW_CUSTOM_INDEXER`  | Lets users point their own wallet entries at a different Esplora server                                                                                             |
-| `BTC_WATCH_MAX_ACCOUNTS_PER_USER` | Maximum watch-only wallets per user (default 5)                                                                                                                     |
-| `BTC_WATCH_SYNC_BUDGET_MS`        | Time limit for one sync run, in milliseconds                                                                                                                        |
+| Variable                          | What it does                                                                                                                                                                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BTC_ESPLORA_URL`                 | Esplora API used for lookups, e.g. your own node's `https://…/api` or LAN `http://192.168.x.x:3006/api` / `http://mempool.local/api`. Plain `http://` and private LAN hosts are allowed in sovereign mode. Defaults to mempool.space |
+| `XBT_ESPLORA_URL`                 | Esplora API for Bitcoin XBT (the BLAKE2b chain). Defaults to `https://xbt.westara.io/api`, which Westara runs, so it sees the addresses you look up                                                                                  |
+| `ESPLORA_FALLBACK_HOSTS`          | Comma-separated `https://` Esplora hosts to try when the main one fails                                                                                                                                                              |
+| `BTC_WATCH_SYNC_ENABLED`          | `false` stops the background balance sync                                                                                                                                                                                            |
+| `BTC_WATCH_ALLOW_CUSTOM_INDEXER`  | Lets users point their own wallet entries at a different Esplora server                                                                                                                                                              |
+| `BTC_WATCH_MAX_ACCOUNTS_PER_USER` | Maximum watch-only wallets per user (default 5)                                                                                                                                                                                      |
+| `BTC_WATCH_SYNC_BUDGET_MS`        | Time limit for one sync run, in milliseconds                                                                                                                                                                                         |
 
 For privacy, run your own Esplora (for example on the same Start9 or Umbrel box) and set `BTC_ESPLORA_URL` to it. Otherwise the public explorer sees which addresses you look up.
 
@@ -77,12 +78,12 @@ For privacy, run your own Esplora (for example on the same Start9 or Umbrel box)
 
 The assistant uses xAI Grok. It only gets what a task needs, which can include booking texts and payee names. IBANs it detects are removed first; that doesn't catch every case, and anything you type yourself is sent as written.
 
-| Variable                | What it does                                                                                            |
-| ----------------------- | ------------------------------------------------------------------------------------------------------- |
-| `AI_ENABLED_BY_DEFAULT` | `false` keeps AI features off by default in sovereign installs until opted in                           |
-| `XAI_API_KEY`           | API key for everyone on this install                                                                    |
-| `ENABLE_PLATFORM_GROK`  | `false` turns off the install-wide key. Users can still add their own key under Settings → Integrations |
-| `XAI_MODEL`             | Default chat model                                                                                      |
+| Variable                | What it does                                                                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `AI_ENABLED_BY_DEFAULT` | Defaults to `false` in sovereign installs (`true` opts accounts in by default; users can still enable/disable AI in Settings) |
+| `XAI_API_KEY`           | API key for everyone on this install                                                                                          |
+| `ENABLE_PLATFORM_GROK`  | `false` turns off the install-wide key. Users can still add their own key under Settings → Integrations                       |
+| `XAI_MODEL`             | Default chat model                                                                                                            |
 
 ## Broker connections (optional)
 
@@ -111,10 +112,12 @@ A read-only connector that lets AI clients you approve (for example Cursor) look
 
 ## Features
 
-| Variable                | What it does                                                                                                                                                     |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ACTUALS_SPLIT_ENABLED` | `false` hides splitting a booking and matching receipts. Existing splits keep counting. On by default                                                            |
-| `INTERNAL_CRON_ENABLED` | Reserved for the upcoming packaged image's internal scheduler; source installs use host cron ([self-hosting.md](self-hosting.md#7-schedule-the-background-jobs)) |
+| Variable                      | What it does                                                                                                                                        |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ACTUALS_SPLIT_ENABLED`       | `false` hides splitting a booking and matching receipts. Existing splits keep counting. On by default                                               |
+| `DATA_EXPORT_RESTORE_ENABLED` | On by default in sovereign mode so you can restore your own Settings data-export ZIP into an empty household. Set `false` to hide restore           |
+| `INTERNAL_CRON_ENABLED`       | `true` turns on the Docker image's job scheduler; source installs use host cron ([self-hosting.md](self-hosting.md#7-schedule-the-background-jobs)) |
+| `INTERNAL_CRON_BASE_URL`      | Where that scheduler finds the app when it runs in another container, for example `http://app:3003`. Default: `127.0.0.1`                           |
 
 ## Support page
 
@@ -132,6 +135,8 @@ Sovereign installs show a "Support the project" page under Settings. These varia
 | `STRIPE_DONATION_PRICE_ONETIME`      | Stripe price ID for one-time card donations                                    |
 | `STRIPE_DONATION_PRICE_RECURRING`    | Stripe price ID for recurring card donations                                   |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key (`pk_live_…` or `pk_test_…`, needs a rebuild)           |
+
+> **Recipient & tax notice:** All contribution addresses are optional and unset by default. The default Support UI names **Westara GbR** as recipient and links to its Impressum (`westara.io/impressum`). Self-hosters who configure their own wallet addresses must identify themselves as recipient, must not collect under Westara GbR's name, and must clearly disclose that voluntary contributions to a commercial operator are not tax-deductible charitable donations.
 
 ## Error monitoring (optional)
 

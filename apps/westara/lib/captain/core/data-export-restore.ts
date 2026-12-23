@@ -66,9 +66,10 @@ import {
 } from "@/lib/db/domain-schema";
 import { tradingviewSignals } from "@/lib/db/tradingview-schema";
 import type { CaptainDb } from "@/lib/db/with-user";
+import { isSovereign } from "@/lib/deployment/mode";
 import { getPrimaryHouseholdForUser } from "@/lib/entitlements/household";
 import { ensurePlatformRuntimeSettingsLoaded } from "@/lib/ops/platform-runtime-settings";
-import { isDataExportRestoreOn } from "@/lib/ops/platform-runtime-settings-shared";
+import { resolveDataExportRestoreEnabled } from "@/lib/ops/platform-runtime-settings-shared";
 
 const INSERT_CHUNK = 200;
 
@@ -248,7 +249,13 @@ function fitRow(
 
 async function assertRestoreEnabled(): Promise<void> {
   const settings = await ensurePlatformRuntimeSettingsLoaded();
-  if (!isDataExportRestoreOn(settings.flags)) {
+  if (
+    !resolveDataExportRestoreEnabled({
+      flags: settings.flags,
+      deploymentIsSovereign: isSovereign(),
+      envRaw: process.env.DATA_EXPORT_RESTORE_ENABLED,
+    })
+  ) {
     throw new DataExportRestoreError("disabled", "Not found.");
   }
 }

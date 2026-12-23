@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PLACEHOLDER_DISPLAY_NAME } from "@/lib/captain/profile/placeholder-name-shared";
 
 import { ONBOARDING_HANDOFF_PATH } from "@/lib/onboarding/onboarding-handoff-shared";
 import {
@@ -51,19 +52,14 @@ describe("preference wizard park", () => {
   });
 
   it("names the captain and picks currency from the browser timezone", () => {
-    expect(
-      parkedPreferenceDisplayName({
-        displayName: "  Mario  ",
-        email: "mario@example.com",
-      }),
-    ).toBe("Mario");
-    expect(
-      parkedPreferenceDisplayName({
-        displayName: "  ",
-        email: "mario.rossi@example.com",
-      }),
-    ).toBe("mario rossi");
-    expect(parkedPreferenceDisplayName({})).toBe("Captain");
+    expect(parkedPreferenceDisplayName({ displayName: "  Mario  " })).toBe(
+      "Mario",
+    );
+    // No name given: store the marker, never a guess from the mailbox.
+    expect(parkedPreferenceDisplayName({ displayName: "  " })).toBe(
+      PLACEHOLDER_DISPLAY_NAME,
+    );
+    expect(parkedPreferenceDisplayName({})).toBe(PLACEHOLDER_DISPLAY_NAME);
 
     const usd = buildParkedPreferenceCompletion({
       displayName: "Mario",

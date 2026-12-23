@@ -1,3 +1,4 @@
+import { formatNumberForGermanInput } from "@/lib/captain/core/number-input-shared";
 import {
   previousMonthEndIso,
   type StatementCadence,
@@ -33,6 +34,18 @@ export function cadenceTranslationKey(cadence: StatementCadence) {
     case "none":
       return "statement.cadenceNone" as const;
   }
+}
+
+/**
+ * A stored or computed amount as field text, to the cent. A raw product such
+ * as `12.345` would be read back as thousands.
+ */
+export function statementMoneyText(value: number | null | undefined): string {
+  return formatNumberForGermanInput(value, {
+    minFractionDigits: 2,
+    maxFractionDigits: 2,
+    grouping: false,
+  });
 }
 
 /** Pick a fresh default report date that avoids colliding with the latest mark. */

@@ -11,8 +11,9 @@ import {
 } from "@/lib/captain/accounts/accounts-settings-map";
 import type { AccountSettingsRow } from "@/lib/captain/accounts/accounts-settings-shared";
 import {
+  findMissingCashBalances,
   isManualCashBalanceAccount,
-  loadCashWalletBalances,
+  loadCashWalletBooks,
 } from "@/lib/captain/accounts/cash-wallet-balance";
 import { isLoanEligibleOther } from "@/lib/captain/accounts/illiquid-shared";
 import { withLoanListValue } from "@/lib/captain/accounts/loan-list-shared";
@@ -88,19 +89,24 @@ export async function getAccountsSettings(
         rows.map((row) => row.id),
       );
       // Manual Bargeld: same balance as the card and fleet (logbook + bookings).
-      const cashBalances = await loadCashWalletBalances(
+      const manualCash = rows.filter((row) =>
+        isManualCashBalanceAccount({
+          accountType: String(row.accountType),
+          connectionStatus: row.connectionStatus as string | null,
+          hasBankLink: extras.get(row.id)?.liveBookSources?.ais ?? false,
+          nativeCurrency: row.nativeCurrency as string | null,
+        }),
+      );
+      const cashBooks = await loadCashWalletBooks(
         db,
         userIds,
-        rows
-          .filter((row) =>
-            isManualCashBalanceAccount({
-              accountType: String(row.accountType),
-              connectionStatus: row.connectionStatus as string | null,
-              hasBankLink: extras.get(row.id)?.liveBookSources?.ais ?? false,
-              nativeCurrency: row.nativeCurrency as string | null,
-            }),
-          )
-          .map((row) => row.id),
+        manualCash.map((row) => row.id),
+      );
+      const missingBalances = await findMissingCashBalances(
+        db,
+        userIds,
+        manualCash,
+        cashBooks,
       );
       const sleeveInputs = await loadStatementSleeveTotalInputs(db, userIds);
       const books = await loadReceivableBooks(
@@ -120,7 +126,8 @@ export async function getAccountsSettings(
         breakdowns,
         linkedWalletIds,
         extras,
-        cashBalances,
+        cashBooks,
+        missingBalances,
         sleeveInputs,
         books,
         cashOpeningAsOf,
@@ -133,7 +140,10 @@ export async function getAccountsSettings(
     const tx = loaded.txStats.get(row.id);
     const breakdown = loaded.breakdowns.get(row.id);
     const extra = loaded.extras.get(row.id);
-    const cashBalance = loaded.cashBalances.get(row.id);
+    const balanceMissing = loaded.missingBalances.get(row.id) ?? null;
+    const cashBalance = balanceMissing
+      ? 0
+      : loaded.cashBooks.get(row.id)?.balance;
     const settingsBase =
       cashBalance !== undefined
         ? toSettingsRow(row, {
@@ -169,6 +179,9 @@ export async function getAccountsSettings(
           });
     const settingsRow = {
       ...settingsBase,
+      ...(balanceMissing
+        ? { balanceMissing, nativeCashBalance: null }
+        : { balanceAsOf: loaded.cashBooks.get(row.id)?.asOfDate ?? null }),
       cashOpeningAsOf: loaded.cashOpeningAsOf.get(row.id) ?? null,
     };
     // Flag on: a non-EUR Portemonnaie is not in the Konten / owner total.

@@ -94,6 +94,9 @@ describe("pwa-display-shared", () => {
       `${inviteLogin}&source=pwa`,
     );
     expect(resolveSignOutCallbackUrl(inviteSignUp, false)).toBe(inviteSignUp);
+    expect(resolveSignOutCallbackUrl("/invite?token=abc", false)).toBe(
+      "/invite?token=abc",
+    );
     expect(resolveSignOutCallbackUrl("/bridge", false)).toBe("/login");
     expect(resolveSignOutCallbackUrl("//evil.test/login", false)).toBe(
       "/login",

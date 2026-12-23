@@ -2,15 +2,26 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 
+import {
+  OpsConfirmSheet,
+  OpsSheetMetaItem,
+  OpsSheetMetaList,
+  OpsSheetSummary,
+} from "@/components/ops/ops-detail-sheet";
 import { OpsErrorCard } from "@/components/ops/ops-error-card";
 import { OpsPageHeader } from "@/components/ops/ops-page-header";
+import { OpsSelect } from "@/components/ops/ops-select";
+import { OpsMetricChip } from "@/components/ops/ops-status";
+import { OpsStripeDashboardLink } from "@/components/ops/ops-stripe-link";
 import {
   OpsTableEmptyRow,
   OpsTableFrame,
 } from "@/components/ops/ops-table-frame";
+import { StatusPill } from "@/components/ops/status-pill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -32,9 +43,9 @@ import {
   type OpsContractRequestRow,
 } from "@/lib/ops/contract-requests-ops-shared";
 import { fetchOpsJson } from "@/lib/ops/ops-query-shared";
-
-const SELECT_CLASS =
-  "h-9 rounded-md border border-input bg-transparent px-2 text-sm";
+import type { OpsStatusKey } from "@/lib/ops/ops-status-tone";
+import { buildOpsTenantDetailPath } from "@/lib/ops/tenant-search-shared";
+import { cn } from "@/lib/utils";
 
 function money(cents: number | null, currency: string | null): string {
   if (cents === null || !currency) return "—";
@@ -44,47 +55,65 @@ function money(cents: number | null, currency: string | null): string {
   }).format(cents / 100);
 }
 
-/** Status chip — pending / objected / overdue must be visible at a glance. */
-const STATUS_TONE: Record<string, string> = {
-  pending_review: "border-amber-500/50 bg-amber-500/10 text-amber-700",
-  needs_review: "border-orange-500/50 bg-orange-500/10 text-orange-700",
-  objected: "border-red-500/50 bg-red-500/10 text-red-700",
-  processed: "border-emerald-500/50 bg-emerald-500/10 text-emerald-700",
-  received: "border-sky-500/50 bg-sky-500/10 text-sky-700",
-  rejected: "border-[var(--ops-border)] text-[var(--ops-muted)]",
+const STATUS_PILL_KEY: Record<string, OpsStatusKey> = {
+  pending_review: "pending",
+  needs_review: "warn",
+  objected: "error",
+  processed: "ok",
+  received: "open",
+  rejected: "idle",
 };
 
 const STATUS_LABEL: Record<string, string> = {
-  pending_review: "pending: check + execute",
-  needs_review: "needs review",
-  objected: "objected",
-  processed: "processed",
-  received: "received",
-  rejected: "rejected",
+  pending_review: "Pending review",
+  needs_review: "Needs review",
+  objected: "Objected",
+  processed: "Processed",
+  received: "Received",
+  rejected: "Rejected",
 };
 
-function StatusChip({ row, now }: { row: OpsContractRequestRow; now: number }) {
-  const overdue =
-    (row.status === "pending_review" || row.status === "received") &&
-    new Date(row.slaDueAt).getTime() < now;
+const TYPE_LABEL: Record<string, string> = {
+  cancel: "Cancellation",
+  withdraw: "Withdrawal",
+  account_deletion: "Account deletion",
+};
+
+const WINDOW_LABEL: Record<string, string> = {
+  within_14d: "Within 14 days",
+  after_14d: "After 14 days",
+  unknown: "Unknown window",
+};
+
+function humanizeEnum(
+  value: string | null | undefined,
+  labels: Record<string, string>,
+): string {
+  if (!value) return "—";
+  return labels[value] ?? value.replace(/_/g, " ");
+}
+
+function isRowSlaOverdue(row: OpsContractRequestRow, now: number): boolean {
   return (
-    <span className="inline-flex flex-wrap items-center gap-1">
-      <span
-        className={`rounded border px-1.5 py-0.5 text-xs ${STATUS_TONE[row.status] ?? ""}`}
-      >
-        {STATUS_LABEL[row.status] ?? row.status}
-      </span>
-      {row.executedAt ? (
-        <span className="rounded border border-emerald-500/50 px-1.5 py-0.5 text-xs text-emerald-700">
-          executed
-        </span>
-      ) : null}
+    (row.status === "pending_review" || row.status === "received") &&
+    !row.objectedAt &&
+    new Date(row.slaDueAt).getTime() < now
+  );
+}
+
+function StatusChip({ row, now }: { row: OpsContractRequestRow; now: number }) {
+  const overdue = isRowSlaOverdue(row, now);
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <StatusPill
+        status={STATUS_PILL_KEY[row.status] ?? "idle"}
+        label={STATUS_LABEL[row.status] ?? row.status}
+      />
+      {row.executedAt ? <StatusPill status="ok" label="Executed" /> : null}
       {overdue ? (
-        <span className="rounded border border-red-500 bg-red-500 px-1.5 py-0.5 text-xs text-white">
-          SLA overdue
-        </span>
+        <StatusPill status="error" label="SLA overdue" />
       ) : row.status === "pending_review" ? (
-        <span className="rounded border border-[var(--ops-border)] px-1.5 py-0.5 text-xs text-[var(--ops-muted)]">
+        <span className="rounded-md border border-[var(--ops-border)] px-1.5 py-0.5 text-xs text-[var(--ops-muted)] tabular-nums">
           SLA {when(row.slaDueAt)}
         </span>
       ) : null}
@@ -99,6 +128,44 @@ function when(iso: string | null): string {
     timeStyle: "short",
     timeZone: "Europe/Berlin",
   }).format(new Date(iso));
+}
+
+function RefundCalcSummary({ calc }: { calc: unknown }) {
+  if (!calc || typeof calc !== "object") return null;
+  const entries = Object.entries(calc as Record<string, unknown>).filter(
+    ([, value]) => value !== undefined && value !== null && value !== "",
+  );
+  if (entries.length === 0) return null;
+
+  return (
+    <div className="space-y-2 rounded-lg border border-[var(--ops-border)] bg-[var(--ops-panel)] px-3 py-2.5">
+      <p className="text-xs font-medium uppercase tracking-wider text-[var(--ops-muted)]">
+        Refund calculation
+      </p>
+      <dl className="grid gap-x-6 gap-y-1.5 text-xs sm:grid-cols-2 lg:grid-cols-3">
+        {entries.map(([key, value]) => (
+          <div key={key} className="flex items-baseline gap-2">
+            <dt className="text-[var(--ops-muted)]">
+              {key.replace(/([A-Z])/g, " $1").toLowerCase()}
+            </dt>
+            <dd className="font-mono text-[var(--ops-fg)]">
+              {typeof value === "object"
+                ? JSON.stringify(value)
+                : String(value)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <details className="text-xs text-[var(--ops-muted)]">
+        <summary className="captain-focus-ring cursor-pointer hover:text-[var(--ops-fg)]">
+          Raw JSON
+        </summary>
+        <pre className="mt-1.5 max-h-44 overflow-auto rounded border border-[var(--ops-border)] bg-[var(--ops-bg)] p-2 font-mono text-[11px] text-[var(--ops-fg)]">
+          {JSON.stringify(calc, null, 2)}
+        </pre>
+      </details>
+    </div>
+  );
 }
 
 type Filters = {
@@ -120,6 +187,8 @@ function DetailRow({
 }) {
   const queryClient = useQueryClient();
   const [note, setNote] = useState("");
+  const [confirmExecuteOpen, setConfirmExecuteOpen] = useState(false);
+
   const execute = useMutation({
     mutationFn: () =>
       fetchOpsJson<{ entry: OpsContractRequestRow; alreadyExecuted: boolean }>(
@@ -127,6 +196,7 @@ function DetailRow({
         { method: "POST" },
       ),
     onSuccess: (res) => {
+      setConfirmExecuteOpen(false);
       toast.success(res.alreadyExecuted ? "Already executed" : "Executed");
       void queryClient.invalidateQueries({
         queryKey: ["ops-contract-requests"],
@@ -154,53 +224,92 @@ function DetailRow({
     onError: (err: Error) => toast.error(err.message),
   });
 
-  const facts: [string, string][] = [
-    ["Account email", row.email],
-    ["Confirmation email", row.confirmationEmail],
-    ["Plan (entered)", row.planHint ?? "—"],
-    ["Contract ref", row.contractRef ?? "—"],
-    ["Requested date", row.requestedDate ?? "next possible"],
-    ["Order date", row.orderDate ?? "—"],
-    ["Reason", row.reason ?? "—"],
-    ["Matched", `${row.matchedRole ?? "—"} · ${row.matchedHouseholdId ?? "—"}`],
-    ["Subscription", row.matchedSubscriptionId ?? "—"],
-    ["Stripe action", row.stripeAction ?? "—"],
+  const facts: { label: string; value: ReactNode }[] = [
+    { label: "Account email", value: row.email },
+    { label: "Confirmation email", value: row.confirmationEmail },
+    { label: "Plan (entered)", value: row.planHint ?? "—" },
+    { label: "Contract ref", value: row.contractRef ?? "—" },
+    { label: "Requested date", value: row.requestedDate ?? "next possible" },
+    { label: "Order date", value: row.orderDate ?? "—" },
+    { label: "Reason", value: row.reason ?? "—" },
+    {
+      label: "Matched household",
+      value: row.matchedHouseholdId ? (
+        <span className="inline-flex flex-wrap items-center gap-2">
+          {row.matchedRole ? (
+            <span className="text-[var(--ops-muted)]">{row.matchedRole}</span>
+          ) : null}
+          <Link
+            href={buildOpsTenantDetailPath(row.matchedHouseholdId)}
+            className="captain-focus-ring font-medium text-[var(--ops-fg)] underline-offset-2 hover:underline"
+          >
+            Open tenant
+          </Link>
+          <span className="font-mono text-xs text-[var(--ops-muted)]">
+            {row.matchedHouseholdId}
+          </span>
+        </span>
+      ) : (
+        "—"
+      ),
+    },
+    {
+      label: "Subscription",
+      value: row.matchedSubscriptionId ? (
+        row.stripeSubscriptionUrl ? (
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <OpsStripeDashboardLink
+              href={row.stripeSubscriptionUrl}
+              label="Open in Stripe"
+            />
+            <span className="font-mono text-xs text-[var(--ops-muted)]">
+              {row.matchedSubscriptionId}
+            </span>
+          </span>
+        ) : (
+          <span className="font-mono text-xs">{row.matchedSubscriptionId}</span>
+        )
+      ) : (
+        "—"
+      ),
+    },
+    { label: "Stripe action", value: row.stripeAction ?? "—" },
     ...(row.stripeApplyAt
-      ? ([
-          [
-            row.stripeAction?.startsWith("deferred_")
+      ? [
+          {
+            label: row.stripeAction?.startsWith("deferred_")
               ? "Stripe schedule due"
               : "Deferred schedule (planned)",
-            when(row.stripeApplyAt),
-          ],
-        ] as [string, string][])
+            value: when(row.stripeApplyAt),
+          },
+        ]
       : []),
-    ["Contract end", when(row.contractEndAt)],
-    [
-      "Refund (calculated)",
-      row.refundReviewRequired
+    { label: "Contract end", value: when(row.contractEndAt) },
+    {
+      label: "Refund (calculated)",
+      value: row.refundReviewRequired
         ? `${money(row.refundAmountCents, row.refundCurrency)} — execute manually`
         : "—",
-    ],
-    [
-      "Emails",
-      `receipt ${when(row.receiptEmailSentAt)} · account ${when(row.accountEmailSentAt)} · support ${when(row.supportEmailSentAt)}`,
-    ],
-    ["Processed", when(row.processedAt)],
-    ["SLA (check + execute)", when(row.slaDueAt)],
-    ["Refund due by", when(row.refundDueAt)],
-    [
-      "Objection",
-      row.objectedAt
+    },
+    {
+      label: "Emails",
+      value: `receipt ${when(row.receiptEmailSentAt)} · account ${when(row.accountEmailSentAt)} · support ${when(row.supportEmailSentAt)}`,
+    },
+    { label: "Processed", value: when(row.processedAt) },
+    { label: "SLA (check + execute)", value: when(row.slaDueAt) },
+    { label: "Refund due by", value: when(row.refundDueAt) },
+    {
+      label: "Objection",
+      value: row.objectedAt
         ? `${when(row.objectedAt)} · ${row.objectionOutcome ?? "—"}`
         : "none",
-    ],
-    [
-      "Executed",
-      row.executedAt
+    },
+    {
+      label: "Executed",
+      value: row.executedAt
         ? `${when(row.executedAt)} · ${row.executedBy ?? "—"}`
         : "—",
-    ],
+    },
   ];
 
   return (
@@ -210,27 +319,23 @@ function DetailRow({
         className="space-y-3 bg-[var(--ops-hover)]/40 py-4"
       >
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-          {facts.map(([k, v]) => (
-            <div key={k} className="grid gap-0.5 sm:flex sm:gap-2">
+          {facts.map(({ label, value }) => (
+            <div key={label} className="grid gap-0.5 sm:flex sm:gap-2">
               <dt className="text-[var(--ops-muted)] sm:w-40 sm:shrink-0">
-                {k}
+                {label}
               </dt>
-              <dd className="min-w-0 break-words">{v}</dd>
+              <dd className="min-w-0 break-words">{value}</dd>
             </div>
           ))}
         </dl>
-        {row.refundCalc ? (
-          <pre className="max-h-48 overflow-auto rounded-md border border-[var(--ops-border)] p-2 text-xs">
-            {JSON.stringify(row.refundCalc, null, 2)}
-          </pre>
-        ) : null}
+        <RefundCalcSummary calc={row.refundCalc} />
         {row.notes ? (
-          <pre className="whitespace-pre-wrap rounded-md border border-[var(--ops-border)] p-2 text-xs">
+          <pre className="whitespace-pre-wrap rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] p-2.5 text-xs">
             {row.notes}
           </pre>
         ) : null}
         {row.status === "pending_review" || row.objectedAt ? (
-          <div className="flex flex-col gap-2 rounded-md border border-[var(--ops-border)] p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[var(--ops-muted)]">
               {row.objectedAt
                 ? "Objection recorded (“Das war ich nicht”) — Execute is blocked."
@@ -240,18 +345,11 @@ function DetailRow({
               <Button
                 type="button"
                 size="sm"
+                variant="destructive"
                 disabled={!row.executable || execute.isPending}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `Execute ${row.reference}? Name, email and contract checked?`,
-                    )
-                  ) {
-                    execute.mutate();
-                  }
-                }}
+                onClick={() => setConfirmExecuteOpen(true)}
               >
-                Execute
+                Execute…
               </Button>
             ) : (
               <span className="text-xs text-[var(--ops-muted)]">
@@ -295,6 +393,42 @@ function DetailRow({
             </div>
           </div>
         ) : null}
+        <OpsConfirmSheet
+          open={confirmExecuteOpen}
+          onOpenChange={setConfirmExecuteOpen}
+          title={`Execute ${row.reference}?`}
+          description="Confirm you verified name, account email, and matched contract. This ends access or schedules cancellation in Stripe. Refunds are always paid manually."
+          confirmLabel="Execute now"
+          confirmVariant="destructive"
+          busy={execute.isPending}
+          onConfirm={() => execute.mutate()}
+          summary={
+            <OpsSheetSummary>
+              <OpsSheetMetaList>
+                <OpsSheetMetaItem label="Reference">
+                  <span className="font-mono">{row.reference}</span>
+                </OpsSheetMetaItem>
+                <OpsSheetMetaItem label="Type">
+                  {humanizeEnum(row.type, TYPE_LABEL)}
+                  {row.kind === "extraordinary" ? " (extraordinary)" : ""}
+                </OpsSheetMetaItem>
+                <OpsSheetMetaItem label="Account">
+                  {row.name} · {row.email}
+                </OpsSheetMetaItem>
+                <OpsSheetMetaItem label="Subscription">
+                  <span className="font-mono text-xs">
+                    {row.matchedSubscriptionId ?? "None matched"}
+                  </span>
+                </OpsSheetMetaItem>
+                <OpsSheetMetaItem label="Refund">
+                  {row.refundReviewRequired
+                    ? `${money(row.refundAmountCents, row.refundCurrency)} (manual payout)`
+                    : "None required"}
+                </OpsSheetMetaItem>
+              </OpsSheetMetaList>
+            </OpsSheetSummary>
+          }
+        />
       </TableCell>
     </TableRow>
   );
@@ -310,14 +444,28 @@ export function OpsContractRequestsPanel({
 }) {
   const searchParams = useSearchParams();
   const focusId = searchParams.get("id");
+  const urlQ = (searchParams.get("q") ?? "").trim();
+  const urlKey = `${focusId ?? ""}|${urlQ}`;
+  const [seenUrlKey, setSeenUrlKey] = useState(urlKey);
   const [filters, setFilters] = useState<Filters>({
-    status: focusId ? "" : "open",
+    status: focusId || urlQ ? "" : "open",
     type: "",
     window: "",
     refund: "",
-    q: "",
+    q: urlQ,
   });
   const [openId, setOpenId] = useState<string | null>(focusId);
+  if (seenUrlKey !== urlKey) {
+    setSeenUrlKey(urlKey);
+    setFilters({
+      status: focusId || urlQ ? "" : "open",
+      type: "",
+      window: "",
+      refund: "",
+      q: urlQ,
+    });
+    setOpenId(focusId);
+  }
 
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(filters)) if (v) params.set(k, v);
@@ -331,83 +479,185 @@ export function OpsContractRequestsPanel({
         `/api/ops/contract-requests?${qs}`,
       ),
   });
-  const entries = data?.entries ?? [];
+  const entries = useMemo(() => data?.entries ?? [], [data?.entries]);
   const [now] = useState(() => Date.now());
   const set = (key: keyof Filters) => (value: string) =>
     setFilters((f) => ({ ...f, [key]: value }));
 
+  const summary = useMemo(() => {
+    let pendingReview = 0;
+    let overdue = 0;
+    let refundDue = 0;
+    let objected = 0;
+    for (const row of entries) {
+      if (
+        row.status === "pending_review" ||
+        row.status === "received" ||
+        row.status === "needs_review"
+      ) {
+        pendingReview += 1;
+      }
+      if (isRowSlaOverdue(row, now)) overdue += 1;
+      if (row.refundReviewRequired && row.status !== "processed") {
+        refundDue += 1;
+      }
+      if (row.objectedAt || row.status === "objected") objected += 1;
+    }
+    return { pendingReview, overdue, refundDue, objected };
+  }, [entries, now]);
+
+  const hasActiveFilters = Boolean(
+    filters.type ||
+      filters.window ||
+      filters.refund ||
+      filters.q ||
+      (filters.status && filters.status !== "open"),
+  );
+
   return (
-    <div>
+    <div className="space-y-4">
       <OpsPageHeader
         title="Contracts"
-        description="Public cancellations (§ 312k BGB) and withdrawals (§ 356a BGB). Every declaration is effective and recorded at submit. Ordinary cancellations are scheduled in Stripe right away (reversible via the customer's “Das war ich nicht” link). Extraordinary cancellations and withdrawals wait here: check identity within 1 working day, then a super_admin clicks Execute. Refunds are calculated here but always paid by a person."
+        description="Cancellations (§ 312k BGB) and withdrawals (§ 356a BGB) — 1-working-day verification SLA."
         backHref="/ops"
         actions={
           <Button
             type="button"
             variant="outline"
             size="sm"
+            className="gap-1.5"
             onClick={() => void refetch()}
             disabled={isFetching}
           >
             <RefreshCw
-              className={`size-3.5 ${isFetching ? "animate-spin" : ""}`}
+              className={cn("size-3.5", isFetching && "ops-spin")}
               aria-hidden
             />
             Refresh
           </Button>
         }
       />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <select
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="captain-focus-ring rounded-full"
+            onClick={() => set("status")("pending_review")}
+          >
+            <OpsMetricChip>
+              Pending review{" "}
+              <span className="ml-1 font-medium text-[var(--ops-fg)] tabular-nums">
+                {summary.pendingReview}
+              </span>
+            </OpsMetricChip>
+          </button>
+          <OpsMetricChip
+            className={
+              summary.overdue > 0
+                ? "border-[var(--ops-destructive)]/50 text-[var(--ops-destructive)]"
+                : undefined
+            }
+          >
+            SLA overdue{" "}
+            <span className="ml-1 font-medium tabular-nums">
+              {summary.overdue}
+            </span>
+          </OpsMetricChip>
+          <button
+            type="button"
+            className="captain-focus-ring rounded-full"
+            onClick={() => set("refund")(filters.refund === "due" ? "" : "due")}
+          >
+            <OpsMetricChip>
+              Refund due{" "}
+              <span className="ml-1 font-medium text-[var(--ops-fg)] tabular-nums">
+                {summary.refundDue}
+              </span>
+            </OpsMetricChip>
+          </button>
+          {summary.objected > 0 ? (
+            <button
+              type="button"
+              className="captain-focus-ring rounded-full"
+              onClick={() => set("status")("objected")}
+            >
+              <OpsMetricChip>
+                Objected{" "}
+                <span className="ml-1 font-medium text-[var(--ops-fg)] tabular-nums">
+                  {summary.objected}
+                </span>
+              </OpsMetricChip>
+            </button>
+          ) : null}
+        </div>
+
+        <details className="text-xs text-[var(--ops-muted)]">
+          <summary className="captain-focus-ring cursor-pointer list-none hover:text-[var(--ops-fg)] [&::-webkit-details-marker]:hidden">
+            Legal & SLA rules
+          </summary>
+          <p className="mt-2 max-w-2xl rounded-lg border border-[var(--ops-border)] bg-[var(--ops-panel)] px-3 py-2 text-xs leading-relaxed text-[var(--ops-muted)]">
+            Every declaration is legally effective and recorded at submit.
+            Ordinary cancellations are scheduled in Stripe right away
+            (reversible via the customer’s “Das war ich nicht” link).
+            Extraordinary cancellations and withdrawals wait here: verify
+            identity within 1 working day, then a super_admin runs Execute.
+            Refunds are calculated here and always paid manually within 14 days.
+          </p>
+        </details>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <OpsSelect
+          size="sm"
           aria-label="Status"
-          className={SELECT_CLASS}
           value={filters.status}
-          onChange={(e) => set("status")(e.target.value)}
-        >
-          <option value="">All statuses</option>
-          <option value="open">Open (received / pending / review)</option>
-          {CONTRACT_REQUEST_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
-        <select
+          onValueChange={set("status")}
+          options={[
+            { value: "", label: "All statuses" },
+            { value: "open", label: "Open (needs review)" },
+            ...CONTRACT_REQUEST_STATUSES.map((s) => ({
+              value: s,
+              label: humanizeEnum(s, STATUS_LABEL),
+            })),
+          ]}
+        />
+        <OpsSelect
+          size="sm"
           aria-label="Type"
-          className={SELECT_CLASS}
           value={filters.type}
-          onChange={(e) => set("type")(e.target.value)}
-        >
-          <option value="">All types</option>
-          {OPS_CONTRACT_REQUEST_TYPES.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
-        <select
+          onValueChange={set("type")}
+          options={[
+            { value: "", label: "All types" },
+            ...OPS_CONTRACT_REQUEST_TYPES.map((s) => ({
+              value: s,
+              label: humanizeEnum(s, TYPE_LABEL),
+            })),
+          ]}
+        />
+        <OpsSelect
+          size="sm"
           aria-label="Withdrawal window"
-          className={SELECT_CLASS}
           value={filters.window}
-          onChange={(e) => set("window")(e.target.value)}
-        >
-          <option value="">Any window</option>
-          {CONTRACT_WINDOW_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
-        <select
+          onValueChange={set("window")}
+          options={[
+            { value: "", label: "Any window" },
+            ...CONTRACT_WINDOW_STATUSES.map((s) => ({
+              value: s,
+              label: humanizeEnum(s, WINDOW_LABEL),
+            })),
+          ]}
+        />
+        <OpsSelect
+          size="sm"
           aria-label="Refund"
-          className={SELECT_CLASS}
           value={filters.refund}
-          onChange={(e) => set("refund")(e.target.value)}
-        >
-          <option value="">Refund: any</option>
-          <option value="due">Refund due</option>
-        </select>
+          onValueChange={set("refund")}
+          options={[
+            { value: "", label: "Refund: any" },
+            { value: "due", label: "Refund due" },
+          ]}
+        />
         <Input
           aria-label="Search name or email"
           placeholder="Name or email"
@@ -415,6 +665,24 @@ export function OpsContractRequestsPanel({
           value={filters.q}
           onChange={(e) => set("q")(e.target.value)}
         />
+        {hasActiveFilters ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() =>
+              setFilters({
+                status: "open",
+                type: "",
+                window: "",
+                refund: "",
+                q: "",
+              })
+            }
+          >
+            Reset
+          </Button>
+        ) : null}
       </div>
 
       {error ? (
@@ -460,14 +728,14 @@ export function OpsContractRequestsPanel({
                       {row.reference}
                     </TableCell>
                     <TableCell data-label="Type">
-                      {row.type}
+                      {humanizeEnum(row.type, TYPE_LABEL)}
                       {row.kind === "extraordinary" ? " (extra.)" : ""}
                     </TableCell>
                     <TableCell data-label="Status">
                       <StatusChip row={row} now={now} />
                     </TableCell>
                     <TableCell data-label="Window">
-                      {row.windowStatus ?? "—"}
+                      {humanizeEnum(row.windowStatus, WINDOW_LABEL)}
                     </TableCell>
                     <TableCell
                       data-label="Name / email"

@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   accountCreatedAtCountsAsFirstImport,
   berlinCalendarDate,
+  buildFunnelAttribution,
   buildFunnelWeeks,
   countFirstNetWorthCohort,
   countPaidStartUnknown,
@@ -14,6 +15,7 @@ import {
   funnelWeeksToCsv,
   isoWeekOfCivilDate,
   paidStartUnknownFromCell,
+  summarizeWeeklyFunnelPulse,
 } from "@/lib/analytics/funnel-shared";
 
 const NOW = new Date("2026-03-18T12:00:00.000Z");
@@ -531,5 +533,109 @@ describe("product funnel weeks", () => {
     expect(table.toLowerCase()).not.toMatch(
       /email|referrer|session_token|ip_address/,
     );
+  });
+
+  it("counts trial starts per week and keeps them in the CSV", () => {
+    const weeks = buildFunnelWeeks(
+      [
+        fact({
+          signedUpAt: "2026-03-16T08:00:00.000Z",
+          trialUsedAt: "2026-03-16T08:00:05.000Z",
+          ownerEmail: "trial@westara.io",
+        }),
+        fact({
+          signedUpAt: "2026-03-16T09:00:00.000Z",
+          trialUsedAt: null,
+          ownerEmail: "free@westara.io",
+        }),
+      ],
+      NOW,
+    );
+    expect(weeks[0]?.signUps).toBe(2);
+    expect(weeks[0]?.trialStarts).toBe(1);
+    const csv = funnelWeeksToCsv(weeks);
+    expect(csv.split("\n")[0]).toContain("trial_starts");
+    const pulse = summarizeWeeklyFunnelPulse(weeks);
+    expect(pulse.current?.trialStarts).toBe(1);
+    expect(pulse.previous?.trialStarts).toBe(0);
+  });
+
+  it("aggregates rolling attribution by source, campaign, and ref without PII", () => {
+    const report = buildFunnelAttribution(
+      [
+        fact({
+          signedUpAt: "2026-03-16T08:00:00.000Z",
+          utmSource: "X",
+          utmCampaign: "Morning",
+          refCode: "Partner-1",
+          trialUsedAt: "2026-03-16T08:01:00.000Z",
+          firstImportAt: "2026-03-16T09:00:00.000Z",
+          loginDays: ["2026-03-23"],
+          paidStartedAt: "2026-03-20T00:00:00.000Z",
+          ownerEmail: "x1@westara.io",
+        }),
+        fact({
+          signedUpAt: "2026-03-15T08:00:00.000Z",
+          utmSource: "bad@example.com",
+          utmCampaign: "bad@example.com",
+          refCode: null,
+          ownerEmail: "direct@westara.io",
+        }),
+        fact({
+          signedUpAt: "2026-01-01T08:00:00.000Z",
+          utmSource: "youtube",
+          utmCampaign: "privacy",
+          ownerEmail: "old@westara.io",
+        }),
+        fact({
+          signedUpAt: "2026-03-16T08:00:00.000Z",
+          utmSource: "x",
+          utmCampaign: "morning",
+          isDemo: true,
+          ownerEmail: "demo-haus@example.com",
+        }),
+      ],
+      NOW,
+      28,
+    );
+    expect(report.totalSignUps).toBe(2);
+    expect(report.bySource).toEqual([
+      {
+        key: "x",
+        signUps: 1,
+        trialStarts: 1,
+        firstImports: 1,
+        day7Returns: 1,
+        conversions: 1,
+      },
+      {
+        key: "direct",
+        signUps: 1,
+        trialStarts: 0,
+        firstImports: 0,
+        day7Returns: 0,
+        conversions: 0,
+      },
+    ]);
+    expect(report.byCampaign).toEqual([
+      {
+        key: "morning",
+        signUps: 1,
+        trialStarts: 1,
+        firstImports: 1,
+        day7Returns: 1,
+        conversions: 1,
+      },
+    ]);
+    expect(report.byRef).toEqual([
+      {
+        key: "partner-1",
+        signUps: 1,
+        trialStarts: 1,
+        firstImports: 1,
+        day7Returns: 1,
+        conversions: 1,
+      },
+    ]);
   });
 });

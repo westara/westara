@@ -5,9 +5,9 @@
  */
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-
 import type { BankCsvCopy } from "@/hooks/use-bank-csv-copy";
 import type { BankCsvImportState } from "@/hooks/use-bank-csv-import-state";
+import { knownBankOfFileFormat } from "@/lib/captain/accounts/account-bank-name-shared";
 import { fetchAccountsSettingsClient } from "@/lib/captain/accounts/accounts-client-shared";
 import { resolveBankCsvImportAccountChoice } from "@/lib/captain/ai/bank-csv-import-session-shared";
 import { parseOptionalBalance } from "@/lib/captain/ai/bank-csv-import-ui-shared";
@@ -117,6 +117,7 @@ export function useBankCsvImportAccount(input: {
         fileBalances,
         fileAccountName: parseSummary?.accountName,
         fileIban: parseSummary?.iban,
+        fileBank: knownBankOfFileFormat(parseSummary?.format),
         multiStatement: parseSummary?.multiStatement === true,
       }),
     [
@@ -126,6 +127,7 @@ export function useBankCsvImportAccount(input: {
       fileBalances,
       parseSummary?.accountName,
       parseSummary?.iban,
+      parseSummary?.format,
       parseSummary?.multiStatement,
     ],
   );

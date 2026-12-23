@@ -5,19 +5,29 @@ import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
 import { invalidateAccountsPickerCache } from "@/lib/captain/accounts/accounts-picker-client-shared";
 import type { AccountSettingsRow } from "@/lib/captain/accounts/accounts-settings-shared";
 import { parseOptionalBalance } from "@/lib/captain/ai/bank-csv-import-ui-shared";
-import { isCamtFormat } from "@/lib/captain/ai/bank-csv-parsers";
+import {
+  bankFormatLabel,
+  isCamtFormat,
+} from "@/lib/captain/ai/bank-csv-parsers";
+import type { BankCsvPersistResult } from "@/lib/captain/ai/bank-csv-persist-shared";
 import type {
+  BankCsvSavePlan,
   BankStatementSummary,
   BankTransactionPeriod,
 } from "@/lib/captain/ai/bank-csv-shared";
 import { countCrossAccountImportWarning } from "@/lib/captain/ai/bank-csv-shared";
 import { formatBankImportStatementAmount } from "@/lib/captain/budget/bank-import-auto-stichtag-shared";
+import type {
+  BankImportSaved,
+  BankImportSavedBalance,
+} from "@/lib/captain/budget/bank-import-saved-shared";
 import { buildBankImportAccountIdentityPatch } from "@/lib/captain/budget/budget-import-label-shared";
 import type { BankImportStatementEnvelope } from "@/lib/captain/budget/budget-statement-shared";
 import { fetchBudgetTransactions } from "@/lib/captain/budget/budget-transactions-client-shared";
 import type { BudgetTransactionRow } from "@/lib/captain/budget/budget-transactions-shared";
+import { scanHouseholdContractsClient } from "@/lib/captain/contracts/contracts-api-client";
+import type { ContractScanSummary } from "@/lib/captain/contracts/contracts-scan-shared";
 import { formatDate } from "@/lib/captain/core/formatters";
-import { showCaptainResultToast } from "@/lib/captain/toast/captain-result-toast";
 import {
   HOUSEHOLD_PERSON_QUERY,
   parseHouseholdPersonFilter,
@@ -67,30 +77,58 @@ export function latestLedgerBookingDateForAccount(
   return latest;
 }
 
-/** Cash-only success card. Kept out of the save hook so that file stays under the line cap. */
-export function showBankImportCashOnlyToast(input: {
-  title: string;
-  cashLabel: string;
-  amount: string;
-  detail: string;
-  actionLabel?: string;
-  onAction?: () => void;
-}): void {
-  showCaptainResultToast(
-    {
-      tone: "success",
-      title: input.title,
-      facts: [
-        {
-          label: input.cashLabel,
-          value: input.amount,
-          detail: input.detail,
-        },
-      ],
-      actionLabel: input.actionLabel,
+/** The bank a file names or whose layout it has. "CSV" and "CAMT" are no bank. */
+function bankNameOfFile(summary: BankStatementSummary | null): string | null {
+  if (!summary) return null;
+  const named = summary.institutionName?.trim();
+  if (named) return named;
+  return summary.isCamt || summary.format === "generic"
+    ? null
+    : bankFormatLabel(summary.format);
+}
+
+/** Everything the last page of the sheet says about this import. */
+export function buildSavedBankImport(input: {
+  plan: BankCsvSavePlan;
+  outcome: BankCsvPersistResult;
+  cashOnly: boolean;
+  accountId: string | null;
+  accountName: string | null;
+  parseSummary: BankStatementSummary | null;
+  integrity: BankImportSaved["integrity"];
+  balance: BankImportSavedBalance;
+  balanceBlocked: boolean;
+  bookingsHref: string | null;
+}): BankImportSaved {
+  const { outcome, parseSummary } = input;
+  const from = parseSummary?.dateRangeStart;
+  const to = parseSummary?.dateRangeEnd;
+  return {
+    accountId: input.accountId,
+    accountName: input.accountName,
+    bankLabel: bankNameOfFile(parseSummary),
+    period: !input.cashOnly && from && to ? { from, to } : null,
+    cashOnly: input.cashOnly,
+    created: outcome.created,
+    expenseCount: outcome.expenseLineCount,
+    incomeCount: outcome.incomeLineCount,
+    totals: outcome.createdTotals ?? {
+      expenseTotal: 0,
+      incomeTotal: 0,
+      categorizedCount: 0,
     },
-    { onAction: input.onAction },
-  );
+    skipped: outcome.skipped,
+    updated: outcome.updated,
+    replaced: outcome.replaced,
+    linked: outcome.linked,
+    unreadable: outcome.conversionFailed,
+    failed: outcome.failed,
+    starterRules: outcome.starterRulesCreated,
+    integrity: input.integrity,
+    balance: input.balance,
+    balanceBlocked: input.balanceBlocked,
+    bookingsHref: input.bookingsHref,
+  };
 }
 
 /**
@@ -283,4 +321,22 @@ export function buildBankImportStatementEnvelope(input: {
     accountName: parseSummary.accountName,
     accountId,
   };
+}
+
+/**
+ * New bookings may hold contracts. Without an answer the last page only
+ * misses one line, so a failure stays silent.
+ */
+export async function lookForContractsAfterSave(input: {
+  enabled: boolean;
+  created: number;
+  onSummary: (summary: ContractScanSummary) => void;
+  /** Suggestions wait: the captain may already be on the overview. */
+  onFound?: () => void;
+}): Promise<void> {
+  if (!input.enabled || input.created <= 0) return;
+  const scan = await scanHouseholdContractsClient().catch(() => null);
+  if (!scan) return;
+  input.onSummary(scan.summary);
+  if (scan.summary.waiting > 0) input.onFound?.();
 }

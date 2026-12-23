@@ -60,6 +60,8 @@ type BridgeActivationCardProps = {
   onDismiss: () => void;
   sectionRef?: Ref<HTMLElement>;
   className?: string;
+  /** Another card on the page asks first: the step's button steps back. */
+  quietCta?: boolean;
 };
 
 function recordCta(stepId: ActivationStepId): void {
@@ -138,6 +140,7 @@ export function BridgeActivationCard({
   onDismiss,
   sectionRef,
   className,
+  quietCta = false,
 }: BridgeActivationCardProps) {
   const copy = useFamilyWealthCopy();
   const listedRequired = (model.listedSteps ?? model.steps).filter(
@@ -255,6 +258,7 @@ export function BridgeActivationCard({
                   copy={copy}
                   showPicture={pictureId === step.id}
                   onLater={() => skipActivationStep(step.id)}
+                  quietCta={quietCta}
                 />
               );
             }
@@ -485,11 +489,13 @@ function ExpandedStep({
   copy,
   showPicture,
   onLater,
+  quietCta = false,
 }: {
   step: ActivationChecklistStep;
   copy: FamilyWealthCopy;
   showPicture: boolean;
   onLater: () => void;
+  quietCta?: boolean;
 }) {
   const scene = PICTURES[step.id];
   return (
@@ -517,7 +523,12 @@ function ExpandedStep({
             </div>
           ) : null}
           <div className="captain-setup-rail__actions">
-            <StepActions step={step} copy={copy} onLater={onLater} />
+            <StepActions
+              step={step}
+              copy={copy}
+              onLater={onLater}
+              quietCta={quietCta}
+            />
           </div>
         </div>
       </div>
@@ -529,13 +540,22 @@ function StepActions({
   step,
   copy,
   onLater,
+  quietCta = false,
 }: {
   step: ActivationChecklistStep;
   copy: FamilyWealthCopy;
   onLater?: () => void;
+  quietCta?: boolean;
 }) {
   if (step.id === "fetch-activity") {
-    return <FetchActions step={step} copy={copy} onLater={onLater} />;
+    return (
+      <FetchActions
+        step={step}
+        copy={copy}
+        onLater={onLater}
+        quietCta={quietCta}
+      />
+    );
   }
   const label =
     step.id === "plan-budget"
@@ -559,7 +579,7 @@ function StepActions({
       </Button>
     ) : opensBank ? (
       <Button
-        variant="gold"
+        variant={quietCta ? "outline" : "gold"}
         type="button"
         className="captain-touch h-11"
         onClick={() => {
@@ -571,7 +591,7 @@ function StepActions({
       </Button>
     ) : (
       <Button
-        variant="gold"
+        variant={quietCta ? "outline" : "gold"}
         className="captain-touch h-11"
         render={<Link href={step.href} onClick={() => recordCta(step.id)} />}
       >
@@ -622,15 +642,17 @@ function FetchActions({
   step,
   copy,
   onLater,
+  quietCta = false,
 }: {
   step: ActivationChecklistStep;
   copy: FamilyWealthCopy;
   onLater?: () => void;
+  quietCta?: boolean;
 }) {
   return (
     <div className="captain-setup-rail__cta-row">
       <Button
-        variant="gold"
+        variant={quietCta ? "outline" : "gold"}
         className="captain-touch h-11"
         render={<Link href={step.href} onClick={() => recordCta(step.id)} />}
       >

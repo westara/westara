@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { OpsConfirmSheet } from "@/components/ops/ops-detail-sheet";
+import { OpsSelect } from "@/components/ops/ops-select";
 import {
   OpsSupportShortcutCard,
   setOpsSupportHelpOpen,
@@ -15,8 +16,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import { fetchOpsJson } from "@/lib/ops/ops-query-shared";
 import {
+  buildOpsSupportReplyTemplate,
+  OPS_SUPPORT_REPLY_TEMPLATES,
+  type OpsSupportReplyLocale,
+  type OpsSupportReplyTemplateId,
   opsSupportComposerIntent,
   opsSupportReplyPreview,
+  resolveOpsSupportReplyLocale,
 } from "@/lib/ops/ops-support-composer-shared";
 import type { OpsSupportTicketDetail } from "@/lib/ops/ops-support-ticket-shared";
 
@@ -33,6 +39,10 @@ export function OpsSupportComposer({
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<ComposerMode>("reply");
   const [body, setBody] = useState("");
+  const [templateLocale, setTemplateLocale] = useState<OpsSupportReplyLocale>(
+    () => resolveOpsSupportReplyLocale(detail.locale),
+  );
+  const [selectedTemplate, setSelectedTemplate] = useState("");
   const [confirmSend, setConfirmSend] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -59,6 +69,7 @@ export function OpsSupportComposer({
     onSuccess: (next) => {
       setConfirmSend(false);
       setBody("");
+      setSelectedTemplate("");
       remember(next);
       toast.message("Reply sent");
     },
@@ -79,6 +90,7 @@ export function OpsSupportComposer({
       ),
     onSuccess: (next) => {
       setBody("");
+      setSelectedTemplate("");
       remember(next);
       toast.message("Note saved");
     },
@@ -169,6 +181,25 @@ export function OpsSupportComposer({
   const canSend = intent === "confirm-reply";
   const canSave = intent === "save-note";
 
+  function switchTemplateLocale(nextLocale: OpsSupportReplyLocale) {
+    if (nextLocale === templateLocale) return;
+    if (selectedTemplate) {
+      const prevTemplate = buildOpsSupportReplyTemplate(
+        selectedTemplate as OpsSupportReplyTemplateId,
+        templateLocale,
+      );
+      if (body === prevTemplate) {
+        setBody(
+          buildOpsSupportReplyTemplate(
+            selectedTemplate as OpsSupportReplyTemplateId,
+            nextLocale,
+          ),
+        );
+      }
+    }
+    setTemplateLocale(nextLocale);
+  }
+
   return (
     <form
       className="space-y-3"
@@ -184,16 +215,65 @@ export function OpsSupportComposer({
       {helpOpen ? (
         <OpsSupportShortcutCard onClose={() => setHelpOpen(false)} />
       ) : null}
-      <SegmentedControl
-        aria-label="Write"
-        value={mode}
-        disabled={pending}
-        onChange={setMode}
-        options={[
-          { value: "reply", label: "Reply to requester" },
-          { value: "note", label: "Internal note" },
-        ]}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <SegmentedControl
+          aria-label="Write"
+          value={mode}
+          disabled={pending}
+          onChange={setMode}
+          options={[
+            { value: "reply", label: "Reply to requester" },
+            { value: "note", label: "Internal note" },
+          ]}
+        />
+        {sending && !spam ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <OpsSelect
+              size="sm"
+              align="end"
+              aria-label="Insert reply template"
+              placeholder="Insert template…"
+              value={selectedTemplate}
+              disabled={pending}
+              className="h-8 max-w-[12rem] px-2.5 text-xs sm:h-8"
+              onValueChange={(next) => {
+                if (!next) return;
+                setSelectedTemplate(next);
+                setBody(
+                  buildOpsSupportReplyTemplate(
+                    next as OpsSupportReplyTemplateId,
+                    templateLocale,
+                  ),
+                );
+              }}
+              options={OPS_SUPPORT_REPLY_TEMPLATES.map((tpl) => ({
+                value: tpl.id,
+                label: tpl.label[templateLocale],
+              }))}
+            />
+            <div className="flex rounded-md border border-[var(--ops-border)] p-0.5">
+              <Button
+                type="button"
+                size="sm"
+                variant={templateLocale === "en" ? "secondary" : "ghost"}
+                className="h-7 px-2 text-xs"
+                onClick={() => switchTemplateLocale("en")}
+              >
+                EN
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={templateLocale === "de" ? "secondary" : "ghost"}
+                className="h-7 px-2 text-xs"
+                onClick={() => switchTemplateLocale("de")}
+              >
+                DE
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </div>
       {spam && sending ? (
         <p className="text-sm text-[var(--ops-muted)]">
           Spam tickets are not mailed.

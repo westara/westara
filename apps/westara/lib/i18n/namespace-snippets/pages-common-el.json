@@ -763,7 +763,32 @@
       "details": "Στοιχεία σύμβασης",
       "notesPlaceholder": "Προαιρετική σημείωση…",
       "customerNumberHint": "Καταχωρισμένο — εισαγάγετε νέο αριθμό για αντικατάσταση",
-      "invalidAmount": "Εισάγετε ένα έγκυρο ποσό."
+      "invalidAmount": "Εισάγετε ένα έγκυρο ποσό.",
+      "found": {
+        "title": "{count, plural, one {Βρέθηκε # τακτική πληρωμή} other {Βρέθηκαν # τακτικές πληρωμές}}",
+        "perMonth": "τον μήνα",
+        "rowPerMonth": "{amount} τον μήνα",
+        "hint": "Ανοίξτε μια γραμμή αν κάτι δεν είναι σωστό",
+        "confirm": "{count, plural, one {Επιβεβαίωση σύμβασης} other {Επιβεβαίωση # συμβάσεων}}",
+        "later": "Αργότερα",
+        "rejected": "Δεν είναι σύμβαση: {name}.",
+        "undo": "Αναίρεση",
+        "failedTitle": "Δεν επιβεβαιώθηκε",
+        "failedBody": "{count, plural, one {Κάτι πήγε στραβά. Η πρόταση είναι ακόμα εδώ.} other {Κάτι πήγε στραβά. Και οι # προτάσεις είναι ακόμα εδώ.}}",
+        "changedBody": "Οι προτάσεις σας μόλις άλλαξαν. Ελέγξτε τις ξανά.",
+        "retry": "Δοκιμάστε ξανά",
+        "done": "{count, plural, one {Επιβεβαιώθηκε # σύμβαση} other {Επιβεβαιώθηκαν # συμβάσεις}}",
+        "view": "Προβολή συμβάσεων",
+        "label": "Τακτικές πληρωμές",
+        "noneTitle": "Δεν βρέθηκαν ακόμα",
+        "noneBody": "Το Westara χρειάζεται εγγραφές από τουλάχιστον 3 μήνες. Οι δικές σας καλύπτουν το διάστημα από {from} έως {to}.",
+        "older": "Εισαγωγή παλαιότερου αντιγράφου",
+        "every": "{cadence, select, weekly {{amount} κάθε εβδομάδα} monthly {{amount} κάθε μήνα} quarterly {{amount} κάθε τρεις μήνες} yearly {{amount} κάθε χρόνο} other {{amount}}}",
+        "evidence": "{cadence, select, weekly {Το Westara βρήκε {count} χρεώσεις με διαφορά μίας εβδομάδας.} monthly {Το Westara βρήκε {count} χρεώσεις με διαφορά ενός μήνα.} quarterly {Το Westara βρήκε {count} χρεώσεις με διαφορά τριών μηνών.} yearly {Το Westara βρήκε {count} χρεώσεις με διαφορά ενός έτους.} other {Το Westara βρήκε {count} χρεώσεις που ταιριάζουν.}}",
+        "rejectHint": "Το «Δεν είναι σύμβαση» αφαιρεί από τη λίστα: {name}. Οι εγγραφές παραμένουν.",
+        "reject": "Δεν είναι σύμβαση",
+        "edit": "Αλλαγή ονόματος ή ποσού"
+      }
     },
     "bridge": {
       "description": "Πού βρίσκεστε και προς τα πού κινείται",
@@ -1152,7 +1177,7 @@
       "eyebrow": "Sovereign",
       "shellDescription": "Μια εθελοντική συμβολή",
       "phases": {
-        "donationsOpen": "Δωρεές ανοιχτές",
+        "donationsOpen": "Εθελοντική στήριξη ανοιχτή",
         "configureAddresses": "Ρύθμιση διευθύνσεων"
       },
       "card": {
@@ -1170,7 +1195,39 @@
         "opening": "Άνοιγμα πληρωμής…",
         "alreadyMonthly": "Στηρίζετε ήδη κάθε μήνα",
         "endMonthly": "Λήξη μηνιαίας στήριξης"
-      }
+      },
+      "intro": {
+        "title": "Υποστηρίξτε τη Westara GbR",
+        "description": "Η αυτοφιλοξενία σημαίνει χωρίς συνδρομητικούς περιορισμούς. Προτιμώνται εθελοντικές συνεισφορές Bitcoin BTC· η υποστήριξη με κάρτα είναι προαιρετική.",
+        "recurringBadge": "Τακτικός υποστηρικτής",
+        "supporterBadge": "Υποστηρικτής",
+        "supportingSince": "Υποστήριξη από {date}"
+      },
+      "unconfigured": {
+        "title": "Δεν έχουν ρυθμιστεί διευθύνσεις συνεισφοράς",
+        "description": "Αυτός ο αυτοφιλοξενούμενος διακομιστής δεν έχει ρυθμισμένες διευθύνσεις συνεισφοράς. Μπορείτε να παρακολουθείτε ή να υποστηρίζετε τη Westara GbR στο GitHub.",
+        "sourceLink": "Άνοιγμα Westara στο GitHub"
+      },
+      "ownerOnlyStripe": "Μόνο ο κάτοχος του νοικοκυριού μπορεί να ξεκινήσει υποστήριξη με κάρτα για {household}. Οι συνεισφορές Bitcoin BTC με QR λειτουργούν για όλους.",
+      "stripeNotConfigured": "Η υποστήριξη με κάρτα είναι ενεργοποιημένη, αλλά η πληρωμή δεν έχει ρυθμιστεί ακόμη σε αυτόν τον διακομιστή.",
+      "crypto": {
+        "title": "Συνεισφορές Bitcoin BTC",
+        "preferred": "Προτιμώμενο",
+        "description": "Σαρώστε το QR με το πορτοφόλι σας: Lightning, on-chain Bitcoin BTC ή Liquid. Χωρίς λογαριασμό, χωρίς μεσάζοντα.",
+        "methodsAria": "Μέθοδοι συνεισφοράς Bitcoin BTC",
+        "qrAria": "Κωδικός QR συνεισφοράς {label}",
+        "scanHint": "Σαρώστε με το πορτοφόλι {label}",
+        "addressLabel": "Διεύθυνση {label}",
+        "copied": "Αντιγράφηκε",
+        "copyAddress": "Αντιγραφή διεύθυνσης {label}",
+        "hints": {
+          "lightning": "Προτιμώμενο: άμεσο, με χαμηλές χρεώσεις. Σαρώστε με οποιοδήποτε πορτοφόλι Lightning.",
+          "bitcoin": "On-chain Bitcoin BTC: επιβεβαιώστε στο πορτοφόλι σας πριν από την αποστολή.",
+          "liquid": "Liquid Network: γρήγορο, εμπιστευτικό Bitcoin BTC σε sidechain."
+        }
+      },
+      "legalNotice": "Εθελοντική συνεισφορά προς τη Westara GbR (εμπορικός φορέας). Δεν πρόκειται για φιλανθρωπικό οργανισμό ούτε για φορολογικά εκπιπτόμενη δωρεά, και δεν εκδίδεται απόδειξη δωρεάς.",
+      "imprintLink": "Νομικές πληροφορίες (Impressum)"
     },
     "settingsAiUsage": {
       "title": "Χρήση AI",
@@ -1289,7 +1346,9 @@
         "desktop": "Υπολογιστής",
         "phone": "Τηλέφωνο",
         "language": "Γλώσσα",
-        "close": "Κλείσιμο"
+        "close": "Κλείσιμο",
+        "sourceCode": "Πηγαίος κώδικας",
+        "licenseAgpl": "Westara · GNU AGPL-3.0-only"
       },
       "accountMenuAria": "Μενού λογαριασμού {name}",
       "sessionActive": "Συνδεδεμένοι · ενεργή συνεδρία",
@@ -1298,7 +1357,14 @@
       "settings": "Ρυθμίσεις",
       "signOut": "Αποσύνδεση",
       "language": "Γλώσσα",
-      "sovereignDeployment": "Sovereign"
+      "sovereignDeployment": "Sovereign",
+      "reportIssue": "Αναφορά προβλήματος",
+      "sovereignBanner": {
+        "title": "Αυτοφιλοξενούμενη λειτουργία",
+        "body": "Εκτελείται στον δικό σας διακομιστή. Τα βιβλία σας παραμένουν στη δική σας βάση δεδομένων.",
+        "supportLink": "Υποστήριξη Westara GbR",
+        "dismissAria": "Απόρριψη ειδοποίησης αυτοφιλοξενίας"
+      }
     },
     "items": {
       "budgetAi": "Ενοράσεις",
@@ -1370,7 +1436,8 @@
       "navAria": "Νομικά",
       "privacy": "Απόρρητο",
       "imprint": "Νομικές πληροφορίες",
-      "opensInNewTab": "Ανοίγει σε νέα καρτέλα"
+      "opensInNewTab": "Ανοίγει σε νέα καρτέλα",
+      "sourceCode": "Πηγαίος κώδικας (AGPL-3.0)"
     },
     "feedback": {
       "ariaLabel": "Υποβάλετε σχόλια"

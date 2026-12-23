@@ -11,10 +11,8 @@ import {
   buildWestaraEmailDocumentHtml,
   buildWestaraEmailHeadlineHtml,
   buildWestaraEmailParagraphHtml,
+  buildWestaraEmailQuoteHtml,
   escapeEmailHtml,
-  WESTARA_BRAND,
-  WESTARA_EMAIL_LAYOUT,
-  WESTARA_EMAIL_STYLE,
 } from "@captain/brand-shared";
 
 import { type CaptainLocale, normalizeCaptainLocale } from "@/lib/i18n/config";
@@ -162,12 +160,11 @@ export function buildFeedbackReceiptEmailHtml(input: {
   const copy = buildFeedbackReceiptCopy(input.locale, {
     replyRequested: input.replyRequested,
   });
-  const preview = escapeEmailHtml(input.bodyPreview);
   return buildWestaraEmailDocumentHtml({
     assetOrigin: input.assetOrigin,
     align: "center",
     preheader: copy.intro,
     legalFooterHtml: input.legalFooterHtml,
-    bodyHtml: `${buildWestaraEmailHeadlineHtml(copy.headline)}${buildWestaraEmailParagraphHtml(escapeEmailHtml(copy.body))}<p style="${WESTARA_EMAIL_STYLE.section}">${escapeEmailHtml(copy.quotedLabel)}</p><blockquote style="margin:0;padding:14px 16px;border-left:3px solid ${WESTARA_BRAND.goldCta};background:${WESTARA_EMAIL_LAYOUT.canvas};color:${WESTARA_EMAIL_LAYOUT.ink};font-family:${WESTARA_EMAIL_LAYOUT.fontFamily};font-size:14px;line-height:1.55;text-align:left;">${preview}</blockquote>`,
+    bodyHtml: `${buildWestaraEmailHeadlineHtml(copy.headline)}${buildWestaraEmailParagraphHtml(escapeEmailHtml(copy.body))}${buildWestaraEmailQuoteHtml(copy.quotedLabel, input.bodyPreview)}`,
   });
 }

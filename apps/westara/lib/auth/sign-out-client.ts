@@ -28,7 +28,7 @@ async function clearBudgetOutboxBeforeSignOut(): Promise<void> {
 
 /**
  * Product sign-out — `/login` by default (PWA adds `?source=pwa`, never www).
- * Pass `callbackUrl` for invite switch-account (`/login?email=&callbackUrl=`).
+ * Pass `callbackUrl` for invite switch-account (`/invite?token=`).
  */
 export async function signOutCaptain(options?: { callbackUrl?: string }) {
   clearForgotPasswordBannerFlags();

@@ -33,5 +33,5 @@ export function resolveDeploymentModeFromEnv(input: {
 }
 
 export function deploymentModeLabel(mode: DeploymentMode): string {
-  return mode === "sovereign" ? "Sovereign (Start9OS)" : "SaaS (Vercel)";
+  return mode === "sovereign" ? "Sovereign (StartOS)" : "SaaS (Vercel)";
 }

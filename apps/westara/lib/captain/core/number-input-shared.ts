@@ -96,6 +96,7 @@ export function parseGermanNumberInput(value: string): number | null {
 /**
  * Parse German-formatted money (price, amount).
  * Handles `12.345,60`, `67.890,50`, and bare thousands `12.345` → 12345.
+ * With a 0 in front it is a decimal: `0,125` and `0.125` → 0.125.
  */
 export function parseGermanMoneyInput(value: unknown): number | null {
   if (value == null || value === "") return null;
@@ -104,6 +105,13 @@ export function parseGermanMoneyInput(value: unknown): number | null {
     .replace(/[€$%\s\u00a0]/g, "");
   if (!raw.length) return null;
 
+  // A leading 0 is a decimal, never thousands: a fee of `0,125` is 0.125.
+  // parseNumber reads `0,125` as 125.
+  if (/^0\d*[.,]/.test(raw)) {
+    const n = Number(raw.replace(",", "."));
+    return Number.isFinite(n) ? n : null;
+  }
+
   if (GERMAN_DOT_THOUSANDS_MONEY.test(raw)) {
     const n = Number(raw.replace(/\./g, ""));
     return Number.isFinite(n) ? n : null;
@@ -111,6 +119,18 @@ export function parseGermanMoneyInput(value: unknown): number | null {
 
   const parsed = parseNumber(value);
   return parsed === undefined ? null : parsed;
+}
+
+/**
+ * {@link parseGermanMoneyInput} for a field that allows minus, such as a bank
+ * balance: `-3.214` is -3214, the same amount as without the minus.
+ */
+export function parseSignedGermanMoneyInput(value: string): number | null {
+  const raw = normalizeLeadingMinus(value.trim());
+  if (!raw.startsWith("-")) return parseGermanMoneyInput(raw);
+  const amount = parseGermanMoneyInput(raw.slice(1));
+  // `0 - amount`, so that "-0" is 0 and not -0.
+  return amount == null || amount < 0 ? null : 0 - amount;
 }
 
 /**

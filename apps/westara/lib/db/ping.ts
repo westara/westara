@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import pg from "pg";
 
-import { isLocalPostgres } from "./connection";
+import { usesNeonDriver } from "./connection-string-shared";
 import {
   assertPreviewConnectionStringNotProduction,
   assertPreviewDatabaseNotProduction,
@@ -10,7 +10,7 @@ import {
 export async function pingDatabase(connectionString: string): Promise<void> {
   assertPreviewDatabaseNotProduction();
   assertPreviewConnectionStringNotProduction(connectionString);
-  if (isLocalPostgres(connectionString)) {
+  if (!usesNeonDriver(connectionString)) {
     const pool = new pg.Pool({ connectionString });
     try {
       await pool.query("SELECT 1");

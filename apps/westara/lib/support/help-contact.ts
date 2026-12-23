@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
+import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
 import { withServiceDb } from "@/lib/db";
 import { users } from "@/lib/db/auth-schema";
 import {
@@ -45,7 +46,7 @@ export async function getHelpContactPrefill(
   ]);
   if (!user) return null;
   return {
-    name: user.name ?? null,
+    name: givenDisplayName(user.name) || null,
     email: user.email,
     planId: entitlements?.planId ?? null,
   };

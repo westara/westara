@@ -6,6 +6,7 @@
 
 import { config } from "dotenv";
 import pg from "pg";
+import { forceRlsOnEnabledTables } from "./force-rls-tables.mts";
 import { resolveEnvLocal } from "./repo-paths.mts";
 
 const envLocal = resolveEnvLocal();
@@ -25,34 +26,16 @@ const client = new pg.Client({ connectionString: url });
 await client.connect();
 
 try {
-  const { rows } = await client.query<{
-    schemaname: string;
-    tablename: string;
-  }>(`
-    SELECT n.nspname AS schemaname, c.relname AS tablename
-    FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE c.relkind = 'r'
-      AND c.relrowsecurity = true
-      AND n.nspname IN ('public', 'auth')
-    ORDER BY n.nspname, c.relname
-  `);
-
-  if (rows.length === 0) {
+  const forced = await forceRlsOnEnabledTables(client);
+  if (forced.length === 0) {
     console.error(
       "No RLS-enabled tables found. Run pnpm db:migrate first, then retry.",
     );
     process.exit(1);
   }
+  for (const table of forced) console.log(`FORCE RLS: ${table}`);
 
-  for (const { schemaname, tablename } of rows) {
-    await client.query(
-      `ALTER TABLE "${schemaname}"."${tablename}" FORCE ROW LEVEL SECURITY`,
-    );
-    console.log(`FORCE RLS: ${schemaname}.${tablename}`);
-  }
-
-  console.log(`Applied FORCE ROW LEVEL SECURITY on ${rows.length} table(s).`);
+  console.log(`Applied FORCE ROW LEVEL SECURITY on ${forced.length} table(s).`);
 } finally {
   await client.end();
 }

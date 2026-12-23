@@ -69,8 +69,6 @@ export type LegalEmailFooterHrefs = {
   privacyHref: string;
 };
 
-/** Warm light gray — recedes under the body; same color for text + links. */
-const LEGAL_EMAIL_FOOTER_MUTED = "#6F6B64";
 const LEGAL_EMAIL_FOOTER_SEP = " · ";
 
 /** Comma between identity parts: "Westara GbR, Inhaber …, Mittelweg 26, 60318 Frankfurt am Main". */
@@ -131,8 +129,12 @@ function legalEmailFooterIdentityLine(
     .join(LEGAL_EMAIL_FOOTER_SEP);
 }
 
-function mutedLegalEmailLink(href: string, label: string): string {
-  return `<a href="${href}" style="color:${LEGAL_EMAIL_FOOTER_MUTED};text-decoration:none;">${label}</a>`;
+function mutedLegalEmailLink(
+  href: string,
+  label: string,
+  color: string,
+): string {
+  return `<a href="${href}" style="color:${color};text-decoration:none;">${label}</a>`;
 }
 
 export function buildLegalEmailFooterPlain(
@@ -150,12 +152,14 @@ export function buildLegalEmailFooterPlain(
     .join("\n");
 }
 
+/** `color` is the mail's muted text colour (`WESTARA_EMAIL_LAYOUT.muted`). */
 export function buildLegalEmailFooterHtml(
   operator: MarketingLegalOperator,
   hrefs: LegalEmailFooterHrefs,
-  labels: LegalEmailFooterLabels = legalEmailFooterLabels("en"),
+  labels: LegalEmailFooterLabels,
+  color: string,
 ): string {
-  const line = `margin:0;padding:0;color:${LEGAL_EMAIL_FOOTER_MUTED};font-size:12px;line-height:1.6;text-align:left;`;
+  const line = `margin:0;padding:0;color:${color};font-size:12px;line-height:1.6;text-align:left;`;
   const blocks: string[] = [];
   const postal = escapeHtml(legalEmailFooterPostalLine(operator));
   if (postal) {
@@ -166,19 +170,21 @@ export function buildLegalEmailFooterHtml(
   const email = escapeHtml(operator.email.trim());
   if (email) {
     links.push(
-      mutedLegalEmailLink(escapeHtml(`mailto:${operator.email}`), email),
+      mutedLegalEmailLink(escapeHtml(`mailto:${operator.email}`), email, color),
     );
   }
   links.push(
     mutedLegalEmailLink(
       escapeHtml(hrefs.imprintHref),
       escapeHtml(labels.imprint),
+      color,
     ),
   );
   links.push(
     mutedLegalEmailLink(
       escapeHtml(hrefs.privacyHref),
       escapeHtml(labels.privacy),
+      color,
     ),
   );
   blocks.push(

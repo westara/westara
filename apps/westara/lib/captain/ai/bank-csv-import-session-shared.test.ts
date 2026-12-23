@@ -5,27 +5,10 @@ import {
   findFailedBankStatementBatchFiles,
   mergeBankStatementParses,
   mergeCategoryOptionLabels,
+  readBankStatementFile,
   resolveBankCsvImportAccountChoice,
-  selectBankCsvUploadFile,
   selectBankCsvUploadFiles,
 } from "@/lib/captain/ai/bank-csv-import-session-shared";
-
-describe("selectBankCsvUploadFile", () => {
-  it("picks the first csv, txt, xml, or zip and ignores the rest", () => {
-    expect(
-      selectBankCsvUploadFile([
-        { name: "photo.png" },
-        { name: "notes.TXT" },
-        { name: "later.csv" },
-      ])?.name,
-    ).toBe("notes.TXT");
-    expect(
-      selectBankCsvUploadFile([{ name: "camt.XML" }, { name: "a.zip" }])?.name,
-    ).toBe("camt.XML");
-    expect(selectBankCsvUploadFile([{ name: "a.pdf" }])).toBeNull();
-    expect(selectBankCsvUploadFile([])).toBeNull();
-  });
-});
 
 describe("resolveBankCsvImportAccountChoice", () => {
   const options = ["giro-1", "giro-2"];
@@ -218,40 +201,88 @@ describe("multi-file batch is one upload", () => {
 });
 
 describe("findFailedBankStatementBatchFiles", () => {
-  const ok = {
-    transactions: [{ id: "a" }] as never[],
-    errors: [] as string[],
-  };
+  const ok = { transactions: [{ id: "a" }] as never[] };
   const files = [{ name: "a.csv" }, { name: "b.xml" }, { name: "c.csv" }];
-
-  it("reports a file with errors and no rows, by name", () => {
-    const bad = { transactions: [], errors: ["Bad CAMT", "second"] };
-    expect(findFailedBankStatementBatchFiles(files, [ok, bad, ok])).toEqual([
-      { name: "b.xml", error: "Bad CAMT" },
-    ]);
+  const bad = (code: "corrupted" | "no_amount" | "no_date") => ({
+    transactions: [],
+    issue: { code, columns: [] },
   });
 
-  it("reports every failed file", () => {
-    const bad = (e: string) => ({ transactions: [], errors: [e] });
+  it("reports every file that cannot be read, by name and reason", () => {
     expect(
-      findFailedBankStatementBatchFiles(files, [bad("x"), ok, bad("y")]),
+      findFailedBankStatementBatchFiles(files, [
+        bad("no_amount"),
+        ok,
+        bad("no_date"),
+      ]),
     ).toEqual([
-      { name: "a.csv", error: "x" },
-      { name: "c.csv", error: "y" },
+      { fileName: "a.csv", code: "no_amount", columns: [] },
+      { fileName: "c.csv", code: "no_date", columns: [] },
     ]);
   });
 
-  it("returns nothing when all files have rows, even with row warnings", () => {
-    const warned = { ...ok, errors: ["row 3 skipped"] };
-    expect(findFailedBankStatementBatchFiles(files, [ok, warned, ok])).toEqual(
+  it("lets a readable month without bookings pass", () => {
+    const quiet = {
+      transactions: [],
+      issue: { code: "no_rows" as const, columns: [] },
+    };
+    expect(findFailedBankStatementBatchFiles(files, [ok, quiet, ok])).toEqual(
       [],
     );
   });
+});
 
-  it("does not report an empty file without errors", () => {
-    const empty = { transactions: [], errors: [] };
-    expect(findFailedBankStatementBatchFiles(files, [ok, empty, ok])).toEqual(
-      [],
+describe("mergeBankStatementParses left-out lines", () => {
+  it("adds up what each file left out", () => {
+    const base = {
+      format: "dkb" as const,
+      errors: [],
+      delimiter: ";" as const,
+      transactions: [],
+    };
+    const merged = mergeBankStatementParses([
+      { ...base, unreadRowCount: 1, pendingRowCount: 2 },
+      { ...base, pendingRowCount: 3, otherListRowCount: 4 },
+    ]);
+    expect(merged.unreadRowCount).toBe(1);
+    expect(merged.pendingRowCount).toBe(5);
+    expect(merged.otherListRowCount).toBe(4);
+  });
+});
+
+describe("readBankStatementFile", () => {
+  it("reads a long file to its last line", async () => {
+    // Longer than the 256,000 characters that used to be read.
+    const purpose = "Verwendungszweck mit viel Text ".repeat(12).trim();
+    const lines = Array.from(
+      { length: 900 },
+      (_, i) =>
+        `18.12.2026;18.12.2026;Lastschrift;Muster ${i} ${purpose};-1,00`,
     );
+    const text = [
+      "Buchungstag;Wertstellung;Umsatzart;Buchungstext;Betrag",
+      ...lines,
+    ].join("\n");
+    expect(text.length).toBeGreaterThan(256_000);
+    const read = await readBankStatementFile(new File([text], "jahr.csv"));
+    expect(read.problem).toBeUndefined();
+    if (read.problem) return;
+    expect(read.parsed.transactions).toHaveLength(900);
+  });
+
+  it("sends depot activity to the other import", async () => {
+    const text =
+      "Buchungsdatum;Geschäftsart;Wertpapier;ISIN;Stückzahl;Kurs;Betrag\n18.12.2026;Kauf;Muster ETF;XX0000000000;1;10,00;-10,00";
+    const read = await readBankStatementFile(new File([text], "depot.csv"));
+    expect(read.problem?.code).toBe("broker_file");
+  });
+
+  it("calls a broken archive damaged", async () => {
+    const read = await readBankStatementFile(
+      new File(["no zip"], "auszug.zip"),
+    );
+    expect(read.problem ?? read.parsed?.issue).toMatchObject({
+      code: "corrupted",
+    });
   });
 });

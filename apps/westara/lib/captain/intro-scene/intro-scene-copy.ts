@@ -112,7 +112,7 @@ const de: IntroSceneBase = {
   deckDot: "Bild {n} von {total}",
   deckLabel: "Beispielbilder",
   titles: {
-    s1: "Deine Umsätze kommen von allein",
+    s1: "Deine Umsätze nach Kategorien",
     s2: "Was noch übrig ist",
     s3: "Alle Konten an einem Ort",
     s4: "Positionen auf der Übersicht",
@@ -122,7 +122,7 @@ const de: IntroSceneBase = {
     s8: "Kennst du jemanden, dem Westara hilft?",
   },
   bodies: {
-    s1: "Verbinde dein Bankkonto. Westara holt die Umsätze und ordnet sie Kategorien zu.",
+    s1: "Sobald sie da sind, ordnet Westara sie zu. Du siehst, wohin dein Geld geht.",
     s2: "Du siehst pro Kategorie, wie viel von deinem Betrag noch da ist.",
     s3: "Leg Girokonto, Tagesgeld und Bargeld an. Die Übersicht rechnet alles zusammen.",
     s4: "Jede Position steht mit Anteilen und Wert auf der Übersicht.",
@@ -177,7 +177,7 @@ const en: IntroSceneBase = {
   deckDot: "Picture {n} of {total}",
   deckLabel: "Example pictures",
   titles: {
-    s1: "Your bookings arrive on their own",
+    s1: "Your bookings by category",
     s2: "What's still left",
     s3: "All your accounts in one place",
     s4: "Holdings on Overview",
@@ -187,7 +187,7 @@ const en: IntroSceneBase = {
     s8: "Know someone Westara would help?",
   },
   bodies: {
-    s1: "Connect your bank. Westara fetches your bookings and sorts them into categories.",
+    s1: "Once they are here, Westara sorts them. You see where your money goes.",
     s2: "You see how much of each category is still left.",
     s3: "Add checking, savings and cash. Overview adds it all up.",
     s4: "Each holding shows its shares and value on Overview.",
@@ -242,7 +242,7 @@ const es: IntroSceneBase = {
   deckDot: "Imagen {n} de {total}",
   deckLabel: "Imágenes de ejemplo",
   titles: {
-    s1: "Sus apuntes llegan solos",
+    s1: "Sus apuntes por categorías",
     s2: "Lo que queda",
     s3: "Todas las cuentas en un lugar",
     s4: "Posiciones en el resumen",
@@ -252,7 +252,7 @@ const es: IntroSceneBase = {
     s8: "¿Conoce a alguien a quien Westara ayude?",
   },
   bodies: {
-    s1: "Conecte su banco. Westara trae los apuntes y los ordena en categorías.",
+    s1: "En cuanto estén aquí, Westara los ordena. Usted ve adónde va su dinero.",
     s2: "Vea cuánto queda de cada categoría.",
     s3: "Añada cuenta corriente, ahorro y efectivo. El resumen lo suma.",
     s4: "Cada posición aparece con participaciones y valor en el resumen.",
@@ -307,7 +307,7 @@ const fr: IntroSceneBase = {
   deckDot: "Image {n} sur {total}",
   deckLabel: "Images d'exemple",
   titles: {
-    s1: "Vos écritures arrivent seules",
+    s1: "Vos écritures par catégorie",
     s2: "Ce qu'il reste",
     s3: "Tous les comptes au même endroit",
     s4: "Positions dans l'aperçu",
@@ -317,7 +317,7 @@ const fr: IntroSceneBase = {
     s8: "Vous connaissez quelqu'un que Westara aiderait?",
   },
   bodies: {
-    s1: "Reliez votre banque. Westara récupère les écritures et les range par catégorie.",
+    s1: "Dès qu’elles sont là, Westara les range. Vous voyez où va votre argent.",
     s2: "Vous voyez combien il reste dans chaque catégorie.",
     s3: "Ajoutez compte courant, épargne et espèces. L'aperçu additionne tout.",
     s4: "Chaque position apparaît avec ses parts et sa valeur dans l'aperçu.",
@@ -372,7 +372,7 @@ const it: IntroSceneBase = {
   deckDot: "Immagine {n} di {total}",
   deckLabel: "Immagini di esempio",
   titles: {
-    s1: "I suoi movimenti arrivano da soli",
+    s1: "I suoi movimenti per categoria",
     s2: "Quanto resta",
     s3: "Tutti i conti in un posto",
     s4: "Posizioni nella panoramica",
@@ -382,7 +382,7 @@ const it: IntroSceneBase = {
     s8: "Conosce qualcuno a cui Westara sarebbe utile?",
   },
   bodies: {
-    s1: "Colleghi la banca. Westara prende i movimenti e li mette in categorie.",
+    s1: "Appena arrivano, Westara li ordina. Lei vede dove va il denaro.",
     s2: "Veda quanto resta in ogni categoria.",
     s3: "Aggiunga conto, risparmio e contanti. La panoramica somma tutto.",
     s4: "Ogni posizione compare con quote e valore nella panoramica.",
@@ -437,7 +437,7 @@ const pt: IntroSceneBase = {
   deckDot: "Imagem {n} de {total}",
   deckLabel: "Imagens de exemplo",
   titles: {
-    s1: "Os seus lançamentos chegam sozinhos",
+    s1: "Os seus lançamentos por categoria",
     s2: "O que ainda resta",
     s3: "Todas as contas num lugar",
     s4: "Posições na visão",
@@ -447,7 +447,7 @@ const pt: IntroSceneBase = {
     s8: "Conhece alguém a quem a Westara ajude?",
   },
   bodies: {
-    s1: "Ligue o banco. A Westara traz os lançamentos e ordena-os em categorias.",
+    s1: "Assim que chegarem, a Westara ordena-os. Vê para onde vai o seu dinheiro.",
     s2: "Vê quanto resta em cada categoria.",
     s3: "Adicione conta, poupança e dinheiro. A visão soma tudo.",
     s4: "Cada posição aparece com unidades e valor na visão.",
@@ -502,7 +502,7 @@ const nl: IntroSceneBase = {
   deckDot: "Afbeelding {n} van {total}",
   deckLabel: "Voorbeeldafbeeldingen",
   titles: {
-    s1: "Uw boekingen komen vanzelf",
+    s1: "Uw boekingen per categorie",
     s2: "Wat er over is",
     s3: "Alle rekeningen op één plek",
     s4: "Posities op het overzicht",
@@ -512,7 +512,7 @@ const nl: IntroSceneBase = {
     s8: "Kent u iemand die Westara helpt?",
   },
   bodies: {
-    s1: "Verbind uw bank. Westara haalt de boekingen op en zet ze in categorieën.",
+    s1: "Zodra ze er zijn, deelt Westara ze in. U ziet waar uw geld naartoe gaat.",
     s2: "U ziet hoeveel er in elke categorie over is.",
     s3: "Voeg betaalrekening, spaarrekening en contant toe. Het overzicht telt het op.",
     s4: "Elke positie staat met aantal en waarde op het overzicht.",
@@ -567,7 +567,7 @@ const da: IntroSceneBase = {
   deckDot: "Billede {n} af {total}",
   deckLabel: "Eksempelbilleder",
   titles: {
-    s1: "Dine posteringer kommer af sig selv",
+    s1: "Dine posteringer efter kategori",
     s2: "Hvad der er tilbage",
     s3: "Alle konti ét sted",
     s4: "Positioner i overblikket",
@@ -577,7 +577,7 @@ const da: IntroSceneBase = {
     s8: "Kender du nogen Westara kan hjælpe?",
   },
   bodies: {
-    s1: "Forbind din bank. Westara henter posteringerne og lægger dem i kategorier.",
+    s1: "Så snart de er her, fordeler Westara dem. Du ser, hvor pengene går hen.",
     s2: "Du ser, hvor meget der er tilbage i hver kategori.",
     s3: "Tilføj lønkonto, opsparing og kontant. Overblikket lægger det sammen.",
     s4: "Hver position står med andele og værdi i overblikket.",
@@ -632,7 +632,7 @@ const pl: IntroSceneBase = {
   deckDot: "Obraz {n} z {total}",
   deckLabel: "Przykładowe obrazy",
   titles: {
-    s1: "Twoje księgowania przychodzą same",
+    s1: "Twoje księgowania według kategorii",
     s2: "Ile zostało",
     s3: "Wszystkie konta w jednym miejscu",
     s4: "Pozycje w przeglądzie",
@@ -642,7 +642,7 @@ const pl: IntroSceneBase = {
     s8: "Znasz kogoś, komu Westara pomoże?",
   },
   bodies: {
-    s1: "Połącz bank. Westara pobiera księgowania i układa je w kategorie.",
+    s1: "Gdy tylko się pojawią, Westara je przyporządkuje. Zobaczysz, na co idą pieniądze.",
     s2: "Widzisz, ile zostało w każdej kategorii.",
     s3: "Dodaj rachunek, oszczędności i gotówkę. Przegląd liczy sumę.",
     s4: "Każda pozycja ma liczbę sztuk i wartość w przeglądzie.",
@@ -697,7 +697,7 @@ const el: IntroSceneBase = {
   deckDot: "Εικόνα {n} από {total}",
   deckLabel: "Εικόνες παραδείγματος",
   titles: {
-    s1: "Οι κινήσεις σας έρχονται μόνες",
+    s1: "Οι κινήσεις σας ανά κατηγορία",
     s2: "Τι μένει",
     s3: "Όλοι οι λογαριασμοί σε ένα σημείο",
     s4: "Θέσεις στην επισκόπηση",
@@ -707,7 +707,7 @@ const el: IntroSceneBase = {
     s8: "Ξέρετε κάποιον που η Westara θα βοηθούσε;",
   },
   bodies: {
-    s1: "Συνδέστε την τράπεζα. Η Westara φέρνει τις κινήσεις και τις βάζει σε κατηγορίες.",
+    s1: "Μόλις έρθουν, η Westara τις ταξινομεί. Βλέπετε πού πηγαίνουν τα χρήματά σας.",
     s2: "Βλέπετε πόσο μένει σε κάθε κατηγορία.",
     s3: "Προσθέστε τρεχούμενο, αποταμίευση και μετρητά. Η επισκόπηση τα αθροίζει.",
     s4: "Κάθε θέση εμφανίζεται με μερίδια και αξία στην επισκόπηση.",
@@ -762,7 +762,7 @@ const ru: IntroSceneBase = {
   deckDot: "Картинка {n} из {total}",
   deckLabel: "Примеры",
   titles: {
-    s1: "Операции приходят сами",
+    s1: "Операции по категориям",
     s2: "Сколько осталось",
     s3: "Все счета в одном месте",
     s4: "Позиции в обзоре",
@@ -772,7 +772,7 @@ const ru: IntroSceneBase = {
     s8: "Знаете кого-то, кому Westara поможет?",
   },
   bodies: {
-    s1: "Подключите банк. Westara забирает операции и раскладывает их по категориям.",
+    s1: "Как только они появятся, Westara разложит их. Вы увидите, куда уходят деньги.",
     s2: "Вы видите, сколько осталось в каждой категории.",
     s3: "Добавьте текущий счёт, накопления и наличные. Обзор всё складывает.",
     s4: "Каждая позиция показана с количеством и стоимостью в обзоре.",

@@ -1,3 +1,4 @@
+import { WESTARA_EMAIL_LAYOUT } from "@captain/brand-shared";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -57,7 +58,7 @@ describe("auth email copy", () => {
     expect(html).toContain("a&lt;b&gt;@x.test");
     expect(html).toContain("Hola Mario &lt;b&gt;,");
     expect(html).toContain("text-align:left");
-    expect(html).toContain("#E0C04A");
+    expect(html).toContain(WESTARA_EMAIL_LAYOUT.cta);
     expect(html).toContain("westara-mark-128");
     expect(html).toContain(copy.headline);
     expect(html).toContain(copy.ignoreHtml);
@@ -69,7 +70,6 @@ describe("auth email copy", () => {
     expect(de.ctaLabel).toBe("Jetzt anmelden");
     expect(de.expiresHtml).toMatch(/24 Stunden/);
     expect(de.expiresHtml).toMatch(/einmal/);
-    expect(de.expiresHtml).toMatch(/nächsten Seite/);
     expect(de.ignoreHtml).toMatch(/nicht angefordert/);
     expect(de.introHtml).toContain("{email}");
 
@@ -92,6 +92,22 @@ describe("auth email copy", () => {
       ].join(" ");
       expect(text).not.toMatch(/magic link/i);
       expect(text).not.toMatch(/15 minute/i);
+    }
+  });
+
+  // One letter per purpose, in every language, and none asks for more than a click.
+  it("writes three different letters", () => {
+    for (const locale of APP_REQUEST_LOCALES) {
+      const signUp = authMagicLinkEmailCopy(locale, "sign-up");
+      const signIn = authMagicLinkEmailCopy(locale, "sign-in");
+      const setPassword = authMagicLinkEmailCopy(locale, "set-password");
+      expect(signUp.subject, locale).not.toBe(signIn.subject);
+      expect(signUp.ctaLabel, locale).not.toBe(signIn.ctaLabel);
+      expect(signUp.introHtml, locale).toContain("{email}");
+      expect(setPassword.introHtml, locale).toContain(signIn.introHtml);
+      expect(setPassword.introHtml.length, locale).toBeGreaterThan(
+        signIn.introHtml.length,
+      );
     }
   });
 

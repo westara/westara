@@ -4,7 +4,6 @@
  * Pre-save duplicate impact and the commit: budget rows plus optional Fleet cash.
  */
 
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { BankCsvCopy } from "@/hooks/use-bank-csv-copy";
@@ -13,16 +12,18 @@ import type { BankCsvImportReviewModel } from "@/hooks/use-bank-csv-import-revie
 import {
   bankImportSaveDisabledTitle,
   buildBankImportStatementEnvelope,
+  buildSavedBankImport,
   confirmCardFleetCash,
   crossAccountWarningForImport,
   fetchExistingForImpactPeriods,
   latestLedgerBookingDateForAccount,
+  lookForContractsAfterSave,
   patchBankImportAccountIdentity,
-  showBankImportCashOnlyToast,
 } from "@/hooks/use-bank-csv-import-save-helpers";
 import type { BankCsvImportState } from "@/hooks/use-bank-csv-import-state";
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
 import { isValidIbanFormat } from "@/lib/captain/accounts/account-iban-shared";
+import { readAccountSettingsRow } from "@/lib/captain/accounts/accounts-client-shared";
 import { invalidateAccountsPickerCache } from "@/lib/captain/accounts/accounts-picker-client-shared";
 import type { AccountSettingsRow } from "@/lib/captain/accounts/accounts-settings-shared";
 import { buildBankCsvImpactInputKey } from "@/lib/captain/ai/bank-csv-import-session-shared";
@@ -34,38 +35,41 @@ import { persistBankCsvToBudget } from "@/lib/captain/ai/bank-csv-persist-shared
 import {
   analyzeBankCsvDupImpact,
   type BankCsvImportRowMark,
+  type BankCsvImportRowSkipMatch,
   type BankCsvSaveMergeMode,
   bankCsvImportSaveIsNoop,
   bankCsvSpendHref,
   buildBankCsvSavePlan,
   listBankCsvRowPeriods,
   listBankCsvSavePeriods,
-  markBankCsvImportRows,
+  markBankCsvImportRowsWithMatches,
 } from "@/lib/captain/ai/bank-csv-shared";
 import {
   trackUmamiEvent,
   UMAMI_EVENTS,
 } from "@/lib/captain/analytics/umami-event-client";
-import {
-  runBankImportAutoStichtag,
-  showBankImportAutoStichtagToast,
-} from "@/lib/captain/budget/bank-import-auto-stichtag-client";
+import { runBankImportAutoStichtag } from "@/lib/captain/budget/bank-import-auto-stichtag-client";
 import {
   bankImportFleetCashSwitchIntentionallyOff,
   bankImportShouldRememberFleetCashPref,
+  decideBankImportAutoStichtag,
   formatBankImportStatementAmount,
 } from "@/lib/captain/budget/bank-import-auto-stichtag-shared";
 import {
   applyBankImportFleetCashConfirmingStale,
   bankImportFleetCashChangeLine,
-  bankImportFleetCashHref,
   bankImportMayWriteFleetCash,
   bankImportSaveWouldProceed,
   bankImportStatementLooksLikeCardSlips,
+  isCashSnapshotStaleRefusal,
   latestBankImportTxDate,
   resolveBankImportFleetCashEligibility,
   resolveBankImportFleetCashToggle,
 } from "@/lib/captain/budget/bank-import-fleet-cash-shared";
+import {
+  bankImportPrintedBalance,
+  bankImportSavedBalance,
+} from "@/lib/captain/budget/bank-import-saved-shared";
 import {
   writeBankImportIbanMemory,
   writeBankImportLast,
@@ -81,10 +85,6 @@ import {
   BANK_IMPORT_CREATE_FROM_FILE_ID,
   resolveBudgetImportRunLabel,
 } from "@/lib/captain/budget/budget-import-label-shared";
-import { showStarterBudgetRulesToast } from "@/lib/captain/budget/budget-rules-starter-toast-client-shared";
-import { formatDate } from "@/lib/captain/core/formatters";
-import { showCaptainResultToast } from "@/lib/captain/toast/captain-result-toast";
-import { buildBankImportResultModel } from "@/lib/captain/toast/captain-result-toast-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import { withHouseholdPersonQuery } from "@/lib/household/ledger-scope-shared";
 import { withBusy } from "@/lib/react/with-busy-shared";
@@ -94,14 +94,6 @@ export function useBankCsvImportSave(input: {
   account: BankCsvImportAccountModel;
   review: BankCsvImportReviewModel;
   copy: BankCsvCopy;
-  autopilotCopy: {
-    toast: {
-      starterAddedOne: string;
-      starterAddedMany: string;
-      starterAddedDescription: string;
-      starterAddedAction: string;
-    };
-  };
   formatLocale: string;
   toastCaptainError: (title: string, err: unknown) => void;
   persistNewCategories: (
@@ -111,20 +103,25 @@ export function useBankCsvImportSave(input: {
     } & BudgetCustomCategoryInsertDefaults)[],
   ) => Promise<unknown>;
   inModal: boolean;
-  onClose?: () => void;
   onImportSuccess?: () => void;
   onModalSaveChromeChange?: (chrome: BankImportModalSaveChrome | null) => void;
   /** Sheet AlertDialog for the 409 staleAsOf force (S3-6); false = no force. */
   confirmStaleCash: (message: string) => Promise<boolean>;
   viewerUserId?: string | null;
+  /** The module is on for this captain: look for contracts after a save. */
+  contractsEnabled?: boolean;
+  /** Suggestions are waiting: the page under the sheet shows them. */
+  onContractsFound?: () => void;
 }) {
-  const router = useRouter();
-  const { copy, autopilotCopy, formatLocale, toastCaptainError } = input;
-  const { persistNewCategories, inModal, onClose, onImportSuccess } = input;
+  const { copy, formatLocale, toastCaptainError } = input;
+  const { persistNewCategories, inModal, onImportSuccess } = input;
   const { onModalSaveChromeChange, confirmStaleCash, viewerUserId } = input;
+  const { contractsEnabled, onContractsFound } = input;
   const {
     rows,
     result,
+    readProblems,
+    fileRef,
     parseSummary,
     manualOpening,
     manualClosing,
@@ -147,23 +144,13 @@ export function useBankCsvImportSave(input: {
     setAccountEdited,
     setAccountDraft,
     setPreferExistingAccount,
-    setJustSaved,
+    savedImport,
+    setSavedImport,
     setRuleAppliedRowIds,
     setLastRuleApplySnapshot,
     setRememberedPayees,
   } = input.state;
   const saveToBudgetRef = useRef<() => Promise<void>>(async () => {});
-  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const savedChipTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-  useEffect(() => {
-    return () => {
-      if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
-      if (savedChipTimeoutRef.current)
-        clearTimeout(savedChipTimeoutRef.current);
-    };
-  }, []);
   const {
     importAccountId,
     creatingFromFile,
@@ -305,6 +292,11 @@ export function useBankCsvImportSave(input: {
         : latestLedgerBookingDateForAccount(ledgerExisting, importAccountId),
     [creatingFromFile, ledgerExisting, importAccountId],
   );
+  // The bank's own figure stands in for a statement closing, on its own day.
+  const printedBalance = bankImportPrintedBalance(
+    parseSummary,
+    effectiveIntegrity?.closing,
+  );
   const fleetCashEligibility = useMemo(
     () =>
       resolveBankImportFleetCashEligibility({
@@ -327,13 +319,13 @@ export function useBankCsvImportSave(input: {
                   nativeCurrency: fleetCashAccountRow.nativeCurrency,
                 }
               : null,
-        closing: effectiveIntegrity?.closing ?? null,
+        closing: effectiveIntegrity?.closing ?? printedBalance?.amount ?? null,
         currency: effectiveIntegrity?.currency ?? null,
         multiStatement:
           parseSummary?.multiStatement === true ||
           effectiveIntegrity?.reason === "multi_statement",
         integrityStatus: effectiveIntegrity?.status ?? null,
-        periodEnd: parseSummary?.periodEnd ?? null,
+        periodEnd: printedBalance?.asOfDate ?? parseSummary?.periodEnd ?? null,
         lastTxDate: latestBankImportTxDate(rows),
         fileAccountName: parseSummary?.accountName ?? null,
         statementCardSlips: bankImportStatementLooksLikeCardSlips(rows),
@@ -354,6 +346,7 @@ export function useBankCsvImportSave(input: {
       importAccountId,
       fleetCashAccountRow,
       effectiveIntegrity,
+      printedBalance,
       parseSummary?.multiStatement,
       parseSummary?.periodEnd,
       parseSummary?.accountName,
@@ -373,12 +366,33 @@ export function useBankCsvImportSave(input: {
       formatLocale,
       message: copy.saveSection.fleetCashCardConfirm,
     });
-  const updateFleetCash = resolveBankImportFleetCashToggle({
+  const fleetCashToggle = resolveBankImportFleetCashToggle({
     eligibility: fleetCashEligibility,
     userEdited: fleetCashEdited,
     userValue: fleetCashDraft,
     rememberedPref: rememberedFleetCashPref,
   });
+  const fleetCashSwitchedOff = bankImportFleetCashSwitchIntentionallyOff({
+    edited: fleetCashEdited,
+    draft: fleetCashDraft,
+    remembered: rememberedFleetCashPref,
+  });
+  const storedOpeningAsOf = creatingFromFile
+    ? null
+    : (fleetCashAccountRow?.cashOpeningAsOf ?? null);
+  /** The printed balance is stored with the bookings, without a switch. */
+  const takesPrintedBalance =
+    printedBalance != null &&
+    decideBankImportAutoStichtag({
+      eligibility: fleetCashEligibility,
+      fileStatus: effectiveIntegrity?.status,
+      periodEnd: printedBalance.asOfDate,
+      storedOpeningAsOf,
+      switchIntentionallyOff: fleetCashSwitchedOff,
+      statementCardSlips: bankImportStatementLooksLikeCardSlips(rows),
+      printedByBank: true,
+    }).advance;
+  const updateFleetCash = fleetCashToggle || takesPrintedBalance;
 
   // Reset the switch override when the account or statement signal changes.
   const fleetCashResetKey = `${creatingFromFile ? BANK_IMPORT_CREATE_FROM_FILE_ID : importAccountId}|${fleetCashEligibility.closing ?? ""}|${fleetCashEligibility.asOfDate ?? ""}|${fleetCashEligibility.eligible}`;
@@ -452,11 +466,13 @@ export function useBankCsvImportSave(input: {
     updateFleetCash &&
     fleetCashEligibility.eligible &&
     (saveWouldChangeNothing || savePlan.groups.length === 0);
-  const primarySaveLabel = saveIsFleetCashOnly
-    ? copy.saveSection.fleetCashLabel
-    : copy.saveSection.saveToBudget;
-  const importRowMarks = useMemo(() => {
-    const marks = markBankCsvImportRows(rows, ledgerExisting, {
+  const primarySaveLabel = !saveIsFleetCashOnly
+    ? copy.saveSection.saveToBudget
+    : takesPrintedBalance
+      ? copy.saveSection.saveBalance
+      : copy.saveSection.fleetCashLabel;
+  const { importRowMarks, importRowSkipMatches } = useMemo(() => {
+    const planned = markBankCsvImportRowsWithMatches(rows, ledgerExisting, {
       includeExpenses,
       includeIncome,
       excludeAccountTransfers,
@@ -464,11 +480,14 @@ export function useBankCsvImportSave(input: {
       mergeMode: effectiveMergeMode,
     });
     const byId = new Map<string, BankCsvImportRowMark>();
+    const matchesById = new Map<string, BankCsvImportRowSkipMatch>();
     rows.forEach((row, index) => {
-      const mark = marks[index];
-      if (mark) byId.set(row.id, mark);
+      const item = planned[index];
+      if (!item) return;
+      byId.set(row.id, item.mark);
+      if (item.match) matchesById.set(row.id, item.match);
     });
-    return byId;
+    return { importRowMarks: byId, importRowSkipMatches: matchesById };
   }, [
     rows,
     ledgerExisting,
@@ -614,21 +633,16 @@ export function useBankCsvImportSave(input: {
               accountId,
             },
           );
-          showStarterBudgetRulesToast(outcome.starterRulesCreated, {
-            addedOne: autopilotCopy.toast.starterAddedOne,
-            addedMany: autopilotCopy.toast.starterAddedMany,
-            description: autopilotCopy.toast.starterAddedDescription,
-            openRules: autopilotCopy.toast.starterAddedAction,
-          });
           if (outcome.starterRulesCreated > 0) {
             void loadImportRules(true);
           }
         }
 
-        let fleetCashApplied = false;
+        type TakenBalance = NonNullable<
+          Parameters<typeof bankImportSavedBalance>[0]["taken"]
+        >;
+        let taken: TakenBalance | null = null;
         let fleetCashFailedError: string | undefined;
-        let fleetCashBlockedNote: string | undefined;
-        let fleetCashAmountLabel: string | undefined;
         const mayWriteFleetCash = bankImportMayWriteFleetCash({
           persistedBudget: shouldPersistBudget,
           failed: outcome.failed,
@@ -637,22 +651,6 @@ export function useBankCsvImportSave(input: {
           creatingFromFile && accountId
             ? accountId
             : fleetCashEligibility.accountId;
-        const showCashSaved = (
-          amount: string,
-          asOfIso: string,
-          href: string | null,
-        ) => {
-          showBankImportCashOnlyToast({
-            title: copy.toasts.fleetCashOnlySaved,
-            cashLabel: copy.importResult.cash,
-            amount,
-            detail: copy.importResult.cashAsOf(
-              formatDate(asOfIso, formatLocale),
-            ),
-            actionLabel: href ? copy.importResult.viewCash : undefined,
-            onAction: href ? () => router.push(href) : undefined,
-          });
-        };
         if (
           shouldApplyFleetCash &&
           mayWriteFleetCash &&
@@ -672,14 +670,19 @@ export function useBankCsvImportSave(input: {
             },
             () => confirmStaleCash(copy.saveSection.fleetCashStaleConfirm),
           );
-          fleetCashAmountLabel = formatBankImportStatementAmount(
-            fleetCashEligibility.closing,
-            formatLocale,
-          );
           if (cashResult.ok) {
-            fleetCashApplied = true;
+            taken = {
+              accountId: fleetCashAccountId,
+              amount: cashResult.balanceEur,
+              asOfDate: cashResult.asOfDate,
+              previous: cashResult.previous,
+              undoToken: cashResult.undoToken,
+            };
+          } else if (isCashSnapshotStaleRefusal(cashResult)) {
+            // Refused as older and not confirmed: the stored balance stays.
+            if (!shouldPersistBudget) return;
           } else if (shouldPersistBudget) {
-            // Fold into the single Actuals result card — no second toast.
+            // The bookings are in. The last page says the balance is not.
             fleetCashFailedError = cashResult.error;
           } else {
             toast.error(copy.toasts.fleetCashFailedOnly, {
@@ -689,8 +692,6 @@ export function useBankCsvImportSave(input: {
             });
             return;
           }
-        } else if (shouldApplyFleetCash && !mayWriteFleetCash) {
-          fleetCashBlockedNote = copy.toasts.fleetCashSkippedFailedRows;
         }
 
         // Auto-Stichtag (replaces the "Bargeld setzen" offer): a balanced,
@@ -703,122 +704,35 @@ export function useBankCsvImportSave(input: {
           eligibility: fleetCashEligibility,
           fileStatus: effectiveIntegrity?.status,
           periodEnd: parseSummary?.periodEnd,
-          storedOpeningAsOf: creatingFromFile
-            ? null
-            : (fleetCashAccountRow?.cashOpeningAsOf ?? null),
-          switchIntentionallyOff: bankImportFleetCashSwitchIntentionallyOff({
-            edited: fleetCashEdited,
-            draft: fleetCashDraft,
-            remembered: rememberedFleetCashPref,
-          }),
+          storedOpeningAsOf,
+          switchIntentionallyOff: fleetCashSwitchedOff,
           statementCardSlips: bankImportStatementLooksLikeCardSlips(rows),
           notes: copy.saveSection.fleetCashLogbookNotes(resolvedImportNote),
           statementIban: parseSummary?.iban,
         });
 
-        const savedPeriods = listBankCsvSavePeriods(plan);
-        const latestPeriod = savedPeriods[savedPeriods.length - 1];
-        const spendHref =
-          shouldPersistBudget && latestPeriod
-            ? bankCsvSpendHref(latestPeriod)
-            : null;
+        if (autoStichtag) {
+          taken = {
+            accountId: autoStichtag.accountId,
+            amount: autoStichtag.balanceEur,
+            asOfDate: autoStichtag.asOfDate,
+            previous: autoStichtag.previous,
+            undoToken: autoStichtag.undoToken,
+          };
+        }
+
+        const latestPeriod = listBankCsvSavePeriods(plan).at(-1);
         // Second check: a balance gap after the save outranks the file check.
-        const parityChecked = statementCheckAfterSave(
-          effectiveIntegrity,
-          outcome.balanceParity,
-        );
         // After an auto-Stichtag the balance equals the closing: no gap note.
         const integrity = autoStichtag
           ? { status: "balanced" as const, delta: 0 }
-          : parityChecked;
-        const fleetHref =
-          fleetCashApplied && fleetCashAccountId
-            ? bankImportFleetCashHref(fleetCashAccountId)
-            : null;
-
-        if (shouldPersistBudget) {
-          const integrityStatus = integrity?.status;
-          const model = buildBankImportResultModel(
-            {
-              created: outcome.created,
-              skipped: outcome.skipped,
-              failed: outcome.failed,
-              conversionFailed: outcome.conversionFailed,
-              updated: outcome.updated,
-              replaced: outcome.replaced,
-              linked: outcome.linked,
-              expenseCount: outcome.expenseLineCount,
-              incomeCount: outcome.incomeLineCount,
-              periods: savedPeriods,
-              integrity:
-                integrityStatus === "balanced" || integrityStatus === "gap"
-                  ? integrityStatus
-                  : null,
-              gapAmount:
-                integrityStatus === "gap"
-                  ? formatBankImportStatementAmount(
-                      Math.abs(integrity.delta),
-                      formatLocale,
-                    )
-                  : null,
-              cash:
-                fleetCashApplied &&
-                fleetCashAmountLabel &&
-                fleetCashEligibility.asOfDate
-                  ? {
-                      amount: fleetCashAmountLabel,
-                      asOf: formatDate(
-                        fleetCashEligibility.asOfDate,
-                        formatLocale,
-                      ),
-                    }
-                  : null,
-              cashError: fleetCashFailedError ?? null,
-              cashBlockedNote: fleetCashBlockedNote ?? null,
-            },
-            copy.importResult,
-            formatLocale,
-            spendHref ? "bookings" : fleetHref ? "cash" : null,
-          );
-          showCaptainResultToast(model, {
-            onAction: spendHref
-              ? () => router.push(spendHref)
-              : fleetHref
-                ? () => router.push(fleetHref)
-                : undefined,
-          });
-          if (autoStichtag) {
-            showBankImportAutoStichtagToast({
-              applied: autoStichtag,
-              parityGap: parityChecked.status === "gap",
-              amountLabel: formatBankImportStatementAmount(
-                autoStichtag.balanceEur,
-                formatLocale,
-              ),
-              dateLabel: formatDate(autoStichtag.asOfDate, formatLocale),
-              copy: copy.toasts.autoStichtag,
-              show: showCaptainResultToast,
-              notify: toast,
-              onUndone: () => router.refresh(),
-            });
-          }
-        } else if (
-          fleetCashApplied &&
-          fleetCashAmountLabel &&
-          fleetCashEligibility.asOfDate
-        ) {
-          showCashSaved(
-            fleetCashAmountLabel,
-            fleetCashEligibility.asOfDate,
-            fleetHref,
-          );
-        }
+          : statementCheckAfterSave(effectiveIntegrity, outcome.balanceParity);
 
         // Habit memory — last import + save prefs for next time
         const formatLabel =
           parseSummary?.badgeLabel ??
           (result ? bankFormatLabel(result.format) : "bank");
-        if (shouldPersistBudget || fleetCashApplied) {
+        if (shouldPersistBudget || taken) {
           writeBankImportLast({
             at: new Date().toISOString(),
             format: formatLabel,
@@ -843,10 +757,10 @@ export function useBankCsvImportSave(input: {
           accountId &&
           bankImportShouldRememberFleetCashPref({
             edited: fleetCashEdited,
-            switchOn: updateFleetCash,
+            switchOn: fleetCashToggle,
           })
         ) {
-          writeFleetCashPrefForAccount(accountId, updateFleetCash);
+          writeFleetCashPrefForAccount(accountId, fleetCashToggle);
         }
         // lastImportLabel refreshes via useSyncExternalStore (writeBankImportLast emits).
 
@@ -870,20 +784,61 @@ export function useBankCsvImportSave(input: {
         setAccountEdited(false);
         setAccountDraft("");
         setPreferExistingAccount(false);
-        setJustSaved(true);
         setRuleAppliedRowIds(new Set());
         setLastRuleApplySnapshot(null);
         setRememberedPayees(new Set());
-        if (savedChipTimeoutRef.current)
-          clearTimeout(savedChipTimeoutRef.current);
-        savedChipTimeoutRef.current = setTimeout(
-          () => setJustSaved(false),
-          2200,
+        const savedAccount = await readAccountSettingsRow(accountId);
+        setSavedImport(
+          buildSavedBankImport({
+            plan,
+            outcome,
+            cashOnly: !shouldPersistBudget,
+            accountId,
+            accountName:
+              savedAccount?.name ??
+              createdFromFileName ??
+              fleetCashAccountRow?.name ??
+              null,
+            parseSummary,
+            integrity: shouldPersistBudget ? integrity : null,
+            balance: bankImportSavedBalance({
+              account: savedAccount,
+              file:
+                fleetCashEligibility.closing != null &&
+                fleetCashEligibility.asOfDate
+                  ? {
+                      amount: fleetCashEligibility.closing,
+                      asOfDate: fleetCashEligibility.asOfDate,
+                    }
+                  : printedBalance,
+              taken,
+              failed:
+                fleetCashFailedError &&
+                fleetCashEligibility.closing != null &&
+                fleetCashEligibility.asOfDate
+                  ? {
+                      amount: fleetCashEligibility.closing,
+                      asOfDate: fleetCashEligibility.asOfDate,
+                      error: fleetCashFailedError,
+                      statementIban: parseSummary?.iban ?? null,
+                    }
+                  : null,
+            }),
+            balanceBlocked: shouldApplyFleetCash && !mayWriteFleetCash,
+            bookingsHref:
+              shouldPersistBudget && latestPeriod
+                ? bankCsvSpendHref(latestPeriod)
+                : null,
+          }),
         );
-        if (inModal && onClose) {
-          if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
-          closeTimeoutRef.current = setTimeout(() => onClose(), 900);
-        }
+        // Not awaited: the bookings are safe, and nobody waits for this.
+        void lookForContractsAfterSave({
+          enabled: contractsEnabled === true && shouldPersistBudget,
+          created: outcome.created,
+          onSummary: (contracts) =>
+            setSavedImport((current) => current && { ...current, contracts }),
+          onFound: onContractsFound,
+        });
       } catch {
         toast.error(
           createdFromFileName
@@ -901,7 +856,20 @@ export function useBankCsvImportSave(input: {
 
   // Lift primary Save into sheet footer when modal — never sticky-in-scroll.
   useEffect(() => {
-    if (!inModal || !onModalSaveChromeChange) return;
+    // Once saved, the last page owns the footer.
+    if (!inModal || !onModalSaveChromeChange || savedImport) return;
+    if (readProblems) {
+      onModalSaveChromeChange({
+        ready: true,
+        kind: "choose_file",
+        saveDisabled: false,
+        applying: false,
+        saveLabel: copy.readProblem.chooseOther,
+        summary: "",
+        onSave: () => fileRef.current?.click(),
+      });
+      return () => onModalSaveChromeChange(null);
+    }
     if (!result || rows.length === 0) {
       onModalSaveChromeChange(null);
       return () => onModalSaveChromeChange(null);
@@ -949,6 +917,10 @@ export function useBankCsvImportSave(input: {
   }, [
     inModal,
     onModalSaveChromeChange,
+    savedImport,
+    readProblems,
+    copy.readProblem,
+    fileRef,
     result,
     rows.length,
     saveDisabled,
@@ -974,6 +946,7 @@ export function useBankCsvImportSave(input: {
     isAnalyzingDups,
     activeDupAnalysis,
     importRowMarks,
+    importRowSkipMatches,
     effectiveMergeMode,
     saveWouldChangeNothing,
     saveDisabled,
@@ -983,6 +956,8 @@ export function useBankCsvImportSave(input: {
     saveToBudget,
     fleetCashEligibility,
     updateFleetCash,
+    printedBalance,
+    takesPrintedBalance,
     fleetCashChange,
     crossAccountWarning,
   };

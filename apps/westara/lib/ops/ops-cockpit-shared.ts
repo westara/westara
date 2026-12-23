@@ -1,7 +1,21 @@
 /** Client-safe Ops Cockpit shapes and pure builders — monitoring only. */
 
 import type { OpsImportStatsSnapshot } from "@/lib/ops/import-stats-shared";
-import type { OpsLiveConnectEffective } from "@/lib/ops/live-connect-ops-shared";
+import type {
+  OpsCockpitAttentionItem,
+  OpsCockpitAuthControls,
+  OpsCockpitBillingPulse,
+  OpsCockpitContractsPulse,
+  OpsCockpitFeedbackPulse,
+  OpsCockpitReconciliationSnapshot,
+  OpsCockpitReport,
+  OpsCockpitSections,
+  OpsCockpitShortcut,
+  OpsCockpitStackTile,
+  OpsCockpitStackTileId,
+  OpsCockpitSupportPulse,
+  OpsCockpitTenantPulse,
+} from "@/lib/ops/ops-cockpit-types";
 import {
   buildEarlyAccessAttentionItems,
   type OpsCockpitEarlyAccessPulse,
@@ -19,165 +33,22 @@ import {
 import type { OpsPermission } from "@/lib/ops/staff-permissions-shared";
 import { xaiBillingToOpsHealthStatus } from "@/lib/ops/xai-billing-shared";
 
-export type { OpsImportStatsSnapshot };
-
-export type OpsCockpitStackTileId =
-  | "database"
-  | "auth"
-  | "prices"
-  | "merchant-logos"
-  | "jobs"
-  | "ai"
-  | "banking"
-  | "btc-watch"
-  | "etoro-connect"
-  | "payment-infra"
-  | "import"
-  | "errors"
-  | "billing"
-  | "legal";
-
-/** Auth flags — Cockpit kill switches + `/ops/auth` editor. */
-export type OpsCockpitAuthControls = {
-  turnstile: {
-    enforced: boolean;
-    configured: boolean;
-    envHardOff: boolean;
-  };
-  registration: {
-    open: boolean;
-    envHardOff: boolean;
-  };
-  social: {
-    envHardOff: boolean;
-    saas: boolean;
-    googleEnabled: boolean;
-    appleEnabled: boolean;
-    googleSecrets: boolean;
-    appleSecrets: boolean;
-    preview: boolean;
-  };
-};
-
-export type OpsCockpitStackTile = {
-  id: OpsCockpitStackTileId;
-  label: string;
-  status: OpsHealthStatus;
-  detail: string;
-  /**
-   * Domain page to open. Null = self-contained on Cockpit (not a link).
-   */
-  href: string | null;
-  /** Sidebar count. Present on Merchant marks when the open queue was read. */
-  count?: number;
-  /** Present on the Auth tile only. */
-  auth?: OpsCockpitAuthControls;
-};
-
-export type OpsCockpitAttentionItem = {
-  id: string;
-  severity: OpsHealthStatus;
-  title: string;
-  detail: string;
-  href: string;
-  cta: string;
-};
-
-export type OpsCockpitTenantPulse = {
-  householdCount: number;
-  /** Households owned by e2e-/vitest- @example.com fixtures (not real captains). */
-  fixtureHouseholdCount: number;
-  /** householdCount − fixtureHouseholdCount. */
-  realHouseholdCount: number;
-  byPlan: { planId: string; count: number }[];
-  byBillingMode: { mode: string; count: number }[];
-  /**
-   * Households whose owner has null onboardingCompletedAt (excludes fixture owners).
-   * Same definition as early-access pulse — comparable to realHouseholdCount.
-   */
-  onboardingIncomplete: number;
-};
-
-export type OpsCockpitFeedbackPulse = {
-  newCount: number;
-  triagedCount: number;
-  totalOpen: number;
-  /** New rows from the public website contact form. */
-  contactNew: number;
-};
-
-export type OpsCockpitBillingPulse = {
-  stripeConfigured: boolean;
-  subscriptionsEnabled: boolean;
-  webhookSecretConfigured: boolean;
-  lastWebhookProcessedAt: string | null;
-  /** BTCPay / Bitcoin rail readiness. */
-  btcpayConfigured: boolean;
-  btcpayWebhookConfigured: boolean;
-  btcpayReady: boolean;
-  stripeReady: boolean;
-  status: OpsHealthStatus;
-  detail: string;
-};
-
-export type { OpsCockpitEarlyAccessPulse };
-
-export type OpsCockpitShortcut = {
-  href: string;
-  label: string;
-  description: string;
-};
-
-export type OpsCockpitSections = {
-  platform: boolean;
-  tenants: boolean;
-  feedback: boolean;
-  billing: boolean;
-  ai: boolean;
-  audit: boolean;
-  staff: boolean;
-};
-
-export type OpsCockpitReconciliationSnapshot = {
-  lastRunAt: string | null;
-  usersScanned: number;
-  mismatchesFound: number;
-  healed: number;
-};
-
-export type OpsCockpitReport = {
-  generatedAt: string;
-  /** Short git commit of this deploy. */
-  version: string | null;
-  /** Public product version (`0.9.0-beta.1`). */
-  release: string;
-  overallStatus: OpsHealthStatus;
-  overallLabel: string;
-  overallSummary: string;
-  sections: OpsCockpitSections;
-  stack: OpsCockpitStackTile[] | null;
-  jobs: OpsPlatformJobStatus[] | null;
-  attention: OpsCockpitAttentionItem[];
-  tenants: OpsCockpitTenantPulse | null;
-  feedback: OpsCockpitFeedbackPulse | null;
-  billing: OpsCockpitBillingPulse | null;
-  /** Early-access funnel counts — null when neither tenants nor billing section. */
-  earlyAccess: OpsCockpitEarlyAccessPulse | null;
-  /**
-   * Fleet reconcile last-run — shown under Jobs (not a stack tile).
-   * Null without platform:health.
-   */
-  reconciliation: OpsCockpitReconciliationSnapshot | null;
-  /**
-   * Portfolio import_jobs + bank file activity (7d).
-   * Null without platform:health.
-   */
-  importHealth: OpsImportStatsSnapshot | null;
-  /**
-   * Live-connect catalog (AIS + broker). Null without platform:health.
-   * Off / not registered stay quiet — radar stays on Open Banking / eToro tiles.
-   */
-  connectors: OpsLiveConnectEffective[] | null;
+export type {
+  OpsCockpitAttentionItem,
+  OpsCockpitAuthControls,
+  OpsCockpitBillingPulse,
+  OpsCockpitContractsPulse,
+  OpsCockpitEarlyAccessPulse,
+  OpsCockpitFeedbackPulse,
+  OpsCockpitReconciliationSnapshot,
+  OpsCockpitReport,
+  OpsCockpitSections,
+  OpsCockpitShortcut,
+  OpsCockpitStackTile,
+  OpsCockpitStackTileId,
+  OpsCockpitSupportPulse,
+  OpsCockpitTenantPulse,
+  OpsImportStatsSnapshot,
 };
 
 export function sectionsFromPermissions(
@@ -187,7 +58,9 @@ export function sectionsFromPermissions(
   return {
     platform: set.has("platform:health"),
     tenants: set.has("tenant:search"),
+    support: set.has("support:view"),
     feedback: set.has("feedback:view"),
+    contracts: set.has("contracts:view"),
     billing: set.has("billing:comped"),
     ai: set.has("platform:ai_usage"),
     audit: set.has("audit:view"),
@@ -738,6 +611,8 @@ export function buildAttentionItems(input: {
   stack: readonly OpsCockpitStackTile[] | null;
   jobs: readonly OpsPlatformJobStatus[] | null;
   feedback: OpsCockpitFeedbackPulse | null;
+  support?: OpsCockpitSupportPulse | null;
+  contracts?: OpsCockpitContractsPulse | null;
   earlyAccess?: OpsCockpitEarlyAccessPulse | null;
 }): OpsCockpitAttentionItem[] {
   const items: OpsCockpitAttentionItem[] = [];
@@ -770,6 +645,69 @@ export function buildAttentionItems(input: {
         cta: "View jobs",
       });
     }
+  }
+
+  if (input.contracts && input.contracts.slaOverdue > 0) {
+    items.push({
+      id: "contracts-overdue",
+      severity: "error",
+      title: "Contracts SLA overdue",
+      detail: `${input.contracts.slaOverdue} past 1-working-day SLA · ${input.contracts.pendingReview} pending review`,
+      href: "/ops/contracts",
+      cta: "Open contracts",
+    });
+  } else if (
+    input.contracts &&
+    (input.contracts.pendingReview > 0 || input.contracts.refundDue > 0)
+  ) {
+    const parts: string[] = [];
+    if (input.contracts.pendingReview > 0) {
+      parts.push(`${input.contracts.pendingReview} pending review`);
+    }
+    if (input.contracts.refundDue > 0) {
+      parts.push(`${input.contracts.refundDue} refund due`);
+    }
+    items.push({
+      id: "contracts-pending",
+      severity: "warn",
+      title: "Contracts queue",
+      detail: parts.join(" · "),
+      href: "/ops/contracts",
+      cta: "Review contracts",
+    });
+  }
+
+  if (input.support && input.support.ticketsUrgent > 0) {
+    items.push({
+      id: "support-urgent",
+      severity: "error",
+      title: "Support S0–S1 tickets",
+      detail: `${input.support.ticketsUrgent} urgent · ${input.support.ticketsOpen} open`,
+      href: "/ops/support?view=urgent",
+      cta: "Open S0–S1",
+    });
+  }
+
+  if (input.support && input.support.ticketsDue > 0) {
+    items.push({
+      id: "support-due",
+      severity: "warn",
+      title: "Support due today",
+      detail: `${input.support.ticketsDue} due today · ${input.support.ticketsOpen} open`,
+      href: "/ops/support",
+      cta: "Open support",
+    });
+  }
+
+  if (input.support && input.support.ticketsPrivacy > 0) {
+    items.push({
+      id: "support-privacy",
+      severity: "warn",
+      title: "Privacy tickets",
+      detail: `${input.support.ticketsPrivacy} open privacy request${input.support.ticketsPrivacy === 1 ? "" : "s"}`,
+      href: "/ops/support?view=privacy",
+      cta: "Open privacy",
+    });
   }
 
   if (input.feedback && input.feedback.newCount > 0) {
@@ -830,11 +768,25 @@ export function buildCockpitShortcuts(
       description: "Search households",
     });
   }
+  if (sections.support) {
+    shortcuts.push({
+      href: "/ops/support",
+      label: "Support",
+      description: "Hilfe & Kontakt tickets",
+    });
+  }
   if (sections.feedback) {
     shortcuts.push({
       href: "/ops/feedback",
       label: "Feedback",
       description: "Triage inbox",
+    });
+  }
+  if (sections.contracts) {
+    shortcuts.push({
+      href: "/ops/contracts",
+      label: "Contracts",
+      description: "§ 312k / § 356a queue",
     });
   }
   if (sections.billing) {

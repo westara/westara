@@ -7,15 +7,21 @@ import { withServiceDb } from "@/lib/db";
 import { profiles, users } from "@/lib/db/auth-schema";
 import { logger } from "@/lib/logger";
 
+export type AuthEmailRecipient = {
+  /** `null` when the lookup failed, so the caller must not guess. */
+  exists: boolean | null;
+  /** Real name for the greeting, or null. */
+  name: string | null;
+};
+
 /**
- * Real name for a transactional greeting. A missing row or a failed read
- * returns null so the letter still sends.
+ * Who a transactional letter goes to. A failed read never blocks the letter.
  */
-export async function lookupAuthEmailGreetingName(
+export async function lookupAuthEmailRecipient(
   email: string,
-): Promise<string | null> {
+): Promise<AuthEmailRecipient> {
   const normalized = email.trim().toLowerCase();
-  if (!normalized.includes("@")) return null;
+  if (!normalized.includes("@")) return { exists: null, name: null };
   try {
     const [row] = await withServiceDb((db) =>
       db
@@ -25,11 +31,18 @@ export async function lookupAuthEmailGreetingName(
         .where(eq(users.email, normalized))
         .limit(1),
     );
-    return captainMailGreetingName(row ?? {});
+    return { exists: Boolean(row), name: captainMailGreetingName(row ?? {}) };
   } catch (error) {
     logger.warn("auth.email_greeting_lookup_failed", {
       message: error instanceof Error ? error.message : String(error),
     });
-    return null;
+    return { exists: null, name: null };
   }
+}
+
+/** Real name for a transactional greeting, or null. */
+export async function lookupAuthEmailGreetingName(
+  email: string,
+): Promise<string | null> {
+  return (await lookupAuthEmailRecipient(email)).name;
 }

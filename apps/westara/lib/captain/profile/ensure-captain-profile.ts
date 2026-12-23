@@ -2,6 +2,7 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 
+import { PLACEHOLDER_DISPLAY_NAME } from "@/lib/captain/profile/placeholder-name-shared";
 import { type CaptainDb, withServiceDb, withUserDb } from "@/lib/db";
 import { profiles, userSettings, users } from "@/lib/db/auth-schema";
 import { formatDbErrorForLog } from "@/lib/db/postgres-error-shared";
@@ -51,7 +52,8 @@ export async function ensureCaptainProfileShell(
       throw new CaptainAccountGoneError(userId);
     }
 
-    const resolvedName = displayName || userRow.name?.trim() || "You";
+    const resolvedName =
+      displayName || userRow.name?.trim() || PLACEHOLDER_DISPLAY_NAME;
 
     await db
       .insert(profiles)

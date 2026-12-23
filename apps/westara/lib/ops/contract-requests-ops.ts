@@ -1,7 +1,7 @@
 import "server-only";
 
 import { and, desc, eq, ilike, inArray, or, type SQL } from "drizzle-orm";
-
+import { getStripeSecretKey } from "@/lib/billing/config";
 import {
   type ContractRequestStatus,
   canExecuteContractRequest,
@@ -16,9 +16,15 @@ import {
   contractRefundDueAt,
   contractRequestSlaDueAt,
   OPS_CONTRACT_OPEN_STATUSES,
+  type OpsContractDigestCounts,
   type OpsContractRequestRow,
   type OpsContractRequestSearch,
+  summarizeOpsContractDigest,
 } from "@/lib/ops/contract-requests-ops-shared";
+import {
+  buildStripeSubscriptionDashboardUrl,
+  isStripeTestModeFromSecretKey,
+} from "@/lib/ops/stripe-links-shared";
 
 type Row = typeof contractRequests.$inferSelect;
 
@@ -51,6 +57,12 @@ function toOpsRow(r: Row): OpsContractRequestRow {
     matchedRole: r.matchedRole,
     matchedHouseholdId: r.matchedHouseholdId,
     matchedSubscriptionId: r.matchedSubscriptionId,
+    stripeSubscriptionUrl: r.matchedSubscriptionId
+      ? buildStripeSubscriptionDashboardUrl(
+          r.matchedSubscriptionId,
+          isStripeTestModeFromSecretKey(getStripeSecretKey()),
+        )
+      : null,
     stripeAction: r.stripeAction,
     contractEndAt: iso(r.contractEndAt),
     stripeApplyAt: iso(r.stripeApplyAt),
@@ -155,4 +167,27 @@ export async function updateOpsContractRequest(
       .returning();
     return updated ? toOpsRow(updated) : null;
   });
+}
+
+/** Open § 312k / § 356a contract SLA counts for the bot digest. No PII. */
+export async function loadOpsContractDigestCounts(
+  now: Date,
+): Promise<OpsContractDigestCounts> {
+  const rows = await withServiceDb((db) =>
+    db
+      .select({
+        status: contractRequests.status,
+        submittedAt: contractRequests.submittedAt,
+        refundReviewRequired: contractRequests.refundReviewRequired,
+        objectedAt: contractRequests.objectedAt,
+      })
+      .from(contractRequests)
+      .where(
+        or(
+          inArray(contractRequests.status, [...OPS_CONTRACT_OPEN_STATUSES]),
+          eq(contractRequests.refundReviewRequired, true),
+        ),
+      ),
+  );
+  return summarizeOpsContractDigest(rows, now);
 }

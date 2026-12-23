@@ -51,6 +51,7 @@ import {
 import { normalizeFleetCurrency } from "@/lib/captain/fleet/market-value-fx-shared";
 import { downloadCaptainDataExport } from "@/lib/captain/profile/data-export-client";
 import { seedCaptainDisplayNameChrome } from "@/lib/captain/profile/display-name-chrome-shared";
+import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
 import type { CaptainProfile } from "@/lib/captain/profile/profile-shared";
 import { isValidIanaTimezone } from "@/lib/captain/profile/timezone-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
@@ -95,7 +96,9 @@ export function ProfileSettings({
     });
   }
 
-  const [displayName, setDisplayName] = useState(profile.displayName);
+  const [displayName, setDisplayName] = useState(() =>
+    givenDisplayName(profile.displayName),
+  );
   const [baseCurrency, setBaseCurrency] = useState(profile.baseCurrency);
   const [timezone, setTimezone] = useState(profile.timezone);
   const [currencyConfirmOpen, setCurrencyConfirmOpen] = useState(false);
@@ -136,7 +139,7 @@ export function ProfileSettings({
     normalizeFleetCurrency(profile.baseCurrency);
 
   const identityDirty =
-    displayName.trim() !== profile.displayName ||
+    displayName.trim() !== givenDisplayName(profile.displayName) ||
     timezone.trim() !== profile.timezone ||
     baseCurrencyChanged;
 
@@ -153,7 +156,7 @@ export function ProfileSettings({
   const identityTimezoneValid = isValidIanaTimezone(timezone);
 
   const discardIdentity = useCallback(() => {
-    setDisplayName(profile.displayName);
+    setDisplayName(givenDisplayName(profile.displayName));
     setBaseCurrency(profile.baseCurrency);
     setTimezone(profile.timezone);
     setCurrencyConfirmOpen(false);
@@ -163,11 +166,12 @@ export function ProfileSettings({
     await withBusy(setSavingIdentity, async () => {
       try {
         const payload: {
-          displayName: string;
+          displayName?: string;
           timezone: string;
           baseCurrency?: string;
         } = {
-          displayName: displayName.trim(),
+          // An empty field means "no name yet", not a new name.
+          displayName: displayName.trim() || undefined,
           timezone: timezone.trim(),
         };
         if (baseCurrencyChanged) {
@@ -182,11 +186,11 @@ export function ProfileSettings({
           body: JSON.stringify(payload),
         });
         const savedName =
-          data.profile?.displayName.trim() || displayName.trim();
+          givenDisplayName(data.profile?.displayName) || displayName.trim();
         if (data.profile) {
           setProfile(data.profile);
           setBaseCurrency(data.profile.baseCurrency);
-          setDisplayName(data.profile.displayName);
+          setDisplayName(givenDisplayName(data.profile.displayName));
           setTimezone(data.profile.timezone);
         }
         // Header / account menu read layout identity (can lag). Overlay first.

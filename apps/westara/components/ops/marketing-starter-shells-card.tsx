@@ -144,9 +144,9 @@ export function OpsMarketingStarterShellsCard() {
             </CardTitle>
             <CardDescription className="max-w-2xl text-sm leading-relaxed">
               Empty manual shells created when a captain finishes preferences.
-              Off leaves Accounts empty so Einrichten “Set up accounts” stays
-              open. Existing tenants are not changed; reopen wizard only fills
-              missing slots for the current policy.
+              Off leaves Accounts empty so Getting started “Set up accounts”
+              stays open. Existing tenants are not changed; reopen wizard only
+              fills missing slots for the current policy.
             </CardDescription>
           </div>
           <Button

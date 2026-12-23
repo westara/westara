@@ -488,8 +488,9 @@ describe("help content FAQ SSOT parity", () => {
     const deBtc = byId(de, "bitcoin-sovereignty-start9").toLowerCase();
 
     expect(enHost).toMatch(/in progress/);
-    // Canon v1.4: self-host from source today; Docker image + Start9 in progress.
+    // Honest availability: from-source today, ready-to-run Docker & Start9 still in progress.
     expect(enHost).toMatch(/self-host from source: technical setup today/);
+    expect(enHost).not.toMatch(/bring your own keys for ai and live bank/);
     expect(enHost).not.toMatch(/docker from source/);
     expect(enHost).toMatch(/\*\*not\*\* air-gap/);
     expect(enHost).toMatch(/no license mail/);
@@ -507,7 +508,10 @@ describe("help content FAQ SSOT parity", () => {
     expect(enBtc).toMatch(/esplora/);
 
     expect(deHost).toMatch(/in arbeit/);
-    expect(deHost).toMatch(/selbst hosten aus dem quellcode/);
+    expect(deHost).toMatch(
+      /selbst hosten aus dem quellcode: heute eine technische einrichtung/,
+    );
+    expect(deHost).not.toMatch(/für ki und live-bank/);
     expect(deHost).not.toMatch(/docker aus dem quellcode/);
     expect(deHost).toMatch(/keine lizenz-mail/);
     expect(deHost).toMatch(/kein tarif/);

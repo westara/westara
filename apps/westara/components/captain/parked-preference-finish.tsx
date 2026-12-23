@@ -19,7 +19,6 @@ const inflight = new Set<string>();
 type ParkedPreferenceFinishProps = {
   userId: string;
   displayName: string | null;
-  email: string | null;
   captainFocus: string | null;
 };
 
@@ -31,7 +30,6 @@ type ParkedPreferenceFinishProps = {
 export function ParkedPreferenceFinish({
   userId,
   displayName,
-  email,
   captainFocus,
 }: ParkedPreferenceFinishProps) {
   const router = useRouter();
@@ -45,7 +43,6 @@ export function ParkedPreferenceFinish({
 
     const body = buildParkedPreferenceCompletion({
       displayName,
-      email,
       locale,
       timezone: resolveDefaultCaptainTimezone(),
       captainFocus,
@@ -74,7 +71,7 @@ export function ParkedPreferenceFinish({
     if (resolveParkedCaptainEntry(here)) {
       router.replace(PARKED_CAPTAIN_ENTRY);
     }
-  }, [captainFocus, displayName, email, locale, router, userId]);
+  }, [captainFocus, displayName, locale, router, userId]);
 
   return null;
 }

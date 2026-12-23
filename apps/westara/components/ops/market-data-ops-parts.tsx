@@ -40,7 +40,7 @@ export function MarketDataDecisionStrip({
           }
           label={opsMarketDataReadinessLabel(report.readiness)}
         />
-        <p className="min-w-0 text-sm text-[var(--ops-fg-muted)]">
+        <p className="min-w-0 text-sm text-[var(--ops-muted)]">
           {report.newestMarkAgeMinutes != null
             ? `Marks ${report.newestMarkAgeMinutes}m`
             : "No live marks"}
@@ -82,7 +82,7 @@ export function MarketDataCronCard({
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[var(--ops-fg-muted)]">Market now</span>
+          <span className="text-[var(--ops-muted)]">Market now</span>
           <span className="text-xs">
             {report.marketActiveNow ? "Active" : "Off-hours"}
           </span>
@@ -223,7 +223,7 @@ export function MarketDataTipsCard({ tips }: { tips: OpsMarketDataTip[] }) {
             )}
           >
             <p className="text-sm font-medium tracking-tight">{tip.title}</p>
-            <p className="mt-0.5 text-sm text-[var(--ops-fg-muted)]">
+            <p className="mt-0.5 text-sm text-[var(--ops-muted)]">
               {tip.detail}
             </p>
             {tip.href && tip.id !== "e2e-stubs" ? (

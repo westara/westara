@@ -14,6 +14,7 @@
 import {
   cashWithdrawalBookingMemo,
   isCashWithdrawalBookingText,
+  isPosDebitBookingText,
 } from "@/lib/captain/budget/budget-cash-withdrawal-shared";
 import {
   deriveCardMerchant,
@@ -28,6 +29,8 @@ export type BankBookingIdentity = {
   counterpart?: string | null;
   purpose?: string | null;
   bookingType?: string | null;
+  /** ISO 20022 BkTxCd SubFmlyCd (e.g. POSD, CWDL, CWDR). */
+  bankTxCode?: string | null;
   /**
    * German bank CSV only: a card-holder Name + "Umsatz vom" purpose takes the
    * shop as title. Open Banking and CAMT leave it off so their display (and
@@ -307,8 +310,12 @@ function resolveFromRemittance(
 function attachAtmBookingType(
   resolved: BankBookingResolved,
   bookingType: string | null | undefined,
+  bankTxCode: string | null | undefined,
 ): BankBookingResolved {
-  const extra = cashWithdrawalBookingMemo(bookingType);
+  if (isPosDebitBookingText(bankTxCode)) return resolved;
+  const extra =
+    cashWithdrawalBookingMemo(bookingType) ??
+    cashWithdrawalBookingMemo(bankTxCode);
   if (!extra) return resolved;
   if (isCashWithdrawalBookingText(resolved.payee)) return resolved;
   const memo = [resolved.memo, extra].filter(Boolean).join("\n");
@@ -326,6 +333,7 @@ export function resolveBankBookingDisplay(
   return attachAtmBookingType(
     resolveBankBookingFields(identity),
     identity.bookingType,
+    identity.bankTxCode,
   );
 }
 
@@ -364,7 +372,12 @@ function resolveBankBookingFields(
     if (cardShop) return cardShop;
   }
 
-  if (counterpart && isPaymentRailName(counterpart)) {
+  if (
+    counterpart &&
+    (isPaymentRailName(counterpart) ||
+      (isPosDebitBookingText(identity.bankTxCode) &&
+        matchCardPaymentProcessor(counterpart)))
+  ) {
     if (purpose) {
       return resolveFromRemittance(purpose, counterpart);
     }
@@ -405,7 +418,12 @@ function resolveBankBookingFields(
     const slip = resolveFromRemittance(counterpart, null);
     // The name is only a short slip. A different Ustrd is the Bankvermerk.
     if (!purpose || sameBookingText(purpose, counterpart)) return slip;
-    const purposeMemo = memoIfDistinct(slip.title, purpose);
+    const purposeBody = purpose
+      .toLowerCase()
+      .startsWith(slip.title.toLowerCase())
+      ? remainderAfterHeadline(purpose, slip.title)
+      : purpose;
+    const purposeMemo = memoIfDistinct(slip.title, purposeBody);
     if (!purposeMemo) return slip;
     const slipTail = slip.memo;
     if (

@@ -189,7 +189,7 @@ export function MerchantLogoBrandSearch({
                 <p className="m-0 truncate text-sm font-medium text-[var(--ops-fg)]">
                   {candidate.name}
                 </p>
-                <p className="m-0 truncate font-mono text-sm text-[var(--ops-fg-muted)]">
+                <p className="m-0 truncate font-mono text-sm text-[var(--ops-muted)]">
                   {candidate.domain}
                 </p>
               </div>

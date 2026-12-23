@@ -150,7 +150,10 @@ export async function checkImportBalanceParity(
     statement: input.envelope,
     createdRows: input.createdRows,
   });
-  const gapDelta = importParityStatementGapDelta(balanceParity);
+  const gapDelta = importParityStatementGapDelta(
+    balanceParity,
+    input.statement?.integrityStatus,
+  );
   const statement =
     gapDelta != null && input.statement
       ? await markStatementBalanceGap(db, userId, input.statement, gapDelta)

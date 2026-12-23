@@ -1,3 +1,4 @@
+import { WESTARA_EMAIL_LAYOUT } from "@captain/brand-shared";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -75,7 +76,7 @@ describe("account-delete-email-shared", () => {
     });
     expect(mail.subject).toBe("Dein Westara-Konto wurde gelöscht");
     expect(mail.html).toContain("westara-mark-128");
-    expect(mail.html).toContain("#E0C04A");
+    expect(mail.html).toContain(WESTARA_EMAIL_LAYOUT.cta);
     expect(mail.html).toContain("Neues Konto eröffnen");
     expect(mail.html).toContain("Family-Tarif");
     expect(mail.html).toContain("verbunden und manuell");

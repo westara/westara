@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { ExternalLink, Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -10,6 +10,7 @@ import { MoneyAmountField } from "@/components/captain/money-amount-field";
 import { ProfileSectionCard } from "@/components/captain/profile-section-card";
 import { Button } from "@/components/ui/button";
 import { FormattedAmount } from "@/components/ui/formatted-amount";
+import { useAppLegalPageHrefs } from "@/hooks/use-app-legal-hrefs";
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
@@ -23,6 +24,7 @@ import {
   SUPPORT_AMOUNTS,
   supportEurosToCents,
 } from "@/lib/billing/support-amount-shared";
+import { WESTARA_SOURCE_CODE_URL } from "@/lib/captain/about/westara-about-shared";
 import { parseBudgetMoneyInput } from "@/lib/captain/budget/budget-money-input-shared";
 import { formatDateTime, formatEur } from "@/lib/captain/core/formatters";
 import { toast } from "@/lib/captain/toast/captain-toast";
@@ -200,18 +202,23 @@ function SupportGiftColumn({
 
 function SupporterBadge({
   tier,
+  labelRecurring,
+  labelOneTime,
 }: {
   tier: SupportPanelSnapshot["supporterTier"];
+  labelRecurring: string;
+  labelOneTime: string;
 }) {
   if (tier === "none") return null;
   return (
     <span className="captain-type-meta text-[var(--captain-gold-dim)]">
-      {tier === "recurring" ? "Recurring supporter" : "Supporter"}
+      {tier === "recurring" ? labelRecurring : labelOneTime}
     </span>
   );
 }
 
 export function SupportPanel() {
+  const { imprintHref } = useAppLegalPageHrefs();
   const formatLocale = useFormatLocale();
   const tError = useTranslations("common.error");
   const { toastCaptainError, localizeError } = useCaptainErrorToast();
@@ -224,6 +231,7 @@ export function SupportPanel() {
   const [loading, setLoading] = useState(true);
   const [checkoutKind, setCheckoutKind] = useState<DonationKind | null>(null);
   const [portalBusy, setPortalBusy] = useState(false);
+  const tSupport = useTranslations("pages.settingsSupport");
   const tCard = useTranslations("pages.settingsSupport.card");
   const [error, setError] = useState<string | null>(null);
 
@@ -351,19 +359,39 @@ export function SupportPanel() {
     <div className="profile-settings-root fleet-stagger space-y-0">
       <ProfileSectionCard
         id="support-intro"
-        title="Support Westara"
-        description="Running privately means no subscription paywalls. Bitcoin donations are preferred; card support is optional."
+        title={tSupport("intro.title")}
+        description={tSupport("intro.description")}
       >
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <SupporterBadge tier={snapshot.supporterTier} />
-          {snapshot.supporterSince ? (
-            <p className="captain-type-meta text-muted-foreground">
-              Supporting since{" "}
-              <span className="font-medium text-foreground">
-                {formatDateTime(snapshot.supporterSince, formatLocale)}
-              </span>
-            </p>
-          ) : null}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <SupporterBadge
+              tier={snapshot.supporterTier}
+              labelRecurring={tSupport("intro.recurringBadge")}
+              labelOneTime={tSupport("intro.supporterBadge")}
+            />
+            {snapshot.supporterSince ? (
+              <p className="captain-type-meta text-muted-foreground">
+                {tSupport("intro.supportingSince", {
+                  date: formatDateTime(snapshot.supporterSince, formatLocale),
+                })}
+              </p>
+            ) : null}
+          </div>
+          <p
+            data-testid="support-legal-notice"
+            className="captain-type-meta text-muted-foreground text-pretty"
+          >
+            {tSupport("legalNotice")}{" "}
+            <a
+              href={imprintHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="profile-settings-link captain-focus-ring inline-flex items-center gap-1 font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-foreground hover:underline"
+            >
+              {tSupport("imprintLink")}
+              <ExternalLink className="size-3" aria-hidden />
+            </a>
+          </p>
         </div>
       </ProfileSectionCard>
 
@@ -374,18 +402,22 @@ export function SupportPanel() {
       {!snapshot.donationsAvailable ? (
         <ProfileSectionCard
           id="support-unconfigured"
-          title="Donations not configured"
+          title={tSupport("unconfigured.title")}
         >
-          <p className="captain-type-meta text-muted-foreground text-pretty">
-            Set <code className="text-foreground">LIGHTNING_DONATION_URI</code>,{" "}
-            <code className="text-foreground">BTC_DONATION_ADDRESS</code>, or{" "}
-            <code className="text-foreground">LIQUID_DONATION_ADDRESS</code> for
-            Bitcoin QR donations. Optionally enable Stripe with{" "}
-            <code className="text-foreground">
-              DONATION_STRIPE_ENABLED=true
-            </code>
-            .
-          </p>
+          <div className="space-y-3">
+            <p className="captain-type-meta text-muted-foreground text-pretty">
+              {tSupport("unconfigured.description")}
+            </p>
+            <a
+              href={WESTARA_SOURCE_CODE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="profile-settings-link captain-touch captain-focus-ring inline-flex items-center gap-1.5 captain-type-meta font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-foreground hover:underline"
+            >
+              {tSupport("unconfigured.sourceLink")}
+              <ExternalLink className="size-3.5" aria-hidden />
+            </a>
+          </div>
         </ProfileSectionCard>
       ) : null}
 
@@ -443,11 +475,7 @@ export function SupportPanel() {
 
       {snapshot.stripeDonationsEnabled && !snapshot.isOwner ? (
         <p className="captain-type-meta pt-2 text-muted-foreground text-pretty">
-          Only the household owner can initiate Stripe donations for{" "}
-          <span className="font-medium text-foreground">
-            {snapshot.householdName}
-          </span>
-          . Bitcoin QR donations above work for anyone with a wallet.
+          {tSupport("ownerOnlyStripe", { household: snapshot.householdName })}
         </p>
       ) : null}
 
@@ -455,9 +483,7 @@ export function SupportPanel() {
       snapshot.isOwner &&
       !snapshot.stripeConfigured ? (
         <p className="captain-type-meta pt-2 text-muted-foreground">
-          Stripe card support is optional. Add{" "}
-          <code className="text-foreground">STRIPE_SECRET_KEY</code> to enable
-          checkout. The supporter chooses the amount.
+          {tSupport("stripeNotConfigured")}
         </p>
       ) : null}
     </div>

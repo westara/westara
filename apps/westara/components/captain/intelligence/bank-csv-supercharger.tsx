@@ -12,6 +12,7 @@ import {
 } from "@/components/captain/intelligence/bank-csv-save-panel";
 import { BankCsvStaleCashDialog } from "@/components/captain/intelligence/bank-csv-stale-cash-dialog";
 import { BankCsvUploadPanel } from "@/components/captain/intelligence/bank-csv-upload-panel";
+import { BankImportSavedPanel } from "@/components/captain/intelligence/bank-import-saved-panel";
 import { PlanUpgradeRescueCard } from "@/components/captain/plan-upgrade-rescue-card";
 import {
   type UseBankCsvImportOptions,
@@ -21,6 +22,10 @@ import {
 export type BankCsvSuperchargerProps = UseBankCsvImportOptions & {
   /** Skip outer card chrome when nested in Budget AI page */
   embedded?: boolean;
+  /** Leaves the sheet from its last page. */
+  onClose?: () => void;
+  /** After the save: a balance was typed, or contracts were found. */
+  onBalanceSaved?: () => void;
   /** Chosen file name, for the sheet header. */
   onSourceFileName?: (name: string | null) => void;
 };
@@ -28,10 +33,15 @@ export type BankCsvSuperchargerProps = UseBankCsvImportOptions & {
 export function BankCsvSupercharger({
   embedded = false,
   onSourceFileName,
+  onClose,
+  onBalanceSaved,
   ...importOptions
 }: BankCsvSuperchargerProps) {
   const inModal = importOptions.inModal === true;
-  const { fileRef, ...imp } = useBankCsvImport(importOptions);
+  const { fileRef, ...imp } = useBankCsvImport({
+    ...importOptions,
+    onContractsFound: onBalanceSaved,
+  });
   useEffect(() => {
     onSourceFileName?.(imp.sourceFileName);
   }, [imp.sourceFileName, onSourceFileName]);
@@ -42,6 +52,21 @@ export function BankCsvSupercharger({
       ? "space-y-4"
       : "fleet-command-panel space-y-5 rounded-xl border border-border/70 bg-card p-4 shadow-sm sm:p-5"
     : "space-y-4 rounded-xl border border-border/70 bg-card p-4 shadow-sm";
+
+  // Once saved, the import is over: only the result is left on screen.
+  if (imp.savedImport) {
+    return (
+      <div className={rootClass}>
+        <BankImportSavedPanel
+          imp={imp}
+          saved={imp.savedImport}
+          onClose={onClose}
+          onChromeChange={importOptions.onModalSaveChromeChange}
+          onBalanceSaved={onBalanceSaved}
+        />
+      </div>
+    );
+  }
 
   const panelTitle = embedded ? copy.embeddedTitle : copy.title;
   const panelHint = embedded ? copy.embeddedHint : copy.subtitle;
@@ -81,8 +106,10 @@ export function BankCsvSupercharger({
         aria-label={copy.uploadAria}
         className="sr-only"
         onChange={(e) => {
-          const list = e.target.files;
-          if (list?.length) void imp.handleFiles(list);
+          const picked = Array.from(e.target.files ?? []);
+          // Same file again must count as a new choice.
+          e.target.value = "";
+          if (picked.length > 0) void imp.handleFiles(picked);
         }}
       />
 
@@ -98,7 +125,7 @@ export function BankCsvSupercharger({
         inModal={inModal}
         showStepLabel={!inModal && !imp.result && !imp.parseSummary}
         destination={
-          imp.result && imp.parseSummary && !imp.parseError ? (
+          imp.result && imp.parseSummary && !imp.readProblems ? (
             <BankCsvAccountDestination imp={imp} />
           ) : null
         }

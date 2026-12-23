@@ -8,6 +8,7 @@ import {
   buildWestaraEmailDocumentHtml,
   buildWestaraEmailHeadlineHtml,
   escapeEmailHtml,
+  WESTARA_EMAIL_LAYOUT,
   WESTARA_EMAIL_STYLE,
 } from "@captain/brand-shared";
 
@@ -34,8 +35,8 @@ export function buildContractNoticeEmailCopy(input: {
       const border =
         index === lines.length - 1
           ? "none"
-          : "1px solid rgba(15, 23, 42, 0.08)";
-      return `<tr><td style="padding:12px 0;border-bottom:${border};">${escapeEmailHtml(name)}</td></tr>`;
+          : `1px solid ${WESTARA_EMAIL_LAYOUT.hairline}`;
+      return `<tr><td class="wst-row" style="padding:12px 0;border-bottom:${border};">${escapeEmailHtml(name)}</td></tr>`;
     })
     .join("");
 

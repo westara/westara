@@ -1,3 +1,4 @@
+import { countNewContactInquiries } from "@/lib/ops/contact-inbox";
 import {
   getOpsFeedbackReplyCounts,
   getOpsFeedbackSlaSummary,
@@ -40,7 +41,7 @@ export async function GET(req: Request) {
     : undefined;
 
   try {
-    const [entries, sla, replyCounts] = await Promise.all([
+    const [entries, sla, replyCounts, contactNewCount] = await Promise.all([
       searchOpsFeedback({
         q: parsed.data.q,
         status: parsed.data.status,
@@ -58,12 +59,14 @@ export async function GET(req: Request) {
       }),
       getOpsFeedbackSlaSummary(),
       getOpsFeedbackReplyCounts(),
+      countNewContactInquiries(),
     ]);
 
     return Response.json({
       entries,
       sla,
       replyCounts,
+      contactNewCount,
       retention: {
         cleanupLastRunAt: null,
         cleanupJob: false,

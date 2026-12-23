@@ -4,21 +4,23 @@ import type { ShowcaseClose } from "./showcase-live-marks";
 import { SHOWCASE_PEOPLE } from "./showcase-tenant-config";
 import { buildShowcasePlan } from "./showcase-tenant-plan";
 import {
+  computeShowcaseCurveRealism,
   replayShowcaseSnapshots,
   SHOWCASE_MAX_DAILY_JUMP_PCT,
+  showcaseCurveRealismProblems,
   showcaseDailyTapeProblems,
   showcaseHouseholdDaily,
   showcaseReplayDates,
 } from "./showcase-tenant-replay";
 
-const NOW = new Date("2026-11-05T10:00:00.000Z");
-const TODAY = "2026-11-05";
+const NOW = new Date("2027-01-05T10:00:00.000Z");
+const TODAY = "2027-01-05";
 
 function syntheticCloses(
   plan: ReturnType<typeof buildShowcasePlan>,
 ): Map<string, ShowcaseClose[]> {
   const out = new Map<string, ShowcaseClose[]>();
-  const dates = showcaseReplayDates("2025-11-01", TODAY);
+  const dates = showcaseReplayDates("2025-12-31", TODAY);
   plan.holdings.forEach((holding, n) => {
     if (holding.quoteMode === "statement") return;
     const key = priceHistoryStorageSymbol(holding);
@@ -69,7 +71,7 @@ describe("showcase daily replay", () => {
           )
           .map((row) => row.date),
       ),
-    ].filter((date) => date <= "2026-10-31");
+    ].filter((date) => date <= "2026-12-31");
     expect(salaryDates.length).toBeGreaterThanOrEqual(12);
     const cashOn = new Map<string, number>();
     for (const row of plan.snapshots)
@@ -108,7 +110,7 @@ describe("showcase daily replay", () => {
     ).toEqual([]);
   });
 
-  it("ends on the book marks, keeps the 325k identity, and reruns the same", () => {
+  it("ends on the book marks, keeps the 206k identity, and reruns the same", () => {
     let book = 0;
     for (const row of plan.holdings) book += row.valueCents;
     for (const row of plan.accounts) {
@@ -116,10 +118,27 @@ describe("showcase daily replay", () => {
         book += row.endingCents ?? 0;
     }
     const clockDay =
-      tape.find((row) => row.date === "2026-10-31")?.totalCents ?? 0;
+      tape.find((row) => row.date === "2026-12-31")?.totalCents ?? 0;
     expect(Math.abs(clockDay - book) / book).toBeLessThan(0.01);
-    expect(plan.netWorthCents).toBe(32_500_000);
+    expect(plan.netWorthCents).toBe(20_600_000);
     expect(buildShowcasePlan(NOW).snapshots).toEqual(plan.snapshots);
+  });
+
+  it("enforces curve realism, regular monthly income, and irregular spending", () => {
+    const metrics = computeShowcaseCurveRealism(plan);
+    expect(showcaseCurveRealismProblems(plan)).toEqual([]);
+    expect(metrics.meanAdjacentMonthDeltaCorr).toBeLessThanOrEqual(0.3);
+    expect(metrics.medianAdjacentMonthDeltaCorr).toBeLessThanOrEqual(0.35);
+    expect(metrics.maxUnexplainedDailyJumpPct).toBeLessThanOrEqual(3.0);
+    expect(metrics.exactRepeatMonthPairs).toBe(0);
+    expect(metrics.negativeMonthsCount).toBeGreaterThanOrEqual(3);
+    // Income stays very regular (CV === 0), while spending is clearly irregular.
+    expect(metrics.recurringIncomeMonthlyCv).toBe(0);
+    expect(metrics.monthlySpendCv).toBeGreaterThanOrEqual(0.12);
+    expect(
+      metrics.monthlySpendMaxCents / metrics.monthlySpendMinCents,
+    ).toBeGreaterThanOrEqual(1.4);
+    expect(metrics.skippingCategoriesCount).toBeGreaterThanOrEqual(4);
   });
 
   it("puts writer-gated rows under a non-viewer owner", () => {

@@ -16,6 +16,7 @@ import {
   platformRuntimeSettingsEqual,
   referralRewardsEnvHardOff,
   resolveBtcpayEnabled,
+  resolveDataExportRestoreEnabled,
   resolveNumberPolicy,
   resolveOptionalPositiveNumber,
   resolvePlatformEsploraBaseUrl,
@@ -587,15 +588,22 @@ describe("resolvePlatformEsploraBaseUrl / source", () => {
     expect(r.ignoredPriority).toBe("env");
   });
 
-  it("allows http env when allowHttpEnv (sovereign/dev)", () => {
-    // Still SSRF-blocked for loopback even with allowHttp
+  it("allows http and local/LAN env when allowHttpEnv (sovereign/dev), while still blocking cloud metadata", () => {
     const loop = resolvePlatformEsploraResolution({
       dbValue: null,
       envRaw: "http://127.0.0.1:3000/api",
       allowHttpEnv: true,
     });
-    expect(loop.source).toBe("default");
-    expect(loop.ignoredPriority).toBe("env");
+    expect(loop.source).toBe("env");
+    expect(loop.baseUrl).toBe("http://127.0.0.1:3000/api");
+
+    const metadata = resolvePlatformEsploraResolution({
+      dbValue: null,
+      envRaw: "http://169.254.169.254/latest/meta-data",
+      allowHttpEnv: true,
+    });
+    expect(metadata.source).toBe("default");
+    expect(metadata.ignoredPriority).toBe("env");
   });
 
   it("reports corrupt Ops override and falls through to env", () => {
@@ -768,5 +776,75 @@ describe("platformRuntimeSettingsEqual", () => {
     const b = emptyPlatformRuntimeSettings();
     b.flags.enablePlatformGrok = true;
     expect(platformRuntimeSettingsEqual(a, b)).toBe(false);
+  });
+});
+
+describe("resolveDataExportRestoreEnabled", () => {
+  it("stays gated on Ops flag in SaaS mode", () => {
+    expect(
+      resolveDataExportRestoreEnabled({
+        flags: { dataExportRestore: null },
+        deploymentIsSovereign: false,
+        envRaw: "true",
+      }),
+    ).toBe(false);
+    expect(
+      resolveDataExportRestoreEnabled({
+        flags: { dataExportRestore: true },
+        deploymentIsSovereign: false,
+      }),
+    ).toBe(true);
+  });
+
+  it("defaults on in sovereign mode unless disabled via env", () => {
+    expect(
+      resolveDataExportRestoreEnabled({
+        flags: { dataExportRestore: null },
+        deploymentIsSovereign: true,
+      }),
+    ).toBe(true);
+    expect(
+      resolveDataExportRestoreEnabled({
+        flags: { dataExportRestore: null },
+        deploymentIsSovereign: true,
+        envRaw: "false",
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("resolvePlatformEsploraResolution sovereign LAN hosts", () => {
+  it("accepts LAN IP and .local Esplora URLs when allowHttpEnv is true", () => {
+    expect(
+      resolvePlatformEsploraResolution({
+        envRaw: "http://192.168.1.50:3006/api",
+        dbValue: null,
+        allowHttpEnv: true,
+      }),
+    ).toMatchObject({
+      baseUrl: "http://192.168.1.50:3006/api",
+      source: "env",
+    });
+
+    expect(
+      resolvePlatformEsploraResolution({
+        envRaw: "https://mempool.local/api/",
+        dbValue: null,
+        allowHttpEnv: true,
+      }),
+    ).toMatchObject({
+      baseUrl: "https://mempool.local/api",
+      source: "env",
+    });
+  });
+
+  it("still rejects private LAN Esplora URLs when allowHttpEnv is false (SaaS)", () => {
+    const res = resolvePlatformEsploraResolution({
+      envRaw: "https://192.168.1.50:3006/api",
+      dbValue: null,
+      allowHttpEnv: false,
+    });
+    expect(res.source).toBe("default");
+    expect(res.ignoredPriority).toBe("env");
   });
 });

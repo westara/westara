@@ -49,14 +49,14 @@
       "emailNotVerified": "Potwierdź e-mail przed zalogowaniem. Sprawdź skrzynkę albo poproś o nowy link.",
       "emailNotVerifiedCta": "Otwórz stronę potwierdzenia / wyślij e-mail ponownie",
       "rateLimited": "Zbyt wiele prób. Poczekaj kilka minut i spróbuj ponownie.",
-      "verification": "Ten link do logowania jest nieprawidłowy albo został już użyty. Poproś o nowy, potem stuknij przycisk w e-mailu.",
+      "verification": "Ten link wygasł albo został już użyty. Chętnie wyślemy Ci nowy.",
       "emailSignin": "Nie udało się wysłać e-maila do logowania. Spróbuj za chwilę.",
       "accessDenied": "Logowanie nie zostało dozwolone dla tego konta.",
       "configuration": "Coś poszło nie tak po naszej stronie. Spróbuj później.",
       "signInFailed": "Logowanie nieudane. Spróbuj ponownie.",
       "couldNotCreateAccount": "Nie udało się utworzyć konta",
       "turnstileRequired": "Dokończ kontrolę weryfikacji i spróbuj ponownie.",
-      "turnstileFailed": "Weryfikacja nieudana. Dokończ kontrolę ponownie."
+      "turnstileFailed": "Nie udało się. Spróbuj ponownie."
     },
     "login": {
       "forgotPassword": "Nie pamiętasz hasła?",
@@ -265,7 +265,7 @@
       "verificationFailed": "Ten link wygasł albo jest nieprawidłowy. Poproś o nowy poniżej.",
       "resendFailed": "Nie udało się wysłać teraz. Poczekaj chwilę i spróbuj ponownie.",
       "emailSent": "Jeśli mamy ten adres, nowy e-mail jest w drodze",
-      "missingEmail": "Otwórz link potwierdzenia z e-maila — zawiera Twój adres",
+      "missingEmail": "Ten link jest niepełny. Otwórz go ponownie z e-maila.",
       "missingEmailHint": "Nie masz linku pod ręką? Wróć do logowania albo utwórz konto, jeśli jeszcze nie masz konta",
       "goSignUp": "Utwórz konto",
       "confirmCta": "Potwierdź e-mail",
@@ -515,7 +515,7 @@
           "jobTitle": "Jedna osoba",
           "priceLine": "12,99 €/mies. · 99 €/rok",
           "priceFallback": "12,99 €/mies. · 99 €/rok",
-          "yearlySavingsLabel": "Oszczędź 36 % rocznie",
+          "yearlySavingsLabel": "Oszczędź 36 % rocznie",
           "description": "Więcej inwestycji, import bankowy z AI i pomoc w czacie — tylko jedna osoba — bez zaproszeń",
           "badge": "Z AI",
           "cta": "Wypróbuj za darmo",
@@ -536,7 +536,7 @@
           "jobTitle": "Udostępnij dostęp innym",
           "priceLine": "17,99 €/mies. · 139 €/rok",
           "priceFallback": "17,99 €/mies. · 139 €/rok",
-          "yearlySavingsLabel": "Oszczędź 35 % rocznie",
+          "yearlySavingsLabel": "Oszczędź 35 % rocznie",
           "description": "Do sześciu osób z własnym logowaniem i wspólnym porannym przeglądem. Ja / osoba / Wszyscy to filtr, a nie jedna wspólna księga",
           "badge": "Wspólny dostęp",
           "cta": "Wybierz Rodzinę",
@@ -602,7 +602,7 @@
       "inviteEmailLabel": "E-mail zaproszenia",
       "errors": {
         "missingToken": "Ten link zaproszenia wygląda na niekompletny.",
-        "notFound": "Nie znaleziono zaproszenia.",
+        "notFound": "To zaproszenie nie jest już ważne. Poproś osobę zapraszającą o nowe.",
         "expired": "To zaproszenie wygasło. Poproś osobę, która Cię zaprosiła, o nowe.",
         "acceptFailed": "Nie udało się przyjąć zaproszenia."
       },
@@ -640,7 +640,64 @@
       "alreadySetUp": "Już skonfigurowane?",
       "errors": {
         "invalidInput": "Sprawdź dane i spróbuj ponownie",
-        "setupFailed": "Konfiguracja nieudana — spróbuj ponownie"
+        "setupFailed": "Konfiguracja nieudana — spróbuj ponownie",
+        "passwordMismatch": "Hasła nie są takie same.",
+        "setupTokenRequired": "Wpisz kod konfiguracji tego serwera."
+      },
+      "confirmPasswordLabel": "Potwierdź hasło",
+      "currencyLabel": "Główna waluta",
+      "setupTokenLabel": "Kod konfiguracji"
+    },
+    "stage": {
+      "offer": {
+        "aria": "Co otrzymujesz",
+        "headline": "{days} dni <em>za darmo.</em>",
+        "lead": "Bez danych płatniczych. Kończy się samo.",
+        "todayTitle": "Dziś",
+        "todayBody": "Solo jest otwarte: majątek, budżet domowy, umowy i AI.",
+        "endTitle": "Po {days} dniach",
+        "endBody": "Automatycznie przechodzisz na plan Za darmo: 0 €, bez abonamentu.",
+        "anytimeTitle": "W każdej chwili",
+        "anytimeBody": "Wyeksportuj dane lub usuń konto."
+      },
+      "brand": {
+        "aria": "O aplikacji Westara",
+        "headline": "Wiedz, na czym <em>stoisz.</em>",
+        "lead": "Majątek i budżet domowy w jednym miejscu.",
+        "netWorth": "Wartość netto",
+        "sample": "Przykładowe dane"
+      },
+      "signUp": {
+        "sub": "Tylko Twój e-mail. Bez hasła.",
+        "terms": "Tworząc konto, akceptujesz nasz <terms>regulamin</terms>. Jak przetwarzamy dane, wyjaśnia <privacy>polityka prywatności</privacy>.",
+        "inviteCode": "Wpisz kod zaproszenia"
+      },
+      "inbox": {
+        "title": "Sprawdź <em>pocztę.</em>",
+        "sent": "Wysłaliśmy Ci link. Jedno kliknięcie i gotowe.",
+        "setPassword": "Potem możesz ustawić nowe hasło.",
+        "spam": "Nic nie przyszło? Zajrzyj do spamu.",
+        "openProvider": "Otwórz {provider}",
+        "changeEmail": "Inny adres e-mail",
+        "resend": "Wyślij ponownie",
+        "resendIn": "Wyślij ponownie za {seconds} s"
+      },
+      "login": {
+        "title": "Witaj <em>ponownie.</em>",
+        "linkInstead": "Wyślij mi link zamiast hasła",
+        "linkTitle": "Zaloguj się <em>linkiem.</em>",
+        "linkSub": "Wyślemy Ci link. Jedno kliknięcie i gotowe.",
+        "forgotTitle": "Nie pamiętasz <em>hasła?</em>",
+        "forgotSub": "Wyślemy Ci link. Potem możesz ustawić nowe hasło.",
+        "sendLink": "Wyślij link",
+        "usePassword": "Zaloguj się hasłem",
+        "noEmailRecoveryHint": "Wysyłka e-mail nie jest skonfigurowana na tym serwerze. Aby zresetować hasło, skontaktuj się z administratorem lub użyj akcji odzyskiwania."
+      },
+      "confirm": {
+        "newTitle": "Prawie <em>gotowe.</em>",
+        "newCta": "Otwórz moje konto",
+        "invalidTitle": "Ten link <em>już nie działa.</em>",
+        "newLink": "Wyślij nowy link"
       }
     }
   }

@@ -12,6 +12,7 @@ import {
   userFeedback,
 } from "@/lib/db/schema";
 import { buildOpsBillingIntegrationReport } from "@/lib/ops/billing-integration";
+import { loadOpsContractDigestCounts } from "@/lib/ops/contract-requests-ops";
 import { isExcludedFromRealMetrics } from "@/lib/ops/fixture-tenant-shared";
 import { getOpsImportStats } from "@/lib/ops/import-stats";
 import { buildOpsInfraHealthReport } from "@/lib/ops/infra-health";
@@ -31,6 +32,7 @@ import {
 } from "@/lib/ops/ops-cockpit-shared";
 import { loadOpsConnectActivationCounts } from "@/lib/ops/ops-connect-activation";
 import type { OpsCockpitEarlyAccessPulse } from "@/lib/ops/ops-early-access-pulse-shared";
+import { loadOpsSupportDigestCounts } from "@/lib/ops/ops-support";
 import { buildOpsPlatformHealthReport } from "@/lib/ops/platform-health";
 import { deriveSentryOpsStatus } from "@/lib/ops/sentry-ops-shared";
 import type { OpsPermission } from "@/lib/ops/staff-permissions-shared";
@@ -262,7 +264,8 @@ export async function buildOpsCockpitReport(
   permissions: Iterable<OpsPermission>,
 ): Promise<OpsCockpitReport> {
   const sections = sectionsFromPermissions(permissions);
-  const generatedAt = new Date().toISOString();
+  const now = new Date();
+  const generatedAt = now.toISOString();
 
   const platformPromise = sections.platform
     ? buildOpsPlatformHealthReport()
@@ -279,8 +282,14 @@ export async function buildOpsCockpitReport(
   const tenantsPromise = sections.tenants
     ? loadTenantPulse()
     : Promise.resolve(null);
+  const supportPromise = sections.support
+    ? loadOpsSupportDigestCounts(now).catch(() => null)
+    : Promise.resolve(null);
   const feedbackPromise = sections.feedback
     ? loadFeedbackPulse()
+    : Promise.resolve(null);
+  const contractsPromise = sections.contracts
+    ? loadOpsContractDigestCounts(now).catch(() => null)
     : Promise.resolve(null);
   // Fail-soft: rails snapshot must not take down Cockpit for billing staff.
   const billingPromise = sections.billing
@@ -297,7 +306,9 @@ export async function buildOpsCockpitReport(
     paymentInfra,
     merchantLogos,
     tenants,
+    supportCounts,
     feedback,
+    contracts,
     billingReport,
     earlyAccess,
   ] = await Promise.all([
@@ -306,10 +317,21 @@ export async function buildOpsCockpitReport(
     paymentInfraPromise,
     merchantLogosPromise,
     tenantsPromise,
+    supportPromise,
     feedbackPromise,
+    contractsPromise,
     billingPromise,
     earlyAccessPromise,
   ]);
+
+  const support = supportCounts
+    ? {
+        ticketsDue: supportCounts.due,
+        ticketsOpen: supportCounts.open,
+        ticketsUrgent: supportCounts.urgent,
+        ticketsPrivacy: supportCounts.privacy,
+      }
+    : null;
 
   const billing = billingReport
     ? buildBillingPulse({
@@ -361,6 +383,8 @@ export async function buildOpsCockpitReport(
     stack,
     jobs,
     feedback,
+    support,
+    contracts,
     earlyAccess,
   });
 
@@ -384,7 +408,9 @@ export async function buildOpsCockpitReport(
     jobs,
     attention,
     tenants,
+    support,
     feedback,
+    contracts,
     billing,
     earlyAccess,
     reconciliation: platform?.reconciliation

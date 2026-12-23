@@ -9,6 +9,7 @@ import { isAskProtectedPlaceholderLabel } from "@/lib/captain/ai/ask-art9-catego
 import type {
   BankCsvFormat,
   BankStatementMeta,
+  ParseBankCsvResult,
   ParsedBankTransaction,
 } from "@/lib/captain/ai/bank-csv-parsers";
 import {
@@ -20,6 +21,7 @@ import {
   deriveBankCsvAnalysisPeriod,
   formatBankTransactionPeriodLabel,
 } from "@/lib/captain/ai/bank-csv-periods-shared";
+import type { BankCsvPrintedBalance } from "@/lib/captain/ai/bank-csv-printed-balance-shared";
 import {
   BANK_CSV_SLOT_MATCH_TEXT_MAX,
   type BankCsvAnalyzeRequest,
@@ -762,6 +764,16 @@ export type BankStatementSummary = {
   /** Servicer bank name when present. */
   institutionName: string | null;
   multiStatement: boolean;
+  /** Balance the bank printed in the file, with its own day. */
+  printedBalance: BankCsvPrintedBalance | null;
+  /** Lines of the file that are not in the import, by reason. */
+  leftOut: BankStatementLeftOut;
+};
+
+export type BankStatementLeftOut = {
+  unread: number;
+  pending: number;
+  otherList: number;
 };
 
 /**
@@ -843,6 +855,11 @@ export function buildBankStatementSummary(
   options?: {
     statement?: BankStatementMeta | null;
     multiStatement?: boolean;
+    leftOut?: Pick<
+      ParseBankCsvResult,
+      "unreadRowCount" | "pendingRowCount" | "otherListRowCount"
+    >;
+    printedBalance?: BankCsvPrintedBalance | null;
   },
 ): BankStatementSummary {
   const txCount = transactions.length;
@@ -911,5 +928,11 @@ export function buildBankStatementSummary(
     accountName: options?.statement?.accountName ?? null,
     institutionName: options?.statement?.institutionName ?? null,
     multiStatement: options?.multiStatement === true,
+    printedBalance: options?.printedBalance ?? null,
+    leftOut: {
+      unread: options?.leftOut?.unreadRowCount ?? 0,
+      pending: options?.leftOut?.pendingRowCount ?? 0,
+      otherList: options?.leftOut?.otherListRowCount ?? 0,
+    },
   };
 }

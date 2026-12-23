@@ -7,9 +7,9 @@ import {
   buildWestaraEmailDocumentHtml,
   buildWestaraEmailHeadlineHtml,
   buildWestaraEmailParagraphHtml,
+  buildWestaraEmailQuoteHtml,
   escapeEmailAttr,
   escapeEmailHtml,
-  WESTARA_BRAND,
   WESTARA_EMAIL_LAYOUT,
   WESTARA_EMAIL_STYLE,
 } from "@captain/brand-shared";
@@ -60,10 +60,6 @@ function confirmationCopy(locale: ContactLocale): ConfirmationCopy {
   };
 }
 
-function quoteHtml(label: string, preview: string): string {
-  return `<p style="${WESTARA_EMAIL_STYLE.section}">${escapeEmailHtml(label)}</p><blockquote style="margin:0;padding:14px 16px;border-left:3px solid ${WESTARA_BRAND.goldCta};background:${WESTARA_EMAIL_LAYOUT.canvas};color:${WESTARA_EMAIL_LAYOUT.ink};font-family:${WESTARA_EMAIL_LAYOUT.fontFamily};font-size:14px;line-height:1.55;text-align:left;">${escapeEmailHtml(preview)}</blockquote>`;
-}
-
 export function buildContactConfirmationEmail(input: {
   assetOrigin: string;
   locale: ContactLocale;
@@ -77,7 +73,7 @@ export function buildContactConfirmationEmail(input: {
     align: "center",
     preheader: copy.body,
     legalFooterHtml: input.legalFooterHtml,
-    bodyHtml: `${buildWestaraEmailHeadlineHtml(copy.headline)}${buildWestaraEmailParagraphHtml(escapeEmailHtml(copy.body))}${quoteHtml(copy.quotedLabel, preview)}`,
+    bodyHtml: `${buildWestaraEmailHeadlineHtml(copy.headline)}${buildWestaraEmailParagraphHtml(escapeEmailHtml(copy.body))}${buildWestaraEmailQuoteHtml(copy.quotedLabel, preview)}`,
   });
   const text = [
     copy.headline,
@@ -140,7 +136,7 @@ export function buildContactReplyEmail(input: {
     align: "left",
     preheader: reply.slice(0, 140),
     legalFooterHtml: input.legalFooterHtml,
-    bodyHtml: `${buildWestaraEmailParagraphHtml(escapeEmailHtml(frame.hello))}${buildWestaraEmailParagraphHtml(escapeEmailHtml(reply))}${quoteHtml(frame.quotedLabel, original)}<p style="${WESTARA_EMAIL_STYLE.whisper}">${escapeEmailHtml(frame.signoff)}</p>`,
+    bodyHtml: `${buildWestaraEmailParagraphHtml(escapeEmailHtml(frame.hello))}${buildWestaraEmailParagraphHtml(escapeEmailHtml(reply))}${buildWestaraEmailQuoteHtml(frame.quotedLabel, original)}<p style="${WESTARA_EMAIL_STYLE.whisper}">${escapeEmailHtml(frame.signoff)}</p>`,
   });
   const text = [
     frame.hello,
@@ -215,7 +211,7 @@ export function buildContactStaffAlertEmail(input: {
     legalFooterHtml: input.legalFooterHtml,
     bodyHtml: `
 <p style="${WESTARA_EMAIL_STYLE.headline}">${escapeEmailHtml(subject)}</p>
-<p style="${WESTARA_EMAIL_STYLE.body}">${escapeEmailHtml(input.name)} · <a href="mailto:${escapeEmailAttr(input.email)}" style="color:${WESTARA_EMAIL_LAYOUT.navy};">${escapeEmailHtml(input.email)}</a></p>
+<p style="${WESTARA_EMAIL_STYLE.body}">${escapeEmailHtml(input.name)} · <a href="mailto:${escapeEmailAttr(input.email)}" style="color:${WESTARA_EMAIL_LAYOUT.link};">${escapeEmailHtml(input.email)}</a></p>
 <p style="${WESTARA_EMAIL_STYLE.whisper}">${escapeEmailHtml(
       [
         `Topic: ${topic}`,
@@ -228,7 +224,7 @@ export function buildContactStaffAlertEmail(input: {
     )}</p>
 <p style="${WESTARA_EMAIL_STYLE.body}">${escapeEmailHtml(preview)}</p>
 ${input.hasScreenshot ? `<p style="${WESTARA_EMAIL_STYLE.whisper}">Includes a screenshot. Open ops to view it.</p>` : ""}
-<p style="${WESTARA_EMAIL_STYLE.body}"><a href="${escapeEmailAttr(opsUrl)}" style="color:${WESTARA_EMAIL_LAYOUT.navy};font-weight:600;">Open in ops</a></p>`,
+<p style="${WESTARA_EMAIL_STYLE.body}"><a href="${escapeEmailAttr(opsUrl)}" style="color:${WESTARA_EMAIL_LAYOUT.link};font-weight:600;">Open in ops</a></p>`,
   });
   return { subject, html, text: lines.join("\n") };
 }

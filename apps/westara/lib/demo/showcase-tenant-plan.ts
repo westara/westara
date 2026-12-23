@@ -1,9 +1,11 @@
 /**
- * Pure Familie Sommer book. No database and no vendor calls.
- * Two builds return the same ids and the same cent amounts.
+ * Pure Familie Sommer book (Showcase Seed v2 — full-year 2026).
+ * No database and no vendor calls. Two builds return the same ids and cents.
+ * Calibrated to the 2026 household benchmark and Showcase Coverage Matrix:
+ * regular monthly income, irregular variable & seasonal spending, trading-day
+ * market noise, approved DE/EU bank & merchant labels (no real logos),
+ * small watch-only BTC/XBT sleeve (no trading), opt-in Sachwerte, and seeded /reports/aum.
  */
-
-import { XBT_MANUAL_FOOTNOTE_KEY } from "@/lib/captain/pricing/xbt-live-shared";
 
 import {
   SHOWCASE,
@@ -16,18 +18,18 @@ import {
   showcaseSalaryCategory,
 } from "./showcase-tenant-config";
 import { showcaseSavingsGoals } from "./showcase-tenant-goals";
-import { showcaseIbanForStorage } from "./showcase-tenant-iban";
+import { buildShowcaseAccounts } from "./showcase-tenant-plan-accounts";
 import { showcaseJanActivity } from "./showcase-tenant-plan-activity";
 import {
   appendShowcaseBudgetHorizon,
   assertQtyIdentity,
   bookDividendsAndSale,
-  bookExchangeAndXbt,
   bookOpeningLots,
   buildEntries,
   buildRules,
   buildSnapshots,
   buildStatements,
+  buildYearEndAum,
   closeShowcaseOperating,
   memberViewOf,
   rateOf,
@@ -39,10 +41,12 @@ import {
   bookVariable,
   buildContracts,
   contractDue,
+  contractDueDay,
   fixedConsumptionCents,
 } from "./showcase-tenant-plan-flow";
 import {
   allocateCents,
+  businessDay,
   cents,
   dateOn,
   fitQtyPrice,
@@ -57,7 +61,6 @@ import {
   showcaseSectionCounts,
 } from "./showcase-tenant-sleeves";
 import type {
-  ShowcaseAccount,
   ShowcaseBooking,
   ShowcaseHolding,
   ShowcaseLog,
@@ -81,6 +84,7 @@ export type {
   ShowcaseRule,
   ShowcaseSnapshot,
   ShowcaseStatement,
+  ShowcaseYearEndAum,
 } from "./showcase-tenant-types";
 export { SHOWCASE_EMAILS, SHOWCASE_ILLIQUID_TYPES, showcaseFleetSleeve };
 
@@ -103,11 +107,8 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
   const holdingCents = new Map<string, number>(baseValues);
   for (const row of extras) holdingCents.set(row.key, cents(row.specValueEur));
 
-  const sachwerte =
-    cents(SHOWCASE.homeEur) +
-    cents(SHOWCASE.touranEur) +
-    cents(SHOWCASE.ebikeEur) +
-    cents(SHOWCASE.goldEur);
+  // Included Sachwerte only: home + Car 1 (Car 2 and heirloom watch have includeInTotal = false, M-40).
+  const sachwerte = cents(SHOWCASE.homeEur) + cents(SHOWCASE.carMainEur);
   const mortgage = cents(SHOWCASE.mortgageRemainingEur);
   const netWorth = cents(SHOWCASE.netWorthEur);
   const cashAndBauspar = netWorth - sachwerte - holdingsTarget + mortgage;
@@ -117,421 +118,11 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
     cents(SHOWCASE.operatingEur.joint) +
     cents(SHOWCASE.operatingEur.card) +
     cents(SHOWCASE.operatingEur.wallet) +
-    cents(SHOWCASE.operatingEur.walletLena) +
-    cents(SHOWCASE.operatingEur.mia) +
-    cents(SHOWCASE.operatingEur.paul);
+    cents(SHOWCASE.operatingEur.walletLena);
   const savingsPile = cashAndBauspar - operatingSum;
-  const savingsSplit = allocateCents(
-    [
-      { key: "notgroschen", weight: SHOWCASE.savingsWeights.notgroschen },
-      { key: "urlaub", weight: SHOWCASE.savingsWeights.urlaub },
-      { key: "bauspar", weight: SHOWCASE.savingsWeights.bauspar },
-    ],
-    savingsPile,
-  );
+  const savingsSplit = new Map<string, number>([["notgroschen", savingsPile]]);
 
-  const iban = (
-    blz: string,
-    account10: string,
-  ): { last4: string; full: string } => {
-    const stored = showcaseIbanForStorage(blz, account10);
-    return { last4: stored.ibanLast4, full: stored.full };
-  };
-  const sparkasse = (account10: string) =>
-    iban(SHOWCASE.blz.sparkasseNuernberg, account10);
-  const ing = (account10: string) => iban(SHOWCASE.blz.ing, account10);
-  const dkb = (account10: string) => iban(SHOWCASE.blz.dkb, account10);
-  const giroJanIban = sparkasse(SHOWCASE.accountNumbers.giroJan);
-  const giroLenaIban = ing(SHOWCASE.accountNumbers.giroLena);
-  const jointIban = dkb(SHOWCASE.accountNumbers.joint);
-  const notgroschenIban = ing(SHOWCASE.accountNumbers.notgroschen);
-  const miaIban = sparkasse(SHOWCASE.accountNumbers.mia);
-  const paulIban = sparkasse(SHOWCASE.accountNumbers.paul);
-
-  const accounts: ShowcaseAccount[] = [
-    account(
-      "giroJan",
-      "jan",
-      "Girokonto Jan",
-      "bank_cash",
-      "mine",
-      "Jan Sommer",
-      "Sparkasse Nürnberg",
-      null,
-      giroJanIban,
-      false,
-      false,
-      cents(SHOWCASE.operatingEur.giroJan),
-      1,
-    ),
-    account(
-      "giroLena",
-      "lena",
-      "Girokonto Lena",
-      "bank_cash",
-      "mine",
-      "Lena Sommer",
-      "ING",
-      null,
-      giroLenaIban,
-      false,
-      false,
-      cents(SHOWCASE.operatingEur.giroLena),
-      2,
-    ),
-    account(
-      "joint",
-      "jan",
-      "Gemeinschaftskonto Haushalt",
-      "bank_cash",
-      "joint",
-      "Familie Sommer",
-      "DKB",
-      null,
-      jointIban,
-      false,
-      false,
-      cents(SHOWCASE.operatingEur.joint),
-      3,
-    ),
-    account(
-      "notgroschen",
-      "jan",
-      "Tagesgeld Notgroschen",
-      "bank_cash",
-      "joint",
-      "Familie Sommer",
-      "ING",
-      null,
-      notgroschenIban,
-      true,
-      false,
-      savingsSplit.get("notgroschen") ?? 0,
-      4,
-    ),
-    account(
-      "urlaub",
-      "lena",
-      "Tagesgeld Urlaub & Auto",
-      "bank_cash",
-      "mine",
-      "Lena Sommer",
-      "Trade Republic",
-      null,
-      null,
-      true,
-      false,
-      savingsSplit.get("urlaub") ?? 0,
-      5,
-    ),
-    account(
-      "card",
-      "jan",
-      "Kreditkarte DKB Visa",
-      "credit_card",
-      "joint",
-      "Familie Sommer",
-      "DKB",
-      null,
-      null,
-      false,
-      false,
-      cents(SHOWCASE.operatingEur.card),
-      6,
-    ),
-    account(
-      "wallet",
-      "jan",
-      "Portemonnaie Jan",
-      "bank_cash",
-      "mine",
-      "Jan Sommer",
-      null,
-      null,
-      null,
-      false,
-      true,
-      cents(SHOWCASE.operatingEur.wallet),
-      7,
-    ),
-    account(
-      "walletLena",
-      "lena",
-      "Portemonnaie Lena",
-      "bank_cash",
-      "mine",
-      "Lena Sommer",
-      null,
-      null,
-      null,
-      false,
-      true,
-      cents(SHOWCASE.operatingEur.walletLena),
-      8,
-    ),
-    account(
-      "bauspar",
-      "jan",
-      "Bausparvertrag",
-      "bank_cash",
-      "joint",
-      "Familie Sommer",
-      "Schwäbisch Hall",
-      null,
-      null,
-      true,
-      false,
-      savingsSplit.get("bauspar") ?? 0,
-      8,
-    ),
-    account(
-      "miaGiro",
-      "mia",
-      "Jugendkonto Mia",
-      "bank_cash",
-      "mine",
-      "Mia Sommer",
-      "Sparkasse Nürnberg",
-      null,
-      miaIban,
-      false,
-      false,
-      cents(SHOWCASE.operatingEur.mia),
-      9,
-    ),
-    account(
-      "paulSpar",
-      "paul",
-      "Sparbuch Paul",
-      "bank_cash",
-      "mine",
-      "Paul Sommer",
-      "Sparkasse Nürnberg",
-      null,
-      paulIban,
-      true,
-      false,
-      cents(SHOWCASE.operatingEur.paul),
-      10,
-    ),
-    account(
-      "depotJan",
-      "jan",
-      "ING Depot Jan",
-      "bank_portfolio",
-      "mine",
-      "Jan Sommer",
-      "ING",
-      null,
-      null,
-      false,
-      false,
-      null,
-      11,
-    ),
-    account(
-      "depotLena",
-      "lena",
-      "Trade Republic Lena",
-      "bank_portfolio",
-      "mine",
-      "Lena Sommer",
-      "Trade Republic",
-      null,
-      null,
-      false,
-      false,
-      null,
-      12,
-    ),
-    account(
-      "depotJoint",
-      "jan",
-      "Gemeinschaftsdepot",
-      "bank_portfolio",
-      "joint",
-      "Familie Sommer",
-      "ING",
-      null,
-      null,
-      false,
-      false,
-      null,
-      13,
-    ),
-    account(
-      "depotMia",
-      "mia",
-      "Juniordepot Mia",
-      "bank_portfolio",
-      "mine",
-      "Mia Sommer",
-      "comdirect",
-      null,
-      null,
-      false,
-      false,
-      null,
-      14,
-    ),
-    account(
-      "depotPaul",
-      "paul",
-      "comdirect Kinderdepot",
-      "bank_portfolio",
-      "mine",
-      "Paul Sommer",
-      "comdirect",
-      null,
-      null,
-      false,
-      false,
-      null,
-      15,
-    ),
-    account(
-      "btcWallet",
-      "jan",
-      "Bitcoin BTC Wallet",
-      "btc_wallet",
-      "mine",
-      "Jan Sommer",
-      null,
-      "bitcoin",
-      null,
-      false,
-      false,
-      null,
-      16,
-    ),
-    account(
-      "btcExchange",
-      "lena",
-      "Bitcoin Börse",
-      "btc_exchange",
-      "mine",
-      "Lena Sommer",
-      "Trade Republic",
-      null,
-      null,
-      false,
-      false,
-      null,
-      17,
-    ),
-    account(
-      "xbtWallet",
-      "jan",
-      "Bitcoin XBT Wallet",
-      "btc_wallet",
-      "mine",
-      "Jan Sommer",
-      null,
-      "xbt",
-      null,
-      false,
-      false,
-      null,
-      18,
-    ),
-    account(
-      "loan",
-      "jan",
-      "Baufinanzierung Sparkasse",
-      "loan",
-      "joint",
-      "Familie Sommer",
-      "Sparkasse Nürnberg",
-      null,
-      null,
-      false,
-      false,
-      null,
-      19,
-    ),
-    account(
-      "home",
-      "jan",
-      "Eigentumswohnung Fürth",
-      "home",
-      "joint",
-      "Familie Sommer",
-      null,
-      null,
-      null,
-      false,
-      false,
-      null,
-      20,
-    ),
-    account(
-      "touran",
-      "jan",
-      "VW Touran 2021",
-      "vehicle",
-      "joint",
-      "Familie Sommer",
-      "Volkswagen",
-      null,
-      null,
-      false,
-      false,
-      null,
-      21,
-    ),
-    account(
-      "ebike",
-      "lena",
-      "E-Bike Cube",
-      "vehicle",
-      "mine",
-      "Lena Sommer",
-      "Cube",
-      null,
-      null,
-      false,
-      false,
-      null,
-      22,
-    ),
-    account(
-      "gold",
-      "jan",
-      "Goldbarren",
-      "valuable",
-      "joint",
-      "Familie Sommer",
-      null,
-      null,
-      null,
-      false,
-      false,
-      null,
-      23,
-    ),
-  ];
-  // Sort order follows the list above, so no two accounts share a slot.
-  accounts.forEach((row, index) => {
-    row.sortOrder = index + 1;
-  });
-  const home = accounts.find((row) => row.key === "home");
-  const loan = accounts.find((row) => row.key === "loan");
-  if (!home || !loan) throw new Error("Showcase home or loan missing");
-  home.includeInTotal = true;
-  home.yourValueCents = cents(SHOWCASE.homeEur);
-  home.linkedLoanKey = "loan";
-  home.illiquidMeta = { livingSpaceM2: SHOWCASE.homeM2 };
-  loan.remainingPrincipalCents = mortgage;
-  const touran = accounts.find((row) => row.key === "touran");
-  const ebike = accounts.find((row) => row.key === "ebike");
-  const gold = accounts.find((row) => row.key === "gold");
-  if (!touran || !ebike || !gold) throw new Error("Showcase Sachwert missing");
-  touran.includeInTotal = true;
-  touran.yourValueCents = cents(SHOWCASE.touranEur);
-  ebike.includeInTotal = true;
-  ebike.yourValueCents = cents(SHOWCASE.ebikeEur);
-  gold.includeInTotal = true;
-  gold.yourValueCents = cents(SHOWCASE.goldEur);
+  const accounts = buildShowcaseAccounts(savingsSplit, mortgage);
 
   const holdings: ShowcaseHolding[] = SHOWCASE_HOLDING_SEEDS.map((seed) => {
     const value = holdingCents.get(seed.key) ?? 0;
@@ -554,8 +145,7 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
       quantity: priced.qty,
       price: priced.price,
       valueCents: value,
-      // Cent-exact stand-in. The seed replaces qty, price, and cost from stored closes.
-      costCents: Math.round(value * 0.82),
+      costCents: Math.round(value * 0.85),
     };
   });
 
@@ -563,23 +153,36 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
     12 *
       (cents(SHOWCASE.janNetEur) +
         cents(SHOWCASE.lenaNetEur) +
-        2 * cents(SHOWCASE.kindergeldPerChildEur)) +
-    cents(SHOWCASE.janNetEur * SHOWCASE.weihnachtsgeldFactor) +
+        cents(SHOWCASE.kindergeldPerChildEur)) +
+    cents(SHOWCASE.weihnachtsgeldEur) +
+    cents(SHOWCASE.urlaubsgeldEur) +
     cents(SHOWCASE.taxRefundEur) +
     cents(SHOWCASE.dividends.allianzEur) +
     cents(SHOWCASE.dividends.sapEur) +
-    cents(SHOWCASE.dividends.dwsEur) +
-    cents(SHOWCASE.ethSaleProceedsEur) +
-    cents(SHOWCASE.zalandoRefundEur);
+    cents(SHOWCASE.dividends.siemensEur) +
+    cents(SHOWCASE.sapSaleProceedsEur) +
+    cents(SHOWCASE.clothingRefundEur) +
+    cents(SHOWCASE.carTrade.saleProceedsEur);
   const fixedAnnual = fixedConsumptionCents();
   const seasonal =
-    cents(SHOWCASE.seasonal.bookingEur) +
-    cents(SHOWCASE.seasonal.dbEur) +
-    cents(SHOWCASE.seasonal.tuiEur) +
+    cents(SHOWCASE.seasonal.heatingTrueUpEur) +
+    cents(SHOWCASE.seasonal.houseMaintenanceEur) +
+    cents(SHOWCASE.seasonal.springHolidayEur) +
+    cents(SHOWCASE.seasonal.springTrainEur) +
+    cents(SHOWCASE.seasonal.renovationIkeaEur) +
+    cents(SHOWCASE.seasonal.renovationHardwareEur) +
+    cents(SHOWCASE.seasonal.summerBookingEur) +
+    cents(SHOWCASE.seasonal.summerHolidayJulEur) +
+    cents(SHOWCASE.seasonal.summerHolidayAugEur) +
     cents(SHOWCASE.seasonal.holidayFuelEur) +
     cents(SHOWCASE.seasonal.autobahnEur) +
+    cents(SHOWCASE.carTrade.replacementCostEur) +
+    cents(SHOWCASE.seasonal.carRepairEur) +
+    cents(SHOWCASE.seasonal.largerPurchaseEur) +
+    cents(SHOWCASE.seasonal.autumnTripEur) +
     cents(SHOWCASE.seasonal.christmasEur) +
-    cents(SHOWCASE.seasonal.decemberGroceriesExtraEur);
+    cents(SHOWCASE.seasonal.decemberGroceriesExtraEur) +
+    cents(SHOWCASE.seasonal.winterTripEur);
   const variableBase = Object.values(SHOWCASE.variableMonthlyEur).reduce(
     (sum, value) => sum + 12 * cents(value),
     0,
@@ -644,11 +247,16 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
 
   const contracts = buildContracts();
   for (const month of bookMonths) {
+    // Regular fixed-amount monthly inflows on real 2026 German SEPA banking days
+    // (zero amount noise; banks settle payroll on weekdays, not Sat/Sun).
+    const janPayDay =
+      month.key === "2026-02" ? 3 : businessDay(month, 1, "next");
+    const lenaPayDay = businessDay(month, 15, "prev");
+    const kindergeldDay = businessDay(month, 12, "prev");
     push({
       accountKey: "giroJan",
-      // The 1st, before the household transfer and the mortgage, so the Giro stays >= 0.
-      date: dateOn(month, 1),
-      payee: "Gehalt Brückner Technik GmbH",
+      date: dateOn(month, janPayDay),
+      payee: "AlpenTech Systems GmbH",
       cents: cents(SHOWCASE.janNetEur),
       flow: "income",
       category: salaryFullTime,
@@ -657,8 +265,8 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
     });
     push({
       accountKey: "giroLena",
-      date: dateOn(month, 27),
-      payee: "Klinikum Fürth gGmbH",
+      date: dateOn(month, lenaPayDay),
+      payee: "Büro Nord Consult",
       cents: cents(SHOWCASE.lenaNetEur),
       flow: "income",
       category: salaryPartTime,
@@ -667,31 +275,22 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
     });
     push({
       accountKey: "joint",
-      date: dateOn(month, 10),
-      payee: "Familienkasse",
-      cents: 2 * cents(SHOWCASE.kindergeldPerChildEur),
+      date: dateOn(month, kindergeldDay),
+      payee: "Familienkasse Kindergeld",
+      cents: cents(SHOWCASE.kindergeldPerChildEur),
       flow: "income",
       category: "Government Benefits",
       contractKey: null,
       transferPairId: null,
     });
-    if (month.key === "2025-11") {
+
+    // Rare, realistic one-off inflows spread across the year (no May/June pile-up).
+    // Apr: Tax refund (+1,280 €).
+    if (month.key === "2026-04") {
       push({
         accountKey: "giroJan",
-        date: dateOn(month, 1),
-        payee: "Gehalt Brückner Technik GmbH",
-        cents: cents(SHOWCASE.janNetEur * SHOWCASE.weihnachtsgeldFactor),
-        flow: "income",
-        category: salaryFullTime,
-        contractKey: null,
-        transferPairId: null,
-      });
-    }
-    if (month.key === "2026-03") {
-      push({
-        accountKey: "giroJan",
-        date: dateOn(month, 12),
-        payee: "Finanzamt",
+        date: dateOn(month, 14),
+        payee: "Finanzamt Steuererstattung",
         cents: cents(SHOWCASE.taxRefundEur),
         flow: "income",
         category: "Refunds",
@@ -699,33 +298,72 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
         transferPairId: null,
       });
     }
+    // Jun: Urlaubsgeld (+850 € net, on day 25, separated from Lena's day-15 salary).
+    if (month.key === "2026-06") {
+      push({
+        accountKey: "giroJan",
+        date: dateOn(month, 25),
+        payee: "AlpenTech Systems GmbH",
+        cents: cents(SHOWCASE.urlaubsgeldEur),
+        flow: "income",
+        category: salaryFullTime,
+        contractKey: null,
+        transferPairId: null,
+      });
+    }
+    // Nov: Weihnachtsgeld (+1,750 € net).
+    if (month.key === "2026-11") {
+      push({
+        accountKey: "giroJan",
+        date: dateOn(month, 25),
+        payee: "AlpenTech Systems GmbH",
+        cents: cents(SHOWCASE.weihnachtsgeldEur),
+        flow: "income",
+        category: salaryFullTime,
+        contractKey: null,
+        transferPairId: null,
+      });
+    }
+    // Mar: Small Zalando clothing return refund (+45.90 €).
+    if (month.key === "2026-03") {
+      push({
+        accountKey: "card",
+        date: dateOn(month, 19),
+        payee: "Zalando",
+        cents: cents(SHOWCASE.clothingRefundEur),
+        flow: "income",
+        category: "Refunds",
+        contractKey: null,
+        transferPairId: null,
+      });
+    }
+
     pair(
       "giroJan",
       "joint",
       cents(SHOWCASE.jointTransferEur),
-      dateOn(month, 1),
-      "Gemeinschaftskonto",
+      dateOn(month, janPayDay),
+      "Sparkasse Gemeinschaftskonto",
     );
     pair(
       "giroJan",
-      "bauspar",
+      "notgroschen",
       cents(SHOWCASE.bausparMonthlyEur),
       dateOn(month, 2),
-      "Schwäbisch Hall",
+      "ING Tagesgeld Rücklage",
     );
     pair(
       "giroJan",
-      "miaGiro",
+      "depotMia",
       month.month % 2 === 0
         ? cents(SHOWCASE.taschengeld.highEur)
         : cents(SHOWCASE.taschengeld.lowEur),
       dateOn(month, 3),
-      "Taschengeld Mia",
+      "Taschengeld & Junior-Sparen Mia",
     );
-    pair("joint", "paulSpar", cents(40), dateOn(month, 4), "Sparbuch Paul");
     push({
       accountKey: "giroJan",
-      date: dateOn(month, 6),
+      date: dateOn(month, 28),
       payee: "Sparkasse",
       cents: cents(SHOWCASE.accountFeeEur),
       flow: "expense",
@@ -735,9 +373,12 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
     });
     for (const contract of contracts) {
       if (!contractDue(contract, month)) continue;
+      const rawDueDay = contractDueDay(contract);
+      const dueDay =
+        rawDueDay === 1 ? janPayDay : rawDueDay === 15 ? lenaPayDay : rawDueDay;
       push({
         accountKey: contract.accountKey,
-        date: dateOn(month, 6),
+        date: dateOn(month, dueDay),
         payee: contract.name,
         cents: contract.cents,
         flow: "expense",
@@ -754,17 +395,16 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
       );
       if (!seed || seed.sparplanEur <= 0 || seed.sparplanDay <= 0) continue;
       const payer =
-        holding.accountKey === "depotJoint" ||
-        holding.owner === "mia" ||
-        holding.owner === "paul"
+        holding.accountKey === "depotJoint" || holding.owner === "mia"
           ? "joint"
           : holding.owner === "lena"
             ? "giroLena"
             : "giroJan";
+      const brokerLabel = holding.owner === "lena" ? "DKB" : "ING";
       push({
         accountKey: payer,
         date: dateOn(month, seed.sparplanDay),
-        payee: seed.sparplanEur >= 100 ? holding.name : holding.name,
+        payee: `${brokerLabel} Wertpapiersparplan`,
         cents: cents(seed.sparplanEur),
         flow: "expense",
         category: "Account transfer",
@@ -790,7 +430,6 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
   }
 
   bookDividendsAndSale(holdings, push, logbook);
-  bookExchangeAndXbt(holdings, push, logbook);
   bookOpeningLots(holdings, logbook);
 
   const cardSpend = signedOf(bookings, "card");
@@ -804,23 +443,11 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
       row.openingCents = null;
       continue;
     }
-    if (!Object.hasOwn(SHOWCASE.openingCents, row.key)) {
-      throw new Error(`Showcase opening missing for ${row.key}`);
-    }
-    const opening =
-      SHOWCASE.openingCents[row.key as keyof typeof SHOWCASE.openingCents];
     const net = signedOf(bookings, row.key);
-    if (
-      row.key === "giroJan" ||
-      row.key === "giroLena" ||
-      row.key === "joint" ||
-      row.key === "notgroschen"
-    ) {
-      row.endingCents = opening + net;
-    }
-    if (opening + net !== row.endingCents) {
+    const opening = row.endingCents - net;
+    if (opening < 0) {
       throw new Error(
-        `Showcase ${row.key} opening ${opening} plus bookings ${net} is not ${row.endingCents}`,
+        `Showcase opening for ${row.key} is negative (${opening} cents)`,
       );
     }
     if (
@@ -840,9 +467,6 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
 
   for (const row of accounts) {
     if (row.accountType !== "bank_cash") continue;
-    if ((row.openingCents ?? 0) < 0) {
-      throw new Error(`Showcase opening for ${row.key} is ${row.openingCents}`);
-    }
     logbook.push({
       id: sid(`open:${row.key}`),
       owner: row.owner,
@@ -863,6 +487,7 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
   const statements = buildStatements(accounts, bookings);
   const goals = showcaseSavingsGoals();
   const snapshots = buildSnapshots(accounts, holdings, bookings, logbook);
+  const yearEndAum = buildYearEndAum(snapshots);
   const savingsRate = rateOf(bookings);
   if (savingsRate < 0.12 || savingsRate > 0.2) {
     throw new Error(`Showcase savings rate ${savingsRate} is outside 12–20%`);
@@ -895,21 +520,22 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
     threshold: row.threshold,
   }));
   const counts = {
-    users: 4,
+    users: people.length,
     households: 1,
     accounts: accounts.length,
+    ...showcaseSectionCounts(accounts, holdings),
+    holdings: holdings.length,
+    transactions: logbook.length,
+    contracts: contracts.length,
+    budget_transactions: bookings.length,
+    budget_entries: entries.length,
+    budget_rules: rules.length,
+    account_statements: statements.length,
+    aum_snapshots: snapshots.length,
+    year_end_aum: yearEndAum.length,
     watchlist: watchlist.length,
     alerts: alerts.length,
-    holdings: holdings.length,
-    ...showcaseSectionCounts(accounts, holdings),
-    transactions: logbook.length,
-    budget_entries: entries.length,
-    budget_transactions: bookings.length,
-    budget_rules: rules.length,
-    contracts: contracts.length,
     cash_wallet_links: cashLinks.length,
-    statements: statements.length,
-    aum_snapshots: snapshots.length,
     goals: goals.length,
     import_jobs: activity.importJobs.length,
     ai_conversations: activity.aiConversations.length,
@@ -918,7 +544,6 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
   return {
     salaryFullTime,
     salaryPartTime,
-    xbtFootnoteKey: XBT_MANUAL_FOOTNOTE_KEY,
     variableScale,
     netWorthCents: netWorth,
     holdingsCents: holdings.reduce((sum, row) => sum + row.valueCents, 0),
@@ -939,6 +564,7 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
     statements,
     goals,
     snapshots,
+    yearEndAum,
     watchlist,
     alerts,
     importJobs: activity.importJobs,
@@ -948,47 +574,6 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
     memberViews,
     counts,
   };
-
-  function account(
-    key: string,
-    owner: ShowcasePersonKey,
-    name: string,
-    accountType: string,
-    attribution: ShowcaseAccount["attribution"],
-    ownerLabel: string,
-    institutionName: string | null,
-    network: string | null,
-    ibanRow: { last4: string; full: string } | null,
-    savingsAccount: boolean,
-    isPortemonnaie: boolean,
-    endingCents: number | null,
-    sortOrder: number,
-  ): ShowcaseAccount {
-    return {
-      key,
-      id: sid(`account:${key}`),
-      owner,
-      name,
-      slug: key,
-      accountType,
-      attribution,
-      ownerLabel,
-      institutionName,
-      network,
-      ibanLast4: ibanRow?.last4 ?? null,
-      ibanFull: ibanRow?.full ?? null,
-      savingsAccount,
-      isPortemonnaie,
-      includeInTotal: false,
-      yourValueCents: null,
-      remainingPrincipalCents: null,
-      linkedLoanKey: null,
-      illiquidMeta: null,
-      endingCents,
-      openingCents: null,
-      sortOrder,
-    };
-  }
 }
 
 export function showcaseCounts(plan: ShowcasePlan): Record<string, number> {

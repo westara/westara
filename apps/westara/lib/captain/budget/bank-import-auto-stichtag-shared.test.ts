@@ -21,7 +21,7 @@ function decide(
     Parameters<typeof resolveBankImportFleetCashEligibility>[0]
   > = {},
   fileStatus: "balanced" | "gap" | "unknown" = "balanced",
-  extra: { switchIntentionallyOff?: boolean } = {},
+  extra: { switchIntentionallyOff?: boolean; printedByBank?: boolean } = {},
 ) {
   const input = {
     accountId: giro.id,
@@ -43,11 +43,36 @@ function decide(
     periodEnd: input.periodEnd,
     storedOpeningAsOf: input.storedOpeningAsOf,
     statementCardSlips: input.statementCardSlips,
-    switchIntentionallyOff: extra.switchIntentionallyOff,
+    ...extra,
   });
 }
 
 describe("decideBankImportAutoStichtag", () => {
+  it("takes a balance the bank printed without an opening to check", () => {
+    expect(decide({}, "unknown")).toEqual({
+      advance: false,
+      reason: "not_balanced",
+    });
+    expect(decide({}, "unknown", { printedByBank: true })).toEqual({
+      advance: true,
+      closing: 1234.56,
+      asOfDate: "2030-03-31",
+    });
+  });
+
+  it("keeps every other guard for a printed balance", () => {
+    const printed = { printedByBank: true };
+    expect(
+      decide({ storedOpeningAsOf: "2030-03-31" }, "unknown", printed),
+    ).toEqual({ advance: false, reason: "not_newer" });
+    expect(
+      decide({}, "unknown", { ...printed, switchIntentionallyOff: true }),
+    ).toEqual({ advance: false, reason: "switch_off" });
+    expect(
+      decide({ statementCardSlips: true }, "unknown", printed),
+    ).toMatchObject({ advance: false });
+  });
+
   it("advances to the closing as of period end when newer than the Stichtag", () => {
     expect(decide()).toEqual({
       advance: true,

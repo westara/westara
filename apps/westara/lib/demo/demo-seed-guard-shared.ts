@@ -8,10 +8,10 @@ import { getTableName, type Table } from "drizzle-orm";
 import { normalizeDatabaseUrl } from "@/lib/db/connection-string-shared";
 import { isDemoTenantEmail } from "@/lib/ops/fixture-tenant-shared";
 
-export const DEMO_PROD_HOST_MARKER = "ep-misty-silence";
+export const DEMO_PROD_HOST_MARKER = "ep-example-prod";
 
 /** Neon e2e compute id. Only the exact hostnames below are allowed. */
-export const DEMO_E2E_HOST_MARKER = "ep-sparkling-breeze-asbz5rfj";
+export const DEMO_E2E_HOST_MARKER = "ep-example-e2e-000000";
 
 const E2E_HOST = `${DEMO_E2E_HOST_MARKER}.c-4.eu-central-1.aws.neon.tech`;
 

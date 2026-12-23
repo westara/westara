@@ -38,6 +38,7 @@ export const SHOWCASE_MEMBER_PURGE_TABLES = [
   "savings_goal_accounts",
   "savings_goals",
   "aum_snapshots",
+  "year_end_aum",
   "household_membership_history",
 ] as const;
 

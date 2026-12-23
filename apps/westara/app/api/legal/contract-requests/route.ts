@@ -18,6 +18,7 @@ import {
   submitContractRequest,
 } from "@/lib/billing/contract-request-service";
 import { contractRequestInputSchema } from "@/lib/billing/contract-request-shared";
+import { isSovereign } from "@/lib/deployment/mode";
 import { authSecret } from "@/lib/env";
 import { toCaptainUiLocale } from "@/lib/i18n/app-request-locale-shared";
 import { resolveRequestLocale } from "@/lib/i18n/resolve-locale";
@@ -34,6 +35,9 @@ import { getClientIp } from "@/lib/request-ip";
  */
 export async function POST(request: Request) {
   const requestId = resolveRequestId(request);
+  if (isSovereign()) {
+    return jsonError("Not found", 404, { requestId, code: "NOT_FOUND" });
+  }
 
   let json: unknown;
   try {

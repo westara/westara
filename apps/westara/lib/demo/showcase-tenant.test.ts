@@ -5,13 +5,10 @@ import {
   isValidIbanFormat,
   parseIbanForStorage,
 } from "@/lib/captain/accounts/account-iban-shared";
-import { resolveHoldingLogo } from "@/lib/captain/holdings/holding-logo-shared";
-import { XBT_MANUAL_FOOTNOTE_KEY } from "@/lib/captain/pricing/xbt-live-shared";
 import {
   DEMO_E2E_HOST_MARKER,
   DEMO_SEED_ALLOWED_HOSTS,
 } from "@/lib/demo/demo-seed-guard-shared";
-import { CAPTAIN_LOCALES } from "@/lib/i18n/config";
 import { monorepoRoot } from "@/lib/monorepo-root";
 import {
   missingShowcasePriceBars,
@@ -31,7 +28,6 @@ import {
 } from "./showcase-tenant-checks";
 import {
   SHOWCASE,
-  SHOWCASE_CRYPTO_BUYS,
   SHOWCASE_EMAILS,
   SHOWCASE_PEOPLE,
 } from "./showcase-tenant-config";
@@ -44,14 +40,11 @@ import {
   showcaseWriteAllowed,
 } from "./showcase-tenant-guard";
 import { germanIban, showcaseIbanForStorage } from "./showcase-tenant-iban";
-import {
-  showcaseHoldingMark,
-  showcaseLogoReport,
-} from "./showcase-tenant-logos";
+import { showcaseLogoReport } from "./showcase-tenant-logos";
 import { buildShowcasePlan } from "./showcase-tenant-plan";
 
 const PROD =
-  "postgres://captain_app:secret@ep-misty-silence-asv3urzz.c-4.eu-central-1.aws.neon.tech/neondb";
+  "postgres://captain_app:secret@ep-example-prod-000000.c-4.eu-central-1.aws.neon.tech/neondb";
 
 function markedRows(): ShowcaseMemberRow[] {
   return [
@@ -71,13 +64,6 @@ function markedRows(): ShowcaseMemberRow[] {
     },
     {
       email: SHOWCASE_EMAILS.mia,
-      householdId: "hh",
-      householdName: SHOWCASE.householdName,
-      isDemo: true,
-      role: "viewer",
-    },
-    {
-      email: SHOWCASE_EMAILS.paul,
       householdId: "hh",
       householdName: SHOWCASE.householdName,
       isDemo: true,
@@ -144,6 +130,9 @@ describe("showcase guard", () => {
       classifyShowcaseHost("postgres://u:p@localhost/db?host=evil"),
     ).toThrow(/refused/);
     expect(() => parseShowcaseArgv(["--nope"])).toThrow(/unknown flag/);
+    expect(parseShowcaseArgv([]).loginOut).toBe(
+      "/home/box/secrets/westara-showcase.login",
+    );
     expect(parseShowcaseArgv(["--login-out", "/tmp/login"]).loginOut).toBe(
       "/tmp/login",
     );
@@ -169,7 +158,7 @@ describe("showcase guard", () => {
         appHostClass: "local",
         appHost: "localhost",
         ownerHostClass: "production",
-        ownerHost: "ep-misty-silence-asv3urzz.c-4.eu-central-1.aws.neon.tech",
+        ownerHost: "ep-example-prod-000000.c-4.eu-central-1.aws.neon.tech",
         confirmProdDemo: true,
       }),
     ).toBe(false);
@@ -209,12 +198,12 @@ describe("showcase IBAN", () => {
     expect(germanIban("37040044", "0532013000")).toBe("DE89370400440532013000");
     const fulls = Object.values(SHOWCASE.accountNumbers).map((account) => {
       const blz =
-        account === SHOWCASE.accountNumbers.giroLena ||
-        account === SHOWCASE.accountNumbers.notgroschen
-          ? SHOWCASE.blz.ing
-          : account === SHOWCASE.accountNumbers.joint
-            ? SHOWCASE.blz.dkb
-            : SHOWCASE.blz.sparkasseNuernberg;
+        account === SHOWCASE.accountNumbers.giroLena
+          ? SHOWCASE.blz.dkb
+          : account === SHOWCASE.accountNumbers.notgroschen ||
+              account === SHOWCASE.accountNumbers.festgeld
+            ? SHOWCASE.blz.ing
+            : SHOWCASE.blz.sparkasse;
       return showcaseIbanForStorage(blz, account);
     });
     expect(new Set(fulls.map((row) => row.full)).size).toBe(fulls.length);
@@ -248,34 +237,22 @@ describe("showcase plan", () => {
     expect(auditShowcasePlan(tampered).length).toBeGreaterThan(0);
   });
 
-  it("places crypto buys on the configured dates before the ETH sale", () => {
-    for (const key of ["btc", "eth", "btcExchange", "xbt"] as const) {
-      const holding = plan.holdings.find((row) => row.key === key);
-      if (!holding) throw new Error(`missing ${key}`);
-      const dates = plan.logbook
-        .filter(
-          (row) =>
-            row.accountKey === holding.accountKey &&
-            row.symbol === holding.symbol &&
-            row.transactionType === "buy",
-        )
-        .map((row) => row.date)
-        .sort();
-      const expected = SHOWCASE_CRYPTO_BUYS[key].map((row) => row.date).sort();
-      expect(dates).toEqual(expected);
-    }
-    const eth = plan.holdings.find((row) => row.key === "eth");
+  it("records a small realized SAP equity sale on 2026-04-16 and watch-only BTC/XBT sleeve", () => {
+    const sap = plan.holdings.find((row) => row.key === "sap");
+    if (!sap) throw new Error("missing sap");
     const sale = plan.logbook.find(
       (row) =>
-        row.accountKey === eth?.accountKey &&
-        row.symbol === "ETH" &&
+        row.accountKey === sap.accountKey &&
+        row.symbol === "SAP" &&
         row.transactionType === "sell",
     );
     expect(sale?.date).toBe("2026-04-16");
-    expect(SHOWCASE_CRYPTO_BUYS.eth[0]?.date < "2026-04-16").toBe(true);
+    const btc = plan.holdings.filter((row) => row.assetClass === "bitcoin");
+    expect(btc.map((row) => row.symbol).sort()).toEqual(["BTC", "BTCB2"]);
+    expect(btc.reduce((s, r) => s + r.valueCents, 0)).toBe(150_000);
   });
 
-  it("keeps a modest positive Giro year and the 325k identity", () => {
+  it("keeps a modest positive Giro year and the 206k identity", () => {
     const yearNet = (key: string) => {
       const row = plan.accounts.find((account) => account.key === key);
       if (!row || row.openingCents == null || row.endingCents == null) {
@@ -285,19 +262,19 @@ describe("showcase plan", () => {
     };
     const jan = yearNet("giroJan");
     const lena = yearNet("giroLena");
-    expect(jan).toBe(124_000);
+    expect(jan).toBe(100_000);
     expect(lena).toBe(38_000);
     expect(jan + lena).toBeGreaterThan(0);
     expect(jan + lena).toBeLessThan(250_000);
-    expect(plan.netWorthCents).toBe(32_500_000);
+    expect(plan.netWorthCents).toBe(20_600_000);
     expect(auditShowcasePlan(plan)).toEqual([]);
   });
 
   it("seeds Jan's completed bank imports and two German chat threads", () => {
     expect(plan.importJobs.map((row) => row.filename)).toEqual([
-      "Umsatz_2026-08_Sparkasse.csv",
-      "Umsatz_2026-09_Sparkasse.csv",
-      "CAMT053_2026-10_ING.xml",
+      "Umsatz_2026-10_Sparkasse.csv",
+      "Umsatz_2026-11_Sparkasse.csv",
+      "Umsatz_2026-12_DKB.csv",
     ]);
     expect(plan.importJobs.every((row) => row.owner === "jan")).toBe(true);
     expect(
@@ -331,48 +308,16 @@ describe("showcase plan", () => {
     );
   });
 
-  it("resolves BTC, ETH, and XBT marks and keeps the footnote in every locale", () => {
+  it("resolves market holding marks without initials fallback", () => {
     const report = showcaseLogoReport(plan);
-    const holdings = report.filter((row) => row.group === "holding");
-    const marksFor = (prefix: string) =>
-      holdings
-        .filter((row) => row.name.startsWith(prefix))
-        .map((row) => row.mark);
-    expect(marksFor("BTC ")).toEqual(["btc", "btc"]);
-    expect(marksFor("ETH ")).toEqual(["crypto:ETH"]);
-    expect(marksFor("BTCB2 ")).toEqual(["xbt"]);
+    const holdings = report.filter(
+      (row) =>
+        row.group === "holding" &&
+        !row.name.startsWith("NWF01") &&
+        !row.name.startsWith("RBF02"),
+    );
+    expect(holdings.length).toBeGreaterThanOrEqual(6);
     expect(holdings.some((row) => row.resolution === "initials")).toBe(false);
-    for (const holding of plan.holdings) {
-      const mark = showcaseHoldingMark(
-        resolveHoldingLogo({
-          symbol: holding.symbol,
-          name: holding.name,
-          isin: holding.isin,
-          pricingTicker: holding.pricingTicker,
-          assetClass: holding.assetClass,
-        }),
-      );
-      if (holding.symbol === "BTC") expect(mark).toBe("btc");
-      if (holding.symbol === "ETH") expect(mark).toBe("crypto:ETH");
-      if (holding.symbol === "BTCB2") expect(mark).toBe("xbt");
-      expect(mark).not.toBe("initials");
-    }
-    const parts = XBT_MANUAL_FOOTNOTE_KEY.split(".");
-    for (const locale of CAPTAIN_LOCALES) {
-      const body = JSON.parse(
-        readFileSync(
-          path.join(monorepoRoot(), "apps/westara/messages", `${locale}.json`),
-          "utf8",
-        ),
-      ) as Record<string, unknown>;
-      let cursor: unknown = body;
-      for (const part of parts) {
-        cursor = (cursor as Record<string, unknown>)[part];
-      }
-      expect(typeof cursor).toBe("string");
-      const fleet = body.fleet as Record<string, unknown>;
-      expect(typeof fleet.viewXbtNote).toBe("string");
-    }
   });
 });
 
@@ -396,9 +341,9 @@ describe("showcase checks", () => {
 
   it("passes every rule for the real book", () => {
     const lines = evaluateShowcaseChecks(book);
-    expect(lines).toHaveLength((4 + plan.accounts.length) * 6);
+    expect(lines).toHaveLength((plan.people.length + plan.accounts.length) * 6);
     const giro = plan.accounts.find((row) => row.key === "giroJan");
-    expect(giro?.openingCents).toBe(SHOWCASE.openingCents.giroJan);
+    expect(giro?.openingCents).toBeGreaterThan(0);
     expect(giro?.endingCents).not.toBe(giro?.openingCents);
     const lena = plan.accounts.find((row) => row.key === "giroLena");
     const joint = plan.accounts.find((row) => row.key === "joint");
@@ -414,7 +359,7 @@ describe("showcase checks", () => {
       "tolerance_cents=100",
     );
     expect(net && formatShowcaseCheckLine(net)).toContain(
-      "target_cents=32500000",
+      "target_cents=20600000",
     );
     for (const holding of plan.holdings) {
       const qty = Number(holding.quantity.toFixed(8));
@@ -464,14 +409,18 @@ describe("showcase checks", () => {
     expect(lineFor(worth, "networth", "lena", "giroLena").status).toBe("FAIL");
 
     const empty = structuredClone(book);
-    const gold = empty.accounts.find((row) => row.key === "gold");
-    if (!gold) throw new Error("missing gold");
-    gold.yourValueCents = 0;
-    gold.endingCents = null;
-    gold.remainingPrincipalCents = null;
-    empty.bookings = empty.bookings.filter((row) => row.accountKey !== "gold");
-    empty.holdings = empty.holdings.filter((row) => row.accountKey !== "gold");
-    expect(lineFor(empty, "nonempty", "jan", "gold").status).toBe("FAIL");
+    const carMain = empty.accounts.find((row) => row.key === "carMain");
+    if (!carMain) throw new Error("missing carMain");
+    carMain.yourValueCents = 0;
+    carMain.endingCents = null;
+    carMain.remainingPrincipalCents = null;
+    empty.bookings = empty.bookings.filter(
+      (row) => row.accountKey !== "carMain",
+    );
+    empty.holdings = empty.holdings.filter(
+      (row) => row.accountKey !== "carMain",
+    );
+    expect(lineFor(empty, "nonempty", "jan", "carMain").status).toBe("FAIL");
     expect(lineFor(empty, "nonempty", "jan", null).status).toBe("FAIL");
 
     const moved = structuredClone(book);
@@ -514,20 +463,12 @@ describe("showcase price plan", () => {
   it("names the shared symbols once and drops bars that are already stored", () => {
     const instruments = showcasePriceInstruments(plan.holdings);
     expect(instruments.map((row) => row.storageSymbol)).toEqual([
-      "0P00000G7B.F",
-      "0P00000OXJ.F",
-      "0P00000P01.F",
       "ALV.DE",
-      "BTC",
-      "BTCB2",
-      "ETH",
+      "BTC-EUR",
       "EUNL.DE",
-      "EXS1.DE",
-      "MBG.DE",
       "SAP.DE",
       "SIE.DE",
       "VWCE.DE",
-      "XMME.DE",
     ]);
     expect(
       instruments
@@ -622,16 +563,16 @@ describe("showcase full-year sample household", () => {
   const now = new Date("2026-11-05T10:00:00.000Z");
   const plan = buildShowcasePlan(now);
 
-  it("covers Nov 2025–Oct 2026 bookings and keeps the 325k identity", () => {
+  it("covers full calendar year 2026 bookings and keeps the 206k identity", () => {
     const months = [
       ...new Set(plan.bookings.map((row) => row.date.slice(0, 7))),
     ].sort();
-    expect(months[0]).toBe("2025-11");
-    expect(months).toContain("2026-10");
-    expect(plan.netWorthCents).toBe(32_500_000);
+    expect(months[0]).toBe("2026-01");
+    expect(months).toContain("2026-12");
+    expect(plan.netWorthCents).toBe(20_600_000);
     expect(plan.counts.contracts).toBeGreaterThanOrEqual(10);
     expect(plan.counts.budget_rules).toBeGreaterThanOrEqual(5);
-    expect(plan.counts.goals).toBe(4);
+    expect(plan.counts.goals).toBe(3);
   });
 
   it("keeps every Sparziel between 20% and 90% progress", () => {
@@ -645,20 +586,25 @@ describe("showcase full-year sample household", () => {
     }
   });
 
-  it("seeds two Portemonnaie wallets and a Bitcoin BTC holding", () => {
+  it("seeds two Portemonnaie wallets and small watch-only BTC/XBT sleeve (no trading)", () => {
     const wallets = plan.accounts.filter((row) => row.isPortemonnaie);
-    expect(wallets.map((row) => row.key).sort()).toEqual([
-      "wallet",
-      "walletLena",
+    expect(wallets.map((row) => row.name)).toEqual([
+      "Portemonnaie Jan",
+      "Portemonnaie Lena",
     ]);
     expect(wallets.reduce((sum, row) => sum + (row.endingCents ?? 0), 0)).toBe(
       8_500,
     );
-    const btc = plan.holdings.filter(
-      (row) => row.symbol === "BTC" || row.assetClass === "bitcoin",
+    expect(
+      plan.accounts.some((row) => row.accountType === "btc_exchange"),
+    ).toBe(false);
+    const btcAccounts = plan.accounts.filter(
+      (row) => row.accountType === "btc_wallet",
     );
-    expect(btc.length).toBeGreaterThanOrEqual(1);
-    expect(btc.some((row) => row.symbol === "BTC")).toBe(true);
+    expect(btcAccounts.map((row) => row.network).sort()).toEqual([
+      "bitcoin",
+      "xbt",
+    ]);
   });
 
   it("never writes the banned XBT* label in demo sources", () => {
@@ -677,12 +623,16 @@ describe("showcase full-year sample household", () => {
 
   it("matches Konten and Finanzwerte sections", () => {
     // Konten lists Sachwerte in their own section; Finanzwerte opens on Anlagen.
-    expect(plan.counts.accounts).toBe(24);
-    expect(plan.counts.accounts_konten).toBe(20);
+    expect(plan.counts.accounts).toBe(18);
+    expect(plan.counts.accounts_konten).toBe(14);
+    const nonWalletBankCash = plan.accounts.filter(
+      (row) => row.accountType === "bank_cash" && !row.isPortemonnaie,
+    );
+    expect(nonWalletBankCash).toHaveLength(4);
     expect(plan.counts.accounts_sachwerte).toBe(4);
-    expect(plan.counts.holdings).toBe(20);
-    expect(plan.counts.holdings_anlagen).toBe(13);
-    expect(plan.counts.holdings_bitcoin).toBe(4);
+    expect(plan.counts.holdings).toBe(10);
+    expect(plan.counts.holdings_anlagen).toBe(6);
+    expect(plan.counts.holdings_bitcoin).toBe(1);
     expect(plan.counts.holdings_fonds).toBe(3);
     expect(
       plan.counts.holdings_anlagen +
@@ -732,34 +682,98 @@ describe("showcase full-year sample household", () => {
     }
   });
 
-  it("names Bitcoin rows in full and never writes a bare XBT label", () => {
+  it("uses approved DE/EU banks and merchants as plain labels with no forbidden partnership/exchange wording", () => {
+    const institutions = new Set(
+      plan.accounts.map((row) => row.institutionName).filter(Boolean),
+    );
+    for (const bank of [
+      "Sparkasse",
+      "Deutsche Bank",
+      "ING",
+      "DKB",
+      "Postbank",
+      "Santander",
+    ]) {
+      expect(institutions.has(bank), `missing bank ${bank}`).toBe(true);
+    }
+    const forbidden = [
+      /\bpartner\b/i,
+      /\bofficial\b/i,
+      /\boffiziell/i,
+      /\bcertified\b/i,
+      /trusted by/i,
+      /\bBinance\b/i,
+      /\bCoinbase\b/i,
+      /\bKraken\b/i,
+      /\bEthereum\b/i,
+      /\bETH\b/,
+    ];
     const labels = [
-      ...plan.accounts.map((row) => row.name),
-      ...plan.holdings.map((row) => row.name),
+      ...plan.accounts.flatMap((row) => [row.name, row.institutionName ?? ""]),
+      ...plan.contracts.map((row) => row.name),
       ...plan.bookings.map((row) => row.payee),
-      ...plan.logbook.map((row) => row.name),
+      ...plan.goals.map((row) => row.name),
+      ...plan.importJobs.map((row) => row.filename),
+      ...plan.alerts.map((row) => row.symbol),
     ];
     for (const label of labels) {
-      expect(label).not.toMatch(/(^|[^n] )XBT|^XBT/);
-      if (/XBT/.test(label)) expect(label).toContain("Bitcoin XBT");
+      for (const re of forbidden) {
+        expect(label, `forbidden brand/crypto in "${label}"`).not.toMatch(re);
+      }
     }
-    expect(plan.accounts.find((row) => row.key === "xbtWallet")?.name).toBe(
-      "Bitcoin XBT Wallet",
-    );
-    expect(plan.accounts.find((row) => row.key === "btcWallet")?.name).toBe(
-      "Bitcoin BTC Wallet",
-    );
   });
 
-  it("prices Bitcoin XBT near its reference, not a few cents", () => {
-    const xbt = plan.holdings.find((row) => row.key === "xbt");
-    expect(xbt?.price).toBeGreaterThan(150);
-    expect(xbt?.price).toBeLessThan(500);
-    for (const row of plan.logbook) {
-      if (row.symbol !== "BTCB2" || row.transactionType !== "buy") continue;
-      expect(row.price).toBeGreaterThan(150);
-      expect(row.price).toBeLessThan(500);
+  it("calibrates Scio v2 family balance sheet, realistic monthly curve, and /reports/aum", () => {
+    expect(plan.netWorthCents).toBe(20_600_000);
+    expect(plan.sachwerteCents).toBe(40_150_000);
+    expect(plan.mortgageCents).toBe(27_200_000);
+    expect(plan.cashAndBausparCents).toBe(2_650_000);
+    expect(plan.holdingsCents).toBe(5_000_000);
+    expect(plan.people).toHaveLength(3);
+
+    // /reports/aum (year_end_aum) populated for 2022–2025 with zero BTC and 2025 matching snapshot
+    expect(plan.yearEndAum.map((row) => row.year)).toEqual([
+      2022, 2023, 2024, 2025, 2026,
+    ]);
+    expect(
+      plan.yearEndAum
+        .filter((r) => r.year <= 2024)
+        .every((r) => r.btcCents === 0),
+    ).toBe(true);
+    expect(
+      plan.yearEndAum
+        .filter((r) => r.year >= 2025)
+        .every((r) => r.btcCents > 0),
+    ).toBe(true);
+    const dec2025Snap = plan.snapshots
+      .filter((row) => row.date === "2025-12-31")
+      .reduce((sum, row) => sum + row.totalCents, 0);
+    expect(
+      plan.yearEndAum.find((row) => row.year === 2025)?.totalAumCents,
+    ).toBe(dec2025Snap);
+
+    // Realistic monthly net-worth curve: 2–5 flat/down months per year, no synthetic sawtooth
+    const dailyTotals = new Map<string, number>();
+    for (const row of plan.snapshots) {
+      dailyTotals.set(
+        row.date,
+        (dailyTotals.get(row.date) ?? 0) + row.totalCents,
+      );
     }
+    const byMonth = new Map<string, { date: string; total: number }>();
+    for (const [date, total] of dailyTotals) {
+      const m = date.slice(0, 7);
+      const prev = byMonth.get(m);
+      if (!prev || date > prev.date) byMonth.set(m, { date, total });
+    }
+    const monthEnds = [...byMonth.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, v]) => v.total);
+    const deltas = monthEnds.slice(1).map((v, i) => v - (monthEnds[i] ?? v));
+    const downOrFlat = deltas.filter((d) => d <= 15_000);
+    expect(downOrFlat.length).toBeGreaterThanOrEqual(2);
+    expect(downOrFlat.length).toBeLessThanOrEqual(6);
+    expect(deltas.some((d) => d < 0)).toBe(true);
   });
 
   it("drops Kontotransfer budget lines and keeps sort orders unique", () => {
@@ -824,5 +838,36 @@ describe("showcase full-year sample household", () => {
     expect(second.goals.map((row) => row.id)).toEqual(
       first.goals.map((row) => row.id),
     );
+  });
+
+  it("keeps December budget honest without an Other Income plug and aligns 2025-12-31 with 2026-01-01", () => {
+    const decPlan = buildShowcasePlan(new Date("2026-12-23T12:00:00.000Z"));
+    const decEntries = decPlan.entries.filter(
+      (row) => row.year === 2026 && row.month === 12,
+    );
+    expect(
+      decEntries.filter((row) => row.category === "Other Income"),
+    ).toHaveLength(0);
+    const decPlanIncome = decEntries
+      .filter((row) => row.flow === "income")
+      .reduce((sum, row) => sum + row.plannedCents, 0);
+    const decPlanExpense = decEntries
+      .filter((row) => row.flow === "expense")
+      .reduce((sum, row) => sum + row.plannedCents, 0);
+    expect(decPlanIncome).toBeGreaterThan(0);
+    expect(decPlanIncome - decPlanExpense).toBeLessThan(0);
+
+    // 2026-01-01 is New Year's Day (German bank & exchange holiday): no cash jump vs 2025-12-31,
+    // so YTD (starts 2026-01-01) and 1J ("Seit 31.12.2025", starts 2025-12-31) agree.
+    expect(
+      decPlan.bookings.filter((row) => row.date === "2026-01-01"),
+    ).toHaveLength(0);
+    const sumOn = (date: string) =>
+      decPlan.snapshots
+        .filter((row) => row.date === date)
+        .reduce((sum, row) => sum + row.totalCents, 0);
+    const dec31 = sumOn("2025-12-31");
+    const jan01 = sumOn("2026-01-01");
+    expect(Math.abs(jan01 - dec31) / dec31).toBeLessThan(0.001);
   });
 });

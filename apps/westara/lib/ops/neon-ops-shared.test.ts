@@ -395,18 +395,18 @@ describe("decision helpers", () => {
     const links = buildNeonDeepLinks({
       projectId: "quiet-meadow-12345678",
       branchId: "br-prod",
-      endpointId: "ep-misty-silence-asv3urzz",
+      endpointId: "ep-example-prod-000000",
     });
     expect(links.neonConsole).toContain("quiet-meadow-12345678");
     expect(links.endpoint).toBe(
       neonComputeConsoleUrl(
         "quiet-meadow-12345678",
         "br-prod",
-        "ep-misty-silence-asv3urzz",
+        "ep-example-prod-000000",
       ),
     );
     expect(links.endpoint).toContain(
-      "/branches/br-prod/computes/ep-misty-silence-asv3urzz",
+      "/branches/br-prod/computes/ep-example-prod-000000",
     );
     expect(links.endpoint).not.toContain("/endpoints/");
   });
@@ -414,7 +414,7 @@ describe("decision helpers", () => {
   it("omits the compute link when branchId is missing", () => {
     const links = buildNeonDeepLinks({
       projectId: "quiet-meadow-12345678",
-      endpointId: "ep-misty-silence-asv3urzz",
+      endpointId: "ep-example-prod-000000",
     });
     expect(links.endpoint).toBeNull();
   });

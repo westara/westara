@@ -621,6 +621,28 @@ function dateDayShortMonthFormatter(formatLocale: string) {
 }
 
 /**
+ * Day and full month in a sentence (`21. Dezember` / `21 December`).
+ * The year joins only when it is not `currentYear`, so an old statement
+ * never reads as this year's.
+ */
+export function formatDateDayLongMonth(
+  value: string | null | undefined,
+  formatLocale = DEFAULT_FORMAT_LOCALE,
+  currentYear = new Date().getFullYear(),
+) {
+  if (!value) return "—";
+  const parsed = parseCalendarDay(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return protectNumericDisplay(
+    new Intl.DateTimeFormat(dateTimeIntlLocale(formatLocale), {
+      day: "numeric",
+      month: "long",
+      ...(parsed.getFullYear() === currentYear ? {} : { year: "numeric" }),
+    }).format(parsed),
+  );
+}
+
+/**
  * Next-debit label on a contract row (`8. Okt.` / `8 Oct`). No year.
  * English months use the same September pin as `formatDateMedium`.
  */

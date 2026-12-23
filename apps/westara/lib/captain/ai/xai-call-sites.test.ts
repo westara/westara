@@ -172,7 +172,7 @@ describe("xAI call sites", () => {
         ?.text ?? "";
     expect(hook.match(/"\/api\/analyze-csv"/g)).toHaveLength(1);
     const start = hook.indexOf("const analyzeFromParsed = useCallback(");
-    const end = hook.indexOf("const analyzeFile = useCallback(", start);
+    const end = hook.indexOf("function showReadProblems(", start);
     const block = hook.slice(start, end);
     expect(block).toContain('"/api/analyze-csv"');
     expect(block).toMatch(/importAccountId: resolveBankCsvAnalyzeAccountId\(/);

@@ -1,8 +1,10 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 
+import { OpsMarketingNotesCard } from "@/components/ops/marketing-notes-card";
 import {
   OpsDetailSheet,
   OpsSheetEmpty,
@@ -10,6 +12,7 @@ import {
 } from "@/components/ops/ops-detail-sheet";
 import { OpsEmptyState } from "@/components/ops/ops-empty-state";
 import { OpsErrorCard } from "@/components/ops/ops-error-card";
+import { OpsSelect } from "@/components/ops/ops-select";
 import { OpsMetricChip } from "@/components/ops/ops-status";
 import { OpsTableFrame } from "@/components/ops/ops-table-frame";
 import { copyOpsText } from "@/components/ops/staff-mfa-copy";
@@ -37,38 +40,39 @@ import type {
 import { fetchOpsJson } from "@/lib/ops/ops-query-shared";
 import { formatOpsWhen } from "@/lib/ops/ops-time-shared";
 import { OPS_CARD_CLASS } from "@/lib/ops/ops-ui-shared";
+import { cn } from "@/lib/utils";
 
 const STATUS_LABEL: Record<NotesOptInListStatus | "none", string> = {
-  confirmed: "Bestätigt",
-  pending: "Ausstehend",
-  withdrawn: "Zurückgezogen",
-  none: "Keins",
+  confirmed: "Confirmed",
+  pending: "Pending",
+  withdrawn: "Withdrawn",
+  none: "None",
 };
 
 const METHOD_LABEL: Record<string, string> = {
-  in_app_verified: "In der App bestätigt",
-  doi_mail: "Bestätigungsmail",
-  account_verification: "Konto-Link",
+  in_app_verified: "In-app verified",
+  doi_mail: "Confirmation email",
+  account_verification: "Account link",
 };
 
 const SOURCE_LABEL: Record<string, string> = {
-  signup: "Anmeldung",
-  onboarding: "Einrichtung",
-  profile: "Profil",
-  unsubscribe: "Abmeldelink",
-  email_change: "E-Mail-Wechsel",
+  signup: "Sign-up",
+  onboarding: "Onboarding",
+  profile: "Profile",
+  unsubscribe: "Unsubscribe link",
+  email_change: "Email change",
 };
 
 const CHANNEL_LABEL = {
-  profile: "Profil",
-  unsubscribe: "Abmeldelink",
+  profile: "Profile",
+  unsubscribe: "Unsubscribe link",
 } as const;
 
 const ACTION_LABEL: Record<string, string> = {
   "comms.email_consent": "Opt-in",
-  "comms.email_confirm": "Bestätigt",
-  "comms.email_withdraw": "Zurückgezogen",
-  "comms.email_prompt_dismiss": "Hinweis geschlossen",
+  "comms.email_confirm": "Confirmed",
+  "comms.email_withdraw": "Withdrawn",
+  "comms.email_prompt_dismiss": "Prompt dismissed",
 };
 
 function labelOf(map: Record<string, string>, key: string | null): string {
@@ -80,7 +84,11 @@ function shortId(userId: string): string {
   return userId.slice(0, 8);
 }
 
-export function OpsNotesOptInPanel() {
+export function OpsNotesOptInPanel({
+  canPublish = false,
+}: {
+  canPublish?: boolean;
+} = {}) {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<"" | NotesOptInListStatus>("");
@@ -110,102 +118,141 @@ export function OpsNotesOptInPanel() {
     queryClient.removeQueries({ queryKey: ["ops-notes-opt-in-detail"] });
   };
 
+  function refreshAll() {
+    void list.refetch();
+    void queryClient.invalidateQueries({ queryKey: ["ops-notes-audience"] });
+  }
+
   return (
     <div className="space-y-4" data-testid="ops-notes-opt-in">
+      <OpsMarketingNotesCard canPublish={canPublish} />
+
       <Card className={OPS_CARD_CLASS}>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Notizen-Opt-in</CardTitle>
-          <CardDescription>
-            Bestätigt, ausstehend und zurückgezogen. Die E-Mail siehst du nur im
-            Detail.
-          </CardDescription>
+        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0 pb-2">
+          <div className="space-y-1">
+            <CardTitle className="text-base">Consent ledger</CardTitle>
+            <CardDescription>
+              Confirmed, pending, and withdrawn opt-ins. Email addresses stay
+              hidden until you open a row.
+            </CardDescription>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="gap-1.5"
+            disabled={list.isFetching}
+            onClick={refreshAll}
+          >
+            <RefreshCw
+              className={cn("size-3.5", list.isFetching && "ops-spin")}
+              aria-hidden
+            />
+            Refresh
+          </Button>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            <OpsMetricChip>
-              Bestätigt · {data?.totals.confirmed ?? "—"}
-            </OpsMetricChip>
-            <OpsMetricChip>
-              Ausstehend · {data?.totals.pending ?? "—"}
-            </OpsMetricChip>
-            <OpsMetricChip>
-              Zurückgezogen · {data?.totals.withdrawn ?? "—"}
-            </OpsMetricChip>
-          </div>
+          {list.isLoading && !data ? (
+            <p className="text-sm text-[var(--ops-muted)]">
+              Loading consent ledger…
+            </p>
+          ) : (
+            <>
+              <div className="flex flex-wrap gap-2">
+                <OpsMetricChip>
+                  Confirmed · {data?.totals.confirmed ?? 0}
+                </OpsMetricChip>
+                <OpsMetricChip>
+                  Pending · {data?.totals.pending ?? 0}
+                </OpsMetricChip>
+                <OpsMetricChip>
+                  Withdrawn · {data?.totals.withdrawn ?? 0}
+                </OpsMetricChip>
+              </div>
 
-          {data ? (
-            <div className="grid gap-4 md:grid-cols-3">
-              <Breakdown title="Version" rows={data.byVersion} />
-              <Breakdown
-                title="Bestätigung"
-                rows={data.byMethod.map((row) => ({
-                  key: labelOf(METHOD_LABEL, row.key),
-                  count: row.count,
-                }))}
-              />
-              <Breakdown
-                title="Quelle"
-                rows={data.bySource.map((row) => ({
-                  key: labelOf(SOURCE_LABEL, row.key),
-                  count: row.count,
-                }))}
-              />
-            </div>
-          ) : null}
+              {data ? (
+                <div className="grid gap-4 md:grid-cols-3">
+                  <Breakdown title="Consent version" rows={data.byVersion} />
+                  <Breakdown
+                    title="Confirmation method"
+                    rows={data.byMethod.map((row) => ({
+                      key: labelOf(METHOD_LABEL, row.key),
+                      count: row.count,
+                    }))}
+                  />
+                  <Breakdown
+                    title="Source"
+                    rows={data.bySource.map((row) => ({
+                      key: labelOf(SOURCE_LABEL, row.key),
+                      count: row.count,
+                    }))}
+                  />
+                </div>
+              ) : null}
 
-          {data ? (
-            <div>
-              <p className="mb-2 text-sm font-medium">Letzte 12 Wochen</p>
-              <ul className="grid gap-1 sm:grid-cols-2">
-                {data.trend.map((point) => (
-                  <li
-                    key={point.weekStart}
-                    className="flex flex-wrap justify-between gap-2 text-sm text-[var(--ops-muted)]"
-                  >
-                    <span>{formatOpsWhen(point.weekStart)}</span>
-                    <span>
-                      {point.confirmed} bestätigt · {point.pending} ausstehend ·{" "}
-                      {point.withdrawn} zurück
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+              {data ? (
+                <div>
+                  <p className="mb-2 text-sm font-medium">Last 12 weeks</p>
+                  <ul className="grid gap-1 sm:grid-cols-2">
+                    {data.trend.map((point) => (
+                      <li
+                        key={point.weekStart}
+                        className="flex flex-wrap justify-between gap-2 text-sm text-[var(--ops-muted)]"
+                      >
+                        <span>{formatOpsWhen(point.weekStart)}</span>
+                        <span className="font-mono text-xs tabular-nums">
+                          {point.confirmed} confirmed · {point.pending} pending
+                          · {point.withdrawn} withdrawn
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </>
+          )}
         </CardContent>
       </Card>
 
       <Card className={OPS_CARD_CLASS}>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
           <div>
-            <CardTitle className="text-base">Einträge</CardTitle>
-            <CardDescription>Seite {data?.page ?? page}</CardDescription>
+            <CardTitle className="text-base">Entries</CardTitle>
+            <CardDescription>
+              Page {data?.page ?? page}
+              {data ? ` of ${data.pageCount}` : ""}
+            </CardDescription>
           </div>
-          <select
+          <OpsSelect<"" | NotesOptInListStatus>
+            size="sm"
+            align="end"
             value={status}
-            aria-label="Status"
-            className="h-11 rounded-md border border-input bg-transparent px-3 text-sm md:h-9"
-            onChange={(event) => {
+            aria-label="Filter consent status"
+            className="min-w-[8.5rem]"
+            onValueChange={(next) => {
               setPage(1);
-              setStatus(event.target.value as "" | NotesOptInListStatus);
+              setStatus(next);
             }}
-          >
-            <option value="">Alle</option>
-            <option value="confirmed">Bestätigt</option>
-            <option value="pending">Ausstehend</option>
-            <option value="withdrawn">Zurückgezogen</option>
-          </select>
+            options={[
+              { value: "", label: "All" },
+              { value: "confirmed", label: "Confirmed" },
+              { value: "pending", label: "Pending" },
+              { value: "withdrawn", label: "Withdrawn" },
+            ]}
+          />
         </CardHeader>
         <CardContent className="space-y-3">
           {list.error ? (
             <OpsErrorCard
-              title="Opt-in nicht geladen"
+              title="Could not load consent ledger"
               message={list.error.message}
               onRetry={() => void list.refetch()}
               retrying={list.isFetching}
             />
           ) : null}
-          {data && data.entries.length > 0 ? (
+          {list.isLoading && !data ? (
+            <p className="text-sm text-[var(--ops-muted)]">Loading entries…</p>
+          ) : data && data.entries.length > 0 ? (
             <>
               <ul className="space-y-2 md:hidden">
                 {data.entries.map((row) => (
@@ -225,10 +272,10 @@ export function OpsNotesOptInPanel() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Konto</TableHead>
+                        <TableHead>Account</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead>Opt-in</TableHead>
-                        <TableHead>Bestätigt</TableHead>
+                        <TableHead>Confirmed</TableHead>
                         <TableHead>Version</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -270,8 +317,8 @@ export function OpsNotesOptInPanel() {
             </>
           ) : !list.isLoading && !list.error ? (
             <OpsEmptyState
-              title="Keine Einträge"
-              message="Für diesen Filter gibt es nichts."
+              title="No entries"
+              message="No consent records match this filter."
             />
           ) : null}
           <div className="flex gap-2">
@@ -282,7 +329,7 @@ export function OpsNotesOptInPanel() {
               disabled={page <= 1}
               onClick={() => setPage((current) => Math.max(1, current - 1))}
             >
-              Zurück
+              Previous
             </Button>
             <Button
               type="button"
@@ -291,7 +338,7 @@ export function OpsNotesOptInPanel() {
               disabled={!data || page >= data.pageCount}
               onClick={() => setPage((current) => current + 1)}
             >
-              Weiter
+              Next
             </Button>
           </div>
         </CardContent>
@@ -299,11 +346,15 @@ export function OpsNotesOptInPanel() {
 
       <Card className={OPS_CARD_CLASS}>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">Zurückgezogen</CardTitle>
-          <CardDescription>Datum und Kanal, ohne E-Mail</CardDescription>
+          <CardTitle className="text-base">Withdrawals</CardTitle>
+          <CardDescription>Date and channel, without email</CardDescription>
         </CardHeader>
         <CardContent>
-          {data && data.withdrawals.length > 0 ? (
+          {list.isLoading && !data ? (
+            <p className="text-sm text-[var(--ops-muted)]">
+              Loading withdrawals…
+            </p>
+          ) : data && data.withdrawals.length > 0 ? (
             <ul className="space-y-1 text-sm">
               {data.withdrawals.map((row) => (
                 <li
@@ -321,7 +372,9 @@ export function OpsNotesOptInPanel() {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-[var(--ops-muted)]">Keine Abmeldungen</p>
+            <p className="text-sm text-[var(--ops-muted)]">
+              No withdrawals recorded
+            </p>
           )}
         </CardContent>
       </Card>
@@ -331,14 +384,14 @@ export function OpsNotesOptInPanel() {
         onOpenChange={(next) => {
           if (!next) closeDetail();
         }}
-        title="Opt-in"
-        description="Gespeicherter Satz und Verlauf"
+        title="Consent record"
+        description="Stored consent wording and audit trail"
         loading={detail.isLoading}
         contentClassName="space-y-4"
       >
         {detail.error ? <OpsSheetError message={detail.error.message} /> : null}
         {!detail.isLoading && !detail.error && !detail.data?.entry ? (
-          <OpsSheetEmpty message="Kein Opt-in für dieses Konto." />
+          <OpsSheetEmpty message="No opt-in record for this account." />
         ) : null}
         {detail.data?.entry ? (
           <NotesDetailBody entry={detail.data.entry} />
@@ -362,7 +415,7 @@ function Breakdown({
         {rows.map((row) => (
           <li key={row.key} className="flex justify-between gap-3">
             <span>{row.key}</span>
-            <span>{row.count}</span>
+            <span className="font-mono tabular-nums">{row.count}</span>
           </li>
         ))}
       </ul>
@@ -382,7 +435,7 @@ function EntryFacts({ row }: { row: NotesOptInOverview["entries"][number] }) {
       </p>
       <p className="text-[var(--ops-muted)]">
         {row.consentVersion}
-        {row.policyVersion ? ` · Datenschutz ${row.policyVersion}` : ""}
+        {row.policyVersion ? ` · Privacy ${row.policyVersion}` : ""}
       </p>
     </div>
   );
@@ -397,13 +450,13 @@ function NotesDetailBody({ entry }: { entry: NotesOptInDetailView }) {
             type="button"
             className="captain-focus-ring"
             onClick={() =>
-              void copyOpsText(entry.email ?? "", "E-Mail kopiert", "message")
+              void copyOpsText(entry.email ?? "", "Email copied", "message")
             }
           >
             {entry.email}
           </button>
         ) : (
-          "Keine E-Mail"
+          "No email"
         )}
       </p>
       <dl className="space-y-2">
@@ -413,7 +466,7 @@ function NotesDetailBody({ entry }: { entry: NotesOptInDetailView }) {
           value={entry.optedInAt ? formatOpsWhen(entry.optedInAt) : "—"}
         />
         <Fact
-          label="Bestätigt"
+          label="Confirmed"
           value={
             entry.confirmedAt
               ? `${formatOpsWhen(entry.confirmedAt)} · ${labelOf(METHOD_LABEL, entry.confirmMethod)}`
@@ -421,21 +474,21 @@ function NotesDetailBody({ entry }: { entry: NotesOptInDetailView }) {
           }
         />
         <Fact label="Version" value={entry.consentVersion} />
-        <Fact label="Datenschutz" value={entry.policyVersion ?? "—"} />
-        <Fact label="Quelle" value={labelOf(SOURCE_LABEL, entry.source)} />
+        <Fact label="Privacy policy" value={entry.policyVersion ?? "—"} />
+        <Fact label="Source" value={labelOf(SOURCE_LABEL, entry.source)} />
         <Fact
-          label="Zurückgezogen"
+          label="Withdrawn"
           value={entry.withdrawnAt ? formatOpsWhen(entry.withdrawnAt) : "—"}
         />
       </dl>
       <div>
-        <p className="mb-1 font-medium">Gespeicherter Satz</p>
+        <p className="mb-1 font-medium">Stored consent wording</p>
         <p className="whitespace-pre-wrap rounded-md border border-[var(--ops-border)] bg-[var(--ops-bg)] px-3 py-3 leading-relaxed">
-          {entry.checkboxText ?? "Kein gespeicherter Satz"}
+          {entry.checkboxText ?? "No stored wording"}
         </p>
       </div>
       <div>
-        <p className="mb-1 font-medium">Verlauf</p>
+        <p className="mb-1 font-medium">Audit trail</p>
         {entry.audit.length > 0 ? (
           <ul className="space-y-2">
             {entry.audit.map((event) => (
@@ -450,7 +503,7 @@ function NotesDetailBody({ entry }: { entry: NotesOptInDetailView }) {
             ))}
           </ul>
         ) : (
-          <p className="text-[var(--ops-muted)]">Kein Verlauf</p>
+          <p className="text-[var(--ops-muted)]">No events</p>
         )}
       </div>
     </div>

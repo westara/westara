@@ -763,7 +763,32 @@
       "details": "Contractgegevens",
       "notesPlaceholder": "Optionele opmerking…",
       "customerNumberHint": "Vastgelegd — voer een nieuw nummer in om het te vervangen",
-      "invalidAmount": "Voer een geldig bedrag in."
+      "invalidAmount": "Voer een geldig bedrag in.",
+      "found": {
+        "title": "{count, plural, one {# vaste betaling gevonden} other {# vaste betalingen gevonden}}",
+        "perMonth": "per maand",
+        "rowPerMonth": "{amount} per maand",
+        "hint": "Open een regel als er iets niet klopt",
+        "confirm": "{count, plural, one {Contract bevestigen} other {# contracten bevestigen}}",
+        "later": "Later",
+        "rejected": "{name} is geen contract.",
+        "undo": "Ongedaan maken",
+        "failedTitle": "Niet bevestigd",
+        "failedBody": "{count, plural, one {Dat is niet gelukt. Het voorstel staat er nog.} other {Dat is niet gelukt. Alle # voorstellen staan er nog.}}",
+        "changedBody": "Uw voorstellen zijn zojuist gewijzigd. Bekijk ze nog eens.",
+        "retry": "Opnieuw proberen",
+        "done": "{count, plural, one {# contract bevestigd} other {# contracten bevestigd}}",
+        "view": "Contracten bekijken",
+        "label": "Vaste betalingen",
+        "noneTitle": "Nog geen gevonden",
+        "noneBody": "Daarvoor heeft Westara boekingen van minstens 3 maanden nodig. Die van u lopen van {from} tot en met {to}.",
+        "older": "Ouder afschrift importeren",
+        "every": "{cadence, select, weekly {{amount} elke week} monthly {{amount} elke maand} quarterly {{amount} elke drie maanden} yearly {{amount} elk jaar} other {{amount}}}",
+        "evidence": "{cadence, select, weekly {Westara heeft {count} afschrijvingen gevonden met telkens een week ertussen.} monthly {Westara heeft {count} afschrijvingen gevonden met telkens een maand ertussen.} quarterly {Westara heeft {count} afschrijvingen gevonden met telkens drie maanden ertussen.} yearly {Westara heeft {count} afschrijvingen gevonden met telkens een jaar ertussen.} other {Westara heeft {count} afschrijvingen gevonden die bij elkaar passen.}}",
+        "rejectHint": "‘Geen contract’ haalt {name} uit de lijst. De boekingen blijven.",
+        "reject": "Geen contract",
+        "edit": "Naam of bedrag wijzigen"
+      }
     },
     "bridge": {
       "description": "Waar u staat en waar het naartoe gaat",
@@ -1152,7 +1177,7 @@
       "eyebrow": "Sovereign",
       "shellDescription": "Een vrijwillige bijdrage",
       "phases": {
-        "donationsOpen": "Donaties open",
+        "donationsOpen": "Vrijwillige steun open",
         "configureAddresses": "Adressen instellen"
       },
       "card": {
@@ -1170,7 +1195,39 @@
         "opening": "Afrekenen openen…",
         "alreadyMonthly": "Je steunt al maandelijks",
         "endMonthly": "Maandelijkse steun stoppen"
-      }
+      },
+      "intro": {
+        "title": "Steun Westara GbR",
+        "description": "Zelf hosten betekent geen abonnementsmuur. Vrijwillige Bitcoin BTC-bijdragen hebben de voorkeur; steun per kaart is optioneel.",
+        "recurringBadge": "Maandelijkse supporter",
+        "supporterBadge": "Supporter",
+        "supportingSince": "Steunt sinds {date}"
+      },
+      "unconfigured": {
+        "title": "Geen lokale bijdrageopties ingesteld",
+        "description": "Op deze zelfgehoste server zijn geen bijdrageadressen ingesteld. Je kunt Westara GbR volgen of steunen op GitHub.",
+        "sourceLink": "Westara op GitHub openen"
+      },
+      "ownerOnlyStripe": "Alleen de huishoudeigenaar kan kaartsteun starten voor {household}. Bitcoin BTC QR-bijdragen werken voor iedereen met een wallet.",
+      "stripeNotConfigured": "Kaartsteun is ingeschakeld, maar betaling is nog niet ingesteld op deze server.",
+      "crypto": {
+        "title": "Bitcoin BTC-bijdragen",
+        "preferred": "Voorkeur",
+        "description": "Scan de QR met je wallet: Lightning, on-chain Bitcoin BTC of Liquid. Geen account, geen tussenpersoon.",
+        "methodsAria": "Bitcoin BTC-bijdragemethoden",
+        "qrAria": "{label}-bijdrage-QR-code",
+        "scanHint": "Scan met je {label}-wallet",
+        "addressLabel": "{label}-adres",
+        "copied": "Gekopieerd",
+        "copyAddress": "{label}-adres kopiëren",
+        "hints": {
+          "lightning": "Voorkeur: direct en lage kosten. Scan met elke Lightning-wallet.",
+          "bitcoin": "On-chain Bitcoin BTC: controleer in je wallet voordat je verzendt.",
+          "liquid": "Liquid Network: snelle, vertrouwelijke Bitcoin BTC op een sidechain."
+        }
+      },
+      "legalNotice": "Vrijwillige bijdrage aan Westara GbR (commerciële aanbieder). Geen goed doel, niet fiscaal aftrekbaar, en er wordt geen giftenbewijs verstrekt.",
+      "imprintLink": "Impressum"
     },
     "settingsAiUsage": {
       "title": "AI-gebruik",
@@ -1289,7 +1346,9 @@
         "desktop": "Computer",
         "phone": "Telefoon",
         "language": "Taal",
-        "close": "Sluiten"
+        "close": "Sluiten",
+        "sourceCode": "Broncode",
+        "licenseAgpl": "Westara · GNU AGPL-3.0-only"
       },
       "accountMenuAria": "Accountmenu van {name}",
       "sessionActive": "Aangemeld · sessie actief",
@@ -1298,7 +1357,14 @@
       "settings": "Instellingen",
       "signOut": "Afmelden",
       "language": "Taal",
-      "sovereignDeployment": "Sovereign"
+      "sovereignDeployment": "Sovereign",
+      "reportIssue": "Probleem melden",
+      "sovereignBanner": {
+        "title": "Zelfgehoste modus",
+        "body": "Draait op je eigen server. Je administratie blijft in je eigen database.",
+        "supportLink": "Steun Westara GbR",
+        "dismissAria": "Banner voor zelfgehoste modus sluiten"
+      }
     },
     "items": {
       "budgetAi": "Inzichten",
@@ -1370,7 +1436,8 @@
       "navAria": "Juridisch",
       "privacy": "Privacy",
       "imprint": "Colofon",
-      "opensInNewTab": "Opent in een nieuw tabblad"
+      "opensInNewTab": "Opent in een nieuw tabblad",
+      "sourceCode": "Broncode (AGPL-3.0)"
     },
     "feedback": {
       "ariaLabel": "Feedback geven"

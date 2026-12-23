@@ -28,6 +28,7 @@ describe("legal email footer", () => {
       },
       HREFS,
       legalEmailFooterLabels("de"),
+      "#123456",
     );
     expect(html).toContain("Mustermann &lt;GbR&gt;");
     expect(html).not.toContain("<GbR>");
@@ -47,10 +48,15 @@ describe("legal email footer", () => {
     const html = buildLegalEmailFooterHtml(
       DEFAULT_MARKETING_LEGAL_OPERATOR,
       HREFS,
+      legalEmailFooterLabels("en"),
+      "#123456",
     );
     expect(html).not.toContain("<br");
     expect(html).not.toContain("border-top");
-    expect(html).toContain("color:#6F6B64");
+    // The mail owns the colour: every footer part takes the one passed in.
+    expect(new Set(html.match(/#[0-9A-Fa-f]{6}\b/g))).toEqual(
+      new Set(["#123456"]),
+    );
     expect(html).toContain("font-size:12px");
     expect(html).toContain("line-height:1.6");
     expect(html).toContain("text-align:left");

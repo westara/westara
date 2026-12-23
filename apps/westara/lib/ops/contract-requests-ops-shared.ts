@@ -99,6 +99,7 @@ export type OpsContractRequestRow = {
   matchedRole: string | null;
   matchedHouseholdId: string | null;
   matchedSubscriptionId: string | null;
+  stripeSubscriptionUrl: string | null;
   stripeAction: string | null;
   contractEndAt: string | null;
   /** Deferred ordinary cancellation: Stripe schedule due at (S1). */
@@ -133,4 +134,52 @@ export function appendOpsContractNote(
 ): string {
   const line = `[${at.toISOString()}] ${actor}: ${text.replace(/\s+/g, " ").trim()}`;
   return existing ? `${existing}\n${line}` : line;
+}
+
+export type OpsContractDigestRow = {
+  status: string;
+  submittedAt: Date;
+  refundReviewRequired: boolean;
+  objectedAt: Date | null;
+};
+
+export type OpsContractDigestCounts = {
+  pendingReview: number;
+  slaOverdue: number;
+  refundDue: number;
+};
+
+/** Privacy-safe aggregate SLA counts for the bot digest. No refs, names, or emails. */
+export function summarizeOpsContractDigest(
+  rows: readonly OpsContractDigestRow[],
+  now: Date,
+): OpsContractDigestCounts {
+  let pendingReview = 0;
+  let slaOverdue = 0;
+  let refundDue = 0;
+  const nowMs = now.getTime();
+  for (const row of rows) {
+    if (
+      row.status === "pending_review" ||
+      row.status === "received" ||
+      row.status === "needs_review"
+    ) {
+      pendingReview += 1;
+      if (
+        (row.status === "pending_review" || row.status === "received") &&
+        !row.objectedAt &&
+        contractRequestSlaDueAt(row.submittedAt).getTime() < nowMs
+      ) {
+        slaOverdue += 1;
+      }
+    }
+    if (
+      row.refundReviewRequired &&
+      row.status !== "processed" &&
+      row.status !== "rejected"
+    ) {
+      refundDue += 1;
+    }
+  }
+  return { pendingReview, slaOverdue, refundDue };
 }

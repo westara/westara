@@ -49,6 +49,7 @@ import type {
   UserInstrumentRow,
 } from "@/lib/captain/pricing/instrument-shared";
 import {
+  parseLogbookQuantity,
   parseOptionalMoney,
   parseOptionalNumber,
   parseOptionalPrice,
@@ -226,15 +227,15 @@ export function LogbookTransactionFormSheet({
       buildLogbookTradePreview({
         transactionType: values.transactionType,
         isStockSplit,
-        quantity: parseOptionalNumber(values.quantity),
+        quantity: parseLogbookQuantity(values.quantity, selectedAccountType),
         price: parseOptionalPrice(values.price),
         amount: parseOptionalMoney(values.amountEur),
-        fee: parseOptionalNumber(values.fee) ?? 0,
-        tax: parseOptionalNumber(values.tax) ?? 0,
+        fee: parseOptionalMoney(values.fee) ?? 0,
+        tax: parseOptionalMoney(values.tax) ?? 0,
         splitFromQty: parseOptionalNumber(values.splitFromQty),
         splitToQty: parseOptionalNumber(values.splitToQty),
       }),
-    [values, isStockSplit],
+    [values, isStockSplit, selectedAccountType],
   );
 
   const {

@@ -16,6 +16,7 @@ import { SHOWCASE_PRICE_LOG_DEFAULT } from "./showcase-price-plan";
 import {
   SHOWCASE,
   SHOWCASE_EMAILS,
+  SHOWCASE_LEGACY_EMAILS,
   SHOWCASE_PEOPLE,
   type ShowcasePersonKey,
 } from "./showcase-tenant-config";
@@ -49,6 +50,10 @@ export function showcaseAllEmails(): string[] {
   return Object.values(SHOWCASE_EMAILS);
 }
 
+export function showcaseAllPurgeEmails(): string[] {
+  return [...Object.values(SHOWCASE_EMAILS), ...SHOWCASE_LEGACY_EMAILS];
+}
+
 export function showcasePersonForEmail(
   email: string,
 ): ShowcasePersonKey | null {
@@ -62,7 +67,7 @@ export function parseShowcaseArgs(argv: readonly string[]): ShowcaseArgs {
   let execute = false;
   let purge = false;
   let confirmProdDemo = false;
-  let loginOut = "./.demo-login";
+  let loginOut = "/home/box/secrets/westara-showcase.login";
   let priceLog = SHOWCASE_PRICE_LOG_DEFAULT;
   for (const arg of argv) {
     if (arg === "--") continue;
@@ -235,9 +240,10 @@ export function assessShowcaseMembers(
   | { ok: false; message: string } {
   if (rows.length === 0) return { ok: true, householdId: null, replace: false };
   const expected = new Set(showcaseAllEmails());
+  const legacy = new Set<string>(SHOWCASE_LEGACY_EMAILS);
   const emails = new Set(rows.map((row) => row.email.toLowerCase()));
   for (const email of emails) {
-    if (!expected.has(email)) {
+    if (!expected.has(email) && !legacy.has(email)) {
       return { ok: false, message: "Showcase refused an unexpected member." };
     }
   }
@@ -255,14 +261,23 @@ export function assessShowcaseMembers(
       message: "Showcase refused a household that is not the demo marker.",
     };
   }
-  if (emails.size !== expected.size) {
-    return {
-      ok: false,
-      message: "Showcase refused a partial demo household.",
-    };
+  for (const req of expected) {
+    if (!emails.has(req)) {
+      return {
+        ok: false,
+        message: "Showcase refused a partial demo household.",
+      };
+    }
   }
   for (const row of rows) {
-    const person = showcasePersonForEmail(row.email);
+    const email = row.email.toLowerCase();
+    if (legacy.has(email)) {
+      if (row.role !== "viewer") {
+        return { ok: false, message: "Showcase refused a member role." };
+      }
+      continue;
+    }
+    const person = showcasePersonForEmail(email);
     if (!person || row.role !== SHOWCASE_PEOPLE[person].role) {
       return { ok: false, message: "Showcase refused a member role." };
     }

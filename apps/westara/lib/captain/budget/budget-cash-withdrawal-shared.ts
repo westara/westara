@@ -4,7 +4,9 @@
  * Girocard alone is a shop payment. `GA` is Geldautomat. Volksbank writes
  * `girocard GA` in the purpose; Sparkasse, ING, Deutsche Bank and
  * Commerzbank usually put `GA`, `Geldautomat`, `Bargeldauszahlung` or
- * `Kartenverfügung` in Buchungstext. Matching is the detector, because a
+ * `Barauszahlung` in Buchungstext, or ISO 20022 `CWDL`/`CWDR` in BkTxCd.
+ * Bare `Kartenverfügung` is NOT an ATM marker (VR Bank sets it on ordinary
+ * POS shop debits `PMNT/CCRD/POSD`). Matching is the detector, because a
  * short token such as `atm` must not hit as a plain substring.
  */
 
@@ -31,7 +33,6 @@ export const CASH_WITHDRAWAL_NEEDLES = [
   "bargeldauszahlung",
   "bargeldabhebung",
   "bargeldbehebung",
-  "kartenverfuegung",
   "bargeldausz",
   "bargeldbezug",
   "barauszahlung",
@@ -62,7 +63,6 @@ const NEEDLE_PATTERNS: readonly NeedlePattern[] = [
   { needle: "bargeldauszahlung", pattern: /\bbargeld\s*auszahlung\b/ },
   { needle: "bargeldabhebung", pattern: /\bbargeld\s*abhebung\b/ },
   { needle: "bargeldbehebung", pattern: /\bbargeld\s*behebung\b/ },
-  { needle: "kartenverfuegung", pattern: /\bkartenverfuegung\b/ },
   { needle: "bargeldausz", pattern: /\bbargeldausz/ },
   { needle: "bargeldbezug", pattern: /\bbargeldbezug\b/ },
   { needle: "barauszahlung", pattern: /\bbar\s*auszahlung\b/ },
@@ -74,7 +74,14 @@ const NEEDLE_PATTERNS: readonly NeedlePattern[] = [
   { needle: "ga nr", pattern: /\bga\s+nr\s*\d/ },
   { needle: "ga", pattern: /\b(?:ec\s+)?ga\s*\d{4,}/ },
   { needle: "atm", pattern: /\batm\b/ },
+  { needle: "cash withdrawal", pattern: /\bcwd[lr]\b/ },
 ];
+
+/** ISO 20022 Point-of-Sale Debit (PMNT/CCRD/POSD) — shop payment, never ATM. */
+const POS_DEBIT_PATTERN = /\bposd\b/;
+
+/** ISO 20022 Cash Withdrawal / Reversal (PMNT/CCRD/CWDL, CWDR). */
+const CWDL_CWDR_PATTERN = /\bcwd[lr]\b/;
 
 /** Whole Buchungstext that is only the two-letter ATM mark. */
 const BARE_GA_LABEL = /^(?:ga|ec ga|karte ga)$/;
@@ -87,7 +94,6 @@ const CANONICAL_ATM_MEMO: Record<CashWithdrawalNeedle, string> = {
   bargeldauszahlung: "Bargeldauszahlung",
   bargeldabhebung: "Bargeldabhebung",
   bargeldbehebung: "Bargeldbehebung",
-  kartenverfuegung: "Kartenverfügung",
   bargeldausz: "Bargeldausz",
   bargeldbezug: "Bargeldbezug",
   barauszahlung: "Barauszahlung",
@@ -112,9 +118,13 @@ export function cashWithdrawalBookingMemo(
   const trimmed = bookingType?.replace(/\s+/g, " ").trim() || "";
   const hay = cashWithdrawalMatchText(trimmed);
   if (!hay) return null;
+  if (POS_DEBIT_PATTERN.test(hay)) return null;
   if (BARE_GA_LABEL.test(hay)) return "Geldautomat";
   const needle = cashWithdrawalClusterNeedle(trimmed);
   if (!needle) return null;
+  if (needle === "cash withdrawal" && CWDL_CWDR_PATTERN.test(hay)) {
+    return CANONICAL_ATM_MEMO[needle];
+  }
   if (hay.length <= 120) return trimmed;
   return CANONICAL_ATM_MEMO[needle];
 }
@@ -142,6 +152,13 @@ const CASH_ON_HAND_NAME =
   /\b(bargeld|petty|portemonnaie|portemonnee|porte[\s-]?monnaie|on hand)\b/i;
 const BANK_BOOK_NAME =
   /\b(giro|girokonto|kontokorrent|checking|tagesgeld|sparkonto|festgeld|savings)\b|\bbauspar|kreditkarte|kartenkonto|\bdepot\b|verm[oö]gensverwaltung|\brevolut\b/i;
+
+/** Cash on hand by its title. Such a box starts empty, not at a bank balance. */
+export function isCashOnHandAccountName(
+  name: string | null | undefined,
+): boolean {
+  return CASH_ON_HAND_NAME.test(name?.trim() ?? "");
+}
 
 export function isBankBookAccountName(
   name: string | null | undefined,
@@ -315,12 +332,21 @@ export function isCashWithdrawalRuleNeedle(
   return NEEDLE_SET.has(folded);
 }
 
+/** True when the text or ISO 20022 BkTxCd marks a Point-of-Sale Debit (POSD). */
+export function isPosDebitBookingText(
+  text: string | null | undefined,
+): boolean {
+  const hay = cashWithdrawalMatchText(text);
+  return hay ? POS_DEBIT_PATTERN.test(hay) : false;
+}
+
 /** Purpose token for clustering and rule match. Null when this is not an ATM slip. */
 export function cashWithdrawalClusterNeedle(
   text: string | null | undefined,
 ): CashWithdrawalNeedle | null {
   const hay = cashWithdrawalMatchText(text);
   if (!hay) return null;
+  if (POS_DEBIT_PATTERN.test(hay)) return null;
   for (const entry of NEEDLE_PATTERNS) {
     if (entry.pattern.test(hay)) return entry.needle;
   }
@@ -338,6 +364,9 @@ export function isCashWithdrawalSplitSource(
   payee: string | null | undefined,
   bankPayee?: string | null,
 ): boolean {
+  if (isPosDebitBookingText(bankPayee) || isPosDebitBookingText(payee)) {
+    return false;
+  }
   return (
     isCashWithdrawalBookingText(bankPayee) || isCashWithdrawalBookingText(payee)
   );

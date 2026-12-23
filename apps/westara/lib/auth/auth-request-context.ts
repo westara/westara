@@ -6,11 +6,13 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
 import { overlayAuthFlowErrorOnRedirectUrl } from "@/lib/auth/auth-signin-result-shared";
+import type { EmailLinkRequest } from "@/lib/auth/email-link-handoff-shared";
 
 type AuthRequestContext = {
   turnstilePass: string | undefined;
   flowError: string | undefined;
   turnstilePassConsumed: boolean;
+  emailLink: EmailLinkRequest | undefined;
 };
 
 const authRequestContext = new AsyncLocalStorage<AuthRequestContext>();
@@ -18,11 +20,22 @@ const authRequestContext = new AsyncLocalStorage<AuthRequestContext>();
 export function runAuthRequestContext<T>(
   turnstilePass: string | undefined,
   fn: () => T,
+  emailLink?: EmailLinkRequest,
 ): T {
   return authRequestContext.run(
-    { turnstilePass, flowError: undefined, turnstilePassConsumed: false },
+    {
+      turnstilePass,
+      flowError: undefined,
+      turnstilePassConsumed: false,
+      emailLink,
+    },
     fn,
   );
+}
+
+/** Set only while an emailed link is being requested or opened. */
+export function peekAuthEmailLink(): EmailLinkRequest | undefined {
+  return authRequestContext.getStore()?.emailLink;
 }
 
 export function peekAuthTurnstilePass(): string | undefined {

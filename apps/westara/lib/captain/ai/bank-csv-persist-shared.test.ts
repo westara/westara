@@ -4,6 +4,7 @@ import {
   bankCsvReplaceOrphanIds,
   countBankImportCreatedFlows,
   persistBankCsvToBudget,
+  sumBankImportCreatedRows,
 } from "@/lib/captain/ai/bank-csv-persist-shared";
 import { generateImportHash } from "@/lib/captain/ai/bank-csv-types-shared";
 
@@ -248,5 +249,35 @@ describe("persistBankCsvToBudget", () => {
         flow: "expense",
       }),
     );
+  });
+});
+
+describe("sumBankImportCreatedRows", () => {
+  it("adds in cents, so ten times 0.10 is 1.00", () => {
+    const rows = Array.from({ length: 10 }, () => ({
+      flow: "expense",
+      amount: "0.10",
+      category: "Groceries",
+    }));
+    expect(
+      sumBankImportCreatedRows([
+        ...rows,
+        { flow: "income", amount: 3270.005, category: "Salary" },
+      ]),
+    ).toEqual({
+      expenseTotal: 1,
+      incomeTotal: 3270.01,
+      categorizedCount: 11,
+    });
+  });
+
+  it("counts a row without a real category as not assigned", () => {
+    expect(
+      sumBankImportCreatedRows([
+        { flow: "expense", amount: -5, category: "Other" },
+        { flow: "expense", amount: 5, category: " " },
+        { flow: "expense", amount: "x", category: "Groceries" },
+      ]),
+    ).toEqual({ expenseTotal: 10, incomeTotal: 0, categorizedCount: 1 });
   });
 });

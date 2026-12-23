@@ -44,4 +44,17 @@ describe("buildCryptoDonationOptions", () => {
     expect(hasCryptoDonationOptions(options)).toBe(true);
     expect(hasCryptoDonationOptions([])).toBe(false);
   });
+
+  it("uses Bitcoin BTC label and avoids em-dashes in fallback hints", () => {
+    const options = buildCryptoDonationOptions({
+      lightningUri: "lnbc1x",
+      bitcoinAddress: "bc1qexample",
+      liquidAddress: "lq1example",
+    });
+    const btc = options.find((o) => o.method === "bitcoin");
+    expect(btc?.label).toBe("Bitcoin BTC");
+    for (const option of options) {
+      expect(option.hint).not.toContain("—");
+    }
+  });
 });

@@ -266,7 +266,12 @@
       "send": "Invia invito",
       "expires": "scade",
       "revokeAria": "Revoca invito",
-      "empty": "Nessun invito in sospeso"
+      "empty": "Nessun invito in sospeso",
+      "linkReadyTitle": "Link di invito pronto per {email}",
+      "linkOnlyTitle": "Condividi questo link di invito con {email}",
+      "linkOnceHint": "Mostrato una sola volta. Lo condivida in privato: il destinatario potrà impostare una password e unirsi direttamente.",
+      "copyLink": "Copia link",
+      "linkCopied": "Copiato"
     },
     "nav": {
       "ariaLabel": "Sezioni della famiglia",
@@ -307,7 +312,9 @@
       "ownershipTransferred": "Titolarità trasferita",
       "deleted": "Famiglia sciolta",
       "sharingEnded": "Condivisione chiusa",
-      "illiquidUpdated": "Casa e beni updated"
+      "illiquidUpdated": "Casa e beni updated",
+      "inviteLinkCreated": "Link di invito creato",
+      "inviteLinkCopied": "Link di invito copiato"
     },
     "common": {
       "unlimited": "Illimitato",

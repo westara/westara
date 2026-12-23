@@ -17,7 +17,7 @@ import {
   SHOWCASE_NET_WORTH_TOLERANCE_CENTS,
   type ShowcaseCheckAccount,
 } from "./showcase-tenant-checks";
-import { SHOWCASE_CLOCK, SHOWCASE_CRYPTO_BUYS } from "./showcase-tenant-config";
+import { SHOWCASE_CLOCK } from "./showcase-tenant-config";
 import { buildShowcasePlan } from "./showcase-tenant-plan";
 import type { ShowcaseHolding, ShowcaseLog } from "./showcase-tenant-types";
 
@@ -318,55 +318,24 @@ describe("showcase live marks", () => {
         ),
       ),
     ).toThrow(/xbt gain 18.01%/);
+    // Zero crypto marks (Showcase has no Bitcoin/crypto) passes cleanly.
     expect(() =>
-      assertShowcaseCryptoGainsInBand(
-        band.filter((mark) => mark.key !== "btc"),
-      ),
-    ).toThrow(/btc gain n\/a%/);
+      assertShowcaseCryptoGainsInBand([row("eunl", 12)]),
+    ).not.toThrow();
   });
 
-  it("lands the showcase crypto rows in a mild mix on the public closes", () => {
+  it("marks equity, ETF, and watch-only BTC showcase rows cleanly", () => {
     const plan = buildShowcasePlan();
-    const btc: ShowcaseClose[] = [
-      { date: "2026-04-18", close: 65521.781327 },
-      { date: "2026-04-26", close: 66317.189094 },
-      { date: "2026-05-03", close: 67086.273049 },
-      { date: "2026-05-09", close: 68030.058438 },
-      { date: "2026-05-18", close: 66434.288439 },
-      { date: "2026-05-22", close: 66804.846902 },
-      { date: "2026-08-22", close: 67055.680807 },
-      { date: "2026-08-26", close: 67250.759503 },
-      { date: "2026-08-31", close: 67011.1325 },
-      { date: "2026-09-08", close: 68020.458297 },
-      { date: "2026-09-12", close: 66534.005987 },
-      { date: "2026-09-16", close: 65511.34385 },
-      { date: SHOWCASE_CLOCK, close: 68967.906837 },
-    ];
-    const eth: ShowcaseClose[] = [
-      { date: "2026-03-17", close: 2030.915758 },
-      { date: "2026-04-16", close: 2003.319703 },
-      { date: SHOWCASE_CLOCK, close: 2001.425668 },
-    ];
-    const xbt: ShowcaseClose[] = [
-      { date: "2026-09-03", close: 290.39195 },
-      { date: "2026-09-08", close: 287.17652 },
-      { date: "2026-09-20", close: 290.34094 },
-      { date: "2026-10-28", close: 301.75481 },
-      { date: SHOWCASE_CLOCK, close: 299.02276 },
-    ];
     const closes = new Map<string, ShowcaseClose[]>();
     for (const holding of plan.holdings) {
+      if (holding.quoteMode === "statement") continue;
       const symbol = priceHistoryStorageSymbol(holding);
       if (closes.has(symbol)) continue;
-      if (symbol === "BTC") closes.set(symbol, btc);
-      else if (symbol === "ETH") closes.set(symbol, eth);
-      else if (symbol === "BTCB2") closes.set(symbol, xbt);
-      else {
-        closes.set(symbol, [
-          { date: "2025-11-03", close: holding.price },
-          { date: SHOWCASE_CLOCK, close: holding.price * 1.04 },
-        ]);
-      }
+      closes.set(symbol, [
+        { date: "2025-10-31", close: holding.price * 0.94 },
+        { date: "2026-04-16", close: holding.price * 0.97 },
+        { date: SHOWCASE_CLOCK, close: holding.price * 1.04 },
+      ]);
     }
     const marks = applyShowcaseLiveMarks(
       plan.holdings,
@@ -374,22 +343,9 @@ describe("showcase live marks", () => {
       closes,
       SHOWCASE_CLOCK,
     );
-    assertShowcaseCryptoGainsInBand(marks);
-    const crypto = ["btc", "eth", "btcExchange", "xbt"] as const;
-    const byKey = new Map(marks.map((mark) => [mark.key, mark]));
-    for (const key of crypto) {
-      const mark = byKey.get(key);
-      expect(mark?.gainPct).toBeGreaterThan(-8);
-      expect(mark?.gainPct).toBeLessThan(15);
-      const buyDates = mark?.lots
-        .filter((lot) => lot.type === "buy")
-        .map((lot) => lot.date)
-        .sort();
-      expect(buyDates).toEqual(
-        SHOWCASE_CRYPTO_BUYS[key].map((row) => row.date).sort(),
-      );
-    }
-    const negative = crypto.filter((key) => (byKey.get(key)?.gainPct ?? 0) < 0);
-    expect(negative).toEqual(["eth"]);
+    expect(marks.length).toBeGreaterThanOrEqual(6);
+    expect(marks.some((m) => m.symbol === "BTC")).toBe(true);
+    expect(marks.some((m) => m.symbol === "ETH")).toBe(false);
+    expect(() => assertShowcaseCryptoGainsInBand(marks)).not.toThrow();
   });
 });

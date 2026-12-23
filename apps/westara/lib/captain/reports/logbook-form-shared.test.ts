@@ -539,6 +539,96 @@ describe("buildLogbookTransactionPayload", () => {
     expect(normalized.amountEur).toBe("92,00");
   });
 
+  it.each([
+    ["3.214", 3214],
+    ["1.250.000", 1_250_000],
+    ["3214,80", 3214.8],
+    ["3.214,80", 3214.8],
+    ["-3.214", -3214],
+  ])("reads the cash amount %s as money in both columns", (typed, amount) => {
+    const values = toFormValues(null, "acct-1", "opening_balance", [
+      { id: "acct-1", accountType: "bank_cash", nativeCurrency: "EUR" },
+    ]);
+    values.quantity = typed;
+    const built = buildLogbookTransactionPayload(
+      normalizeLedgerSubmitValues(values, "bank_cash", "EUR"),
+      { accountType: "bank_cash", baseCurrency: "EUR" },
+    );
+    expect(built).toMatchObject({
+      ok: true,
+      payload: { quantity: amount, amountEur: Math.abs(amount) },
+    });
+  });
+
+  it("opens a stored cash row to the cent, so saving it cannot scale it", () => {
+    const accounts = [
+      { id: "acct-1", accountType: "bank_cash", nativeCurrency: "EUR" },
+    ];
+    const values = toFormValues(
+      {
+        ...sampleRow,
+        accountId: "acct-1",
+        symbol: "EUR",
+        transactionType: "transfer_in",
+        quantity: 12.345,
+        price: 1,
+        amount: 12.35,
+        amountEur: 12.35,
+        currency: "EUR",
+      },
+      "acct-1",
+      "transfer_in",
+      accounts,
+    );
+    const built = buildLogbookTransactionPayload(
+      normalizeLedgerSubmitValues(values, "bank_cash", "EUR"),
+      { accountType: "bank_cash", baseCurrency: "EUR" },
+    );
+    expect(built).toMatchObject({
+      ok: true,
+      payload: { quantity: 12.35, amountEur: 12.35 },
+    });
+  });
+
+  it("reads fee and tax as money and keeps share and BTC decimals", () => {
+    const values = toFormValues(sampleRow);
+    values.fee = "1.250";
+    values.tax = "3.214,80";
+    values.quantity = "1.234";
+    expect(buildLogbookTransactionPayload(values)).toMatchObject({
+      ok: true,
+      payload: { fee: 1250, tax: 3214.8, quantity: 1.234 },
+    });
+
+    const btc = toFormValues(null, "acct-btc", "opening_balance", [
+      { id: "acct-btc", accountType: "btc_wallet", nativeCurrency: "EUR" },
+    ]);
+    btc.quantity = "1.234";
+    btc.amountEur = "5.000";
+    expect(
+      buildLogbookTransactionPayload(
+        normalizeLedgerSubmitValues(btc, "btc_wallet", "EUR"),
+        { accountType: "btc_wallet", baseCurrency: "EUR" },
+      ),
+    ).toMatchObject({
+      ok: true,
+      payload: { quantity: 1.234, amountEur: 5000 },
+    });
+  });
+
+  it.each([
+    ["0,125", "0.050"],
+    ["0.125", "0,050"],
+  ])("keeps a fee of %s and a tax of %s below one euro", (fee, tax) => {
+    const values = toFormValues(sampleRow);
+    values.fee = fee;
+    values.tax = tax;
+    expect(buildLogbookTransactionPayload(values)).toMatchObject({
+      ok: true,
+      payload: { fee: 0.125, tax: 0.05 },
+    });
+  });
+
   it("keeps a negative Giro opening balance and a positive base amount", () => {
     const values = toFormValues(null, "acct-1", "opening_balance", [
       { id: "acct-1", accountType: "bank_cash", nativeCurrency: "EUR" },

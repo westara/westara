@@ -1,8 +1,9 @@
 import "server-only";
 
 import { eq } from "drizzle-orm";
-
+import { resolveCaptainDisplayName } from "@/lib/captain/profile/user-display";
 import { withServiceDb } from "@/lib/db";
+import { users } from "@/lib/db/auth-schema";
 import { households, profiles } from "@/lib/db/schema";
 import { isSovereign } from "@/lib/deployment/mode";
 import { userHasFeature } from "@/lib/entitlements/access";
@@ -77,14 +78,21 @@ async function loadHouseholdDetails(household: PrimaryHousehold): Promise<{
       .select({
         createdAt: households.createdAt,
         ownerName: profiles.displayName,
+        ownerEmail: users.email,
       })
       .from(households)
       .innerJoin(profiles, eq(households.ownerId, profiles.id))
+      .innerJoin(users, eq(profiles.id, users.id))
       .where(eq(households.id, household.id))
       .limit(1);
 
     return {
-      ownerName: row?.ownerName?.trim() || "Someone",
+      ownerName: row
+        ? resolveCaptainDisplayName({
+            displayName: row.ownerName,
+            email: row.ownerEmail,
+          })
+        : "Someone",
       createdAt: row?.createdAt.toISOString() ?? new Date().toISOString(),
     };
   });

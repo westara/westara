@@ -16,12 +16,20 @@ import {
   type BankCsvTableFilter,
   formatBankCsvFlagLabels,
 } from "@/lib/captain/ai/bank-csv-import-ui-shared";
-import type { BankCsvImportRowMark } from "@/lib/captain/ai/bank-csv-shared";
+import type {
+  BankCsvImportRowMark,
+  BankCsvImportRowSkipMatch,
+} from "@/lib/captain/ai/bank-csv-shared";
 import { BANK_CSV_REVIEW_PAGE_SIZE } from "@/lib/captain/ai/bank-csv-shared";
 import { budgetCategoryOptionsForPickerValues } from "@/lib/captain/budget/budget-category-picker-shared";
 import { budgetInboxPayeeDisplay } from "@/lib/captain/budget/budget-inbox-payee-display-shared";
 import { payeeMatchesAnyRuleNeedle } from "@/lib/captain/budget/budget-rules-shared";
-import { formatEur } from "@/lib/captain/core/formatters";
+import { parseGermanDateInput } from "@/lib/captain/core/date-input-shared";
+import {
+  formatDate,
+  formatEur,
+  formatMoney,
+} from "@/lib/captain/core/formatters";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import { cn } from "@/lib/utils";
 
@@ -32,9 +40,27 @@ type BankCsvReviewTableProps = {
 
 function bankCsvRowSkipLabel(
   mark: BankCsvImportRowMark | undefined,
-  label: (mark: Exclude<BankCsvImportRowMark, "save">) => string,
+  label: (
+    mark: Exclude<BankCsvImportRowMark, "save">,
+    match?: { date: string; amount: string },
+  ) => string,
+  match?: BankCsvImportRowSkipMatch,
+  currency?: string,
+  formatLocale?: string,
 ): string | null {
   if (!mark || mark === "save") return null;
+  if (match && Number.isFinite(match.amount)) {
+    const normalizedDate = parseGermanDateInput(match.date) ?? match.date;
+    const formattedDate =
+      formatDate(normalizedDate, formatLocale) || match.date;
+    const formattedAmount = formatMoney(
+      Math.abs(match.amount),
+      currency?.trim() || "EUR",
+      true,
+      formatLocale,
+    );
+    return label(mark, { date: formattedDate, amount: formattedAmount });
+  }
   return label(mark);
 }
 
@@ -162,6 +188,9 @@ export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
                 skipLabel={bankCsvRowSkipLabel(
                   imp.importRowMarks.get(row.id),
                   copy.table.rowSkipLabel,
+                  imp.importRowSkipMatches?.get(row.id),
+                  row.currency,
+                  imp.formatLocale,
                 )}
                 options={optionsFor(row.flow)}
                 budgetCopy={budgetCopy}
@@ -259,6 +288,9 @@ export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
                 const skipLabel = bankCsvRowSkipLabel(
                   imp.importRowMarks.get(row.id),
                   copy.table.rowSkipLabel,
+                  imp.importRowSkipMatches?.get(row.id),
+                  row.currency,
+                  imp.formatLocale,
                 );
                 const rowTitle = [suggestTitle, flagsText, skipLabel]
                   .filter(Boolean)
@@ -332,7 +364,7 @@ export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
                             </span>
                             {skipLabel ? (
                               <span
-                                className="min-w-0 max-w-full captain-type-meta font-normal text-muted-foreground"
+                                className="min-w-0 max-w-full captain-type-meta font-normal tabular-nums text-muted-foreground"
                                 title={skipLabel}
                               >
                                 {skipLabel}

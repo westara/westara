@@ -2,16 +2,12 @@
 
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { StageButton } from "@/components/auth/auth-stage-controls";
 import {
   fetchReferralOauthTicket,
   signInWithOauth,
 } from "@/lib/auth/auth-oauth-signin-client";
 import type { SignupAttributionPayload } from "@/lib/captain/auth/signup-attribution-shared";
-import { cn } from "@/lib/utils";
-
-const OAUTH_TILE_CLASS =
-  "captain-button-outline captain-touch h-12 min-h-12 w-full gap-2 font-semibold sm:h-11 sm:min-h-11";
 
 function GoogleMark() {
   return (
@@ -78,9 +74,9 @@ type OauthButtonsProps = {
     divider: string;
   };
   onError?: (errorCode: string) => void;
-  className?: string;
 };
 
+/** One-tap sign-in, with the divider to the form that follows it. */
 export function OauthButtons({
   googleEnabled,
   appleEnabled = false,
@@ -89,7 +85,6 @@ export function OauthButtons({
   referralCode,
   labels,
   onError,
-  className,
 }: OauthButtonsProps) {
   const [busy, setBusy] = useState<"google" | "apple" | null>(null);
   if (!googleEnabled && !appleEnabled) return null;
@@ -117,34 +112,32 @@ export function OauthButtons({
   }
 
   return (
-    <div className={cn("space-y-3", className)}>
-      <p className="captain-type-meta text-center text-muted-foreground">
-        {labels.divider}
-      </p>
-      {googleEnabled ? (
-        <Button
-          type="button"
-          variant="outline"
-          className={OAUTH_TILE_CLASS}
-          disabled={busy !== null}
-          onClick={() => void start("google")}
-        >
-          <GoogleMark />
-          {labels.continueGoogle}
-        </Button>
-      ) : null}
-      {appleEnabled ? (
-        <Button
-          type="button"
-          variant="outline"
-          className={OAUTH_TILE_CLASS}
-          disabled={busy !== null}
-          onClick={() => void start("apple")}
-        >
-          <AppleMark />
-          {labels.continueApple}
-        </Button>
-      ) : null}
-    </div>
+    <>
+      <div className="auth-stage__stack">
+        {googleEnabled ? (
+          <StageButton
+            tone="plain"
+            busy={busy === "google"}
+            disabled={busy !== null}
+            onClick={() => void start("google")}
+          >
+            {busy === "google" ? null : <GoogleMark />}
+            {labels.continueGoogle}
+          </StageButton>
+        ) : null}
+        {appleEnabled ? (
+          <StageButton
+            tone="plain"
+            busy={busy === "apple"}
+            disabled={busy !== null}
+            onClick={() => void start("apple")}
+          >
+            {busy === "apple" ? null : <AppleMark />}
+            {labels.continueApple}
+          </StageButton>
+        ) : null}
+      </div>
+      <p className="auth-stage__or">{labels.divider}</p>
+    </>
   );
 }

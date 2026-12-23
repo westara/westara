@@ -1,13 +1,14 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
-import { authMarketingCopy } from "./helpers/auth-marketing-copy";
+import {
+  authMarketingCopy,
+  plainHeadline,
+} from "./helpers/auth-marketing-copy";
 import {
   deleteUserByEmailForE2e,
-  E2E_DEPLOYMENT_PASSWORD,
   fetchDeploymentRuntime,
-  markEmailVerifiedForE2e,
-  signInCaptainForE2e,
 } from "./helpers/deployment";
+import { signUpByEmailLinkForE2e } from "./helpers/email-link";
 import {
   captainMain,
   isBridgeHomePathname,
@@ -16,21 +17,12 @@ import {
 import { dismissWhatsNewIfPresent } from "./helpers/whats-new";
 import { expect, test } from "./test";
 
-const auth = authMarketingCopy("en");
+const LOGIN_HEADING = plainHeadline(authMarketingCopy("en").stage.login.title);
 
 /** Healthy post-signup path is a handful of hops; a /login loop exceeds this. */
 const MAX_MAIN_FRAME_NAVIGATIONS_AFTER_SIGNUP = 8;
 
-const RESEND_UNAVAILABLE_ERROR =
-  /Account created but we could not send the verification email/i;
-
 test.use({ storageState: { cookies: [], origins: [] } });
-
-async function fillControlledInput(locator: Locator, value: string) {
-  await locator.click();
-  await locator.fill(value);
-  await expect(locator).toHaveValue(value, { timeout: 5_000 });
-}
 
 function pathnameOf(url: string): string {
   return new URL(url).pathname;
@@ -65,69 +57,13 @@ test("fresh signup reaches /bridge without a login loop", {
   );
 
   const email = `e2e-signup-bridge-${Date.now()}@example.com`;
-  const displayName = "E2E Signup Bridge";
   const navigations = recordMainFrameNavigations(page);
 
   try {
-    await page.goto("/sign-up");
-    await expect(
-      page.getByRole("heading", { name: auth.signUp.title }),
-    ).toBeVisible();
-
-    await fillControlledInput(page.locator("#signup-name"), displayName);
-    await fillControlledInput(page.locator("#signup-email"), email);
-    await fillControlledInput(
-      page.locator("#signup-password"),
-      E2E_DEPLOYMENT_PASSWORD,
-    );
-
-    const createAccount = page.getByRole("button", {
-      name: auth.login.createAccount,
-      exact: true,
-    });
-    await expect(createAccount).toBeEnabled({ timeout: 15_000 });
-
-    const registerRes = page.waitForResponse(
-      (res) =>
-        res.url().includes("/api/auth/register") &&
-        res.request().method() === "POST",
-      { timeout: 30_000 },
-    );
-    await createAccount.click();
-    const register = await registerRes;
-    const registerStatus = register.status();
-    if (registerStatus === 500) {
-      const body = (await register.json()) as { error?: string };
-      expect(body.error ?? "").toMatch(RESEND_UNAVAILABLE_ERROR);
-    } else {
-      expect(registerStatus).toBe(200);
-    }
-
-    await page
-      .waitForURL(/\/verify-email/, { timeout: 30_000 })
-      .catch(async () => {
-        await expect(
-          page.getByText(/could not send the verification email/i),
-        ).toBeVisible({ timeout: 5_000 });
-      });
-
     const afterSignupFrom = navigations.length;
+    // One email, one link. No password, no name, no second form.
+    await signUpByEmailLinkForE2e(page, email);
 
-    await markEmailVerifiedForE2e(email);
-
-    await expect(async () => {
-      await signInCaptainForE2e(
-        page,
-        email,
-        E2E_DEPLOYMENT_PASSWORD,
-        "/bridge",
-      );
-    }).toPass({ timeout: 45_000 });
-
-    // Intentional single entry: API sign-in only sets the cookie. One
-    // goto("/bridge") starts the real redirect chain — do not re-goto if we
-    // bounce elsewhere. (S3-2 / #301: AC must allow this entry goto.)
-    await page.goto("/bridge", { waitUntil: "domcontentloaded" });
     await page.waitForURL(
       (url) => {
         const path = pathnameOf(url.toString());
@@ -190,57 +126,11 @@ test("stale session cookie clears through /auth/clear-stale to /login", {
   );
 
   const email = `e2e-stale-clear-${Date.now()}@example.com`;
-  const displayName = "E2E Stale Clear";
   const navigations = recordMainFrameNavigations(page);
 
   try {
-    await page.goto("/sign-up");
-    await expect(
-      page.getByRole("heading", { name: auth.signUp.title }),
-    ).toBeVisible();
+    await signUpByEmailLinkForE2e(page, email);
 
-    await fillControlledInput(page.locator("#signup-name"), displayName);
-    await fillControlledInput(page.locator("#signup-email"), email);
-    await fillControlledInput(
-      page.locator("#signup-password"),
-      E2E_DEPLOYMENT_PASSWORD,
-    );
-
-    const createAccount = page.getByRole("button", {
-      name: auth.login.createAccount,
-      exact: true,
-    });
-    await expect(createAccount).toBeEnabled({ timeout: 15_000 });
-
-    const registerRes = page.waitForResponse(
-      (res) =>
-        res.url().includes("/api/auth/register") &&
-        res.request().method() === "POST",
-      { timeout: 30_000 },
-    );
-    await createAccount.click();
-    const register = await registerRes;
-    const registerStatus = register.status();
-    if (registerStatus === 500) {
-      const body = (await register.json()) as { error?: string };
-      expect(body.error ?? "").toMatch(RESEND_UNAVAILABLE_ERROR);
-    } else {
-      expect(registerStatus).toBe(200);
-    }
-
-    await markEmailVerifiedForE2e(email);
-    await expect(async () => {
-      await signInCaptainForE2e(
-        page,
-        email,
-        E2E_DEPLOYMENT_PASSWORD,
-        "/bridge",
-      );
-    }).toPass({ timeout: 45_000 });
-
-    // Same intentional entry as the fresh-signup @critical above: API
-    // sign-in only sets the cookie; one goto("/bridge") starts the chain.
-    await page.goto("/bridge", { waitUntil: "domcontentloaded" });
     await page.waitForURL(
       (url) => {
         const path = pathnameOf(url.toString());
@@ -293,7 +183,7 @@ test("stale session cookie clears through /auth/clear-stale to /login", {
     ).toBe(true);
     expect(pathnameOf(page.url())).toBe("/login");
     await expect(
-      page.getByRole("heading", { name: auth.loginPage.headline }),
+      page.getByRole("heading", { name: LOGIN_HEADING, level: 1 }),
     ).toBeVisible();
   } finally {
     await deleteUserByEmailForE2e(email);

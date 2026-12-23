@@ -40,6 +40,38 @@ describe("isOpsEnabled", () => {
       isOpsEnabled({ E2E_SKIP_RATE_LIMITS: "true", OPS_ENABLED: "false" }),
     ).toBe(false);
   });
+
+  it("hard-disables ops in sovereign mode regardless of OPS_ENABLED, dev, or E2E", () => {
+    expect(
+      isOpsEnabled({
+        ...prod,
+        DEPLOYMENT_MODE: "sovereign",
+        OPS_ENABLED: "true",
+      }),
+    ).toBe(false);
+    expect(
+      isOpsEnabled({
+        NODE_ENV: "development",
+        DEPLOYMENT_MODE: "SOVEREIGN",
+        OPS_ENABLED: "true",
+      }),
+    ).toBe(false);
+    expect(
+      isOpsEnabled({
+        ...prod,
+        SOVEREIGN_MODE: "true",
+        E2E_SKIP_RATE_LIMITS: "true",
+        OPS_ENABLED: "true",
+      }),
+    ).toBe(false);
+    expect(
+      isOpsEnabled({
+        ...prod,
+        DEPLOYMENT_MODE: "saas",
+        OPS_ENABLED: "true",
+      }),
+    ).toBe(true);
+  });
 });
 
 describe("resolveOpsExposure", () => {
@@ -102,5 +134,40 @@ describe("resolveOpsExposure", () => {
         "10.0.0.1",
       ),
     ).toBe("ip_blocked");
+  });
+
+  it("returns disabled in sovereign mode even with OPS_ENABLED=true and allowlisted IP", () => {
+    expect(
+      resolveOpsExposure(
+        {
+          ...prod,
+          DEPLOYMENT_MODE: "sovereign",
+          OPS_ENABLED: "true",
+          OPS_IP_ALLOWLIST: allowlist,
+        },
+        "203.0.113.7",
+      ),
+    ).toBe("disabled");
+    expect(
+      resolveOpsExposure(
+        {
+          NODE_ENV: "development",
+          DEPLOYMENT_MODE: "sovereign",
+          OPS_ENABLED: "true",
+        },
+        "127.0.0.1",
+      ),
+    ).toBe("disabled");
+    expect(
+      resolveOpsExposure(
+        {
+          ...prod,
+          SOVEREIGN_MODE: "true",
+          E2E_SKIP_RATE_LIMITS: "true",
+          OPS_ENABLED: "true",
+        },
+        "203.0.113.7",
+      ),
+    ).toBe("disabled");
   });
 });

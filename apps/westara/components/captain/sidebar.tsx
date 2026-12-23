@@ -22,6 +22,7 @@ import { useNavHintsEligibility } from "@/hooks/use-nav-hints";
 import type { HouseholdChromeSnapshot } from "@/lib/household/household-chrome-shared";
 import { cn } from "@/lib/utils";
 import { useCaptainFocus } from "@/providers/captain-focus-provider";
+import { useOptionalDeploymentRuntime } from "@/providers/deployment-provider";
 
 export { CaptainMobileNav } from "@/components/captain/captain-mobile-nav";
 
@@ -58,6 +59,8 @@ export function CaptainSidebar({
     onboardingCompletedAt,
     demoHousehold,
   );
+  const deployment = useOptionalDeploymentRuntime();
+  const showOpsNav = hasOpsAccess && deployment?.mode !== "sovereign";
   const collapseRef = useRef<HTMLButtonElement>(null);
   const expandRef = useRef<HTMLButtonElement>(null);
   /** How the last toggle was triggered; pointer toggles keep focus put. */
@@ -197,7 +200,7 @@ export function CaptainSidebar({
           </CaptainFocusStagger>
         </nav>
 
-        {hasOpsAccess ? (
+        {showOpsNav ? (
           <div
             className={cn(
               "captain-sidebar-ops-dock shrink-0 border-t border-[var(--border-80)]/50",

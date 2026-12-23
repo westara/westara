@@ -223,7 +223,7 @@ export function YearEndAumPanel({
 
   async function saveEntry(nextDraft: Draft) {
     const year = Number(nextDraft.year);
-    const totalAum = parseGermanNumberInput(nextDraft.totalAum);
+    const totalAum = parseOptionalAmount(nextDraft.totalAum);
     const stocksEur = parseOptionalAmount(nextDraft.stocksEur);
     const btcEur = parseOptionalAmount(nextDraft.btcEur);
     const cashEur = parseOptionalAmount(nextDraft.cashEur);
@@ -238,7 +238,7 @@ export function YearEndAumPanel({
     if (!/^\d{4}-\d{2}-\d{2}$/.test(nextDraft.asOfDate)) {
       throw new Error(copy.aum.errors.invalidDate);
     }
-    if (totalAum == null || totalAum < 0) {
+    if (totalAum == null) {
       throw new Error(copy.aum.errors.invalidTotalAum);
     }
     if (

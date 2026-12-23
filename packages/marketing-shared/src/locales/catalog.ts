@@ -297,7 +297,7 @@ const DE_HOUSEHOLD = {
 
 const EN_COOKIE: CookieConsentStrings = {
   title: "Cookies & analytics",
-  body: "We use essential cookies for language and display. Optional analytics (Vercel Web Analytics & Speed Insights) run only with your consent — they help us improve the site. Details in the privacy policy.",
+  body: "We use essential cookies for language and display. Optional analytics (Vercel Web Analytics & Speed Insights) run only with your consent — they help us improve the site.",
   acceptAll: "Accept all",
   essentialOnly: "Essential only",
   privacyLink: "Privacy",
@@ -307,7 +307,7 @@ const EN_COOKIE: CookieConsentStrings = {
 
 const DE_COOKIE: CookieConsentStrings = {
   title: "Cookies & Analyse",
-  body: "Wir verwenden notwendige Cookies für Sprache und Darstellung. Optionale Analyse (Vercel Web Analytics & Speed Insights) nur mit Ihrer Einwilligung — die Analyse hilft uns, die Website zu verbessern. Details in der Datenschutzerklärung.",
+  body: "Wir verwenden notwendige Cookies für Sprache und Darstellung. Optionale Analyse (Vercel Web Analytics & Speed Insights) nur mit deiner Einwilligung. Sie hilft uns, die Website zu verbessern.",
   acceptAll: "Alle akzeptieren",
   essentialOnly: "Nur notwendige",
   privacyLink: "Datenschutz",

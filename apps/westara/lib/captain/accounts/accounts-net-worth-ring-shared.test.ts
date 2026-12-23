@@ -7,6 +7,7 @@ import {
   type AccountsNetWorthRingRow,
   accountsNetWorthGroupForRow,
   accountsOverviewNetWorth,
+  accountsWithoutBalance,
   buildAccountsNetWorthRing,
   filterAccountsByRingGroup,
   toggleRingGroup,
@@ -874,5 +875,40 @@ describe("credit cards are debts", () => {
     expect(ring.assetsNet).toBeCloseTo(1000, 2);
     expect(ring.debtArc).not.toBeNull();
     assertFinite(ring);
+  });
+});
+
+describe("accountsWithoutBalance", () => {
+  const missing = row("bank_cash", 0, {
+    name: "SYNTH Giro",
+    balanceMissing: { bookingCount: 43, lastBookingDate: "2030-03-18" },
+  });
+  const answer = (rows: AccountsNetWorthRingRow[]) =>
+    accountsWithoutBalance(rows, buildAccountsNetWorthRing(rows));
+
+  it("calls the total unknown when nothing else is in it", () => {
+    expect(answer([missing])).toEqual({
+      count: 1,
+      name: "SYNTH Giro",
+      nothingKnown: true,
+    });
+    expect(answer([missing, row("bank_cash", 0)])).toMatchObject({
+      nothingKnown: true,
+    });
+  });
+
+  it("names the account when the total has other values or debts", () => {
+    expect(answer([missing, row("bank_cash", 100)])).toMatchObject({
+      name: "SYNTH Giro",
+      nothingKnown: false,
+    });
+    expect(answer([missing, row("loan", -100)])).toMatchObject({
+      nothingKnown: false,
+    });
+  });
+
+  it("says nothing without such an account or for an archived one", () => {
+    expect(answer([row("bank_cash", 0)])).toBeNull();
+    expect(answer([{ ...missing, isActive: false }])).toBeNull();
   });
 });

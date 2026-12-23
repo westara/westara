@@ -486,7 +486,7 @@ ${
   objection
     ? `<p style="${WESTARA_EMAIL_STYLE.section}">${escapeEmailHtml(e.objectionHeading)}</p>
 <p style="${WESTARA_EMAIL_STYLE.body}">${escapeEmailHtml(objection.body)}</p>
-${objection.shortNotice ? `<p style="${WESTARA_EMAIL_STYLE.body}">${escapeEmailHtml(objection.shortNotice)}</p>\n` : ""}<p style="${WESTARA_EMAIL_STYLE.body}"><a href="${escapeEmailAttr(objection.url)}" style="color:${WESTARA_EMAIL_LAYOUT.navy};font-weight:600;">${escapeEmailHtml(e.objectionCta)}</a></p>
+${objection.shortNotice ? `<p style="${WESTARA_EMAIL_STYLE.body}">${escapeEmailHtml(objection.shortNotice)}</p>\n` : ""}<p style="${WESTARA_EMAIL_STYLE.body}"><a href="${escapeEmailAttr(objection.url)}" style="color:${WESTARA_EMAIL_LAYOUT.link};font-weight:600;">${escapeEmailHtml(e.objectionCta)}</a></p>
 <p style="${WESTARA_EMAIL_STYLE.whisper}">${escapeEmailHtml(objection.validity)}</p>`
     : ""
 }
@@ -689,7 +689,7 @@ export function buildContractRequestSupportEmail(input: {
     bodyHtml: `
 <p style="${WESTARA_EMAIL_STYLE.headline}">${escapeEmailHtml(subject)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;">${rows}</table>
-<p style="${WESTARA_EMAIL_STYLE.body}"><a href="${escapeEmailAttr(input.opsUrl)}" style="color:${WESTARA_EMAIL_LAYOUT.navy};font-weight:600;">Open in ops</a></p>`,
+<p style="${WESTARA_EMAIL_STYLE.body}"><a href="${escapeEmailAttr(input.opsUrl)}" style="color:${WESTARA_EMAIL_LAYOUT.link};font-weight:600;">Open in ops</a></p>`,
   });
   return { subject, html, text };
 }

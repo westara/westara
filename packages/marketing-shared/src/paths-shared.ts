@@ -19,6 +19,8 @@ export const MARKETING_PATHS = {
   haushaltsbuchApp: "/haushaltsbuch-app",
   /** EN-only SEO category page: net worth tracker for households in Europe. */
   netWorthTrackerEurope: "/net-worth-tracker-europe",
+  /** 11-locale SEO category page: privacy-first personal finance in Europe. */
+  privacyFirstPersonalFinanceEurope: "/privacy-first-personal-finance-europe",
   /** Shipped-changes list. Newest first. */
   news: "/news",
   /** Public changelog. `/news` redirects here. */

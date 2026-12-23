@@ -49,14 +49,14 @@
       "emailNotVerified": "Confirme su correo antes de iniciar sesión. Revise la bandeja o solicite un nuevo enlace.",
       "emailNotVerifiedCta": "Abrir la página de confirmación / reenviar correo",
       "rateLimited": "Demasiados intentos. Espere unos minutos e inténtelo de nuevo.",
-      "verification": "Ese enlace de acceso no es válido o ya se usó. Solicite uno nuevo y pulse el botón del correo.",
+      "verification": "Este enlace ha caducado o ya se usó. Le enviamos uno nuevo con gusto.",
       "emailSignin": "No se pudo enviar el correo de acceso. Inténtelo de nuevo en un momento.",
       "accessDenied": "No se permitió el acceso a esta cuenta.",
       "configuration": "Algo falló de nuestro lado. Inténtelo más tarde.",
       "signInFailed": "No se pudo iniciar sesión. Inténtelo de nuevo.",
       "couldNotCreateAccount": "No se pudo crear la cuenta",
       "turnstileRequired": "Complete la comprobación e inténtelo de nuevo.",
-      "turnstileFailed": "La verificación falló. Complete la comprobación otra vez."
+      "turnstileFailed": "No ha funcionado. Inténtelo de nuevo."
     },
     "login": {
       "forgotPassword": "¿Ha olvidado su contraseña?",
@@ -265,7 +265,7 @@
       "verificationFailed": "Ese enlace caducó o no es válido. Solicite uno nuevo abajo.",
       "resendFailed": "No se pudo enviar ahora. Espere un momento e inténtelo de nuevo.",
       "emailSent": "Si tenemos esta dirección, un nuevo correo está en camino",
-      "missingEmail": "Abra el enlace de confirmación de su correo — incluye su dirección",
+      "missingEmail": "Este enlace está incompleto. Ábralo de nuevo desde el correo.",
       "missingEmailHint": "¿Sin enlace? Vuelva a iniciar sesión o cree una cuenta si aún no se ha registrado",
       "goSignUp": "Crear una cuenta",
       "confirmCta": "Confirmar correo",
@@ -515,7 +515,7 @@
           "jobTitle": "Una persona",
           "priceLine": "12,99 €/mes · 99 €/año",
           "priceFallback": "12,99 €/mes · 99 €/año",
-          "yearlySavingsLabel": "Ahorre un 36 % al año",
+          "yearlySavingsLabel": "Ahorre un 36 % al año",
           "description": "Más inversiones, importación bancaria con IA y ayuda por chat — una sola persona — sin invitaciones",
           "badge": "Con IA",
           "cta": "Probar gratis",
@@ -536,7 +536,7 @@
           "jobTitle": "Compartir el acceso",
           "priceLine": "17,99 €/mes · 139 €/año",
           "priceFallback": "17,99 €/mes · 139 €/año",
-          "yearlySavingsLabel": "Ahorre un 35 % al año",
+          "yearlySavingsLabel": "Ahorre un 35 % al año",
           "description": "Hasta seis personas con acceso propio y un resumen de la mañana compartido. Yo / persona / Todos es un filtro, no un libro común",
           "badge": "Acceso compartido",
           "cta": "Elegir Familia",
@@ -602,7 +602,7 @@
       "inviteEmailLabel": "Correo de la invitación",
       "errors": {
         "missingToken": "Este enlace de invitación parece incompleto.",
-        "notFound": "Invitación no encontrada.",
+        "notFound": "Esta invitación ya no es válida. Pida una nueva a la persona que la envió.",
         "expired": "Esta invitación ha caducado. Pida una nueva a quien le invitó.",
         "acceptFailed": "No se pudo aceptar la invitación."
       },
@@ -640,7 +640,64 @@
       "alreadySetUp": "¿Ya está configurado?",
       "errors": {
         "invalidInput": "Compruebe sus datos e inténtelo de nuevo",
-        "setupFailed": "La configuración falló — inténtelo de nuevo"
+        "setupFailed": "La configuración falló — inténtelo de nuevo",
+        "passwordMismatch": "Las contraseñas no coinciden.",
+        "setupTokenRequired": "Introduzca el código de configuración de este servidor."
+      },
+      "confirmPasswordLabel": "Confirmar contraseña",
+      "currencyLabel": "Moneda principal",
+      "setupTokenLabel": "Código de configuración"
+    },
+    "stage": {
+      "offer": {
+        "aria": "Lo que obtiene",
+        "headline": "{days} días <em>gratis.</em>",
+        "lead": "Sin datos de pago. Termina por sí solo.",
+        "todayTitle": "Hoy",
+        "todayBody": "Solo está abierto: patrimonio, presupuesto del hogar, contratos e IA.",
+        "endTitle": "Después de {days} días",
+        "endBody": "Continúa automáticamente con la tarifa Gratis: 0 €, sin suscripción.",
+        "anytimeTitle": "En cualquier momento",
+        "anytimeBody": "Exporte sus datos o elimine la cuenta."
+      },
+      "brand": {
+        "aria": "Sobre Westara",
+        "headline": "Sepa cómo <em>está.</em>",
+        "lead": "Patrimonio y presupuesto del hogar en un solo lugar.",
+        "netWorth": "Patrimonio neto",
+        "sample": "Datos de ejemplo"
+      },
+      "signUp": {
+        "sub": "Solo su correo. Sin contraseña.",
+        "terms": "Al crear una cuenta, acepta nuestras <terms>condiciones</terms>. Cómo tratamos los datos se explica en la <privacy>política de privacidad</privacy>.",
+        "inviteCode": "Introducir código de invitación"
+      },
+      "inbox": {
+        "title": "Mire su <em>correo.</em>",
+        "sent": "Le hemos enviado un enlace. Un clic y ya está dentro.",
+        "setPassword": "Después podrá elegir una nueva contraseña.",
+        "spam": "¿No ha llegado? Mire en la carpeta de spam.",
+        "openProvider": "Abrir {provider}",
+        "changeEmail": "Usar otro correo",
+        "resend": "Enviar de nuevo",
+        "resendIn": "Enviar de nuevo en {seconds} s"
+      },
+      "login": {
+        "title": "Hola <em>de nuevo.</em>",
+        "linkInstead": "Recibir un enlace por correo",
+        "linkTitle": "Entrar con un <em>enlace.</em>",
+        "linkSub": "Le enviamos un enlace. Un clic y ya está dentro.",
+        "forgotTitle": "¿Ha olvidado su <em>contraseña?</em>",
+        "forgotSub": "Le enviamos un enlace. Después podrá elegir una nueva contraseña.",
+        "sendLink": "Enviar enlace",
+        "usePassword": "Entrar con contraseña",
+        "noEmailRecoveryHint": "El envío de correo no está configurado en este servidor. Para restablecer una contraseña, consulte al administrador o utilice la acción de recuperación."
+      },
+      "confirm": {
+        "newTitle": "Ya casi <em>está.</em>",
+        "newCta": "Abrir mi cuenta",
+        "invalidTitle": "Este enlace <em>ya no es válido.</em>",
+        "newLink": "Enviar un nuevo enlace"
       }
     }
   }

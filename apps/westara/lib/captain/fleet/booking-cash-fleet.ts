@@ -3,8 +3,9 @@ import "server-only";
 import { and, eq, inArray, max, ne, sql } from "drizzle-orm";
 
 import {
+  findMissingCashBalances,
   isManualCashBalanceAccount,
-  loadCashWalletBalances,
+  loadCashWalletBooks,
 } from "@/lib/captain/accounts/cash-wallet-balance";
 import { notClearedHashedTwinClause } from "@/lib/captain/budget/budget-transactions-visibility";
 import {
@@ -44,6 +45,8 @@ function num(value: string | number | null | undefined): number {
  * - `heldBalances`: manual accounts that do hold cash; the caller sets the
  *   holding row to this value so Konten, net worth and allocation match the
  *   card. Bank-linked / connected cash is never overridden.
+ * A bank account with bookings but no balance is in neither total: it gets no
+ * row, and a holding it may carry is set to 0 (dropped).
  */
 export async function loadBookingCashFleet(
   db: CaptainDb,
@@ -60,6 +63,7 @@ export async function loadBookingCashFleet(
       accountType: accounts.accountType,
       nativeCurrency: accounts.nativeCurrency,
       connectionStatus: accounts.connectionStatus,
+      isPortemonnaie: accounts.isPortemonnaie,
     })
     .from(accounts)
     .where(
@@ -121,25 +125,31 @@ export async function loadBookingCashFleet(
   const linked = new Set(
     links.map((row) => row.accountId).filter((id): id is string => Boolean(id)),
   );
-  const manualIds = cashAccounts
-    .filter((row) =>
-      isManualCashBalanceAccount({
-        accountType: row.accountType,
-        connectionStatus: row.connectionStatus,
-        hasBankLink: linked.has(row.id),
-        nativeCurrency: row.nativeCurrency,
-      }),
-    )
-    .map((row) => row.id);
-  const balances = await loadCashWalletBalances(db, userIds, manualIds);
-  for (const id of manualIds) {
-    if (heldCashAccountIds.has(id)) heldBalances.set(id, balances.get(id) ?? 0);
+  const manual = cashAccounts.filter((row) =>
+    isManualCashBalanceAccount({
+      accountType: row.accountType,
+      connectionStatus: row.connectionStatus,
+      hasBankLink: linked.has(row.id),
+      nativeCurrency: row.nativeCurrency,
+    }),
+  );
+  const books = await loadCashWalletBooks(
+    db,
+    userIds,
+    manual.map((row) => row.id),
+  );
+  const noBalance = await findMissingCashBalances(db, userIds, manual, books);
+  for (const { id } of manual) {
+    if (!heldCashAccountIds.has(id)) continue;
+    heldBalances.set(id, noBalance.has(id) ? 0 : (books.get(id)?.balance ?? 0));
   }
 
-  const missing = cashAccounts.filter((row) => !heldCashAccountIds.has(row.id));
+  const missing = cashAccounts.filter(
+    (row) => !heldCashAccountIds.has(row.id) && !noBalance.has(row.id),
+  );
   const input: BookingCashAccount[] = missing.map((row) => {
     const book = actualsByAccount.get(row.id);
-    const shared = balances.get(row.id);
+    const shared = books.get(row.id)?.balance;
     return {
       id: row.id,
       name: row.name,

@@ -291,9 +291,21 @@ describe("parseOptionalBalance", () => {
     expect(parseOptionalBalance("  ")).toBeNull();
   });
 
-  it("does not support thousands separators", () => {
-    // "1.234,56" is not a supported manual-balance form — reject as non-finite.
-    expect(parseOptionalBalance("1.234,56")).toBeNull();
+  it.each([
+    ["3.214", 3214],
+    ["1.250.000", 1_250_000],
+    ["3214,80", 3214.8],
+    ["1.234,56", 1234.56],
+    ["-312,40", -312.4],
+    ["-3.214", -3214],
+    ["0", 0],
+  ])("reads %s as money", (typed, amount) => {
+    expect(parseOptionalBalance(typed)).toBe(amount);
+  });
+
+  it("refuses what is not an amount", () => {
+    expect(parseOptionalBalance("abc")).toBeNull();
+    expect(parseOptionalBalance("1.250.00")).toBeNull();
   });
 });
 

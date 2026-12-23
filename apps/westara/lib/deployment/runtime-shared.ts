@@ -20,8 +20,10 @@ export type DeploymentRuntime = {
   showUpgradePrompts: boolean;
   /** MCP connector — the read-only connector for AI clients. Off by default. */
   mcpConnectorEnabled: boolean;
-  /** Ops Datenexport restore. False unless the platform flag is exactly true. */
+  /** Ops Datenexport restore. On SaaS requires Ops flag; on sovereign on unless env disables it. */
   dataExportRestoreEnabled: boolean;
+  /** Outbound auth/invite email delivery configured (Resend or dev logger). */
+  emailDeliveryConfigured?: boolean;
   /**
    * Display-only SaaS price labels — live public GTM offers first,
    * then catalog seed (DEFAULT_OFFER_SEED) — no env display vars.

@@ -266,7 +266,12 @@
       "send": "Send invitation",
       "expires": "udløber",
       "revokeAria": "Tilbagekald invitation",
-      "empty": "Ingen afventende invitationer endnu"
+      "empty": "Ingen afventende invitationer endnu",
+      "linkReadyTitle": "Invitationslink klar til {email}",
+      "linkOnlyTitle": "Del dette invitationslink med {email}",
+      "linkOnceHint": "Vises én gang. Del det privat: Modtageren kan vælge en adgangskode og deltage direkte.",
+      "copyLink": "Kopiér link",
+      "linkCopied": "Kopieret"
     },
     "nav": {
       "ariaLabel": "Husstandsafsnit",
@@ -307,7 +312,9 @@
       "ownershipTransferred": "Ejerskab overført",
       "deleted": "Husstand opløst",
       "sharingEnded": "Deling stoppet",
-      "illiquidUpdated": "Bolig og værdier updated"
+      "illiquidUpdated": "Bolig og værdier updated",
+      "inviteLinkCreated": "Invitationslink oprettet",
+      "inviteLinkCopied": "Invitationslink kopieret"
     },
     "common": {
       "unlimited": "Ubegrænset",

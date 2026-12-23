@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { HouseholdInviteScreen } from "@/components/auth/household-invite-screen";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getAuthChromeHrefs } from "@/lib/deployment/auth-chrome-hrefs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.invite");
@@ -18,10 +19,14 @@ function InviteFallback() {
   );
 }
 
-export default function InvitePage() {
+export default async function InvitePage() {
+  const chrome = await getAuthChromeHrefs();
   return (
     <Suspense fallback={<InviteFallback />}>
-      <HouseholdInviteScreen />
+      <HouseholdInviteScreen
+        siteHomeHref={chrome.siteHomeHref}
+        privacyHref={chrome.privacyHref}
+      />
     </Suspense>
   );
 }

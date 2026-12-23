@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { OpsPageTabs } from "@/components/ops/ops-detail-sheet";
@@ -62,22 +63,32 @@ export function OpsLegalPanel() {
         description="Company identity on Imprint, Privacy, Terms, the site footer, and mail. Policy text stays in git."
         backHref="/ops"
         actions={
-          isOperator ? null : (
-            <Button
-              size="sm"
-              variant="outline"
-              className="gap-1.5"
-              disabled={isFetching}
-              aria-label={isFetching ? "Refreshing…" : "Refresh legal posture"}
-              onClick={() => void refetch()}
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/ops/contracts"
+              className="captain-focus-ring inline-flex h-8 items-center rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] px-2.5 text-xs font-medium text-[var(--ops-fg)] hover:bg-[var(--ops-hover)]"
             >
-              <RefreshCw
-                className={cn("size-3.5", isFetching && "ops-spin")}
-                aria-hidden
-              />
-              Refresh
-            </Button>
-          )
+              Contracts queue →
+            </Link>
+            {isOperator ? null : (
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5"
+                disabled={isFetching}
+                aria-label={
+                  isFetching ? "Refreshing…" : "Refresh legal posture"
+                }
+                onClick={() => void refetch()}
+              >
+                <RefreshCw
+                  className={cn("size-3.5", isFetching && "ops-spin")}
+                  aria-hidden
+                />
+                Refresh
+              </Button>
+            )}
+          </div>
         }
       />
 
@@ -324,18 +335,16 @@ export function OpsLegalPanel() {
             </Card>
           ) : null}
 
-          <Card className="border-[var(--ops-border)]">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">Notes</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="list-disc space-y-1 pl-4 text-sm text-[var(--ops-muted)]">
-                {report.playbook.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
+          <details className="rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] px-3 py-2.5">
+            <summary className="captain-focus-ring cursor-pointer rounded-sm text-sm font-medium text-[var(--ops-fg)]">
+              Legal runbook notes
+            </summary>
+            <ul className="mt-2.5 list-disc space-y-1 pl-4 text-sm text-[var(--ops-muted)]">
+              {report.playbook.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </details>
         </div>
       ) : null}
     </>

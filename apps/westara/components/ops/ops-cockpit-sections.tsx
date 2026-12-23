@@ -33,8 +33,10 @@ import {
 } from "@/lib/ops/ops-cockpit-labels-shared";
 import type {
   OpsCockpitAttentionItem,
+  OpsCockpitContractsPulse,
   OpsCockpitFeedbackPulse,
   OpsCockpitReconciliationSnapshot,
+  OpsCockpitSupportPulse,
   OpsCockpitTenantPulse,
 } from "@/lib/ops/ops-cockpit-shared";
 import {
@@ -364,13 +366,17 @@ export function CockpitAttentionPulseGrid({
   attentionQueues,
   earlyAccess,
   tenants,
+  support,
   feedback,
+  contracts,
   hasPlatformSection,
 }: {
   attentionQueues: OpsCockpitAttentionItem[];
   earlyAccess: OpsCockpitEarlyAccessPulse | null;
   tenants: OpsCockpitTenantPulse | null;
+  support?: OpsCockpitSupportPulse | null;
   feedback: OpsCockpitFeedbackPulse | null;
+  contracts?: OpsCockpitContractsPulse | null;
   hasPlatformSection: boolean;
 }) {
   const connectLine = earlyAccess
@@ -513,6 +519,15 @@ export function CockpitAttentionPulseGrid({
               ) : null}
 
               <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                {support ? (
+                  <Link
+                    href="/ops/support"
+                    className="captain-focus-ring text-[var(--ops-fg)] underline-offset-2 hover:underline"
+                  >
+                    Support
+                    {support.ticketsOpen > 0 ? ` (${support.ticketsOpen})` : ""}
+                  </Link>
+                ) : null}
                 {earlyAccess.feedbackNew > 0 || feedback ? (
                   <Link
                     href={
@@ -534,6 +549,17 @@ export function CockpitAttentionPulseGrid({
                     className="captain-focus-ring text-[var(--ops-fg)] underline-offset-2 hover:underline"
                   >
                     Contact ({feedback.contactNew})
+                  </Link>
+                ) : null}
+                {contracts ? (
+                  <Link
+                    href="/ops/contracts"
+                    className="captain-focus-ring text-[var(--ops-fg)] underline-offset-2 hover:underline"
+                  >
+                    Contracts
+                    {contracts.pendingReview > 0
+                      ? ` (${contracts.pendingReview})`
+                      : ""}
                   </Link>
                 ) : null}
                 <Link

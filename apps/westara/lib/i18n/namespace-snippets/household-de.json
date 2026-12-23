@@ -39,7 +39,9 @@
       "ownershipTransferred": "Eigentum übertragen",
       "deleted": "Haushalt aufgelöst",
       "sharingEnded": "Teilen beendet",
-      "illiquidUpdated": "Sachwerte aktualisiert"
+      "illiquidUpdated": "Sachwerte aktualisiert",
+      "inviteLinkCreated": "Einladungslink erstellt",
+      "inviteLinkCopied": "Einladungslink kopiert"
     },
     "common": {
       "unlimited": "Unbegrenzt",
@@ -117,7 +119,12 @@
       "revokeAria": "Einladung widerrufen",
       "empty": "Noch keine ausstehenden Einladungen",
       "namePrompt": "Wie heißt euer Haushalt?",
-      "nameHint": "Der Name steht in der Einladung."
+      "nameHint": "Der Name steht in der Einladung.",
+      "linkReadyTitle": "Einladungslink für {email} bereit",
+      "linkOnlyTitle": "Einladungslink für {email} teilen",
+      "linkOnceHint": "Wird einmalig angezeigt. Privat weitergeben: Die Person kann direkt ein Passwort setzen und beitreten.",
+      "copyLink": "Link kopieren",
+      "linkCopied": "Kopiert"
     },
     "usage": {
       "sovereign": "Alle Funktionen sind im Sovereign-Modus aktiviert"

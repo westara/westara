@@ -3,8 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FeedbackStatusPill } from "@/components/ops/feedback/feedback-status-pill";
 import {
   OpsConfirmSheet,
@@ -15,6 +16,7 @@ import {
 import { OpsEmptyState } from "@/components/ops/ops-empty-state";
 import { OpsErrorCard } from "@/components/ops/ops-error-card";
 import { OpsPageHeader } from "@/components/ops/ops-page-header";
+import { OpsSelect } from "@/components/ops/ops-select";
 import { OpsTableFrame } from "@/components/ops/ops-table-frame";
 import { copyOpsText } from "@/components/ops/staff-mfa-copy";
 import { HealthStatusPill, StatusPill } from "@/components/ops/status-pill";
@@ -42,6 +44,13 @@ import {
 } from "@/lib/ops/contact-inbox-shared";
 import { OPS_FEEDBACK_STATUS_LABELS } from "@/lib/ops/feedback-inbox-shared";
 import { fetchOpsJson } from "@/lib/ops/ops-query-shared";
+import {
+  buildOpsSupportReplyTemplate,
+  OPS_SUPPORT_REPLY_TEMPLATES,
+  type OpsSupportReplyLocale,
+  type OpsSupportReplyTemplateId,
+  resolveOpsSupportReplyLocale,
+} from "@/lib/ops/ops-support-composer-shared";
 import { formatOpsWhen } from "@/lib/ops/ops-time-shared";
 import { cn } from "@/lib/utils";
 
@@ -80,10 +89,13 @@ function listQuery(filters: ContactFilters): string {
 export function OpsContactInboxPanel({
   canManage = false,
   embedded = false,
+  onNewCount,
 }: {
   canManage?: boolean;
   /** Rendered inside Feedback. Hides the page header and writes `source=website`. */
   embedded?: boolean;
+  /** Reports latest count of unread/new contact inquiries to parent tab bar. */
+  onNewCount?: (count: number) => void;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -122,6 +134,12 @@ export function OpsContactInboxPanel({
       ),
   });
   const entries = data?.entries ?? [];
+  const contactNewCount = data?.newCount;
+  useEffect(() => {
+    if (typeof contactNewCount === "number") {
+      onNewCount?.(contactNewCount);
+    }
+  }, [contactNewCount, onNewCount]);
 
   const {
     data: detailData,
@@ -173,12 +191,11 @@ export function OpsContactInboxPanel({
         <label className="sr-only" htmlFor="ops-contact-status">
           Status
         </label>
-        <select
+        <OpsSelect
           id="ops-contact-status"
-          className="captain-input captain-focus-ring h-11 min-w-0 text-sm sm:h-10"
+          aria-label="Status"
           value={filters.status}
-          onChange={(event) => {
-            const status = event.target.value;
+          onValueChange={(status) => {
             replaceUrl(
               {
                 ...filters,
@@ -192,32 +209,32 @@ export function OpsContactInboxPanel({
               selectedId,
             );
           }}
-        >
-          {STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {OPS_FEEDBACK_STATUS_LABELS[status]}
-            </option>
-          ))}
-          <option value="all">All statuses</option>
-        </select>
+          options={[
+            ...STATUSES.map((status) => ({
+              value: status,
+              label: OPS_FEEDBACK_STATUS_LABELS[status],
+            })),
+            { value: "all", label: "All statuses" },
+          ]}
+        />
         <label className="sr-only" htmlFor="ops-contact-topic">
           Topic
         </label>
-        <select
+        <OpsSelect
           id="ops-contact-topic"
-          className="captain-input captain-focus-ring h-11 min-w-0 text-sm sm:h-10"
+          aria-label="Topic"
           value={filters.topic}
-          onChange={(event) =>
-            replaceUrl({ ...filters, topic: event.target.value }, selectedId)
+          onValueChange={(topic) =>
+            replaceUrl({ ...filters, topic }, selectedId)
           }
-        >
-          <option value="">All topics</option>
-          {Object.entries(CONTACT_TOPIC_LABELS).map(([id, label]) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: "", label: "All topics" },
+            ...Object.entries(CONTACT_TOPIC_LABELS).map(([id, label]) => ({
+              value: id,
+              label,
+            })),
+          ]}
+        />
         <Button
           type="submit"
           variant="outline"
@@ -429,7 +446,7 @@ function ContactDetail({
       <p className="text-base font-semibold text-[var(--ops-fg)]">
         {detail.name}
       </p>
-      <p className="text-sm">
+      <div className="flex flex-wrap items-center gap-3 text-sm">
         <a
           className="captain-focus-ring text-[var(--ops-fg)] underline-offset-2 hover:underline"
           href={`mailto:${detail.email}`}
@@ -438,14 +455,26 @@ function ContactDetail({
         </a>
         <button
           type="button"
-          className="captain-focus-ring ml-3 min-h-11 text-sm text-[var(--ops-muted)] sm:min-h-8"
+          className="captain-focus-ring min-h-11 text-sm text-[var(--ops-muted)] hover:text-[var(--ops-fg)] sm:min-h-8"
           onClick={() =>
             void copyOpsText(detail.email, "Email copied", "message")
           }
         >
           Copy
         </button>
-      </p>
+        <Link
+          href={`/ops/search?q=${encodeURIComponent(detail.email)}`}
+          className="captain-focus-ring text-sm font-medium text-[var(--ops-fg)] underline-offset-2 hover:underline"
+        >
+          Search tenant
+        </Link>
+        <Link
+          href={`/ops/support?q=${encodeURIComponent(detail.email)}`}
+          className="captain-focus-ring text-sm text-[var(--ops-muted)] underline-offset-2 hover:text-[var(--ops-fg)] hover:underline"
+        >
+          Support tickets
+        </Link>
+      </div>
       <p className="whitespace-pre-wrap rounded-md border border-[var(--ops-border)] bg-[var(--ops-bg)] px-3 py-3 text-sm leading-relaxed">
         {detail.message}
       </p>
@@ -610,6 +639,7 @@ function ContactEditor({ detail }: { detail: ContactInquiryDetail }) {
       ),
     onSuccess: (body) => {
       setReply("");
+      setSelectedTemplate("");
       void queryClient.invalidateQueries({ queryKey: ["ops-contact-inbox"] });
       queryClient.setQueryData(["ops-contact-detail", detail.id], body);
       toast.message("Reply sent");
@@ -619,30 +649,51 @@ function ContactEditor({ detail }: { detail: ContactInquiryDetail }) {
     },
   });
 
+  const [replyLocale, setReplyLocale] = useState<OpsSupportReplyLocale>(() =>
+    resolveOpsSupportReplyLocale(detail.locale),
+  );
+  const [selectedTemplate, setSelectedTemplate] = useState("");
   const noteChanged = note.trim() !== serverNote.trim();
+
+  function switchReplyLocale(nextLocale: OpsSupportReplyLocale) {
+    if (nextLocale === replyLocale) return;
+    if (selectedTemplate) {
+      const prevTemplate = buildOpsSupportReplyTemplate(
+        selectedTemplate as OpsSupportReplyTemplateId,
+        replyLocale,
+      );
+      if (reply === prevTemplate) {
+        setReply(
+          buildOpsSupportReplyTemplate(
+            selectedTemplate as OpsSupportReplyTemplateId,
+            nextLocale,
+          ),
+        );
+      }
+    }
+    setReplyLocale(nextLocale);
+  }
 
   return (
     <div className="space-y-3 rounded-md border border-[var(--ops-border)] px-3 py-3">
       <p className="text-sm font-medium text-[var(--ops-fg)]">Triage</p>
-      <label className="grid gap-1 text-sm" htmlFor="ops-contact-next-status">
-        Status
-        <select
+      <div className="grid gap-1 text-sm">
+        <label htmlFor="ops-contact-next-status">Status</label>
+        <OpsSelect
           id="ops-contact-next-status"
-          className="captain-input captain-focus-ring h-11 text-sm sm:h-10"
+          className="w-full"
           value={status}
-          onChange={(event) => {
-            if (isContactStatus(event.target.value)) {
-              setStatus(event.target.value);
+          onValueChange={(next) => {
+            if (isContactStatus(next)) {
+              setStatus(next);
             }
           }}
-        >
-          {STATUSES.map((item) => (
-            <option key={item} value={item}>
-              {OPS_FEEDBACK_STATUS_LABELS[item]}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={STATUSES.map((item) => ({
+            value: item,
+            label: OPS_FEEDBACK_STATUS_LABELS[item],
+          }))}
+        />
+      </div>
       <label className="grid gap-1 text-sm" htmlFor="ops-contact-note">
         Internal note
         <Textarea
@@ -666,8 +717,56 @@ function ContactEditor({ detail }: { detail: ContactInquiryDetail }) {
       >
         Save
       </Button>
-      <label className="grid gap-1 text-sm" htmlFor="ops-contact-reply">
-        Reply to {detail.name}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label className="text-sm" htmlFor="ops-contact-reply">
+            Reply to {detail.name}
+          </label>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <OpsSelect
+              size="sm"
+              align="end"
+              aria-label="Insert reply template"
+              placeholder="Insert template…"
+              value={selectedTemplate}
+              className="h-8 max-w-[11.5rem] px-2.5 text-xs sm:h-8"
+              onValueChange={(next) => {
+                if (!next) return;
+                setSelectedTemplate(next);
+                setReply(
+                  buildOpsSupportReplyTemplate(
+                    next as OpsSupportReplyTemplateId,
+                    replyLocale,
+                  ),
+                );
+              }}
+              options={OPS_SUPPORT_REPLY_TEMPLATES.map((tpl) => ({
+                value: tpl.id,
+                label: tpl.label[replyLocale],
+              }))}
+            />
+            <div className="flex rounded-md border border-[var(--ops-border)] p-0.5">
+              <Button
+                type="button"
+                size="sm"
+                variant={replyLocale === "en" ? "secondary" : "ghost"}
+                className="h-7 px-2 text-xs"
+                onClick={() => switchReplyLocale("en")}
+              >
+                EN
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={replyLocale === "de" ? "secondary" : "ghost"}
+                className="h-7 px-2 text-xs"
+                onClick={() => switchReplyLocale("de")}
+              >
+                DE
+              </Button>
+            </div>
+          </div>
+        </div>
         <Textarea
           id="ops-contact-reply"
           value={reply}
@@ -676,7 +775,7 @@ function ContactEditor({ detail }: { detail: ContactInquiryDetail }) {
           placeholder="Your reply is sent as written, inside the Westara Support email."
           onChange={(event) => setReply(event.target.value)}
         />
-      </label>
+      </div>
       <Button
         type="button"
         className="captain-button-gold min-h-11"

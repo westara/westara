@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ContractCancellationForm } from "@/components/billing/contract-cancellation-form";
 import { CancellationLeaveLink } from "@/components/billing/contract-cancellation-leave-link";
 import { getSession } from "@/lib/auth/session";
 import { loadCancellationPrefill } from "@/lib/billing/contract-cancellation";
+import { isSovereign } from "@/lib/deployment/mode";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("kuendigen");
@@ -13,6 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Public §312k page. Works without a session. No retention wall. */
 export default async function KuendigenPage() {
+  // Westara GbR's customers only; a self-hosted install has no such contracts.
+  if (isSovereign()) notFound();
   const t = await getTranslations("kuendigen");
   const session = await getSession();
   const userId = session?.user?.id;

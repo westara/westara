@@ -138,6 +138,20 @@ describe("deriveCardMerchant", () => {
       expected: "Cafe Name",
     },
     {
+      name: "DZ BANK with SUMUP .SHOP in Ustrd unwraps shop name",
+      counterpartyName: "DZ BANK AG",
+      remittance:
+        "SUMUP .MUSTERCAFE/MAINZ/DE/0 19.12.2026 / 16:34 OrtszeitECTL M2TANCV3 50000001/000001/1/1001 REF 429146",
+      expected: "Mustercafe",
+    },
+    {
+      name: "DZ BANK with PAYPAL-.SHOP in Ustrd unwraps shop name",
+      counterpartyName: "DZ BANK AG",
+      remittance:
+        "PAYPAL-.ESPRESSO BAR/FRANKFURT/DE/0 04.12.2026 / 09:33 OrtszeitCICC/FPIN 72269069 50000001/000001/1/1001 REF 874389",
+      expected: "Espresso Bar",
+    },
+    {
       name: "SUMUP *REWE keeps brand casing",
       counterpartyName: "SUMUP *REWE",
       remittance: null,

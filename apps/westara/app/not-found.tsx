@@ -5,6 +5,7 @@ import { CaptainMark } from "@/components/captain/captain-mark";
 import { SplashAbort } from "@/components/captain/splash-b";
 import { StandaloneLegalLinks } from "@/components/captain/standalone-legal-links";
 import { Button } from "@/components/ui/button";
+import { isSovereign } from "@/lib/deployment/mode";
 
 export default async function NotFound() {
   const locale = await getLocale();
@@ -35,7 +36,9 @@ export default async function NotFound() {
             Help &amp; FAQ
           </Button>
         </div>
-        <StandaloneLegalLinks locale={locale} className="mt-10" />
+        {isSovereign() ? null : (
+          <StandaloneLegalLinks locale={locale} className="mt-10" />
+        )}
       </div>
     </div>
   );

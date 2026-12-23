@@ -129,7 +129,9 @@
         "desktop": "Computer",
         "phone": "Telefon",
         "language": "Sprog",
-        "close": "Luk"
+        "close": "Luk",
+        "sourceCode": "Kildekode",
+        "licenseAgpl": "Westara · GNU AGPL-3.0-only"
       },
       "whatsNew": "Nyt",
       "whatsNewUnread": "Nye opdateringer",
@@ -139,6 +141,13 @@
         "allUpdates": "Se alle opdateringer",
         "close": "Luk",
         "empty": "Snart mere."
+      },
+      "reportIssue": "Rapportér et problem",
+      "sovereignBanner": {
+        "title": "Selvhostet tilstand",
+        "body": "Kører på din egen server. Dine regnskaber bliver i din egen database.",
+        "supportLink": "Støt Westara GbR",
+        "dismissAria": "Luk banner for selvhostet tilstand"
       }
     },
     "feedback": {
@@ -148,7 +157,8 @@
       "navAria": "Juridisk",
       "privacy": "Privatliv",
       "imprint": "Juridiske oplysninger",
-      "opensInNewTab": "Åbner i et nyt faneblad"
+      "opensInNewTab": "Åbner i et nyt faneblad",
+      "sourceCode": "Kildekode (AGPL-3.0)"
     }
   },
   "profile": {
@@ -2063,7 +2073,7 @@
       "eyebrow": "Sovereign",
       "shellDescription": "Et frivilligt bidrag",
       "phases": {
-        "donationsOpen": "Donationer åbne",
+        "donationsOpen": "Frivillig støtte åben",
         "configureAddresses": "Angiv adresser"
       },
       "card": {
@@ -2081,7 +2091,39 @@
         "opening": "Åbner betaling…",
         "alreadyMonthly": "Du støtter allerede hver måned",
         "endMonthly": "Stop månedlig støtte"
-      }
+      },
+      "intro": {
+        "title": "Støt Westara GbR",
+        "description": "Selvhostet drift betyder ingen abonnementsmure. Frivillige Bitcoin BTC-bidrag foretrækkes; kortstøtte er valgfri.",
+        "recurringBadge": "Fast støtte",
+        "supporterBadge": "Støtte",
+        "supportingSince": "Støtter siden {date}"
+      },
+      "unconfigured": {
+        "title": "Ingen lokale bidragsadresser konfigureret",
+        "description": "Denne selvhostede server har ingen bidragsadresser konfigureret. Du kan følge eller støtte Westara GbR på GitHub.",
+        "sourceLink": "Åbn Westara på GitHub"
+      },
+      "ownerOnlyStripe": "Kun husstandens ejer kan starte kortstøtte for {household}. Bitcoin BTC QR-bidrag fungerer for alle med en wallet.",
+      "stripeNotConfigured": "Kortstøtte er aktiveret, men kortbetaling er endnu ikke konfigureret på denne server.",
+      "crypto": {
+        "title": "Bitcoin BTC-bidrag",
+        "preferred": "Foretrukken",
+        "description": "Scan QR-koden med din wallet: Lightning, on-chain Bitcoin BTC eller Liquid. Ingen konto, ingen mellemmand.",
+        "methodsAria": "Bitcoin BTC-bidragsmetoder",
+        "qrAria": "{label} bidrags-QR-kode",
+        "scanHint": "Scan med din {label}-wallet",
+        "addressLabel": "{label}-adresse",
+        "copied": "Kopieret",
+        "copyAddress": "Kopiér {label}-adresse",
+        "hints": {
+          "lightning": "Foretrukket: øjeblikkelig og lave gebyrer. Scan med enhver Lightning-wallet.",
+          "bitcoin": "On-chain Bitcoin BTC: bekræft i din wallet, før du sender.",
+          "liquid": "Liquid Network: hurtig og fortrolig Bitcoin BTC på en sidechain."
+        }
+      },
+      "legalNotice": "Frivilligt bidrag til Westara GbR (kommerciel udbyder). Ikke en velgørende organisation, ikke fradragsberettiget, og der udstedes ingen kvittering til skattefradrag.",
+      "imprintLink": "Impressum"
     },
     "settingsAiUsage": {
       "title": "AI-forbrug",
@@ -2313,7 +2355,32 @@
       "saveChanges": "Gem ændringer",
       "deleteContract": "Slet kontrakt",
       "addShort": "Kontrakt",
-      "actionsAria": "Flere kontrakthandlinger"
+      "actionsAria": "Flere kontrakthandlinger",
+      "found": {
+        "title": "{count, plural, one {# fast betaling fundet} other {# faste betalinger fundet}}",
+        "perMonth": "om måneden",
+        "rowPerMonth": "{amount} om måneden",
+        "hint": "Åbn en linje, hvis noget ikke passer",
+        "confirm": "{count, plural, one {Bekræft kontrakt} other {Bekræft # kontrakter}}",
+        "later": "Senere",
+        "rejected": "{name} er ikke en kontrakt.",
+        "undo": "Fortryd",
+        "failedTitle": "Ikke bekræftet",
+        "failedBody": "{count, plural, one {Det lykkedes ikke. Forslaget er der stadig.} other {Det lykkedes ikke. Alle # forslag er der stadig.}}",
+        "changedBody": "Dine forslag har lige ændret sig. Se dem igennem igen.",
+        "retry": "Prøv igen",
+        "done": "{count, plural, one {# kontrakt bekræftet} other {# kontrakter bekræftet}}",
+        "view": "Se kontrakter",
+        "label": "Faste betalinger",
+        "noneTitle": "Ingen fundet endnu",
+        "noneBody": "Det kræver posteringer fra mindst 3 måneder. Dine går fra {from} til {to}.",
+        "older": "Importér et ældre kontoudtog",
+        "every": "{cadence, select, weekly {{amount} hver uge} monthly {{amount} hver måned} quarterly {{amount} hver tredje måned} yearly {{amount} hvert år} other {{amount}}}",
+        "evidence": "{cadence, select, weekly {Westara har fundet {count} hævninger med en uges mellemrum.} monthly {Westara har fundet {count} hævninger med en måneds mellemrum.} quarterly {Westara har fundet {count} hævninger med tre måneders mellemrum.} yearly {Westara har fundet {count} hævninger med et års mellemrum.} other {Westara har fundet {count} hævninger, der passer sammen.}}",
+        "rejectHint": "„Ikke en kontrakt“ fjerner {name} fra listen. Posteringerne bliver.",
+        "reject": "Ikke en kontrakt",
+        "edit": "Ret navn eller beløb"
+      }
     },
     "savingsGoals": {
       "title": "Opsparingsmål",
@@ -6238,6 +6305,25 @@
     },
     "picker": {
       "label": "Konto"
+    },
+    "balance": {
+      "unknown": "Ukendt",
+      "enter": "Indtast saldo",
+      "enterFor": "Indtast saldo: {name}",
+      "save": "Gem saldo",
+      "saveFailed": "Saldoen blev ikke gemt. Prøv igen.",
+      "later": "Indtast senere",
+      "fieldToday": "Saldo i dag, {date}",
+      "fieldOn": "Saldo den {date}",
+      "sheetTitle": "Hvad står der på kontoen i dag?",
+      "sheetHint": "Indtast saldoen, så kender Westara også din formue.",
+      "invalid": "Indtast et beløb, for eksempel 1250",
+      "wealthLabel": "Din formue",
+      "wealthUnknown": "Endnu ukendt",
+      "wealthUnknownBody": "{count, plural, one {Én postering er på plads, saldoen mangler} other {# posteringer er på plads, saldoen mangler}}",
+      "wealthWithout": "{count, plural, one {Uden {name}, saldoen mangler} other {Uden # konti, saldoen mangler}}",
+      "rowMeta": "{count, plural, one {# postering, {date}} other {# posteringer til og med {date}}}",
+      "asOf": "{count, plural, one {# konto, pr. {date}} other {# konti, pr. {date}}}"
     }
   },
   "logbook": {
@@ -7463,7 +7549,7 @@
     "supportedFormatsLink": "Understøttede formater",
     "supportedFormatsAria": "Understøttede kontoudtogsformater",
     "uploadAria": "Upload kontoudtog",
-    "dragDropHint": "Træk og slip en bankeksport her · max 500 rækker",
+    "dragDropHint": "Træk og slip en bankeksport her",
     "dropzoneTitle": "Slip filen her",
     "dropzoneSubtitle": "Vi genkender formatet automatisk",
     "dropzoneLoading": "Analyserer…",
@@ -7510,7 +7596,10 @@
         "amount": "Intet beløb",
         "duplicate": "Dublet",
         "openBanking": "Open Banking",
-        "visibleRow": "Findes allerede · samme dag og beløb"
+        "visibleRow": "Findes allerede · samme dag og beløb",
+        "duplicateMatched": "Allerede gemt · {date}, {amount}",
+        "openBankingMatched": "Open Banking · {date}, {amount}",
+        "visibleRowMatched": "Allerede gemt · {date}, {amount}"
       }
     },
     "merge": {
@@ -7629,7 +7718,8 @@
       "softSkipCount": "{count, plural, one {# af dem springes over: en postering med samme dag og beløb findes allerede} other {# af dem springes over: posteringer med samme dag og beløb findes allerede}}",
       "crossAccountWarning": "{count, plural, one {# linje findes muligvis allerede på {account} (samme dato, beløb og tekst)} other {# linjer findes muligvis allerede på {account} (samme dato, beløb og tekst)}}",
       "crossAccountMeHint": "Andre husstandsmedlemmers konti tjekkes ikke i denne visning",
-      "linkCount": "{count, plural, one {# eksisterende postering knyttes til kontoudtoget} other {# eksisterende posteringer knyttes til kontoudtoget}}"
+      "linkCount": "{count, plural, one {# eksisterende postering knyttes til kontoudtoget} other {# eksisterende posteringer knyttes til kontoudtoget}}",
+      "takesBalance": "Westara overtager saldoen, når du gemmer."
     },
     "captainsAdvice": "Råd",
     "chartSpent": "Brugt",
@@ -7715,7 +7805,8 @@
       "readingCsv": "Læser fil…",
       "parsing": "Læser…",
       "processingInBrowser": "Behandler i browseren…",
-      "refiningGrok": "Finjusterer kategorier med Grok…"
+      "refiningGrok": "Finjusterer kategorier med Grok…",
+      "openingPreview": "Åbner importvisning…"
     },
     "camt": {
       "corruptedFile": "Kunne ikke læse CAMT-filen. Arkivet eller XML kan være beskadiget.",
@@ -7772,7 +7863,9 @@
       "openingLabel": "Startsaldo",
       "closingLabel": "Slutsaldo",
       "manualBalancesHint": "Valgfrit — indtast begge for at køre samme udtogstjek, når saldi mangler i filen. Blokerer aldrig gem.",
-      "gapPlainLine": "Kontoudtog {period}: afvigelse {delta} — start + transaktioner ≠ slut"
+      "gapPlainLine": "Kontoudtog {period}: afvigelse {delta} — start + transaktioner ≠ slut",
+      "printedLabel": "Saldo ifølge banken",
+      "printedOn": "den {date}"
     },
     "habit": {
       "neverImported": "Importér et kontoudtog for at holde Faktisk ajour — ethvert understøttet format",
@@ -7807,7 +7900,101 @@
     "insightsToggleAria": "Vis eller skjul diagrammer og AI-noter",
     "insightsSummary": "Diagrammer og AI-noter",
     "parseErrorTitle": "Kunne ikke læse filen",
-    "dropzoneFormatLine": "CSV eller CAMT · op til 500 rækker"
+    "dropzoneFormatLine": "CSV eller CAMT · op til {max} rækker",
+    "readProblem": {
+      "empty": {
+        "title": "Filen er tom",
+        "body": "Hent posteringerne hos din bank en gang til."
+      },
+      "no_table": {
+        "title": "Der er ingen liste med posteringer i filen",
+        "body": "Westara skal bruge en linje med kolonnenavne, for eksempel dato, modtager og beløb. Det hjælper ofte at vælge “CSV” eller “CAMT” i stedet for “Excel” hos banken."
+      },
+      "no_amount": {
+        "title": "Kolonnen med beløbet mangler i filen",
+        "body": "Westara har fundet datoen, men intet beløb. Det hjælper ofte at vælge “CSV” eller “CAMT” i stedet for “Excel” hos banken."
+      },
+      "no_date": {
+        "title": "Datoen mangler i filen",
+        "body": "Westara har fundet beløbet, men ingen læsbar dato. Det hjælper ofte at vælge “CSV” eller “CAMT” i stedet for “Excel” hos banken."
+      },
+      "no_rows": {
+        "title": "Der er ingen posteringer i filen",
+        "body": "Filen kan læses, men den er tom. Vælg en længere periode hos din bank."
+      },
+      "no_amount_values": {
+        "title": "Beløbene i filen kan ikke læses",
+        "body": "Kolonnen er der, men Westara genkender intet beløb i den. Indberet formatet, så vi kan tjekke det."
+      },
+      "corrupted": {
+        "title": "Filen er beskadiget",
+        "body": "Hent den hos din bank en gang til, og prøv igen."
+      },
+      "broker_file": {
+        "title": "Det er værdipapirhandler",
+        "body": "Denne import er til din bankkonto. Importér filen under værdipapirhandler."
+      },
+      "wrong_type": {
+        "title": "Westara kan ikke læse denne filtype",
+        "body": "Vælg “CSV” eller “CAMT” i stedet for PDF eller Excel hos din bank."
+      },
+      "chooseOther": "Vælg en anden fil",
+      "reportTitle": "Indberet formatet",
+      "reportHint": "Kun kolonnenavne, ingen posteringer",
+      "reportBody": "Westara kan ikke læse filen fra min bank.\n\nMin bank: \nKolonnenavne: {columns}"
+    },
+    "fileGuide": {
+      "title": "Sådan får du den rigtige fil",
+      "hint": "I tre trin",
+      "step1": "Åbn posteringerne på din konto i netbanken.",
+      "step2": "Eksportér dem som CSV eller CAMT, ikke som PDF eller Excel.",
+      "step3": "Vælg filen her. Du skal ikke ændre noget i den.",
+      "banks": "Westara genkender: {banks}.",
+      "other": "Andre banker virker også, hvis filen har kolonner til dato, modtager og beløb."
+    },
+    "leftOut": {
+      "unread": "Uden læsbart beløb, ikke med: {count}",
+      "pending": "Kun varslet af banken, ikke med: {count}",
+      "otherList": "Fra en anden liste med posteringer, ikke med: {count}. Eksportér den liste som sin egen fil."
+    },
+    "saved": {
+      "title": "{count, plural, one {# postering gemt} other {# posteringer gemt}}",
+      "titleNone": "Ingen nye posteringer",
+      "titleFailed": "Intet gemt",
+      "titleBalance": "Saldo gemt",
+      "range": "{account}, {from} til {to}",
+      "balanceOn": "Saldo den {date}",
+      "fromBankFile": "Hentet fra din {bank}-fil",
+      "fromFile": "Hentet fra din fil",
+      "change": "Ret",
+      "cancel": "Annuller",
+      "entered": "Indtastet af dig",
+      "kept": "Uændret",
+      "keptOlder": "{days, plural, one {Uændret. Din fil er én dag ældre.} other {Uændret. Din fil er # dage ældre.}}",
+      "keptSame": "Stemmer med din fil",
+      "keptOther": "Uændret. I din fil står der {amount}.",
+      "keptComputed": "Beregnet ud fra din saldo den {date} og posteringerne derefter",
+      "negative": "Tæller som minus i din formue",
+      "restore": "Tilbage til {amount} fra {date}",
+      "askBody": "Der står ingen saldo i din fil. Indtast den, så kender Westara også din formue.",
+      "failedLabel": "Saldo",
+      "failedTitle": "Ikke gemt",
+      "failedBody": "{count, plural, one {Din postering er på plads. Kun saldoen mangler.} other {Dine # posteringer er på plads. Kun saldoen mangler.}}",
+      "retry": "Prøv igen",
+      "savedHeading": "Gemt",
+      "bookings": "{count, plural, one {# postering} other {# posteringer}}",
+      "categorized": "Har fået en kategori",
+      "categorizedOf": "{done} af {total}",
+      "replaced": "{count, plural, one {# tidligere importeret postering erstattet} other {# tidligere importerede posteringer erstattet}}",
+      "linked": "{count, plural, one {Knyttet til en eksisterende postering} other {Knyttet til # eksisterende posteringer}}",
+      "toOverview": "Til overblikket",
+      "viewBookings": "Se posteringer",
+      "recurring": "Faste betalinger",
+      "recurringConfirm": "Du bekræfter dem på overblikket",
+      "recurringFound": "{count} fundet",
+      "recurringNone": "Ingen endnu",
+      "recurringNeeds": "Det kræver posteringer fra mindst 3 måneder"
+    }
   },
   "aiCopy": {
     "defaultSuccess": "Kopieret",
@@ -8151,7 +8338,7 @@
       "stepsLabel": "Hvad nu",
       "inboxHint": "Hvis intet kommer, tjek spam eller kampagner",
       "resendFailed": "Kunne ikke sende lige nu. Vent et øjeblik, og prøv igen.",
-      "missingEmail": "Åbn bekræftelseslinket fra din e-mail — det indeholder din adresse",
+      "missingEmail": "Linket er ufuldstændigt. Åbn det igen fra e-mailen.",
       "missingEmailHint": "Intet link ved hånden? Gå tilbage til log ind, eller opret en konto, hvis du ikke er tilmeldt endnu",
       "goSignUp": "Opret en konto",
       "confirmCta": "Bekræft e-mail"
@@ -8203,7 +8390,7 @@
             "1": "Bankimport og AI-autopilot",
             "2": "Chathjælp, indsigter og årsrapporter"
           },
-          "yearlySavingsLabel": "Spar 36 % om året"
+          "yearlySavingsLabel": "Spar 36 % om året"
         },
         "family": {
           "label": "Familie",
@@ -8224,7 +8411,7 @@
             "2": "Egne logins og delt morgenoverblik",
             "3": "Filter Mig / person / Alle — ikke én fælles bog"
           },
-          "yearlySavingsLabel": "Spar 35 % om året"
+          "yearlySavingsLabel": "Spar 35 % om året"
         }
       },
       "teaserLine": "Solo: bankimport og AI · Familie: del adgang",
@@ -8276,14 +8463,14 @@
       "emailNotVerified": "Bekræft din e-mail, før du logger ind. Tjek indbakken, eller anmod om et nyt link.",
       "emailNotVerifiedCta": "Åbn bekræftelsesside / send e-mail igen",
       "rateLimited": "For mange forsøg. Vent et par minutter, og prøv igen.",
-      "verification": "Det loginlink er ugyldigt eller allerede brugt. Anmod om et nyt link, og tryk på knappen i mailen.",
+      "verification": "Linket er udløbet eller allerede brugt. Vi sender dig gerne et nyt.",
       "emailSignin": "Kunne ikke sende loginmailen. Prøv igen om et øjeblik.",
       "accessDenied": "Login blev ikke tilladt for denne konto.",
       "configuration": "Noget gik galt hos os. Prøv igen senere.",
       "signInFailed": "Login mislykkedes. Prøv igen.",
       "couldNotCreateAccount": "Kontoen kunne ikke oprettes",
       "turnstileRequired": "Gennemfør tjekket, og prøv igen.",
-      "turnstileFailed": "Bekræftelsen mislykkedes. Gennemfør tjekket igen.",
+      "turnstileFailed": "Det virkede ikke. Prøv igen.",
       "oauthAccountNotLinked": "Denne e-mail har allerede en Westara-konto. Log ind med e-mail eller et loginlink, og forbind derefter Google eller Apple under Indstillinger.",
       "oauthRegistrationClosed": "Nye konti er ikke åbne lige nu. Hvis du allerede har en konto, så log ind med e-mail eller et loginlink.",
       "oauthInviteEmailMismatch": "Brug den e-mailadresse, som denne invitation blev sendt til.",
@@ -8495,7 +8682,7 @@
       "inviteEmailLabel": "Invitations-e-mail",
       "errors": {
         "missingToken": "Dette invitationslink ser ufuldstændigt ud.",
-        "notFound": "Invitationen blev ikke fundet.",
+        "notFound": "Invitationen gælder ikke længere. Bed afsenderen om en ny.",
         "expired": "Denne invitation er udløbet. Bed den, der inviterede dig, om en ny.",
         "acceptFailed": "Kunne ikke acceptere invitationen."
       },
@@ -8533,8 +8720,13 @@
       "alreadySetUp": "Allerede sat op?",
       "errors": {
         "invalidInput": "Tjek dine oplysninger, og prøv igen",
-        "setupFailed": "Opsætning mislykkedes — prøv igen"
-      }
+        "setupFailed": "Opsætning mislykkedes — prøv igen",
+        "passwordMismatch": "Adgangskoderne stemmer ikke overens.",
+        "setupTokenRequired": "Indtast opsætningskoden for denne server."
+      },
+      "confirmPasswordLabel": "Bekræft adgangskode",
+      "currencyLabel": "Hovedvaluta",
+      "setupTokenLabel": "Opsætningskode"
     },
     "confirmSignIn": {
       "title": "Bekræft log ind",
@@ -8598,6 +8790,58 @@
       "continueGoogle": "Fortsæt med Google",
       "continueApple": "Fortsæt med Apple",
       "divider": "eller"
+    },
+    "stage": {
+      "offer": {
+        "aria": "Det får du",
+        "headline": "{days} dage <em>gratis.</em>",
+        "lead": "Uden betalingsoplysninger. Stopper af sig selv.",
+        "todayTitle": "I dag",
+        "todayBody": "Solo er åbent: formue, husholdningsbudget, kontrakter og AI.",
+        "endTitle": "Efter {days} dage",
+        "endBody": "Du fortsætter automatisk med Gratis: 0 €, uden abonnement.",
+        "anytimeTitle": "Når som helst",
+        "anytimeBody": "Eksportér dine data, eller slet kontoen."
+      },
+      "brand": {
+        "aria": "Om Westara",
+        "headline": "Vid, hvor du <em>står.</em>",
+        "lead": "Formue og husholdningsbudget ét sted.",
+        "netWorth": "Nettoformue",
+        "sample": "Eksempeldata"
+      },
+      "signUp": {
+        "sub": "Kun din e-mail. Ingen adgangskode nødvendig.",
+        "terms": "Når du opretter en konto, accepterer du vores <terms>vilkår</terms>. Hvordan vi behandler data, står i <privacy>privatlivspolitikken</privacy>.",
+        "inviteCode": "Indtast invitationskode"
+      },
+      "inbox": {
+        "title": "Tjek din <em>indbakke.</em>",
+        "sent": "Vi har sendt dig et link. Ét klik, og du er inde.",
+        "setPassword": "Derefter kan du vælge en ny adgangskode.",
+        "spam": "Ikke modtaget noget? Kig i spammappen.",
+        "openProvider": "Åbn {provider}",
+        "changeEmail": "Brug en anden e-mail",
+        "resend": "Send igen",
+        "resendIn": "Send igen om {seconds} s"
+      },
+      "login": {
+        "title": "Velkommen <em>tilbage.</em>",
+        "linkInstead": "Få et link på e-mail i stedet",
+        "linkTitle": "Log ind med et <em>link.</em>",
+        "linkSub": "Vi sender dig et link. Ét klik, og du er inde.",
+        "forgotTitle": "Glemt din <em>adgangskode?</em>",
+        "forgotSub": "Vi sender dig et link. Derefter kan du vælge en ny adgangskode.",
+        "sendLink": "Send link",
+        "usePassword": "Log ind med adgangskode",
+        "noEmailRecoveryHint": "E-mail er ikke konfigureret på denne server. Kontakt serveradministratoren eller brug gendannelseshandlingen for at nulstille en adgangskode."
+      },
+      "confirm": {
+        "newTitle": "Næsten <em>i mål.</em>",
+        "newCta": "Åbn min konto",
+        "invalidTitle": "Linket <em>virker ikke længere.</em>",
+        "newLink": "Send et nyt link"
+      }
     }
   },
   "import": {
@@ -9559,7 +9803,7 @@
         "whenBeforeLogbook": "År før du havde fuld historik i Bevægelser i Westara",
         "formatTitle": "Filformat",
         "formatRequired": "Påkrævede kolonner: Year, Total AUM",
-        "formatOptional": "Valgfrit: As Of Date, Stocks, BTC, Cash, Tax Refund",
+        "formatOptional": "Valgfrit: As Of Date, Stocks, BTC, Cash, Tax Refund (registreres separat; indgår ikke i samlet formue)",
         "formatSheet": "CSV med overskriftsrække (Year, Total AUM påkrævet)",
         "downloadExample": "Download eksempel-CSV",
         "parsing": "Læser fil…",
@@ -10239,7 +10483,9 @@
       "roleUpdated": "Rolle opdateret",
       "memberRemoved": "Medlem fjernet",
       "sharingEnded": "Deling stoppet",
-      "illiquidUpdated": "Bolig og værdier updated"
+      "illiquidUpdated": "Bolig og værdier updated",
+      "inviteLinkCreated": "Invitationslink oprettet",
+      "inviteLinkCopied": "Invitationslink kopieret"
     },
     "common": {
       "unlimited": "Ubegrænset",
@@ -10303,7 +10549,12 @@
       "revokeAria": "Tilbagekald invitation",
       "empty": "Ingen afventende invitationer endnu",
       "namePrompt": "Hvad hedder din husstand?",
-      "nameHint": "Navnet står i invitationen."
+      "nameHint": "Navnet står i invitationen.",
+      "linkReadyTitle": "Invitationslink klar til {email}",
+      "linkOnlyTitle": "Del dette invitationslink med {email}",
+      "linkOnceHint": "Vises én gang. Del det privat: Modtageren kan vælge en adgangskode og deltage direkte.",
+      "copyLink": "Kopiér link",
+      "linkCopied": "Kopieret"
     },
     "usage": {
       "sovereign": "Alle funktioner er slået til i Sovereign-tilstand"
@@ -12354,5 +12605,8 @@
       "body": "Der opstod en uventet fejl. Prøv igen, eller gå tilbage til Overblik.",
       "cta": "Prøv igen"
     }
+  },
+  "demo": {
+    "bannerLabel": "Demo · Fiktive data"
   }
 }

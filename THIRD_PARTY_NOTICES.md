@@ -56,7 +56,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ### Names and logos of other companies
 
-`apps/westara/public/institutions/` and parts of `packages/marketing-shared/` show the names and marks of banks, brokers and other services (for example eToro, Interactive Brokers, Revolut and Robinhood). They belong to their owners and only say which service a record refers to. They are not covered by the AGPL, and their use here doesn't mean those companies endorse Westara.
+Parts of `packages/marketing-shared/` show the names and marks of banks, brokers and other services (for example eToro, Interactive Brokers, Revolut and Robinhood). They belong to their owners and only say which service a record refers to. They are not covered by the AGPL, and their use here doesn't mean those companies endorse Westara. Their logo files are not included in this repository.
 
 The Westara name and logo are covered by [TRADEMARKS.md](TRADEMARKS.md).
 

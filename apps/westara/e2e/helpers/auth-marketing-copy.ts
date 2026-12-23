@@ -10,3 +10,8 @@ export function authMarketingCopy(
 ): AuthMarketingMessages {
   return locale === "de" ? deAuth.auth : enAuth.auth;
 }
+
+/** A headline as a reader sees it, without the `<em>` marks. */
+export function plainHeadline(text: string): string {
+  return text.replace(/<[^>]+>/g, "");
+}

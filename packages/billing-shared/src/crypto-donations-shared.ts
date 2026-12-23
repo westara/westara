@@ -52,7 +52,7 @@ export function buildCryptoDonationOptions(input: {
     options.push({
       method: "lightning",
       label: "Lightning",
-      hint: "Preferred — instant, low fees. Scan with any Lightning wallet.",
+      hint: "Preferred: instant, low fees. Scan with any Lightning wallet.",
       displayValue: stripUriScheme(lightning),
       qrPayload: buildLightningQrPayload(lightning),
     });
@@ -62,8 +62,8 @@ export function buildCryptoDonationOptions(input: {
   if (bitcoin) {
     options.push({
       method: "bitcoin",
-      label: "Bitcoin",
-      hint: "On-chain BTC — confirm in your wallet before sending.",
+      label: "Bitcoin BTC",
+      hint: "On-chain Bitcoin BTC: confirm in your wallet before sending.",
       displayValue: stripUriScheme(bitcoin),
       qrPayload: buildBitcoinQrPayload(bitcoin),
     });
@@ -74,7 +74,7 @@ export function buildCryptoDonationOptions(input: {
     options.push({
       method: "liquid",
       label: "Liquid",
-      hint: "Liquid Network — fast confidential BTC on a sidechain.",
+      hint: "Liquid Network: fast confidential Bitcoin BTC on a sidechain.",
       displayValue: stripUriScheme(liquid),
       qrPayload: buildLiquidQrPayload(liquid),
     });

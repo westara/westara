@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ContractRequestFlow } from "@/components/legal/contract-request-flow";
+import { isSovereign } from "@/lib/deployment/mode";
 
 /**
  * Public § 356a BGB withdrawal function. No login, no session
@@ -17,5 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function WiderrufenPage() {
+  // Westara GbR's customers only; a self-hosted install has no such contracts.
+  if (isSovereign()) notFound();
   return <ContractRequestFlow type="withdraw" />;
 }

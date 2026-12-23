@@ -41,6 +41,18 @@ describe("detectImportFileLane", () => {
     expect(detectImportFileLane("giro.csv", csv)).toBe("cash");
   });
 
+  it("treats a comdirect giro export with opening lines as a bank statement", () => {
+    const csv = [
+      ";",
+      '"Umsätze Girokonto";"Zeitraum: 30 Tage";',
+      '"Neuer Kontostand";"4.212,88 EUR";',
+      "",
+      '"Buchungstag";"Wertstellung (Valuta)";"Vorgang";"Buchungstext";"Umsatz in EUR";',
+      '"18.12.2026";"18.12.2026";"Lastschrift";"Auftraggeber: Muster";"-54,60";',
+    ].join("\n");
+    expect(detectImportFileLane("umsaetze.csv", csv)).toBe("cash");
+  });
+
   it("treats CAMT XML as a bank statement", () => {
     const xml = `<?xml version="1.0"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.052.001.08"></Document>`;
     expect(detectImportFileLane("statement.xml", xml)).toBe("cash");

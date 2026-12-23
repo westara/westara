@@ -2,10 +2,11 @@
 
 Westara can run on your own server in **sovereign mode**: one household per install, no subscriptions, no paywall, and your data stays in your own Postgres database.
 
-This guide has two parts:
+This guide has three paths:
 
-- [Try it locally](#try-it-locally): about ten minutes on your laptop. Fine for a test drive, **not for real data**.
-- [Production install](#production-install): a server you keep running, with proper database roles, HTTPS, scheduled jobs and backups.
+- [Docker Compose (recommended)](#docker-compose-recommended): Postgres 16, automatic migrations and row-level security, the app, and the built-in background job scheduler.
+- [Try it locally](#try-it-locally): about ten minutes on your laptop from source. Fine for a test drive, **not for real data**.
+- [Production install from source](#production-install): a server you manage yourself with Node 24, systemd, HTTPS and host cron.
 
 All settings are listed in [configuration.md](configuration.md).
 
@@ -29,6 +30,57 @@ A few things only exist on the hosted service, because they need commercial cont
 | PostgreSQL | 16 or newer                                                       |
 | Memory     | 8 GB to build (the build uses up to 6 GB). Running needs far less |
 | Disk       | A few GB for the code and dependencies, plus your database        |
+
+## Docker Compose (recommended)
+
+`compose.yaml` runs Postgres 16, a one-shot database setup job (creates `captain_app`, runs migrations, forces row-level security), the Westara app, and the built-in background job scheduler.
+
+1. Generate your secrets once in `.env` next to `compose.yaml`:
+
+```bash
+(umask 077; test -e .env || cat > .env <<EOF
+POSTGRES_OWNER_PASSWORD=$(openssl rand -hex 32)
+CAPTAIN_APP_PASSWORD=$(openssl rand -hex 32)
+NEXTAUTH_SECRET=$(openssl rand -base64 32)
+CRON_SECRET=$(openssl rand -hex 32)
+INTEGRATION_SECRETS_KEY=$(openssl rand -base64 32)
+BOOK_SECRETS_KEY=$(openssl rand -base64 32)
+# WESTARA_URL=https://westara.example.com
+# TZ=Europe/Berlin
+EOF
+)
+```
+
+Back up `.env` safely outside the server — without `INTEGRATION_SECRETS_KEY` and `BOOK_SECRETS_KEY`, database backups cannot be fully restored.
+
+2. Start the stack (pulls the release image from GHCR):
+
+```bash
+docker compose up -d
+```
+
+To build the image from source locally instead (needs ~6 GB RAM):
+
+```bash
+docker compose -f packaging/start9/docker-compose.image.yml up --build -d
+```
+
+3. Check readiness and create your owner account:
+
+```bash
+curl -sf http://127.0.0.1:3003/api/health/ready
+```
+
+Open `http://localhost:3003/setup` (or your HTTPS reverse proxy URL after setting `WESTARA_URL`) and create the first account. Any additional optional variables from [configuration.md](configuration.md) (such as `BTC_ESPLORA_URL`, `MCP_CONNECTOR_ENABLED`, `RESEND_API_KEY`, or broker toggles) can be added directly to `.env` — both `app` and `cron` load it.
+
+### Password or 2FA recovery (Docker)
+
+If you lose your password or authenticator device without email configured, run the bundled recovery script inside the container:
+
+```bash
+docker compose exec app node scripts/reset-captain-password.mjs --list
+docker compose exec app node scripts/reset-captain-password.mjs --email you@example.com --generate --clear-2fa
+```
 
 ## Try it locally
 
@@ -216,11 +268,11 @@ For LAN-only or Tor installs over plain `http://`, set the URL with `http://`. C
 
 Open your address. An empty install sends you to `/setup`, where you create the first account. Registration then stays closed (`REGISTRATION_ENABLED=false`).
 
-To add other household members, invite them from Settings → Household. **Invites are sent by email, so they need [email delivery](configuration.md#email) set up first.** Without it, creating an invite fails. The `/setup` account itself doesn't need email.
+To add other household members, invite them from Settings → Household. **You do not need email configured**: on a self-hosted install without [email delivery](configuration.md#email), Westara generates a one-time invite link you can copy and share privately, and the invited person sets their password and joins directly. If Resend is configured, Westara emails the invite too. The `/setup` account itself never needs email.
 
 ### 7. Schedule the background jobs
 
-Prices, alerts, connection syncs and data-retention clean-ups run as HTTP jobs. Westara doesn't schedule them itself yet, so call them from cron. Each call needs the `CRON_SECRET`:
+Docker installs run the built-in scheduler (`INTERNAL_CRON_ENABLED=true`, `node scripts/run-internal-cron.mjs`) automatically. For a bare-metal source install, call the HTTP jobs from host cron (each call needs `CRON_SECRET`):
 
 ```bash
 #!/bin/sh
@@ -231,7 +283,9 @@ curl -fsS -m 300 -H "Authorization: Bearer $CRON_SECRET" "http://localhost:3003$
 
 ```cron
 # crontab -e   (times in UTC)
-*/30 * * * *  westara-job "/api/prices/refresh?shard=0&shards=1"
+# Prices skip symbols fresher than 25 min, and /api/health flags stale at 35 min.
+# Running every 10 minutes guarantees the cache never slips past that window.
+*/10 * * * *  westara-job "/api/prices/refresh?shard=0&shards=1"
 0 * * * *     westara-job /api/alerts/check
 0 5 * * *     westara-job /api/momentum/compute
 0 2 * * *     westara-job /api/momentum/backfill
@@ -252,6 +306,14 @@ curl -fsS -m 300 -H "Authorization: Bearer $CRON_SECRET" "http://localhost:3003$
 Jobs for features that only exist on the hosted service (billing, referrals, bank sync, the operations console) aren't needed.
 
 ### 8. Check that it's healthy
+
+For container readiness (ignores market-price staleness so offline/LAN boxes stay healthy):
+
+```bash
+curl -sf http://127.0.0.1:3003/api/health/ready
+```
+
+For full deep health including price freshness:
 
 ```bash
 curl -s -H "Authorization: Bearer $CRON_SECRET" https://westara.example.com/api/health
@@ -326,9 +388,11 @@ Everything else is contacted only after you set it up: other price sources, emai
 - [ ] Two-factor sign-in turned on for every account (Settings → Security)
 - [ ] You upgrade when a release mentions security fixes
 
+Your install shows no imprint, terms or privacy links, and its emails have no company footer: Westara GbR doesn't run your server, so its legal pages don't apply to it. If people outside your household can reach the app, check whether you need your own.
+
 ## Docker image and Start9
 
-A ready-made Docker image and a Start9 package are in progress (`packaging/start9`). The Dockerfile builds the app, but the image doesn't run migrations or set up `captain_app` on its own yet. Until it's released, install from source as described above.
+Docker Compose works today with `compose.yaml` (prebuilt GHCR image) or `packaging/start9/docker-compose.image.yml` (local build from source). The Start9OS (`.s9pk`) package is in progress in a separate wrapper repository (`westara-startos`). See [packaging/start9](../packaging/start9/README.md) for image details.
 
 ## Troubleshooting
 

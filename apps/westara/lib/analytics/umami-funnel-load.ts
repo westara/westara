@@ -9,12 +9,16 @@ import {
   applyUmamiMeasurement,
   berlinMidnightUtcMs,
   blankUmamiEvents,
+  mergeUmamiMetricRows,
   readUmamiMeasurement,
+  readUmamiMetricRows,
   UMAMI_FUNNEL_DISCONNECTED_NOTE,
   UMAMI_FUNNEL_UNAVAILABLE_NOTE,
+  type UmamiAttributionSnapshot,
   type UmamiDayCount,
   type UmamiFunnelConfig,
   type UmamiFunnelEventRow,
+  type UmamiMetricRow,
   type UmamiNamedCount,
   umamiEventRows,
 } from "@/lib/analytics/umami-funnel-shared";
@@ -173,3 +177,104 @@ async function readJson(
 
 const defaultFetch: UmamiFetch = (url, init) =>
   fetch(url, { ...init, cache: "no-store" });
+
+function metricsEndpoint(
+  host: string,
+  websiteId: string,
+  type: "utm_source" | "utm_campaign" | "url",
+  startAt: number,
+  endAt: number,
+): string {
+  const url = new URL(
+    `/api/websites/${encodeURIComponent(websiteId)}/metrics`,
+    host,
+  );
+  url.searchParams.set("startAt", String(startAt));
+  url.searchParams.set("endAt", String(endAt));
+  url.searchParams.set("type", type);
+  url.searchParams.set("limit", "30");
+  return url.toString();
+}
+
+/**
+ * Optional read-only Umami `/metrics` pull for UTM sources, campaigns, and
+ * `/help/*` pages over the last `windowDays`. Fail-soft per metric.
+ */
+export async function loadUmamiAttributionMetrics(input: {
+  config: UmamiFunnelConfig | null;
+  windowDays?: number;
+  fetchImpl?: UmamiFetch;
+  now?: Date;
+}): Promise<UmamiAttributionSnapshot | null> {
+  if (!input.config) return null;
+  const config = input.config;
+  const windowDays = Math.max(
+    1,
+    Math.min(365, Math.floor(input.windowDays ?? 28)),
+  );
+  const endAt = (input.now ?? new Date()).getTime();
+  const startAt = endAt - windowDays * 86_400_000;
+  const fetchImpl = input.fetchImpl ?? defaultFetch;
+  const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+
+  const sourceLists: UmamiMetricRow[][] = [];
+  const campaignLists: UmamiMetricRow[][] = [];
+  const helpLists: UmamiMetricRow[][] = [];
+
+  try {
+    await Promise.all(
+      config.websiteIds.map(async (websiteId) => {
+        const [sourceBody, campaignBody, urlBody] = await Promise.all([
+          readJson(
+            fetchImpl,
+            metricsEndpoint(
+              config.host,
+              websiteId,
+              "utm_source",
+              startAt,
+              endAt,
+            ),
+            config.token,
+            signal,
+          ).catch(() => null),
+          readJson(
+            fetchImpl,
+            metricsEndpoint(
+              config.host,
+              websiteId,
+              "utm_campaign",
+              startAt,
+              endAt,
+            ),
+            config.token,
+            signal,
+          ).catch(() => null),
+          readJson(
+            fetchImpl,
+            metricsEndpoint(config.host, websiteId, "url", startAt, endAt),
+            config.token,
+            signal,
+          ).catch(() => null),
+        ]);
+        if (sourceBody) {
+          sourceLists.push(readUmamiMetricRows(sourceBody.body, "utm"));
+        }
+        if (campaignBody) {
+          campaignLists.push(readUmamiMetricRows(campaignBody.body, "utm"));
+        }
+        if (urlBody) {
+          helpLists.push(readUmamiMetricRows(urlBody.body, "helpPath"));
+        }
+      }),
+    );
+  } catch {
+    return null;
+  }
+
+  return {
+    windowDays,
+    bySource: mergeUmamiMetricRows(sourceLists, 12),
+    byCampaign: mergeUmamiMetricRows(campaignLists, 12),
+    topHelpPages: mergeUmamiMetricRows(helpLists, 12),
+  };
+}

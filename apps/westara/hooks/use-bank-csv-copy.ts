@@ -9,13 +9,19 @@ import {
   type BankCsvTableFlowFilter,
   bankCsvImpactSkipIsOpenBankingOnly,
 } from "@/lib/captain/ai/bank-csv-import-ui-shared";
+import { bankFormatLabel } from "@/lib/captain/ai/bank-csv-parsers";
+import type { BankCsvReadProblemCode } from "@/lib/captain/ai/bank-csv-read-problem-shared";
 import {
+  BANK_CSV_MAX_IMPORT_ROWS,
+  BANK_CSV_RECOGNISED_BANKS,
   type BankCsvImportRowMark,
   type BankCsvSaveMergeMode,
   type BankCsvSavePlan,
+  type BankStatementLeftOut,
   bankCsvRowSkipMessageKey,
   listBankCsvSavePeriods,
 } from "@/lib/captain/ai/bank-csv-shared";
+import { formatQtyCompact } from "@/lib/captain/core/formatters";
 import { formatCashOpeningLogbookNotes } from "@/lib/captain/import/cash-opening-notes-shared";
 import { formatCaptainPeriodRange } from "@/lib/captain/toast/captain-result-toast-shared";
 import { formatMessage } from "@/lib/i18n/message-format";
@@ -27,6 +33,7 @@ const TABLE_FILTERS = BANK_CSV_TABLE_FILTERS;
 
 export function useBankCsvCopy() {
   const t = useTranslations("bankCsv");
+  const tBalance = useTranslations("accounts.balance");
   const formatLocale = useFormatLocale();
 
   return useMemo(() => {
@@ -68,9 +75,38 @@ export function useBankCsvCopy() {
       dragDropHint: t("dragDropHint"),
       dropzoneTitle: t("dropzoneTitle"),
       dropzoneSubtitle: t("dropzoneSubtitle"),
-      dropzoneFormatLine: t("dropzoneFormatLine"),
+      dropzoneFormatLine: formatMessage(t.raw("dropzoneFormatLine"), {
+        max: formatQtyCompact(BANK_CSV_MAX_IMPORT_ROWS, formatLocale),
+      }),
       dropzoneLoading: t("dropzoneLoading"),
-      parseErrorTitle: t("parseErrorTitle"),
+      readProblem: {
+        problem: (code: BankCsvReadProblemCode) => ({
+          title: t(`readProblem.${code}.title`),
+          body: t(`readProblem.${code}.body`),
+        }),
+        chooseOther: t("readProblem.chooseOther"),
+        reportTitle: t("readProblem.reportTitle"),
+        reportHint: t("readProblem.reportHint"),
+        reportBody: (columns: string) =>
+          formatMessage(t.raw("readProblem.reportBody"), { columns }),
+      },
+      fileGuide: {
+        title: t("fileGuide.title"),
+        hint: t("fileGuide.hint"),
+        steps: [
+          t("fileGuide.step1"),
+          t("fileGuide.step2"),
+          t("fileGuide.step3"),
+        ],
+        banks: formatMessage(t.raw("fileGuide.banks"), {
+          banks: BANK_CSV_RECOGNISED_BANKS.map(bankFormatLabel).join(", "),
+        }),
+        other: t("fileGuide.other"),
+      },
+      leftOut: (reason: keyof BankStatementLeftOut, count: number) =>
+        formatMessage(t.raw(`leftOut.${reason}`), {
+          count: formatQtyCompact(count, formatLocale),
+        }),
       chooseCsv: t("chooseCsv"),
       sampleCsv: t("sampleCsv"),
       formatGuide: t("formatGuide"),
@@ -115,8 +151,32 @@ export function useBankCsvCopy() {
             return t("table.flagLabels.missing_date");
           return flag;
         },
-        rowSkipLabel: (mark: Exclude<BankCsvImportRowMark, "save">) =>
-          t(`table.rowSkip.${bankCsvRowSkipMessageKey(mark)}`),
+        rowSkipLabel: (
+          mark: Exclude<BankCsvImportRowMark, "save">,
+          match?: { date: string; amount: string },
+        ) => {
+          if (match) {
+            if (mark === "skip_duplicate") {
+              return formatMessage(
+                t.raw("table.rowSkip.duplicateMatched"),
+                match,
+              );
+            }
+            if (mark === "skip_open_banking") {
+              return formatMessage(
+                t.raw("table.rowSkip.openBankingMatched"),
+                match,
+              );
+            }
+            if (mark === "skip_visible_row") {
+              return formatMessage(
+                t.raw("table.rowSkip.visibleRowMatched"),
+                match,
+              );
+            }
+          }
+          return t(`table.rowSkip.${bankCsvRowSkipMessageKey(mark)}`);
+        },
       },
       autopilot: {
         applySavedRules: t("autopilot.applySavedRules"),
@@ -268,6 +328,8 @@ export function useBankCsvCopy() {
       },
       saveSection: {
         title: t("saveSection.title"),
+        saveBalance: tBalance("save"),
+        takesBalance: t("saveSection.takesBalance"),
         hint: t("saveSection.hint"),
         hintAria: t("saveSection.hintAria"),
         months: t("saveSection.months"),
@@ -542,28 +604,10 @@ export function useBankCsvCopy() {
         fleetCashSkippedFailedRows: t("toasts.fleetCashSkippedFailedRows"),
         fleetCashFailedDescription: (error: string) =>
           formatMessage(t.raw("toasts.fleetCashFailedDescription"), { error }),
-        fleetCashPartialFail: (error: string) =>
-          formatMessage(t.raw("toasts.fleetCashPartialFail"), { error }),
-        fleetCashOnlySaved: t("toasts.fleetCashOnlySaved"),
-        autoStichtag: {
-          title: t("toasts.autoStichtagTitle"),
-          detail: (amount: string, date: string) =>
-            formatMessage(t.raw("toasts.autoStichtagDetail"), { amount, date }),
-          correctedGap: (amount: string, date: string) =>
-            formatMessage(t.raw("toasts.autoStichtagCorrectedGap"), {
-              amount,
-              date,
-            }),
-          undo: t("toasts.autoStichtagUndo"),
-          undone: t("toasts.autoStichtagUndone"),
-          undoFailed: t("toasts.autoStichtagUndoFailed"),
-          undoError: t("toasts.fleetCashFailedOnly"),
-        },
+        autoStichtagUndoFailed: t("toasts.autoStichtagUndoFailed"),
         viewFleetCash: t("toasts.viewFleetCash"),
       },
       importResult: {
-        title: t("toasts.resultReady"),
-        newLabel: (count: number) => t("toasts.resultNewLabel", { count }),
         skippedLabel: (count: number) =>
           t("toasts.resultSkippedLabel", { count }),
         unreadableLabel: (count: number) =>
@@ -572,23 +616,12 @@ export function useBankCsvCopy() {
           t("toasts.resultFailedLabel", { count }),
         refreshedLabel: (count: number) =>
           t("toasts.resultRefreshedLabel", { count }),
-        refreshedFact: t("toasts.resultRefreshed"),
         expense: t("toasts.resultExpense"),
         income: t("toasts.resultIncome"),
-        period: t("toasts.resultPeriod"),
         check: t("toasts.resultCheck"),
         checkOk: t("toasts.resultCheckOk"),
         gapNote: (delta: string) =>
           formatMessage(t.raw("statementCheck.toastGap"), { delta }),
-        cash: t("toasts.resultCash"),
-        cashAsOf: (date: string) =>
-          formatMessage(t.raw("toasts.resultCashAsOf"), { date }),
-        replaced: t("toasts.resultReplaced"),
-        linked: t("toasts.resultLinked"),
-        viewBookings: t("toasts.resultViewBookings"),
-        viewCash: t("toasts.resultViewCash"),
-        cashFailed: (error: string) =>
-          formatMessage(t.raw("toasts.fleetCashPartialFail"), { error }),
       },
       loading: {
         categorizing: t("loading.categorizing"),
@@ -600,6 +633,7 @@ export function useBankCsvCopy() {
         smartCategorization: t("loading.smartCategorization"),
         readingCsv: t("loading.readingCsv"),
         processingInBrowser: t("loading.processingInBrowser"),
+        openingPreview: t("loading.openingPreview"),
       },
       camt: {
         corruptedFile: t("camt.corruptedFile"),
@@ -610,6 +644,7 @@ export function useBankCsvCopy() {
       },
       summary: {
         transactions: t("summary.transactions"),
+        bookings: (count: number) => t("saved.bookings", { count }),
         income: t("summary.income"),
         secureProcessing: t("summary.secureProcessing"),
       },
@@ -636,6 +671,8 @@ export function useBankCsvCopy() {
         toastBalanced: t("statementCheck.toastBalanced"),
         toastGap: (delta: string) =>
           formatMessage(t.raw("statementCheck.toastGap"), { delta }),
+        printedLabel: t("statementCheck.printedLabel"),
+        printedOn: (date: string) => t("statementCheck.printedOn", { date }),
         openingLabel: t("statementCheck.openingLabel"),
         closingLabel: t("statementCheck.closingLabel"),
         manualBalancesHint: t("statementCheck.manualBalancesHint"),
@@ -651,7 +688,7 @@ export function useBankCsvCopy() {
           formatMessage(t.raw("habit.lastImport"), { format, when }),
       },
     };
-  }, [formatLocale, t]);
+  }, [formatLocale, t, tBalance]);
 }
 
 export type BankCsvCopy = ReturnType<typeof useBankCsvCopy>;

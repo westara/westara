@@ -29,7 +29,7 @@ const MARKETING_TAB_OPTIONS: {
 }[] = [
   { id: "live", label: "Live" },
   { id: "offers", label: "Offers" },
-  { id: "campaigns", label: "Campaigns" },
+  { id: "campaigns", label: "In-app promos" },
   { id: "activation", label: "Activation" },
   { id: "notes", label: "Notizen" },
 ];
@@ -83,7 +83,7 @@ export function OpsMarketingWorkspace() {
 
   const pageTitle =
     marketingTab === "campaigns"
-      ? "Campaigns"
+      ? "In-app promos"
       : marketingTab === "activation"
         ? "Activation"
         : marketingTab === "offers"
@@ -94,14 +94,14 @@ export function OpsMarketingWorkspace() {
 
   const pageDescription =
     marketingTab === "campaigns"
-      ? "Time-boxed GTM campaigns across product surfaces."
+      ? "Time-boxed in-app promo offers and Stripe coupons across product surfaces."
       : marketingTab === "activation"
         ? "Getting started chrome, starter account shells, and early-activation funnel stats."
         : marketingTab === "offers"
           ? "Public plan presentation and Stripe SKUs. Plan ladder is read-only reference."
           : marketingTab === "notes"
-            ? "Bestätigt, ausstehend und zurückgezogen. Die E-Mail bleibt im Detail."
-            : "What’s live on /plans and product CTAs. Drafts stay quiet until publish.";
+            ? "Confirmed notes opt-in ledger and Resend newsletter drafts."
+            : "Weekly growth pulse, launch gates, UTM link builder, and live product surfaces.";
 
   return (
     <>
@@ -166,7 +166,11 @@ export function OpsMarketingWorkspace() {
 
       {marketingTab === "activation" ? <OpsMarketingActivationPanel /> : null}
 
-      {marketingTab === "notes" ? <OpsNotesOptInPanel /> : null}
+      {marketingTab === "notes" ? (
+        <OpsNotesOptInPanel
+          canPublish={data?.capabilities.canPublish === true}
+        />
+      ) : null}
     </>
   );
 }

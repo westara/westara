@@ -7,6 +7,8 @@ import {
   collapseSuggestionsByRejectKey,
   contractDisplayNameFromPayee,
   contractMerchantKey,
+  contractScanHistory,
+  contractScanHistoryTooShort,
   rejectKeyBlocksCluster,
   scanContractSuggestions,
 } from "@/lib/captain/contracts/contracts-scan-shared";
@@ -422,5 +424,47 @@ describe("scanContractSuggestions", () => {
     ]);
     expect(collapsed).toHaveLength(1);
     expect(collapsed[0]?.evidenceTransactionIds).toEqual(["1", "2"]);
+  });
+});
+
+describe("days a contract can be found in", () => {
+  const span = (category: string, first: string, last: string) => ({
+    category,
+    first,
+    last,
+  });
+
+  it("counts from the first to the last booking that could be one", () => {
+    expect(
+      contractScanHistory([
+        span("Utilities", "2026-10-02", "2026-12-01"),
+        span("Subscriptions", "2026-09-15", "2026-11-15"),
+      ]),
+    ).toEqual({ from: "2026-09-15", to: "2026-12-01" });
+  });
+
+  it("leaves out what is never a contract, as the scan does", () => {
+    expect(
+      contractScanHistory([span("Groceries", "2026-01-01", "2026-12-01")]),
+    ).toBeNull();
+    expect(contractScanHistory([])).toBeNull();
+  });
+
+  it("is too short under 90 days, exactly where the scan starts", () => {
+    const short = { from: "2026-09-01", to: "2026-11-29" };
+    const enough = { from: "2026-09-01", to: "2026-11-30" };
+    expect(contractScanHistoryTooShort(short)).toBe(true);
+    expect(contractScanHistoryTooShort(enough)).toBe(false);
+    const found = (last: string) =>
+      scanContractSuggestions({
+        bookings: ["2026-09-01", "2026-10-01", "2026-10-31", last].map(
+          (date, i) => booking({ id: String(i), date }),
+        ),
+        rejectedKeys: new Set(),
+        windowStart: "2025-11-01",
+        windowEnd: "2026-12-01",
+      });
+    expect(found(short.to)).toHaveLength(0);
+    expect(found(enough.to)).toHaveLength(1);
   });
 });

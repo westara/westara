@@ -119,29 +119,11 @@ export function BridgeCategoryPlanCard({
       </div>
 
       {watch.unassigned ? (
-        <Link
+        <BridgeCategoryUnassignedLine
+          actual={watch.unassigned.actual}
           href={rowHref(BRIDGE_CATEGORY_UNASSIGNED)}
-          className="bridge-category-watch__todo captain-focus-ring"
-          data-bridge-category-unassigned=""
-        >
-          <span className="bridge-category-watch__todo-icon" aria-hidden>
-            ?
-          </span>
-          <span className="bridge-category-watch__todo-text">
-            {amountsHidden ? (
-              <BridgePrivacyDots text={money(watch.unassigned.actual)} />
-            ) : (
-              <FormattedAmount
-                text={money(watch.unassigned.actual)}
-                className="bridge-category-watch__todo-amount"
-              />
-            )}{" "}
-            {charts.categoriesUnassignedRest}
-          </span>
-          <span className="bridge-category-watch__todo-link">
-            {charts.categoriesAssign} ›
-          </span>
-        </Link>
+          amountsHidden={amountsHidden}
+        />
       ) : null}
 
       {view === "deviation" ? (
@@ -297,5 +279,44 @@ function SummaryWithRoom({ text, room }: { text: string; room: string }) {
       </span>
       {text.slice(at + room.length)}
     </>
+  );
+}
+
+/** Spending without a category is one action line, with or without a plan. */
+export function BridgeCategoryUnassignedLine({
+  actual,
+  href,
+  amountsHidden,
+}: {
+  actual: number;
+  href: string;
+  amountsHidden: boolean;
+}) {
+  const charts = useBridgeCopy().charts;
+  const { money } = useFormatBaseMoney();
+  return (
+    <Link
+      href={href}
+      className="bridge-category-watch__todo captain-focus-ring"
+      data-bridge-category-unassigned=""
+    >
+      <span className="bridge-category-watch__todo-icon" aria-hidden>
+        ?
+      </span>
+      <span className="bridge-category-watch__todo-text">
+        {amountsHidden ? (
+          <BridgePrivacyDots text={money(actual)} />
+        ) : (
+          <FormattedAmount
+            text={money(actual)}
+            className="bridge-category-watch__todo-amount"
+          />
+        )}{" "}
+        {charts.categoriesUnassignedRest}
+      </span>
+      <span className="bridge-category-watch__todo-link">
+        {charts.categoriesAssign} ›
+      </span>
+    </Link>
   );
 }

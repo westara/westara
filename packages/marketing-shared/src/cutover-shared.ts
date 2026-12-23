@@ -156,6 +156,7 @@ export function productLegacyPathForMarketingPage(
     case "sampleHousehold":
     case "haushaltsbuchApp":
     case "netWorthTrackerEurope":
+    case "privacyFirstPersonalFinanceEurope":
     case "news":
     case "changelog":
     case "security":

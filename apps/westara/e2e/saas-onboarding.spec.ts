@@ -1,4 +1,7 @@
-import { authMarketingCopy } from "./helpers/auth-marketing-copy";
+import {
+  authMarketingCopy,
+  plainHeadline,
+} from "./helpers/auth-marketing-copy";
 import { installCookieConsentInitScript } from "./helpers/cookie-consent";
 import {
   deleteUserByEmailForE2e,
@@ -76,9 +79,9 @@ test.describe("SaaS sign-up and onboarding", () => {
       await expect(
         page.getByRole("heading", { name: auth.signUp.title }),
       ).toBeVisible();
-      const notesBox = page.locator("#signup-notes-consent").first();
-      await expect(notesBox).toBeVisible();
-      await expect(notesBox).not.toBeChecked();
+      // One field. The emailed link replaces the password.
+      await expect(page.locator("#signup-email")).toBeVisible();
+      await expect(page.locator("form input")).toHaveCount(1);
 
       const registerRes = await page.request.post("/api/auth/register", {
         data: {
@@ -94,7 +97,9 @@ test.describe("SaaS sign-up and onboarding", () => {
 
       await page.goto(`/verify-email?email=${encodeURIComponent(email)}`);
       await expect(
-        page.getByRole("heading", { name: auth.verifyEmail.headline }),
+        page.getByRole("heading", {
+          name: plainHeadline(auth.stage.inbox.title),
+        }),
       ).toBeVisible();
       await expect(
         page.getByText(auth.verifyEmail.subtitlePending),
@@ -147,9 +152,6 @@ test.describe("SaaS sign-up and onboarding", () => {
       await expect(
         page.getByRole("heading", { name: authDe.signUp.title }),
       ).toBeVisible();
-      await expect(
-        page.locator("#signup-notes-consent").first(),
-      ).not.toBeChecked();
 
       const registerRes = await page.request.post("/api/auth/register", {
         data: {

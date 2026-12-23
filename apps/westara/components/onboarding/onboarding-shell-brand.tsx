@@ -11,7 +11,7 @@ const BRAND_NAME = "Westara";
 
 /**
  * Brand lockup — mark + wordmark.
- * Trial parity with login/sign-up {@link AuthConversionChrome}:
+ * Trial parity with login and sign-up:
  * size 44 + `.auth-conversion-chrome-brand` / mark / name.
  * Same-tab home: `/bridge` in the installed PWA (never www), `/welcome` in a
  * browser tab. Feedback + sign-out stay in shell actions.

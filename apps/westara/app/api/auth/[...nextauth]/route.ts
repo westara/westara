@@ -6,6 +6,13 @@ import {
   runAuthRequestContext,
 } from "@/lib/auth/auth-request-context";
 import { getAuthOptions } from "@/lib/auth/config";
+import { emailLinkBrowserCookie } from "@/lib/auth/email-link-browser";
+import {
+  EMAIL_LINK_SIGNUP_PARAM,
+  type EmailLinkRequest,
+  emailLinkRequestFromParams,
+  emailLinkRetryLocation,
+} from "@/lib/auth/email-link-handoff-shared";
 import {
   attachExpiredTurnstilePassCookie,
   TURNSTILE_PASS_COOKIE,
@@ -35,17 +42,38 @@ function getHandler(): AppRouteAuthHandler {
   return handlerInstance;
 }
 
-async function bindReferralTicket(req: NextRequest): Promise<NextRequest> {
+type SignInRequest = {
+  req: NextRequest;
+  emailLink?: EmailLinkRequest;
+  /** Address an emailed link was asked for. */
+  linkAddress?: string;
+};
+
+/**
+ * Take our own fields out of the sign-in form before NextAuth reads it: the
+ * invitation ticket (OAuth) and the sign-up details of an emailed link.
+ */
+async function prepareSignInRequest(req: NextRequest): Promise<SignInRequest> {
   if (req.method !== "POST" || !req.nextUrl.pathname.includes("/signin/")) {
-    return req;
+    return { req };
   }
   const contentType = req.headers.get("content-type") ?? "";
-  if (!contentType.includes("application/x-www-form-urlencoded")) return req;
+  if (!contentType.includes("application/x-www-form-urlencoded")) {
+    return { req };
+  }
 
   const params = new URLSearchParams(await req.text());
   const ticket = params.get("referralTicket");
   const csrfToken = params.get("csrfToken") ?? "";
   if (ticket) params.delete("referralTicket");
+  const isEmailLink = req.nextUrl.pathname.endsWith("/signin/email");
+  const emailLink = isEmailLink
+    ? emailLinkRequestFromParams(params)
+    : undefined;
+  const linkAddress = isEmailLink
+    ? (params.get("email") ?? undefined)
+    : undefined;
+  params.delete(EMAIL_LINK_SIGNUP_PARAM);
   try {
     const { bindReferralOauthTicket } = await import(
       "@/lib/captain/referral/referral"
@@ -58,28 +86,77 @@ async function bindReferralTicket(req: NextRequest): Promise<NextRequest> {
   }
   const headers = new Headers(req.headers);
   headers.delete("content-length");
-  return new NextRequest(req.url, {
-    method: "POST",
-    headers,
-    body: params.toString(),
-  });
+  return {
+    req: new NextRequest(req.url, {
+      method: "POST",
+      headers,
+      body: params.toString(),
+    }),
+    emailLink,
+    linkAddress,
+  };
+}
+
+/** An old or used link: keep the address and destination for the next one. */
+function withEmailLinkRetry(res: Response, req: NextRequest): Response {
+  const location = res.headers.get("location");
+  if (!location) return res;
+  const next = emailLinkRetryLocation(
+    location,
+    req.nextUrl.searchParams,
+    req.nextUrl.origin,
+  );
+  if (next === location) return res;
+  const headers = new Headers(res.headers);
+  headers.set("location", next);
+  return new Response(null, { status: res.status, headers });
+}
+
+/** Same cookie for a known and an unknown address: it reveals nothing. */
+function withLinkBrowserCookie(
+  res: Response,
+  linkAddress: string | undefined,
+): Response {
+  const cookie = linkAddress ? emailLinkBrowserCookie(linkAddress) : null;
+  if (!cookie) return res;
+  const headers = new Headers(res.headers);
+  headers.append("set-cookie", cookie);
+  return new Response(res.body, { status: res.status, headers });
 }
 
 async function handler(req: NextRequest, context: RouteHandlerContext) {
-  const nextReq = await bindReferralTicket(req);
-  if (nextReq.method !== "POST") {
-    return getHandler()(nextReq, context);
+  if (req.method !== "POST") {
+    if (!req.nextUrl.pathname.endsWith("/callback/email")) {
+      return getHandler()(req, context);
+    }
+    // The link may be opened on a device that never saw the sign-up form.
+    return runAuthRequestContext(
+      undefined,
+      async () => withEmailLinkRetry(await getHandler()(req, context), req),
+      emailLinkRequestFromParams(req.nextUrl.searchParams),
+    );
   }
 
+  const {
+    req: nextReq,
+    emailLink,
+    linkAddress,
+  } = await prepareSignInRequest(req);
   const turnstilePass = nextReq.cookies.get(TURNSTILE_PASS_COOKIE)?.value;
-  return runAuthRequestContext(turnstilePass, async () => {
-    const res = await getHandler()(nextReq, context);
-    const rewritten = await applyAuthFlowErrorToJsonResponse(
-      res,
-      nextReq.nextUrl.origin,
-    );
-    return attachExpiredTurnstilePassCookie(rewritten);
-  });
+  return runAuthRequestContext(
+    turnstilePass,
+    async () => {
+      const res = await getHandler()(nextReq, context);
+      const rewritten = await applyAuthFlowErrorToJsonResponse(
+        res,
+        nextReq.nextUrl.origin,
+      );
+      return attachExpiredTurnstilePassCookie(
+        withLinkBrowserCookie(rewritten, linkAddress),
+      );
+    },
+    emailLink,
+  );
 }
 
 export { handler as GET, handler as POST };

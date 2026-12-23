@@ -7,6 +7,10 @@
 
 import type { CaptainFocus } from "@/lib/captain/core/captain-focus-shared";
 import { normalizeCaptainFocus } from "@/lib/captain/core/captain-focus-shared";
+import {
+  givenDisplayName,
+  PLACEHOLDER_DISPLAY_NAME,
+} from "@/lib/captain/profile/placeholder-name-shared";
 import { isCaptainLocale } from "@/lib/i18n/config";
 import {
   type OnboardingCurrency,
@@ -25,19 +29,16 @@ export function isPreferenceWizardEnabled(): boolean {
   return PREFERENCE_WIZARD_ENABLED;
 }
 
+/**
+ * The given name, otherwise the "no name yet" marker. A name is never guessed
+ * from the mailbox: "info" or "mm1982" reads worse than no name.
+ */
 export function parkedPreferenceDisplayName(input: {
   displayName?: string | null;
-  email?: string | null;
 }): string {
-  const name = input.displayName?.trim() ?? "";
-  if (name.length >= 1) return name.slice(0, 80);
-  const local =
-    input.email
-      ?.split("@")[0]
-      ?.replace(/[._+-]+/g, " ")
-      .trim() ?? "";
-  if (local.length >= 1) return local.slice(0, 80);
-  return "Captain";
+  return (
+    givenDisplayName(input.displayName).slice(0, 80) || PLACEHOLDER_DISPLAY_NAME
+  );
 }
 
 /** True when this request is already the parked Einrichten handoff. */
@@ -78,7 +79,6 @@ export function resolveParkedCaptainEntry(
 
 export function buildParkedPreferenceCompletion(input: {
   displayName?: string | null;
-  email?: string | null;
   locale?: string | null;
   timezone: string;
   captainFocus?: string | null;

@@ -1,4 +1,7 @@
-import { authMarketingCopy } from "./helpers/auth-marketing-copy";
+import {
+  authMarketingCopy,
+  plainHeadline,
+} from "./helpers/auth-marketing-copy";
 import { fetchDeploymentRuntime } from "./helpers/deployment";
 import { expect, test } from "./test";
 
@@ -17,7 +20,9 @@ test("login does not show Google when social login is off", async ({
 
   await page.goto("/login");
   await expect(
-    page.getByRole("heading", { name: auth.loginPage.headline }),
+    page.getByRole("heading", {
+      name: plainHeadline(auth.stage.login.title),
+    }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: auth.oauth.continueGoogle }),

@@ -77,6 +77,8 @@ type BridgeActivationChecklistProps = {
   features?: ActivationFeatureAccess;
   /** Signals panel: core work remains, or the finish card is still due. */
   visible: boolean;
+  /** Another card on the page asks first. */
+  quietCta?: boolean;
   className?: string;
 };
 
@@ -88,6 +90,7 @@ export function BridgeActivationChecklist({
   snapshot,
   features: featuresProp,
   visible,
+  quietCta,
   className,
 }: BridgeActivationChecklistProps) {
   const { focus } = useCaptainFocus();
@@ -341,6 +344,7 @@ export function BridgeActivationChecklist({
       }
       onDismiss={onDismiss}
       sectionRef={sectionRef}
+      quietCta={quietCta}
       className={cn(
         handoffWelcome &&
           "bridge-activation-panel--handoff captain-whisper-enter",

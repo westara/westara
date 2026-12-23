@@ -8,6 +8,7 @@ import { getSession } from "@/lib/auth/session";
 import { isMcpConnectorEnabled } from "@/lib/captain/mcp/mcp-flags";
 import { mcpClientLabel, mcpPublicOrigin } from "@/lib/captain/mcp/mcp-shared";
 import { getAuthChromeHrefs } from "@/lib/deployment/auth-chrome-hrefs";
+import { isSovereign } from "@/lib/deployment/mode";
 
 export async function generateMetadata({
   searchParams,
@@ -76,7 +77,7 @@ export default async function McpAuthorizePage({
     >
       <McpConsentScreen
         issuer={mcpPublicOrigin()}
-        privacyHref={legal.privacyHref}
+        privacyHref={isSovereign() ? undefined : legal.privacyHref}
         request={{
           clientId,
           redirectUri,

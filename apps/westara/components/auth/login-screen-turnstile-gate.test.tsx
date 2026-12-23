@@ -14,12 +14,14 @@ import { z } from "zod";
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 const signInWithEmail = vi.hoisted(() => vi.fn());
+const page = vi.hoisted(() => ({ query: "" }));
 const turnstileApi = vi.hoisted(() => ({
   enabled: true,
   ready: true,
   fieldKey: 1,
   mode: "interaction-only" as const,
   getToken: () => "tok_test",
+  waitForToken: async () => "tok_test",
   reset: vi.fn(),
   setToken: () => undefined,
   setExecute: () => undefined,
@@ -41,14 +43,7 @@ vi.mock("next/navigation", () => ({
     replace: vi.fn(),
     push: vi.fn(),
   }),
-  useSearchParams: () => ({
-    get: (key: string) => {
-      if (key === "magic") return "1";
-      if (key === "email") return "ada@example.com";
-      return null;
-    },
-    toString: () => "magic=1&email=ada%40example.com",
-  }),
+  useSearchParams: () => new URLSearchParams(page.query),
 }));
 
 vi.mock("next-intl", () => ({
@@ -56,21 +51,34 @@ vi.mock("next-intl", () => ({
   useTranslations: () => {
     const t = (key: string) => key;
     t.has = () => false;
+    t.rich = (key: string) => key;
     return t;
   },
 }));
 
-vi.mock("@/components/auth/auth-site-chrome", () => ({
-  AuthMarketingPageShell: ({ children }: { children: React.ReactNode }) =>
-    createElement("div", { "data-testid": "shell" }, children),
+vi.mock("next-auth/react", () => ({
+  useSession: () => ({ status: "unauthenticated" }),
 }));
 
-vi.mock("@/components/auth/auth-conversion-product-panel", () => ({
-  AuthConversionProductPanel: () => null,
-}));
-
-vi.mock("@/components/auth/auth-conversion-form-header", () => ({
-  AuthConversionFormHeader: () => null,
+vi.mock("@/components/auth/auth-stage", () => ({
+  AuthStage: ({ children }: { children: React.ReactNode }) =>
+    createElement("div", { "data-testid": "stage" }, children),
+  AuthStageHeader: ({
+    title,
+    sub,
+  }: {
+    title: React.ReactNode;
+    sub?: React.ReactNode;
+  }) =>
+    createElement(
+      "header",
+      null,
+      createElement("h1", null, title),
+      createElement("p", null, sub),
+    ),
+  AuthStageNote: ({ children }: { children: React.ReactNode }) =>
+    createElement("div", { role: "alert" }, children),
+  stageEmphasis: {},
 }));
 
 vi.mock("@/components/auth/auth-invite-only-callout", () => ({
@@ -81,20 +89,6 @@ vi.mock("@/components/auth/oauth-buttons", () => ({
   OauthButtons: () => null,
 }));
 
-vi.mock("@/components/legal/contract-action-links", () => ({
-  ContractActionInlineLinks: () => null,
-}));
-
-vi.mock("@/components/auth/auth-legal-link", () => ({
-  AuthLegalLink: ({ children }: { children: React.ReactNode }) =>
-    createElement("span", null, children),
-}));
-
-vi.mock("@/components/auth/auth-flow-shell", () => ({
-  AuthAlert: ({ children }: { children: React.ReactNode }) =>
-    createElement("div", null, children),
-}));
-
 vi.mock("@/components/auth/turnstile-field", () => ({
   useTurnstile: () => turnstileApi,
   TurnstileField: () => null,
@@ -102,14 +96,6 @@ vi.mock("@/components/auth/turnstile-field", () => ({
 
 vi.mock("@/hooks/use-deployment", () => ({
   useDeployment: () => ({ turnstileEnforced: true }),
-}));
-
-vi.mock("@/hooks/use-marketing-legal-hrefs", () => ({
-  useMarketingLegalHrefs: () => ({
-    privacyHref: "/privacy",
-    imprintHref: "/imprint",
-    termsHref: "/terms",
-  }),
 }));
 
 vi.mock("@/lib/analytics/auth-conversion-funnel-client", () => ({
@@ -127,8 +113,7 @@ vi.mock("@/lib/auth/auth-email-signin-client", () => ({
 }));
 
 const CONFIG_COPY = "Something went wrong on our end. Please try again later.";
-const TURNSTILE_FAILED =
-  "Verification failed. Please complete the check again.";
+const TURNSTILE_FAILED = "That didn’t work. Please try again.";
 
 vi.mock("@/hooks/use-auth-copy", () => ({
   useAuthCopy: () => ({
@@ -157,6 +142,7 @@ vi.mock("@/hooks/use-auth-copy", () => ({
     login: {
       views: { signin: "Sign in", magic: "Magic", register: "Register" },
       cardSubtitles: { signin: "", magic: "", register: "" },
+      forgotPassword: "Forgot?",
       magicIntro: "We email you a link.",
       sendMagicLink: "Send link",
       sending: "Sending…",
@@ -203,6 +189,7 @@ describe("LoginScreen magic-link Turnstile gate", () => {
   let root: Root;
 
   beforeEach(() => {
+    page.query = "magic=1&email=ada%40example.com";
     signInWithEmail.mockReset();
     turnstileApi.reset.mockReset();
     turnstileApi.enabled = true;
@@ -255,5 +242,98 @@ describe("LoginScreen magic-link Turnstile gate", () => {
     expect(turnstileApi.reset).toHaveBeenCalled();
     expect(container.textContent).toContain(CONFIG_COPY);
     expect(container.textContent).not.toContain(TURNSTILE_FAILED);
+  });
+});
+
+/** The code NextAuth answers with when a link was refused without a word. */
+const SILENT = "OAUTH_REGISTRATION_CLOSED";
+
+describe("LoginScreen emailed link", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(async () => {
+    page.query = "";
+    signInWithEmail.mockReset();
+    signInWithEmail.mockResolvedValue({ ok: true });
+    turnstileApi.enabled = false;
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => {
+      root.render(createElement(LoginScreen));
+    });
+  });
+
+  afterEach(() => {
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  async function type(value: string) {
+    const input = container.querySelector<HTMLInputElement>("#signin-email");
+    if (!input) throw new Error("expected the email field");
+    const set = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )?.set;
+    await act(async () => {
+      set?.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  async function press(label: string) {
+    const button = [...container.querySelectorAll("button")].find(
+      (el) => el.textContent?.trim() === label,
+    );
+    if (!button) throw new Error(`expected a "${label}" button`);
+    await act(async () => {
+      button.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  }
+
+  it("sends to the typed address with one press and shows the inbox", async () => {
+    await type("Ada@Example.com");
+    await press("linkInstead");
+    expect(signInWithEmail).toHaveBeenCalledTimes(1);
+    expect(signInWithEmail.mock.calls[0]?.[0]).toMatchObject({
+      email: "ada@example.com",
+    });
+    expect(container.textContent).toContain("ada@example.com");
+    expect(container.querySelector("#signin-password")).toBeNull();
+  });
+
+  it("forgot password sends right away and returns to a new password", async () => {
+    await type("ada@example.com");
+    await press("Forgot?");
+    expect(signInWithEmail).toHaveBeenCalledTimes(1);
+    expect(signInWithEmail.mock.calls[0]?.[0].callbackUrl).toContain(
+      "forgotPassword=1",
+    );
+    expect(container.textContent).toContain("setPassword");
+  });
+
+  it("asks for the address first when none was typed", async () => {
+    await press("linkInstead");
+    expect(signInWithEmail).not.toHaveBeenCalled();
+    expect(
+      container.querySelector("#signin-email")?.getAttribute("aria-invalid"),
+    ).toBe("true");
+  });
+
+  // The screen must not tell a stranger which addresses have an account.
+  it("shows the same inbox when no mail was sent", async () => {
+    signInWithEmail.mockResolvedValue({
+      ok: false,
+      errorCode: SILENT,
+    });
+    await type("nobody@example.com");
+    await press("linkInstead");
+    expect(container.textContent).toContain("nobody@example.com");
+    expect(container.querySelector('[role="alert"]')).toBeNull();
   });
 });

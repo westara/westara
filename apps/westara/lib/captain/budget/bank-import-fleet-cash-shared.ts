@@ -632,6 +632,8 @@ export async function applyBankImportFleetCashSnapshot(input: {
   force?: boolean;
   /** Statement IBAN so the server can refuse a card file on a Giro (S2-3). */
   statementIban?: string | null;
+  /** `snapshot`: the captain typed it. Default: the bank's statement said so. */
+  notesKind?: "snapshot" | "statement_closing";
 }): Promise<BankImportFleetCashApplyResult> {
   const fallback = input.fallbackError?.trim() || "Could not update Fleet cash";
   try {
@@ -655,7 +657,7 @@ export async function applyBankImportFleetCashSnapshot(input: {
         accountId: input.accountId,
         balanceEur: input.balanceEur,
         asOfDate: input.asOfDate,
-        notesKind: "statement_closing",
+        notesKind: input.notesKind ?? "statement_closing",
         ...(notes ? { notes } : {}),
         ...(input.force ? { force: true } : {}),
         ...(input.statementIban ? { statementIban: input.statementIban } : {}),

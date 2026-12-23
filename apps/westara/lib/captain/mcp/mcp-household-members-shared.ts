@@ -7,6 +7,8 @@
  */
 
 import { redactIbanLikeTokens } from "@/lib/captain/ai/ai-tools-redact-shared";
+import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
+import { captainDisplayNameFromEmail } from "@/lib/captain/profile/user-display";
 import { householdGivenName } from "@/lib/household/household-shared";
 import type { HouseholdRole } from "@/lib/household/roles-shared";
 
@@ -35,7 +37,13 @@ export type McpHouseholdMemberPublic = {
 };
 
 function publicName(displayName: string, email: string): string {
-  const given = householdGivenName(displayName);
+  const name = givenDisplayName(displayName);
+  // Without a name the app shows a label made from the mailbox. That is still
+  // the person's address, so it never leaves the app.
+  if (!name || (email && name === captainDisplayNameFromEmail(email))) {
+    return MCP_MEMBER_MASKED_NAME;
+  }
+  const given = householdGivenName(name);
   const cleaned = redactIbanLikeTokens(given).replace(/\s+/g, " ").trim();
   if (!cleaned || cleaned.includes("@") || cleaned === email.trim()) {
     return MCP_MEMBER_MASKED_NAME;

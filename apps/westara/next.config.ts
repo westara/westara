@@ -60,10 +60,12 @@ function readWestaraDeploymentId(): string | undefined {
   return undefined;
 }
 
-/** Full Vercel sha, else `git rev-parse --short=7`. Empty when git is unavailable. */
+/** Full Vercel sha, build arg, else `git rev-parse --short=7`. Empty when unavailable. */
 function readWestaraGitCommit(): string {
   const vercel = process.env.VERCEL_GIT_COMMIT_SHA?.trim();
   if (vercel) return vercel;
+  const buildArg = process.env.WESTARA_GIT_COMMIT?.trim();
+  if (buildArg) return buildArg;
   try {
     return execFileSync("git", ["rev-parse", "--short=7", "HEAD"], {
       cwd: monorepoRoot,
@@ -86,10 +88,18 @@ const useStandaloneOutput =
   process.env.VERCEL !== "1" &&
   process.env.E2E_SKIP_RATE_LIMITS !== "true";
 
-/** Next 16.3 gzip drain-listener leak — skip in `next dev` and E2E `next start`. */
+/**
+ * Next 16.3 gzip drain-listener leak — skip in `next dev`, E2E `next start`,
+ * and sovereign standalone (where Caddy / Nginx / StartOS compresses at the proxy).
+ */
+const buildDeploymentMode = resolveDeploymentModeFromEnv({
+  deploymentMode: process.env.DEPLOYMENT_MODE,
+  sovereignModeFlag: process.env.SOVEREIGN_MODE,
+});
 const disableNodeGzip =
   process.env.NODE_ENV === "development" ||
-  process.env.E2E_SKIP_RATE_LIMITS === "true";
+  process.env.E2E_SKIP_RATE_LIMITS === "true" ||
+  buildDeploymentMode === "sovereign";
 
 const westaraDeploymentId = readWestaraDeploymentId();
 

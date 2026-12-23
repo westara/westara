@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 
@@ -82,22 +83,30 @@ export function OpsMailPanel() {
         }
         backHref="/ops"
         actions={
-          isTemplates ? null : (
-            <Button
-              size="sm"
-              variant="outline"
-              className="gap-1.5"
-              disabled={isFetching}
-              aria-label={isFetching ? "Refreshing…" : "Refresh mail posture"}
-              onClick={() => void refetch()}
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/ops/marketing?tab=notes"
+              className="captain-focus-ring inline-flex h-8 items-center rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] px-2.5 text-xs font-medium text-[var(--ops-fg)] hover:bg-[var(--ops-hover)]"
             >
-              <RefreshCw
-                className={cn("size-3.5", isFetching && "ops-spin")}
-                aria-hidden
-              />
-              Refresh
-            </Button>
-          )
+              Notizen consent →
+            </Link>
+            {isTemplates ? null : (
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5"
+                disabled={isFetching}
+                aria-label={isFetching ? "Refreshing…" : "Refresh mail posture"}
+                onClick={() => void refetch()}
+              >
+                <RefreshCw
+                  className={cn("size-3.5", isFetching && "ops-spin")}
+                  aria-hidden
+                />
+                Refresh
+              </Button>
+            )}
+          </div>
         }
       />
 

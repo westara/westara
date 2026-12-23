@@ -266,7 +266,12 @@
       "send": "Uitnodiging versturen",
       "expires": "verloopt",
       "revokeAria": "Uitnodiging intrekken",
-      "empty": "Nog geen openstaande uitnodigingen"
+      "empty": "Nog geen openstaande uitnodigingen",
+      "linkReadyTitle": "Uitnodigingslink klaar voor {email}",
+      "linkOnlyTitle": "Deel deze uitnodigingslink met {email}",
+      "linkOnceHint": "Wordt één keer getoond. Deel hem privé. De ontvanger kan direct een wachtwoord instellen en deelnemen.",
+      "copyLink": "Link kopiëren",
+      "linkCopied": "Gekopieerd"
     },
     "nav": {
       "ariaLabel": "Onderdelen huishouden",
@@ -307,7 +312,9 @@
       "ownershipTransferred": "Eigenaarschap overgedragen",
       "deleted": "Huishouden opgeheven",
       "sharingEnded": "Delen beëindigd",
-      "illiquidUpdated": "Huis en spullen updated"
+      "illiquidUpdated": "Huis en spullen updated",
+      "inviteLinkCreated": "Uitnodigingslink aangemaakt",
+      "inviteLinkCopied": "Uitnodigingslink gekopieerd"
     },
     "common": {
       "unlimited": "Onbeperkt",

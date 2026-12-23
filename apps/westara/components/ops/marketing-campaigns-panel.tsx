@@ -22,6 +22,7 @@ import {
   OpsSheetActions,
 } from "@/components/ops/ops-detail-sheet";
 import { OpsEmptyState } from "@/components/ops/ops-empty-state";
+import { OpsSelect } from "@/components/ops/ops-select";
 import { OpsMetricChip } from "@/components/ops/ops-status";
 import { Button } from "@/components/ui/button";
 import {
@@ -126,13 +127,13 @@ export function OpsMarketingCampaignsPanel({ data, isLoading }: Props) {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="max-w-xl text-sm text-[var(--ops-muted)]">
-            Campaigns time-box offers across product surfaces with UTM and promo
-            tracking. Deep links are generated for ops and growth.
+            For external X, YouTube, LinkedIn, or Postiz links, use the UTM link
+            builder on Live.
           </p>
           {canManage ? (
             <Button size="sm" className="gap-1.5" onClick={openCreateCampaign}>
               <Plus className="size-3.5" aria-hidden />
-              New campaign
+              New promo
             </Button>
           ) : null}
         </div>
@@ -146,12 +147,12 @@ export function OpsMarketingCampaignsPanel({ data, isLoading }: Props) {
           {data?.campaigns.length === 0 ? (
             <OpsEmptyState
               icon={CalendarRange}
-              title="No campaigns yet"
+              title="No in-app promos yet"
               message="Create a draft for partner nudge, Family launch, or trial experiments. Publish only when the offer is ready."
               action={
                 canManage ? (
                   <Button size="sm" onClick={openCreateCampaign}>
-                    Create first campaign
+                    Create first promo
                   </Button>
                 ) : null
               }
@@ -229,6 +230,7 @@ export function OpsMarketingCampaignsPanel({ data, isLoading }: Props) {
                       size="sm"
                       variant="outline"
                       className="gap-1.5"
+                      title={deepLink}
                       onClick={() =>
                         void copyText(deepLink, "Deep link copied")
                       }
@@ -236,6 +238,9 @@ export function OpsMarketingCampaignsPanel({ data, isLoading }: Props) {
                       <Copy className="size-3.5" aria-hidden />
                       Copy deep link
                     </Button>
+                    <code className="max-w-xs truncate rounded bg-[var(--ops-bg)]/50 px-2 py-1 font-mono text-xs text-[var(--ops-muted)]">
+                      {deepLink.replace(/^https?:\/\/[^/]+/, "")}
+                    </code>
                     {canManage ? (
                       <Button
                         size="sm"
@@ -505,23 +510,19 @@ export function OpsMarketingCampaignsPanel({ data, isLoading }: Props) {
             </div>
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Audience">
-              <select
-                className="captain-input h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+            <Field label="Audience" htmlFor="camp-audience">
+              <OpsSelect<GtmCampaignAudience>
+                id="camp-audience"
+                className="w-full"
                 value={campaignForm.audience}
-                onChange={(e) =>
-                  setCampaignForm((f) => ({
-                    ...f,
-                    audience: e.target.value as GtmCampaignAudience,
-                  }))
+                onValueChange={(audience) =>
+                  setCampaignForm((f) => ({ ...f, audience }))
                 }
-              >
-                {GTM_CAMPAIGN_AUDIENCES.map((a) => (
-                  <option key={a} value={a}>
-                    {campaignAudienceLabel(a)}
-                  </option>
-                ))}
-              </select>
+                options={GTM_CAMPAIGN_AUDIENCES.map((a) => ({
+                  value: a,
+                  label: campaignAudienceLabel(a),
+                }))}
+              />
             </Field>
             <Field label="UTM campaign" htmlFor="camp-utm">
               <Input

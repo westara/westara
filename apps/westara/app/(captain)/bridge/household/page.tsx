@@ -11,17 +11,20 @@
  * the Vermögen | Haushalt switch.
  */
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BridgeActivationChromeGate } from "@/components/captain/bridge/bridge-activation-chrome-gate";
 import { BridgeCashCard } from "@/components/captain/bridge/bridge-cash-card";
 import { BridgeCashflowOverview } from "@/components/captain/bridge/bridge-cashflow-overview";
+import { BridgeContractsFoundCard } from "@/components/captain/bridge/bridge-contracts-found-card";
 import { BridgeDashboardSwitch } from "@/components/captain/bridge/bridge-dashboard-switch";
 import { BridgeHomeMemory } from "@/components/captain/bridge/bridge-home-memory";
 import {
   BridgeHomeFirstSteps,
   BridgeHomeNotices,
   BridgeHomeOnboarding,
+  BridgeHomeSetup,
 } from "@/components/captain/bridge/bridge-home-sections";
 import { BridgeHouseholdDashboardEmpty } from "@/components/captain/bridge/bridge-household-dashboard-empty";
 import {
@@ -38,11 +41,22 @@ import { CaptainMotionStagger } from "@/components/captain/captain-motion-stagge
 import { CaptainPageShell } from "@/components/captain/captain-page-shell";
 import { HouseholdPersonFilterChip } from "@/components/captain/household/household-person-filter-chip";
 import { getSession } from "@/lib/auth/session";
+import {
+  finishBridgeContractsFound,
+  startBridgeContractsFound,
+} from "@/lib/captain/bridge/bridge-contracts-found";
+import {
+  CONTRACTS_LATER_COOKIE,
+  contractsPutOff,
+} from "@/lib/captain/bridge/bridge-contracts-found-shared";
 import { bridgeHomeHref } from "@/lib/captain/bridge/bridge-home-shared";
 import { loadBridgePageModel } from "@/lib/captain/bridge/bridge-page-model";
 import { shouldShowBridgeHouseholdChrome } from "@/lib/captain/core/captain-focus-shared";
 import { getCaptainFocus } from "@/lib/captain/profile/user-settings";
-import { firstPersonSearchParam } from "@/lib/household/ledger-scope-shared";
+import {
+  firstPersonSearchParam,
+  parseHouseholdPersonFilter,
+} from "@/lib/household/ledger-scope-shared";
 import { BridgeMorningStoryProvider } from "@/providers/bridge-morning-story-provider";
 
 export { generateMetadata } from "./metadata";
@@ -65,11 +79,25 @@ export default async function BridgeHouseholdPage({
   if (!shouldShowBridgeHouseholdChrome(await getCaptainFocus(userId))) {
     redirect(bridgeHomeHref("wealth", person ? { person } : {}));
   }
+  const suggestions = startBridgeContractsFound(
+    userId,
+    parseHouseholdPersonFilter(person),
+  );
   const m = await loadBridgePageModel({
     userId,
     person,
     include: { goals: true, contractNext: true, cfoPack: true },
   });
+  /**
+   * Not streamed: beside the month on a desktop it decides the layout, and
+   * its read is long done when the month's figures are.
+   */
+  const contractsFound = await finishBridgeContractsFound(
+    await suggestions,
+    m.data.baseCurrency,
+  );
+  const contractsLater =
+    (await cookies()).get(CONTRACTS_LATER_COOKIE)?.value ?? null;
   const {
     showHouseholdChrome,
     cashflowOverview,
@@ -158,7 +186,10 @@ export default async function BridgeHouseholdPage({
             ariaLabel={m.tNav("items.bridge")}
             person={person ?? null}
           />
-          <BridgeHomeOnboarding m={m} />
+          <BridgeHomeOnboarding
+            m={m}
+            wealthHref={bridgeHomeHref("wealth", personQuery)}
+          />
           {insightAnchors.length > 0 ? (
             <Suspense fallback={null}>
               <BridgeStreamInsightsSeed promise={overviewInsightsPromise} />
@@ -176,37 +207,68 @@ export default async function BridgeHouseholdPage({
             </BridgeActivationChromeGate>
           ) : null}
 
-          {overviewShown ? (
-            <div className="bridge-chapter bridge-chapter--household bridge-chapter--split">
-              <BridgeCashflowOverview
-                pair={cashflowOverview}
-                trend={cashflowTrend}
-                daily={monthlyRecapSnapshot.cashflowDaily}
-                cfoPack={cfoPack}
-                contractsCommitted={contractsCommitted}
-                contractNextName={m.contractNextNamePromise}
-                person={person ?? null}
-                hasBudgetPlan={m.onboardingSnapshot.hasBudgetPlan === true}
-                sideSlot={goals}
-                insightSlot={
-                  insightLineAnchors.length > 0 ? (
-                    <Suspense
-                      fallback={
-                        <OverviewInsightLinesSlot
-                          lines={insightLineAnchors.length}
-                        />
-                      }
-                    >
-                      <BridgeStreamInsightLines
-                        promise={overviewInsightsPromise}
-                        anchors={insightLineAnchors}
-                      />
-                    </Suspense>
-                  ) : null
+          {/*
+            What Westara found first, then the month; side by side on a wide
+            screen. The card is empty most days and stays mounted for the
+            answer after „Verträge bestätigen“. Einrichten comes below it
+            (2026-12-22): above, it filled the first phone screen, and on a
+            wide one the space under the card stood empty.
+          */}
+          <div className="bridge-hh-first">
+            <div className="bridge-hh-first__side">
+              {contractsFound ? (
+                <BridgeContractsFoundCard
+                  key={`${contractsFound.ownerId}:${person ?? ""}`}
+                  found={contractsFound}
+                  later={contractsLater}
+                  person={person ?? null}
+                  quietCta={m.wealthUnknown}
+                  fixedMonthly={contractsCommitted?.monthly ?? null}
+                  next={contractsCommitted?.next ?? null}
+                  nextName={m.contractNextNamePromise}
+                />
+              ) : null}
+              <BridgeHomeSetup
+                m={m}
+                contractsAsk={
+                  contractsFound != null &&
+                  contractsFound.rows.length > 0 &&
+                  !contractsPutOff(contractsFound, contractsLater)
                 }
               />
             </div>
-          ) : null}
+            {overviewShown ? (
+              <div className="bridge-chapter bridge-chapter--household bridge-chapter--split">
+                <BridgeCashflowOverview
+                  pair={cashflowOverview}
+                  trend={cashflowTrend}
+                  daily={monthlyRecapSnapshot.cashflowDaily}
+                  cfoPack={cfoPack}
+                  contractsCommitted={contractsCommitted}
+                  contractNextName={m.contractNextNamePromise}
+                  person={person ?? null}
+                  hasBudgetPlan={m.onboardingSnapshot.hasBudgetPlan === true}
+                  sideSlot={goals}
+                  insightSlot={
+                    insightLineAnchors.length > 0 ? (
+                      <Suspense
+                        fallback={
+                          <OverviewInsightLinesSlot
+                            lines={insightLineAnchors.length}
+                          />
+                        }
+                      >
+                        <BridgeStreamInsightLines
+                          promise={overviewInsightsPromise}
+                          anchors={insightLineAnchors}
+                        />
+                      </Suspense>
+                    ) : null
+                  }
+                />
+              </div>
+            ) : null}
+          </div>
 
           {/*
             Last row (mockup E, 2026-12-21): Letzte Buchungen beside the

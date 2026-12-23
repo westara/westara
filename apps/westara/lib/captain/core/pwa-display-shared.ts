@@ -17,7 +17,11 @@ export const CAPTAIN_PWA_SOURCE_REQUEST_HEADER = "x-captain-pwa-source";
 export const CAPTAIN_SIGNOUT_CALLBACK_PATH = "/login";
 
 /** Same-origin landings after sign-out (default login, or invite join). */
-const CAPTAIN_SIGNOUT_ALLOWED_PATHS = new Set(["/login", "/sign-up"]);
+const CAPTAIN_SIGNOUT_ALLOWED_PATHS = new Set([
+  "/login",
+  "/sign-up",
+  "/invite",
+]);
 
 /** Public product paths that cutover to www in a browser — stay on login in the PWA. */
 export const CAPTAIN_PWA_SIGNED_OUT_LOGIN_PATHS = new Set([
@@ -112,8 +116,8 @@ export function buildCaptainSignOutCallbackUrl(standalone: boolean): string {
 
 /**
  * Sign-out redirect. Default `/login` (PWA adds `source=pwa`).
- * Invite switch-account may pass a same-origin `/login?email=&callbackUrl=`
- * or `/sign-up?email=&inviteToken=` so the next hop is the invited address.
+ * Invite switch-account passes `/invite?token=` so the person lands on the
+ * invite again, signed out. `/login` and `/sign-up` may carry the address.
  */
 export function resolveSignOutCallbackUrl(
   requested: string | undefined,

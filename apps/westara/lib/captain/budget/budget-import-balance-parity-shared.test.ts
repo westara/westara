@@ -210,3 +210,83 @@ describe("statementCheckAfterSave with rows before the opening (zhRtb1Q)", () =>
     expect(statementCheckAfterSave(balanced, parity)).toEqual(balanced);
   });
 });
+
+/**
+ * An older statement added after the balance was entered: its rows are
+ * history the entered balance already holds. Nothing is missing.
+ */
+describe("statementCheckAfterSave with an older statement", () => {
+  const older = {
+    ...base,
+    closing: 1204.4,
+    periodEnd: "2030-10-31",
+    westaraBalance: 897.5,
+    latestBookingDate: "2030-10-31",
+    openingAsOf: "2030-12-07",
+    createdRows: [
+      { date: "2030-10-02", flow: "expense" as const, amount: 90 },
+      { date: "2030-10-31", flow: "income" as const, amount: 20 },
+    ],
+  };
+  const balanced = { status: "balanced" as const, delta: 0 };
+  const unchecked = { status: "unknown" as const, delta: 0 };
+
+  it("does not compare today's balance with a closing from before it", () => {
+    const parity = computeImportBalanceParity(older);
+    expect(parity).toMatchObject({
+      status: "unknown",
+      reason: "before_opening",
+      delta: 0,
+      beforeOpening: { count: 2, sum: -70 },
+    });
+    expect(statementCheckAfterSave(balanced, parity)).toEqual(balanced);
+  });
+
+  it("stays quiet with newer bookings on the account", () => {
+    const parity = computeImportBalanceParity({
+      ...older,
+      latestBookingDate: "2030-12-20",
+    });
+    expect(statementCheckAfterSave(balanced, parity)).toEqual(balanced);
+  });
+
+  it("keeps the gap the file has in itself", () => {
+    const gap = { status: "gap" as const, delta: 3.5 };
+    expect(
+      statementCheckAfterSave(gap, computeImportBalanceParity(older)),
+    ).toEqual(gap);
+  });
+
+  it("still compares a statement that ends on the opening day", () => {
+    const parity = computeImportBalanceParity({
+      ...older,
+      periodEnd: "2030-12-07",
+      latestBookingDate: "2030-12-07",
+    });
+    expect(parity.status).toBe("gap");
+    expect(statementCheckAfterSave(balanced, parity).status).toBe("gap");
+  });
+
+  it.each([
+    ["no balance in the file", { closing: null }],
+    ["several statements in one file", { multiStatement: true }],
+    [
+      "no balance, up to and past the opening day",
+      { closing: null, periodEnd: "2030-12-08", createdRows: rows },
+    ],
+  ])("finds no gap where the file could not be checked: %s", (_, patch) => {
+    const parity = computeImportBalanceParity({ ...older, ...patch });
+    expect(parity.status).toBe("unknown");
+    expect(parity.beforeOpening.count).toBeGreaterThan(0);
+    expect(statementCheckAfterSave(unchecked, parity)).toEqual(unchecked);
+  });
+
+  it("finds a gap without an opening in the file when the closing differs", () => {
+    // Only a closing: the file check is unknown, the comparison is not.
+    const parity = computeImportBalanceParity(base);
+    expect(statementCheckAfterSave(unchecked, parity)).toEqual({
+      status: "gap",
+      delta: -4.17,
+    });
+  });
+});

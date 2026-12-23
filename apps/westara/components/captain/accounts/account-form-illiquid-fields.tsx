@@ -2,6 +2,10 @@
 
 import { AccountFormCollapsibleSection } from "@/components/captain/accounts/account-form-collapsible-section";
 import {
+  parseFinenessInput,
+  parseWeightInput,
+} from "@/components/captain/accounts/account-form-values-shared";
+import {
   MoneyAmountField,
   moneyCurrencySymbol,
 } from "@/components/captain/money-amount-field";
@@ -519,7 +523,7 @@ export function AccountFormIlliquidFields({
                   allowNegative={false}
                   grouping={false}
                   maxFractionDigits={3}
-                  parseValue={parseGermanMoneyInput}
+                  parseValue={parseWeightInput}
                 />
               </div>
               <div className={FIELD}>
@@ -535,7 +539,7 @@ export function AccountFormIlliquidFields({
                   allowNegative={false}
                   grouping={false}
                   maxFractionDigits={0}
-                  parseValue={parseGermanMoneyInput}
+                  parseValue={parseFinenessInput}
                 />
               </div>
               <p className="captain-type-meta text-muted-foreground">

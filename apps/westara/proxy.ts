@@ -268,13 +268,17 @@ function isBotDigestBearerRequest(request: NextRequest, path: string): boolean {
 }
 
 /**
- * OPS_ENABLED + OPS_IP_ALLOWLIST gate for /ops and /api/ops. Authorized Vercel
- * crons on ops paths (support waiting-close / purge) bypass it: they carry
- * CRON_SECRET, come from Vercel IPs, and retention must run with ops off.
- * GET /api/ops/bot-digest with the valid bot bearer skips only the IP check.
+ * Sovereign + OPS_ENABLED + OPS_IP_ALLOWLIST gate for /ops and /api/ops.
+ * In sovereign mode (DEPLOYMENT_MODE=sovereign), the entire ops surface is
+ * hard-disabled (404) before any cron, bearer, auth, staff, or MFA check.
+ * In SaaS mode, authorized Vercel crons on ops paths (support waiting-close /
+ * purge) bypass it: they carry CRON_SECRET, come from Vercel IPs, and retention
+ * must run with ops off. GET /api/ops/bot-digest with the valid bot bearer
+ * skips only the IP check.
  */
 function isOpsSurfaceBlocked(request: NextRequest, path: string): boolean {
   if (!isOpsSurfacePath(path)) return false;
+  if (!isSaaS()) return true;
   if (CRON_PATHS.has(path) && isCronAuthorized(request)) return false;
   if (isBotDigestBearerRequest(request, path)) return false;
   return (

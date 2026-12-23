@@ -3,16 +3,15 @@
 import { Download } from "lucide-react";
 import { useState } from "react";
 
-import { bankFormatLabel } from "@/lib/captain/ai/bank-csv-parsers";
-import {
-  BANK_CSV_FORMAT_GUIDE,
-  downloadSampleBankCsv,
-} from "@/lib/captain/ai/bank-csv-shared";
+import { BankCsvFileGuide } from "@/components/captain/intelligence/bank-csv-file-guide";
+import type { BankCsvCopy } from "@/hooks/use-bank-csv-copy";
+import { downloadSampleBankCsv } from "@/lib/captain/ai/bank-csv-shared";
 import { cn } from "@/lib/utils";
 
 type BankCsvFormatGuidePanelProps = {
   sampleCsvLabel: string;
   supportedFormatsLinkLabel: string;
+  guide: BankCsvCopy["fileGuide"];
   className?: string;
 };
 
@@ -20,6 +19,7 @@ type BankCsvFormatGuidePanelProps = {
 export function BankCsvFormatGuidePanel({
   sampleCsvLabel,
   supportedFormatsLinkLabel,
+  guide,
   className,
 }: BankCsvFormatGuidePanelProps) {
   const [showGuide, setShowGuide] = useState(false);
@@ -46,16 +46,10 @@ export function BankCsvFormatGuidePanel({
       </div>
 
       {showGuide ? (
-        <ul className="list-none space-y-1.5 rounded-lg border border-border/45 bg-muted/10 px-3 py-3 captain-type-meta text-muted-foreground">
-          {BANK_CSV_FORMAT_GUIDE.map((item) => (
-            <li key={item.format} className="text-pretty">
-              <span className="font-medium text-foreground">
-                {bankFormatLabel(item.format)}:
-              </span>{" "}
-              {item.hint}
-            </li>
-          ))}
-        </ul>
+        <BankCsvFileGuide
+          copy={guide}
+          className="rounded-lg border border-border/45 bg-muted/10 px-3 py-3"
+        />
       ) : null}
     </div>
   );

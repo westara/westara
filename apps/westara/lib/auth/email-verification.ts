@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
+import { withLocaleQueryParam } from "@captain/marketing-shared";
 import { and, eq, gt } from "drizzle-orm";
 import {
   authEmailGreeting,
@@ -83,12 +84,11 @@ export async function sendEmailVerification(
   }
 
   if (isResendConfigured()) {
-    const verifyUrl = buildEmailVerificationUrl(
-      publicOrigin,
-      normalized,
-      token,
-    );
     const locale = await resolveAuthEmailLocale();
+    const verifyUrl = withLocaleQueryParam(
+      buildEmailVerificationUrl(publicOrigin, normalized, token),
+      locale,
+    );
     const includeNotesParagraph = await hasPendingNotesParagraph(normalized);
     const copy = composeAuthVerifyEmailCopy(locale, {
       includeNotesParagraph,
@@ -272,7 +272,7 @@ async function confirmNotesAfterVerifyLink(email: string): Promise<void> {
  * E0 welcome mail. Off unless `EMAIL_WELCOME_E0=1`. Fire-and-forget: never
  * throws and never delays the verify response.
  */
-function fireWelcomeE0AfterVerify(email: string): void {
+export function fireWelcomeE0AfterVerify(email: string): void {
   if (process.env.EMAIL_WELCOME_E0 !== "1") return;
   void import("@/lib/captain/comms/welcome-email")
     .then((mod) => mod.sendWelcomeE0AfterVerify(email))

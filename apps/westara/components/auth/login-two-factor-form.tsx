@@ -1,15 +1,13 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
 
-import { AuthConversionFormHeader } from "@/components/auth/auth-conversion-form-header";
 import { AuthFieldError } from "@/components/auth/auth-field-error";
-import { Button } from "@/components/ui/button";
+import { AuthStageHeader } from "@/components/auth/auth-stage";
+import { StageButton } from "@/components/auth/auth-stage-controls";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useAuthCopy } from "@/hooks/use-auth-copy";
 import {
   CaptainFetchError,
@@ -18,10 +16,7 @@ import {
 import { safeAuthCallbackPath } from "@/lib/auth/auth-callback-shared";
 import { signOutCaptain } from "@/lib/auth/sign-out-client";
 import { completeCaptainTwoFactorSessionAndNavigate } from "@/lib/auth/two-factor-session-client";
-import { AUTH_TEXT_LINK_BUTTON_MUTED_CLASS } from "@/lib/captain/auth/auth-conversion-ui-shared";
-import { MARKETING_PRIMARY_CTA_CLASS } from "@/lib/captain/auth/marketing-layout-shared";
 import { withBusy } from "@/lib/react/with-busy-shared";
-import { cn } from "@/lib/utils";
 
 export function LoginTwoFactorForm() {
   const auth = useAuthCopy();
@@ -72,16 +67,20 @@ export function LoginTwoFactorForm() {
   }
 
   return (
-    <div className="space-y-6">
-      <AuthConversionFormHeader
+    <>
+      <AuthStageHeader
         title={useRecovery ? copy.recoveryTitle : copy.title}
-        subtitle={useRecovery ? copy.recoverySubtitle : copy.subtitle}
+        sub={useRecovery ? copy.recoverySubtitle : copy.subtitle}
       />
-      <form onSubmit={(e) => void onSubmit(e)} className="space-y-4" noValidate>
-        <div className="space-y-2">
-          <Label htmlFor="login-two-factor-code">
+      <form
+        onSubmit={(e) => void onSubmit(e)}
+        className="auth-stage__body auth-stage__stack"
+        noValidate
+      >
+        <div className="auth-field">
+          <label htmlFor="login-two-factor-code">
             {useRecovery ? copy.recoveryLabel : copy.codeLabel}
-          </Label>
+          </label>
           <Input
             id="login-two-factor-code"
             autoComplete={useRecovery ? "off" : "one-time-code"}
@@ -89,27 +88,24 @@ export function LoginTwoFactorForm() {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             className="auth-conversion-input"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "login-two-factor-error" : undefined}
             autoFocus
           />
-          <AuthFieldError>{error}</AuthFieldError>
+          <AuthFieldError id="login-two-factor-error">{error}</AuthFieldError>
         </div>
-        <Button
+        <StageButton
           type="submit"
-          disabled={submitting || code.trim().length < 6}
-          className={cn(MARKETING_PRIMARY_CTA_CLASS, "w-full")}
+          busy={submitting}
+          disabled={code.trim().length < 6}
         >
-          {submitting ? (
-            <>
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-              {copy.submitting}
-            </>
-          ) : (
-            copy.submit
-          )}
-        </Button>
+          {copy.submit}
+        </StageButton>
+      </form>
+      <div className="auth-stage__links">
         <button
           type="button"
-          className={AUTH_TEXT_LINK_BUTTON_MUTED_CLASS}
+          className="auth-link"
           onClick={() => {
             setUseRecovery((value) => !value);
             setCode("");
@@ -120,12 +116,12 @@ export function LoginTwoFactorForm() {
         </button>
         <button
           type="button"
-          className={AUTH_TEXT_LINK_BUTTON_MUTED_CLASS}
+          className="auth-link"
           onClick={() => void signOutCaptain()}
         >
           {copy.signOut}
         </button>
-      </form>
-    </div>
+      </div>
+    </>
   );
 }

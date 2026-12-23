@@ -49,14 +49,14 @@
       "emailNotVerified": "Confermi l’e-mail prima di accedere. Controlli la casella o richieda un nuovo link.",
       "emailNotVerifiedCta": "Apri pagina di conferma / reinvia e-mail",
       "rateLimited": "Troppi tentativi. Attenda qualche minuto e riprovi.",
-      "verification": "Quel link di accesso non è valido o è già stato usato. Richieda un nuovo link, poi usi il pulsante nell’e-mail.",
+      "verification": "Questo link è scaduto o è già stato usato. Gliene inviamo volentieri uno nuovo.",
       "emailSignin": "Impossibile inviare l’e-mail di accesso. Riprovi tra un momento.",
       "accessDenied": "Accesso non consentito per questo account.",
       "configuration": "Qualcosa è andato storto da parte nostra. Riprovi più tardi.",
       "signInFailed": "Accesso non riuscito. Riprovi.",
       "couldNotCreateAccount": "Impossibile creare l’account",
       "turnstileRequired": "Completi il controllo di verifica e riprovi.",
-      "turnstileFailed": "Verifica non riuscita. Completi di nuovo il controllo."
+      "turnstileFailed": "Non ha funzionato. Riprovi."
     },
     "login": {
       "forgotPassword": "Ha dimenticato la password?",
@@ -265,7 +265,7 @@
       "verificationFailed": "Quel link è scaduto o non è valido. Ne richieda uno nuovo qui sotto.",
       "resendFailed": "Invio non riuscito al momento. Attenda un attimo e riprovi.",
       "emailSent": "Se abbiamo questo indirizzo, una nuova e-mail è in arrivo",
-      "missingEmail": "Apra il link di conferma dall’e-mail — include il suo indirizzo",
+      "missingEmail": "Questo link è incompleto. Lo apra di nuovo dall’e-mail.",
       "missingEmailHint": "Nessun link a portata di mano? Torni all’accesso, oppure crei un account se non si è ancora registrato",
       "goSignUp": "Crea un account",
       "confirmCta": "Conferma e-mail",
@@ -515,7 +515,7 @@
           "jobTitle": "Una persona",
           "priceLine": "12,99 €/mese · 99 €/anno",
           "priceFallback": "12,99 €/mese · 99 €/anno",
-          "yearlySavingsLabel": "Risparmio del 36 % all’anno",
+          "yearlySavingsLabel": "Risparmio del 36 % all’anno",
           "description": "Più investimenti, import bancario con IA e aiuto in chat — una sola persona — senza inviti",
           "badge": "IA inclusa",
           "cta": "Prova gratis",
@@ -536,7 +536,7 @@
           "jobTitle": "Condivida l’accesso con altri",
           "priceLine": "17,99 €/mese · 139 €/anno",
           "priceFallback": "17,99 €/mese · 139 €/anno",
-          "yearlySavingsLabel": "Risparmio del 35 % all’anno",
+          "yearlySavingsLabel": "Risparmio del 35 % all’anno",
           "description": "Fino a sei persone con accesso personale e un riepilogo del mattino condiviso. Io / persona / Tutti è un filtro, non un libro comune",
           "badge": "Accesso condiviso",
           "cta": "Scegli Famiglia",
@@ -602,7 +602,7 @@
       "inviteEmailLabel": "E-mail dell’invito",
       "errors": {
         "missingToken": "Questo link di invito sembra incompleto.",
-        "notFound": "Invito non trovato.",
+        "notFound": "Questo invito non è più valido. Ne chieda uno nuovo a chi l’ha mandato.",
         "expired": "Questo invito è scaduto. Chieda a chi l’ha invitata uno nuovo.",
         "acceptFailed": "Impossibile accettare l’invito."
       },
@@ -640,7 +640,64 @@
       "alreadySetUp": "Già configurato?",
       "errors": {
         "invalidInput": "Controlli i dati e riprovi",
-        "setupFailed": "Configurazione non riuscita — riprovi"
+        "setupFailed": "Configurazione non riuscita — riprovi",
+        "passwordMismatch": "Le password non corrispondono.",
+        "setupTokenRequired": "Inserisca il codice di configurazione di questo server."
+      },
+      "confirmPasswordLabel": "Conferma password",
+      "currencyLabel": "Valuta principale",
+      "setupTokenLabel": "Codice di configurazione"
+    },
+    "stage": {
+      "offer": {
+        "aria": "Cosa ottiene",
+        "headline": "{days} giorni <em>gratis.</em>",
+        "lead": "Senza dati di pagamento. Finisce da solo.",
+        "todayTitle": "Oggi",
+        "todayBody": "Solo è aperto: patrimonio, bilancio familiare, contratti e IA.",
+        "endTitle": "Dopo {days} giorni",
+        "endBody": "Continua automaticamente con il piano Gratis: 0 €, senza abbonamento.",
+        "anytimeTitle": "In qualsiasi momento",
+        "anytimeBody": "Esporti i suoi dati o elimini l’account."
+      },
+      "brand": {
+        "aria": "Su Westara",
+        "headline": "Sapere a che punto <em>è.</em>",
+        "lead": "Patrimonio e bilancio familiare in un unico posto.",
+        "netWorth": "Patrimonio netto",
+        "sample": "Dati di esempio"
+      },
+      "signUp": {
+        "sub": "Solo la sua e-mail. Nessuna password.",
+        "terms": "Creando un account accetta i nostri <terms>termini</terms>. Come trattiamo i dati è spiegato nell’<privacy>informativa sulla privacy</privacy>.",
+        "inviteCode": "Inserisca il codice di invito"
+      },
+      "inbox": {
+        "title": "Controlli la sua <em>posta.</em>",
+        "sent": "Le abbiamo inviato un link. Un clic ed è dentro.",
+        "setPassword": "Poi potrà scegliere una nuova password.",
+        "spam": "Non è arrivato nulla? Guardi nello spam.",
+        "openProvider": "Apri {provider}",
+        "changeEmail": "Usare un’altra e-mail",
+        "resend": "Invia di nuovo",
+        "resendIn": "Invia di nuovo tra {seconds} s"
+      },
+      "login": {
+        "title": "Ci fa piacere <em>rivederla.</em>",
+        "linkInstead": "Ricevere un link via e-mail",
+        "linkTitle": "Accedere con un <em>link.</em>",
+        "linkSub": "Le inviamo un link. Un clic ed è dentro.",
+        "forgotTitle": "Password <em>dimenticata?</em>",
+        "forgotSub": "Le inviamo un link. Poi potrà scegliere una nuova password.",
+        "sendLink": "Invia link",
+        "usePassword": "Accedere con password",
+        "noEmailRecoveryHint": "L’invio di e-mail non è configurato su questo server. Per reimpostare la password, contatti l’amministratore o usi l’azione di ripristino."
+      },
+      "confirm": {
+        "newTitle": "Ci siamo <em>quasi.</em>",
+        "newCta": "Apri il mio account",
+        "invalidTitle": "Questo link <em>non è più valido.</em>",
+        "newLink": "Invia un nuovo link"
       }
     }
   }

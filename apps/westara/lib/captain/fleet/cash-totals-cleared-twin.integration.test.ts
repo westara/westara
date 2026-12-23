@@ -21,7 +21,11 @@ import { loadHouseholdCashFlowDays } from "@/lib/captain/bridge/household-cash-h
 import { loadBookingCashFleet } from "@/lib/captain/fleet/booking-cash-fleet";
 import { loadCashActualDeltas } from "@/lib/captain/fleet/index";
 import { withOwnerDb, withUserDb } from "@/lib/db";
-import { accounts, budgetTransactions } from "@/lib/db/domain-schema";
+import {
+  accounts,
+  budgetTransactions,
+  transactions,
+} from "@/lib/db/domain-schema";
 import { resolveHouseholdLedgerScope } from "@/lib/household/ledger-scope";
 import {
   createBankCashAccount,
@@ -218,6 +222,21 @@ describe.skipIf(!hasDb)(
 
     it("Bridge cash line (household-cash-history) ignores the twin", async () => {
       const accountId = await seedAccount();
+      // Only an account with a balance is on that line.
+      await withOwnerDb((db) =>
+        db.insert(transactions).values({
+          userId,
+          accountId,
+          transactionType: "opening_balance",
+          symbol: "EUR",
+          quantity: "100",
+          price: "1",
+          amount: "100",
+          currency: "EUR",
+          amountEur: "100",
+          transactionDate: "2026-11-01",
+        }),
+      );
       const read = () =>
         loadHouseholdCashFlowDays(userId, { kind: "all" }, TODAY).then((days) =>
           JSON.stringify(days),

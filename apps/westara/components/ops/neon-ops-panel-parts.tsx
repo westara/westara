@@ -6,6 +6,7 @@ import {
   OpsConfirmSheet,
   OpsSheetSummary,
 } from "@/components/ops/ops-detail-sheet";
+import { OpsSelect } from "@/components/ops/ops-select";
 import { HealthStatusPill, StatusPill } from "@/components/ops/status-pill";
 import { Button } from "@/components/ui/button";
 import {
@@ -743,34 +744,42 @@ export function NeonComputeEditSheet({
               <p className="text-[var(--ops-muted)]">
                 {endpoint.branchName} · {endpoint.id}
               </p>
-              <label className="block space-y-1">
-                <span className="text-sm text-[var(--ops-muted)]">Min CU</span>
-                <select
-                  className="captain-input h-10 w-full"
-                  value={minCu}
-                  onChange={(e) => setMinCu(Number(e.target.value))}
+              <div className="space-y-1">
+                <label
+                  htmlFor="neon-autoscaling-min-cu"
+                  className="block text-sm text-[var(--ops-muted)]"
                 >
-                  {options.map((n) => (
-                    <option key={`min-${n}`} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block space-y-1">
-                <span className="text-sm text-[var(--ops-muted)]">Max CU</span>
-                <select
-                  className="captain-input h-10 w-full"
-                  value={maxCu}
-                  onChange={(e) => setMaxCu(Number(e.target.value))}
+                  Min CU
+                </label>
+                <OpsSelect
+                  id="neon-autoscaling-min-cu"
+                  className="w-full"
+                  value={String(minCu)}
+                  onValueChange={(next) => setMinCu(Number(next))}
+                  options={options.map((n) => ({
+                    value: String(n),
+                    label: String(n),
+                  }))}
+                />
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor="neon-autoscaling-max-cu"
+                  className="block text-sm text-[var(--ops-muted)]"
                 >
-                  {options.map((n) => (
-                    <option key={`max-${n}`} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  Max CU
+                </label>
+                <OpsSelect
+                  id="neon-autoscaling-max-cu"
+                  className="w-full"
+                  value={String(maxCu)}
+                  onValueChange={(next) => setMaxCu(Number(next))}
+                  options={options.map((n) => ({
+                    value: String(n),
+                    label: String(n),
+                  }))}
+                />
+              </div>
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"

@@ -2,6 +2,8 @@
 
 The Westara code is open source under the [AGPL-3.0](LICENSE). The Westara name and logo are not. This page explains the difference.
 
+The Westara name and logo belong to Westara GbR. As allowed by section 7(e) of the AGPL-3.0, the license does not grant any right to use these trade names, trademarks or service marks. This is an additional term under section 7 and applies to every copy of the code.
+
 ## What this covers
 
 - the name "Westara"
@@ -34,4 +36,4 @@ If you distribute a modified version, replace the name and logo first:
 
 ## Questions
 
-Unsure whether your use is fine? Ask at **legal@westara.io**.
+Unsure whether your use is fine? Ask at **support@westara.io**.

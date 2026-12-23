@@ -10,6 +10,10 @@ import { Suspense } from "react";
 
 import { BridgeActivationChecklistGate } from "@/components/captain/bridge/bridge-activation-checklist-gate";
 import { BridgeActivationChromeGate } from "@/components/captain/bridge/bridge-activation-chrome-gate";
+import {
+  BridgeBalanceNote,
+  BridgeBalanceUnknown,
+} from "@/components/captain/bridge/bridge-missing-balance";
 import { BridgeSignalsPanel } from "@/components/captain/bridge/bridge-signals-panel";
 import { FamilyWealthHouseholdOverview } from "@/components/captain/bridge/family-wealth-household-overview";
 import { FamilyWealthLiveMoment } from "@/components/captain/bridge/family-wealth-live-moment";
@@ -33,21 +37,28 @@ export function BridgeHomeNotices({ m }: { m: BridgePageModel }) {
 }
 
 /**
- * Day-0 setup, first in the dashboard body. Each part hides itself once
- * done, so a set-up book goes straight to its figures.
+ * Einrichten and the asks beside it (the notes by e-mail among them). Each
+ * hides itself once it is answered.
  */
-export function BridgeHomeOnboarding({ m }: { m: BridgePageModel }) {
+export function BridgeHomeSetup({
+  m,
+  contractsAsk = false,
+}: {
+  m: BridgePageModel;
+  /** Contracts wait to be confirmed above: theirs is the gold button. */
+  contractsAsk?: boolean;
+}) {
+  /*
+    Server boundary for useSearchParams (?setup=1). A client Suspense
+    in the signals panel left a hidden duplicate of this section.
+  */
   return (
     <>
-      {/*
-        Server boundary for useSearchParams (?setup=1). A client Suspense
-        in the signals panel left a hidden duplicate of this section.
-      */}
-      <FirstNetWorthProgressCard facts={m.firstNetWorthFacts} />
       <Suspense fallback={null}>
         <BridgeActivationChecklistGate
           snapshot={m.onboardingSnapshot}
           features={m.activationFeatures}
+          quietCta={m.wealthUnknown || contractsAsk}
         />
       </Suspense>
       <BridgeSignalsPanel
@@ -56,6 +67,41 @@ export function BridgeHomeOnboarding({ m }: { m: BridgePageModel }) {
         hasFleetData={m.data.hasFleetData}
         hasHouseholdOverview={m.showHouseholdOverview}
       />
+    </>
+  );
+}
+
+/**
+ * Day-0 setup, first in the dashboard body. Each part hides itself once
+ * done, so a set-up book goes straight to its figures.
+ */
+export function BridgeHomeOnboarding({
+  m,
+  wealthHref = null,
+}: {
+  m: BridgePageModel;
+  /**
+   * On Haushalt the first net worth is one line that opens Vermögen, and
+   * the page itself puts Einrichten below the contracts it found.
+   */
+  wealthHref?: string | null;
+}) {
+  return (
+    <>
+      {m.wealthUnknown ? (
+        <BridgeBalanceUnknown missing={m.missingBalances} />
+      ) : null}
+      <FirstNetWorthProgressCard
+        facts={m.firstNetWorthFacts}
+        href={wealthHref}
+        note={
+          <BridgeBalanceNote
+            missing={m.missingBalances}
+            asOf={m.balancesAsOf}
+          />
+        }
+      />
+      {wealthHref ? null : <BridgeHomeSetup m={m} />}
       <FamilyWealthLiveMoment snapshot={m.liveMomentSnapshot} />
     </>
   );
@@ -85,7 +131,8 @@ export function BridgeHomeFirstSteps({
   const showSteps =
     investmentSteps &&
     ((m.showInvestmentChrome && !m.data.hasFleetData) || !m.showWealthChapter);
-  if (!showOverview && !showSteps) return null;
+  // The missing balance is the one next step, not the first investment.
+  if (m.wealthUnknown || (!showOverview && !showSteps)) return null;
   return (
     <BridgeActivationChromeGate hideEmptyChrome={m.hideEmptyChromeCandidate}>
       {showOverview && m.householdOverviewSnapshot ? (

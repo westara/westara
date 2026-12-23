@@ -32,6 +32,7 @@ import {
   isEsploraTransientStatus,
 } from "@/lib/captain/btc-watch/esplora-retry-shared";
 import { assertEsploraHostIsPublic } from "@/lib/captain/btc-watch/esplora-url-guard";
+import { isSovereign } from "@/lib/deployment/mode";
 import {
   policyBtcWatchCustomIndexerAllowed,
   policyBtcWatchSyncEnabled,
@@ -561,6 +562,8 @@ export function createEsploraIndexer(
   },
 ): BtcChainIndexer {
   const base = baseUrl.replace(/\/+$/, "");
+  const allowPrivatePrimary =
+    isSovereign() || process.env.NODE_ENV === "development";
   if (options?.platformFailover) {
     const hosts = buildPlatformEsploraFailoverUrls({
       primary: base,
@@ -569,6 +572,7 @@ export function createEsploraIndexer(
         "bitcoin",
         process.env.ESPLORA_FALLBACK_HOSTS,
       ),
+      allowPrivatePrimary,
     });
     const primaryHost = esploraFailoverHostname(base);
     const trusted =
@@ -589,6 +593,7 @@ export function createEsploraIndexer(
         process.env.ESPLORA_FALLBACK_HOSTS,
         process.env.BTC_ESPLORA_URL,
       ),
+      allowPrivatePrimary,
     });
     const primaryHost = esploraFailoverHostname(base);
     const trusted =

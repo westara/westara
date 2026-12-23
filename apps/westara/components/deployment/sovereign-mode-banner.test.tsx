@@ -1,12 +1,14 @@
 /**
  * @vitest-environment happy-dom
  */
+import { NextIntlClientProvider } from "next-intl";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SovereignModeBanner } from "@/components/deployment/sovereign-mode-banner";
 import type { DeploymentRuntime } from "@/lib/deployment/runtime-shared";
+import enMessages from "@/messages/en.json";
 import { DeploymentProvider } from "@/providers/deployment-provider";
 
 (
@@ -33,7 +35,8 @@ function makeRuntime(
     showSovereignBanner: true,
     showUpgradePrompts: false,
     mcpConnectorEnabled: false,
-    dataExportRestoreEnabled: false,
+    dataExportRestoreEnabled: true,
+    emailDeliveryConfigured: false,
     saasPriceLabels: { pro: null, family: null },
     ...overrides,
   };
@@ -51,22 +54,25 @@ describe("SovereignModeBanner", () => {
     window.localStorage.clear();
   });
 
-  it("renders generic self-hosted wording in sovereign mode without naming Start9", () => {
+  it("renders localized self-hosted wording with light-mode-safe contrast and no Start9 branding", () => {
     const container = document.createElement("div");
     document.body.appendChild(container);
     act(() => {
       root = createRoot(container);
       root.render(
-        <DeploymentProvider runtime={makeRuntime()}>
-          <SovereignModeBanner />
-        </DeploymentProvider>,
+        <NextIntlClientProvider locale="en" messages={enMessages}>
+          <DeploymentProvider runtime={makeRuntime()}>
+            <SovereignModeBanner />
+          </DeploymentProvider>
+        </NextIntlClientProvider>,
       );
     });
 
     const text = container.textContent ?? "";
-    expect(text).toContain("Sovereign mode");
-    expect(text).toContain("running privately on your own server");
+    expect(text).toContain("Self-hosted mode");
+    expect(text).toContain("Your books stay in your own database.");
     expect(text).not.toMatch(/Start9/i);
+    expect(container.innerHTML).toContain("text-amber-950");
   });
 
   it("renders nothing when showSovereignBanner is false", () => {
@@ -75,14 +81,16 @@ describe("SovereignModeBanner", () => {
     act(() => {
       root = createRoot(container);
       root.render(
-        <DeploymentProvider
-          runtime={makeRuntime({
-            mode: "saas",
-            showSovereignBanner: false,
-          })}
-        >
-          <SovereignModeBanner />
-        </DeploymentProvider>,
+        <NextIntlClientProvider locale="en" messages={enMessages}>
+          <DeploymentProvider
+            runtime={makeRuntime({
+              mode: "saas",
+              showSovereignBanner: false,
+            })}
+          >
+            <SovereignModeBanner />
+          </DeploymentProvider>
+        </NextIntlClientProvider>,
       );
     });
 

@@ -26,6 +26,7 @@ import {
   BridgeLoanPrincipalPrompt,
   BridgeLoanRepaidCard,
 } from "@/components/captain/bridge/bridge-loan-repaid-card";
+import { BridgeBalanceNote } from "@/components/captain/bridge/bridge-missing-balance";
 import { BridgeMonthWealthCard } from "@/components/captain/bridge/bridge-month-wealth-card";
 import { BridgeNetWorthTrendStrip } from "@/components/captain/bridge/bridge-net-worth-trend";
 import { BridgeOverviewPulse } from "@/components/captain/bridge/bridge-overview-pulse";
@@ -277,6 +278,12 @@ export default async function BridgeWealthPage({
                     pendingSettlement={showBookDay ? pendingSettlement : null}
                     cashSnapshotMove={showBookDay ? cashSnapshotMove : null}
                     showTreasury={false}
+                    underTotal={
+                      <BridgeBalanceNote
+                        missing={m.missingBalances}
+                        asOf={m.balancesAsOf}
+                      />
+                    }
                     showAmountToggle
                     rangeTrend={data.hasFleetData ? displayedTrend : null}
                     eyebrow={wealthEyebrow}

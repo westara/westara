@@ -6,6 +6,7 @@
 import type { BankCsvSaveMergeMode } from "@/lib/captain/ai/bank-csv-shared";
 import type { BankImportPrefs } from "@/lib/captain/budget/budget-bank-import-habit-shared";
 import { parseGermanDateInput } from "@/lib/captain/core/date-input-shared";
+import { parseSignedGermanMoneyInput } from "@/lib/captain/core/number-input-shared";
 
 export const BANK_CSV_TABLE_FILTERS = ["all", "expense", "income"] as const;
 export type BankCsvTableFlowFilter = (typeof BANK_CSV_TABLE_FILTERS)[number];
@@ -116,12 +117,9 @@ export function bankCsvSaveFiltersReducer(
   }
 }
 
-/** Manual balance field → finite number or null (empty / invalid). */
+/** Manual balance field → money (`3.214` is 3214) or null (empty / invalid). */
 export function parseOptionalBalance(raw: string): number | null {
-  const trimmed = raw.trim().replace(/\s/g, "").replace(",", ".");
-  if (!trimmed) return null;
-  const n = Number(trimmed);
-  return Number.isFinite(n) ? n : null;
+  return parseSignedGermanMoneyInput(raw);
 }
 
 /** True when every skipped file line is an Open Banking / Holen twin. */

@@ -2,11 +2,13 @@ import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
-
 import {
+  buildHouseholdInviteUrl,
   canSendHouseholdInviteEmail,
   sendHouseholdInviteEmail,
 } from "@/lib/auth/household-invite-email";
+import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
+import { resolveCaptainDisplayName } from "@/lib/captain/profile/user-display";
 import {
   type CaptainDb,
   withServiceDb,
@@ -105,9 +107,11 @@ export async function listPendingInvites(
         expiresAt: householdInvites.expiresAt,
         createdAt: householdInvites.createdAt,
         invitedByName: profiles.displayName,
+        invitedByEmail: users.email,
       })
       .from(householdInvites)
       .innerJoin(profiles, eq(householdInvites.invitedBy, profiles.id))
+      .innerJoin(users, eq(profiles.id, users.id))
       .where(
         and(
           eq(householdInvites.householdId, householdId),
@@ -121,7 +125,10 @@ export async function listPendingInvites(
       id: row.id,
       email: row.email,
       role: normalizeInviteRole(row.role),
-      invitedByName: row.invitedByName?.trim() || "Someone",
+      invitedByName: resolveCaptainDisplayName({
+        displayName: row.invitedByName,
+        email: row.invitedByEmail,
+      }),
       expiresAt: row.expiresAt.toISOString(),
       createdAt: row.createdAt.toISOString(),
     }));
@@ -256,10 +263,17 @@ export async function createHouseholdInvite(input: {
   householdId: string;
   email: string;
   role: InviteRole;
-}): Promise<{ inviteId: string }> {
+}): Promise<{
+  inviteId: string;
+  /** Returned once on sovereign installs so owners can copy/share without email. */
+  inviteUrl?: string;
+  emailSent: boolean;
+}> {
   const email = normalizeEmail(input.email);
   await assertInviteAllowed(input.actorUserId, input.householdId, input.role);
-  if (!canSendHouseholdInviteEmail()) {
+  const sovereign = isSovereign();
+  const canEmail = canSendHouseholdInviteEmail();
+  if (!canEmail && !sovereign) {
     throw new HouseholdInviteError(
       "EMAIL_NOT_CONFIGURED",
       "Invites need email, and email isn't set up on this server yet.",
@@ -268,6 +282,11 @@ export async function createHouseholdInvite(input: {
 
   const token = randomBytes(32).toString("hex");
   const expiresAt = new Date(Date.now() + INVITE_TTL_MS);
+  const baseUrl =
+    process.env.NEXTAUTH_URL?.trim() ||
+    process.env.AUTH_URL?.trim() ||
+    "http://localhost:3003";
+  const inviteUrl = buildHouseholdInviteUrl(baseUrl, token);
 
   const meta = await withServiceDbTransaction(async (db) => {
     await lockHouseholdSeats(db, input.householdId);
@@ -293,8 +312,9 @@ export async function createHouseholdInvite(input: {
       .limit(1);
 
     const [inviter] = await db
-      .select({ displayName: profiles.displayName })
+      .select({ displayName: profiles.displayName, email: users.email })
       .from(profiles)
+      .innerJoin(users, eq(profiles.id, users.id))
       .where(eq(profiles.id, input.actorUserId))
       .limit(1);
 
@@ -313,9 +333,18 @@ export async function createHouseholdInvite(input: {
     return {
       inviteId: invite.id,
       householdName: household?.name ?? "Household",
-      inviterName: inviter?.displayName?.trim() || "Someone",
+      inviterName:
+        givenDisplayName(inviter?.displayName) || inviter?.email || "Someone",
     };
   });
+
+  if (!canEmail) {
+    logger.info("household.invite.link_only", {
+      householdId: input.householdId,
+      inviteId: meta.inviteId,
+    });
+    return { inviteId: meta.inviteId, inviteUrl, emailSent: false };
+  }
 
   try {
     await sendHouseholdInviteEmail({
@@ -345,7 +374,11 @@ export async function createHouseholdInvite(input: {
     );
   }
 
-  return { inviteId: meta.inviteId };
+  return {
+    inviteId: meta.inviteId,
+    ...(sovereign ? { inviteUrl } : {}),
+    emailSent: true,
+  };
 }
 
 /** True when the unsent invite no longer blocks a new one. */
@@ -422,10 +455,12 @@ export async function getInvitePreviewByToken(
         expiresAt: householdInvites.expiresAt,
         householdName: households.name,
         inviterName: profiles.displayName,
+        inviterEmail: users.email,
       })
       .from(householdInvites)
       .innerJoin(households, eq(householdInvites.householdId, households.id))
       .innerJoin(profiles, eq(householdInvites.invitedBy, profiles.id))
+      .innerJoin(users, eq(profiles.id, users.id))
       .where(
         and(
           eq(householdInvites.tokenHash, hashed),
@@ -443,7 +478,7 @@ export async function getInvitePreviewByToken(
       householdName: row.householdName,
       role: normalizeInviteRole(row.role),
       email: row.email,
-      inviterName: row.inviterName?.trim() || "Someone",
+      inviterName: givenDisplayName(row.inviterName) || row.inviterEmail,
       expiresAt: row.expiresAt.toISOString(),
       expired,
     };

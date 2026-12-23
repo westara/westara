@@ -3,26 +3,22 @@
  * File pick, account picker resolution, impact fingerprint, category list.
  */
 
-import type {
-  BankStatementMeta,
-  ParseBankCsvResult,
+import {
+  type BankStatementMeta,
+  type ParseBankCsvResult,
+  parseBankFile,
 } from "@/lib/captain/ai/bank-csv-parsers";
+import {
+  type BankCsvReadProblem,
+  bankCsvReadProblem,
+} from "@/lib/captain/ai/bank-csv-read-problem-shared";
 import {
   type BankImportAccountMatchSource,
   bankImportAccountMatchIsFromFile,
 } from "@/lib/captain/budget/budget-import-label-shared";
+import { detectImportFileLaneFromFile } from "@/lib/captain/import/import-lane-sniff-shared";
 
 const BANK_CSV_UPLOAD_FILE = /\.(csv|txt|xml|zip)$/i;
-
-/** First csv / txt / xml / zip in a drop. Other files are ignored. */
-export function selectBankCsvUploadFile<T extends { name: string }>(
-  files: Iterable<T>,
-): T | null {
-  for (const file of files) {
-    if (BANK_CSV_UPLOAD_FILE.test(file.name)) return file;
-  }
-  return null;
-}
 
 /**
  * Every csv / txt / xml / zip in a drop, in order. A multi-file batch is ONE
@@ -38,6 +34,23 @@ export function selectBankCsvUploadFiles<T extends { name: string }>(
     if (BANK_CSV_UPLOAD_FILE.test(file.name)) out.push(file);
   }
   return out;
+}
+
+/** Read one dropped file in full. Depot files belong to the other import. */
+export async function readBankStatementFile(
+  file: File,
+): Promise<
+  | { parsed: ParseBankCsvResult; problem?: undefined }
+  | { problem: BankCsvReadProblem }
+> {
+  try {
+    if ((await detectImportFileLaneFromFile(file)) === "portfolio") {
+      return { problem: bankCsvReadProblem("broker_file", file.name) };
+    }
+    return { parsed: await parseBankFile(file) };
+  } catch {
+    return { problem: bankCsvReadProblem("corrupted", file.name) };
+  }
 }
 
 const BALANCE_EPS = 0.005;
@@ -116,25 +129,47 @@ export function mergeBankStatementParses(
     ),
     statement,
     multiStatement,
+    printedBalance: multiStatement ? null : newestPrintedBalance(parsed),
+    unreadRowCount: sumOf(parsed, (p) => p.unreadRowCount),
+    pendingRowCount: sumOf(parsed, (p) => p.pendingRowCount),
+    otherListRowCount: sumOf(parsed, (p) => p.otherListRowCount),
   };
+}
+
+/** Several files of one account: the balance with the latest day counts. */
+function newestPrintedBalance(
+  parsed: readonly ParseBankCsvResult[],
+): ParseBankCsvResult["printedBalance"] {
+  return parsed.reduce<NonNullable<
+    ParseBankCsvResult["printedBalance"]
+  > | null>((newest, result) => {
+    const next = result.printedBalance;
+    return next && (!newest || next.asOfDate > newest.asOfDate) ? next : newest;
+  }, null);
+}
+
+function sumOf(
+  parsed: readonly ParseBankCsvResult[],
+  pick: (result: ParseBankCsvResult) => number | undefined,
+): number {
+  return parsed.reduce((sum, result) => sum + (pick(result) ?? 0), 0);
 }
 
 /**
  * Files of a multi-file batch that produced no rows and reported errors.
- * A file with no rows and no errors is not reported (empty but not broken).
- * `files[i]` pairs with `parsed[i]`; the error is the file's first message.
+ * A readable file without bookings is not reported: one quiet month in a
+ * batch of twelve is fine. `files[i]` pairs with `parsed[i]`.
  */
 export function findFailedBankStatementBatchFiles(
   files: readonly { name: string }[],
-  parsed: readonly Pick<ParseBankCsvResult, "transactions" | "errors">[],
-): { name: string; error: string }[] {
-  const failed: { name: string; error: string }[] = [];
+  parsed: readonly Pick<ParseBankCsvResult, "transactions" | "issue">[],
+): BankCsvReadProblem[] {
+  const failed: BankCsvReadProblem[] = [];
   files.forEach((file, i) => {
     const p = parsed[i];
-    const error = p?.errors[0];
-    if (p && p.transactions.length === 0 && error !== undefined) {
-      failed.push({ name: file.name, error });
-    }
+    if (!p || p.transactions.length > 0) return;
+    if (!p.issue || p.issue.code === "no_rows") return;
+    failed.push({ ...p.issue, fileName: file.name });
   });
   return failed;
 }

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   CONTRACT_CADENCES,
+  CONTRACT_CONFIRM_MAX,
   CONTRACT_CREATE_STATUSES,
   CONTRACT_KINDS,
   CONTRACT_STATUSES,
@@ -44,6 +45,11 @@ export const householdContractPatchSchema = householdContractWriteSchema
     displayName: art9GuardedContractDisplayNameSchema().optional(),
     status: z.enum(CONTRACT_STATUSES).optional(),
   });
+
+/** The suggestions the captain saw and confirms together. */
+export const householdContractConfirmSchema = z.object({
+  ids: z.array(z.string().uuid()).min(1).max(CONTRACT_CONFIRM_MAX),
+});
 
 export const householdContractSplitAmountSchema = z.object({
   amount: z.number().finite().positive(),

@@ -1,3 +1,4 @@
+import { WESTARA_EMAIL_LAYOUT } from "@captain/brand-shared";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -17,7 +18,7 @@ describe("buildBtcpayRenewalEmailCopy", () => {
     });
     expect(copy.subject).toMatch(/Bitcoin/i);
     expect(copy.html).toContain("westara-mark-128");
-    expect(copy.html).toContain("#E0C04A");
+    expect(copy.html).toContain(WESTARA_EMAIL_LAYOUT.cta);
     expect(copy.html).toContain("Pay with Bitcoin / Lightning");
     expect(copy.html).toContain("soon &lt;script&gt;");
     expect(copy.html).not.toContain("<script>");

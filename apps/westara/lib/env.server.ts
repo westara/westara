@@ -2,6 +2,7 @@ import "server-only";
 
 import { collectSaaSEmailDeliveryEnvIssues } from "@/lib/auth/email-provider-shared";
 import { isPlatformGrokEnabled } from "@/lib/captain/integrations/grok-platform-shared";
+import { isInternalCronEnabled } from "@/lib/cron/internal-loop";
 import {
   databaseUrlIssueMessage,
   diagnoseDatabaseUrlEnv,
@@ -59,6 +60,14 @@ export function checkProductionEnv(): EnvCheck {
     if (registration === "true" || registration === "1") {
       warnings.push("ALLOW_REGISTRATION is enabled in production");
     }
+    const sovereignRegistration =
+      process.env.REGISTRATION_ENABLED?.trim().toLowerCase();
+    if (
+      getDeploymentMode() === "sovereign" &&
+      (sovereignRegistration === "true" || sovereignRegistration === "1")
+    ) {
+      warnings.push("REGISTRATION_ENABLED is open on a sovereign install");
+    }
     const dbUrl = normalizeDatabaseUrl(process.env.DATABASE_URL);
     if (
       (dbDiag.ok
@@ -81,21 +90,30 @@ export function checkProductionEnv(): EnvCheck {
         "BOOK_SECRETS_KEY unset — leftover book IBANs, Inhaber names, notes, and payee stay plaintext (not INTEGRATION_SECRETS_KEY)",
       );
     }
-    if (
-      !process.env.SENTRY_DSN?.trim() &&
-      !process.env.NEXT_PUBLIC_SENTRY_DSN?.trim()
-    ) {
-      warnings.push(
-        "SENTRY_DSN / NEXT_PUBLIC_SENTRY_DSN unset — production errors only in Vercel logs",
-      );
-    }
     if (!process.env.DATABASE_URL_UNPOOLED?.trim()) {
       warnings.push(
-        "DATABASE_URL_UNPOOLED unset — deploy-time migrations will be skipped",
+        "DATABASE_URL_UNPOOLED unset — migrations and owner-role writes will be unavailable",
+      );
+    }
+
+    if (
+      getDeploymentMode() === "sovereign" &&
+      !isInternalCronEnabled(process.env)
+    ) {
+      warnings.push(
+        "INTERNAL_CRON_ENABLED is off — prices, alerts and clean-ups only run if your own scheduler calls the cron jobs",
       );
     }
 
     if (getDeploymentMode() === "saas") {
+      if (
+        !process.env.SENTRY_DSN?.trim() &&
+        !process.env.NEXT_PUBLIC_SENTRY_DSN?.trim()
+      ) {
+        warnings.push(
+          "SENTRY_DSN / NEXT_PUBLIC_SENTRY_DSN unset — production errors only in Vercel logs",
+        );
+      }
       const emailEnv = collectSaaSEmailDeliveryEnvIssues({
         resendApiKey: process.env.RESEND_API_KEY,
         emailFrom: process.env.EMAIL_FROM,

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { and, eq, gte } from "drizzle-orm";
+import { loadMissingCashBalances } from "@/lib/captain/accounts/cash-wallet-balance";
 import { bridgeNetWorthTodayYmd } from "@/lib/captain/bridge/family-wealth-shared";
 import {
   bridgeCashHistoryStartYmd,
@@ -32,6 +33,8 @@ function isoDay(value: string | Date): string {
  * Signed bank-cash days for the year before today. Cleared hashed twins
  * (reconcile drop sides) are left out like everywhere else
  * (budget-transactions-visibility.ts); their kept partner carries the cash.
+ * An account without a balance is not in today's total, so its bookings must
+ * not bend the path that leads there.
  * Split, account and transfer rules live in `householdCashFlowDays`.
  */
 export async function loadHouseholdCashFlowDays(
@@ -44,8 +47,10 @@ export async function loadHouseholdCashFlowDays(
   if (scope.filterUserIds.length === 0) return [];
 
   const rows = await withHouseholdLedgerDb(scope, async (db) => {
-    return db
+    const noBalance = await loadMissingCashBalances(db, scope.filterUserIds);
+    const booked = await db
       .select({
+        accountId: budgetTransactions.accountId,
         date: budgetTransactions.date,
         amount: budgetTransactions.amount,
         flow: budgetTransactions.flow,
@@ -63,6 +68,9 @@ export async function loadHouseholdCashFlowDays(
           notClearedHashedTwinClause(),
         ),
       );
+    return booked.filter(
+      (row) => row.accountId == null || !noBalance.has(row.accountId),
+    );
   });
 
   const bookings: HouseholdCashBooking[] = [];

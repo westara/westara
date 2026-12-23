@@ -32,7 +32,7 @@ import {
 } from "@/lib/household/ledger-scope";
 import type { HouseholdPersonFilter } from "@/lib/household/ledger-scope-shared";
 
-function convertOrOmit(
+export function convertOrOmit(
   amount: number | null,
   currency: string,
   base: string,

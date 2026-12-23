@@ -6,6 +6,7 @@ import { AuthRateLimitError, consumeAuthRateLimit } from "@/lib/auth/throttle";
 import { verifyContractObjectionToken } from "@/lib/billing/contract-objection-token";
 import { productionContractRequestDeps } from "@/lib/billing/contract-request-adapters";
 import { recordContractObjection } from "@/lib/billing/contract-request-execution";
+import { isSovereign } from "@/lib/deployment/mode";
 import { authSecret } from "@/lib/env";
 import { getClientIp } from "@/lib/request-ip";
 
@@ -18,6 +19,9 @@ const bodySchema = z.object({ token: z.string().min(1).max(512) });
  */
 export async function POST(request: Request) {
   const requestId = resolveRequestId(request);
+  if (isSovereign()) {
+    return jsonError("Not found", 404, { requestId, code: "NOT_FOUND" });
+  }
   let json: unknown;
   try {
     json = await request.json();

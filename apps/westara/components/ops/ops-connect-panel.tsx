@@ -148,6 +148,7 @@ export function OpsConnectPanel() {
       qc.invalidateQueries({ queryKey: OPS_OPEN_BANKING_QUERY_KEY }),
       qc.invalidateQueries({ queryKey: OPS_ETORO_CONNECT_QUERY_KEY }),
       qc.invalidateQueries({ queryKey: OPS_PLATFORM_RUNTIME_QUERY_KEY }),
+      qc.invalidateQueries({ queryKey: ["ops", "mcp-integration"] }),
     ]);
   }
 
@@ -190,7 +191,7 @@ export function OpsConnectPanel() {
         />
       </div>
 
-      {tab === "ai" ? <OpsMcpPanel /> : null}
+      {tab === "ai" ? <OpsMcpPanel hideChrome /> : null}
 
       {tab !== "ai" ? (
         <>

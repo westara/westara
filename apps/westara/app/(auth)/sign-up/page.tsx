@@ -5,6 +5,10 @@ import { Suspense } from "react";
 
 import { SignUpScreen } from "@/components/auth/sign-up-screen";
 import { Skeleton } from "@/components/ui/skeleton";
+import { safeAuthCallbackPath } from "@/lib/auth/auth-callback-shared";
+import { getSession } from "@/lib/auth/session";
+import { isCaptainTwoFactorPendingSession } from "@/lib/auth/two-factor-shared";
+import { getSaasTrialDays } from "@/lib/billing/config";
 import { getAuthChromeHrefs } from "@/lib/deployment/auth-chrome-hrefs";
 import { isSaaS } from "@/lib/deployment/mode";
 import { resolveRegistrationEnabled } from "@/lib/deployment/registration";
@@ -38,14 +42,17 @@ type SignUpPageProps = {
 };
 
 export default async function SignUpPage({ searchParams }: SignUpPageProps) {
-  if (!isSaaS()) {
-    if (await sovereignSetupNeeded()) {
-      redirect("/setup");
-    }
-    redirect("/login");
+  const saas = isSaaS();
+  if (!saas && (await sovereignSetupNeeded())) {
+    redirect("/setup");
   }
 
   const params = (await searchParams) ?? {};
+  const session = await getSession();
+  if (session && !isCaptainTwoFactorPendingSession(session)) {
+    redirect(safeAuthCallbackPath(firstSearchParam(params.callbackUrl)));
+  }
+
   const inviteToken =
     parseHouseholdInviteToken(firstSearchParam(params.inviteToken)) ||
     householdInviteTokenFromCallback(firstSearchParam(params.callbackUrl));
@@ -61,7 +68,7 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
   }
 
   if (!(await resolveRegistrationEnabled()) && !liveInviteToken) {
-    redirect("/login?registration=closed");
+    redirect(saas ? "/login?registration=closed" : "/login");
   }
 
   const chrome = await getAuthChromeHrefs();
@@ -69,6 +76,7 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
   return (
     <Suspense fallback={<SignUpFallback />}>
       <SignUpScreen
+        trialDays={saas ? getSaasTrialDays() : 0}
         privacyHref={chrome.privacyHref}
         siteHomeHref={chrome.siteHomeHref}
         lockedEmail={lockedEmail || undefined}

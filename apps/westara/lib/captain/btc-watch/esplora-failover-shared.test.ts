@@ -82,6 +82,32 @@ describe("buildPlatformEsploraFailoverUrls", () => {
       }),
     ).toEqual(["http://esplora.example/api", HOST_B]);
   });
+
+  it("keeps private LAN and .local primaries when allowPrivatePrimary is true, while still blocking cloud metadata and private tail hosts", () => {
+    expect(
+      buildPlatformEsploraFailoverUrls({
+        primary: "http://192.168.1.50:3006/api/",
+        failoverUrlsEnv: "https://10.0.0.5/api, https://blockstream.info/api",
+        allowPrivatePrimary: true,
+      }),
+    ).toEqual(["http://192.168.1.50:3006/api", HOST_B]);
+
+    expect(
+      buildPlatformEsploraFailoverUrls({
+        primary: "https://mempool.local/api",
+        failoverUrlsEnv: "https://blockstream.info/api",
+        allowPrivatePrimary: true,
+      }),
+    ).toEqual(["https://mempool.local/api", HOST_B]);
+
+    expect(
+      buildPlatformEsploraFailoverUrls({
+        primary: "http://169.254.169.254/latest/meta-data",
+        failoverUrlsEnv: "https://blockstream.info/api",
+        allowPrivatePrimary: true,
+      }),
+    ).toEqual([HOST_B]);
+  });
 });
 
 describe("runEsploraWithFailover", () => {

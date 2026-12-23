@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { UserPlus } from "lucide-react";
+import { RefreshCw, UserPlus } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import {
   OpsConfirmSheet,
@@ -11,6 +12,7 @@ import {
 } from "@/components/ops/ops-detail-sheet";
 import { OpsErrorCard } from "@/components/ops/ops-error-card";
 import { OpsPageHeader } from "@/components/ops/ops-page-header";
+import { OpsSelect } from "@/components/ops/ops-select";
 import { OpsMetricChip } from "@/components/ops/ops-status";
 import {
   OpsTableEmptyRow,
@@ -142,6 +144,33 @@ export function StaffManagementPanel() {
         title="Staff"
         backHref="/ops"
         description="Operator roles · soft revoke · audited."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/ops/mfa"
+              className="captain-focus-ring inline-flex h-8 items-center rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] px-2.5 text-xs font-medium text-[var(--ops-fg)] hover:bg-[var(--ops-hover)]"
+            >
+              My MFA
+            </Link>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="gap-1.5"
+              disabled={isFetching}
+              aria-label={
+                isFetching ? "Refreshing…" : "Refresh staff directory"
+              }
+              onClick={() => void refetch()}
+            >
+              <RefreshCw
+                className={cn("size-3.5", isFetching && "ops-spin")}
+                aria-hidden
+              />
+              Refresh
+            </Button>
+          </div>
+        }
       />
 
       {!isLoading && staff.length > 0 ? (
@@ -188,59 +217,74 @@ export function StaffManagementPanel() {
         </label>
       </div>
 
-      <div className="mb-6 flex flex-wrap items-end gap-2 rounded-lg border border-[var(--ops-border)] bg-[var(--ops-panel)] p-4">
-        <div className="min-w-[200px] flex-1 space-y-1">
-          <label
-            className="text-sm text-[var(--ops-muted)]"
-            htmlFor="add-email"
-          >
-            Email or user ID
-          </label>
-          <Input
-            id="add-email"
-            value={addEmail}
-            onChange={(e) => setAddEmail(e.target.value)}
-            placeholder="ops@example.com"
-          />
-        </div>
-        <div className="space-y-1">
-          <label className="text-sm text-[var(--ops-muted)]" htmlFor="add-role">
-            Role
-          </label>
-          <select
-            id="add-role"
-            value={addRole}
-            onChange={(e) => setAddRole(e.target.value as StaffRole)}
-            className="h-9 w-[160px] rounded-md border border-input bg-transparent px-3 text-sm"
-          >
-            {STAFF_ROLES.map((role) => (
-              <option key={role} value={role}>
-                {role}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="min-w-[160px] flex-1 space-y-1">
-          <label className="text-sm text-[var(--ops-muted)]" htmlFor="add-note">
-            Note
-          </label>
-          <Input
-            id="add-note"
-            value={addNote}
-            onChange={(e) => setAddNote(e.target.value)}
-            placeholder="Optional"
-          />
-        </div>
-        <Button
-          type="button"
-          className="gap-1.5"
-          disabled={!addEmail.trim() || grantMutation.isPending}
-          onClick={() => grantMutation.mutate()}
-        >
-          <UserPlus className="size-4" aria-hidden />
-          Add staff
-        </Button>
-      </div>
+      <Card className="mb-6 border-[var(--ops-border)] bg-[var(--ops-panel)] shadow-none">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Grant staff access</CardTitle>
+          <CardDescription>
+            Staff must complete MFA before opening Captain Ops.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="min-w-[200px] flex-1 space-y-1">
+              <label
+                className="text-sm text-[var(--ops-muted)]"
+                htmlFor="add-email"
+              >
+                Email or user ID
+              </label>
+              <Input
+                id="add-email"
+                value={addEmail}
+                onChange={(e) => setAddEmail(e.target.value)}
+                placeholder="ops@example.com"
+              />
+            </div>
+            <div className="space-y-1">
+              <label
+                className="text-sm text-[var(--ops-muted)]"
+                htmlFor="add-role"
+              >
+                Role
+              </label>
+              <OpsSelect<StaffRole>
+                id="add-role"
+                size="sm"
+                value={addRole}
+                onValueChange={setAddRole}
+                className="w-[160px]"
+                options={STAFF_ROLES.map((role) => ({
+                  value: role,
+                  label: role,
+                }))}
+              />
+            </div>
+            <div className="min-w-[160px] flex-1 space-y-1">
+              <label
+                className="text-sm text-[var(--ops-muted)]"
+                htmlFor="add-note"
+              >
+                Note
+              </label>
+              <Input
+                id="add-note"
+                value={addNote}
+                onChange={(e) => setAddNote(e.target.value)}
+                placeholder="Optional"
+              />
+            </div>
+            <Button
+              type="button"
+              className="gap-1.5"
+              disabled={!addEmail.trim() || grantMutation.isPending}
+              onClick={() => grantMutation.mutate()}
+            >
+              <UserPlus className="size-4" aria-hidden />
+              Add staff
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       {error ? (
         <div className="mb-4">
@@ -403,18 +447,17 @@ function StaffRow({
         {row.revoked ? (
           <span className="text-sm">{primaryRole}</span>
         ) : (
-          <select
+          <OpsSelect<StaffRole>
+            size="sm"
             value={role}
-            onChange={(e) => setRole(e.target.value as StaffRole)}
-            className="h-8 w-[140px] rounded-md border border-input bg-transparent px-2 text-sm"
+            onValueChange={setRole}
+            className="w-[140px] sm:h-8"
             aria-label={`Role for ${row.email}`}
-          >
-            {STAFF_ROLES.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
+            options={STAFF_ROLES.map((r) => ({
+              value: r,
+              label: r,
+            }))}
+          />
         )}
       </TableCell>
       <TableCell data-label="MFA">

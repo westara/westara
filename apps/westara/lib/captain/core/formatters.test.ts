@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatDate,
+  formatDateDayLongMonth,
   formatDateDayMonth,
   formatDateDayShortMonth,
   formatDateMedium,
@@ -235,5 +236,20 @@ describe("formatDateTime", () => {
     expect(enLabel).not.toMatch(/\d+\.\s+[A-Za-z]/);
     expect(formatDateTime(null, de)).toBe("—");
     expect(formatDateTime("not-a-date", en)).toBe("—");
+  });
+});
+
+describe("formatDateDayLongMonth", () => {
+  it("names the month and adds the year only for another year", () => {
+    expect(formatDateDayLongMonth("2026-12-21", "de-DE", 2026)).toBe(
+      "21.\u00a0Dezember",
+    );
+    expect(formatDateDayLongMonth("2025-12-31", "de-DE", 2026)).toBe(
+      "31.\u00a0Dezember\u00a02025",
+    );
+    expect(formatDateDayLongMonth("2026-12-21", "en-GB", 2026)).toBe(
+      "21\u00a0December",
+    );
+    expect(formatDateDayLongMonth(null, "de-DE", 2026)).toBe("—");
   });
 });

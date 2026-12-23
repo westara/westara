@@ -16,12 +16,19 @@ import type { ReactNode } from "react";
 import { AuthLegalLink } from "@/components/auth/auth-legal-link";
 import { ProductCookieSettingsButton } from "@/components/captain/cookie-consent-bar";
 import { useAuthCopy } from "@/hooks/use-auth-copy";
+import { useShowsWestaraLegal } from "@/hooks/use-deployment";
 import { useMarketingLegalHrefs } from "@/hooks/use-marketing-legal-hrefs";
 import {
   AUTH_PRIVACY_VAULT_HELP_HREF,
   type AuthMarketingPageId,
 } from "@/lib/captain/auth/auth-marketing-shared";
 import { WESTARA_BRAND_ASSETS } from "@/lib/captain/brand/captain-mark-tokens";
+import {
+  isOssSourceLinkEnabled,
+  LEGAL_FOOTER_LABELS,
+  WESTARA_SOURCE_CODE_URL,
+} from "@/lib/captain/legal/legal-footer-labels-shared";
+import { normalizeCaptainLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 export type AuthMarketingSiteFooterProps = {
@@ -74,6 +81,7 @@ function SiteHomeLink({
  * Company-plate footer for product public/marketing chrome.
  * Parity with marketing-web `SiteFooter`: brand · Product | Legal · operator · ©.
  * Login/sign-up conversion shells omit this (legal micro-line under the form).
+ * A self-hosted install shows no operator, legal or contract links.
  */
 export function AuthMarketingSiteFooter({
   activePage,
@@ -87,7 +95,9 @@ export function AuthMarketingSiteFooter({
 }: AuthMarketingSiteFooterProps) {
   const auth = useAuthCopy();
   const locale = useLocale();
+  const sourceCodeLocale = normalizeCaptainLocale(locale) ?? "en";
   const legal = useMarketingLegalHrefs();
+  const showsLegal = useShowsWestaraLegal();
   const privacy = privacyHref ?? legal.privacyHref;
   const imprint = imprintHref ?? legal.imprintHref;
   const terms = termsHref ?? legal.termsHref;
@@ -177,67 +187,93 @@ export function AuthMarketingSiteFooter({
                       {auth.site.footerHelp}
                     </Link>
                   </li>
+                  {showsLegal ? null : (
+                    <li>
+                      <Link
+                        href={AUTH_PRIVACY_VAULT_HELP_HREF}
+                        className={linkClass}
+                      >
+                        {auth.site.footerSecurity}
+                      </Link>
+                    </li>
+                  )}
                 </ul>
               </div>
-              <div className="flex min-w-0 flex-col items-start gap-1.5">
-                <p className="text-[0.75rem] font-semibold uppercase tracking-[0.05em] text-muted-foreground sm:text-[0.6875rem]">
-                  {auth.site.footerLegalColumn}
-                </p>
-                <ul className="flex flex-col items-start gap-0">
-                  <li>
-                    <AuthLegalLink href={privacy} className={linkClass}>
-                      {auth.site.footerPrivacy}
-                    </AuthLegalLink>
-                  </li>
-                  <li>
-                    <AuthLegalLink href={imprint} className={linkClass}>
-                      {auth.site.footerImprint}
-                    </AuthLegalLink>
-                  </li>
-                  <li>
-                    <AuthLegalLink href={terms} className={linkClass}>
-                      {auth.site.footerTerms}
-                    </AuthLegalLink>
-                  </li>
-                  <li>
-                    <Link href="/kuendigen" className={linkClass}>
-                      {auth.site.footerCancelContracts}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href={AUTH_PRIVACY_VAULT_HELP_HREF}
-                      className={linkClass}
-                    >
-                      {auth.site.footerSecurity}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href={CONTRACT_ACTION_PATHS.withdraw}
-                      className={linkClass}
-                    >
-                      {contractLabels.withdraw}
-                    </Link>
-                  </li>
-                  <li>
-                    <ProductCookieSettingsButton
-                      label={auth.site.cookieSettings}
-                      className={linkClass}
-                    />
-                  </li>
-                </ul>
-              </div>
+              {showsLegal ? (
+                <div className="flex min-w-0 flex-col items-start gap-1.5">
+                  <p className="text-[0.75rem] font-semibold uppercase tracking-[0.05em] text-muted-foreground sm:text-[0.6875rem]">
+                    {auth.site.footerLegalColumn}
+                  </p>
+                  <ul className="flex flex-col items-start gap-0">
+                    <li>
+                      <AuthLegalLink href={privacy} className={linkClass}>
+                        {auth.site.footerPrivacy}
+                      </AuthLegalLink>
+                    </li>
+                    <li>
+                      <AuthLegalLink href={imprint} className={linkClass}>
+                        {auth.site.footerImprint}
+                      </AuthLegalLink>
+                    </li>
+                    {isOssSourceLinkEnabled() ? (
+                      <li>
+                        <AuthLegalLink
+                          href={WESTARA_SOURCE_CODE_URL}
+                          className={linkClass}
+                        >
+                          {LEGAL_FOOTER_LABELS[sourceCodeLocale].sourceCode}
+                        </AuthLegalLink>
+                      </li>
+                    ) : null}
+                    <li>
+                      <AuthLegalLink href={terms} className={linkClass}>
+                        {auth.site.footerTerms}
+                      </AuthLegalLink>
+                    </li>
+                    <li>
+                      <Link href="/kuendigen" className={linkClass}>
+                        {auth.site.footerCancelContracts}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href={AUTH_PRIVACY_VAULT_HELP_HREF}
+                        className={linkClass}
+                      >
+                        {auth.site.footerSecurity}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href={CONTRACT_ACTION_PATHS.withdraw}
+                        className={linkClass}
+                      >
+                        {contractLabels.withdraw}
+                      </Link>
+                    </li>
+                    <li>
+                      <ProductCookieSettingsButton
+                        label={auth.site.cookieSettings}
+                        className={linkClass}
+                      />
+                    </li>
+                  </ul>
+                </div>
+              ) : null}
             </nav>
           </div>
 
           <div className="flex w-full flex-col items-start gap-1.5 border-t border-border/45 pt-6 text-[0.8125rem] leading-snug tracking-wide text-foreground/55 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2 sm:gap-y-1">
             <p className="m-0">{copyright}</p>
-            <span className="hidden opacity-45 sm:inline" aria-hidden>
-              ·
-            </span>
-            <p className="m-0 text-foreground/60">{operatorPlate}</p>
-            {contactHref ? (
+            {showsLegal ? (
+              <>
+                <span className="hidden opacity-45 sm:inline" aria-hidden>
+                  ·
+                </span>
+                <p className="m-0 text-foreground/60">{operatorPlate}</p>
+              </>
+            ) : null}
+            {showsLegal && contactHref ? (
               <>
                 <span className="hidden opacity-45 sm:inline" aria-hidden>
                   ·

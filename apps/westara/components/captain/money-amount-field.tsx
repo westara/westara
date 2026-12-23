@@ -4,6 +4,7 @@ import { forwardRef } from "react";
 
 import { GermanNumberInput } from "@/components/ui/german-number-input";
 import { Label } from "@/components/ui/label";
+import { parseSignedGermanMoneyInput } from "@/lib/captain/core/number-input-shared";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_LABEL_CLASS =
@@ -49,7 +50,10 @@ export type MoneyAmountFieldProps = {
   trimTrailingZeros?: boolean;
   /** Giro opening balance and other signed saldos. */
   allowNegative?: boolean;
-  /** Parse on blur. Kurs must use a price parser so `1,059` stays 1.059. */
+  /**
+   * Parse on blur. Default reads money: `3.214` is 3214. The save must use a
+   * money parser too. Kurs must use a price parser so `1,059` stays 1.059.
+   */
   parseValue?: (value: string) => number | null;
   "aria-invalid"?: boolean;
   /** Override label styles (e.g. logbook `captain-field-label`). */
@@ -93,7 +97,7 @@ export const MoneyAmountField = forwardRef<
     grouping = false,
     trimTrailingZeros = false,
     allowNegative = false,
-    parseValue,
+    parseValue = parseSignedGermanMoneyInput,
     "aria-invalid": ariaInvalid,
     labelClassName,
     className,

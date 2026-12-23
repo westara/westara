@@ -141,7 +141,9 @@ function ClientRedirectForm({
         >
           Save {client.clientId}
         </Button>
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
+        {error ? (
+          <p className="text-sm text-[var(--ops-destructive)]">{error}</p>
+        ) : null}
       </div>
     </form>
   );
@@ -163,7 +165,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
  * connector hands a captain's budget data to a third-party AI client, so
  * the operator surface stays metadata only.
  */
-export function OpsMcpPanel() {
+export function OpsMcpPanel({ hideChrome = false }: { hideChrome?: boolean }) {
   const qc = useQueryClient();
   const [confirmAll, setConfirmAll] = useState(false);
 
@@ -213,10 +215,12 @@ export function OpsMcpPanel() {
 
   return (
     <div className="space-y-5">
-      <OpsPageHeader
-        title="MCP connector"
-        description="Read-only connector for AI clients (Grok Bot, Cursor). Counts and states only — no captain budget data."
-      />
+      {hideChrome ? null : (
+        <OpsPageHeader
+          title="MCP connector"
+          description="Read-only connector for AI clients (Grok Bot, Cursor). Counts and states only, no captain budget data."
+        />
+      )}
 
       <section
         aria-label="MCP connector status"

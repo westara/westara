@@ -167,7 +167,8 @@ export function TurnstileField({
         // Deferred: challenge only after turnstile.execute() (post-CTA).
         appearance: deferred ? "execute" : "interaction-only",
         execution: deferred ? "execute" : "render",
-        language: locale === "de" ? "de" : "en",
+        // Cloudflare speaks every language of the app.
+        language: locale,
         callback: (token) => {
           onTokenChangeRef.current(token);
           setPhase("verified");

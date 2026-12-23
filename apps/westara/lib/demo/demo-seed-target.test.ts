@@ -67,7 +67,7 @@ import {
 import { writeDemoDataset } from "./write-demo-dataset";
 
 const LOCAL = "postgres://u:p@localhost:5432/westara";
-const PROD = `postgres://captain_app:secret@${DEMO_PROD_HOST_MARKER}-asv3urzz.c-4.eu-central-1.aws.neon.tech/neondb`;
+const PROD = `postgres://captain_app:secret@${DEMO_PROD_HOST_MARKER}-000000.c-4.eu-central-1.aws.neon.tech/neondb`;
 const E2E = `postgres://neondb_owner:secret@${DEMO_E2E_HOST_MARKER}.c-4.eu-central-1.aws.neon.tech/neondb`;
 
 const REFUSED = [
@@ -75,7 +75,7 @@ const REFUSED = [
   ["prod host", PROD],
   [
     "prod pooler",
-    `postgres://captain_app:secret@${DEMO_PROD_HOST_MARKER}-asv3urzz-pooler.c-4.eu-central-1.aws.neon.tech/neondb`,
+    `postgres://captain_app:secret@${DEMO_PROD_HOST_MARKER}-000000-pooler.c-4.eu-central-1.aws.neon.tech/neondb`,
   ],
   ["prod marker in query", `${LOCAL}?marker=${DEMO_PROD_HOST_MARKER}`],
   [

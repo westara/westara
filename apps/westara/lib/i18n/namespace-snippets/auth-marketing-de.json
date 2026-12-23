@@ -238,7 +238,7 @@
       "verificationFailed": "Dieser Link ist abgelaufen oder ungültig. Fordere unten einen neuen an.",
       "resendFailed": "Senden gerade nicht möglich. Bitte kurz warten und erneut versuchen.",
       "emailSent": "Falls wir diese Adresse kennen, ist eine neue E-Mail unterwegs",
-      "missingEmail": "Öffne den Bestätigungslink aus deiner E-Mail — er enthält deine Adresse",
+      "missingEmail": "Dieser Link ist unvollständig. Öffne ihn noch einmal aus der E-Mail.",
       "missingEmailHint": "Kein Link zur Hand? Zur Anmeldung zurück, oder Konto erstellen, falls du noch nicht registriert bist",
       "goSignUp": "Konto erstellen",
       "confirmCta": "E-Mail bestätigen",
@@ -488,7 +488,7 @@
           "jobTitle": "Eine Person",
           "priceLine": "€12,99/Mo. · €99/Jahr",
           "priceFallback": "€12,99/Mo. · €99/Jahr",
-          "yearlySavingsLabel": "36 % sparen im Jahr",
+          "yearlySavingsLabel": "36 % sparen im Jahr",
           "description": "KI-Kategorien und Ask — nur für eine Person (ohne Einladungen). Live-Bankabruf: kommt bald",
           "badge": "Bank-Import & KI",
           "cta": "Kostenlos testen",
@@ -509,7 +509,7 @@
           "jobTitle": "Zugang mit anderen teilen",
           "priceLine": "€17,99/Mo. · €139/Jahr",
           "priceFallback": "€17,99/Mo. · €139/Jahr",
-          "yearlySavingsLabel": "35 % sparen im Jahr",
+          "yearlySavingsLabel": "35 % sparen im Jahr",
           "description": "Bis zu sechs Personen mit eigenem Login und gemeinsamer Morgen-Übersicht. Ich / Person / Alle ist ein Filter, kein gemeinsames Buch",
           "badge": "Geteilter Zugang",
           "cta": "Familie wählen",
@@ -575,7 +575,7 @@
       "inviteEmailLabel": "Einladungs-E-Mail",
       "errors": {
         "missingToken": "Dieser Einladungslink sieht unvollständig aus.",
-        "notFound": "Einladung nicht gefunden.",
+        "notFound": "Diese Einladung gilt nicht mehr. Bitte die einladende Person um eine neue.",
         "expired": "Diese Einladung ist abgelaufen. Bitte die einladende Person um eine neue.",
         "acceptFailed": "Einladung konnte nicht angenommen werden."
       },
@@ -613,8 +613,13 @@
       "alreadySetUp": "Bereits eingerichtet?",
       "errors": {
         "invalidInput": "Bitte Angaben prüfen und erneut versuchen",
-        "setupFailed": "Einrichtung fehlgeschlagen — bitte erneut versuchen"
-      }
+        "setupFailed": "Einrichtung fehlgeschlagen — bitte erneut versuchen",
+        "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+        "setupTokenRequired": "Gib den Einrichtungscode dieses Servers ein."
+      },
+      "confirmPasswordLabel": "Passwort bestätigen",
+      "currencyLabel": "Hauptwährung",
+      "setupTokenLabel": "Einrichtungscode"
     },
     "oauth": {
       "continueGoogle": "Weiter mit Google",
@@ -626,7 +631,7 @@
       "emailNotVerified": "Bitte E-Mail vor der Anmeldung bestätigen. Posteingang prüfen oder neuen Link anfordern.",
       "emailNotVerifiedCta": "Bestätigungsseite öffnen / E-Mail erneut senden",
       "rateLimited": "Zu viele Versuche. Bitte ein paar Minuten warten.",
-      "verification": "Dieser Anmelde-Link ist ungültig oder bereits genutzt. Neuen Link anfordern, dann den Button in der E-Mail tippen.",
+      "verification": "Dieser Link ist abgelaufen oder wurde schon benutzt. Wir schicken dir gern einen neuen.",
       "emailSignin": "Anmelde-E-Mail konnte nicht gesendet werden. Gleich nochmal versuchen.",
       "accessDenied": "Anmeldung für dieses Konto nicht erlaubt.",
       "configuration": "Bei uns ist etwas schiefgelaufen. Bitte später erneut versuchen.",
@@ -641,7 +646,59 @@
       "oauthLinkRequiresIntent": "Verbinde diesen Anbieter in den Einstellungen.",
       "oauthLinkEmailMismatch": "Dieses Google-Konto nutzt eine andere E-Mail. Mit der passenden Adresse anmelden oder Apple Hide My Email unter Einstellungen verbinden.",
       "turnstileRequired": "Bitte die Prüfung abschließen und erneut versuchen.",
-      "turnstileFailed": "Prüfung fehlgeschlagen. Bitte die Prüfung erneut abschließen."
+      "turnstileFailed": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+    },
+    "stage": {
+      "offer": {
+        "aria": "Das bekommst du",
+        "headline": "{days} Tage <em>gratis.</em>",
+        "lead": "Ohne Zahlungsdaten. Endet von selbst.",
+        "todayTitle": "Heute",
+        "todayBody": "Solo ist offen: Vermögen, Haushaltsbuch, Verträge und KI.",
+        "endTitle": "Nach {days} Tagen",
+        "endBody": "Du machst automatisch im Tarif Kostenlos weiter: 0 €, ohne Abo.",
+        "anytimeTitle": "Jederzeit",
+        "anytimeBody": "Deine Daten exportieren oder das Konto löschen."
+      },
+      "brand": {
+        "aria": "Über Westara",
+        "headline": "Wissen, wo du <em>stehst.</em>",
+        "lead": "Vermögen und Haushaltsbuch an einem Ort.",
+        "netWorth": "Nettovermögen",
+        "sample": "Beispieldaten"
+      },
+      "signUp": {
+        "sub": "Nur deine E-Mail. Kein Passwort nötig.",
+        "terms": "Wenn du ein Konto erstellst, akzeptierst du unsere <terms>AGB</terms>. Wie wir Daten verarbeiten, steht im <privacy>Datenschutz</privacy>.",
+        "inviteCode": "Einladungscode eingeben"
+      },
+      "inbox": {
+        "title": "Schau in dein <em>Postfach.</em>",
+        "sent": "Wir haben dir einen Link geschickt. Ein Klick, und du bist drin.",
+        "setPassword": "Danach kannst du ein neues Passwort festlegen.",
+        "spam": "Nichts da? Schau im Spam-Ordner nach.",
+        "openProvider": "{provider} öffnen",
+        "changeEmail": "Andere E-Mail-Adresse",
+        "resend": "Erneut senden",
+        "resendIn": "Erneut senden in {seconds} s"
+      },
+      "login": {
+        "title": "Willkommen <em>zurück.</em>",
+        "linkInstead": "Link per E-Mail statt Passwort",
+        "linkTitle": "Anmelden per <em>Link.</em>",
+        "linkSub": "Wir schicken dir einen Link. Ein Klick, und du bist drin.",
+        "forgotTitle": "Passwort <em>vergessen?</em>",
+        "forgotSub": "Wir schicken dir einen Link. Danach kannst du ein neues Passwort festlegen.",
+        "sendLink": "Link schicken",
+        "usePassword": "Mit Passwort anmelden",
+        "noEmailRecoveryHint": "Auf diesem Server ist kein E-Mail-Versand eingerichtet. Zum Zurücksetzen eines Passworts wende dich an den Server-Admin oder nutze die Passwort-Wiederherstellung."
+      },
+      "confirm": {
+        "newTitle": "Fast <em>geschafft.</em>",
+        "newCta": "Konto öffnen",
+        "invalidTitle": "Dieser Link gilt <em>nicht mehr.</em>",
+        "newLink": "Neuen Link schicken"
+      }
     }
   }
 }

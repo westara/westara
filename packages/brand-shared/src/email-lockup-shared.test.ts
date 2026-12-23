@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { WESTARA_BRAND, WESTARA_PWA_ICON_VERSION } from "./assets-shared";
+import { WESTARA_PWA_ICON_VERSION } from "./assets-shared";
 import {
   assertEmailAssetOrigin,
   buildWestaraBrandedEmailHtml,
@@ -9,6 +9,7 @@ import {
   buildWestaraEmailDarkModeCss,
   buildWestaraEmailDocumentHtml,
   buildWestaraEmailHeadlineHtml,
+  buildWestaraEmailQuoteHtml,
   escapeEmailAttr,
   escapeEmailHtml,
   WESTARA_EMAIL_DARK,
@@ -46,7 +47,7 @@ describe("email brand lockup", () => {
     expect(html).toContain("westara-mark-128.png");
     expect(html).toContain(`v=${WESTARA_PWA_ICON_VERSION}`);
     expect(html).toContain("Westara");
-    expect(html).toContain("#0A2540");
+    expect(html).toContain(`color:${WESTARA_EMAIL_LAYOUT.headline}`);
     expect(html).toMatch(/src="https:\/\/app\.westara\.io\/brand\//);
     expect(html).toContain('align="center"');
     expect(html).toContain(`width="${WESTARA_EMAIL_LAYOUT.lockupMarkPx}"`);
@@ -59,14 +60,14 @@ describe("email brand lockup", () => {
     expect(html.match(/<tr>/g)?.length).toBe(1);
   });
 
-  it("builds a navy CTA (gold only via dark CSS) and escapes multi-param hrefs", () => {
+  it("builds the palette's CTA (gold only via dark CSS) and escapes multi-param hrefs", () => {
     const html = buildWestaraEmailCtaButtonHtml(
       "https://app.westara.io/login?a=1&b=2",
       'Go "now"',
     );
-    expect(html).toContain('bgcolor="#0A2540"');
-    expect(html).toContain("color:#FFFFFF");
-    expect(html).not.toContain("#E0C04A");
+    expect(html).toContain(`bgcolor="${WESTARA_EMAIL_LAYOUT.cta}"`);
+    expect(html).toContain(`color:${WESTARA_EMAIL_LAYOUT.ctaText}`);
+    expect(html).not.toContain(WESTARA_EMAIL_DARK.cta);
     expect(html).toContain('class="wst-cta"');
     expect(html).toContain("&quot;");
     expect(html).toContain("a=1&amp;b=2");
@@ -121,13 +122,26 @@ describe("email brand lockup", () => {
     expect(bare).not.toContain('class="wst-foot"');
   });
 
-  it("dark CSS swaps the CTA to gold on navy text", () => {
+  it("dark CSS swaps the CTA, panels and row lines to the dark palette", () => {
     const css = buildWestaraEmailDarkModeCss();
     expect(css).toContain(
-      `.wst-cta{background:${WESTARA_BRAND.goldCta} !important;border-color:${WESTARA_BRAND.goldCta} !important;}`,
+      `.wst-cta{background:${WESTARA_EMAIL_DARK.cta} !important;border-color:${WESTARA_EMAIL_DARK.cta} !important;}`,
     );
-    expect(css).toContain(`color:${WESTARA_BRAND.navy} !important;`);
+    expect(css).toContain(`color:${WESTARA_EMAIL_DARK.ctaText} !important;`);
+    expect(css).toContain(
+      `.wst-panel{background:${WESTARA_EMAIL_DARK.panel} !important;`,
+    );
+    expect(css).toContain(
+      `.wst-row{border-color:${WESTARA_EMAIL_DARK.hairline} !important;}`,
+    );
     expect(css).toContain("color-scheme:light dark");
+  });
+
+  it("quotes a message in a panel and escapes it", () => {
+    const html = buildWestaraEmailQuoteHtml("Your <note>", "a <script>");
+    expect(html).toContain("Your &lt;note&gt;");
+    expect(html).toContain("a &lt;script&gt;");
+    expect(html).toContain('class="wst-panel"');
   });
 
   it("escapes headlines and supports left-aligned documents", () => {

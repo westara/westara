@@ -68,7 +68,7 @@ export function buildHouseholdInviteEmailText(input: {
     inviteIntro(locale, input, (value) => value),
     "",
     `${copy.cta}: ${input.inviteUrl}`,
-    `${copy.expires} ${copy.signup}`,
+    copy.expires,
   ];
   const footer = input.legalFooterText?.trim();
   if (footer) lines.push("", footer);
@@ -92,7 +92,7 @@ export function buildHouseholdInviteEmailHtml(input: {
     headline: copy.headline,
     introHtml: inviteIntro(locale, input, escapeEmailHtml),
     ctaHtml: buildWestaraEmailCtaButtonHtml(input.inviteUrl, copy.cta),
-    expiresHtml: `${escapeEmailHtml(copy.expires)}<br />${escapeEmailHtml(copy.signup)}`,
+    expiresHtml: escapeEmailHtml(copy.expires),
     legalFooterHtml: input.legalFooterHtml,
     preheader: inviteIntro(locale, input, (value) => value),
     align: "center",

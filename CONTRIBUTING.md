@@ -18,6 +18,14 @@ You need Node 24, pnpm 10 and Postgres (Docker is easiest).
 pnpm install
 docker compose -f packaging/start9/docker-compose.yml up -d   # Postgres on :5433
 cp .env.start9.example .env.local
+ln -s ../../.env.local apps/westara/.env.local
+# In .env.local, set:
+#   DATABASE_URL=postgresql://captain_app:captain_dev@localhost:5433/captains
+#   DATABASE_URL_UNPOOLED=postgresql://captain_app:captain_dev@localhost:5433/captains
+#   NEXTAUTH_URL=http://localhost:3003
+#   AUTH_URL=http://localhost:3003
+#   NEXTAUTH_SECRET=<openssl rand -base64 32>
+#   AUTH_SECRET=<same value>
 pnpm db:migrate && pnpm db:migrate:force-rls
 pnpm dev                                                      # http://localhost:3003
 ```
@@ -93,7 +101,7 @@ Create migrations with `pnpm db:generate`. Migrations are forward-only. A new te
 
 ### Sign your commits (DCO)
 
-By contributing, you confirm that you wrote the change or have the right to submit it under the project license, as described in the [Developer Certificate of Origin](https://developercertificate.org/). Add a sign-off line to every commit:
+By contributing, you confirm that you wrote the change or have the right to submit it under the project license, [AGPL-3.0-only](LICENSE), as described in the [Developer Certificate of Origin](https://developercertificate.org/). Add a sign-off line to every commit:
 
 ```bash
 git commit -s -m "fix(import): accept semicolon-separated CSV"

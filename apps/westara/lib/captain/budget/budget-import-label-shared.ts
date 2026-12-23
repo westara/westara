@@ -5,6 +5,10 @@
 
 import { inferAggregationKindFromProductName } from "@/lib/captain/account-aggregation/account-aggregation-shared";
 import {
+  accountKnownBank,
+  type KnownBank,
+} from "@/lib/captain/accounts/account-bank-name-shared";
+import {
   ibanLast4 as ibanLast4FromRaw,
   isValidIbanFormat,
   normalizeIban as normalizeStoredIban,
@@ -127,6 +131,7 @@ export type BankImportAccountOption = {
   iban?: string | null;
   /** Last four of IBAN when the full number is not stored. */
   ibanLast4?: string | null;
+  institutionName?: string | null;
   /** Cash balance in `nativeCurrency`. Feeds the balance signal only. */
   nativeCashBalance?: number | null;
   nativeCurrency?: string | null;
@@ -140,6 +145,7 @@ export type BankImportAccountMatchSource =
   | "remembered"
   | "remembered_iban"
   | "balance"
+  | "bank"
   | "sole"
   | null;
 
@@ -476,7 +482,9 @@ function cashAccountsMatchingFileLast4(
  * 4. unmatched file IBAN → exact name only (empty-IBAN adopt); else create
  * 5. unique CAMT name match among bank_cash (substring allowed without IBAN)
  * 6. no cash yet → create Giro from the statement
- * 7. soft default (remembered / sole cash) when the file has no last-4 hit
+ * 7. the one account named after the file's bank
+ * 8. soft default (remembered / sole cash) when the file has no last-4 hit,
+ *    never an account named after another bank
  *
  * Never auto-select a starter when the file names a different product.
  * `"Giro"` must not substring-match `"Giro (Start)"` when the file has an IBAN.
@@ -492,6 +500,8 @@ export function resolveBankImportAccountMatch(input: {
   fileBalances?: BankImportFileBalances | null;
   fileAccountName?: string | null;
   fileIban?: string | null;
+  /** Bank whose own file layout this is. Null for CAMT and plain CSV. */
+  fileBank?: KnownBank | null;
   multiStatement?: boolean;
   /**
    * Treat a shared last 4 as identity (the old rule: no full-IBAN filter, no
@@ -596,8 +606,24 @@ export function resolveBankImportAccountMatch(input: {
     return { id: null, source: "create_from_file" };
   }
 
+  const { fileBank } = input;
+  if (fileBank) {
+    const sameBank = cashPool.filter(
+      (account) => accountKnownBank(account) === fileBank,
+    );
+    if (sameBank.length === 1 && sameBank[0]) {
+      return { id: sameBank[0].id, source: "bank" };
+    }
+  }
+
   const fallback = defaultBankImportAccountId(accounts, input.rememberedId);
   if (!fallback) return { id: null, source: null };
+  // The file's balance goes to this account. Another bank's is never a guess.
+  const fallbackAccount = cashPool.find((account) => account.id === fallback);
+  const fallbackBank = fallbackAccount && accountKnownBank(fallbackAccount);
+  if (fileBank && fallbackBank && fallbackBank !== fileBank) {
+    return { id: null, source: null };
+  }
   if (
     input.rememberedId &&
     fallback === input.rememberedId &&

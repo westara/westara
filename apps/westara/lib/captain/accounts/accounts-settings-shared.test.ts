@@ -745,6 +745,9 @@ describe("accountTypeMarkKind / list keys", () => {
     expect(isCashOnHandAccount({ institutionName: "eToro" })).toBe(false);
     expect(isCashOnHandAccount({ ibanLast4: "3000" })).toBe(false);
     expect(isCashOnHandAccount({ hasBankLink: true })).toBe(false);
+    expect(isCashOnHandAccount({ name: "Sparkasse Girokonto" })).toBe(false);
+    expect(isCashOnHandAccount({ name: "DKB" })).toBe(false);
+    expect(isCashOnHandAccount({ name: "Bargeld" })).toBe(true);
     expect(isCardAccount({ aisRemoteKind: "card" })).toBe(true);
     expect(isCardAccount({ aisRemoteKind: " Card " })).toBe(true);
     expect(isCardAccount({ aisRemoteKind: "cash" })).toBe(false);

@@ -90,7 +90,7 @@ export function CompedGrantSheet({
       open={open}
       onOpenChange={handleOpenChange}
       title="Grant complimentary access"
-      description="Beta Pro or Family without Stripe checkout. This action is audited."
+      description="Beta Solo or Family without Stripe checkout. This action is audited."
       size="md"
       contentClassName="space-y-5"
       footer={
@@ -387,13 +387,21 @@ export function CompedHouseholdList({
             return (
               <TableRow key={row.householdId}>
                 <TableCell data-label="Household" className="font-medium">
-                  {row.householdName}
-                  <p className="break-all font-mono text-sm text-[var(--ops-muted)]">
-                    {row.householdId}
+                  <p className="max-w-[180px] truncate">{row.householdName}</p>
+                  <p
+                    title={row.householdId}
+                    className="font-mono text-xs text-[var(--ops-muted)]"
+                  >
+                    {row.householdId.slice(0, 8)}
                   </p>
                 </TableCell>
                 <TableCell data-label="Owner" className="text-sm">
-                  {row.ownerEmail}
+                  <span
+                    title={row.ownerEmail}
+                    className="block max-w-[200px] truncate"
+                  >
+                    {row.ownerEmail}
+                  </span>
                 </TableCell>
                 <TableCell data-label="Plan">{planLabel(row.planId)}</TableCell>
                 <TableCell data-label="Status">
@@ -463,7 +471,7 @@ export function CompedEmptyState({
       message={
         variant === "search"
           ? "Try owner email, household name, or the household UUID."
-          : "Search above to find a household and grant beta Pro or Family access."
+          : "Search above to find a household and grant beta Solo or Family access."
       }
       action={
         variant === "search" && onClearSearch ? (

@@ -1,5 +1,5 @@
 /**
- * Cent and date helpers for the Familie Sommer book.
+ * Cent and date helpers for the Familie Sommer book (full-year 2026).
  * Same inputs always return the same cents.
  */
 
@@ -20,11 +20,11 @@ export function cents(value: number): number {
   return eurToCents(value);
 }
 
+/** Full calendar year 2026: 2026-01 through 2026-12. */
 export function months(): Month[] {
   const out: Month[] = [];
-  let year = 2025;
-  let month = 11;
-  for (let i = 0; i < 12; i += 1) {
+  const year = 2026;
+  for (let month = 1; month <= 12; month += 1) {
     const endDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
     out.push({
       year,
@@ -32,11 +32,6 @@ export function months(): Month[] {
       key: `${year}-${String(month).padStart(2, "0")}`,
       end: `${year}-${String(month).padStart(2, "0")}-${String(endDay).padStart(2, "0")}`,
     });
-    month += 1;
-    if (month === 13) {
-      month = 1;
-      year += 1;
-    }
   }
   return out;
 }
@@ -45,6 +40,27 @@ export function dateOn(month: Month, day: number): string {
   const last = Number(month.end.slice(-2));
   const clamped = Math.min(Math.max(day, 1), last);
   return `${month.key}-${String(clamped).padStart(2, "0")}`;
+}
+
+/**
+ * Nearest weekday on or after `day` (or on/before when direction is "prev").
+ * Keeps German payroll and standing-order debits on realistic banking days,
+ * which naturally shifts calendar posting dates from month to month.
+ */
+export function businessDay(
+  month: Month,
+  day: number,
+  direction: "next" | "prev" = "next",
+): number {
+  const last = Number(month.end.slice(-2));
+  let d = Math.min(Math.max(day, 1), last);
+  for (let step = 0; step < 5; step += 1) {
+    const dow = new Date(Date.UTC(month.year, month.month - 1, d)).getUTCDay();
+    const isNewYearsDay = month.month === 1 && d === 1;
+    if (dow !== 0 && dow !== 6 && !isNewYearsDay) return d;
+    d = direction === "next" ? Math.min(last, d + 1) : Math.max(1, d - 1);
+  }
+  return d;
 }
 
 export function allocateCents(

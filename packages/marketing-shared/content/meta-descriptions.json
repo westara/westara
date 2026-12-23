@@ -1430,6 +1430,96 @@
         "claims": "E-06; v5 currency lines; noindex until after merge",
         "notes": "noindex until after merge"
       }
+    },
+    "/privacy-first-personal-finance-europe": {
+      "da": {
+        "url": "https://www.westara.io/da/privacy-first-personal-finance-europe",
+        "description": "Formue & budget (EUR–CHF). Finansieret udelukkende af abonnementer – ingen reklamer, ingen produktprovisioner, intet salg af dine data.",
+        "chars": 135,
+        "current": "Formue & budget (EUR–CHF). Finansieret udelukkende af abonnementer – ingen reklamer, ingen produktprovisioner, intet salg af dine data.",
+        "current_chars": 135,
+        "claims": "L-312 PASS (v6)"
+      },
+      "de": {
+        "url": "https://www.westara.io/de/privacy-first-personal-finance-europe",
+        "description": "Vermögen & Budget in EUR–CHF. Lesen, nicht überweisen. Finanziert allein durch Abos – keine Werbung, keine Produktprovisionen, kein Datenverkauf.",
+        "chars": 145,
+        "current": "Vermögen & Budget in EUR–CHF. Lesen, nicht überweisen. Finanziert allein durch Abos – keine Werbung, keine Produktprovisionen, kein Datenverkauf.",
+        "current_chars": 145,
+        "claims": "L-312 PASS (v6)"
+      },
+      "el": {
+        "url": "https://www.westara.io/el/privacy-first-personal-finance-europe",
+        "description": "Περιουσία & budget (EUR–CHF). Χρηματοδοτείται αποκλειστικά από συνδρομές – χωρίς διαφημίσεις, χωρίς προμήθειες προϊόντων, χωρίς πώληση των δεδομένων σου.",
+        "chars": 153,
+        "current": "Περιουσία & budget (EUR–CHF). Χρηματοδοτείται αποκλειστικά από συνδρομές – χωρίς διαφημίσεις, χωρίς προμήθειες προϊόντων, χωρίς πώληση των δεδομένων σου.",
+        "current_chars": 153,
+        "claims": "L-312 PASS (v6)"
+      },
+      "en": {
+        "url": "https://www.westara.io/privacy-first-personal-finance-europe",
+        "description": "Net worth & budget (EUR, USD, CAD, GBP, CHF). Read, do not transfer. Funded solely by subscriptions – no ads, no product commissions, no selling your data.",
+        "chars": 155,
+        "current": "Net worth & budget (EUR, USD, CAD, GBP, CHF). Read, do not transfer. Funded solely by subscriptions – no ads, no product commissions, no selling your data.",
+        "current_chars": 155,
+        "claims": "L-312 PASS (v6)"
+      },
+      "es": {
+        "url": "https://www.westara.io/es/privacy-first-personal-finance-europe",
+        "description": "Patrimonio y presupuesto (EUR–CHF). Financiado solo mediante suscripciones – sin anuncios, sin comisiones de productos, sin vender sus datos.",
+        "chars": 141,
+        "current": "Patrimonio y presupuesto (EUR–CHF). Financiado solo mediante suscripciones – sin anuncios, sin comisiones de productos, sin vender sus datos.",
+        "current_chars": 141,
+        "claims": "L-312 PASS (v6)"
+      },
+      "fr": {
+        "url": "https://www.westara.io/fr/privacy-first-personal-finance-europe",
+        "description": "Patrimoine & budget (EUR–CHF). Financé uniquement par les abonnements – pas de publicité, pas de commissions sur des produits, aucune vente de vos données.",
+        "chars": 155,
+        "current": "Patrimoine & budget (EUR–CHF). Financé uniquement par les abonnements – pas de publicité, pas de commissions sur des produits, aucune vente de vos données.",
+        "current_chars": 155,
+        "claims": "L-312 PASS (v6)"
+      },
+      "it": {
+        "url": "https://www.westara.io/it/privacy-first-personal-finance-europe",
+        "description": "Patrimonio e budget (EUR–CHF). Finanziato solo dagli abbonamenti – nessuna pubblicità, nessuna commissione sui prodotti, nessuna vendita dei suoi dati.",
+        "chars": 151,
+        "current": "Patrimonio e budget (EUR–CHF). Finanziato solo dagli abbonamenti – nessuna pubblicità, nessuna commissione sui prodotti, nessuna vendita dei suoi dati.",
+        "current_chars": 151,
+        "claims": "L-312 PASS (v6)"
+      },
+      "nl": {
+        "url": "https://www.westara.io/nl/privacy-first-personal-finance-europe",
+        "description": "Vermogen & budget (EUR–CHF). Volledig gefinancierd door abonnementen – geen advertenties, geen productcommissies, geen verkoop van je gegevens.",
+        "chars": 143,
+        "current": "Vermogen & budget (EUR–CHF). Volledig gefinancierd door abonnementen – geen advertenties, geen productcommissies, geen verkoop van je gegevens.",
+        "current_chars": 143,
+        "claims": "L-312 PASS (v6)"
+      },
+      "pl": {
+        "url": "https://www.westara.io/pl/privacy-first-personal-finance-europe",
+        "description": "Majątek i budżet (EUR–CHF). Czytać, nie przelewać. Finansowane wyłącznie z subskrypcji – bez reklam, bez prowizji za produkty, bez sprzedaży twoich danych.",
+        "chars": 155,
+        "current": "Majątek i budżet (EUR–CHF). Czytać, nie przelewać. Finansowane wyłącznie z subskrypcji – bez reklam, bez prowizji za produkty, bez sprzedaży twoich danych.",
+        "current_chars": 155,
+        "claims": "L-312 PASS (v6)"
+      },
+      "pt": {
+        "url": "https://www.westara.io/pt/privacy-first-personal-finance-europe",
+        "description": "Património e orçamento (EUR–CHF). Financiado apenas por subscrições – sem anúncios, sem comissões de produtos, sem venda dos teus dados.",
+        "chars": 136,
+        "current": "Património e orçamento (EUR–CHF). Financiado apenas por subscrições – sem anúncios, sem comissões de produtos, sem venda dos teus dados.",
+        "current_chars": 136,
+        "claims": "L-312 PASS (v6)"
+      },
+      "ru": {
+        "url": "https://www.westara.io/ru/privacy-first-personal-finance-europe",
+        "description": "Капитал и бюджет (EUR–CHF). Финансируется только за счёт подписок – без рекламы, без комиссий за продукты, без продажи ваших данных.",
+        "chars": 132,
+        "current": "Капитал и бюджет (EUR–CHF). Финансируется только за счёт подписок – без рекламы, без комиссий за продукты, без продажи ваших данных.",
+        "current_chars": 132,
+        "claims": "L-312 PASS (v6)"
+      }
     }
   }
 }

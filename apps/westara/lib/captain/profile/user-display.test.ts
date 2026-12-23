@@ -4,6 +4,7 @@ import {
   captainInitials,
   captainInitialsFromDisplayName,
   resolveCaptainDisplayName,
+  storedCaptainDisplayName,
 } from "@/lib/captain/profile/user-display";
 
 describe("resolveCaptainDisplayName", () => {
@@ -35,6 +36,27 @@ describe("resolveCaptainDisplayName", () => {
         email: "max.a.beispiel@example.net",
       }),
     ).toBe("Max A Beispiel");
+  });
+});
+
+describe("an account without a name", () => {
+  it("shows the email label in menus, never the marker", () => {
+    expect(
+      resolveCaptainDisplayName({
+        displayName: "You",
+        email: "max.a.beispiel@example.net",
+      }),
+    ).toBe("Max A Beispiel");
+    expect(captainInitials("max.a.beispiel@example.net", "You")).toBe("MA");
+  });
+
+  it("stores and greets with the marker, never with the mailbox", () => {
+    expect(storedCaptainDisplayName({ displayName: null, name: " " })).toBe(
+      "You",
+    );
+    expect(storedCaptainDisplayName({ displayName: "You", name: "Ada" })).toBe(
+      "Ada",
+    );
   });
 });
 

@@ -19,6 +19,7 @@ import { type ReactNode, useState } from "react";
 import { AccountCashBalanceChart } from "@/components/captain/accounts/account-cash-balance-chart";
 import { AccountEndwertLines } from "@/components/captain/accounts/account-endwert-lines";
 import { AccountHubLoanPrincipal } from "@/components/captain/accounts/account-hub-loan-principal";
+import { AccountHubMissingBalance } from "@/components/captain/accounts/account-hub-missing-balance";
 import { HubOverviewStat } from "@/components/captain/accounts/account-hub-overview-stat";
 import { AccountHubTreasurySection } from "@/components/captain/accounts/account-hub-treasury-section";
 import { AccountMergeSheet } from "@/components/captain/accounts/account-merge-sheet";
@@ -166,7 +167,7 @@ type AccountDetailSheetProps = {
   /** SSR AIS snapshot — gold Bank verbinden must not wait on a client fetch. */
   initialAis?: BankAisPlatformStatus | null;
   /** After a manual Kredit Restschuld save — replace the open row. */
-  onLoanPrincipalSaved?: (account: AccountSettingsRow) => void;
+  onAccountUpdated?: (account: AccountSettingsRow) => void;
   siblingAccounts?: readonly AccountSettingsRow[];
   openMerges?: readonly AccountMergeOpenBatch[];
   onOpenMergesChanged?: () => void;
@@ -183,7 +184,7 @@ export function AccountDetailSheet({
   loanById,
   onOpenAccount,
   initialAis = null,
-  onLoanPrincipalSaved,
+  onAccountUpdated,
   siblingAccounts = [],
   openMerges = [],
   onOpenMergesChanged,
@@ -524,7 +525,13 @@ export function AccountDetailSheet({
                     key={account.id}
                     account={account}
                     portfolioBase={baseCode}
-                    onSaved={(next) => onLoanPrincipalSaved?.(next)}
+                    onSaved={(next) => onAccountUpdated?.(next)}
+                  />
+                ) : account.balanceMissing ? (
+                  <AccountHubMissingBalance
+                    key={account.id}
+                    account={account}
+                    onSaved={(next) => onAccountUpdated?.(next)}
                   />
                 ) : showFxMissing ? (
                   <p className="captain-type-meta font-normal text-muted-foreground">
@@ -556,7 +563,8 @@ export function AccountDetailSheet({
                 )}
               </div>
               {isCashAccountType(account.accountType) &&
-              chrome.showCashChart ? (
+              chrome.showCashChart &&
+              !account.balanceMissing ? (
                 <AccountCashBalanceChart
                   accountId={account.id}
                   currency={cashChartSeed.currency}

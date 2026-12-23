@@ -31,36 +31,6 @@ export function isSilentEmailSignInError(code: string): boolean {
   return SILENT_EMAIL_SIGN_IN_ERRORS.has(code);
 }
 
-/**
- * Split one translated sentence so the masked address can sit on its own line.
- * The address stays where the locale put `{maskedEmail}`. Punctuation that
- * touches the address stays on that line. This does not join string fragments.
- */
-export function splitMagicSentAroundEmail(
-  text: string,
-  email: string | null | undefined,
-): { before: string; email: string | null; punct: string; after: string } {
-  if (!email) return { before: text, email: null, punct: "", after: "" };
-  const index = text.indexOf(email);
-  if (index < 0) return { before: text, email: null, punct: "", after: "" };
-  const before = text.slice(0, index).trimEnd();
-  const rest = text.slice(index + email.length);
-  const punct = /^[.,;:!?)]*/.exec(rest)?.[0] ?? "";
-  const after = rest.slice(punct.length).trimStart();
-  return { before, email, punct, after };
-}
-
-/** First character of the local part, then a fixed mask, then the domain. */
-export function maskAuthEmail(email: string): string {
-  const trimmed = email.trim().toLowerCase();
-  const at = trimmed.lastIndexOf("@");
-  if (at <= 0 || at === trimmed.length - 1) return "•••";
-  const local = trimmed.slice(0, at);
-  const domain = trimmed.slice(at + 1);
-  const first = local[0] ?? "•";
-  return `${first}•••@${domain}`;
-}
-
 /** Append the forgot-password flag to an already-safe callback path. */
 export function withForgotPasswordCallback(
   callbackPath: string | null | undefined,
@@ -69,6 +39,18 @@ export function withForgotPasswordCallback(
   const url = new URL(safe, "https://placeholder.invalid");
   url.searchParams.set(FORGOT_PASSWORD_QUERY, "1");
   return `${url.pathname}${url.search}${url.hash}`;
+}
+
+/** The person asked for a link in order to set a password. */
+export function isSetPasswordCallback(callbackPath: string): boolean {
+  const { searchParams } = new URL(
+    safeAuthCallbackPath(callbackPath),
+    "https://placeholder.invalid",
+  );
+  return (
+    searchParams.get(FORGOT_PASSWORD_QUERY) === "1" ||
+    searchParams.get(PROFILE_PASSWORD_QUERY) === "1"
+  );
 }
 
 export function profilePasswordSettingsHref(): string {

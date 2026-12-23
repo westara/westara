@@ -1,0 +1,93 @@
+# Production self-hosted stack: Postgres 16, one-shot database preparation,
+# Westara web app, and built-in job scheduler.
+#
+# Quickstart: see README.md and docs/self-hosting.md.
+# Generate secrets in `.env` next to this file, then run:
+#
+#   docker compose up -d
+#
+# To build from source instead of pulling a release image, run:
+#   docker compose -f packaging/start9/docker-compose.image.yml up --build -d
+
+name: westara
+
+x-westara: &westara
+  image: ${WESTARA_IMAGE:-ghcr.io/westara/westara:1}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: westara_owner
+      POSTGRES_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?missing — see docs/self-hosting.md}
+      POSTGRES_DB: westara
+    volumes:
+      - westara_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U westara_owner -d westara"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  prepare-db:
+    <<: *westara
+    command: ["node", "scripts/prepare-self-host-db.mjs"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: &database
+      DATABASE_URL: postgresql://captain_app:${CAPTAIN_APP_PASSWORD:?missing — see docs/self-hosting.md}@postgres:5432/westara
+      DATABASE_URL_UNPOOLED: postgresql://westara_owner:${POSTGRES_OWNER_PASSWORD:?missing — see docs/self-hosting.md}@postgres:5432/westara
+    healthcheck:
+      disable: true
+
+  app:
+    <<: *westara
+    command: ["node", "apps/westara/server.js"]
+    restart: unless-stopped
+    depends_on:
+      prepare-db:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${WESTARA_PORT:-3003}:3003"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *database
+      DEPLOYMENT_MODE: sovereign
+      NEXTAUTH_URL: ${WESTARA_URL:-http://localhost:3003}
+      AUTH_URL: ${WESTARA_URL:-http://localhost:3003}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?missing — see docs/self-hosting.md}
+      AUTH_SECRET: ${NEXTAUTH_SECRET:?missing — see docs/self-hosting.md}
+      CRON_SECRET: ${CRON_SECRET:?missing — see docs/self-hosting.md}
+      INTEGRATION_SECRETS_KEY: ${INTEGRATION_SECRETS_KEY:?missing — see docs/self-hosting.md}
+      BOOK_SECRETS_KEY: ${BOOK_SECRETS_KEY:?missing — see docs/self-hosting.md}
+      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-false}
+      AI_ENABLED_BY_DEFAULT: ${AI_ENABLED_BY_DEFAULT:-false}
+      INTERNAL_CRON_ENABLED: ${INTERNAL_CRON_ENABLED:-true}
+      TZ: ${TZ:-Europe/Berlin}
+
+  cron:
+    <<: *westara
+    command: ["node", "scripts/run-internal-cron.mjs"]
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_started
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DEPLOYMENT_MODE: sovereign
+      CRON_SECRET: ${CRON_SECRET:?missing — see docs/self-hosting.md}
+      INTERNAL_CRON_ENABLED: ${INTERNAL_CRON_ENABLED:-true}
+      INTERNAL_CRON_BASE_URL: http://app:3003
+      TZ: ${TZ:-Europe/Berlin}
+    healthcheck:
+      disable: true
+
+volumes:
+  westara_pg:

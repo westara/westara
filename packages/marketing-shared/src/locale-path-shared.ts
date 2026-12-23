@@ -8,9 +8,11 @@
 
 import {
   CAPTAIN_LOCALE_QUERY_PARAM,
+  MARKETING_LOCALE_COOKIE,
   MARKETING_LOCALES,
   type MarketingLocale,
   parseMarketingLocale,
+  pickMarketingLocaleFromAcceptLanguage,
 } from "./locale-shared";
 import { MARKETING_PATHS, type MarketingPageId } from "./paths-shared";
 
@@ -203,6 +205,69 @@ export function marketingLocaleRewritePath(pathname: string): string | null {
   return splitMarketingLocalePath(pathname).path;
 }
 
+/** Bare paths with no translated twin, or that only forward to another page. */
+const FIXED_LANGUAGE_PATHS: readonly string[] = [
+  MARKETING_PATHS.netWorthTrackerEurope,
+];
+const FORWARD_ONLY_PREFIX = "/e/";
+
+/** Search and link-preview robots always get the URL they asked for. */
+const ROBOT_UA_RE =
+  /bot\b|bot\/|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse/i;
+
+export type MarketingVisitorLocaleInput = {
+  pathname: string;
+  /** The language this person picked, or carried over from the app. */
+  cookieLocale?: string | null;
+  acceptLanguage?: string | null;
+  userAgent?: string | null;
+};
+
+/**
+ * Where a visitor who opens an English URL should land.
+ *
+ * Only the bare (English) URL is open to this: it is also x-default. A URL
+ * with a language in it is a clear request and stays. A picked language beats
+ * the browser language. Returns null when the visitor is already right.
+ */
+export function marketingVisitorLocalePath(
+  input: MarketingVisitorLocaleInput,
+): string | null {
+  const path = normalizePathname(input.pathname);
+  if (marketingLocalePrefix(path)) return null;
+  if (isStaticMarketingHref(path) || path === "/api") return null;
+  if (path.startsWith(FORWARD_ONLY_PREFIX)) return null;
+  if (FIXED_LANGUAGE_PATHS.includes(path)) return null;
+  if (ROBOT_UA_RE.test(input.userAgent ?? "")) return null;
+  const locale =
+    parseMarketingLocale(input.cookieLocale) ??
+    pickMarketingLocaleFromAcceptLanguage(input.acceptLanguage);
+  if (!locale || locale === "en") return null;
+  return marketingPublicPath(path, locale);
+}
+
+/** `?locale=` or `/en/…`: the language someone asked for by name. */
+export function marketingRequestedLocale(
+  pathname: string,
+  search: URLSearchParams,
+): MarketingLocale | null {
+  return (
+    parseMarketingLocale(search.get(CAPTAIN_LOCALE_QUERY_PARAM)) ??
+    (marketingLocalePrefix(pathname) === "en" ? "en" : null)
+  );
+}
+
+/**
+ * Pre-paint fallback for in-app browsers that send `Accept-Language: en` on a
+ * phone set to another language. Same rules as `marketingVisitorLocalePath`:
+ * a picked language wins, and links inside the site are never moved.
+ */
+export function buildMarketingLocaleBootstrapScriptSource(): string {
+  const codes = MARKETING_LOCALES.join("|");
+  const fixed = JSON.stringify(FIXED_LANGUAGE_PATHS);
+  return `(function(){try{var p=location.pathname.replace(/\\/+$/,"")||"/";if(document.documentElement.lang!=="en"||/^\\/(${codes})(\\/|$)/.test(p)||${fixed}.indexOf(p)>-1)return;if(/(?:^|; )${MARKETING_LOCALE_COOKIE}=(${codes})\\b/i.test(document.cookie))return;if(document.referrer&&new URL(document.referrer).origin===location.origin)return;var list=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||""];for(var i=0;i<list.length;i++){var tag=String(list[i]||"").toLowerCase().split(/[-_]/)[0];if(!/^(${codes})$/.test(tag))continue;if(tag!=="en")location.replace("/"+tag+(p==="/"?"":p)+location.search+location.hash);return}}catch(e){}})();`;
+}
+
 function isStaticMarketingHref(path: string): boolean {
   const bare = path.split(/[?#]/)[0] ?? path;
   if (STATIC_PATH_PREFIXES.some((prefix) => bare.startsWith(prefix))) {
@@ -224,7 +289,13 @@ export function prefixMarketingHtmlHrefs(
   return html.replace(
     /\b(href|action)=(["'])(\/[^"']*)\2/g,
     (full, attr: string, quote: string, value: string) => {
-      if (value.startsWith("//") || isStaticMarketingHref(value)) return full;
+      const bareValue = value.split(/[?#]/)[0] ?? value;
+      if (
+        value.startsWith("//") ||
+        isStaticMarketingHref(value) ||
+        FIXED_LANGUAGE_PATHS.includes(bareValue)
+      )
+        return full;
       const next = marketingPublicPath(value, parsed);
       return `${attr}=${quote}${next}${quote}`;
     },

@@ -1,17 +1,27 @@
 "use client";
 
-import { AlertCircle, HandCoins } from "lucide-react";
+import { HandCoins, Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { BudgetStatementCheckBadge } from "@/components/captain/budget/budget-statement-check-badge";
 import { CaptainInfoTip } from "@/components/captain/captain-info-tip";
 import { CaptainImportDropzone } from "@/components/captain/import/captain-import-dropzone";
 import { BankCsvFormatGuidePanel } from "@/components/captain/intelligence/bank-csv-format-guide-panel";
+import { BankCsvReadProblemPanel } from "@/components/captain/intelligence/bank-csv-read-problem-panel";
 import { ProfileSubsectionLabel } from "@/components/captain/profile-section-card";
 import { Badge } from "@/components/ui/badge";
-import { FormattedDate } from "@/components/ui/formatted-amount";
+import {
+  FormattedAmount,
+  FormattedDate,
+} from "@/components/ui/formatted-amount";
 import type { BankCsvImportView } from "@/hooks/use-bank-csv-import";
-import { formatDate, formatEur } from "@/lib/captain/core/formatters";
+import { formatBankImportStatementAmount } from "@/lib/captain/budget/bank-import-auto-stichtag-shared";
+import {
+  formatDate,
+  formatDateDayLongMonth,
+} from "@/lib/captain/core/formatters";
 import { cn } from "@/lib/utils";
+
+const LEFT_OUT_REASONS = ["unread", "pending", "otherList"] as const;
 
 type BankCsvUploadPanelProps = {
   imp: BankCsvImportView;
@@ -37,6 +47,12 @@ export function BankCsvUploadPanel({
     ? formatDate(rangeEnd, imp.formatLocale)
     : null;
 
+  const printed = imp.printedBalance;
+  const counts = imp.parseSummary?.leftOut;
+  const leftOut = LEFT_OUT_REASONS.map(
+    (reason) => [reason, counts?.[reason] ?? 0] as const,
+  ).filter(([, count]) => count > 0);
+
   return (
     <>
       <div
@@ -53,7 +69,34 @@ export function BankCsvUploadPanel({
           </ProfileSubsectionLabel>
         ) : null}
 
-        {imp.result ? null : (
+        {imp.result || imp.readProblems ? null : imp.isParsingFile ||
+          imp.loading ? (
+          <div
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+            data-testid="bank-import-preview-loading"
+            className="rounded-xl border border-border/60 bg-card/40 px-4 py-8 text-center sm:px-6 sm:py-10"
+          >
+            <div
+              className="mx-auto mb-3.5 flex size-11 items-center justify-center rounded-2xl border border-[var(--captain-gold)]/40 bg-[var(--captain-gold)]/10 text-[var(--captain-gold)]"
+              aria-hidden
+            >
+              <Loader2 className="size-5 animate-spin motion-reduce:animate-none" />
+            </div>
+            <p className="text-sm font-medium text-foreground">
+              {imp.loadingMessage || copy.loading.openingPreview}
+            </p>
+            <p className="mt-1 captain-type-meta text-muted-foreground">
+              {copy.loading.processingInBrowser}
+            </p>
+            <div className="mx-auto mt-5 max-w-md space-y-2" aria-hidden>
+              <div className="h-3 w-full animate-pulse rounded bg-muted/50 motion-reduce:animate-none" />
+              <div className="h-3 w-4/5 animate-pulse rounded bg-muted/40 motion-reduce:animate-none" />
+              <div className="h-3 w-3/5 animate-pulse rounded bg-muted/30 motion-reduce:animate-none" />
+            </div>
+          </div>
+        ) : (
           <CaptainImportDropzone
             aria-label={copy.uploadAria}
             subtitleId="bank-import-dropzone-hint"
@@ -80,56 +123,30 @@ export function BankCsvUploadPanel({
               <BankCsvFormatGuidePanel
                 sampleCsvLabel={copy.sampleCsv}
                 supportedFormatsLinkLabel={copy.supportedFormatsLink}
+                guide={copy.fileGuide}
               />
             }
           />
         )}
       </div>
 
-      {imp.parseError && (
-        <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4">
-          <div className="flex items-start gap-3">
-            <AlertCircle
-              className="mt-0.5 size-4 shrink-0 text-destructive"
-              aria-hidden
-            />
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="text-sm font-medium text-destructive">
-                {copy.parseErrorTitle}
-              </div>
-              <p className="captain-type-meta text-muted-foreground text-pretty">
-                {imp.parseError}
-              </p>
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    imp.setParseError(null);
-                    imp.openFilePicker();
-                  }}
-                  className="captain-type-meta captain-focus-ring captain-touch rounded-sm font-medium text-destructive underline-offset-2 hover:underline"
-                >
-                  {copy.camt.tryAnotherFile}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {imp.readProblems ? (
+        <BankCsvReadProblemPanel
+          problems={imp.readProblems}
+          copy={copy}
+          onChooseOther={inModal ? undefined : imp.openFilePicker}
+          onDropFiles={(files) => void imp.handleFiles(files)}
+        />
+      ) : null}
 
-      {imp.parseSummary && !imp.parseError && (
+      {imp.parseSummary && !imp.readProblems && (
         <div
           className={cn(
             "captain-whisper-enter rounded-xl border border-border/60 bg-card/40",
             "px-3 py-2.5 sm:px-4 sm:py-3",
           )}
         >
-          <div
-            className={cn(
-              "flex flex-wrap items-center gap-x-3 gap-y-2",
-              inModal && "gap-x-5",
-            )}
-          >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <div className="inline-flex items-center gap-2">
               <Badge
                 variant="outline"
@@ -148,40 +165,63 @@ export function BankCsvUploadPanel({
                 />
               )}
             </div>
-
-            <span className="text-sm font-medium tabular-nums text-foreground">
-              {imp.parseSummary.txCount}
+            <span className="text-[0.9375rem] font-semibold tabular-nums text-foreground">
+              {copy.summary.bookings(imp.parseSummary.txCount)}
             </span>
             {rangeStartLabel && rangeEndLabel ? (
-              <span className="inline-flex items-baseline gap-2 whitespace-nowrap text-sm text-foreground">
+              <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap text-sm text-muted-foreground sm:ml-auto">
                 <FormattedDate text={rangeStartLabel} />
                 {rangeStart !== rangeEnd ? (
                   <>
-                    <span className="text-muted-foreground">–</span>
+                    <span>–</span>
                     <FormattedDate text={rangeEndLabel} />
                   </>
                 ) : null}
               </span>
             ) : null}
-
-            <div className="ml-auto flex flex-wrap items-center justify-end gap-3 text-sm">
-              <span className="font-mono font-medium tabular-nums text-[var(--captain-gold)]">
-                {formatEur(
-                  imp.parseSummary.totalIncomeEur,
-                  false,
-                  imp.formatLocale,
-                )}
-              </span>
-              <span className="text-[var(--captain-gold)]/20">|</span>
-              <span className="font-mono font-medium tabular-nums text-[var(--captain-crimson)]">
-                {formatEur(
-                  imp.parseSummary.totalExpenseEur,
-                  false,
-                  imp.formatLocale,
-                )}
-              </span>
-            </div>
           </div>
+
+          <dl className="mt-2.5 divide-y divide-border/40 border-t border-border/40">
+            <SummaryRow
+              label={copy.importResult.income}
+              amount={formatBankImportStatementAmount(
+                imp.parseSummary.totalIncomeEur,
+                imp.formatLocale,
+              )}
+            />
+            <SummaryRow
+              label={copy.importResult.expense}
+              amount={formatBankImportStatementAmount(
+                imp.parseSummary.totalExpenseEur,
+                imp.formatLocale,
+              )}
+            />
+            {printed ? (
+              <SummaryRow
+                label={copy.statementCheck.printedLabel}
+                detail={copy.statementCheck.printedOn(
+                  formatDateDayLongMonth(printed.asOfDate, imp.formatLocale),
+                )}
+                amount={formatBankImportStatementAmount(
+                  printed.amount,
+                  imp.formatLocale,
+                )}
+                negative={printed.amount < 0}
+                testId="bank-import-printed-balance"
+              />
+            ) : null}
+          </dl>
+
+          {leftOut.length > 0 ? (
+            <ul
+              className="mt-2 list-none space-y-0.5 captain-type-meta text-muted-foreground text-pretty"
+              data-testid="bank-import-left-out"
+            >
+              {leftOut.map(([reason, count]) => (
+                <li key={reason}>{copy.leftOut(reason, count)}</li>
+              ))}
+            </ul>
+          ) : null}
 
           {(imp.effectiveIntegrity ?? imp.parseSummary.integrity).status ===
           "gap" ? (
@@ -190,44 +230,6 @@ export function BankCsvUploadPanel({
                 integrity={imp.effectiveIntegrity ?? imp.parseSummary.integrity}
                 onlyGap
               />
-            </div>
-          ) : imp.parseSummary.integrity.status === "unknown" &&
-            imp.parseSummary.integrity.reason !== "multi_statement" &&
-            imp.rows.length > 0 ? (
-            <div className="mt-3 space-y-2 border-t border-border/40 pt-3">
-              <div className="grid gap-2 sm:grid-cols-2">
-                <label className="space-y-1 captain-type-meta text-muted-foreground">
-                  <span>{copy.statementCheck.openingLabel}</span>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={imp.manualOpening}
-                    onChange={(e) => imp.setManualOpening(e.target.value)}
-                    placeholder={imp.balancePlaceholder}
-                    className="captain-touch flex h-9 w-full rounded-md border border-border/60 bg-background px-2 dark:bg-[var(--surface-2)] font-mono text-sm tabular-nums text-foreground"
-                    aria-label={copy.statementCheck.openingLabel}
-                    autoComplete="off"
-                    spellCheck={false}
-                  />
-                </label>
-                <label className="space-y-1 captain-type-meta text-muted-foreground">
-                  <span>{copy.statementCheck.closingLabel}</span>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={imp.manualClosing}
-                    onChange={(e) => imp.setManualClosing(e.target.value)}
-                    placeholder={imp.balancePlaceholder}
-                    className="captain-touch flex h-9 w-full rounded-md border border-border/60 bg-background px-2 dark:bg-[var(--surface-2)] font-mono text-sm tabular-nums text-foreground"
-                    aria-label={copy.statementCheck.closingLabel}
-                    autoComplete="off"
-                    spellCheck={false}
-                  />
-                </label>
-                <p className="captain-type-meta text-muted-foreground sm:col-span-2">
-                  {copy.statementCheck.manualBalancesHint}
-                </p>
-              </div>
             </div>
           ) : null}
 
@@ -239,5 +241,41 @@ export function BankCsvUploadPanel({
         </div>
       )}
     </>
+  );
+}
+
+function SummaryRow({
+  label,
+  detail,
+  amount,
+  negative = false,
+  testId,
+}: {
+  label: string;
+  detail?: string;
+  amount: string;
+  negative?: boolean;
+  testId?: string;
+}) {
+  return (
+    <div
+      className="flex items-center justify-between gap-4 py-2.5"
+      data-testid={testId}
+    >
+      <dt className="min-w-0 text-[0.9375rem] text-muted-foreground">
+        {label}
+        {detail ? (
+          <span className="block captain-type-meta">{detail}</span>
+        ) : null}
+      </dt>
+      <dd
+        className={cn(
+          "shrink-0 font-mono text-base font-medium tabular-nums",
+          negative ? "text-[var(--captain-crimson)]" : "text-foreground",
+        )}
+      >
+        <FormattedAmount text={amount} />
+      </dd>
+    </div>
   );
 }

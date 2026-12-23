@@ -19,6 +19,7 @@ import {
   type StatementFormFields,
   type StatementSheetTab,
   type StatementSheetTarget,
+  statementMoneyText,
   statementSheetFieldIds,
 } from "@/components/captain/fleet/statement-sheet-shared";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ import {
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { isStatementBookDepot } from "@/lib/captain/accounts/accounts-settings-shared";
 import { formatDate, formatMoney } from "@/lib/captain/core/formatters";
+import { parseGermanMoneyInput } from "@/lib/captain/core/number-input-shared";
 import type { FleetAccount } from "@/lib/captain/fleet/fleet-shared";
 import {
   createStatementEntry,
@@ -124,9 +126,7 @@ export function StatementSheet({
     line?.quantity != null ? String(line.quantity) : "",
   );
   const [nav, setNav] = useState(line?.nav != null ? String(line.nav) : "");
-  const [cost, setCost] = useState(
-    line?.costBasisNative != null ? String(line.costBasisNative) : "",
-  );
+  const [cost, setCost] = useState(statementMoneyText(line?.costBasisNative));
   const [cadence, setCadence] = useState<StatementCadence>(
     line?.cadence ?? "monthly",
   );
@@ -137,7 +137,7 @@ export function StatementSheet({
   const [sharesTouched, setSharesTouched] = useState(false);
   const [costTouched, setCostTouched] = useState(false);
   const [value, setValue] = useState(
-    line?.kind === "fund" ? String(line.valueNative) : "",
+    line?.kind === "fund" ? statementMoneyText(line.valueNative) : "",
   );
   const [asOf, setAsOf] = useState(
     line?.kind === "sleeve"
@@ -172,7 +172,9 @@ export function StatementSheet({
       ? shareCount * sharePrice
       : null;
   const displayValue =
-    creating && !valueTouched && product != null ? String(product) : value;
+    creating && !valueTouched && product != null
+      ? statementMoneyText(product)
+      : value;
 
   const marksWithDeltas = statementMarksWithDeltas(marks);
   const latestMark = marksWithDeltas[0] ?? null;
@@ -183,7 +185,7 @@ export function StatementSheet({
     );
     setValue(
       line?.kind === "fund"
-        ? String(fundStand?.valueNative ?? line.valueNative)
+        ? statementMoneyText(fundStand?.valueNative ?? line.valueNative)
         : "",
     );
     setValueTouched(false);
@@ -194,7 +196,7 @@ export function StatementSheet({
 
   function openEditReportEditor(mark: StatementMarkPoint) {
     setAsOf(mark.asOf);
-    setValue(String(mark.valueNative));
+    setValue(statementMoneyText(mark.valueNative));
     setValueTouched(true);
     setLastSavedAsOf(null);
     setError(null);
@@ -268,7 +270,7 @@ export function StatementSheet({
     }
 
     const costTrimmed = cost.trim();
-    const costTotal = parseStatementDecimal(costTrimmed);
+    const costTotal = parseGermanMoneyInput(costTrimmed);
     if (costTrimmed && (costTotal == null || !(costTotal > 0))) {
       setBusy(false);
       if (line) setTab("details");
@@ -304,11 +306,19 @@ export function StatementSheet({
       line?.kind === "sleeve" && asFund
         ? (latestMark?.valueNative ?? line.valueNative)
         : null;
-    const parsedAmount = parseStatementDecimal(displayValue);
-    const amount = parsedAmount ?? fallbackAmount;
+    // Only an empty field falls back. An unreadable entry is an error.
+    const typedValue = displayValue.trim() !== "";
+    const amount = typedValue
+      ? parseGermanMoneyInput(displayValue)
+      : fallbackAmount;
     if (amount == null || !(amount > 0)) {
       setBusy(false);
-      if (line) setTab("reports");
+      if (line) {
+        setTab("reports");
+        if (typedValue && reportEditor.kind === "closed") {
+          setReportEditor({ kind: "new" });
+        }
+      }
       setError(t("statement.value"));
       return;
     }

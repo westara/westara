@@ -1,4 +1,8 @@
-import { LEGAL_FOOTER_LABELS } from "@/lib/captain/legal/legal-footer-labels-shared";
+import {
+  isOssSourceLinkEnabled,
+  LEGAL_FOOTER_LABELS,
+  WESTARA_SOURCE_CODE_URL,
+} from "@/lib/captain/legal/legal-footer-labels-shared";
 import { getClientLegalHrefsWithHandoff } from "@/lib/deployment/legal-hrefs-client";
 import { type CaptainLocale, normalizeCaptainLocale } from "@/lib/i18n/config";
 
@@ -58,6 +62,15 @@ export function StandaloneLegalLinks({
       label: joinDistinct(labels.map((l) => l.imprint)),
       testId: "standalone-legal-imprint",
     },
+    ...(isOssSourceLinkEnabled()
+      ? [
+          {
+            href: WESTARA_SOURCE_CODE_URL,
+            label: joinDistinct(labels.map((l) => l.sourceCode)),
+            testId: "standalone-legal-source-code",
+          },
+        ]
+      : []),
   ] as const;
 
   return (

@@ -13,7 +13,7 @@ import {
 import { revalidateCaptainProfileCaches } from "@/lib/captain/profile/invalidate-profile-caches";
 import type { CaptainProfile } from "@/lib/captain/profile/profile-shared";
 import { isValidIanaTimezone } from "@/lib/captain/profile/timezone-shared";
-import { resolveCaptainDisplayName } from "@/lib/captain/profile/user-display";
+import { storedCaptainDisplayName } from "@/lib/captain/profile/user-display";
 import {
   type CaptainTheme,
   getAlertEmailEnabled,
@@ -86,10 +86,9 @@ async function _getCaptainDisplayIdentityImpl(
 
   return {
     email: userRow.email,
-    displayName: resolveCaptainDisplayName({
+    displayName: storedCaptainDisplayName({
       displayName: profileRow?.displayName,
       name: userRow.name,
-      email: userRow.email,
     }),
     baseCurrency: profileRow?.baseCurrency ?? "EUR",
   };
@@ -161,10 +160,9 @@ async function _getCaptainProfileImpl(userId: string): Promise<CaptainProfile> {
     throw new Error("PROFILE_NOT_FOUND");
   }
 
-  const displayName = resolveCaptainDisplayName({
+  const displayName = storedCaptainDisplayName({
     displayName: profileRow?.displayName,
     name: userRow.name,
-    email: userRow.email,
   });
 
   return {

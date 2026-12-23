@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-
+import { parseCamt } from "@/lib/captain/ai/bank-camt-parsers-shared";
 import {
   bankBookingCategorizeText,
   bankBookingHashDescription,
@@ -15,6 +15,11 @@ import {
   parseBankBookingPayee,
   resolveBankBookingDisplay,
 } from "@/lib/captain/budget/bank-booking-identity-shared";
+import {
+  cashWithdrawalClusterNeedle,
+  isCashWithdrawalBookingText,
+  isCashWithdrawalSplitSource,
+} from "@/lib/captain/budget/budget-cash-withdrawal-shared";
 
 describe("isPaymentRailName", () => {
   it("flags international acquirers and DE card rails", () => {
@@ -241,12 +246,28 @@ describe("resolveBankBookingDisplay", () => {
     });
     expect(deutscheBank.payee).toMatch(/Geldautomat/);
 
-    const commerzbank = resolveBankBookingDisplay({
+    const bareKartenverfuegung = resolveBankBookingDisplay({
       counterpart: "Commerzbank",
       purpose: "Karte 4921",
       bookingType: "Kartenverfügung",
     });
-    expect(commerzbank.payee).toMatch(/Kartenverfügung/);
+    expect(bareKartenverfuegung.payee).not.toMatch(/Kartenverfügung/);
+
+    const posdWithAtmLabel = resolveBankBookingDisplay({
+      counterpart: "DZ BANK AG",
+      purpose: "Diamond Barbershop//Frankfurt am/DE/0",
+      bookingType: "Geldautomat",
+      bankTxCode: "POSD",
+    });
+    expect(posdWithAtmLabel.payee).not.toMatch(/Geldautomat/);
+
+    const cwdlKartenverfuegung = resolveBankBookingDisplay({
+      counterpart: "Commerzbank",
+      purpose: "Karte 4921",
+      bookingType: "Kartenverfügung",
+      bankTxCode: "CWDL",
+    });
+    expect(cwdlKartenverfuegung.payee).toMatch(/Cash withdrawal/);
   });
 
   it("shows the ATM purpose, not the bank name twice", () => {
@@ -523,5 +544,93 @@ describe("cardProcessorViaLabel", () => {
         bankPayee: null,
       }),
     ).toBeNull();
+  });
+});
+
+describe("CAMT POSD regressions (card 353796101)", () => {
+  it("falls back to Ustrd merchant for DZ BANK AG POSD, avoids cash_spent/ATM, and de-duplicates UltmtCdtr/Ustrd payee", () => {
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.052.001.08">
+  <BkToCstmrAcctRpt>
+    <Rpt>
+      <Acct><Id><IBAN>DE00500105175407324931</IBAN></Id></Acct>
+      <Ntry>
+        <Amt Ccy="EUR">7.00</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <BookgDt><Dt>2026-12-21</Dt></BookgDt>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>CCRD</Cd><SubFmlyCd>POSD</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <RltdPties><Cdtr><Pty><Nm>DZ BANK AG</Nm></Pty></Cdtr></RltdPties>
+          <RmtInf><Ustrd>SUMUP .MUSTERCAFE/MAINZ/DE/0 19.12.2026 / 16:34 OrtszeitECTL M2TANCV3 50000001/000001/1/1001 REF 429146</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+        <AddtlNtryInf>Kartenverfügung</AddtlNtryInf>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">9.40</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <BookgDt><Dt>2026-12-07</Dt></BookgDt>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>CCRD</Cd><SubFmlyCd>POSD</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <RltdPties><Cdtr><Pty><Nm>DZ BANK AG</Nm></Pty></Cdtr></RltdPties>
+          <RmtInf><Ustrd>PAYPAL-.ESPRESSO BAR/FRANKFURT/DE/0 04.12.2026 / 09:33 OrtszeitCICC/FPIN 72269069 50000001/000001/1/1001 REF 874389</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+        <AddtlNtryInf>Kartenverfügung</AddtlNtryInf>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">15.95</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <BookgDt><Dt>2026-12-03</Dt></BookgDt>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>CCRD</Cd><SubFmlyCd>POSD</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <RltdPties><Cdtr><Pty><Nm>DZ BANK AG</Nm></Pty></Cdtr></RltdPties>
+          <RmtInf><Ustrd>Baeckerei Muster</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+        <AddtlNtryInf>Kartenverfügung</AddtlNtryInf>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">18.00</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <BookgDt><Dt>2026-12-14</Dt></BookgDt>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>CCRD</Cd><SubFmlyCd>POSD</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <RltdPties>
+            <Cdtr><Pty><Nm>DZ BANK AG</Nm></Pty></Cdtr>
+            <UltmtCdtr><Pty><Nm>Hot-Seat enjoy the gam//Heidelberg/DE/0</Nm></Pty></UltmtCdtr>
+          </RltdPties>
+          <RmtInf><Ustrd>Hot-Seat enjoy the gam/Heidelberg/DE/0 11.12.2026 / 14:46 OrtszeitECTL/NPIN 99999999 50000001/000002/3/1002 REF 103927</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+        <AddtlNtryInf>Kartenverfügung</AddtlNtryInf>
+      </Ntry>
+    </Rpt>
+  </BkToCstmrAcctRpt>
+</Document>`;
+    const parsed = parseCamt(xml);
+    expect(parsed.transactions).toHaveLength(4);
+    const [sumup, paypal, plainPosd, hotSeat] = parsed.transactions;
+
+    // (a) DZ BANK AG creditor falls back to merchant in Ustrd (never DZ BANK AG / Unknown)
+    expect(parseBankBookingPayee(sumup?.description).title).toBe("Mustercafe");
+    expect(parseBankBookingPayee(paypal?.description).title).toBe(
+      "Espresso Bar",
+    );
+    expect(parseBankBookingPayee(plainPosd?.description).title).toBe(
+      "Baeckerei Muster",
+    );
+
+    // (b) POSD card payments are never ATM / cash_spent split sources
+    for (const tx of parsed.transactions) {
+      expect(cashWithdrawalClusterNeedle(tx.description)).toBeNull();
+      expect(isCashWithdrawalBookingText(tx.description)).toBe(false);
+      expect(isCashWithdrawalSplitSource(tx.description)).toBe(false);
+    }
+    expect(isCashWithdrawalSplitSource("Geldautomat", "PMNT/CCRD/POSD")).toBe(
+      false,
+    );
+
+    // (c) UltmtCdtr + Ustrd payee is not doubled
+    const hs = parseBankBookingPayee(hotSeat?.description);
+    expect(hs.title).toBe("Hot-Seat enjoy the gam");
+    expect(hs.memo).not.toMatch(/^Hot-Seat enjoy the gam/i);
+    expect(hs.memo).toMatch(/^Heidelberg\/DE\/0/);
   });
 });

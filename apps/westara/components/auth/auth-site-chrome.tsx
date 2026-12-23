@@ -8,7 +8,6 @@ import { type ReactNode, useState } from "react";
 import {
   AuthFlowBackground,
   type AuthFlowBackgroundProps,
-  AuthFlowUtilities,
 } from "@/components/auth/auth-flow-shell";
 import { AuthMarketingSiteFooter } from "@/components/auth/auth-marketing-site-footer";
 import { CaptainMark } from "@/components/captain/captain-mark";
@@ -28,7 +27,6 @@ import { MARKETING_PRIMARY_CTA_CLASS } from "@/lib/captain/auth/marketing-layout
 import {
   captainAuthBrandHomeHref,
   captainAuthPublicNavHref,
-  resolveAuthConversionBrandHref,
 } from "@/lib/captain/core/pwa-display-shared";
 import { marketingSurfaceClassName } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
@@ -46,56 +44,6 @@ type NavLink = {
   active: boolean;
 };
 
-/** Login / sign-up / verify: conversion stage (product hero + form; no full site chrome). */
-function isAuthConversionPage(page: AuthSitePage) {
-  return (
-    page === "login" ||
-    page === "sign-up" ||
-    page === "verify" ||
-    page === "notes"
-  );
-}
-
-/**
- * Cal-style minimal chrome for login / sign-up / verify-email:
- * brand mark + Westara (top-left home) · locale + theme (top-right).
- * No Product/Plans/Help nav, no competing header CTAs, no site footer
- * (Privacy · Imprint live under the form).
- *
- * Login brand panel is slogan-only — the Kranich lives only here so we never
- * double the mark. Mobile uses this same compact lockup (panel is hidden).
- */
-function AuthConversionChrome({ siteHomeHref }: { siteHomeHref?: string }) {
-  const auth = useAuthCopy();
-  const brandHref = resolveAuthConversionBrandHref({
-    standalone: useCaptainStandaloneDisplay(),
-    siteHomeHref,
-  });
-
-  return (
-    <div className="auth-conversion-chrome">
-      <Link
-        href={brandHref}
-        className="auth-conversion-chrome-brand captain-touch"
-      >
-        <CaptainMark
-          size={44}
-          framed={false}
-          className="auth-conversion-chrome-mark shrink-0"
-          title={auth.site.brandName}
-          priority
-        />
-        <span className="auth-conversion-chrome-name" translate="no">
-          {auth.site.brandName}
-        </span>
-      </Link>
-      <div className="auth-conversion-chrome-utils">
-        <AuthFlowUtilities compact />
-      </div>
-    </div>
-  );
-}
-
 /**
  * Public product header — layout parity with marketing-web `SiteHeader`:
  * Mobile:  [mark · name?] …………… [theme] [menu]
@@ -107,7 +55,6 @@ export function AuthSiteHeader({
 }: AuthSiteHeaderProps) {
   const auth = useAuthCopy();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const hidePlansNav = isAuthConversionPage(activePage);
   const standalone = useCaptainStandaloneDisplay();
   const brandHref = captainAuthBrandHomeHref(standalone);
 
@@ -119,15 +66,11 @@ export function AuthSiteHeader({
           label: auth.site.product,
           active: activePage === "welcome",
         },
-        ...(hidePlansNav
-          ? []
-          : [
-              {
-                href: captainAuthPublicNavHref(false, "/plans"),
-                label: auth.site.plans,
-                active: activePage === "plans",
-              } satisfies NavLink,
-            ]),
+        {
+          href: captainAuthPublicNavHref(false, "/plans"),
+          label: auth.site.plans,
+          active: activePage === "plans",
+        },
         {
           href: captainAuthPublicNavHref(false, "/help"),
           label: auth.site.help,
@@ -327,15 +270,10 @@ type AuthMarketingPageShellProps = {
   children: ReactNode;
   activePage: AuthSitePage;
   showSignUp?: boolean;
-  /**
-   * Welcome/plans: softer atmosphere wash. Conversion trio (login/sign-up/verify)
-   * already uses brand-panel atmosphere only — this prop is ignored there.
-   */
+  /** Softer atmosphere wash behind the page. */
   mutedBackground?: boolean;
   /** Env-resolved operator for the company plate (server pages pass this). */
   legalOperator?: MarketingLegalOperator;
-  /** Server-resolved public home — PWA login stays on /login?source=pwa. */
-  siteHomeHref?: string;
   className?: string;
 };
 
@@ -345,53 +283,34 @@ export function AuthMarketingPageShell({
   showSignUp = true,
   mutedBackground = false,
   legalOperator,
-  siteHomeHref,
   className,
 }: AuthMarketingPageShellProps) {
-  const isAuthStage = isAuthConversionPage(activePage);
-  /** Clean Light atmosphere outside conversion split (welcome/plans/help). */
-  const showPageAtmosphere = !isAuthStage;
   /**
    * Welcome: hero-only keylight so lower acts own stage contrast.
    * Plans/help: full soft wash (or muted when requested).
    */
-  const backgroundProps: AuthFlowBackgroundProps | null = showPageAtmosphere
-    ? mutedBackground
-      ? { className: "auth-flow-atmosphere--muted" }
-      : activePage === "welcome"
-        ? { className: "auth-flow-atmosphere--hero-only" }
-        : {}
-    : null;
+  const backgroundProps: AuthFlowBackgroundProps = mutedBackground
+    ? { className: "auth-flow-atmosphere--muted" }
+    : activePage === "welcome"
+      ? { className: "auth-flow-atmosphere--hero-only" }
+      : {};
 
   return (
     <div
       className={cn(
         marketingSurfaceClassName,
         "relative flex min-h-screen flex-col overflow-x-hidden bg-background",
-        /* Login/sign-up: lock to viewport — no page scroll from header+footer stack */
-        isAuthStage && "h-dvh max-h-dvh min-h-0 overflow-hidden",
       )}
     >
-      {backgroundProps ? <AuthFlowBackground {...backgroundProps} /> : null}
-      {isAuthStage ? (
-        <AuthConversionChrome siteHomeHref={siteHomeHref} />
-      ) : (
-        <AuthSiteHeader activePage={activePage} showSignUp={showSignUp} />
-      )}
+      <AuthFlowBackground {...backgroundProps} />
+      <AuthSiteHeader activePage={activePage} showSignUp={showSignUp} />
       <main
         id="main-content"
-        className={cn(
-          "relative z-10 flex flex-1 flex-col",
-          isAuthStage && "min-h-0 overflow-hidden",
-          className,
-        )}
+        className={cn("relative z-10 flex flex-1 flex-col", className)}
       >
         {children}
       </main>
-      {/* Tall site footer fights the split layout — legal lives under the form on auth. */}
-      {isAuthStage ? null : (
-        <AuthSiteFooter activePage={activePage} legalOperator={legalOperator} />
-      )}
+      <AuthSiteFooter activePage={activePage} legalOperator={legalOperator} />
     </div>
   );
 }

@@ -27,15 +27,15 @@ import { applyAllBudgetRulesToImportRows } from "@/lib/captain/ai/bank-csv-autop
 import {
   findFailedBankStatementBatchFiles,
   mergeBankStatementParses,
-  selectBankCsvUploadFile,
+  readBankStatementFile,
   selectBankCsvUploadFiles,
 } from "@/lib/captain/ai/bank-csv-import-session-shared";
 import { bankCsvSaveFiltersReducer } from "@/lib/captain/ai/bank-csv-import-ui-shared";
+import type { ParseBankCsvResult } from "@/lib/captain/ai/bank-csv-parsers";
 import {
-  parseBankCsv,
-  parseCamt,
-  parseCamtZip,
-} from "@/lib/captain/ai/bank-csv-parsers";
+  type BankCsvReadProblem,
+  bankCsvReadProblem,
+} from "@/lib/captain/ai/bank-csv-read-problem-shared";
 import {
   BANK_CSV_MAX_IMPORT_ROWS,
   type BankCsvAnalyzeResult,
@@ -50,9 +50,8 @@ import {
   summarizeBankCsvRows,
   withBankCsvSlotMatchText,
 } from "@/lib/captain/ai/bank-csv-shared";
-import { detectImportFileLaneFromFile } from "@/lib/captain/import/import-lane-sniff-shared";
-import { decodeImportedFileBuffer } from "@/lib/captain/import/import-text-encoding-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
+import { CAPTAIN_TOAST_ID } from "@/lib/captain/toast/captain-toast-shared";
 import { logger } from "@/lib/logger";
 import { withBusy } from "@/lib/react/with-busy-shared";
 
@@ -97,7 +96,7 @@ export function useBankCsvImportAnalyze(input: {
     setBudgetRescue,
     setLoading,
     setLoadingMessage,
-    setParseError,
+    setReadProblems,
     setSourceFileName,
     setIsParsingFile,
     setParseSummary,
@@ -176,6 +175,7 @@ export function useBankCsvImportAnalyze(input: {
             ? copy.toasts.supercharged
             : copy.toasts.localCategoriesReady,
           {
+            id: CAPTAIN_TOAST_ID.bankImportUnsaved,
             description: [
               grokFinished
                 ? copy.toasts.superchargedDescription
@@ -299,7 +299,7 @@ export function useBankCsvImportAnalyze(input: {
         setRememberedPayees(new Set(stamped.rememberedTokens));
       }
       setLoadingMessage(copy.loading.refiningGrok);
-      setParseError(null);
+      setReadProblems(null);
       setIsParsingFile(false);
 
       const controller = new AbortController();
@@ -427,55 +427,32 @@ export function useBankCsvImportAnalyze(input: {
       setIsParsingFile,
       setLoading,
       setLoadingMessage,
-      setParseError,
+      setReadProblems,
       setRememberedPayees,
       toastCaptainError,
     ],
   );
 
-  const analyzeFile = useCallback(
-    async (text: string, deeper = false) => {
-      setLoadingMessage(copy.loading.readingCsv);
-      setIsParsingFile(false);
-      await withBusy(setLoading, async () => {
-        try {
-          const parsed = parseBankCsv(text);
-          if (parsed.transactions.length === 0) {
-            const msg =
-              parsed.errors[0] ?? copy.toasts.noTransactionsDescription;
-            setParseError(msg);
-            toast.error(copy.toasts.noTransactionsTitle, {
-              description: msg,
-            });
-            return;
-          }
-          await analyzeFromParsed(parsed, deeper);
-        } catch (err) {
-          toast.error(
-            err instanceof Error ? err.message : copy.toasts.analysisFailed,
-          );
-        }
-        // analyzeFromParsed clears loading on success; empty/error still need
-        // message/parsing flags cleared here.
-        setLoadingMessage(null);
-        setIsParsingFile(false);
-      });
-    },
-    [
-      analyzeFromParsed,
-      copy,
-      setIsParsingFile,
-      setLoading,
-      setLoadingMessage,
-      setParseError,
-    ],
-  );
+  /** The sheet explains the problem in place, so there is no toast on top. */
+  function showReadProblems(problems: readonly BankCsvReadProblem[]) {
+    setResult(null);
+    setRows([]);
+    setParseSummary(null);
+    setReadProblems(problems);
+    setIsParsingFile(false);
+    setLoading(false);
+    setLoadingMessage(null);
+  }
 
-  /** Several statement files in one drop: merged, one analyze, one run. */
-  async function handleFileBatch(batch: File[]) {
-    setSourceFileName(`${batch[0]?.name ?? ""} +${batch.length - 1}`);
-    void loadImportRules(true);
-    setParseError(null);
+  /** One file or several: merged into one parse, one analyze, one run. */
+  async function handleFiles(files: Iterable<File>) {
+    const picked = Array.from(files);
+    const first = picked[0];
+    if (!first) return;
+    const batch = selectBankCsvUploadFiles(picked);
+    const lead = batch[0];
+
+    setReadProblems(null);
     setParseSummary(null);
     setLabelEdited(false);
     setLabelDraft("");
@@ -492,241 +469,63 @@ export function useBankCsvImportAnalyze(input: {
     setRuleAppliedRowIds(new Set());
     setLastRuleApplySnapshot(null);
     setRememberedPayees(new Set());
+
+    if (!lead) {
+      setSourceFileName(first.name);
+      showReadProblems([bankCsvReadProblem("wrong_type", first.name)]);
+      return;
+    }
+    setSourceFileName(
+      batch.length > 1 ? `${lead.name} +${batch.length - 1}` : lead.name,
+    );
+    void loadImportRules(true);
     setIsParsingFile(true);
     setLoading(true);
-    setLoadingMessage(copy.loading.parsing);
+    setLoadingMessage(
+      batch.length > 1
+        ? copy.loading.parsing
+        : lead.name.toLowerCase().endsWith(".zip")
+          ? copy.loading.unzippingCamt
+          : copy.loading.readingCsv,
+    );
+
+    const parsedFiles: ParseBankCsvResult[] = [];
+    for (const file of batch) {
+      const read = await readBankStatementFile(file);
+      if (read.problem) {
+        showReadProblems([read.problem]);
+        return;
+      }
+      parsedFiles.push(read.parsed);
+    }
+    const failed = findFailedBankStatementBatchFiles(batch, parsedFiles);
+    if (failed.length > 0) {
+      showReadProblems(failed);
+      return;
+    }
+    const merged = mergeBankStatementParses(parsedFiles);
+    if (merged.transactions.length === 0) {
+      showReadProblems([bankCsvReadProblem("no_rows", lead.name)]);
+      return;
+    }
+
+    setParseSummary(
+      buildBankStatementSummary(merged.format, merged.transactions, {
+        statement: merged.statement,
+        multiStatement: merged.multiStatement,
+        leftOut: merged,
+        printedBalance: merged.printedBalance,
+      }),
+    );
+    setIsParsingFile(false);
+    setLoadingMessage(copy.loading.categorizing);
     try {
-      const parsedFiles: ReturnType<typeof parseBankCsv>[] = [];
-      for (const file of batch) {
-        try {
-          if ((await detectImportFileLaneFromFile(file)) === "portfolio") {
-            throw new Error(copy.toasts.brokerActivityFile);
-          }
-          const lower = file.name.toLowerCase();
-          const buffer = await file.arrayBuffer();
-          if (lower.endsWith(".zip")) {
-            parsedFiles.push(parseCamtZip(new Uint8Array(buffer)));
-          } else if (lower.endsWith(".xml")) {
-            parsedFiles.push(parseCamt(decodeImportedFileBuffer(buffer)));
-          } else {
-            parsedFiles.push(
-              parseBankCsv(decodeImportedFileBuffer(buffer).slice(0, 256_000)),
-            );
-          }
-        } catch (err) {
-          const reason =
-            err instanceof Error ? err.message : copy.camt.corruptedFile;
-          throw new Error(`${file.name}: ${reason}`);
-        }
-      }
-      const merged = mergeBankStatementParses(parsedFiles);
-      if (merged.transactions.length === 0) {
-        const msg = merged.errors[0] ?? copy.toasts.noTransactionsDescription;
-        setParseError(msg);
-        toast.error(copy.toasts.noTransactionsTitle, { description: msg });
-        clearBatchBusy();
-        return;
-      }
-      const failedFiles = findFailedBankStatementBatchFiles(batch, parsedFiles);
-      if (failedFiles.length > 0) {
-        const msg = failedFiles.map((f) => `${f.name}: ${f.error}`).join("\n");
-        setParseError(msg);
-        toast.error(copy.toasts.noTransactionsTitle, { description: msg });
-        clearBatchBusy();
-        return;
-      }
-      setParseSummary(
-        buildBankStatementSummary(merged.format, merged.transactions, {
-          statement: merged.statement,
-          multiStatement: merged.multiStatement,
-        }),
-      );
-      setLoadingMessage(copy.loading.categorizing);
       await analyzeFromParsed(merged);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : copy.camt.corruptedFile;
-      setParseError(msg);
-      toast.error(copy.toasts.analysisFailed, { description: msg });
-      clearBatchBusy();
-    }
-  }
-
-  function clearBatchBusy() {
-    setIsParsingFile(false);
-    setLoading(false);
-    setLoadingMessage(null);
-  }
-
-  async function handleFiles(files: FileList | File[]) {
-    const batch = selectBankCsvUploadFiles(files);
-    if (batch.length > 1) {
-      await handleFileBatch(batch);
-      return;
-    }
-    const file = selectBankCsvUploadFile(files);
-    if (!file) {
-      toast.error(copy.toasts.uploadCsv);
-      return;
-    }
-    setSourceFileName(file.name);
-
-    const lower = file.name.toLowerCase();
-    const isCamtFile = lower.endsWith(".zip") || lower.endsWith(".xml");
-    void loadImportRules(true);
-
-    // Reset previous states for new import
-    setParseError(null);
-    setParseSummary(null);
-    setLabelEdited(false);
-    setLabelDraft("");
-    setAccountEdited(false);
-    setAccountDraft("");
-    setPreferExistingAccount(false);
-    setManualOpening("");
-    setManualClosing("");
-    setLoadingMessage(null);
-    setImportTruncated(null);
-    setImpactSettled({
-      key: "",
-      analysis: null,
-      error: false,
-      existing: null,
-    });
-    setSaveFilters((s) =>
-      bankCsvSaveFiltersReducer(s, { type: "reset_table_chrome" }),
-    );
-    setRuleAppliedRowIds(new Set());
-    setLastRuleApplySnapshot(null);
-    setRememberedPayees(new Set());
-
-    const clearBusy = () => {
-      setIsParsingFile(false);
+      logger.error("bank_csv.analyze_failed", { err });
+      toastCaptainError(copy.toasts.analysisFailed, err);
       setLoading(false);
       setLoadingMessage(null);
-    };
-
-    if ((await detectImportFileLaneFromFile(file)) === "portfolio") {
-      const msg = copy.toasts.brokerActivityFile;
-      setParseError(msg);
-      toast.error(msg);
-      return;
-    }
-
-    try {
-      if (isCamtFile) {
-        setIsParsingFile(true);
-        setLoading(true);
-        setLoadingMessage(
-          lower.endsWith(".zip")
-            ? copy.loading.unzippingCamt
-            : copy.loading.parsing,
-        );
-
-        const reader = new FileReader();
-        reader.onerror = () => {
-          const msg = copy.camt.corruptedFile;
-          setParseError(msg);
-          toast.error(copy.toasts.noTransactionsTitle, { description: msg });
-          clearBusy();
-        };
-        reader.onload = async () => {
-          let parsedResult: ReturnType<typeof parseCamt>;
-          try {
-            const buffer = reader.result as ArrayBuffer;
-            if (lower.endsWith(".zip")) {
-              setLoadingMessage(copy.loading.parsing);
-              parsedResult = parseCamtZip(new Uint8Array(buffer));
-            } else {
-              parsedResult = parseCamt(decodeImportedFileBuffer(buffer));
-            }
-          } catch {
-            const msg = copy.camt.corruptedFile;
-            setParseError(msg);
-            toast.error(copy.toasts.noTransactionsTitle, { description: msg });
-            clearBusy();
-            return;
-          }
-
-          if (parsedResult.transactions.length === 0) {
-            const msg =
-              parsedResult.errors[0] ?? copy.camt.noTransactionsFallback;
-            setParseError(msg);
-            toast.error(copy.toasts.noTransactionsTitle, { description: msg });
-            clearBusy();
-            return;
-          }
-
-          // Immediate premium summary from raw parse (before AI categorization)
-          // Includes Statement check (opening + txs = closing) when CAMT balances exist.
-          const summary = buildBankStatementSummary(
-            parsedResult.format,
-            parsedResult.transactions,
-            {
-              statement: parsedResult.statement,
-              multiStatement: parsedResult.multiStatement,
-            },
-          );
-          setParseSummary(summary);
-
-          setIsParsingFile(false);
-          setLoadingMessage(copy.loading.categorizing);
-
-          try {
-            await analyzeFromParsed(parsedResult);
-          } catch {
-            clearBusy();
-          }
-        };
-
-        if (lower.endsWith(".zip")) {
-          reader.readAsArrayBuffer(file);
-        } else {
-          reader.readAsArrayBuffer(file);
-        }
-        return;
-      }
-
-      // CSV / TXT — fast path
-      setLoading(true);
-      setLoadingMessage(copy.loading.readingCsv);
-
-      const reader = new FileReader();
-      reader.onerror = () => {
-        const msg = copy.camt.corruptedFile;
-        setParseError(msg);
-        toast.error(copy.toasts.analysisFailed);
-        clearBusy();
-      };
-      reader.onload = () => {
-        try {
-          const text = decodeImportedFileBuffer(reader.result as ArrayBuffer);
-          const sample = text.slice(0, 256_000);
-          // Build lightweight summary for CSV too (Statement check → unknown without balances)
-          const quickParsed = parseBankCsv(sample);
-          if (quickParsed.transactions.length > 0) {
-            const summary = buildBankStatementSummary(
-              quickParsed.format,
-              quickParsed.transactions,
-              {
-                statement: quickParsed.statement,
-                multiStatement: quickParsed.multiStatement,
-              },
-            );
-            setParseSummary(summary);
-          }
-          setLoadingMessage(copy.loading.categorizing);
-          void analyzeFile(sample);
-        } catch {
-          toast.error(copy.toasts.analysisFailed);
-          clearBusy();
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    } catch (_e) {
-      const msg = copy.camt.corruptedFile;
-      setParseError(msg);
-      toast.error(copy.toasts.analysisFailed);
-      clearBusy();
     }
   }
 

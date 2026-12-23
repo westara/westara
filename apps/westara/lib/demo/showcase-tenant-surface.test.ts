@@ -15,9 +15,8 @@ describe("showcase surface", () => {
       (row) => row.quoteMode === "statement" && row.assetClass === "other",
     );
     expect(funds.map((row) => row.name).sort()).toEqual([
-      "DWS Vermögensbildungsfonds I",
-      "Deka-Fonds",
-      "Fondak",
+      "Nordstern Weltfonds",
+      "Rheinland Balance Fonds",
     ]);
     expect(funds.every((row) => row.valueCents > 0)).toBe(true);
   });
@@ -27,7 +26,6 @@ describe("showcase surface", () => {
       "Notgroschen",
       "Urlaub & Auto",
       "Eigenkapital Wohnung",
-      "Sparbuch Paul",
     ]);
     for (const goal of plan.goals) {
       const ending =

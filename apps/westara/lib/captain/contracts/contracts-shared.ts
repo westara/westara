@@ -323,6 +323,9 @@ export function contractDropsLinkedLoanOnKindChange(input: {
  * Scanner / captain writes. `scan` may only create `suggested`.
  * Paused / ended never auto-revive.
  */
+/** Most suggestions one confirm may carry. */
+export const CONTRACT_CONFIRM_MAX = 200;
+
 export type ContractTransitionVia = "confirm" | "reject" | "captain" | "scan";
 
 export function canTransitionContractStatus(

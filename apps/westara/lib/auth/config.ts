@@ -13,12 +13,23 @@ import {
   buildAuthEmailText,
 } from "@/lib/auth/auth-email-copy-shared";
 import { resolveAuthEmailLocale } from "@/lib/auth/auth-email-locale";
-import { lookupAuthEmailGreetingName } from "@/lib/auth/auth-email-recipient";
-import { setAuthFlowError } from "@/lib/auth/auth-request-context";
+import { lookupAuthEmailRecipient } from "@/lib/auth/auth-email-recipient";
+import {
+  peekAuthEmailLink,
+  setAuthFlowError,
+} from "@/lib/auth/auth-request-context";
 import { shouldRunSignInSideEffects } from "@/lib/auth/auth-signin-side-effects-shared";
 import { bootstrapNewCaptainAccount } from "@/lib/auth/bootstrap-new-captain-account";
 import { CAPTAIN_SESSION_JWT_MAX_AGE_SEC } from "@/lib/auth/captain-session-shared";
 import { verifyCaptainCredentials } from "@/lib/auth/credentials";
+import {
+  dropUnprovenPassword,
+  invitationCodeFromEmailLink,
+} from "@/lib/auth/email-link-account";
+import {
+  emailLinkPurpose,
+  serializeEmailLinkSignup,
+} from "@/lib/auth/email-link-handoff-shared";
 import { emailMagicLinkRegisterGate } from "@/lib/auth/email-magic-link-register-gate-shared";
 import {
   equalizeMagicLinkNeutralTiming,
@@ -26,11 +37,18 @@ import {
   nextAuthApiBase,
   resolveEmailVerificationRequest,
 } from "@/lib/auth/email-magic-link-request-shared";
-import { resolvePublicEmailAssetOrigin } from "@/lib/auth/email-provider-shared";
+import {
+  resolvePublicEmailAssetOrigin,
+  shouldBypassOutboundEmailForE2e,
+} from "@/lib/auth/email-provider-shared";
+import { fireWelcomeE0AfterVerify } from "@/lib/auth/email-verification";
 import { EMAIL_LINK_SENT_REDIRECT } from "@/lib/auth/forgot-password-shared";
 import { touchUserLastSeen } from "@/lib/auth/last-seen";
 import { buildMagicLinkConfirmUrl } from "@/lib/auth/magic-link";
-import { readNextAuthCallbackPath } from "@/lib/auth/nextauth-callback-cookie";
+import {
+  readEmailLinkCallbackPath,
+  readNextAuthCallbackPath,
+} from "@/lib/auth/nextauth-callback-cookie";
 import {
   OAUTH_ATTRIBUTION_COOKIE,
   parseOauthAttributionCookieValue,
@@ -69,6 +87,7 @@ import {
 import { TURNSTILE_ACTIONS } from "@/lib/auth/turnstile-shared";
 import { displayNameFromSessionUpdate } from "@/lib/captain/profile/display-name-chrome-shared";
 import { ensureCaptainProfileShellSafe } from "@/lib/captain/profile/ensure-captain-profile";
+import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
 import { withServiceDb } from "@/lib/db";
 import { getAuthDb } from "@/lib/db/auth-db";
 import {
@@ -301,15 +320,31 @@ function buildAuthOptions(): NextAuthOptions {
 
           // Email clients (iCloud, Outlook) prefetch direct callback URLs and burn
           // one-time tokens. Link to a confirm page; only the button hits the callback.
-          const confirmUrl = buildMagicLinkConfirmUrl(url);
+          // The recipient lookup only shapes the letter. The screen shows the
+          // same "check your inbox" for a known and an unknown address.
+          const recipient = await lookupAuthEmailRecipient(identifier);
+          const purpose = emailLinkPurpose({
+            accountExists: recipient.exists,
+            linkUrl: url,
+          });
+          const signup = peekAuthEmailLink()?.signup;
+          const locale = await resolveAuthEmailLocale();
+          const confirmUrl = buildMagicLinkConfirmUrl(url, {
+            locale,
+            ...(purpose === "sign-up"
+              ? {
+                  newAccount: true,
+                  signup: signup ? serializeEmailLinkSignup(signup) : "",
+                }
+              : {}),
+          });
 
           if (process.env.NODE_ENV === "development") {
             logger.debug("auth.magic_link.dev", { email: identifier });
           }
 
           if (isResendConfigured()) {
-            const locale = await resolveAuthEmailLocale();
-            const copy = authMagicLinkEmailCopy(locale);
+            const copy = authMagicLinkEmailCopy(locale, purpose);
             const introHtml = applyAuthMailAddress(
               copy.introHtml,
               identifier,
@@ -320,9 +355,8 @@ function buildAuthOptions(): NextAuthOptions {
               identifier,
               "text",
             );
-            const greetingName = await lookupAuthEmailGreetingName(identifier);
-            const greeting = greetingName
-              ? authEmailGreeting(locale, greetingName)
+            const greeting = recipient.name
+              ? authEmailGreeting(locale, recipient.name)
               : "";
             const footer = await resolveEmailLegalFooter({ locale });
             const assetOrigin = resolvePublicEmailAssetOrigin({
@@ -361,7 +395,18 @@ function buildAuthOptions(): NextAuthOptions {
               setAuthFlowError("EmailSignin");
               throw new Error("Failed to send sign-in email");
             }
-            logger.info("auth.magic_link.sent", { email: identifier });
+            logger.info("auth.magic_link.sent", {
+              email: identifier,
+              purpose,
+            });
+            return;
+          }
+
+          if (shouldBypassOutboundEmailForE2e(identifier)) {
+            logger.info("auth.magic_link.e2e_bypass", {
+              email: identifier,
+              purpose,
+            });
             return;
           }
 
@@ -376,6 +421,7 @@ function buildAuthOptions(): NextAuthOptions {
     events: {
       async createUser({ user }) {
         if (!user.id) return;
+        const emailLink = peekAuthEmailLink();
         const locale = toCaptainUiLocale(await resolveAuthEmailLocale());
         try {
           await bootstrapNewCaptainAccount(user.id, {
@@ -393,9 +439,11 @@ function buildAuthOptions(): NextAuthOptions {
 
         try {
           const store = await cookies();
-          const attribution = parseOauthAttributionCookieValue(
-            store.get(OAUTH_ATTRIBUTION_COOKIE)?.value,
-          );
+          const attribution =
+            emailLink?.signup?.attribution ??
+            parseOauthAttributionCookieValue(
+              store.get(OAUTH_ATTRIBUTION_COOKIE)?.value,
+            );
           if (attribution && user.id) {
             const { persistSignupAttribution } = await import(
               "@/lib/captain/auth/signup-attribution"
@@ -411,10 +459,14 @@ function buildAuthOptions(): NextAuthOptions {
         }
 
         try {
-          const { attributeReferralFromAuthCookies } = await import(
-            "@/lib/captain/referral/referral"
-          );
-          await attributeReferralFromAuthCookies(user.id);
+          const { attributeReferralFromAuthCookies, attributeReferralSignup } =
+            await import("@/lib/captain/referral/referral");
+          const invitationCode = invitationCodeFromEmailLink(emailLink);
+          if (invitationCode) {
+            await attributeReferralSignup(user.id, invitationCode);
+          } else {
+            await attributeReferralFromAuthCookies(user.id);
+          }
         } catch (error) {
           logger.error("auth.create_user.referral_failed", {
             userId: user.id,
@@ -434,6 +486,9 @@ function buildAuthOptions(): NextAuthOptions {
             error: error instanceof Error ? error.message : String(error),
           });
         }
+
+        // Opening the link confirmed the address, as the verify mail does.
+        if (emailLink && user.email) fireWelcomeE0AfterVerify(user.email);
       },
       /**
        * Single success counter for all providers (credentials + email magic link).
@@ -536,7 +591,7 @@ function buildAuthOptions(): NextAuthOptions {
                       .limit(1);
                     return row ?? null;
                   }),
-                  readNextAuthCallbackPath(),
+                  readEmailLinkCallbackPath(),
                   resolveRegistrationEnabled(),
                 ]);
               const inviteToken =
@@ -628,6 +683,8 @@ function buildAuthOptions(): NextAuthOptions {
                 if (callbackPath) params.set("callbackUrl", callbackPath);
                 return `/login?${params.toString()}`;
               }
+              // The token was just consumed: this is the mailbox owner.
+              await dropUnprovenPassword(normalized);
             }
           }
         }
@@ -802,9 +859,8 @@ function buildAuthOptions(): NextAuthOptions {
         }
         if (session.user && token.sub) {
           session.user.id = token.sub;
-          if (typeof token.name === "string") {
-            session.user.name = token.name;
-          }
+          // The "no name yet" marker is not a name to show or to address.
+          session.user.name = givenDisplayName(token.name) || null;
         }
         session.tokenVersion = normalizeJwtTokenVersion(token.tokenVersion);
         session.staffMfaVerified = token.staffMfaVerified === true;

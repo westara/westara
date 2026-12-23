@@ -22,6 +22,7 @@ import {
   OpsSheetMetaList,
   OpsSheetSummary,
 } from "@/components/ops/ops-detail-sheet";
+import { OpsSelect } from "@/components/ops/ops-select";
 import { OpsMetricChip } from "@/components/ops/ops-status";
 import {
   OpsTableEmptyRow,
@@ -142,7 +143,7 @@ export function OpsMarketingOffersPanel({ data, isLoading }: Props) {
               <Card
                 key={card.planId}
                 className={cn(
-                  "border-[var(--ops-border)]",
+                  "flex flex-col border-[var(--ops-border)]",
                   card.recommended &&
                     "border-[var(--ops-accent)]/35 shadow-[0_0_0_1px_color-mix(in_srgb,var(--ops-accent)_20%,transparent)]",
                 )}
@@ -160,7 +161,7 @@ export function OpsMarketingOffersPanel({ data, isLoading }: Props) {
                     ) : null}
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="flex flex-1 flex-col gap-3">
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="rounded-lg border border-[var(--ops-border)] p-2.5">
                       <p className="text-[var(--ops-muted)]">Members</p>
@@ -182,7 +183,7 @@ export function OpsMarketingOffersPanel({ data, isLoading }: Props) {
                       </li>
                     ))}
                   </ul>
-                  <div className="space-y-1.5 border-t border-[var(--ops-border)] pt-3 text-xs">
+                  <div className="mt-auto space-y-1.5 border-t border-[var(--ops-border)] pt-3 text-xs">
                     <p className="text-[var(--ops-muted)]">Display price</p>
                     <p className="font-medium">
                       {card.liveOffer?.displayPriceEn ??
@@ -201,7 +202,7 @@ export function OpsMarketingOffersPanel({ data, isLoading }: Props) {
                         label={`Offer: ${card.liveOffer.name}`}
                       />
                     ) : (
-                      <OpsMetricChip>Env fallback</OpsMetricChip>
+                      <OpsMetricChip>Default</OpsMetricChip>
                     )}
                   </div>
                 </CardContent>
@@ -291,7 +292,7 @@ export function OpsMarketingOffersPanel({ data, isLoading }: Props) {
                     />
                   </TableCell>
                   <TableCell data-label="Actions" className="text-right">
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap justify-end gap-2">
                       {canManage ? (
                         <Button
                           size="sm"
@@ -410,38 +411,33 @@ export function OpsMarketingOffersPanel({ data, isLoading }: Props) {
               />
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Plan">
-                <select
-                  className="captain-input h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              <Field label="Plan" htmlFor="offer-plan">
+                <OpsSelect<GtmPaidPlanId>
+                  id="offer-plan"
+                  className="w-full"
                   value={offerForm.planId}
-                  onChange={(e) =>
-                    setOfferForm((f) => ({
-                      ...f,
-                      planId: e.target.value as GtmPaidPlanId,
-                    }))
+                  onValueChange={(planId) =>
+                    setOfferForm((f) => ({ ...f, planId }))
                   }
-                >
-                  <option value="saas_pro">Solo</option>
-                  <option value="saas_family">Family</option>
-                </select>
+                  options={[
+                    { value: "saas_pro", label: "Solo" },
+                    { value: "saas_family", label: "Family" },
+                  ]}
+                />
               </Field>
-              <Field label="Interval">
-                <select
-                  className="captain-input h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              <Field label="Interval" htmlFor="offer-interval">
+                <OpsSelect<GtmOfferInterval>
+                  id="offer-interval"
+                  className="w-full"
                   value={offerForm.interval}
-                  onChange={(e) =>
-                    setOfferForm((f) => ({
-                      ...f,
-                      interval: e.target.value as GtmOfferInterval,
-                    }))
+                  onValueChange={(interval) =>
+                    setOfferForm((f) => ({ ...f, interval }))
                   }
-                >
-                  {GTM_OFFER_INTERVALS.map((i) => (
-                    <option key={i} value={i}>
-                      {i}
-                    </option>
-                  ))}
-                </select>
+                  options={GTM_OFFER_INTERVALS.map((i) => ({
+                    value: i,
+                    label: i,
+                  }))}
+                />
               </Field>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -563,24 +559,22 @@ export function OpsMarketingOffersPanel({ data, isLoading }: Props) {
               </Field>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
-              <Field label="Badge">
-                <select
-                  className="captain-input h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              <Field label="Badge" htmlFor="offer-badge">
+                <OpsSelect<GtmOfferBadge | "">
+                  id="offer-badge"
+                  className="w-full"
                   value={offerForm.badge}
-                  onChange={(e) =>
-                    setOfferForm((f) => ({
-                      ...f,
-                      badge: e.target.value as GtmOfferBadge | "",
-                    }))
+                  onValueChange={(badge) =>
+                    setOfferForm((f) => ({ ...f, badge }))
                   }
-                >
-                  <option value="">None</option>
-                  {GTM_OFFER_BADGES.map((b) => (
-                    <option key={b} value={b}>
-                      {offerBadgeLabel(b)}
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: "", label: "None" },
+                    ...GTM_OFFER_BADGES.map((b) => ({
+                      value: b,
+                      label: offerBadgeLabel(b) ?? b,
+                    })),
+                  ]}
+                />
               </Field>
               <Field label="Trial override" htmlFor="offer-trial">
                 <Input

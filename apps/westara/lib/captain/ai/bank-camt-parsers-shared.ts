@@ -554,10 +554,16 @@ function extractCamtTransactions(xml: string): ParsedBankTransaction[] {
       party ??
       (!looksLikeCamtBookingNoise(addtlTx) && remittance ? addtlTx : null);
     const purpose = remittance ?? (party ? null : addtlTx);
+    const bkTxCd = extractFirstTag(block, "BkTxCd");
+    const subFmlyCd = bkTxCd
+      ? (cleanCamtText(extractFirstTag(bkTxCd, "SubFmlyCd"))?.toUpperCase() ??
+        null)
+      : null;
     const resolved = resolveBankBookingDisplay({
       counterpart,
       purpose,
       bookingType: addtlNtry ?? (counterpart === addtlTx ? null : addtlTx),
+      bankTxCode: subFmlyCd,
     });
     // Pre-split persist key — first Ustrd only so joining remittance does not duplicate.
     const hashDescription = (
@@ -610,6 +616,7 @@ export function parseCamt(text: string): ParseBankCsvResult {
       delimiter: ",",
       statement: null,
       multiStatement: false,
+      issue: { code: "empty", columns: [] },
     };
   }
 
@@ -623,6 +630,7 @@ export function parseCamt(text: string): ParseBankCsvResult {
 
   let transactions: ParsedBankTransaction[] = [];
   const errors: string[] = [];
+  let corrupted = false;
   let statement: BankStatementMeta | null = null;
   let multiStatement = false;
 
@@ -655,6 +663,7 @@ export function parseCamt(text: string): ParseBankCsvResult {
     );
     statement = applyTxDateRangeToStatement(statement, transactions);
   } catch (e) {
+    corrupted = true;
     errors.push(`CAMT parse error: ${(e as Error).message}`);
   }
 
@@ -669,6 +678,9 @@ export function parseCamt(text: string): ParseBankCsvResult {
     delimiter: ",",
     statement,
     multiStatement,
+    ...(transactions.length === 0
+      ? { issue: { code: corrupted ? "corrupted" : "no_rows", columns: [] } }
+      : {}),
   };
 }
 
@@ -680,6 +692,7 @@ export function parseCamtZip(data: Uint8Array): ParseBankCsvResult {
     let format: BankCsvFormat = "camt052";
     const statements: BankStatementMeta[] = [];
     let multiStatement = false;
+    let issue: ParseBankCsvResult["issue"];
 
     for (const [fname, bytes] of Object.entries(unzipped)) {
       if (!/\.xml$/i.test(fname)) continue;
@@ -690,6 +703,7 @@ export function parseCamtZip(data: Uint8Array): ParseBankCsvResult {
       transactions.push(...res.transactions);
       if (res.multiStatement) multiStatement = true;
       if (res.statement) statements.push(res.statement);
+      issue ??= res.issue;
       if (res.errors.length) {
         errors.push(...res.errors.map((e) => `${fname}: ${e}`));
       }
@@ -716,6 +730,9 @@ export function parseCamtZip(data: Uint8Array): ParseBankCsvResult {
       delimiter: ",",
       statement: applyTxDateRangeToStatement(merged.statement, transactions),
       multiStatement: merged.multiAccount,
+      ...(transactions.length === 0
+        ? { issue: issue ?? { code: "no_table", columns: [] } }
+        : {}),
     };
   } catch (e) {
     return {
@@ -725,6 +742,7 @@ export function parseCamtZip(data: Uint8Array): ParseBankCsvResult {
       delimiter: ",",
       statement: null,
       multiStatement: false,
+      issue: { code: "corrupted", columns: [] },
     };
   }
 }

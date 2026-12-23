@@ -58,6 +58,6 @@ describe("isSovereignModeFlag", () => {
 describe("deploymentModeLabel", () => {
   it("returns stable human labels", () => {
     expect(deploymentModeLabel("saas")).toContain("SaaS");
-    expect(deploymentModeLabel("sovereign")).toContain("Sovereign");
+    expect(deploymentModeLabel("sovereign")).toBe("Sovereign (StartOS)");
   });
 });

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildOpsSupportReplyTemplate,
+  OPS_SUPPORT_REPLY_TEMPLATES,
   opsSupportComposerIntent,
   opsSupportReplyPreview,
+  resolveOpsSupportReplyLocale,
 } from "@/lib/ops/ops-support-composer-shared";
 
 describe("opsSupportComposerIntent", () => {
@@ -61,5 +64,29 @@ describe("opsSupportReplyPreview", () => {
     const long = "a".repeat(260);
     expect(opsSupportReplyPreview(long).endsWith("…")).toBe(true);
     expect(opsSupportReplyPreview(long).length).toBeLessThanOrEqual(240);
+  });
+});
+
+describe("ops support reply templates", () => {
+  it("resolves German locale variants to de and defaults everything else to en", () => {
+    expect(resolveOpsSupportReplyLocale("de")).toBe("de");
+    expect(resolveOpsSupportReplyLocale("de-DE")).toBe("de");
+    expect(resolveOpsSupportReplyLocale("DE_AT")).toBe("de");
+    expect(resolveOpsSupportReplyLocale("en")).toBe("en");
+    expect(resolveOpsSupportReplyLocale("fr")).toBe("en");
+    expect(resolveOpsSupportReplyLocale(null)).toBe("en");
+    expect(resolveOpsSupportReplyLocale(undefined)).toBe("en");
+  });
+
+  it("provides clean EN and DE copy for every template without PII or blocked terms", () => {
+    expect(OPS_SUPPORT_REPLY_TEMPLATES.length).toBeGreaterThanOrEqual(5);
+    for (const tpl of OPS_SUPPORT_REPLY_TEMPLATES) {
+      for (const locale of ["en", "de"] as const) {
+        const text = buildOpsSupportReplyTemplate(tpl.id, locale);
+        expect(text.trim().length).toBeGreaterThan(30);
+        expect(text).not.toMatch(/XBT\*/u);
+        expect(text).not.toMatch(/[A-Z]{2}\d{2}\s?[A-Z0-9]{4}/u);
+      }
+    }
   });
 });

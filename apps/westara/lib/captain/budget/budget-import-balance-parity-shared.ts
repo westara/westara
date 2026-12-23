@@ -24,6 +24,7 @@ export type ImportBalanceParityUnknownReason =
   | "multi_statement"
   | "currency_mismatch"
   | "not_manual_cash"
+  | "before_opening"
   | "later_bookings";
 
 export type ImportBalanceParityRow = {
@@ -134,6 +135,9 @@ export function computeImportBalanceParity(
   if (ccy && ccy !== "EUR") return unknown("currency_mismatch");
   if (!finite(input.closing)) return unknown("no_closing");
   if (!periodEnd) return unknown("no_period_end");
+  // The shown balance starts after this statement ended: an old closing says
+  // nothing about it.
+  if (openingAsOf && periodEnd < openingAsOf) return unknown("before_opening");
   if (!finite(input.westaraBalance)) return unknown("no_statement");
   // A booking after the statement end legitimately moves Westara past the bank.
   const latest = isoOrNull(input.latestBookingDate);
@@ -151,21 +155,28 @@ export function computeImportBalanceParity(
  * Delta (closing − what Westara shows, the statement convention) the stored
  * and shown statement check must turn into a gap, or null: the file check
  * stands. A parity gap wins. Without a comparison (unknown: a later booking,
- * no closing, …) rows this save dated on or before the cash opening are still
- * listed but provably outside the shown balance, so the check is a gap of
- * their signed net, never "balanced". A match keeps the file check: the
- * snapshot already holds those rows (backfill).
+ * …) rows this save dated on or before the cash opening are still listed but
+ * provably outside the shown balance, so the check is a gap of their signed
+ * net, never "balanced". A match keeps the file check: the snapshot already
+ * holds those rows (backfill).
+ *
+ * Two saves have no "balanced" to take back, only history to list: a file that
+ * could not be checked itself (no balances, several statements), and a
+ * statement that ended before the opening day.
  */
 export function importParityStatementGapDelta(
   parity:
-    | (Pick<ImportBalanceParityResult, "status" | "delta"> & {
+    | (Pick<ImportBalanceParityResult, "status" | "delta" | "reason"> & {
         beforeOpening?: ImportBalanceParityResult["beforeOpening"];
       })
     | null
     | undefined,
+  fileStatus: StatementIntegrityStatus | null | undefined,
 ): number | null {
   if (!parity) return null;
   if (parity.status === "gap") return roundStatementMoney(-parity.delta);
+  if (fileStatus == null || fileStatus === "unknown") return null;
+  if (parity.reason === "before_opening") return null;
   const before = parity.beforeOpening;
   if (
     parity.status === "unknown" &&
@@ -189,7 +200,7 @@ export function statementCheckAfterSave(
   file: { status: StatementIntegrityStatus; delta: number } | null | undefined,
   parity: Parameters<typeof importParityStatementGapDelta>[0],
 ): { status: StatementIntegrityStatus | null; delta: number } {
-  const gapDelta = importParityStatementGapDelta(parity);
+  const gapDelta = importParityStatementGapDelta(parity, file?.status);
   if (gapDelta != null) return { status: "gap", delta: gapDelta };
   return { status: file?.status ?? null, delta: file?.delta ?? 0 };
 }

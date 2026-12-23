@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Download, RefreshCw } from "lucide-react";
+import { Copy, Download, RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
@@ -17,8 +18,11 @@ import {
 import { OpsEmptyState } from "@/components/ops/ops-empty-state";
 import { OpsErrorCard } from "@/components/ops/ops-error-card";
 import { OpsPageHeader } from "@/components/ops/ops-page-header";
+import { OpsSelect } from "@/components/ops/ops-select";
 import { OpsMetricChip } from "@/components/ops/ops-status";
 import { OpsTableFrame } from "@/components/ops/ops-table-frame";
+import { copyOpsText } from "@/components/ops/staff-mfa-copy";
+import { opsTableRowShouldOpen } from "@/components/ops/tenant-search-ui-shared";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -60,6 +64,7 @@ import {
   OPS_CARD_CLASS,
   OPS_TOOLBAR_OUTLINE_LINK_CLASS,
 } from "@/lib/ops/ops-ui-shared";
+import { buildOpsTenantDetailPath } from "@/lib/ops/tenant-search-shared";
 import { cn } from "@/lib/utils";
 
 type OpsAuditViewerPanelProps = {
@@ -296,38 +301,40 @@ export function OpsAuditViewerPanel({
               replaceFilters(draft);
             }}
           >
-            <select
+            <OpsSelect
+              size="sm"
               value={draft.action}
-              onChange={(event) => {
+              onValueChange={(action) => {
                 setDraft((prev) => ({
                   ...prev,
-                  action: event.target.value,
+                  action,
                   actionCategory: "",
                 }));
               }}
-              className="h-9 max-w-[280px] rounded-md border border-[var(--ops-border)] bg-transparent px-3 text-sm text-[var(--ops-fg)]"
+              className="min-w-[12rem] max-w-[280px]"
               aria-label="Action filter"
-            >
-              <option value="">All actions</option>
-              {groupedActions.map((group) => (
-                <optgroup key={group.label} label={group.label}>
-                  {group.actions.map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-              {canViewCronAudit ? (
-                <optgroup label="Cron">
-                  {CRON_AUDIT_ACTIONS.map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null}
-            </select>
+              options={[{ value: "", label: "All actions" }]}
+              groups={[
+                ...groupedActions.map((group) => ({
+                  label: group.label,
+                  options: group.actions.map((name) => ({
+                    value: name,
+                    label: name,
+                  })),
+                })),
+                ...(canViewCronAudit
+                  ? [
+                      {
+                        label: "Cron",
+                        options: CRON_AUDIT_ACTIONS.map((name) => ({
+                          value: name,
+                          label: name,
+                        })),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
             <Input
               value={draft.actorEmail}
               onChange={(event) =>
@@ -373,6 +380,32 @@ export function OpsAuditViewerPanel({
             <Button type="submit" size="sm">
               Apply
             </Button>
+            {draft.action ||
+            draft.actionCategory ||
+            draft.actorEmail ||
+            draft.entityId ||
+            draft.from ||
+            draft.to ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  const cleared: OpsAuditFilters = {
+                    action: "",
+                    actionCategory: "",
+                    actorEmail: "",
+                    entityId: "",
+                    from: "",
+                    to: "",
+                  };
+                  setDraft(cleared);
+                  replaceFilters(cleared, { id: null });
+                }}
+              >
+                Clear
+              </Button>
+            ) : null}
           </form>
         </CardContent>
       </Card>
@@ -410,7 +443,22 @@ export function OpsAuditViewerPanel({
                 </TableHeader>
                 <TableBody>
                   {entries.map((row) => (
-                    <TableRow key={row.id}>
+                    <TableRow
+                      key={row.id}
+                      tabIndex={0}
+                      className="cursor-pointer"
+                      aria-label={`Open audit entry ${row.action}`}
+                      onClick={(event) => {
+                        if (!opsTableRowShouldOpen(event)) return;
+                        replaceFilters(activeFilters, { id: row.id });
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key !== "Enter" && event.key !== " ") return;
+                        if (!opsTableRowShouldOpen(event)) return;
+                        event.preventDefault();
+                        replaceFilters(activeFilters, { id: row.id });
+                      }}
+                    >
                       <TableCell
                         data-label="When"
                         className="text-sm text-[var(--ops-muted)]"
@@ -513,8 +561,36 @@ export function OpsAuditViewerPanel({
                 </OpsSheetMetaItem>
                 <OpsSheetMetaItem label="Target">
                   {detailData.entry.entityId ? (
-                    <span className="font-mono text-sm">
-                      {detailData.entry.entityId}
+                    <span className="inline-flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-sm">
+                        {detailData.entry.entityId}
+                      </span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 gap-1 px-2 text-xs text-[var(--ops-muted)] hover:text-[var(--ops-fg)]"
+                        onClick={() =>
+                          void copyOpsText(
+                            detailData.entry.entityId ?? "",
+                            "Target ID copied",
+                            "message",
+                          )
+                        }
+                      >
+                        <Copy className="size-3" aria-hidden />
+                        Copy
+                      </Button>
+                      {detailData.entry.action.startsWith("ops.tenant_") ? (
+                        <Link
+                          href={buildOpsTenantDetailPath(
+                            detailData.entry.entityId,
+                          )}
+                          className="captain-focus-ring text-xs font-medium text-[var(--ops-fg)] underline-offset-2 hover:underline"
+                        >
+                          Open tenant →
+                        </Link>
+                      ) : null}
                     </span>
                   ) : (
                     "—"

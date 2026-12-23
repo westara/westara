@@ -15,12 +15,19 @@ import {
   cancellationSubmitSchema,
   prepareCancellationSubmit,
 } from "@/lib/billing/contract-cancellation-shared";
+import { isSovereign } from "@/lib/deployment/mode";
 import { toCaptainUiLocale } from "@/lib/i18n/app-request-locale-shared";
 import { getClientIp } from "@/lib/request-ip";
 
 /** Public §312k declaration. Stripe runs only for the signed-in account. */
 export async function POST(request: Request) {
   const requestId = resolveRequestId(request);
+  if (isSovereign()) {
+    return jsonApiError(
+      { error: "Not found", code: "NOT_FOUND", requestId },
+      404,
+    );
+  }
   let json: unknown;
   try {
     json = await request.json();

@@ -242,7 +242,9 @@ export function OpsCockpitPanel() {
             attentionQueues={attentionQueues}
             earlyAccess={report.earlyAccess}
             tenants={report.tenants}
+            support={report.support}
             feedback={report.feedback}
+            contracts={report.contracts}
             hasPlatformSection={report.sections.platform}
           />
         </div>

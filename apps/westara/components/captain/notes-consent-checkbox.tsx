@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import { useCaptainTheme } from "@/hooks/use-captain-theme";
+import { useShowsWestaraLegal } from "@/hooks/use-deployment";
 import {
   notesCheckboxCopy,
   splitNotesCheckboxText,
@@ -46,6 +47,7 @@ export function NotesConsentCheckbox({
   const copy = notesCheckboxCopy(locale);
   const parts = splitNotesCheckboxText(copy.text, copy.linkLabel);
   const href = privacyHref ?? legal.privacyHref;
+  const showsLegal = useShowsWestaraLegal();
 
   return (
     <div className="flex min-h-11 items-start gap-3 pt-1">
@@ -61,16 +63,20 @@ export function NotesConsentCheckbox({
         <label htmlFor={id} className="cursor-pointer">
           {parts.before}
         </label>
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="captain-focus-ring rounded-sm underline underline-offset-2 hover:text-[var(--captain-gold)]"
-          onClick={(event) => event.stopPropagation()}
-        >
-          {parts.linkLabel}
-          <span className="sr-only"> ({tLegal("opensInNewTab")})</span>
-        </a>
+        {showsLegal ? (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="captain-focus-ring rounded-sm underline underline-offset-2 hover:text-[var(--captain-gold)]"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {parts.linkLabel}
+            <span className="sr-only"> ({tLegal("opensInNewTab")})</span>
+          </a>
+        ) : (
+          parts.linkLabel
+        )}
         <label htmlFor={id} className="cursor-pointer">
           {parts.after}
         </label>

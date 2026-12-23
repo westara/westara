@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RotateCcw, Trash2 } from "lucide-react";
+import { Copy, RotateCcw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -28,8 +28,10 @@ import { OpsSessionSecurityPanel } from "@/components/ops/ops-session-security-p
 import { OpsMetricChip } from "@/components/ops/ops-status";
 import { OpsStripeDashboardLink } from "@/components/ops/ops-stripe-link";
 import { OwnerNotesOptInPill } from "@/components/ops/owner-notes-opt-in-pill";
+import { copyOpsText } from "@/components/ops/staff-mfa-copy";
 import { StatusPill } from "@/components/ops/status-pill";
 import { TenantDeleteSheet } from "@/components/ops/tenant-delete-sheet";
+import { OpsTenantOpenBankingSupportBlock } from "@/components/ops/tenant-detail-open-banking-block";
 import { planLabel } from "@/components/ops/tenant-search-ui-shared";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,7 +46,6 @@ import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import type { CustomerTimelineSnapshot } from "@/lib/ops/customer-timeline-shared";
 import { OPS_FEEDBACK_TOPIC_LABELS } from "@/lib/ops/feedback-inbox-shared";
-import { compactOpsOpenBankingPlaybookSteps } from "@/lib/ops/ops-open-banking-attention-shared";
 import { fetchOpsJson } from "@/lib/ops/ops-query-shared";
 import {
   isOpsSupportRef,
@@ -59,13 +60,6 @@ import {
   type OpsTenantDetailTab,
   parseOpsTenantDetailTab,
 } from "@/lib/ops/tenant-search-shared";
-import {
-  formatOpsTenantConnectLoginsBlock,
-  formatOpsTenantOpenBankingDetail,
-  labelOpsTenantOpenBankingStatus,
-  type OpsTenantOpenBankingSummary,
-  resolveOpsTenantOpenBankingPlaybook,
-} from "@/lib/ops/tenant-support-context-shared";
 
 export function TenantDetailPanel({
   householdId,
@@ -225,14 +219,54 @@ export function TenantDetailPanel({
         backHref="/ops/search"
         backLabel="Tenants"
         actions={
-          ticketRef ? (
-            <Link
-              href={opsSupportTicketPath(ticketRef, "due")}
-              className="inline-flex h-8 items-center rounded-md border border-[var(--ops-border)] px-3 text-sm font-medium text-[var(--ops-fg)] hover:bg-[var(--ops-hover)]"
-            >
-              {ticketRef}
-            </Link>
-          ) : null
+          <div className="flex flex-wrap items-center gap-2">
+            {ticketRef ? (
+              <Link
+                href={opsSupportTicketPath(ticketRef, "due")}
+                className="captain-focus-ring inline-flex h-8 items-center rounded-md border border-[var(--ops-border)] px-3 text-sm font-medium text-[var(--ops-fg)] hover:bg-[var(--ops-hover)]"
+              >
+                {ticketRef}
+              </Link>
+            ) : null}
+            {tenant ? (
+              <>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="gap-1.5"
+                  onClick={() =>
+                    void copyOpsText(
+                      tenant.ownerEmail,
+                      "Owner email copied",
+                      "message",
+                    )
+                  }
+                >
+                  <Copy className="size-3.5" aria-hidden />
+                  Copy email
+                </Button>
+                <Link
+                  href={`/ops/contracts?q=${encodeURIComponent(tenant.ownerEmail)}`}
+                  className="captain-focus-ring inline-flex h-8 items-center rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] px-2.5 text-xs font-medium text-[var(--ops-fg)] hover:bg-[var(--ops-hover)]"
+                >
+                  Contracts
+                </Link>
+                <Link
+                  href={`/ops/audit?entityId=${encodeURIComponent(tenant.householdId)}`}
+                  className="captain-focus-ring inline-flex h-8 items-center rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] px-2.5 text-xs font-medium text-[var(--ops-fg)] hover:bg-[var(--ops-hover)]"
+                >
+                  Audit
+                </Link>
+                <Link
+                  href="/ops/billing"
+                  className="captain-focus-ring inline-flex h-8 items-center rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] px-2.5 text-xs font-medium text-[var(--ops-fg)] hover:bg-[var(--ops-hover)]"
+                >
+                  Grants
+                </Link>
+              </>
+            ) : null}
+          </div>
         }
       />
 
@@ -324,8 +358,8 @@ export function TenantDetailPanel({
                     </span>
                   </OpsSheetMetaItem>
                   <OpsSheetMetaItem
-                    label="Notes"
-                    hint="Owner opt-in for product notes — same buckets as Mail stats"
+                    label="Notizen"
+                    hint="Owner opt-in for product notes — same buckets as Marketing → Notizen"
                   >
                     <OwnerNotesOptInPill state={tenant.ownerNotesOptIn} />
                   </OpsSheetMetaItem>
@@ -505,6 +539,7 @@ export function TenantDetailPanel({
             {canViewSupport && householdId ? (
               <OpsHouseholdSupportTickets
                 householdId={householdId}
+                ownerEmail={tenant.ownerEmail}
                 active={tab === "support"}
               />
             ) : null}
@@ -515,275 +550,312 @@ export function TenantDetailPanel({
               />
             ) : null}
             {ctx ? (
-              <Card className={OPS_CARD_CLASS}>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base">Support</CardTitle>
-                  <CardDescription>
-                    Account checks. In-app notes stay in{" "}
+              <>
+                <Card className={OPS_CARD_CLASS}>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base">
+                      Account & onboarding
+                    </CardTitle>
+                    <CardDescription>
+                      Operator checklist, sign-in recency, and setup wizard
+                      controls.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <OpsSheetMetaList>
+                      {ctx.checklist.length > 0 ? (
+                        <OpsSheetMetaItem
+                          label="Operator checklist"
+                          hint="Metadata only — no portfolio or budget data."
+                        >
+                          <ul className="m-0 list-none space-y-2 p-0">
+                            {ctx.checklist.map((item) => (
+                              <li
+                                key={item.id}
+                                className="flex flex-wrap items-start gap-2 rounded-md border border-[var(--ops-border)] px-2 py-1.5 text-xs"
+                              >
+                                <StatusPill
+                                  status={
+                                    item.status === "ok"
+                                      ? "ok"
+                                      : item.status === "warn"
+                                        ? "warn"
+                                        : item.status === "pending"
+                                          ? "pending"
+                                          : "not_applicable"
+                                  }
+                                  label={
+                                    item.status === "ok"
+                                      ? "OK"
+                                      : item.status === "warn"
+                                        ? "Warn"
+                                        : item.status === "pending"
+                                          ? "Open"
+                                          : "N/A"
+                                  }
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <p className="font-medium text-[var(--ops-fg)]">
+                                    {item.label}
+                                  </p>
+                                  <p className="text-[var(--ops-muted)]">
+                                    {item.detail}
+                                  </p>
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        </OpsSheetMetaItem>
+                      ) : null}
+                      <OpsSheetMetaItem
+                        label="Last active"
+                        hint={
+                          ctx.ownerLastActiveSource === "explicit"
+                            ? "Updated on each successful sign-in."
+                            : ctx.ownerLastActiveSource === "audit_log"
+                              ? "Fallback from audit_log — sign-in tracking not recorded yet."
+                              : "No activity recorded yet."
+                        }
+                      >
+                        {formatOpsWhen(ctx.ownerLastSeenAt)}
+                      </OpsSheetMetaItem>
+                      <OpsSheetMetaItem
+                        label="Onboarding"
+                        hint="Reopen wizard re-gates multi-step /onboarding (questions). Reopen setup checklist only opens the Overview checklist and skips the wizard. Neither wipes fleet or budget."
+                      >
+                        <div className="space-y-2">
+                          <div className="space-y-1">
+                            <StatusPill
+                              status={
+                                ctx.onboardingStatus === "complete"
+                                  ? "done"
+                                  : "pending"
+                              }
+                              label={
+                                ctx.onboardingStatus === "complete"
+                                  ? "Complete"
+                                  : "In progress"
+                              }
+                            />
+                            {ctx.onboardingStep ? (
+                              <p className="text-xs text-[var(--ops-muted)]">
+                                {ctx.onboardingStepSource === "persisted"
+                                  ? "Last completed step"
+                                  : "Estimated step"}
+                                : {ctx.onboardingStep}
+                              </p>
+                            ) : null}
+                            {ctx.onboardingCompletedAt ? (
+                              <p className="text-xs text-[var(--ops-muted)]">
+                                Completed{" "}
+                                {formatOpsWhen(ctx.onboardingCompletedAt)}
+                              </p>
+                            ) : null}
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="default"
+                              className="gap-1.5"
+                              disabled={resetPreferenceWizardMutation.isPending}
+                              onClick={() => setResetPreferenceWizardOpen(true)}
+                            >
+                              <RotateCcw className="size-3.5" aria-hidden />
+                              Reopen wizard…
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              className="gap-1.5"
+                              disabled={reopenOnboardingMutation.isPending}
+                              onClick={() => setReopenOnboardingOpen(true)}
+                            >
+                              <RotateCcw className="size-3.5" aria-hidden />
+                              Reopen setup checklist…
+                            </Button>
+                          </div>
+                        </div>
+                      </OpsSheetMetaItem>
+                      {ctx.captainFocus ? (
+                        <OpsSheetMetaItem label="Captain focus">
+                          {ctx.captainFocus}
+                        </OpsSheetMetaItem>
+                      ) : null}
+                      {ctx.onboardingIntent ? (
+                        <OpsSheetMetaItem label="Onboarding intent">
+                          {ctx.onboardingIntent}
+                        </OpsSheetMetaItem>
+                      ) : null}
+                    </OpsSheetMetaList>
+                  </CardContent>
+                </Card>
+
+                <Card className={OPS_CARD_CLASS}>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base">
+                      Integrations & AI
+                    </CardTitle>
+                    <CardDescription>
+                      Open Banking status, Grok path, recent activity, and
+                      automated support signals.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <OpsSheetMetaList>
+                      {ctx.openBanking ? (
+                        <OpsSheetMetaItem
+                          label="Open Banking"
+                          hint="Kinds, login counts, and short brand only — no IBANs, holders, amounts, or legal-entity names. Captains connect on Accounts."
+                        >
+                          <OpsTenantOpenBankingSupportBlock
+                            summary={ctx.openBanking}
+                          />
+                        </OpsSheetMetaItem>
+                      ) : null}
+                      <OpsSheetMetaItem
+                        label={`Recent activity (${ctx.recentActivity.windowDays}d)`}
+                      >
+                        {ctx.recentActivity.totalEvents} audit events ·{" "}
+                        {ctx.recentActivity.logbookEvents} logbook ·{" "}
+                        {ctx.recentActivity.aiChatEvents} AI (
+                        {ctx.recentActivity.aiEstimatedCredits} credits
+                        {ctx.recentActivity.aiFailures > 0
+                          ? ` · ${ctx.recentActivity.aiFailures} failed`
+                          : ""}
+                        )
+                      </OpsSheetMetaItem>
+                      {ctx.grokPath ? (
+                        <OpsSheetMetaItem
+                          label="Grok path"
+                          hint="Owner effective path — platform prepaid vs personal key. Not customer secrets."
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <StatusPill
+                              status={
+                                ctx.grokPath.live
+                                  ? "live"
+                                  : ctx.grokPath.kind === "included_setup"
+                                    ? "pending"
+                                    : ctx.grokPath.kind === "plan_required"
+                                      ? "warn"
+                                      : "not_configured"
+                              }
+                              label={
+                                ctx.grokPath.live
+                                  ? ctx.grokPath.kind === "live_byok"
+                                    ? "Live · BYOK"
+                                    : "Live · platform"
+                                  : ctx.grokPath.kind === "included_setup"
+                                    ? "Setup needed"
+                                    : ctx.grokPath.kind === "plan_required"
+                                      ? "Plan required"
+                                      : "Not connected"
+                              }
+                            />
+                            <span className="text-xs text-[var(--ops-muted)]">
+                              {ctx.grokPath.whoPays === "platform"
+                                ? "platform pays"
+                                : ctx.grokPath.whoPays === "customer"
+                                  ? "customer pays"
+                                  : "no live path"}
+                              {ctx.grokPath.hasUserApiKey
+                                ? " · personal key saved"
+                                : ""}
+                              {ctx.grokPath.platformGrokEnabled
+                                ? " · platform flag on"
+                                : " · platform flag off"}
+                            </span>
+                          </div>
+                        </OpsSheetMetaItem>
+                      ) : null}
+                      {ctx.signals.length > 0 ? (
+                        <OpsSheetMetaItem label="Signals">
+                          <div className="space-y-2">
+                            {ctx.signals.map((signal) => (
+                              <div
+                                key={`${signal.kind}-${signal.message}-${signal.at ?? ""}`}
+                                className="rounded-md border border-[var(--ops-border)] px-2 py-1.5 text-xs"
+                              >
+                                <p>{signal.message}</p>
+                                {signal.at ? (
+                                  <p className="text-sm text-[var(--ops-muted)]">
+                                    {formatOpsWhen(signal.at)}
+                                  </p>
+                                ) : null}
+                              </div>
+                            ))}
+                          </div>
+                        </OpsSheetMetaItem>
+                      ) : (
+                        <p className="text-xs text-[var(--ops-muted)]">
+                          No support signals in the recent window.
+                        </p>
+                      )}
+                    </OpsSheetMetaList>
+                  </CardContent>
+                </Card>
+
+                <Card className={OPS_CARD_CLASS}>
+                  <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2 pb-2">
+                    <div>
+                      <CardTitle className="text-base">
+                        Recent feedback
+                      </CardTitle>
+                      <CardDescription>
+                        In-app notes submitted by this household.
+                      </CardDescription>
+                    </div>
                     <Link
                       href="/ops/feedback"
-                      className="font-medium text-[var(--ops-fg)] underline-offset-2 hover:underline"
+                      className="captain-focus-ring text-xs font-medium text-[var(--ops-fg)] underline-offset-2 hover:underline"
                     >
-                      Feedback
+                      Feedback inbox →
                     </Link>
-                    .
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <OpsSheetMetaList>
-                    {ctx.openBanking ? (
-                      <OpsSheetMetaItem
-                        label="Open Banking"
-                        hint="Kinds, login counts, and short brand only — no IBANs, holders, amounts, or legal-entity names. Captains connect on Accounts."
-                      >
-                        <OpsTenantOpenBankingSupportBlock
-                          summary={ctx.openBanking}
-                        />
-                      </OpsSheetMetaItem>
-                    ) : null}
-                    {ctx.checklist.length > 0 ? (
-                      <OpsSheetMetaItem
-                        label="Operator checklist"
-                        hint="Metadata only — no portfolio or budget data."
-                      >
-                        <ul className="m-0 space-y-2 p-0 list-none">
-                          {ctx.checklist.map((item) => (
-                            <li
-                              key={item.id}
-                              className="flex flex-wrap items-start gap-2 rounded-md border border-[var(--ops-border)] px-2 py-1.5 text-xs"
-                            >
-                              <StatusPill
-                                status={
-                                  item.status === "ok"
-                                    ? "ok"
-                                    : item.status === "warn"
-                                      ? "warn"
-                                      : item.status === "pending"
-                                        ? "pending"
-                                        : "not_applicable"
-                                }
-                                label={
-                                  item.status === "ok"
-                                    ? "OK"
-                                    : item.status === "warn"
-                                      ? "Warn"
-                                      : item.status === "pending"
-                                        ? "Open"
-                                        : "N/A"
-                                }
-                              />
-                              <div className="min-w-0 flex-1">
-                                <p className="font-medium text-[var(--ops-fg)]">
-                                  {item.label}
-                                </p>
-                                <p className="text-[var(--ops-muted)]">
-                                  {item.detail}
-                                </p>
-                              </div>
-                            </li>
-                          ))}
-                        </ul>
-                      </OpsSheetMetaItem>
-                    ) : null}
-                    <OpsSheetMetaItem
-                      label="Last active"
-                      hint={
-                        ctx.ownerLastActiveSource === "explicit"
-                          ? "Updated on each successful sign-in."
-                          : ctx.ownerLastActiveSource === "audit_log"
-                            ? "Fallback from audit_log — sign-in tracking not recorded yet."
-                            : "No activity recorded yet."
-                      }
-                    >
-                      {formatOpsWhen(ctx.ownerLastSeenAt)}
-                    </OpsSheetMetaItem>
-                    <OpsSheetMetaItem
-                      label="Onboarding"
-                      hint="Reopen wizard re-gates multi-step /onboarding (questions). Force Einrichten only opens the Overview checklist and skips the wizard. Neither wipes fleet or budget."
-                    >
-                      <div className="space-y-2">
-                        <div className="space-y-1">
-                          <StatusPill
-                            status={
-                              ctx.onboardingStatus === "complete"
-                                ? "done"
-                                : "pending"
-                            }
-                            label={
-                              ctx.onboardingStatus === "complete"
-                                ? "Complete"
-                                : "In progress"
-                            }
-                          />
-                          {ctx.onboardingStep ? (
-                            <p className="text-xs text-[var(--ops-muted)]">
-                              {ctx.onboardingStepSource === "persisted"
-                                ? "Last completed step"
-                                : "Estimated step"}
-                              : {ctx.onboardingStep}
-                            </p>
-                          ) : null}
-                          {ctx.onboardingCompletedAt ? (
-                            <p className="text-xs text-[var(--ops-muted)]">
-                              Completed{" "}
-                              {formatOpsWhen(ctx.onboardingCompletedAt)}
-                            </p>
-                          ) : null}
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="default"
-                            className="gap-1.5"
-                            disabled={resetPreferenceWizardMutation.isPending}
-                            onClick={() => setResetPreferenceWizardOpen(true)}
-                          >
-                            <RotateCcw className="size-3.5" aria-hidden />
-                            Reopen wizard…
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="gap-1.5"
-                            disabled={reopenOnboardingMutation.isPending}
-                            onClick={() => setReopenOnboardingOpen(true)}
-                          >
-                            <RotateCcw className="size-3.5" aria-hidden />
-                            Force Einrichten only…
-                          </Button>
-                        </div>
-                      </div>
-                    </OpsSheetMetaItem>
-                    {ctx.captainFocus ? (
-                      <OpsSheetMetaItem label="Captain focus">
-                        {ctx.captainFocus}
-                      </OpsSheetMetaItem>
-                    ) : null}
-                    {ctx.onboardingIntent ? (
-                      <OpsSheetMetaItem label="Onboarding intent">
-                        {ctx.onboardingIntent}
-                      </OpsSheetMetaItem>
-                    ) : null}
-                    <OpsSheetMetaItem
-                      label={`Recent activity (${ctx.recentActivity.windowDays}d)`}
-                    >
-                      {ctx.recentActivity.totalEvents} audit events ·{" "}
-                      {ctx.recentActivity.logbookEvents} logbook ·{" "}
-                      {ctx.recentActivity.aiChatEvents} AI (
-                      {ctx.recentActivity.aiEstimatedCredits} credits
-                      {ctx.recentActivity.aiFailures > 0
-                        ? ` · ${ctx.recentActivity.aiFailures} failed`
-                        : ""}
-                      )
-                    </OpsSheetMetaItem>
-                    {ctx.grokPath ? (
-                      <OpsSheetMetaItem
-                        label="Grok path"
-                        hint="Owner effective path — platform prepaid vs personal key. Not customer secrets."
-                      >
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <StatusPill
-                            status={
-                              ctx.grokPath.live
-                                ? "live"
-                                : ctx.grokPath.kind === "included_setup"
-                                  ? "pending"
-                                  : ctx.grokPath.kind === "plan_required"
-                                    ? "warn"
-                                    : "not_configured"
-                            }
-                            label={
-                              ctx.grokPath.live
-                                ? ctx.grokPath.kind === "live_byok"
-                                  ? "Live · BYOK"
-                                  : "Live · platform"
-                                : ctx.grokPath.kind === "included_setup"
-                                  ? "Setup needed"
-                                  : ctx.grokPath.kind === "plan_required"
-                                    ? "Plan required"
-                                    : "Not connected"
-                            }
-                          />
-                          <span className="text-xs text-[var(--ops-muted)]">
-                            {ctx.grokPath.whoPays === "platform"
-                              ? "platform pays"
-                              : ctx.grokPath.whoPays === "customer"
-                                ? "customer pays"
-                                : "no live path"}
-                            {ctx.grokPath.hasUserApiKey
-                              ? " · personal key saved"
-                              : ""}
-                            {ctx.grokPath.platformGrokEnabled
-                              ? " · platform flag on"
-                              : " · platform flag off"}
-                          </span>
-                        </div>
-                      </OpsSheetMetaItem>
-                    ) : null}
+                  </CardHeader>
+                  <CardContent>
                     {ctx.recentFeedback.length > 0 ? (
-                      <OpsSheetMetaItem label="Recent feedback">
-                        <div className="space-y-2">
-                          {ctx.recentFeedback.map((item) => (
-                            <div
-                              key={item.id}
-                              className="rounded-md border border-[var(--ops-border)] px-2 py-1.5 text-xs"
-                            >
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <FeedbackStatusPill status={item.status} />
-                                <FeedbackPriorityMark
-                                  priority={item.priority}
-                                />
-                                <OpsMetricChip className="text-sm">
-                                  {OPS_FEEDBACK_TOPIC_LABELS[item.topic]}
-                                </OpsMetricChip>
-                                <span aria-hidden>{item.sentiment}</span>
-                              </div>
-                              <p className="mt-1 text-[var(--ops-fg)]">
-                                {item.bodyPreview}
-                              </p>
-                              <p className="mt-1 text-sm text-[var(--ops-muted)]">
-                                {item.userEmail ?? "Unknown user"} ·{" "}
+                      <div className="space-y-2">
+                        {ctx.recentFeedback.map((item) => (
+                          <div
+                            key={item.id}
+                            className="rounded-md border border-[var(--ops-border)] px-3 py-2 text-xs"
+                          >
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <FeedbackStatusPill status={item.status} />
+                              <FeedbackPriorityMark priority={item.priority} />
+                              <OpsMetricChip className="text-xs">
+                                {OPS_FEEDBACK_TOPIC_LABELS[item.topic]}
+                              </OpsMetricChip>
+                              <span aria-hidden>{item.sentiment}</span>
+                              <span className="ml-auto text-[var(--ops-muted)]">
                                 {formatOpsWhen(item.createdAt)}
-                              </p>
+                              </span>
+                            </div>
+                            <p className="mt-1.5 text-sm text-[var(--ops-fg)]">
+                              {item.bodyPreview}
+                            </p>
+                            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ops-muted)]">
+                              <span>{item.userEmail ?? "Unknown user"}</span>
                               <Link
                                 href={`/ops/feedback?id=${item.id}`}
-                                className="mt-1 inline-block text-sm underline-offset-2 hover:underline"
+                                className="captain-focus-ring font-medium text-[var(--ops-fg)] underline-offset-2 hover:underline"
                               >
-                                Open in feedback inbox
+                                Open in feedback →
                               </Link>
                             </div>
-                          ))}
-                        </div>
-                      </OpsSheetMetaItem>
-                    ) : null}
-                    {ctx.signals.length > 0 ? (
-                      <OpsSheetMetaItem label="Signals">
-                        <div className="space-y-2">
-                          {ctx.signals.map((signal) => (
-                            <div
-                              key={`${signal.kind}-${signal.message}-${signal.at ?? ""}`}
-                              className="rounded-md border border-[var(--ops-border)] px-2 py-1.5 text-xs"
-                            >
-                              <p>{signal.message}</p>
-                              {signal.at ? (
-                                <p className="text-sm text-[var(--ops-muted)]">
-                                  {formatOpsWhen(signal.at)}
-                                </p>
-                              ) : null}
-                            </div>
-                          ))}
-                        </div>
-                      </OpsSheetMetaItem>
+                          </div>
+                        ))}
+                      </div>
                     ) : (
-                      <p className="text-xs text-[var(--ops-muted)]">
-                        No support signals in the recent window.
+                      <p className="text-sm text-[var(--ops-muted)]">
+                        No in-app feedback submitted by this household.
                       </p>
                     )}
-                  </OpsSheetMetaList>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </>
             ) : (
               <OpsSheetEmpty message="Support context unavailable." />
             )}
@@ -795,9 +867,9 @@ export function TenantDetailPanel({
         <OpsConfirmSheet
           open={reopenOnboardingOpen}
           onOpenChange={setReopenOnboardingOpen}
-          title="Force Einrichten only?"
-          description="Owner will see the Overview Einrichten checklist only — the preference wizard is skipped (ops_force_setup). Use Reopen wizard if you need the gated /onboarding questions. Fleet, budget, and profile data are kept. Dismiss on their side clears the force flag."
-          confirmLabel="Force Einrichten"
+          title="Reopen setup checklist?"
+          description="Owner will see the Overview setup checklist only — the preference wizard is skipped (ops_force_setup). Use Reopen wizard if you need the gated /onboarding questions. Fleet, budget, and profile data are kept. Dismiss on their side clears the force flag."
+          confirmLabel="Reopen checklist"
           confirmVariant="default"
           busy={reopenOnboardingMutation.isPending}
           onConfirm={() => reopenOnboardingMutation.mutate()}
@@ -870,79 +942,5 @@ export function TenantDetailPanel({
         />
       ) : null}
     </>
-  );
-}
-
-function OpsTenantOpenBankingSupportBlock({
-  summary,
-  compact = false,
-}: {
-  summary: OpsTenantOpenBankingSummary;
-  compact?: boolean;
-}) {
-  const tone = labelOpsTenantOpenBankingStatus(summary);
-  const playbook = resolveOpsTenantOpenBankingPlaybook(summary);
-  const loginLines = formatOpsTenantConnectLoginsBlock(summary);
-
-  return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <StatusPill
-          status={
-            tone.status === "ok" && summary.connectionCount > 0
-              ? "connected"
-              : tone.status === "warn"
-                ? "warn"
-                : "not_configured"
-          }
-          label={tone.label}
-        />
-      </div>
-      <p className="text-xs text-[var(--ops-muted)]">
-        {formatOpsTenantOpenBankingDetail(summary)}
-        {summary.lastSyncedAt
-          ? ` · last sync ${formatOpsWhen(summary.lastSyncedAt)}`
-          : ""}
-      </p>
-      {loginLines.length > 0 ? (
-        <ul className="m-0 space-y-1 p-0 list-none">
-          {loginLines.map((line) => (
-            <li
-              key={line}
-              className="text-xs leading-snug text-[var(--ops-fg)]"
-            >
-              {line}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {playbook ? (
-        <div className="space-y-1.5 rounded-md border border-amber-500/30 bg-amber-500/5 px-2.5 py-2">
-          <p className="text-xs font-medium text-[var(--ops-fg)]">
-            {playbook.headline}
-          </p>
-          <ol className="m-0 list-decimal space-y-1 pl-4 text-xs leading-relaxed text-[var(--ops-muted)]">
-            {(compact
-              ? compactOpsOpenBankingPlaybookSteps(playbook.steps)
-              : playbook.steps
-            ).map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-          {compact ? (
-            <p className="text-sm text-[var(--ops-muted)]">
-              Full steps are on the Support tab
-            </p>
-          ) : (
-            <Link
-              href="/ops/connect"
-              className="inline-block text-sm underline-offset-2 hover:underline"
-            >
-              Open Banking radar
-            </Link>
-          )}
-        </div>
-      ) : null}
-    </div>
   );
 }

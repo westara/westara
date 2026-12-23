@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Layers, Loader2 } from "lucide-react";
+import { ChevronDown, Layers, Loader2 } from "lucide-react";
 import { CaptainInfoTip } from "@/components/captain/captain-info-tip";
 import { ProfileToggleSwitch } from "@/components/captain/profile-toggle-switch";
 import { Button } from "@/components/ui/button";
@@ -187,6 +187,18 @@ function BankCsvImpactStatus({ imp }: BankCsvSavePieceProps) {
             }
             addMuted={presentation.kind === "checking"}
           />
+          {presentation.kind === "checking" ? (
+            <p
+              className="inline-flex items-center gap-1.5 captain-type-meta text-muted-foreground"
+              data-testid="bank-import-impact-loading"
+            >
+              <Loader2
+                className="size-3.5 animate-spin text-[var(--captain-gold)] motion-reduce:animate-none"
+                aria-hidden
+              />
+              {copy.merge.impactChecking}
+            </p>
+          ) : null}
           {presentation.kind === "pair" && presentation.removeCount > 0 ? (
             <p
               className="captain-type-meta text-pretty text-amber-700/90 dark:text-amber-400/90"
@@ -200,7 +212,7 @@ function BankCsvImpactStatus({ imp }: BankCsvSavePieceProps) {
           ) : null}
         </>
       )}
-      {presentation.kind === "pair" || presentation.kind === "checking" ? (
+      {presentation.kind === "pair" ? (
         <p className="sr-only">{sentence}</p>
       ) : null}
     </div>
@@ -391,7 +403,9 @@ export function BankCsvAccountDestination({ imp }: BankCsvSavePieceProps) {
             ) : null}
           </div>
         ) : null}
-        {!imp.fleetCashEligibility.eligible ? (
+        {/* No balance in the file: the page after saving asks for it. */}
+        {!imp.fleetCashEligibility.eligible &&
+        imp.fleetCashEligibility.reason !== "no_closing" ? (
           <p
             className="captain-type-meta text-muted-foreground"
             data-testid="bank-import-fleet-cash-unavailable"
@@ -411,12 +425,81 @@ export function BankCsvAccountDestination({ imp }: BankCsvSavePieceProps) {
   );
 }
 
+/**
+ * Opening and closing balance by hand, for the statement check only. The
+ * balance of an account without one is asked for after saving.
+ */
+function BankCsvManualBalances({ imp }: BankCsvSavePieceProps) {
+  const { copy, parseSummary } = imp;
+  if (
+    !parseSummary ||
+    parseSummary.printedBalance ||
+    parseSummary.integrity.status !== "unknown" ||
+    parseSummary.integrity.reason === "multi_statement"
+  ) {
+    return null;
+  }
+  const fields = [
+    {
+      id: "bank-csv-manual-opening",
+      label: copy.statementCheck.openingLabel,
+      value: imp.manualOpening,
+      onChange: imp.setManualOpening,
+    },
+    {
+      id: "bank-csv-manual-closing",
+      label: copy.statementCheck.closingLabel,
+      value: imp.manualClosing,
+      onChange: imp.setManualClosing,
+    },
+  ];
+  return (
+    <div
+      className="space-y-2 border-t border-border/30 pt-2.5"
+      data-testid="bank-import-manual-balances"
+    >
+      <div className="grid gap-2 sm:grid-cols-2">
+        {fields.map((field) => (
+          <div key={field.id} className="space-y-1.5">
+            <Label
+              htmlFor={field.id}
+              className="captain-type-label text-muted-foreground"
+            >
+              {field.label}
+            </Label>
+            <Input
+              id={field.id}
+              inputMode="decimal"
+              value={field.value}
+              onChange={(e) => field.onChange(e.target.value)}
+              placeholder={imp.balancePlaceholder}
+              autoComplete="off"
+              spellCheck={false}
+              className="captain-input captain-touch h-10 w-full font-mono text-sm tabular-nums"
+            />
+          </div>
+        ))}
+      </div>
+      <p className="captain-type-meta text-muted-foreground">
+        {copy.statementCheck.manualBalancesHint}
+      </p>
+    </div>
+  );
+}
+
 export function BankCsvSaveOptionsPanel({ imp }: BankCsvSavePieceProps) {
   const { copy } = imp;
 
   return (
     <div className="space-y-2">
-      {imp.fleetCashEligibility.eligible ? (
+      {imp.takesPrintedBalance ? (
+        <p
+          className="text-sm text-pretty text-muted-foreground"
+          data-testid="bank-import-takes-balance"
+        >
+          {copy.saveSection.takesBalance}
+        </p>
+      ) : imp.fleetCashEligibility.eligible ? (
         <div
           className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-muted/10 px-3 py-2.5"
           data-testid="bank-import-fleet-cash-toggle"
@@ -623,6 +706,8 @@ export function BankCsvSaveOptionsPanel({ imp }: BankCsvSavePieceProps) {
               />
             </div>
 
+            <BankCsvManualBalances imp={imp} />
+
             {(imp.activeDupAnalysis?.priorBankImportCount ?? 0) > 0 ? (
               <div className="space-y-1.5 border-t border-border/30 pt-2.5">
                 <label className="captain-touch flex cursor-pointer items-start gap-3 py-1">
@@ -687,41 +772,31 @@ export function BankCsvSaveCta({ imp }: BankCsvSavePieceProps) {
   const { copy } = imp;
 
   return (
-    <div className="space-y-2">
-      {imp.justSaved ? (
-        <div className="captain-whisper-enter inline-flex items-center gap-1.5 rounded-md bg-[var(--captain-positive-bg)] px-2 py-0.5 captain-type-meta font-medium text-[var(--captain-positive-text)]">
-          <Check className="size-3" aria-hidden />
-          {copy.saveSection.savedChip}
-        </div>
-      ) : null}
-      <Button
-        variant="gold"
-        size="sm"
-        className="captain-touch h-11 w-full gap-2 captain-bg-gold captain-bg-gold-hover captain-text-on-gold sm:h-10 sm:w-auto"
-        disabled={imp.saveDisabled}
-        title={
-          imp.saveDisabled &&
-          imp.saveWouldChangeNothing &&
-          imp.activeDupAnalysis
-            ? copy.merge.impact({
-                mode: imp.effectiveMergeMode,
-                newCount: imp.activeDupAnalysis.newCount,
-                skipped: imp.activeDupAnalysis.dupCount,
-                aisSkipped: imp.activeDupAnalysis.aisDupCount,
-                removeCount: imp.activeDupAnalysis.replaceRemoveCount,
-                total: imp.activeDupAnalysis.total,
-              })
-            : undefined
-        }
-        onClick={() => void imp.saveToBudget()}
-      >
-        {imp.applying ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden />
-        ) : (
-          <Layers className="size-4" aria-hidden />
-        )}
-        {imp.primarySaveLabel}
-      </Button>
-    </div>
+    <Button
+      variant="gold"
+      size="sm"
+      className="captain-touch h-11 w-full gap-2 captain-bg-gold captain-bg-gold-hover captain-text-on-gold sm:h-10 sm:w-auto"
+      disabled={imp.saveDisabled}
+      title={
+        imp.saveDisabled && imp.saveWouldChangeNothing && imp.activeDupAnalysis
+          ? copy.merge.impact({
+              mode: imp.effectiveMergeMode,
+              newCount: imp.activeDupAnalysis.newCount,
+              skipped: imp.activeDupAnalysis.dupCount,
+              aisSkipped: imp.activeDupAnalysis.aisDupCount,
+              removeCount: imp.activeDupAnalysis.replaceRemoveCount,
+              total: imp.activeDupAnalysis.total,
+            })
+          : undefined
+      }
+      onClick={() => void imp.saveToBudget()}
+    >
+      {imp.applying ? (
+        <Loader2 className="size-4 animate-spin" aria-hidden />
+      ) : (
+        <Layers className="size-4" aria-hidden />
+      )}
+      {imp.primarySaveLabel}
+    </Button>
   );
 }

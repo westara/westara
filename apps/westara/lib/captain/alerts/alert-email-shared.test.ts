@@ -1,3 +1,4 @@
+import { WESTARA_EMAIL_LAYOUT } from "@captain/brand-shared";
 import { describe, expect, it } from "vitest";
 
 import { buildAlertEmailCopy } from "./alert-email-shared";
@@ -28,7 +29,7 @@ describe("buildAlertEmailCopy", () => {
     expect(copy.text).toContain("AAPL Price above: observed 214.50");
     expect(copy.text).toContain("AUM change %: observed 6.20 (threshold 5.00)");
     expect(copy.html).toContain("westara-mark-128");
-    expect(copy.html).toContain("#E0C04A");
+    expect(copy.html).toContain(WESTARA_EMAIL_LAYOUT.cta);
     expect(copy.html).toContain("/radar");
     expect(copy.html).toContain("AAPL");
     expect(copy.html).toContain("Price above");

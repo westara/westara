@@ -16,6 +16,7 @@ import {
 import { getSession } from "@/lib/auth/session";
 import { isSaaS } from "@/lib/deployment/mode";
 import { getPrimaryHouseholdForUser } from "@/lib/entitlements/household";
+import { isOpsEnabled } from "@/lib/ops/ops-exposure-shared";
 import { isStaffUser } from "@/lib/ops/staff-roles";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,7 +32,9 @@ export default async function EntitlementsSettingsPage() {
   const [household, t, showOpsLink] = await Promise.all([
     getPrimaryHouseholdForUser(userId),
     getTranslations("pages.settingsEntitlements"),
-    isSaaS() ? isStaffUser(userId) : Promise.resolve(false),
+    isSaaS() && isOpsEnabled(process.env)
+      ? isStaffUser(userId)
+      : Promise.resolve(false),
   ]);
   if (household?.role !== "owner") {
     redirect("/settings/profile");

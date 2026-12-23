@@ -215,7 +215,7 @@ export function budgetActualsTakeSoftSlotWithCardSlip(input: {
   /** Full parsed booking text (window only); absent = `incomingText`. */
   slotMatchText?: string | null;
   use: BudgetActualsSoftSlotUse;
-}): { openBanking: boolean } | null {
+}): { openBanking: boolean; matchedIdent: string } | null {
   const { slots, slotMatchText, ...line } = input;
   const windowText = budgetActualsCardSlipLineText(
     input.incomingText,
@@ -233,7 +233,7 @@ export function budgetActualsTakeSoftSlotWithCardSlip(input: {
     covered:
       shopFirst && alts.length > 0 ? Number.POSITIVE_INFINITY : undefined,
   });
-  if (own) return own;
+  if (own) return { ...own, matchedIdent: input.ident };
   if (!shopText) return null;
   // No window days (slip on the booking day): a shop-first card line still
   // retries its own key on the full shop text (O387-2).
@@ -281,7 +281,7 @@ export function budgetActualsTakeSoftSlotWithCardSlip(input: {
       hiddenOnly: true,
       covered: coveredByKey.get(key) ?? 0,
     });
-    if (taken) return taken;
+    if (taken) return { ...taken, matchedIdent: key };
   }
   return null;
 }

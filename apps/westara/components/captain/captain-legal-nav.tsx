@@ -3,6 +3,11 @@
 import { useTranslations } from "next-intl";
 
 import { useAppLegalPageHrefs } from "@/hooks/use-app-legal-hrefs";
+import { useShowsWestaraLegal } from "@/hooks/use-deployment";
+import {
+  isOssSourceLinkEnabled,
+  WESTARA_SOURCE_CODE_URL,
+} from "@/lib/captain/legal/legal-footer-labels-shared";
 import { cn } from "@/lib/utils";
 
 type CaptainLegalNavProps = {
@@ -21,6 +26,7 @@ const LINK_CLASS = cn(
  * Marketing legal pages open in a new tab, same as the rest of the app.
  * Used in the phone account sheet (above Sign out) and the phone nav-drawer
  * footer. The desktop account menu renders the same two links as menu items.
+ * Hosted app only: a self-hosted install has another operator.
  */
 export function CaptainLegalNav({
   className,
@@ -28,6 +34,8 @@ export function CaptainLegalNav({
 }: CaptainLegalNavProps) {
   const t = useTranslations("nav.legalFooter");
   const { privacyHref, imprintHref } = useAppLegalPageHrefs();
+  const showsLegal = useShowsWestaraLegal();
+  if (!showsLegal) return null;
 
   const links = [
     {
@@ -40,6 +48,15 @@ export function CaptainLegalNav({
       label: t("imprint"),
       testId: "captain-legal-imprint",
     },
+    ...(isOssSourceLinkEnabled()
+      ? [
+          {
+            href: WESTARA_SOURCE_CODE_URL,
+            label: t("sourceCode"),
+            testId: "captain-legal-source-code",
+          },
+        ]
+      : []),
   ] as const;
 
   const linkClass = cn(LINK_CLASS, linkClassName);

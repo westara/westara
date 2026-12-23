@@ -49,14 +49,14 @@
       "emailNotVerified": "Bekræft din e-mail, før du logger ind. Tjek indbakken, eller anmod om et nyt link.",
       "emailNotVerifiedCta": "Åbn bekræftelsesside / send e-mail igen",
       "rateLimited": "For mange forsøg. Vent et par minutter, og prøv igen.",
-      "verification": "Det loginlink er ugyldigt eller allerede brugt. Anmod om et nyt link, og tryk på knappen i mailen.",
+      "verification": "Linket er udløbet eller allerede brugt. Vi sender dig gerne et nyt.",
       "emailSignin": "Kunne ikke sende loginmailen. Prøv igen om et øjeblik.",
       "accessDenied": "Login blev ikke tilladt for denne konto.",
       "configuration": "Noget gik galt hos os. Prøv igen senere.",
       "signInFailed": "Login mislykkedes. Prøv igen.",
       "couldNotCreateAccount": "Kontoen kunne ikke oprettes",
       "turnstileRequired": "Gennemfør tjekket, og prøv igen.",
-      "turnstileFailed": "Bekræftelsen mislykkedes. Gennemfør tjekket igen."
+      "turnstileFailed": "Det virkede ikke. Prøv igen."
     },
     "login": {
       "forgotPassword": "Glemt din adgangskode?",
@@ -265,7 +265,7 @@
       "verificationFailed": "Det link er udløbet eller ugyldigt. Anmod om et nyt nedenfor.",
       "resendFailed": "Kunne ikke sende lige nu. Vent et øjeblik, og prøv igen.",
       "emailSent": "Hvis vi har denne adresse, er en ny e-mail på vej",
-      "missingEmail": "Åbn bekræftelseslinket fra din e-mail — det indeholder din adresse",
+      "missingEmail": "Linket er ufuldstændigt. Åbn det igen fra e-mailen.",
       "missingEmailHint": "Intet link ved hånden? Gå tilbage til log ind, eller opret en konto, hvis du ikke er tilmeldt endnu",
       "goSignUp": "Opret en konto",
       "confirmCta": "Bekræft e-mail",
@@ -515,7 +515,7 @@
           "jobTitle": "Én person",
           "priceLine": "12,99 €/md. · 99 €/år",
           "priceFallback": "12,99 €/md. · 99 €/år",
-          "yearlySavingsLabel": "Spar 36 % om året",
+          "yearlySavingsLabel": "Spar 36 % om året",
           "description": "Flere investeringer, bankimport med AI og chathjælp — kun til én person — uden invitationer",
           "badge": "Med AI",
           "cta": "Prøv gratis",
@@ -536,7 +536,7 @@
           "jobTitle": "Del adgang med andre",
           "priceLine": "17,99 €/md. · 139 €/år",
           "priceFallback": "17,99 €/md. · 139 €/år",
-          "yearlySavingsLabel": "Spar 35 % om året",
+          "yearlySavingsLabel": "Spar 35 % om året",
           "description": "Op til seks personer med egne logins og et delt morgenoverblik. Mig / person / Alle er et filter, ikke én fælles bog",
           "badge": "Delt adgang",
           "cta": "Vælg Familie",
@@ -602,7 +602,7 @@
       "inviteEmailLabel": "Invitations-e-mail",
       "errors": {
         "missingToken": "Dette invitationslink ser ufuldstændigt ud.",
-        "notFound": "Invitationen blev ikke fundet.",
+        "notFound": "Invitationen gælder ikke længere. Bed afsenderen om en ny.",
         "expired": "Denne invitation er udløbet. Bed den, der inviterede dig, om en ny.",
         "acceptFailed": "Kunne ikke acceptere invitationen."
       },
@@ -640,7 +640,64 @@
       "alreadySetUp": "Allerede sat op?",
       "errors": {
         "invalidInput": "Tjek dine oplysninger, og prøv igen",
-        "setupFailed": "Opsætning mislykkedes — prøv igen"
+        "setupFailed": "Opsætning mislykkedes — prøv igen",
+        "passwordMismatch": "Adgangskoderne stemmer ikke overens.",
+        "setupTokenRequired": "Indtast opsætningskoden for denne server."
+      },
+      "confirmPasswordLabel": "Bekræft adgangskode",
+      "currencyLabel": "Hovedvaluta",
+      "setupTokenLabel": "Opsætningskode"
+    },
+    "stage": {
+      "offer": {
+        "aria": "Det får du",
+        "headline": "{days} dage <em>gratis.</em>",
+        "lead": "Uden betalingsoplysninger. Stopper af sig selv.",
+        "todayTitle": "I dag",
+        "todayBody": "Solo er åbent: formue, husholdningsbudget, kontrakter og AI.",
+        "endTitle": "Efter {days} dage",
+        "endBody": "Du fortsætter automatisk med Gratis: 0 €, uden abonnement.",
+        "anytimeTitle": "Når som helst",
+        "anytimeBody": "Eksportér dine data, eller slet kontoen."
+      },
+      "brand": {
+        "aria": "Om Westara",
+        "headline": "Vid, hvor du <em>står.</em>",
+        "lead": "Formue og husholdningsbudget ét sted.",
+        "netWorth": "Nettoformue",
+        "sample": "Eksempeldata"
+      },
+      "signUp": {
+        "sub": "Kun din e-mail. Ingen adgangskode nødvendig.",
+        "terms": "Når du opretter en konto, accepterer du vores <terms>vilkår</terms>. Hvordan vi behandler data, står i <privacy>privatlivspolitikken</privacy>.",
+        "inviteCode": "Indtast invitationskode"
+      },
+      "inbox": {
+        "title": "Tjek din <em>indbakke.</em>",
+        "sent": "Vi har sendt dig et link. Ét klik, og du er inde.",
+        "setPassword": "Derefter kan du vælge en ny adgangskode.",
+        "spam": "Ikke modtaget noget? Kig i spammappen.",
+        "openProvider": "Åbn {provider}",
+        "changeEmail": "Brug en anden e-mail",
+        "resend": "Send igen",
+        "resendIn": "Send igen om {seconds} s"
+      },
+      "login": {
+        "title": "Velkommen <em>tilbage.</em>",
+        "linkInstead": "Få et link på e-mail i stedet",
+        "linkTitle": "Log ind med et <em>link.</em>",
+        "linkSub": "Vi sender dig et link. Ét klik, og du er inde.",
+        "forgotTitle": "Glemt din <em>adgangskode?</em>",
+        "forgotSub": "Vi sender dig et link. Derefter kan du vælge en ny adgangskode.",
+        "sendLink": "Send link",
+        "usePassword": "Log ind med adgangskode",
+        "noEmailRecoveryHint": "E-mail er ikke konfigureret på denne server. Kontakt serveradministratoren eller brug gendannelseshandlingen for at nulstille en adgangskode."
+      },
+      "confirm": {
+        "newTitle": "Næsten <em>i mål.</em>",
+        "newCta": "Åbn min konto",
+        "invalidTitle": "Linket <em>virker ikke længere.</em>",
+        "newLink": "Send et nyt link"
       }
     }
   }

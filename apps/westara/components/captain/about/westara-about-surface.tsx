@@ -22,6 +22,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useAppLegalPageHrefs } from "@/hooks/use-app-legal-hrefs";
+import { useShowsWestaraLegal } from "@/hooks/use-deployment";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   buildWestaraAboutCopyPayload,
@@ -31,6 +32,10 @@ import {
   type WestaraAboutLegalLinkId,
 } from "@/lib/captain/about/westara-about-shared";
 import { readWestaraBuildIdentity } from "@/lib/captain/about/westara-build-identity-public";
+import {
+  isOssSourceLinkEnabled,
+  WESTARA_SOURCE_CODE_URL,
+} from "@/lib/captain/legal/legal-footer-labels-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import { cn } from "@/lib/utils";
 
@@ -85,6 +90,7 @@ export function WestaraAboutSurface({
   const tCancel = useTranslations("kuendigen");
   const locale = useLocale();
   const legalHrefs = useAppLegalPageHrefs();
+  const showsLegal = useShowsWestaraLegal();
   const identity = readWestaraBuildIdentity();
   const [licensesOpen, setLicensesOpen] = useState(false);
   const year = new Date().getFullYear();
@@ -168,17 +174,48 @@ export function WestaraAboutSurface({
         {t("copyVersion")}
       </button>
       <div className="mt-4">
-        {WESTARA_ABOUT_LEGAL_LINKS.map((link) => (
+        {showsLegal ? (
+          <>
+            {WESTARA_ABOUT_LEGAL_LINKS.map((link) => (
+              <a
+                key={link.id}
+                href={legalHref(link.id)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={rowClass}
+                data-testid={`westara-about-${link.id}`}
+              >
+                <span className="min-w-0 flex-1">
+                  {legalLabel(link.id)}
+                  <span className="sr-only"> ({tLegal("opensInNewTab")})</span>
+                </span>
+                <ExternalLink
+                  className="size-3.5 shrink-0 text-muted-foreground"
+                  aria-hidden
+                />
+              </a>
+            ))}
+            <Link
+              href="/kuendigen"
+              className={rowClass}
+              data-testid="westara-about-cancel-contracts"
+            >
+              <span className="min-w-0 flex-1">
+                {tCancel("cancelContractsHere")}
+              </span>
+            </Link>
+          </>
+        ) : null}
+        {isOssSourceLinkEnabled() ? (
           <a
-            key={link.id}
-            href={legalHref(link.id)}
+            href={WESTARA_SOURCE_CODE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className={rowClass}
-            data-testid={`westara-about-${link.id}`}
+            data-testid="westara-about-source-code"
           >
             <span className="min-w-0 flex-1">
-              {legalLabel(link.id)}
+              {tLegal("sourceCode")}
               <span className="sr-only"> ({tLegal("opensInNewTab")})</span>
             </span>
             <ExternalLink
@@ -186,16 +223,8 @@ export function WestaraAboutSurface({
               aria-hidden
             />
           </a>
-        ))}
-        <Link
-          href="/kuendigen"
-          className={rowClass}
-          data-testid="westara-about-cancel-contracts"
-        >
-          <span className="min-w-0 flex-1">
-            {tCancel("cancelContractsHere")}
-          </span>
-        </Link>
+        ) : null}
+
         <button
           type="button"
           className={rowClass}
@@ -215,6 +244,7 @@ export function WestaraAboutSurface({
         </button>
         {licensesOpen ? (
           <div id="westara-about-licenses-panel" className="space-y-1 py-2">
+            <p className="captain-type-meta">{t("licenseAgpl")}</p>
             <p className="captain-type-meta">{t("licenseInter")}</p>
             <p className="captain-type-meta">{t("licenseGeist")}</p>
             <p className="captain-type-meta">{t("licenseMore")}</p>

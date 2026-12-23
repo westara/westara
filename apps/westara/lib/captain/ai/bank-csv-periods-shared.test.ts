@@ -10,6 +10,7 @@ import {
   capBankCsvImportRows,
   deriveBankCsvAnalysisPeriod,
   markBankCsvImportRows,
+  markBankCsvImportRowsWithMatches,
   parseBankTransactionPeriod,
   summarizeBankCsvSavePeriods,
 } from "@/lib/captain/ai/bank-csv-periods-shared";
@@ -456,5 +457,132 @@ describe("T4 S1-1 preview marks", () => {
       const marks = markBankCsvImportRows(incomingRows, existing, options);
       expect(marks.every((mark) => mark === "skip_visible_row")).toBe(true);
     }
+  });
+});
+
+describe("markBankCsvImportRowsWithMatches (353224114)", () => {
+  const baseOptions = {
+    includeExpenses: true,
+    includeIncome: true,
+    excludeAccountTransfers: false,
+    accountId: "acc-1",
+  };
+
+  it("returns matched date + amount for stored hash, in-file, visible-slot, and open-banking skips", () => {
+    const storedRow: BankCsvDupImpactRow = {
+      date: "2026-12-21",
+      amount: 20,
+      description: "DIAMOND BARBERSHOP",
+      flow: "expense",
+      category: "personal_care",
+    };
+    const storedHash = generateImportHash({
+      date: storedRow.date,
+      amount: storedRow.amount,
+      description: storedRow.description,
+      flow: storedRow.flow,
+      accountKeyScope: "acc-1",
+    });
+    const inFileFirst: BankCsvDupImpactRow = {
+      date: "2026-12-20",
+      amount: 7,
+      description: "SUMUP TRAUBENGLUECK",
+      flow: "expense",
+      category: "dining",
+    };
+    const visibleSoftRow: BankCsvDupImpactRow = {
+      date: "2026-12-19",
+      amount: 48.2,
+      description: "SYNLAB MVZ",
+      flow: "expense",
+      category: "health",
+    };
+    const aisSoftRow: BankCsvDupImpactRow = {
+      date: "2026-12-18",
+      amount: 12.5,
+      description: "REWE MARKT",
+      flow: "expense",
+      category: "groceries",
+    };
+    const existing: BankCsvDupImpactExisting[] = [
+      {
+        date: "2026-12-21",
+        amount: 20,
+        flow: "expense",
+        accountId: "acc-1",
+        importHash: storedHash,
+      },
+      {
+        date: "2026-12-19",
+        amount: 48.2,
+        flow: "expense",
+        accountId: "acc-1",
+        importHash: null,
+        payee: "SYNLAB MVZ",
+      },
+      {
+        date: "2026-12-18",
+        amount: 12.5,
+        flow: "expense",
+        accountId: "acc-1",
+        importHash: "bankais:v1:rewe-1",
+        payee: "REWE MARKT",
+      },
+    ];
+
+    const planned = markBankCsvImportRowsWithMatches(
+      [storedRow, inFileFirst, { ...inFileFirst }, visibleSoftRow, aisSoftRow],
+      existing,
+      baseOptions,
+    );
+
+    expect(planned).toEqual([
+      { mark: "skip_duplicate", match: { date: "2026-12-21", amount: 20 } },
+      { mark: "save" },
+      { mark: "skip_duplicate", match: { date: "2026-12-20", amount: 7 } },
+      {
+        mark: "skip_visible_row",
+        match: { date: "2026-12-19", amount: 48.2 },
+      },
+      {
+        mark: "skip_open_banking",
+        match: { date: "2026-12-18", amount: 12.5 },
+      },
+    ]);
+  });
+
+  it("reports the earlier ledger date when a card-slip window matches a cleared twin", () => {
+    const incomingCard: BankCsvDupImpactRow = {
+      date: "2026-12-21",
+      amount: 34.9,
+      description: "REWE SAGT DANKE",
+      slotMatchText: "REWE SAGT DANKE\n12345 KOELN Umsatz vom 19.12.2026",
+      flow: "expense",
+      category: "groceries",
+    };
+    const existing: BankCsvDupImpactExisting[] = [
+      {
+        date: "2026-12-19",
+        amount: 34.9,
+        flow: "expense",
+        accountId: "acc-1",
+        importHash: "bankcsv:v1:camt-twin-1",
+        cleared: true,
+        clearedTwinCovers: true,
+        payee: "REWE SAGT DANKE 12345 KOELN",
+      },
+    ];
+
+    const planned = markBankCsvImportRowsWithMatches(
+      [incomingCard],
+      existing,
+      baseOptions,
+    );
+    expect(planned).toEqual([
+      {
+        mark: "skip_visible_row",
+        match: { date: "2026-12-19", amount: 34.9 },
+      },
+    ]);
   });
 });

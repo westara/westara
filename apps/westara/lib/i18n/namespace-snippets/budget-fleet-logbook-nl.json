@@ -3551,6 +3551,25 @@
       "pdfFailed": "PDF-export mislukt",
       "csvExported": "Rekeningen geëxporteerd",
       "csvExportedDescription": "{count} rekeningen"
+    },
+    "balance": {
+      "unknown": "Onbekend",
+      "enter": "Saldo invullen",
+      "enterFor": "Saldo invullen: {name}",
+      "save": "Saldo opslaan",
+      "saveFailed": "Het saldo is niet opgeslagen. Probeer het opnieuw.",
+      "later": "Later invullen",
+      "fieldToday": "Saldo vandaag, {date}",
+      "fieldOn": "Saldo op {date}",
+      "sheetTitle": "Wat staat er vandaag op de rekening?",
+      "sheetHint": "Vul het saldo in, dan kent Westara ook uw vermogen.",
+      "invalid": "Vul een bedrag in, bijvoorbeeld 1250",
+      "wealthLabel": "Uw vermogen",
+      "wealthUnknown": "Nog onbekend",
+      "wealthUnknownBody": "{count, plural, one {Er is één boeking, het saldo ontbreekt} other {Er zijn # boekingen, het saldo ontbreekt}}",
+      "wealthWithout": "{count, plural, one {Zonder {name}, daar ontbreekt het saldo} other {Zonder # rekeningen, daar ontbreekt het saldo}}",
+      "rowMeta": "{count, plural, one {# boeking, {date}} other {# boekingen tot en met {date}}}",
+      "asOf": "{count, plural, one {# rekening, stand {date}} other {# rekeningen, stand {date}}}"
     }
   },
   "bankCsv": {
@@ -3638,10 +3657,10 @@
     "supportedFormatsLink": "Ondersteunde formaten",
     "supportedFormatsAria": "Ondersteunde bankafschriftformaten",
     "uploadAria": "Bankafschrift uploaden",
-    "dragDropHint": "Sleep een bankexport hierheen · max. 500 rijen",
+    "dragDropHint": "Sleep een bankexport hierheen",
     "dropzoneTitle": "Sleep uw bestand hierheen",
     "dropzoneSubtitle": "Het formaat wordt automatisch herkend",
-    "dropzoneFormatLine": "CSV of CAMT · max. 500 rijen",
+    "dropzoneFormatLine": "CSV of CAMT · max. {max} rijen",
     "dropzoneLoading": "Bezig met analyseren…",
     "parseErrorTitle": "Bestand kan niet worden gelezen",
     "chooseCsv": "Bestand kiezen",
@@ -3687,7 +3706,10 @@
         "amount": "Geen bedrag",
         "duplicate": "Duplicaat",
         "openBanking": "Open Banking",
-        "visibleRow": "Al aanwezig · zelfde dag en bedrag"
+        "visibleRow": "Al aanwezig · zelfde dag en bedrag",
+        "duplicateMatched": "Al opgeslagen · {date}, {amount}",
+        "openBankingMatched": "Open Banking · {date}, {amount}",
+        "visibleRowMatched": "Al opgeslagen · {date}, {amount}"
       }
     },
     "merge": {
@@ -3804,7 +3826,8 @@
       "softSkipCount": "{count, plural, one {# daarvan overgeslagen: een boeking met dezelfde dag en hetzelfde bedrag bestaat al} other {# daarvan overgeslagen: een boeking met dezelfde dag en hetzelfde bedrag bestaat al}}",
       "linkCount": "{count, plural, one {# bestaande boeking wordt aan het afschrift gekoppeld} other {# bestaande boekingen worden aan het afschrift gekoppeld}}",
       "crossAccountWarning": "{count, plural, one {# regel staat mogelijk al op {account} (zelfde datum, bedrag en omschrijving)} other {# regels staan mogelijk al op {account} (zelfde datum, bedrag en omschrijving)}}",
-      "crossAccountMeHint": "Rekeningen van andere huishoudleden worden in deze weergave niet gecontroleerd"
+      "crossAccountMeHint": "Rekeningen van andere huishoudleden worden in deze weergave niet gecontroleerd",
+      "takesBalance": "Westara neemt het saldo over bij het opslaan."
     },
     "captainsAdvice": "Advies",
     "chartSpent": "Uitgegeven",
@@ -3820,7 +3843,8 @@
       "readingCsv": "Bestand lezen…",
       "parsing": "Inlezen…",
       "processingInBrowser": "Verwerken in de browser…",
-      "refiningGrok": "Categorieën verfijnen met Grok…"
+      "refiningGrok": "Categorieën verfijnen met Grok…",
+      "openingPreview": "Importvoorbeeld openen…"
     },
     "camt": {
       "corruptedFile": "CAMT-bestand kon niet worden gelezen. Het archief of de XML is mogelijk beschadigd.",
@@ -3877,7 +3901,9 @@
       "openingLabel": "Beginsaldo",
       "closingLabel": "Eindsaldo",
       "manualBalancesHint": "Optioneel — vul beide in om dezelfde afschriftcontrole te doen als saldi in het bestand ontbreken. Blokkeert opslaan nooit.",
-      "gapPlainLine": "Bankafschrift {period}: verschil {delta} — begin + transacties ≠ eindsaldo"
+      "gapPlainLine": "Bankafschrift {period}: verschil {delta} — begin + transacties ≠ eindsaldo",
+      "printedLabel": "Saldo volgens de bank",
+      "printedOn": "op {date}"
     },
     "habit": {
       "neverImported": "Importeer een bankafschrift om Werkelijk bij te houden — elk ondersteund formaat",
@@ -3910,7 +3936,101 @@
     },
     "insightsToggle": "Inzichten",
     "insightsToggleAria": "Grafieken en AI-notities tonen of verbergen",
-    "insightsSummary": "Grafieken en AI-notities"
+    "insightsSummary": "Grafieken en AI-notities",
+    "readProblem": {
+      "empty": {
+        "title": "Dit bestand is leeg",
+        "body": "Download de transacties nog een keer bij uw bank."
+      },
+      "no_table": {
+        "title": "In dit bestand staat geen lijst met transacties",
+        "body": "Westara heeft een regel met kolomnamen nodig, bijvoorbeeld datum, ontvanger en bedrag. Vaak helpt het om bij uw bank ‘CSV’ of ‘CAMT’ te kiezen in plaats van ‘Excel’."
+      },
+      "no_amount": {
+        "title": "In dit bestand ontbreekt de kolom met het bedrag",
+        "body": "Westara heeft de datum gevonden, maar geen bedrag. Vaak helpt het om bij uw bank ‘CSV’ of ‘CAMT’ te kiezen in plaats van ‘Excel’."
+      },
+      "no_date": {
+        "title": "In dit bestand ontbreekt de datum",
+        "body": "Westara heeft het bedrag gevonden, maar geen leesbare datum. Vaak helpt het om bij uw bank ‘CSV’ of ‘CAMT’ te kiezen in plaats van ‘Excel’."
+      },
+      "no_rows": {
+        "title": "In dit bestand staan geen transacties",
+        "body": "Het bestand is leesbaar, maar leeg. Kies bij uw bank een langere periode."
+      },
+      "no_amount_values": {
+        "title": "De bedragen in dit bestand zijn niet leesbaar",
+        "body": "De kolom is er, maar Westara herkent er geen bedrag in. Meld ons het formaat, dan controleren we het."
+      },
+      "corrupted": {
+        "title": "Dit bestand is beschadigd",
+        "body": "Download het nog een keer bij uw bank en probeer het opnieuw."
+      },
+      "broker_file": {
+        "title": "Dit zijn effectentransacties",
+        "body": "Deze import is voor uw bankrekening. Importeer dit bestand bij de effectentransacties."
+      },
+      "wrong_type": {
+        "title": "Westara kan dit bestandstype niet lezen",
+        "body": "Kies bij uw bank ‘CSV’ of ‘CAMT’ in plaats van PDF of Excel."
+      },
+      "chooseOther": "Ander bestand kiezen",
+      "reportTitle": "Formaat melden",
+      "reportHint": "Alleen de kolomnamen, geen transacties",
+      "reportBody": "Westara kan het bestand van mijn bank niet lezen.\n\nMijn bank: \nKolomnamen: {columns}"
+    },
+    "fileGuide": {
+      "title": "Zo krijgt u het juiste bestand",
+      "hint": "In drie stappen",
+      "step1": "Open in internetbankieren de transacties van uw rekening.",
+      "step2": "Exporteer ze als CSV of CAMT, niet als PDF of Excel.",
+      "step3": "Kies het bestand hier. U hoeft er niets in te wijzigen.",
+      "banks": "Westara herkent: {banks}.",
+      "other": "Andere banken werken ook als het bestand kolommen heeft voor datum, ontvanger en bedrag."
+    },
+    "leftOut": {
+      "unread": "Zonder leesbaar bedrag, niet meegenomen: {count}",
+      "pending": "Door de bank alleen aangekondigd, niet meegenomen: {count}",
+      "otherList": "Uit een tweede lijst met transacties, niet meegenomen: {count}. Exporteer die lijst als apart bestand."
+    },
+    "saved": {
+      "title": "{count, plural, one {# boeking opgeslagen} other {# boekingen opgeslagen}}",
+      "titleNone": "Geen nieuwe boekingen",
+      "titleFailed": "Niets opgeslagen",
+      "titleBalance": "Saldo opgeslagen",
+      "range": "{account}, {from} tot en met {to}",
+      "balanceOn": "Saldo op {date}",
+      "fromBankFile": "Overgenomen uit uw {bank}-bestand",
+      "fromFile": "Overgenomen uit uw bestand",
+      "change": "Wijzigen",
+      "cancel": "Annuleren",
+      "entered": "Door u ingevuld",
+      "kept": "Blijft zo",
+      "keptOlder": "{days, plural, one {Blijft zo. Uw bestand is een dag ouder.} other {Blijft zo. Uw bestand is # dagen ouder.}}",
+      "keptSame": "Komt overeen met uw bestand",
+      "keptOther": "Blijft zo. In uw bestand staat {amount}.",
+      "keptComputed": "Berekend uit uw saldo van {date} en de boekingen daarna",
+      "negative": "Telt als min in uw vermogen",
+      "restore": "Terug naar {amount} van {date}",
+      "askBody": "In uw bestand staat geen saldo. Vul het in, dan kent Westara ook uw vermogen.",
+      "failedLabel": "Saldo",
+      "failedTitle": "Niet opgeslagen",
+      "failedBody": "{count, plural, one {Uw boeking staat erin. Alleen het saldo ontbreekt nog.} other {Uw # boekingen staan erin. Alleen het saldo ontbreekt nog.}}",
+      "retry": "Opnieuw proberen",
+      "savedHeading": "Opgeslagen",
+      "bookings": "{count, plural, one {# boeking} other {# boekingen}}",
+      "categorized": "Aan een categorie toegewezen",
+      "categorizedOf": "{done} van {total}",
+      "replaced": "{count, plural, one {# eerder geïmporteerde boeking vervangen} other {# eerder geïmporteerde boekingen vervangen}}",
+      "linked": "{count, plural, one {Gekoppeld aan een bestaande boeking} other {Gekoppeld aan # bestaande boekingen}}",
+      "toOverview": "Naar het overzicht",
+      "viewBookings": "Boekingen bekijken",
+      "recurring": "Vaste betalingen",
+      "recurringConfirm": "U bevestigt ze op het overzicht",
+      "recurringFound": "{count} gevonden",
+      "recurringNone": "Nog geen",
+      "recurringNeeds": "Daarvoor heeft Westara boekingen van minstens 3 maanden nodig"
+    }
   },
   "logbook": {
     "toolbar": {

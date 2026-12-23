@@ -777,6 +777,7 @@ export function resolvePlatformEsploraResolution(input: {
   if (input.envRaw?.trim()) {
     const parsed = parseBtcEsploraBaseUrl(input.envRaw, {
       allowHttp: Boolean(input.allowHttpEnv),
+      allowPrivateHosts: Boolean(input.allowHttpEnv),
     });
     if (parsed.ok) {
       return {
@@ -872,9 +873,30 @@ export function isOverviewInsightsPhrasingOn(
   return flags.overviewInsightsPhrasing === true;
 }
 
-/** Datenexport restore is off unless Ops switched it on explicitly. */
+/** Datenexport restore is off unless Ops switched it on explicitly (SaaS). */
 export function isDataExportRestoreOn(
   flags: Pick<PlatformRuntimeFlags, "dataExportRestore">,
 ): boolean {
   return flags.dataExportRestore === true;
+}
+
+/**
+ * Effective Datenexport ZIP restore gate across both deployment modes.
+ * - SaaS: Ops DB flag must be explicitly true (unchanged).
+ * - Sovereign: on by default (since /ops is 404), overridable via
+ *   `DATA_EXPORT_RESTORE_ENABLED=false` (env hard-off) or DB override.
+ */
+export function resolveDataExportRestoreEnabled(input: {
+  flags: Pick<PlatformRuntimeFlags, "dataExportRestore">;
+  deploymentIsSovereign: boolean;
+  envRaw?: string | null;
+}): boolean {
+  if (!input.deploymentIsSovereign) {
+    return isDataExportRestoreOn(input.flags);
+  }
+  return resolveSoftBooleanFlag({
+    envRaw: input.envRaw,
+    dbValue: input.flags.dataExportRestore,
+    defaultValue: true,
+  });
 }

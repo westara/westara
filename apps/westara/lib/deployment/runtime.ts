@@ -12,6 +12,7 @@ import { getDeploymentMode } from "@/lib/deployment/mode";
 import { deploymentModeLabel } from "@/lib/deployment/mode-shared";
 import { resolveRegistrationEnabled } from "@/lib/deployment/registration";
 import type { DeploymentRuntime } from "@/lib/deployment/runtime-shared";
+import { isResendConfigured } from "@/lib/email/resend-client";
 import type { CaptainLocale } from "@/lib/i18n/config";
 import {
   policyAppleLoginEnabled,
@@ -20,7 +21,7 @@ import {
   policyTurnstileEnforced,
 } from "@/lib/ops/platform-policy";
 import { ensurePlatformRuntimeSettingsLoaded } from "@/lib/ops/platform-runtime-settings";
-import { isDataExportRestoreOn } from "@/lib/ops/platform-runtime-settings-shared";
+import { resolveDataExportRestoreEnabled } from "@/lib/ops/platform-runtime-settings-shared";
 
 function flagEnabled(name: string, defaultValue = false): boolean {
   const value = process.env[name]?.trim().toLowerCase();
@@ -71,11 +72,16 @@ export async function buildDeploymentRuntime(
     turnstileEnforced: policyTurnstileEnforced(),
     donationsEnabled: sovereign && isSovereignDonationsAvailable(),
     subscriptionsEnabled: !sovereign && policyStripeSubscriptionsEnabled(),
-    aiEnabledByDefault:
-      !sovereign && flagEnabled("AI_ENABLED_BY_DEFAULT", true),
+    aiEnabledByDefault: flagEnabled("AI_ENABLED_BY_DEFAULT", !sovereign),
     showSovereignBanner: sovereign,
     showUpgradePrompts: !sovereign,
-    dataExportRestoreEnabled: isDataExportRestoreOn(platform.flags),
+    dataExportRestoreEnabled: resolveDataExportRestoreEnabled({
+      flags: platform.flags,
+      deploymentIsSovereign: sovereign,
+      envRaw: process.env.DATA_EXPORT_RESTORE_ENABLED,
+    }),
+    emailDeliveryConfigured:
+      isResendConfigured() || process.env.NODE_ENV === "development",
     /** MCP connector — off unless the env flag says otherwise. */
     mcpConnectorEnabled: isMcpConnectorEnabled(),
     saasPriceLabels,

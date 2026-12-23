@@ -85,7 +85,7 @@ ${priorityHtml}
 <p style="${WESTARA_EMAIL_STYLE.body}">${escapeEmailHtml(preview)}</p>
 ${pageHtml}
 ${shotHtml}
-<p style="${WESTARA_EMAIL_STYLE.body}"><a href="${escapeEmailAttr(opsUrl)}" style="color:${WESTARA_EMAIL_LAYOUT.navy};font-weight:600;">Open in ops</a></p>`,
+<p style="${WESTARA_EMAIL_STYLE.body}"><a href="${escapeEmailAttr(opsUrl)}" style="color:${WESTARA_EMAIL_LAYOUT.link};font-weight:600;">Open in ops</a></p>`,
   });
 
   return { subject, html, text: textLines.join("\n") };

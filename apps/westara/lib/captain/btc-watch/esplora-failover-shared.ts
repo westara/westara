@@ -44,9 +44,9 @@ export function esploraFailoverHostname(baseUrl: string): string {
 
 function acceptCandidate(
   raw: string,
-  allowHttp: boolean,
+  options: { allowHttp: boolean; allowPrivateHosts: boolean },
 ): { baseUrl: string; host: string } | null {
-  const parsed = parseBtcEsploraBaseUrl(raw, { allowHttp });
+  const parsed = parseBtcEsploraBaseUrl(raw, options);
   if (!parsed.ok) return null;
   const host = esploraFailoverHostname(parsed.baseUrl);
   if (!host) return null;
@@ -75,6 +75,8 @@ export function buildPlatformEsploraFailoverUrls(input: {
   primary: string;
   failoverUrlsEnv?: string | null;
   defaults?: readonly string[];
+  /** Operator-configured LAN / Start9 Esplora primary on sovereign/local. */
+  allowPrivatePrimary?: boolean;
 }): string[] {
   const envParts = splitFailoverEnv(input.failoverUrlsEnv);
   const tail = envParts ?? [
@@ -89,7 +91,11 @@ export function buildPlatformEsploraFailoverUrls(input: {
   const out: string[] = [];
   for (let i = 0; i < ordered.length; i++) {
     const raw = ordered[i] ?? "";
-    const accepted = acceptCandidate(raw, i === 0 && primaryAllowHttp);
+    const isPrimary = i === 0;
+    const accepted = acceptCandidate(raw, {
+      allowHttp: isPrimary && primaryAllowHttp,
+      allowPrivateHosts: isPrimary && Boolean(input.allowPrivatePrimary),
+    });
     if (!accepted || seen.has(accepted.host)) continue;
     seen.add(accepted.host);
     out.push(accepted.baseUrl);

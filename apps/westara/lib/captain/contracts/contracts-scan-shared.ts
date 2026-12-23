@@ -325,6 +325,49 @@ function median(values: number[]): number {
 
 const MIN_SCAN_HISTORY_DAYS = 90;
 
+/** First and last day of bookings a contract could be found in. */
+export type ContractScanHistory = { from: string; to: string };
+
+/** Bookings of this category and kind can be a contract at all. */
+function isContractScanCategory(category: string): boolean {
+  return (
+    !isBudgetAccountTransferCategory(category) &&
+    !isContractScanSkippedCategory(category)
+  );
+}
+
+/** Days per category, skipped categories left out. Null: no such booking. */
+export function contractScanHistory(
+  spans: readonly { category: string; first: string; last: string }[],
+): ContractScanHistory | null {
+  const eligible = spans.filter((span) =>
+    isContractScanCategory(span.category),
+  );
+  const from = eligible.map((span) => span.first).sort()[0];
+  const to = eligible
+    .map((span) => span.last)
+    .sort()
+    .at(-1);
+  return from && to ? { from, to } : null;
+}
+
+/** Under 90 days the scan finds nothing, however regular the payments are. */
+export function contractScanHistoryTooShort(
+  history: ContractScanHistory,
+): boolean {
+  const from = parseIsoDate(history.from);
+  const to = parseIsoDate(history.to);
+  return !from || !to || daysBetween(from, to) < MIN_SCAN_HISTORY_DAYS;
+}
+
+/** What a scan left behind, for the import's last page. */
+export type ContractScanSummary = {
+  /** Suggestions waiting for a yes, earlier ones included. */
+  waiting: number;
+  /** Set when the book has no contract yet and too few days to find one. */
+  tooShort: ContractScanHistory | null;
+};
+
 function suggestionFromCluster(
   cluster: ContractScanBooking[],
   rejectedKeys: ReadonlySet<string>,
@@ -409,8 +452,7 @@ export function scanContractSuggestions(input: {
     if (row.flow !== "expense") return false;
     if (row.contractId) return false;
     if (row.transferPairId) return false;
-    if (isBudgetAccountTransferCategory(row.category)) return false;
-    if (isContractScanSkippedCategory(row.category)) return false;
+    if (!isContractScanCategory(row.category)) return false;
     if (!Number.isFinite(row.amount) || row.amount <= 0) return false;
     const date = parseIsoDate(row.date);
     if (!date) return false;

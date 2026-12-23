@@ -1,9 +1,11 @@
+import { westaraEmailColors } from "@captain/brand-shared";
 import { describe, expect, it } from "vitest";
 
 import { APP_REQUEST_LOCALES } from "@/lib/i18n/app-request-locale-shared";
 
 import {
   EMAIL_PREVIEW_FAMILIES,
+  EMAIL_PREVIEW_INBOX_CHROME,
   EMAIL_PREVIEW_INBOX_IFRAME_PX,
   EMAIL_PREVIEW_TEMPLATES,
   EMAIL_PREVIEW_WIDTH_PX,
@@ -90,7 +92,7 @@ describe("email preview catalog", () => {
     expect(rendered?.lockup).toBe(true);
     expect(rendered?.locale).toBe("de");
     expect(rendered?.html).toContain("westara-mark-128");
-    expect(rendered?.html).toContain("#E0C04A");
+    expect(rendered?.html).toContain(westaraEmailColors().light.cta);
     expect(rendered?.html).toContain("/verify-email?");
   });
 
@@ -181,7 +183,7 @@ describe("email preview catalog", () => {
     expect(alerts?.subject).toBe("2 Westara alerts triggered");
     expect(alerts?.text).toContain("AAPL");
     expect(alerts?.html).toContain("westara-mark-128");
-    expect(alerts?.html).toContain("#E0C04A");
+    expect(alerts?.html).toContain(westaraEmailColors().light.cta);
     expect(alerts?.html).toContain("/radar");
   });
 
@@ -195,7 +197,7 @@ describe("email preview catalog", () => {
     expect(selfDe?.locale).toBe("de");
     expect(selfDe?.subject).toBe("Dein Westara-Konto wurde gelöscht");
     expect(selfDe?.html).toContain("westara-mark-128");
-    expect(selfDe?.html).toContain("#E0C04A");
+    expect(selfDe?.html).toContain(westaraEmailColors().light.cta);
     expect(selfDe?.html).toContain("/sign-up");
     expect(selfDe?.text).toContain("Family-Tarif");
 
@@ -229,7 +231,7 @@ describe("email preview catalog", () => {
     expect(rendered?.subject).toBe("Notes from Westara");
     expect(rendered?.html).toContain("You&#39;re on the list");
     expect(rendered?.html).toContain("westara-mark-128");
-    expect(rendered?.html).toContain("#E0C04A");
+    expect(rendered?.html).toContain(westaraEmailColors().light.cta);
     expect(rendered?.html).toContain("/bridge");
     expect(rendered?.html).toContain("/notes/unsubscribe?");
     expect(rendered?.html.toLowerCase()).not.toContain(
@@ -254,7 +256,28 @@ describe("email preview catalog", () => {
     expect(renewal?.subject).toMatch(/Bitcoin/i);
     expect(renewal?.html).toContain("Pay with Bitcoin");
     expect(renewal?.html).toContain("westara-mark-128");
-    expect(renewal?.html).toContain("#E0C04A");
+    expect(renewal?.html).toContain(westaraEmailColors().light.cta);
+  });
+
+  // Colours live in the palette only. A mail with its own hex would keep the
+  // old look after a palette change.
+  it("every mail in every language uses palette colours only", () => {
+    const { light, dark } = westaraEmailColors();
+    const allowed = new Set([...Object.values(light), ...Object.values(dark)]);
+    for (const template of EMAIL_PREVIEW_TEMPLATES) {
+      const locales = "locales" in template ? template.locales : [undefined];
+      for (const locale of locales) {
+        const html = renderEmailPreview({
+          templateId: template.id,
+          locale,
+          assetOrigin: ORIGIN,
+        })?.html;
+        expect(html, template.id).toBeTruthy();
+        const colors = html?.match(/#[0-9A-Fa-f]{6}\b|rgba?\([^)]*\)/g) ?? [];
+        const stray = [...new Set(colors)].filter((c) => !allowed.has(c));
+        expect(stray, `${template.id} ${locale}`).toEqual([]);
+      }
+    }
   });
 
   it("rejects unknown templates and falls back to verify", () => {
@@ -276,7 +299,7 @@ describe("email preview catalog", () => {
   it("wraps preview HTML in a light inbox document", () => {
     const doc = wrapEmailPreviewDocument("<p>Hi</p>");
     expect(doc).toContain("<!DOCTYPE html>");
-    expect(doc).toContain("#d8d2c4");
+    expect(doc).toContain(EMAIL_PREVIEW_INBOX_CHROME);
     expect(doc).toContain("padding:16px 12px");
     expect(doc).toContain("<p>Hi</p>");
   });

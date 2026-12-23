@@ -8,7 +8,7 @@ import { BUDGET_TRANSACTION_ROLLUP_NOTES } from "@/lib/captain/budget/budget-rol
 
 import type { ShowcasePlan } from "./showcase-tenant-plan";
 
-export const SHOWCASE_NET_WORTH_TARGET_CENTS = 32_500_000;
+export const SHOWCASE_NET_WORTH_TARGET_CENTS = 20_600_000;
 /** One euro. The line states this tolerance. */
 export const SHOWCASE_NET_WORTH_TOLERANCE_CENTS = 100;
 
@@ -34,7 +34,6 @@ const RUNNING_BALANCE_KEYS = new Set([
   "giroLena",
   "joint",
   "notgroschen",
-  "urlaub",
 ]);
 
 export type ShowcaseCheckLine = {

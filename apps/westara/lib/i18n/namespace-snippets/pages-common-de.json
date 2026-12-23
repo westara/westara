@@ -669,7 +669,32 @@
       "details": "Vertragsdaten",
       "notesPlaceholder": "Optionaler Hinweis…",
       "customerNumberHint": "Hinterlegt — neue Nummer zum Ersetzen eingeben",
-      "invalidAmount": "Gib einen gültigen Betrag ein."
+      "invalidAmount": "Gib einen gültigen Betrag ein.",
+      "found": {
+        "title": "{count, plural, one {# regelmäßige Zahlung gefunden} other {# regelmäßige Zahlungen gefunden}}",
+        "perMonth": "im Monat",
+        "rowPerMonth": "{amount} im Monat",
+        "hint": "Öffne eine Zeile, wenn etwas nicht stimmt",
+        "confirm": "{count, plural, one {Vertrag bestätigen} other {# Verträge bestätigen}}",
+        "later": "Später",
+        "rejected": "{name} ist kein Vertrag.",
+        "undo": "Rückgängig",
+        "failedTitle": "Nicht bestätigt",
+        "failedBody": "{count, plural, one {Das hat nicht geklappt. Der Vorschlag ist noch da.} other {Das hat nicht geklappt. Alle # Vorschläge sind noch da.}}",
+        "changedBody": "Deine Vorschläge haben sich gerade geändert. Sieh sie dir noch einmal an.",
+        "retry": "Noch einmal versuchen",
+        "done": "{count, plural, one {# Vertrag bestätigt} other {# Verträge bestätigt}}",
+        "view": "Verträge ansehen",
+        "label": "Regelmäßige Zahlungen",
+        "noneTitle": "Noch keine gefunden",
+        "noneBody": "Dafür braucht Westara Buchungen aus mindestens 3 Monaten. Deine reichen vom {from} bis {to}.",
+        "older": "Älteren Auszug importieren",
+        "every": "{cadence, select, weekly {{amount} jede Woche} monthly {{amount} jeden Monat} quarterly {{amount} alle drei Monate} yearly {{amount} jedes Jahr} other {{amount}}}",
+        "evidence": "{cadence, select, weekly {Westara hat {count} Abbuchungen im Abstand von einer Woche gefunden.} monthly {Westara hat {count} Abbuchungen im Abstand von einem Monat gefunden.} quarterly {Westara hat {count} Abbuchungen im Abstand von drei Monaten gefunden.} yearly {Westara hat {count} Abbuchungen im Abstand von einem Jahr gefunden.} other {Westara hat {count} passende Abbuchungen gefunden.}}",
+        "rejectHint": "„Kein Vertrag“ nimmt {name} aus der Liste. Die Buchungen bleiben.",
+        "reject": "Kein Vertrag",
+        "edit": "Name oder Betrag ändern"
+      }
     },
     "budgetIntelligence": {
       "title": "Einblicke",
@@ -1006,7 +1031,39 @@
         "opening": "Kasse wird geöffnet…",
         "alreadyMonthly": "Du unterstützt schon monatlich",
         "endMonthly": "Monatliche Unterstützung beenden"
-      }
+      },
+      "intro": {
+        "title": "Westara GbR unterstützen",
+        "description": "Selbst gehostet bedeutet keine Abo-Schranken. Freiwillige Bitcoin-BTC-Beiträge sind bevorzugt; Unterstützung per Karte ist optional.",
+        "recurringBadge": "Monatliche Unterstützung",
+        "supporterBadge": "Unterstützer",
+        "supportingSince": "Unterstützt seit {date}"
+      },
+      "unconfigured": {
+        "title": "Keine Beitragsadressen hinterlegt",
+        "description": "Auf diesem selbst gehosteten Server sind keine Beitragsadressen hinterlegt. Du kannst Westara GbR auf GitHub verfolgen oder unterstützen.",
+        "sourceLink": "Westara auf GitHub öffnen"
+      },
+      "ownerOnlyStripe": "Nur der Haushalts-Eigentümer kann Karten-Unterstützung für {household} starten. Bitcoin-BTC-QR-Beiträge funktionieren für alle mit einer Wallet.",
+      "stripeNotConfigured": "Karten-Unterstützung ist aktiviert, aber der Checkout ist auf diesem Server noch nicht eingerichtet.",
+      "crypto": {
+        "title": "Bitcoin-BTC-Unterstützung",
+        "preferred": "Bevorzugt",
+        "description": "QR-Code mit deiner Wallet scannen: Lightning, On-Chain-Bitcoin BTC oder Liquid. Ohne Konto, ohne Zwischenhändler.",
+        "methodsAria": "Bitcoin-BTC-Beitragsmethoden",
+        "qrAria": "{label}-Beitrags-QR-Code",
+        "scanHint": "Mit deiner {label}-Wallet scannen",
+        "addressLabel": "{label}-Adresse",
+        "copied": "Kopiert",
+        "copyAddress": "{label}-Adresse kopieren",
+        "hints": {
+          "lightning": "Bevorzugt: sofort und geringe Gebühren. Mit jeder Lightning-Wallet scannen.",
+          "bitcoin": "On-Chain-Bitcoin BTC: vor dem Senden in deiner Wallet prüfen.",
+          "liquid": "Liquid Network: schnelle, vertrauliche Bitcoin BTC auf einer Sidechain."
+        }
+      },
+      "legalNotice": "Freiwilliger Beitrag an die Westara GbR (gewerblicher Anbieter). Keine gemeinnützige Organisation, keine steuerlich absetzbare Spende und keine Zuwendungsbestätigung.",
+      "imprintLink": "Impressum"
     },
     "settingsAiUsage": {
       "title": "KI-Nutzung",
@@ -1197,16 +1254,26 @@
         "desktop": "Desktop",
         "phone": "Telefon",
         "language": "Sprache",
-        "close": "Schließen"
+        "close": "Schließen",
+        "sourceCode": "Quellcode",
+        "licenseAgpl": "Westara · GNU AGPL-3.0-only"
       },
       "language": "Sprache",
-      "sovereignDeployment": "Sovereign"
+      "sovereignDeployment": "Sovereign",
+      "reportIssue": "Problem melden",
+      "sovereignBanner": {
+        "title": "Selbst gehostet",
+        "body": "Läuft auf deinem eigenen Server. Deine Bücher bleiben in deiner eigenen Datenbank.",
+        "supportLink": "Westara GbR unterstützen",
+        "dismissAria": "Hinweis zum selbst gehosteten Modus schließen"
+      }
     },
     "legalFooter": {
       "navAria": "Rechtliches",
       "privacy": "Datenschutz",
       "imprint": "Impressum",
-      "opensInNewTab": "Öffnet in neuem Tab"
+      "opensInNewTab": "Öffnet in neuem Tab",
+      "sourceCode": "Quellcode (AGPL-3.0)"
     },
     "feedback": {
       "ariaLabel": "Feedback geben"

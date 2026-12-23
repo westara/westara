@@ -7,17 +7,24 @@
  * `--purge` deletes only that household.
  *
  *   pnpm db:seed:demo-tenant
- *   pnpm db:seed:demo-tenant -- --execute --login-out ~/code/grok-runs/.showcase-logins-local
+ *   pnpm db:seed:demo-tenant -- --execute --login-out /home/box/secrets/westara-showcase.login
  *
  * Household rows use DATABASE_URL. Missing shared price bars use the owner
  * URL (DATABASE_URL_UNPOOLED or DATABASE_SERVICE_URL) on that same host class.
  * Inserts are ON CONFLICT DO NOTHING. Purge does not delete price rows.
- * No migration. Login passwords go to `--login-out` (default `./.demo-login`,
+ * No migration. Login passwords go to `--login-out` (default `/home/box/secrets/westara-showcase.login`,
  * mode 600). Inserted price rows append to `--price-log`. The process prints
  * paths only, never the password or a full IBAN.
  */
 import { randomBytes } from "node:crypto";
-import { appendFileSync, chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 
@@ -29,6 +36,7 @@ import {
   isPasswordStrongEnough,
 } from "../apps/westara/lib/auth/password";
 import { resolveOwnerDatabaseUrl } from "../apps/westara/lib/db/direct-database-url-shared";
+import { SHOWCASE_WRITTEN_COUNT_TABLES } from "../apps/westara/lib/demo/showcase-count-tables";
 import {
   applyShowcaseLiveMarks,
   assertShowcaseCryptoGainsInBand,
@@ -55,7 +63,7 @@ import {
   classifyShowcaseHost,
   parseShowcaseArgv,
   type ShowcaseMemberRow,
-  showcaseAllEmails,
+  showcaseAllPurgeEmails,
   showcasePriceHostAllowed,
   showcaseWriteAllowed,
 } from "../apps/westara/lib/demo/showcase-tenant-guard";
@@ -80,7 +88,7 @@ if (envLocal) config({ path: envLocal });
 
 const args = parseShowcaseArgv(process.argv.slice(2));
 const plan = buildShowcasePlan();
-const emails = showcaseAllEmails();
+const emails = showcaseAllPurgeEmails();
 const CLOCK = `${SHOWCASE_CLOCK}T12:00:00.000Z`;
 
 function money(cents: number): string {
@@ -99,6 +107,28 @@ function printCounts(counts: Record<string, number>): void {
   for (const [key, value] of Object.entries(counts)) {
     console.log(`${key}: ${value}`);
   }
+}
+
+function readExistingLogins(filePath: string): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!existsSync(filePath)) return out;
+  try {
+    const lines = readFileSync(filePath, "utf8").split(/\r?\n/);
+    let currentEmail: string | null = null;
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (line.startsWith("email=")) {
+        currentEmail = line.slice("email=".length).trim().toLowerCase();
+      } else if (line.startsWith("password=") && currentEmail) {
+        const pw = line.slice("password=".length).trim();
+        if (pw) out.set(currentEmail, pw);
+        currentEmail = null;
+      }
+    }
+  } catch {
+    return out;
+  }
+  return out;
 }
 
 function makePassword(email: string): string {
@@ -175,7 +205,17 @@ async function deleteMarked(
   householdId: string,
 ): Promise<void> {
   const tables = SHOWCASE_MEMBER_PURGE_TABLES;
-  for (const person of people) {
+  const existing = await client.query<{ id: string; email: string }>(
+    `SELECT id, lower(email) AS email FROM users WHERE lower(email) = ANY($1::text[])`,
+    [emails],
+  );
+  const byId = new Map<string, { id: string; email: string }>();
+  for (const person of people)
+    byId.set(person.id, { id: person.id, email: person.email });
+  for (const row of existing.rows)
+    byId.set(row.id, { id: row.id, email: row.email });
+  const purgeTargets = [...byId.values()];
+  for (const person of purgeTargets) {
     await setUser(client, person.id);
     for (const table of tables) {
       await client.query(
@@ -216,7 +256,7 @@ async function deleteMarked(
      WHERE id = $1 AND is_demo = true AND name = $2 AND owner_id = $3`,
     [householdId, SHOWCASE.householdName, jan.id],
   );
-  for (const person of people) {
+  for (const person of purgeTargets) {
     await setUser(client, person.id);
     await client.query(
       `DELETE FROM user_settings
@@ -299,9 +339,26 @@ async function insertPlan(
         "bridge_quiet_mode",
         "illiquid_enabled",
         "contracts_enabled",
+        "setup_dismissed_at",
+        "setup_completion_seen_at",
+        "setup_core_completed_at",
+        "setup_card_seen_at",
         "updated_at",
       ],
-      [[person.id, SHOWCASE.locale, true, true, true, CLOCK]],
+      [
+        [
+          person.id,
+          SHOWCASE.locale,
+          true,
+          true,
+          true,
+          CLOCK,
+          CLOCK,
+          CLOCK,
+          CLOCK,
+          CLOCK,
+        ],
+      ],
     );
   }
   const jan = plan.people.find((person) => person.key === "jan");
@@ -802,6 +859,42 @@ async function insertPlan(
     );
     await insertMany(
       client,
+      "year_end_aum",
+      [
+        "id",
+        "user_id",
+        "year",
+        "as_of_date",
+        "total_aum",
+        "stocks_eur",
+        "btc_eur",
+        "cash_eur",
+        "tax_refund_eur",
+        "btc_weight_pct",
+        "notes",
+        "confirmed_at",
+        "updated_at",
+      ],
+      plan.yearEndAum
+        .filter((row) => row.owner === person.key)
+        .map((row) => [
+          row.id,
+          person.id,
+          row.year,
+          row.asOfDate,
+          money(row.totalAumCents),
+          money(row.stocksCents),
+          money(row.btcCents),
+          money(row.cashCents),
+          money(row.taxRefundCents),
+          row.btcWeightPct.toFixed(4),
+          row.notes,
+          CLOCK,
+          CLOCK,
+        ]),
+    );
+    await insertMany(
+      client,
       "savings_goals",
       [
         "id",
@@ -1032,24 +1125,7 @@ async function assertWrittenCounts(
   client: pg.Client,
   plan: ShowcasePlan,
 ): Promise<void> {
-  const tables: [string, string][] = [
-    ["accounts", "accounts"],
-    ["watchlist", "watchlist"],
-    ["alerts", "alerts"],
-    ["holdings", "holdings"],
-    ["transactions", "transactions"],
-    ["budget_entries", "budget_entries"],
-    ["budget_transactions", "budget_transactions"],
-    ["budget_rules", "budget_rules"],
-    ["household_contracts", "contracts"],
-    ["account_statements", "statements"],
-    ["aum_snapshots", "aum_snapshots"],
-    ["savings_goals", "goals"],
-    ["cash_wallet_links", "cash_wallet_links"],
-    ["import_jobs", "import_jobs"],
-    ["ai_conversations", "ai_conversations"],
-  ];
-  for (const [table, key] of tables) {
+  for (const [table, key] of SHOWCASE_WRITTEN_COUNT_TABLES) {
     let total = 0;
     for (const person of plan.people) {
       await setUser(client, person.id);
@@ -1358,9 +1434,14 @@ async function main(): Promise<void> {
   const passwords = new Map<string, string>();
   const hashes = new Map<string, string>();
   if (!args.purge) {
+    const existingLogins = readExistingLogins(args.loginOut);
     for (const person of plan.people) {
       if (!person.login) continue;
-      const password = makePassword(person.email);
+      const existing = existingLogins.get(person.email.toLowerCase());
+      const password =
+        existing && isPasswordStrongEnough(existing, { email: person.email })
+          ? existing
+          : makePassword(person.email);
       passwords.set(person.email, password);
       hashes.set(person.email, await hashPassword(password));
     }

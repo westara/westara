@@ -1,9 +1,7 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-
 import { eq } from "drizzle-orm";
-
 import { STRIPE_SUBSCRIPTION_TAX_OFF } from "@/lib/billing/checkout-tax-shared";
 import { getAppBaseUrl, isStripeConfigured } from "@/lib/billing/config";
 import {
@@ -45,6 +43,7 @@ import {
 } from "@/lib/billing/stripe-client";
 import { isStripeResourceMissingError } from "@/lib/billing/stripe-error-shared";
 import { recordStripeRefundCreditNoteSafe } from "@/lib/billing/tax-documents";
+import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
 import { withServiceDb } from "@/lib/db";
 import { users } from "@/lib/db/auth-schema";
 import { households } from "@/lib/db/domain-schema";
@@ -101,7 +100,7 @@ export async function loadCancellationPrefill(
         ? "family"
         : null;
   return {
-    name: row?.name?.trim() ?? "",
+    name: givenDisplayName(row?.name),
     accountEmail: email,
     confirmationEmail: email,
     plan,

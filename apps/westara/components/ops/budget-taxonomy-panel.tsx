@@ -2,11 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw, Save } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BudgetCategoryTile } from "@/components/captain/budget/budget-category-tile";
 import { OpsBudgetSubcategoryPreview } from "@/components/ops/budget-subcategory-preview";
 import { OpsErrorCard } from "@/components/ops/ops-error-card";
 import { OpsPageHeader } from "@/components/ops/ops-page-header";
+import { OpsSelect } from "@/components/ops/ops-select";
 import { OpsTableFrame } from "@/components/ops/ops-table-frame";
 import { Button } from "@/components/ui/button";
 import {
@@ -248,13 +250,13 @@ function TaxonomyEditorCard({
                       {uncategorized ? (
                         <span className="text-[var(--ops-muted)]">—</span>
                       ) : (
-                        <select
+                        <OpsSelect
+                          size="sm"
                           aria-label={`Kind, ${option.value}`}
-                          className="ops-select h-11 w-full rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] px-2 text-sm sm:h-8 sm:w-auto sm:min-w-[7.5rem]"
+                          className="w-full sm:h-8 sm:w-auto sm:min-w-[7.5rem]"
                           value={kind ?? ""}
-                          onChange={(event) => {
-                            const defaultKind = event.target
-                              .value as BudgetEntryKind;
+                          onValueChange={(next) => {
+                            const defaultKind = next as BudgetEntryKind;
                             onChange(
                               upsertDraftOverride(drafts, {
                                 flow,
@@ -268,27 +270,25 @@ function TaxonomyEditorCard({
                               }),
                             );
                           }}
-                        >
-                          {BUDGET_ENTRY_KINDS.map((entryKind) => (
-                            <option key={entryKind} value={entryKind}>
-                              {entryKind}
-                            </option>
-                          ))}
-                        </select>
+                          options={BUDGET_ENTRY_KINDS.map((entryKind) => ({
+                            value: entryKind,
+                            label: entryKind,
+                          }))}
+                        />
                       )}
                     </TableCell>
                     <TableCell data-label="Recurrence">
                       {kind === "fixed" ? (
-                        <select
+                        <OpsSelect
+                          size="sm"
                           aria-label={`Recurrence, ${option.value}`}
-                          className="ops-select h-11 w-full rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] px-2 text-sm sm:h-8 sm:w-auto sm:min-w-[7.5rem]"
+                          className="w-full sm:h-8 sm:w-auto sm:min-w-[7.5rem]"
                           value={
                             recurrence === "—" || recurrence === null
                               ? ""
                               : recurrence
                           }
-                          onChange={(event) => {
-                            const nextRecurrence = event.target.value;
+                          onValueChange={(nextRecurrence) => {
                             onChange(
                               upsertDraftOverride(drafts, {
                                 flow,
@@ -302,14 +302,14 @@ function TaxonomyEditorCard({
                               }),
                             );
                           }}
-                        >
-                          <option value="">—</option>
-                          {BUDGET_RECURRENCES.map((value) => (
-                            <option key={value} value={value}>
-                              {value}
-                            </option>
-                          ))}
-                        </select>
+                          options={[
+                            { value: "", label: "None" },
+                            ...BUDGET_RECURRENCES.map((value) => ({
+                              value,
+                              label: value,
+                            })),
+                          ]}
+                        />
                       ) : (
                         <span className="text-[var(--ops-muted)]">—</span>
                       )}
@@ -464,6 +464,12 @@ export function OpsBudgetTaxonomyPanel({
         description="Built-in category defaults for all tenants. Custom labels stay per household."
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/ops/budget/brands"
+              className="captain-focus-ring inline-flex h-8 items-center rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] px-2.5 text-xs font-medium text-[var(--ops-fg)] hover:bg-[var(--ops-hover)]"
+            >
+              Category locks →
+            </Link>
             <fieldset
               className="m-0 flex rounded-md border border-[var(--ops-border)] p-0.5"
               aria-label="UI label language"

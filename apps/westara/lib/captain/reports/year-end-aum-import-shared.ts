@@ -53,9 +53,10 @@ export type YearEndAumRowOverrides = Record<number, YearEndAumRowOverride>;
 export const YEAR_END_AUM_EXAMPLE_FILENAME = "year-end-aum-example.csv";
 export const YEAR_END_AUM_EXAMPLE_CSV_PATH = `/examples/${YEAR_END_AUM_EXAMPLE_FILENAME}`;
 export const YEAR_END_AUM_EXAMPLE_CSV = `Year,As Of Date,Stocks,BTC,Cash,Tax Refund,Total AUM
-2022,2022-12-31,80000,15000,5000,,100000
-2023,2023-12-31,95000,22000,8000,1200,126200
-2024,2024-12-31,110000,30000,10000,,150000
+2022,2022-12-31,10400,0,14400,1120,24800
+2023,2023-12-31,14500,0,15800,1180,30300
+2024,2024-12-31,20900,0,18400,1240,39300
+2025,2025-12-31,25200,0,17002.32,1350,42202.32
 `;
 
 /** Preferred sheet tab names for multi-sheet Westara import JSON. */

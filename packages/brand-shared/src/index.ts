@@ -1,6 +1,7 @@
 export * from "./assets-shared";
 export * from "./contrast-shared";
 export * from "./email-lockup-shared";
+export * from "./email-palette-shared";
 export * from "./icon-policy-shared";
 export * from "./lockup-shared";
 export * from "./palettes-shared";

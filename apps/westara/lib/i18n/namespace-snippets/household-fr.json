@@ -116,7 +116,7 @@
       "soloEyebrow": "IA POUR UNE PERSONNE",
       "yearlyTotal": "{amount} par an",
       "yearlyEquivalent": "≈ {amount}/mois",
-      "yearlySavings": "Économisez {percent}\u00a0 % par an",
+      "yearlySavings": "Économisez {percent}  % par an",
       "yearlyUnavailable": "Le prix annuel n’est pas configuré pour cette offre",
       "yearlyCardOnly": "Le paiement annuel se fait par carte",
       "currentPlan": "Offre actuelle",
@@ -266,7 +266,12 @@
       "send": "Envoyer l’invitation",
       "expires": "expire",
       "revokeAria": "Révoquer l’invitation",
-      "empty": "Pas encore d’invitation en attente"
+      "empty": "Pas encore d’invitation en attente",
+      "linkReadyTitle": "Lien d’invitation prêt pour {email}",
+      "linkOnlyTitle": "Partage ce lien d’invitation avec {email}",
+      "linkOnceHint": "Affiché une seule fois. Partagez-le en privé : la personne pourra définir un mot de passe et rejoindre directement.",
+      "copyLink": "Copier le lien",
+      "linkCopied": "Copié"
     },
     "nav": {
       "ariaLabel": "Rubriques du foyer",
@@ -307,7 +312,9 @@
       "ownershipTransferred": "Propriété transférée",
       "deleted": "Foyer dissous",
       "sharingEnded": "Partage arrêté",
-      "illiquidUpdated": "Maison et biens updated"
+      "illiquidUpdated": "Maison et biens updated",
+      "inviteLinkCreated": "Lien d’invitation créé",
+      "inviteLinkCopied": "Lien d’invitation copié"
     },
     "common": {
       "unlimited": "Illimité",

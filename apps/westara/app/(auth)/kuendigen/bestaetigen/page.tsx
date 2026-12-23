@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { inspectCancellationConfirmToken } from "@/lib/billing/contract-cancellation-confirm";
+import { isSovereign } from "@/lib/deployment/mode";
 
 type PageProps = {
   searchParams: Promise<{
@@ -29,6 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CancellationConfirmPage({
   searchParams,
 }: PageProps) {
+  // Westara GbR's customers only; a self-hosted install has no such contracts.
+  if (isSovereign()) notFound();
   const params = await searchParams;
   const result = firstParam(params.result).trim();
   const token = firstParam(params.token).trim();

@@ -180,10 +180,10 @@ export function normalizeRealTenantLinks(
 }
 
 /**
- * Production Neon endpoint id, including the real suffix `asv3urzz`.
+ * Production Neon endpoint id, including the real suffix `000000`.
  * The phase-2 delete allows this compute only, direct or pooler.
  */
-export const FIXTURE_DELETE_PROD_ENDPOINT_ID = "ep-misty-silence-asv3urzz";
+export const FIXTURE_DELETE_PROD_ENDPOINT_ID = "ep-example-prod-000000";
 
 /**
  * Cell plus region on the production compute (`c-4.eu-central-1`).
@@ -202,7 +202,7 @@ export const FIXTURE_DELETE_PROD_HOSTS = [
 ] as const;
 
 /**
- * Anchored at both ends. The label after `ep-misty-silence-` is `asv3urzz`.
+ * Anchored at both ends. The label after `ep-example-prod-` is `000000`.
  * A marker anywhere else in the name does not match.
  */
 const FIXTURE_DELETE_PROD_HOST_RE = new RegExp(

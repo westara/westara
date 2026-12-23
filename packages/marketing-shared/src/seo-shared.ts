@@ -111,6 +111,12 @@ export const MARKETING_SITEMAP_ENTRIES: ReadonlyArray<{
     priority: 0.8,
   },
   {
+    page: "privacyFirstPersonalFinanceEurope",
+    path: MARKETING_PATHS.privacyFirstPersonalFinanceEurope,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
     page: "news",
     path: MARKETING_PATHS.news,
     changeFrequency: "weekly",

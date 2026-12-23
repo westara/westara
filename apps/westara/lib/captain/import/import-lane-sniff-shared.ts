@@ -185,6 +185,7 @@ function hasAmountCell(cells: string[]): boolean {
       cell === "betrag" ||
       cell === "amount" ||
       cell === "umsatz" ||
+      cell.startsWith("umsatz in ") ||
       cell === "soll" ||
       cell === "haben" ||
       cell === "debit" ||

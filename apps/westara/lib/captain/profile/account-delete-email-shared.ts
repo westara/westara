@@ -459,7 +459,7 @@ export function buildAccountDeleteEmailHtml(input: {
 }): string {
   const { copy } = input;
   const cta = buildWestaraEmailCtaButtonHtml(input.ctaUrl, copy.ctaLabel);
-  const ctaFallback = `<p style="${WESTARA_EMAIL_STYLE.whisper}"><a href="${escapeEmailAttr(input.ctaUrl)}" target="_blank" style="color:${WESTARA_EMAIL_LAYOUT.navy};text-decoration:underline;word-break:break-all;">${escapeEmailHtml(input.ctaUrl)}</a></p>`;
+  const ctaFallback = `<p style="${WESTARA_EMAIL_STYLE.whisper}"><a href="${escapeEmailAttr(input.ctaUrl)}" target="_blank" style="color:${WESTARA_EMAIL_LAYOUT.link};text-decoration:underline;word-break:break-all;">${escapeEmailHtml(input.ctaUrl)}</a></p>`;
   const kept =
     copy.keptTitle && copy.kept
       ? `${headingHtml(copy.keptTitle)}${buildWestaraEmailParagraphHtml(escapeEmailHtml(copy.kept))}`

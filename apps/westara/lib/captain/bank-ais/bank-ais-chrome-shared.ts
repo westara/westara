@@ -48,6 +48,14 @@ export function bankAisChromeLiveConnect(input: {
   );
 }
 
+/** True when the platform can make a new bank link today, whatever the plan. */
+export function bankAisOffersNewLink(status: {
+  configured: boolean;
+  connectsEnabled?: boolean;
+}): boolean {
+  return status.configured && status.connectsEnabled !== false;
+}
+
 /** Overflow / empty-path Bank verbinden — visible when entitled or AIS is on. */
 export function bankAisChromeShowBankPath(
   configured: boolean,

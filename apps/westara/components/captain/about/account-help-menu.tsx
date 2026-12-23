@@ -2,6 +2,7 @@
 
 import {
   CircleHelp,
+  ExternalLink,
   Info,
   LifeBuoy,
   ListChecks,
@@ -19,7 +20,10 @@ import {
   DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useFamilyWealthCopy } from "@/hooks/use-family-wealth-copy";
-import { WESTARA_HELP_LEARN_HREF } from "@/lib/captain/about/westara-about-shared";
+import {
+  WESTARA_HELP_LEARN_HREF,
+  WESTARA_ISSUES_URL,
+} from "@/lib/captain/about/westara-about-shared";
 import { useChangelogUnread } from "@/lib/captain/about/westara-changelog-seen";
 import {
   BRIDGE_SETUP_HREF,
@@ -81,8 +85,9 @@ export function AccountHelpMenu({
   const router = useRouter();
   const familyWealth = useFamilyWealthCopy();
   const runtime = useOptionalDeploymentRuntime();
-  const showWhatsNew = runtime?.mode !== "sovereign";
-  const showContact = runtime?.mode !== "sovereign";
+  const isSovereign = runtime?.mode === "sovereign";
+  const showWhatsNew = !isSovereign;
+  const showContact = !isSovereign;
   const unread = useChangelogUnread();
   const showDot = showWhatsNew && unread;
 
@@ -163,15 +168,33 @@ export function AccountHelpMenu({
             </li>
           ) : null}
           <li>
-            <button
-              type="button"
-              className={SHEET_ITEM}
-              data-testid="captain-account-menu-feedback"
-              onClick={onFeedback}
-            >
-              <MessageCircle className={ROW_ICON} aria-hidden />
-              <span>{t("sendFeedback")}</span>
-            </button>
+            {isSovereign ? (
+              <a
+                href={WESTARA_ISSUES_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={SHEET_ITEM}
+                data-testid="captain-account-menu-report-issue"
+                onClick={onNavigate}
+              >
+                <MessageCircle className={ROW_ICON} aria-hidden />
+                <span className="min-w-0">{t("reportIssue")}</span>
+                <ExternalLink
+                  className="ml-auto size-3.5 shrink-0 text-muted-foreground"
+                  aria-hidden
+                />
+              </a>
+            ) : (
+              <button
+                type="button"
+                className={SHEET_ITEM}
+                data-testid="captain-account-menu-feedback"
+                onClick={onFeedback}
+              >
+                <MessageCircle className={ROW_ICON} aria-hidden />
+                <span>{t("sendFeedback")}</span>
+              </button>
+            )}
           </li>
           <li>
             <button
@@ -246,14 +269,35 @@ export function AccountHelpMenu({
             {tItems("helpContact")}
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem
-          className={MENU_ITEM}
-          data-testid="captain-account-menu-feedback"
-          onClick={onFeedback}
-        >
-          <MessageCircle className="size-4 shrink-0 text-muted-foreground" />
-          {t("sendFeedback")}
-        </DropdownMenuItem>
+        {isSovereign ? (
+          <DropdownMenuItem
+            className={MENU_ITEM}
+            data-testid="captain-account-menu-report-issue"
+            render={
+              <a
+                href={WESTARA_ISSUES_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+          >
+            <MessageCircle className="size-4 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1">{t("reportIssue")}</span>
+            <ExternalLink
+              className="size-3.5 shrink-0 text-muted-foreground"
+              aria-hidden
+            />
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem
+            className={MENU_ITEM}
+            data-testid="captain-account-menu-feedback"
+            onClick={onFeedback}
+          >
+            <MessageCircle className="size-4 shrink-0 text-muted-foreground" />
+            {t("sendFeedback")}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem
           className={MENU_ITEM}
           data-testid="captain-account-menu-about"

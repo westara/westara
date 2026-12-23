@@ -88,6 +88,8 @@ describe.skipIf(!hasDb)("import balance parity vs Auszug-Prüfung (S2)", () => {
     closing: number;
     periodEnd: string;
     snapshotAsOf: string;
+    /** The file prints no balances (most CSV exports). */
+    noBalances?: boolean;
   }) {
     const captain = await registerEphemeralCaptain(input.label);
     userIds.push(captain.id);
@@ -101,9 +103,11 @@ describe.skipIf(!hasDb)("import balance parity vs Auszug-Prüfung (S2)", () => {
       { accountId, balanceEur: input.opening, asOfDate: input.snapshotAsOf },
       OPTS,
     );
+    const printed = input.noBalances
+      ? { opening: null, closing: null }
+      : { opening: input.opening, closing: input.closing };
     const integrity = computeStatementIntegrity({
-      opening: input.opening,
-      closing: input.closing,
+      ...printed,
       transactions: input.file.map((r) => ({
         amount: r.amount,
         flow: r.flow,
@@ -112,12 +116,11 @@ describe.skipIf(!hasDb)("import balance parity vs Auszug-Prüfung (S2)", () => {
     const result = await createBudgetTransactionsBulk(captain.id, {
       transactions: input.file.map((row, i) => bulkLine(accountId, row, i + 1)),
       statement: {
-        opening: input.opening,
-        closing: input.closing,
+        ...printed,
         currency: "EUR",
         periodStart: "2030-12-01",
         periodEnd: input.periodEnd,
-        source: "camt",
+        source: input.noBalances ? "csv" : "camt",
         integrityStatus: integrity.status,
         integrityDelta: integrity.delta,
         signedTxSum: integrity.signedTxSum,
@@ -210,5 +213,61 @@ describe.skipIf(!hasDb)("import balance parity vs Auszug-Prüfung (S2)", () => {
       beforeOpening: { count: 0, sum: 0 },
     });
     expect(result.statement?.integrityStatus).toBe("balanced");
+  }, 60_000);
+
+  it("older statement under a balance entered later: listed, balance untouched, no gap", async () => {
+    const { integrity, result, balance } = await run({
+      label: "par-older",
+      accountName: "SYNTH Girokonto",
+      file: GIRO,
+      opening: 1000,
+      closing: 893.33,
+      periodEnd: "2030-12-08",
+      snapshotAsOf: "2030-12-22",
+    });
+    expect(result.created).toHaveLength(3);
+    // The entered balance is the opening here, and it already holds them.
+    expect(balance).toBe(1000);
+    expect(result.balanceParity).toMatchObject({
+      status: "unknown",
+      reason: "before_opening",
+      beforeOpening: { count: 3, sum: -106.67 },
+    });
+    expect(result.statement).toMatchObject({
+      integrityStatus: "balanced",
+      integrityDelta: 0,
+    });
+    expect(statementCheckAfterSave(integrity, result.balanceParity)).toEqual({
+      status: "balanced",
+      delta: 0,
+    });
+  }, 60_000);
+
+  it("older file without balances: nothing to compare, so no gap", async () => {
+    const { integrity, result, balance } = await run({
+      label: "par-csv",
+      accountName: "SYNTH Girokonto",
+      file: GIRO,
+      opening: 1000,
+      closing: 893.33,
+      periodEnd: "2030-12-08",
+      snapshotAsOf: "2030-12-22",
+      noBalances: true,
+    });
+    expect(integrity.status).toBe("unknown");
+    expect(balance).toBe(1000);
+    expect(result.balanceParity).toMatchObject({
+      status: "unknown",
+      reason: "no_closing",
+      beforeOpening: { count: 3, sum: -106.67 },
+    });
+    expect(result.statement).toMatchObject({
+      integrityStatus: "unknown",
+      integrityDelta: 0,
+    });
+    expect(statementCheckAfterSave(integrity, result.balanceParity)).toEqual({
+      status: "unknown",
+      delta: 0,
+    });
   }, 60_000);
 });

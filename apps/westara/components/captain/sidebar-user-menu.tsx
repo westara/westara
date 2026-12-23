@@ -40,7 +40,7 @@ import {
   useCaptainAvatarImage,
 } from "@/hooks/use-captain-avatar";
 import { useCaptainNav } from "@/hooks/use-captain-nav";
-import { useDeployment } from "@/hooks/use-deployment";
+import { useDeployment, useShowsWestaraLegal } from "@/hooks/use-deployment";
 import { useHouseholdCopy } from "@/hooks/use-household-copy";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useShellCopy } from "@/hooks/use-shell-copy";
@@ -116,6 +116,7 @@ export function CaptainSidebarUserMenu({
   const tUserMenu = useTranslations("nav.userMenu");
   const tLegal = useTranslations("nav.legalFooter");
   const legalHrefs = useAppLegalPageHrefs();
+  const showsLegal = useShowsWestaraLegal();
   const householdCopy = useHouseholdCopy();
   const { captainProfileMenuNavItems } = useCaptainNav();
   const accountMenu = partitionCaptainProfileMenu(captainProfileMenuNavItems);
@@ -543,44 +544,50 @@ export function CaptainSidebarUserMenu({
 
       <DropdownMenuSeparator className="bg-border/50" />
 
-      <DropdownMenuGroup
-        aria-label={tLegal("navAria")}
-        className="flex items-center px-1"
-        data-testid="captain-account-menu-legal"
-      >
-        {(
-          [
-            {
-              id: "privacy",
-              href: legalHrefs.privacyHref,
-              label: tLegal("privacy"),
-            },
-            {
-              id: "imprint",
-              href: legalHrefs.imprintHref,
-              label: tLegal("imprint"),
-            },
-          ] as const
-        ).map((link, index) => (
-          <span key={link.id} className="flex items-center">
-            {index > 0 ? (
-              <span aria-hidden className="text-muted-foreground/60">
-                ·
-              </span>
-            ) : null}
-            <DropdownMenuItem
-              className="captain-type-meta min-h-8 rounded-md px-1.5 text-muted-foreground data-[highlighted]:text-foreground"
-              render={
-                <a href={link.href} target="_blank" rel="noopener noreferrer" />
-              }
-              data-testid={`captain-account-menu-${link.id}`}
-            >
-              {link.label}
-              <span className="sr-only"> ({tLegal("opensInNewTab")})</span>
-            </DropdownMenuItem>
-          </span>
-        ))}
-      </DropdownMenuGroup>
+      {showsLegal ? (
+        <DropdownMenuGroup
+          aria-label={tLegal("navAria")}
+          className="flex items-center px-1"
+          data-testid="captain-account-menu-legal"
+        >
+          {(
+            [
+              {
+                id: "privacy",
+                href: legalHrefs.privacyHref,
+                label: tLegal("privacy"),
+              },
+              {
+                id: "imprint",
+                href: legalHrefs.imprintHref,
+                label: tLegal("imprint"),
+              },
+            ] as const
+          ).map((link, index) => (
+            <span key={link.id} className="flex items-center">
+              {index > 0 ? (
+                <span aria-hidden className="text-muted-foreground/60">
+                  ·
+                </span>
+              ) : null}
+              <DropdownMenuItem
+                className="captain-type-meta min-h-8 rounded-md px-1.5 text-muted-foreground data-[highlighted]:text-foreground"
+                render={
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+                data-testid={`captain-account-menu-${link.id}`}
+              >
+                {link.label}
+                <span className="sr-only"> ({tLegal("opensInNewTab")})</span>
+              </DropdownMenuItem>
+            </span>
+          ))}
+        </DropdownMenuGroup>
+      ) : null}
 
       <DropdownMenuItem
         className={MENU_ITEM}

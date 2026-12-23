@@ -413,7 +413,7 @@ export function OpsDemoTenantsPanel() {
                       <DemoRowStatus row={row} />
                     </TableCell>
                     <TableCell data-label="Actions" className="text-right">
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center justify-end gap-2">
                         {row.householdId ? (
                           <Link
                             href={buildOpsTenantDetailPath(row.householdId)}
@@ -576,7 +576,7 @@ function DemoTenantStatus({
   const secretTone = (set: boolean) =>
     posture.writes === "refused" ? "idle" : set ? "set" : "missing_required";
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 rounded-xl border border-[var(--ops-border)] bg-[var(--ops-panel)] px-4 py-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {finding ? (
           <HealthStatusPill status="warn" warnLabel="Needs a look" />

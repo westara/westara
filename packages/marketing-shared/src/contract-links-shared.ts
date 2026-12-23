@@ -4,7 +4,7 @@
  * to the database; every footer (www + product) links here without login.
  */
 
-import type { MarketingLocale } from "./locale-shared";
+import { type MarketingLocale, withLocaleQueryParam } from "./locale-shared";
 import { joinOriginPath } from "./origins-shared";
 
 /** Product-relative paths. German slugs are canonical; EN aliases render the same page. */
@@ -93,12 +93,18 @@ export const CONTRACT_ACTION_LABEL_LOCALES = Object.keys(
 ) as MarketingLocale[];
 
 /** Absolute (or relative when origin is empty) product URLs for footers. */
-export function contractActionHrefs(productOrigin: string): {
+export function contractActionHrefs(
+  productOrigin: string,
+  /** Language of the page the link sits on, so the form opens in it too. */
+  locale?: MarketingLocale | null,
+): {
   cancelHref: string;
   withdrawHref: string;
 } {
+  const href = (path: string) =>
+    withLocaleQueryParam(joinOriginPath(productOrigin, path), locale);
   return {
-    cancelHref: joinOriginPath(productOrigin, CONTRACT_ACTION_PATHS.cancel),
-    withdrawHref: joinOriginPath(productOrigin, CONTRACT_ACTION_PATHS.withdraw),
+    cancelHref: href(CONTRACT_ACTION_PATHS.cancel),
+    withdrawHref: href(CONTRACT_ACTION_PATHS.withdraw),
   };
 }

@@ -2629,10 +2629,10 @@
     "supportedFormatsLink": "Supported formats",
     "supportedFormatsAria": "Supported bank statement formats",
     "uploadAria": "Upload bank statement",
-    "dragDropHint": "Drag & drop a bank export file here · max 500 rows",
+    "dragDropHint": "Drag & drop a bank export file here",
     "dropzoneTitle": "Drop your file here",
     "dropzoneSubtitle": "We detect the format automatically",
-    "dropzoneFormatLine": "CSV or CAMT · up to 500 rows",
+    "dropzoneFormatLine": "CSV or CAMT · up to {max} rows",
     "dropzoneLoading": "Analyzing…",
     "parseErrorTitle": "Unable to read file",
     "chooseCsv": "Choose file",
@@ -2678,7 +2678,10 @@
         "amount": "No amount",
         "duplicate": "Duplicate",
         "openBanking": "Open Banking",
-        "visibleRow": "Already there · same day and amount"
+        "visibleRow": "Already there · same day and amount",
+        "duplicateMatched": "Already saved · {date}, {amount}",
+        "openBankingMatched": "Open Banking · {date}, {amount}",
+        "visibleRowMatched": "Already saved · {date}, {amount}"
       }
     },
     "merge": {
@@ -2795,7 +2798,8 @@
       "softSkipCount": "{count, plural, one {# of them skipped: a booking with the same day and amount already exists} other {# of them skipped: bookings with the same day and amount already exist}}",
       "linkCount": "{count, plural, one {# existing booking will be linked to the statement} other {# existing bookings will be linked to the statement}}",
       "crossAccountWarning": "{count, plural, one {# line may already exist on {account} (same date, amount, and description)} other {# lines may already exist on {account} (same date, amount, and description)}}",
-      "crossAccountMeHint": "Other household members’ accounts are not checked in this view"
+      "crossAccountMeHint": "Other household members’ accounts are not checked in this view",
+      "takesBalance": "Westara takes over the balance when you save."
     },
     "captainsAdvice": "Advice",
     "chartSpent": "Spent",
@@ -2881,7 +2885,8 @@
       "readingCsv": "Reading file…",
       "parsing": "Parsing…",
       "processingInBrowser": "Processing in browser…",
-      "refiningGrok": "Refining categories with Grok…"
+      "refiningGrok": "Refining categories with Grok…",
+      "openingPreview": "Opening import preview…"
     },
     "camt": {
       "corruptedFile": "Failed to read CAMT file. The archive or XML may be corrupted.",
@@ -2938,7 +2943,9 @@
       "openingLabel": "Opening balance",
       "closingLabel": "Closing balance",
       "manualBalancesHint": "Optional — enter both to run the same statement check when balances are missing from the file. Never blocks save.",
-      "gapPlainLine": "Bank statement {period}: off by {delta} — opening + transactions ≠ closing"
+      "gapPlainLine": "Bank statement {period}: off by {delta} — opening + transactions ≠ closing",
+      "printedLabel": "Balance according to the bank",
+      "printedOn": "on {date}"
     },
     "habit": {
       "neverImported": "Import a bank statement to keep Actuals in sync — any supported format",
@@ -2971,7 +2978,101 @@
     },
     "insightsToggle": "Insights",
     "insightsToggleAria": "Show or hide charts and AI notes",
-    "insightsSummary": "Charts and AI notes"
+    "insightsSummary": "Charts and AI notes",
+    "readProblem": {
+      "empty": {
+        "title": "This file is empty",
+        "body": "Download the bookings from your bank once more."
+      },
+      "no_table": {
+        "title": "There is no list of bookings in this file",
+        "body": "Westara needs a line with column names, for example date, payee and amount. It often helps to choose “CSV” or “CAMT” instead of “Excel” at your bank."
+      },
+      "no_amount": {
+        "title": "The amount column is missing from this file",
+        "body": "Westara found the date, but no amount. It often helps to choose “CSV” or “CAMT” instead of “Excel” at your bank."
+      },
+      "no_date": {
+        "title": "The date is missing from this file",
+        "body": "Westara found the amount, but no readable date. It often helps to choose “CSV” or “CAMT” instead of “Excel” at your bank."
+      },
+      "no_rows": {
+        "title": "There are no bookings in this file",
+        "body": "The file is readable, but empty. Choose a longer period at your bank."
+      },
+      "no_amount_values": {
+        "title": "The amounts in this file cannot be read",
+        "body": "The column is there, but Westara finds no amount in it. Report the format so we can check it."
+      },
+      "corrupted": {
+        "title": "This file is damaged",
+        "body": "Download it from your bank once more and try again."
+      },
+      "broker_file": {
+        "title": "These are depot bookings",
+        "body": "This import is for your bank account. Import this file under depot activity."
+      },
+      "wrong_type": {
+        "title": "Westara cannot read this file type",
+        "body": "Choose “CSV” or “CAMT” instead of PDF or Excel at your bank."
+      },
+      "chooseOther": "Choose another file",
+      "reportTitle": "Report the format",
+      "reportHint": "Column names only, no bookings",
+      "reportBody": "Westara cannot read my bank’s file.\n\nMy bank: \nColumn names: {columns}"
+    },
+    "fileGuide": {
+      "title": "How to get the right file",
+      "hint": "In three steps",
+      "step1": "Open your account’s bookings in online banking.",
+      "step2": "Export them as CSV or CAMT, not as PDF or Excel.",
+      "step3": "Choose the file here. You do not need to change anything in it.",
+      "banks": "Westara recognises: {banks}.",
+      "other": "Other banks work too if the file has columns for date, payee and amount."
+    },
+    "leftOut": {
+      "unread": "Without a readable amount, not included: {count}",
+      "pending": "Only announced by the bank, not included: {count}",
+      "otherList": "From a second list of bookings, not included: {count}. Export that list as its own file."
+    },
+    "saved": {
+      "title": "{count, plural, one {# booking saved} other {# bookings saved}}",
+      "titleNone": "No new bookings",
+      "titleFailed": "Nothing saved",
+      "titleBalance": "Balance saved",
+      "range": "{account}, {from} to {to}",
+      "balanceOn": "Balance on {date}",
+      "fromBankFile": "Taken from your {bank} file",
+      "fromFile": "Taken from your file",
+      "change": "Change",
+      "cancel": "Cancel",
+      "entered": "Entered by you",
+      "kept": "Stays as it is",
+      "keptOlder": "{days, plural, one {Stays as it is. Your file is one day older.} other {Stays as it is. Your file is # days older.}}",
+      "keptSame": "Matches your file",
+      "keptOther": "Stays as it is. Your file says {amount}.",
+      "keptComputed": "Worked out from your balance on {date} and the bookings since",
+      "negative": "Counts as a minus in your wealth",
+      "restore": "Back to {amount} from {date}",
+      "askBody": "Your file has no balance in it. Enter it and Westara knows your wealth too.",
+      "failedLabel": "Balance",
+      "failedTitle": "Not saved",
+      "failedBody": "{count, plural, one {Your booking is in. Only the balance is still missing.} other {Your # bookings are in. Only the balance is still missing.}}",
+      "retry": "Try again",
+      "savedHeading": "Saved",
+      "bookings": "{count, plural, one {# booking} other {# bookings}}",
+      "categorized": "Assigned to a category",
+      "categorizedOf": "{done} of {total}",
+      "replaced": "{count, plural, one {# earlier imported booking replaced} other {# earlier imported bookings replaced}}",
+      "linked": "{count, plural, one {Linked to one existing booking} other {Linked to # existing bookings}}",
+      "toOverview": "Go to overview",
+      "viewBookings": "View bookings",
+      "recurring": "Regular payments",
+      "recurringConfirm": "You confirm them on the overview",
+      "recurringFound": "{count} found",
+      "recurringNone": "None yet",
+      "recurringNeeds": "Westara needs bookings from at least 3 months for this"
+    }
   },
   "bankAis": {
     "title": "Open Banking",
@@ -4054,6 +4155,25 @@
       "pdfFailed": "PDF export failed",
       "csvExported": "Accounts exported",
       "csvExportedDescription": "{count} accounts"
+    },
+    "balance": {
+      "unknown": "Unknown",
+      "enter": "Enter balance",
+      "enterFor": "Enter balance: {name}",
+      "save": "Save balance",
+      "saveFailed": "The balance was not saved. Please try again.",
+      "later": "Enter it later",
+      "fieldToday": "Balance today, {date}",
+      "fieldOn": "Balance on {date}",
+      "sheetTitle": "How much is in the account today?",
+      "sheetHint": "Enter the balance and Westara knows your wealth too.",
+      "invalid": "Enter an amount, for example 1250",
+      "wealthLabel": "Your wealth",
+      "wealthUnknown": "Not known yet",
+      "wealthUnknownBody": "{count, plural, one {One booking is in, the account balance is missing} other {# bookings are in, the account balance is missing}}",
+      "wealthWithout": "{count, plural, one {Without {name}, its balance is missing} other {Without # accounts, their balances are missing}}",
+      "rowMeta": "{count, plural, one {# booking, {date}} other {# bookings up to {date}}}",
+      "asOf": "{count, plural, one {# account, as of {date}} other {# accounts, as of {date}}}"
     }
   },
   "instrumentSetup": {

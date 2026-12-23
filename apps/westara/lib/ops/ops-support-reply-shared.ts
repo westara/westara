@@ -6,9 +6,8 @@
 import {
   buildWestaraEmailDocumentHtml,
   buildWestaraEmailParagraphHtml,
+  buildWestaraEmailQuoteHtml,
   escapeEmailHtml,
-  WESTARA_BRAND,
-  WESTARA_EMAIL_LAYOUT,
   WESTARA_EMAIL_STYLE,
 } from "@captain/brand-shared";
 
@@ -70,10 +69,6 @@ export function opsSupportReplySubject(subject: string, ref: string): string {
   return `Re: ${head}${suffix}`;
 }
 
-function quoteHtml(label: string, preview: string): string {
-  return `<p style="${WESTARA_EMAIL_STYLE.section}">${escapeEmailHtml(label)}</p><blockquote style="margin:0;padding:14px 16px;border-left:3px solid ${WESTARA_BRAND.goldCta};background:${WESTARA_EMAIL_LAYOUT.canvas};color:${WESTARA_EMAIL_LAYOUT.ink};font-family:${WESTARA_EMAIL_LAYOUT.fontFamily};font-size:14px;line-height:1.55;text-align:left;">${escapeEmailHtml(preview)}</blockquote>`;
-}
-
 function preview(body: string, max: number): string {
   const line = body.replace(/\s+/g, " ").trim();
   if (line.length <= max) return line;
@@ -100,7 +95,7 @@ export function buildOpsSupportReplyEmail(input: {
     align: "left",
     preheader: preview(reply, 140),
     legalFooterHtml: input.legalFooterHtml,
-    bodyHtml: `${buildWestaraEmailParagraphHtml(escapeEmailHtml(reply))}${quoteHtml(quotedLabel, original)}<p style="${WESTARA_EMAIL_STYLE.whisper}">${escapeEmailHtml(`${signoff} · ${refLine}`)}</p>`,
+    bodyHtml: `${buildWestaraEmailParagraphHtml(escapeEmailHtml(reply))}${buildWestaraEmailQuoteHtml(quotedLabel, original)}<p style="${WESTARA_EMAIL_STYLE.whisper}">${escapeEmailHtml(`${signoff} · ${refLine}`)}</p>`,
   });
   const text = [
     reply,

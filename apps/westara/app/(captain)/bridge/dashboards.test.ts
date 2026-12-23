@@ -51,12 +51,20 @@ describe("both dashboards carry Übersicht's setup, in its order", () => {
       "<BridgeNoticeSlot",
       "<SplashDataMilestone",
       "<FirstNetWorthProgressCard",
-      "<BridgeActivationChecklistGate",
-      "<BridgeSignalsPanel",
+      "<BridgeHomeSetup m={m} />",
       "<FamilyWealthLiveMoment",
       "<BridgeActivationChromeGate",
       "<FamilyWealthHouseholdOverview",
       "<FleetEmptyState",
+    ]);
+  });
+
+  it("Einrichten and its signals are one block, wherever a page puts it", () => {
+    expectInOrder(sections, [
+      "export function BridgeHomeSetup",
+      "<BridgeActivationChecklistGate",
+      "<BridgeSignalsPanel",
+      "export function BridgeHomeOnboarding",
     ]);
   });
 
@@ -74,20 +82,33 @@ describe("both dashboards carry Übersicht's setup, in its order", () => {
   });
 
   for (const [name, src, steps] of [
-    ["Vermögen", wealth, "<BridgeHomeFirstSteps m={m} investmentSteps />"],
     [
+      "Vermögen",
+      wealth,
+      [
+        "<BridgeHomeOnboarding m={m} />",
+        "<BridgeHomeFirstSteps m={m} investmentSteps />",
+      ],
+    ],
+    [
+      // Einrichten below the contracts it found, above the month.
       "Haushalt",
       household,
-      "<BridgeHomeFirstSteps m={m} investmentSteps={false} />",
+      [
+        "<BridgeHomeOnboarding",
+        "<BridgeHomeFirstSteps m={m} investmentSteps={false} />",
+        "<BridgeContractsFoundCard",
+        "<BridgeHomeSetup",
+        "<BridgeCashflowOverview",
+      ],
     ],
   ] as const) {
-    it(`${name}: setup first, then the dashboard, then the AI footer`, () => {
+    it(`${name}: first steps, then the dashboard, then the AI footer`, () => {
       expectInOrder(src, [
         "<BridgeHomeNotices m={m} />",
         "<BridgeMorningStoryProvider",
         "<BridgeDashboardSwitch",
-        "<BridgeHomeOnboarding m={m} />",
-        steps,
+        ...steps,
         "</CaptainMotionStagger>",
         "<BridgeStreamInsightsFooter",
       ]);

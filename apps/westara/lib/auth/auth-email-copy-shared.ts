@@ -10,7 +10,9 @@ import {
   escapeEmailHtml,
 } from "@captain/brand-shared";
 
+import type { EmailLinkPurpose } from "@/lib/auth/email-link-handoff-shared";
 import { notesVerifyParagraph } from "@/lib/captain/comms/email-notes-checkbox-shared";
+import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
 import type { AppRequestLocale } from "@/lib/i18n/app-request-locale-shared";
 
 export type AuthVerifyEmailCopy = {
@@ -146,115 +148,219 @@ const VERIFY: Record<AppRequestLocale, AuthVerifyEmailCopy> = {
  * Sign-in link mail. The lifetime sentence is 24 hours because EmailProvider
  * in config.ts does not set maxAge, so NextAuth keeps 24 * 60 * 60 seconds.
  */
-const MAGIC: Record<AppRequestLocale, AuthMagicLinkEmailCopy> = {
+const MAGIC: Record<
+  AppRequestLocale,
+  AuthMagicLinkEmailCopy & { setPasswordHtml: string }
+> = {
   en: {
     subject: "Your Westara sign-in link",
     headline: "Your sign-in link",
-    introHtml:
-      "This link signs {email} in. Afterwards you can set a new password.",
+    introHtml: "This link signs {email} in.",
+    setPasswordHtml: "Afterwards you can set a new password.",
     ctaLabel: "Sign in now",
-    expiresHtml:
-      "This link is valid for 24 hours and works only once. If your email app opened the link automatically, use the button on the next page.",
+    expiresHtml: "This link is valid for 24 hours and works only once.",
     ignoreHtml: "If you did not request this, you can ignore this email.",
   },
   de: {
     subject: "Dein Anmeldelink für Westara",
     headline: "Dein Anmeldelink",
-    introHtml:
-      "Dieser Link meldet {email} an. Danach kannst du ein neues Passwort festlegen.",
+    introHtml: "Dieser Link meldet {email} an.",
+    setPasswordHtml: "Danach kannst du ein neues Passwort festlegen.",
     ctaLabel: "Jetzt anmelden",
-    expiresHtml:
-      "Dieser Link ist 24 Stunden gültig und nur einmal nutzbar. Wenn deine E-Mail-App den Link automatisch geöffnet hat, nutze die Schaltfläche auf der nächsten Seite.",
+    expiresHtml: "Dieser Link ist 24 Stunden gültig und nur einmal nutzbar.",
     ignoreHtml: "Du hast das nicht angefordert? Dann ignoriere diese E-Mail.",
   },
   es: {
     subject: "Su enlace de acceso a Westara",
     headline: "Su enlace de acceso",
-    introHtml:
-      "Este enlace inicia la sesión de {email}. Después puede definir una contraseña nueva.",
+    introHtml: "Este enlace inicia la sesión de {email}.",
+    setPasswordHtml: "Después puede definir una contraseña nueva.",
     ctaLabel: "Entrar ahora",
-    expiresHtml:
-      "Este enlace es válido 24 horas y solo funciona una vez. Si su aplicación de correo abrió el enlace automáticamente, use el botón de la página siguiente.",
+    expiresHtml: "Este enlace es válido 24 horas y solo funciona una vez.",
     ignoreHtml: "Si usted no lo ha pedido, ignore este correo.",
   },
   fr: {
     subject: "Votre lien de connexion Westara",
     headline: "Votre lien de connexion",
-    introHtml:
-      "Ce lien connecte {email}. Vous pourrez ensuite définir un nouveau mot de passe.",
+    introHtml: "Ce lien connecte {email}.",
+    setPasswordHtml: "Vous pourrez ensuite définir un nouveau mot de passe.",
     ctaLabel: "Se connecter maintenant",
     expiresHtml:
-      "Ce lien est valable 24 heures et ne fonctionne qu’une seule fois. Si votre application de messagerie l’a ouvert automatiquement, utilisez le bouton de la page suivante.",
+      "Ce lien est valable 24 heures et ne fonctionne qu’une seule fois.",
     ignoreHtml: "Vous n’avez pas demandé cet e-mail ? Ignorez-le.",
   },
   it: {
     subject: "Il Suo link di accesso a Westara",
     headline: "Il Suo link di accesso",
-    introHtml:
-      "Questo link fa entrare {email}. Poi può impostare una nuova password.",
+    introHtml: "Questo link fa entrare {email}.",
+    setPasswordHtml: "Poi può impostare una nuova password.",
     ctaLabel: "Accedi ora",
-    expiresHtml:
-      "Questo link è valido 24 ore e funziona una sola volta. Se l’app di posta ha aperto il link automaticamente, usi il pulsante nella pagina successiva.",
+    expiresHtml: "Questo link è valido 24 ore e funziona una sola volta.",
     ignoreHtml: "Se non l’ha richiesto Lei, ignori questa e-mail.",
   },
   pt: {
     subject: "A sua ligação de acesso à Westara",
     headline: "A sua ligação de acesso",
-    introHtml:
-      "Esta ligação inicia a sessão de {email}. Depois pode definir uma palavra-passe nova.",
+    introHtml: "Esta ligação inicia a sessão de {email}.",
+    setPasswordHtml: "Depois pode definir uma palavra-passe nova.",
     ctaLabel: "Entrar agora",
-    expiresHtml:
-      "Esta ligação é válida 24 horas e funciona uma só vez. Se a aplicação de e-mail a abriu automaticamente, use o botão na página seguinte.",
+    expiresHtml: "Esta ligação é válida 24 horas e funciona uma só vez.",
     ignoreHtml: "Se não pediu isto, ignore este e-mail.",
   },
   nl: {
     subject: "Uw aanmeldlink voor Westara",
     headline: "Uw aanmeldlink",
-    introHtml:
-      "Deze link meldt {email} aan. Daarna kunt u een nieuw wachtwoord instellen.",
+    introHtml: "Deze link meldt {email} aan.",
+    setPasswordHtml: "Daarna kunt u een nieuw wachtwoord instellen.",
     ctaLabel: "Nu aanmelden",
-    expiresHtml:
-      "Deze link is 24 uur geldig en werkt één keer. Als uw e-mailapp de link automatisch opende, gebruik dan de knop op de volgende pagina.",
+    expiresHtml: "Deze link is 24 uur geldig en werkt één keer.",
     ignoreHtml: "Heeft u dit niet aangevraagd? Negeer dan deze e-mail.",
   },
   da: {
     subject: "Dit loginlink til Westara",
     headline: "Dit loginlink",
-    introHtml:
-      "Dette link logger {email} ind. Bagefter kan du vælge en ny adgangskode.",
+    introHtml: "Dette link logger {email} ind.",
+    setPasswordHtml: "Bagefter kan du vælge en ny adgangskode.",
     ctaLabel: "Log ind nu",
-    expiresHtml:
-      "Dette link er gyldigt i 24 timer og virker kun én gang. Hvis din mailapp åbnede linket automatisk, skal du bruge knappen på næste side.",
+    expiresHtml: "Dette link er gyldigt i 24 timer og virker kun én gang.",
     ignoreHtml: "Har du ikke bedt om dette? Så ignorér mailen.",
   },
   pl: {
     subject: "Twój link do logowania w Westara",
     headline: "Twój link do logowania",
-    introHtml: "Ten link loguje {email}. Potem możesz ustawić nowe hasło.",
+    introHtml: "Ten link loguje {email}.",
+    setPasswordHtml: "Potem możesz ustawić nowe hasło.",
     ctaLabel: "Zaloguj się teraz",
-    expiresHtml:
-      "Ten link jest ważny 24 godziny i działa tylko raz. Jeśli aplikacja pocztowa otworzyła go automatycznie, użyj przycisku na następnej stronie.",
+    expiresHtml: "Ten link jest ważny 24 godziny i działa tylko raz.",
     ignoreHtml: "Nie prosiłeś o tę wiadomość? Zignoruj ją.",
   },
   el: {
     subject: "Ο σύνδεσμος σύνδεσής σας για τη Westara",
     headline: "Ο σύνδεσμος σύνδεσής σας",
-    introHtml:
-      "Αυτός ο σύνδεσμος συνδέει τον λογαριασμό {email}. Μετά μπορείτε να ορίσετε νέο κωδικό.",
+    introHtml: "Αυτός ο σύνδεσμος συνδέει τον λογαριασμό {email}.",
+    setPasswordHtml: "Μετά μπορείτε να ορίσετε νέο κωδικό.",
     ctaLabel: "Σύνδεση τώρα",
     expiresHtml:
-      "Αυτός ο σύνδεσμος ισχύει 24 ώρες και λειτουργεί μόνο μία φορά. Αν η εφαρμογή e-mail τον άνοιξε αυτόματα, χρησιμοποιήστε το κουμπί στην επόμενη σελίδα.",
+      "Αυτός ο σύνδεσμος ισχύει 24 ώρες και λειτουργεί μόνο μία φορά.",
     ignoreHtml: "Δεν το ζητήσατε; Αγνοήστε αυτό το e-mail.",
   },
   ru: {
     subject: "Ваша ссылка для входа в Westara",
     headline: "Ваша ссылка для входа",
-    introHtml:
-      "Эта ссылка выполняет вход для {email}. После этого вы можете задать новый пароль.",
+    introHtml: "Эта ссылка выполняет вход для {email}.",
+    setPasswordHtml: "После этого вы можете задать новый пароль.",
     ctaLabel: "Войти сейчас",
-    expiresHtml:
-      "Ссылка действует 24 часа и срабатывает только один раз. Если почтовое приложение открыло её само, нажмите кнопку на следующей странице.",
+    expiresHtml: "Ссылка действует 24 часа и срабатывает только один раз.",
     ignoreHtml: "Если вы этого не запрашивали, проигнорируйте письмо.",
+  },
+};
+
+/**
+ * First letter to an address without an account. The account opens when the
+ * button on the next page is pressed, not when the letter is requested.
+ */
+const OPEN_ACCOUNT: Record<
+  AppRequestLocale,
+  Omit<AuthMagicLinkEmailCopy, "expiresHtml">
+> = {
+  en: {
+    subject: "Confirm your email and get started",
+    headline: "One click and you’re in",
+    introHtml:
+      "Confirm {email} to open your Westara account. No password needed.",
+    ctaLabel: "Open my account",
+    ignoreHtml:
+      "If you did not request this, you can ignore this email. No account will be created.",
+  },
+  de: {
+    subject: "Bestätige deine E-Mail und leg los",
+    headline: "Ein Klick, und du bist drin",
+    introHtml:
+      "Bestätige {email}, dann ist dein Westara-Konto offen. Ein Passwort brauchst du nicht.",
+    ctaLabel: "Konto öffnen",
+    ignoreHtml:
+      "Du hast das nicht angefordert? Dann ignoriere diese E-Mail. Es wird kein Konto angelegt.",
+  },
+  es: {
+    subject: "Confirme su correo y empiece",
+    headline: "Un clic y ya está dentro",
+    introHtml:
+      "Confirme {email} para abrir su cuenta de Westara. No necesita contraseña.",
+    ctaLabel: "Abrir mi cuenta",
+    ignoreHtml:
+      "Si usted no lo ha pedido, ignore este correo. No se creará ninguna cuenta.",
+  },
+  fr: {
+    subject: "Confirmez votre e-mail et commencez",
+    headline: "Un clic et vous y êtes",
+    introHtml:
+      "Confirmez {email} pour ouvrir votre compte Westara. Aucun mot de passe n’est nécessaire.",
+    ctaLabel: "Ouvrir mon compte",
+    ignoreHtml:
+      "Vous n’avez pas demandé cet e-mail ? Ignorez-le. Aucun compte ne sera créé.",
+  },
+  it: {
+    subject: "Confermi la Sua e-mail e inizi",
+    headline: "Un clic ed è dentro",
+    introHtml:
+      "Confermi {email} per aprire il Suo account Westara. Non serve una password.",
+    ctaLabel: "Apri il mio account",
+    ignoreHtml:
+      "Se non l’ha richiesto Lei, ignori questa e-mail. Non verrà creato alcun account.",
+  },
+  pt: {
+    subject: "Confirme o seu e-mail e comece",
+    headline: "Um clique e já está",
+    introHtml:
+      "Confirme {email} para abrir a sua conta Westara. Não precisa de palavra-passe.",
+    ctaLabel: "Abrir a minha conta",
+    ignoreHtml:
+      "Se não pediu isto, ignore este e-mail. Não será criada nenhuma conta.",
+  },
+  nl: {
+    subject: "Bevestig uw e-mail en begin",
+    headline: "Eén klik en u bent binnen",
+    introHtml:
+      "Bevestig {email} om uw Westara-account te openen. Een wachtwoord is niet nodig.",
+    ctaLabel: "Mijn account openen",
+    ignoreHtml:
+      "Heeft u dit niet aangevraagd? Negeer dan deze e-mail. Er wordt geen account aangemaakt.",
+  },
+  da: {
+    subject: "Bekræft din e-mail, og kom i gang",
+    headline: "Ét klik, og du er inde",
+    introHtml:
+      "Bekræft {email} for at åbne din Westara-konto. Du behøver ingen adgangskode.",
+    ctaLabel: "Åbn min konto",
+    ignoreHtml:
+      "Har du ikke bedt om dette? Så ignorér mailen. Der bliver ikke oprettet en konto.",
+  },
+  pl: {
+    subject: "Potwierdź e-mail i zaczynaj",
+    headline: "Jedno kliknięcie i gotowe",
+    introHtml:
+      "Potwierdź {email}, aby otworzyć konto Westara. Hasło nie jest potrzebne.",
+    ctaLabel: "Otwórz konto",
+    ignoreHtml:
+      "To nie Ty? Zignoruj tę wiadomość. Konto nie zostanie założone.",
+  },
+  el: {
+    subject: "Επιβεβαιώστε το e-mail σας και ξεκινήστε",
+    headline: "Ένα κλικ και μπήκατε",
+    introHtml:
+      "Επιβεβαιώστε το {email} για να ανοίξετε τον λογαριασμό σας στη Westara. Δεν χρειάζεται κωδικός.",
+    ctaLabel: "Άνοιγμα λογαριασμού",
+    ignoreHtml:
+      "Δεν το ζητήσατε; Αγνοήστε αυτό το e-mail. Δεν θα δημιουργηθεί λογαριασμός.",
+  },
+  ru: {
+    subject: "Подтвердите почту и начните",
+    headline: "Один клик, и вы внутри",
+    introHtml:
+      "Подтвердите {email}, чтобы открыть аккаунт Westara. Пароль не нужен.",
+    ctaLabel: "Открыть аккаунт",
+    ignoreHtml:
+      "Если вы этого не запрашивали, проигнорируйте письмо. Аккаунт не будет создан.",
   },
 };
 
@@ -372,10 +478,9 @@ export function captainMailGreetingName(input: {
   displayName?: string | null;
   name?: string | null;
 }): string | null {
-  const display = input.displayName?.trim();
-  if (display) return display;
-  const name = input.name?.trim();
-  return name || null;
+  return (
+    givenDisplayName(input.displayName) || givenDisplayName(input.name) || null
+  );
 }
 
 /** Plain-text greeting. Empty when the name is blank. */
@@ -430,10 +535,22 @@ export function composeAuthVerifyEmailCopy(
   };
 }
 
+/** One link, three letters: open an account, sign in, or set a new password. */
 export function authMagicLinkEmailCopy(
   locale: AppRequestLocale,
+  purpose: EmailLinkPurpose = "sign-in",
 ): AuthMagicLinkEmailCopy {
-  return MAGIC[locale] ?? MAGIC.en;
+  const { setPasswordHtml, ...signIn } = MAGIC[locale] ?? MAGIC.en;
+  if (purpose === "sign-up") {
+    return {
+      ...(OPEN_ACCOUNT[locale] ?? OPEN_ACCOUNT.en),
+      expiresHtml: signIn.expiresHtml,
+    };
+  }
+  if (purpose === "set-password") {
+    return { ...signIn, introHtml: `${signIn.introHtml} ${setPasswordHtml}` };
+  }
+  return signIn;
 }
 
 export function authExistingAccountEmailCopy(

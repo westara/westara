@@ -49,14 +49,14 @@
       "emailNotVerified": "Confirme o seu e-mail antes de iniciar sessão. Consulte a caixa de correio ou peça uma nova ligação.",
       "emailNotVerifiedCta": "Abrir página de confirmação / reenviar e-mail",
       "rateLimited": "Demasiadas tentativas. Aguarde alguns minutos e tente novamente.",
-      "verification": "Essa ligação de início de sessão não é válida ou já foi usada. Peça uma nova ligação e toque no botão do e-mail.",
+      "verification": "Esta ligação expirou ou já foi usada. Enviamos-lhe uma nova com todo o gosto.",
       "emailSignin": "Não foi possível enviar o e-mail de início de sessão. Tente novamente daqui a pouco.",
       "accessDenied": "O início de sessão não foi permitido para esta conta.",
       "configuration": "Algo correu mal do nosso lado. Tente novamente mais tarde.",
       "signInFailed": "O início de sessão falhou. Tente novamente.",
       "couldNotCreateAccount": "Não foi possível criar a conta",
       "turnstileRequired": "Conclua a verificação e tente novamente.",
-      "turnstileFailed": "A verificação falhou. Conclua a verificação novamente."
+      "turnstileFailed": "Não funcionou. Tente novamente."
     },
     "login": {
       "forgotPassword": "Esqueceu-se da palavra-passe?",
@@ -265,7 +265,7 @@
       "verificationFailed": "Essa ligação expirou ou é inválida. Peça uma nova abaixo.",
       "resendFailed": "Não foi possível enviar agora. Aguarde um momento e tente novamente.",
       "emailSent": "Se tivermos este endereço, um novo e-mail está a caminho",
-      "missingEmail": "Abra a ligação de confirmação do seu e-mail — inclui o seu endereço",
+      "missingEmail": "Esta ligação está incompleta. Abra-a de novo a partir do e-mail.",
       "missingEmailHint": "Sem ligação à mão? Volte a iniciar sessão, ou crie uma conta se ainda não se registou",
       "goSignUp": "Criar uma conta",
       "confirmCta": "Confirmar e-mail",
@@ -602,7 +602,7 @@
       "inviteEmailLabel": "E-mail do convite",
       "errors": {
         "missingToken": "Esta ligação de convite parece incompleta.",
-        "notFound": "Convite não encontrado.",
+        "notFound": "Este convite já não é válido. Peça um novo à pessoa que o enviou.",
         "expired": "Este convite expirou. Peça um novo a quem o convidou.",
         "acceptFailed": "Não foi possível aceitar o convite."
       },
@@ -640,7 +640,64 @@
       "alreadySetUp": "Já está configurado?",
       "errors": {
         "invalidInput": "Verifique os seus dados e tente novamente",
-        "setupFailed": "A configuração falhou — tente novamente"
+        "setupFailed": "A configuração falhou — tente novamente",
+        "passwordMismatch": "As palavras-passe não coincidem.",
+        "setupTokenRequired": "Introduz o código de configuração deste servidor."
+      },
+      "confirmPasswordLabel": "Confirmar palavra-passe",
+      "currencyLabel": "Moeda principal",
+      "setupTokenLabel": "Código de configuração"
+    },
+    "stage": {
+      "offer": {
+        "aria": "O que recebe",
+        "headline": "{days} dias <em>grátis.</em>",
+        "lead": "Sem dados de pagamento. Termina por si.",
+        "todayTitle": "Hoje",
+        "todayBody": "O Solo está aberto: património, orçamento familiar, contratos e IA.",
+        "endTitle": "Após {days} dias",
+        "endBody": "Continua automaticamente no plano Grátis: 0 €, sem subscrição.",
+        "anytimeTitle": "A qualquer momento",
+        "anytimeBody": "Exporte os seus dados ou elimine a conta."
+      },
+      "brand": {
+        "aria": "Sobre a Westara",
+        "headline": "Saber em que ponto <em>está.</em>",
+        "lead": "Património e orçamento familiar num só lugar.",
+        "netWorth": "Património líquido",
+        "sample": "Dados de exemplo"
+      },
+      "signUp": {
+        "sub": "Só o seu e-mail. Sem palavra-passe.",
+        "terms": "Ao criar uma conta, aceita os nossos <terms>termos</terms>. A forma como tratamos os dados está explicada na <privacy>política de privacidade</privacy>.",
+        "inviteCode": "Introduzir código de convite"
+      },
+      "inbox": {
+        "title": "Veja a sua <em>caixa de entrada.</em>",
+        "sent": "Enviámos-lhe uma ligação. Um clique e está dentro.",
+        "setPassword": "Depois pode definir uma nova palavra-passe.",
+        "spam": "Não chegou nada? Veja na pasta de spam.",
+        "openProvider": "Abrir {provider}",
+        "changeEmail": "Usar outro e-mail",
+        "resend": "Enviar novamente",
+        "resendIn": "Enviar novamente em {seconds} s"
+      },
+      "login": {
+        "title": "Iniciar <em>sessão.</em>",
+        "linkInstead": "Receber uma ligação por e-mail",
+        "linkTitle": "Entrar com uma <em>ligação.</em>",
+        "linkSub": "Enviamos-lhe uma ligação. Um clique e está dentro.",
+        "forgotTitle": "Esqueceu-se da <em>palavra-passe?</em>",
+        "forgotSub": "Enviamos-lhe uma ligação. Depois pode definir uma nova palavra-passe.",
+        "sendLink": "Enviar ligação",
+        "usePassword": "Entrar com palavra-passe",
+        "noEmailRecoveryHint": "O envio de e-mail não está configurado neste servidor. Para repor uma palavra-passe, contacta o administrador ou usa a ação de recuperação."
+      },
+      "confirm": {
+        "newTitle": "Está <em>quase.</em>",
+        "newCta": "Abrir a minha conta",
+        "invalidTitle": "Esta ligação <em>já não é válida.</em>",
+        "newLink": "Enviar nova ligação"
       }
     }
   }

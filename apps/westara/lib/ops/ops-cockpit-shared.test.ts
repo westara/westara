@@ -213,7 +213,9 @@ describe("sectionsFromPermissions", () => {
     ).toEqual({
       platform: false,
       tenants: true,
+      support: false,
       feedback: true,
+      contracts: false,
       billing: false,
       ai: false,
       audit: false,
@@ -483,6 +485,8 @@ describe("labels and shortcuts", () => {
       platform: true,
       tenants: true,
       feedback: true,
+      support: false,
+      contracts: false,
       billing: false,
       ai: false,
       audit: true,
@@ -726,7 +730,9 @@ describe("buildOpsNavSignals", () => {
       sections: {
         platform: true,
         tenants: true,
+        support: false,
         feedback: true,
+        contracts: false,
         billing: false,
         ai: true,
         audit: false,
@@ -765,7 +771,9 @@ describe("buildOpsNavSignals", () => {
     const sections = {
       platform: false,
       tenants: false,
+      support: false,
       feedback: true,
+      contracts: false,
       billing: false,
       ai: false,
       audit: false,
@@ -819,7 +827,9 @@ describe("buildOpsNavSignals", () => {
       sections: {
         platform: true,
         tenants: false,
+        support: false,
         feedback: false,
+        contracts: false,
         billing: false,
         ai: false,
         audit: false,
@@ -859,6 +869,8 @@ describe("buildOpsNavSignals", () => {
           platform: true,
           tenants: false,
           feedback: false,
+          support: false,
+          contracts: false,
           billing: false,
           ai: false,
           audit: false,
@@ -900,7 +912,9 @@ describe("buildOpsNavSignals", () => {
       sections: {
         platform: true,
         tenants: false,
+        support: false,
         feedback: false,
+        contracts: false,
         billing: false,
         ai: false,
         audit: false,
@@ -924,5 +938,85 @@ describe("buildOpsNavSignals", () => {
           s.href === "/ops/infra?tab=bitcoin" && s.label.includes("Payment"),
       ),
     ).toBe(true);
+  });
+
+  it("signals Support tickets and Contracts SLA in sidebar and attention", () => {
+    const attention = buildAttentionItems({
+      stack: null,
+      jobs: null,
+      feedback: null,
+      support: {
+        ticketsDue: 2,
+        ticketsOpen: 4,
+        ticketsUrgent: 1,
+        ticketsPrivacy: 1,
+      },
+      contracts: {
+        pendingReview: 3,
+        slaOverdue: 1,
+        refundDue: 2,
+      },
+    });
+    expect(attention.map((item) => item.id)).toEqual([
+      "contracts-overdue",
+      "support-urgent",
+      "support-due",
+      "support-privacy",
+    ]);
+    expect(attention[0]?.severity).toBe("error");
+    expect(attention[1]?.severity).toBe("error");
+
+    const signals = buildOpsNavSignals({
+      generatedAt: "2026-07-16T12:00:00.000Z",
+      version: "x",
+      release: WESTARA_PRODUCT_VERSION,
+      overallStatus: "error",
+      overallLabel: "Critical",
+      overallSummary: "x",
+      sections: {
+        platform: false,
+        tenants: false,
+        support: true,
+        feedback: false,
+        contracts: true,
+        billing: false,
+        ai: false,
+        audit: false,
+        staff: false,
+      },
+      stack: null,
+      jobs: null,
+      attention,
+      tenants: null,
+      support: {
+        ticketsDue: 2,
+        ticketsOpen: 4,
+        ticketsUrgent: 1,
+        ticketsPrivacy: 0,
+      },
+      feedback: null,
+      contracts: {
+        pendingReview: 3,
+        slaOverdue: 1,
+        refundDue: 1,
+      },
+      billing: null,
+      earlyAccess: null,
+      reconciliation: null,
+      importHealth: null,
+      connectors: null,
+    });
+    expect(signals.find((s) => s.href === "/ops/support")).toEqual({
+      href: "/ops/support",
+      count: 2,
+      status: "error",
+      label: "1 S0–S1, 4 open",
+    });
+    expect(signals.find((s) => s.href === "/ops/contracts")).toEqual({
+      href: "/ops/contracts",
+      count: 3,
+      status: "error",
+      label: "1 SLA overdue",
+    });
   });
 });

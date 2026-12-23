@@ -62,6 +62,21 @@ export function databaseRoleFromUrl(
   }
 }
 
+/**
+ * True for Neon hosts, which the app reaches over Neon's HTTP and WebSocket
+ * drivers. Every other host is plain Postgres and needs node-postgres, also
+ * when it is not localhost (a Postgres container, another machine).
+ * An unreadable URL stays on the Neon path, which reports it.
+ */
+export function usesNeonDriver(connectionString: string): boolean {
+  try {
+    const url = connectionString.replace(/^postgresql:/i, "postgres:");
+    return new URL(url).hostname.toLowerCase().endsWith(".neon.tech");
+  } catch {
+    return true;
+  }
+}
+
 export type DatabaseUrlEnvIssue =
   | "missing"
   | "key_prefix"

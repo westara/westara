@@ -763,7 +763,32 @@
       "details": "Aftaledata",
       "notesPlaceholder": "Valgfri bemærkning…",
       "customerNumberHint": "Gemt — indtast et nyt nummer for at erstatte",
-      "invalidAmount": "Indtast et gyldigt beløb."
+      "invalidAmount": "Indtast et gyldigt beløb.",
+      "found": {
+        "title": "{count, plural, one {# fast betaling fundet} other {# faste betalinger fundet}}",
+        "perMonth": "om måneden",
+        "rowPerMonth": "{amount} om måneden",
+        "hint": "Åbn en linje, hvis noget ikke passer",
+        "confirm": "{count, plural, one {Bekræft kontrakt} other {Bekræft # kontrakter}}",
+        "later": "Senere",
+        "rejected": "{name} er ikke en kontrakt.",
+        "undo": "Fortryd",
+        "failedTitle": "Ikke bekræftet",
+        "failedBody": "{count, plural, one {Det lykkedes ikke. Forslaget er der stadig.} other {Det lykkedes ikke. Alle # forslag er der stadig.}}",
+        "changedBody": "Dine forslag har lige ændret sig. Se dem igennem igen.",
+        "retry": "Prøv igen",
+        "done": "{count, plural, one {# kontrakt bekræftet} other {# kontrakter bekræftet}}",
+        "view": "Se kontrakter",
+        "label": "Faste betalinger",
+        "noneTitle": "Ingen fundet endnu",
+        "noneBody": "Det kræver posteringer fra mindst 3 måneder. Dine går fra {from} til {to}.",
+        "older": "Importér et ældre kontoudtog",
+        "every": "{cadence, select, weekly {{amount} hver uge} monthly {{amount} hver måned} quarterly {{amount} hver tredje måned} yearly {{amount} hvert år} other {{amount}}}",
+        "evidence": "{cadence, select, weekly {Westara har fundet {count} hævninger med en uges mellemrum.} monthly {Westara har fundet {count} hævninger med en måneds mellemrum.} quarterly {Westara har fundet {count} hævninger med tre måneders mellemrum.} yearly {Westara har fundet {count} hævninger med et års mellemrum.} other {Westara har fundet {count} hævninger, der passer sammen.}}",
+        "rejectHint": "„Ikke en kontrakt“ fjerner {name} fra listen. Posteringerne bliver.",
+        "reject": "Ikke en kontrakt",
+        "edit": "Ret navn eller beløb"
+      }
     },
     "bridge": {
       "description": "Hvor du står, og hvor det bevæger sig hen",
@@ -1152,7 +1177,7 @@
       "eyebrow": "Sovereign",
       "shellDescription": "Et frivilligt bidrag",
       "phases": {
-        "donationsOpen": "Donationer åbne",
+        "donationsOpen": "Frivillig støtte åben",
         "configureAddresses": "Angiv adresser"
       },
       "card": {
@@ -1170,7 +1195,39 @@
         "opening": "Åbner betaling…",
         "alreadyMonthly": "Du støtter allerede hver måned",
         "endMonthly": "Stop månedlig støtte"
-      }
+      },
+      "intro": {
+        "title": "Støt Westara GbR",
+        "description": "Selvhostet drift betyder ingen abonnementsmure. Frivillige Bitcoin BTC-bidrag foretrækkes; kortstøtte er valgfri.",
+        "recurringBadge": "Fast støtte",
+        "supporterBadge": "Støtte",
+        "supportingSince": "Støtter siden {date}"
+      },
+      "unconfigured": {
+        "title": "Ingen lokale bidragsadresser konfigureret",
+        "description": "Denne selvhostede server har ingen bidragsadresser konfigureret. Du kan følge eller støtte Westara GbR på GitHub.",
+        "sourceLink": "Åbn Westara på GitHub"
+      },
+      "ownerOnlyStripe": "Kun husstandens ejer kan starte kortstøtte for {household}. Bitcoin BTC QR-bidrag fungerer for alle med en wallet.",
+      "stripeNotConfigured": "Kortstøtte er aktiveret, men kortbetaling er endnu ikke konfigureret på denne server.",
+      "crypto": {
+        "title": "Bitcoin BTC-bidrag",
+        "preferred": "Foretrukken",
+        "description": "Scan QR-koden med din wallet: Lightning, on-chain Bitcoin BTC eller Liquid. Ingen konto, ingen mellemmand.",
+        "methodsAria": "Bitcoin BTC-bidragsmetoder",
+        "qrAria": "{label} bidrags-QR-kode",
+        "scanHint": "Scan med din {label}-wallet",
+        "addressLabel": "{label}-adresse",
+        "copied": "Kopieret",
+        "copyAddress": "Kopiér {label}-adresse",
+        "hints": {
+          "lightning": "Foretrukket: øjeblikkelig og lave gebyrer. Scan med enhver Lightning-wallet.",
+          "bitcoin": "On-chain Bitcoin BTC: bekræft i din wallet, før du sender.",
+          "liquid": "Liquid Network: hurtig og fortrolig Bitcoin BTC på en sidechain."
+        }
+      },
+      "legalNotice": "Frivilligt bidrag til Westara GbR (kommerciel udbyder). Ikke en velgørende organisation, ikke fradragsberettiget, og der udstedes ingen kvittering til skattefradrag.",
+      "imprintLink": "Impressum"
     },
     "settingsAiUsage": {
       "title": "AI-forbrug",
@@ -1289,7 +1346,9 @@
         "desktop": "Computer",
         "phone": "Telefon",
         "language": "Sprog",
-        "close": "Luk"
+        "close": "Luk",
+        "sourceCode": "Kildekode",
+        "licenseAgpl": "Westara · GNU AGPL-3.0-only"
       },
       "accountMenuAria": "Kontomenu for {name}",
       "sessionActive": "Logget ind · session aktiv",
@@ -1298,7 +1357,14 @@
       "settings": "Indstillinger",
       "signOut": "Log ud",
       "language": "Sprog",
-      "sovereignDeployment": "Sovereign"
+      "sovereignDeployment": "Sovereign",
+      "reportIssue": "Rapportér et problem",
+      "sovereignBanner": {
+        "title": "Selvhostet tilstand",
+        "body": "Kører på din egen server. Dine regnskaber bliver i din egen database.",
+        "supportLink": "Støt Westara GbR",
+        "dismissAria": "Luk banner for selvhostet tilstand"
+      }
     },
     "items": {
       "budgetAi": "Indsigter",
@@ -1370,7 +1436,8 @@
       "navAria": "Juridisk",
       "privacy": "Privatliv",
       "imprint": "Juridiske oplysninger",
-      "opensInNewTab": "Åbner i et nyt faneblad"
+      "opensInNewTab": "Åbner i et nyt faneblad",
+      "sourceCode": "Kildekode (AGPL-3.0)"
     },
     "feedback": {
       "ariaLabel": "Giv feedback"

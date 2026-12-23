@@ -9,6 +9,8 @@ type BridgeActivationChecklistGateProps = {
   snapshot: FamilyWealthOnboardingSnapshot;
   /** SSR plan gates. The setup-progress fetch overrides them when it arrives. */
   features?: ActivationFeatureAccess;
+  /** Another card on the page asks first. */
+  quietCta?: boolean;
 };
 
 /**
@@ -19,6 +21,7 @@ type BridgeActivationChecklistGateProps = {
 export function BridgeActivationChecklistGate({
   snapshot,
   features,
+  quietCta,
 }: BridgeActivationChecklistGateProps) {
   const { signals } = useBridgeMorningStory();
   return (
@@ -26,6 +29,7 @@ export function BridgeActivationChecklistGate({
       snapshot={snapshot}
       features={features}
       visible={signals.activationChecklist}
+      quietCta={quietCta}
     />
   );
 }

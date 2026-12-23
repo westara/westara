@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { PlanUpgradeRescuePanel } from "@/lib/billing/plan-upgrade-rescue-shared";
 import type { AccountSettingsRow } from "@/lib/captain/accounts/accounts-settings-shared";
 import { initialBankCsvSaveFiltersState } from "@/lib/captain/ai/bank-csv-import-ui-shared";
+import type { BankCsvReadProblem } from "@/lib/captain/ai/bank-csv-read-problem-shared";
 import type {
   BankCsvAnalyzeResult,
   BankCsvDupImpact,
@@ -17,18 +18,22 @@ import type {
   BankStatementSummary,
   CrossAccountImportExisting,
 } from "@/lib/captain/ai/bank-csv-shared";
+import type { BankImportSaved } from "@/lib/captain/budget/bank-import-saved-shared";
 import { readBankImportPrefs } from "@/lib/captain/budget/budget-bank-import-habit-shared";
 import { fetchBudgetRules } from "@/lib/captain/budget/budget-rules-client-shared";
 import type { BudgetRuleRow } from "@/lib/captain/budget/budget-rules-shared";
 
-export function useBankCsvImportState() {
+export function useBankCsvImportState(options?: {
+  initialLoading?: boolean;
+  initialFileName?: string | null;
+}) {
   const fileRef = useRef<HTMLInputElement>(null);
   /** Category/flow edits during local→Grok window — never overwrite on upgrade. */
   const protectedCategoryIdsRef = useRef<Set<string>>(new Set());
   /** Fresh rules for each new file; reused for the Grok/deeper pass. */
   const importRulesPromiseRef = useRef<Promise<BudgetRuleRow[]> | null>(null);
   const [dragOver, setDragOver] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(options?.initialLoading));
   const [budgetRescue, setBudgetRescue] =
     useState<PlanUpgradeRescuePanel | null>(null);
   const [applying, setApplying] = useState(false);
@@ -77,12 +82,20 @@ export function useBankCsvImportState() {
   /** Optional user-entered balances for CSV / files without CAMT OPBD/CLBD. */
   const [manualOpening, setManualOpening] = useState("");
   const [manualClosing, setManualClosing] = useState("");
-  const [isParsingFile, setIsParsingFile] = useState(false);
-  const [parseError, setParseError] = useState<string | null>(null);
+  const [isParsingFile, setIsParsingFile] = useState(
+    Boolean(options?.initialLoading),
+  );
+  /** One entry per file that could not be read. Null when all is well. */
+  const [readProblems, setReadProblems] = useState<
+    readonly BankCsvReadProblem[] | null
+  >(null);
   /** Chosen statement file. Shown in the import sheet while this session is open. */
-  const [sourceFileName, setSourceFileName] = useState<string | null>(null);
+  const [sourceFileName, setSourceFileName] = useState<string | null>(
+    options?.initialFileName ?? null,
+  );
   const [loadingMessage, setLoadingMessage] = useState<string | null>(null);
-  const [justSaved, setJustSaved] = useState(false);
+  /** Set once the save is through: the sheet then shows its last page. */
+  const [savedImport, setSavedImport] = useState<BankImportSaved | null>(null);
   const [importTruncated, setImportTruncated] = useState<{
     total: number;
     kept: number;
@@ -176,14 +189,14 @@ export function useBankCsvImportState() {
     setManualClosing,
     isParsingFile,
     setIsParsingFile,
-    parseError,
-    setParseError,
+    readProblems,
+    setReadProblems,
     sourceFileName,
     setSourceFileName,
     loadingMessage,
     setLoadingMessage,
-    justSaved,
-    setJustSaved,
+    savedImport,
+    setSavedImport,
     importTruncated,
     setImportTruncated,
     impactRetryToken,

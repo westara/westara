@@ -920,7 +920,7 @@ export function AccountsSettingsTable({
           onOpenMergesChanged={() => {
             void openMerges.reload();
           }}
-          onLoanPrincipalSaved={(account) => {
+          onAccountUpdated={(account) => {
             setRows((prev) =>
               prev.map((row) => (row.id === account.id ? account : row)),
             );

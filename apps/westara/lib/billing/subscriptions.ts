@@ -98,6 +98,7 @@ import {
   section19InvoiceNote,
 } from "@/lib/billing/tax-document-shared";
 import { recordWithdrawalConsentAudit } from "@/lib/billing/withdrawal-consent-audit";
+import { resolveCaptainDisplayName } from "@/lib/captain/profile/user-display";
 import { getUserLocale } from "@/lib/captain/profile/user-settings";
 import { withServiceDb } from "@/lib/db";
 import { profiles } from "@/lib/db/auth-schema";
@@ -180,8 +181,7 @@ export async function getSaasBillingPanel(
               ? shared.role
               : ("viewer" as const);
           return {
-            ownerName:
-              owner?.displayName?.trim() || owner?.email || shared.name,
+            ownerName: owner ? resolveCaptainDisplayName(owner) : shared.name,
             role,
             householdName: shared.name,
           };

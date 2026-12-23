@@ -207,7 +207,6 @@ describe("ops-nav-shared", () => {
       "support",
       "feedback",
       "contracts",
-      "demo",
     ]);
     expect(OPS_NAV_GROUP_LABELS.support).toBe("Support");
     expect(OPS_NAV_ITEMS.some((i) => (i.group as string) === "work")).toBe(
@@ -238,6 +237,7 @@ describe("ops-nav-shared", () => {
       "logos",
       "audit",
       "staff",
+      "demo",
       "legal",
       ...PRIVATE_IDS,
     ]);

@@ -1,6 +1,8 @@
+import { accountKnownBank } from "@/lib/captain/accounts/account-bank-name-shared";
 import { FIAT_ACCOUNT_CURRENCIES } from "@/lib/captain/accounts/account-currency-shared";
 import { accountHubAisOwnsCash } from "@/lib/captain/accounts/account-hub-actions-shared";
 import { ACCOUNT_TYPE_VALUES } from "@/lib/captain/accounts/account-type-mapping-shared";
+import type { MissingCashBalance } from "@/lib/captain/accounts/cash-balance-shared";
 import {
   type IlliquidPhysicalMeta,
   illiquidListDisplayValue,
@@ -12,6 +14,7 @@ import {
   accountTypeFeedsActuals,
   isBtcAccountType,
 } from "@/lib/captain/accounts/logbook-defaults-shared";
+import { isBankBookAccountName } from "@/lib/captain/budget/budget-cash-withdrawal-shared";
 import { CAPTAIN_BTC_ORANGE } from "@/lib/captain/core/chart-colors-shared";
 import type { AccountType } from "@/lib/captain/core/types";
 import type { ReceivableAccountView } from "@/lib/captain/receivables/receivable-types-shared";
@@ -168,6 +171,13 @@ export type AccountSettingsRow = {
    * Absent means this row is not a loan, or the number in `totalValue` is known.
    */
   loanBalanceKnown?: boolean;
+  /**
+   * Bank account with bookings but no balance. `totalValue` is 0 then and
+   * stands for "unknown": screens say so, totals name the account.
+   */
+  balanceMissing?: MissingCashBalance | null;
+  /** Manual EUR cash with a known balance: the day that balance holds for. */
+  balanceAsOf?: string | null;
   /**
    * Native balance exists, but no portfolio-base rate was found.
    * The list shows the missing-rate label instead of a bare em dash.
@@ -558,8 +568,10 @@ export const ACCOUNT_TYPE_LIST_MESSAGE_KEYS: Record<AccountType, string> = {
 /**
  * Bar is cash with no bank behind it. A link, an institution, or an IBAN
  * is a bank or broker shell (Giro), even when Open Banking is not connected.
+ * So is a name like "DKB" or "Girokonto".
  */
 export function isCashOnHandAccount(input: {
+  name?: string | null;
   hasBankLink?: boolean;
   institutionName?: string | null;
   ibanLast4?: string | null;
@@ -567,7 +579,7 @@ export function isCashOnHandAccount(input: {
   if (input.hasBankLink) return false;
   if (input.institutionName?.trim()) return false;
   if (input.ibanLast4?.trim()) return false;
-  return true;
+  return !isBankBookAccountName(input.name) && !accountKnownBank(input);
 }
 
 export type { AccountTypeMarkKind } from "@/lib/captain/accounts/account-type-mark-shared";

@@ -21,6 +21,7 @@ import {
   OpsSheetSummary,
 } from "@/components/ops/ops-detail-sheet";
 import { OpsErrorCard } from "@/components/ops/ops-error-card";
+import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -112,22 +113,27 @@ export function OpsMarketDataIntegrationPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button
-          size="sm"
-          variant="outline"
-          className="gap-1.5"
-          disabled={isFetching}
-          aria-label={isFetching ? "Refreshing…" : "Refresh market data"}
-          onClick={() => void refetch()}
-        >
-          <RefreshCw
-            className={cn("size-3.5", isFetching && "ops-spin")}
-            aria-hidden
-          />
-          Refresh
-        </Button>
-      </div>
+      <OpsPageHeader
+        title="Market data"
+        description="Who served last marks, cron skip vs run, and the next tweak. Keys stay in Vercel."
+        backHref="/ops"
+        actions={
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-1.5"
+            disabled={isFetching}
+            aria-label={isFetching ? "Refreshing…" : "Refresh market data"}
+            onClick={() => void refetch()}
+          >
+            <RefreshCw
+              className={cn("size-3.5", isFetching && "ops-spin")}
+              aria-hidden
+            />
+            Refresh
+          </Button>
+        }
+      />
 
       {isLoading ? (
         <div className="space-y-4" role="status" aria-busy="true">

@@ -10,7 +10,7 @@ import {
 
 describe("auth conversion funnel shared", () => {
   it("uses a stable layout experiment id for the density test", () => {
-    expect(AUTH_CONVERSION_LAYOUT).toBe("v2-density-split");
+    expect(AUTH_CONVERSION_LAYOUT).toBe("v3-offer-email");
   });
 
   it("scopes session timers by surface", () => {

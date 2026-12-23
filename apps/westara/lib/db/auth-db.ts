@@ -4,12 +4,11 @@ import { drizzle as drizzleNeonHttp } from "drizzle-orm/neon-http";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type pg from "pg";
 
+import { createCaptainDb, getOrCreatePool } from "./connection";
 import {
-  createCaptainDb,
-  getOrCreatePool,
-  isLocalPostgres,
-} from "./connection";
-import { normalizeDatabaseUrl } from "./connection-string-shared";
+  normalizeDatabaseUrl,
+  usesNeonDriver,
+} from "./connection-string-shared";
 import {
   assertPreviewConnectionStringNotProduction,
   assertPreviewDatabaseNotProduction,
@@ -20,7 +19,7 @@ export type AuthDb =
   | NeonHttpDatabase<typeof schema>
   | NodePgDatabase<typeof schema>;
 
-/** Auth.js adapter only — stateless HTTP on Neon; node-postgres pool for local CI. */
+/** Auth.js adapter only — stateless HTTP on Neon; node-postgres pool on any other host. */
 let authDbInstance: AuthDb | undefined;
 const authPoolCache: { pool?: pg.Pool } = {};
 
@@ -70,7 +69,7 @@ export function getAuthDb(): AuthDb {
   if (!authDbInstance) {
     const url = resolveAuthDatabaseUrl(process.env.DATABASE_URL);
 
-    if (isLocalPostgres(url)) {
+    if (!usesNeonDriver(url)) {
       const pool = getOrCreatePool(url, authPoolCache) as pg.Pool;
       authDbInstance = createCaptainDb(pool);
     } else {

@@ -17,6 +17,7 @@ describe("isPublicApiPath", () => {
   it("allows auth and health endpoints", () => {
     expect(isPublicApiPath("/api/health")).toBe(true);
     expect(isPublicApiPath("/api/health/live")).toBe(true);
+    expect(isPublicApiPath("/api/health/ready")).toBe(true);
     expect(isPublicApiPath("/api/ops/bot-digest")).toBe(true);
     expect(isPublicApiPath("/api/ops/cockpit")).toBe(false);
     expect(isPublicApiPath("/api/deployment/runtime")).toBe(true);

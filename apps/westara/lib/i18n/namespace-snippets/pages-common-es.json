@@ -763,7 +763,32 @@
       "details": "Datos del contrato",
       "notesPlaceholder": "Indicación opcional…",
       "customerNumberHint": "Consta — introduzca un número nuevo para sustituirlo",
-      "invalidAmount": "Introduzca un importe válido."
+      "invalidAmount": "Introduzca un importe válido.",
+      "found": {
+        "title": "{count, plural, one {# pago periódico encontrado} other {# pagos periódicos encontrados}}",
+        "perMonth": "al mes",
+        "rowPerMonth": "{amount} al mes",
+        "hint": "Abra una fila si algo no es correcto",
+        "confirm": "{count, plural, one {Confirmar contrato} other {Confirmar # contratos}}",
+        "later": "Más tarde",
+        "rejected": "{name} no es un contrato.",
+        "undo": "Deshacer",
+        "failedTitle": "No confirmado",
+        "failedBody": "{count, plural, one {No ha funcionado. La propuesta sigue ahí.} other {No ha funcionado. Las # propuestas siguen ahí.}}",
+        "changedBody": "Sus propuestas acaban de cambiar. Revíselas de nuevo.",
+        "retry": "Intentar de nuevo",
+        "done": "{count, plural, one {# contrato confirmado} other {# contratos confirmados}}",
+        "view": "Ver contratos",
+        "label": "Pagos periódicos",
+        "noneTitle": "Aún no se ha encontrado ninguno",
+        "noneBody": "Westara necesita apuntes de al menos 3 meses. Los suyos van del {from} al {to}.",
+        "older": "Importar un extracto anterior",
+        "every": "{cadence, select, weekly {{amount} cada semana} monthly {{amount} cada mes} quarterly {{amount} cada tres meses} yearly {{amount} cada año} other {{amount}}}",
+        "evidence": "{cadence, select, weekly {Westara ha encontrado {count} cargos con una semana de diferencia.} monthly {Westara ha encontrado {count} cargos con un mes de diferencia.} quarterly {Westara ha encontrado {count} cargos con tres meses de diferencia.} yearly {Westara ha encontrado {count} cargos con un año de diferencia.} other {Westara ha encontrado {count} cargos que coinciden.}}",
+        "rejectHint": "«No es un contrato» quita {name} de la lista. Los apuntes se conservan.",
+        "reject": "No es un contrato",
+        "edit": "Cambiar nombre o importe"
+      }
     },
     "bridge": {
       "description": "Dónde está y hacia dónde se mueve",
@@ -1152,7 +1177,7 @@
       "eyebrow": "Soberano",
       "shellDescription": "Una aportación voluntaria",
       "phases": {
-        "donationsOpen": "Donativos abiertos",
+        "donationsOpen": "Apoyo voluntario abierto",
         "configureAddresses": "Configurar direcciones"
       },
       "card": {
@@ -1170,7 +1195,39 @@
         "opening": "Abriendo el pago…",
         "alreadyMonthly": "Ya apoya cada mes",
         "endMonthly": "Terminar el apoyo mensual"
-      }
+      },
+      "intro": {
+        "title": "Apoyar a Westara GbR",
+        "description": "El autoalojamiento no tiene muros de suscripción. Se prefieren contribuciones voluntarias en Bitcoin BTC; el apoyo con tarjeta es opcional.",
+        "recurringBadge": "Colaborador mensual",
+        "supporterBadge": "Colaborador",
+        "supportingSince": "Apoyando desde {date}"
+      },
+      "unconfigured": {
+        "title": "Sin opciones de contribución configuradas",
+        "description": "Este servidor autoalojado no tiene direcciones de contribución configuradas. Puede seguir o apoyar a Westara GbR en GitHub.",
+        "sourceLink": "Abrir Westara en GitHub"
+      },
+      "ownerOnlyStripe": "Solo el propietario del hogar puede iniciar el apoyo con tarjeta para {household}. Las contribuciones QR de Bitcoin BTC funcionan para cualquiera con un monedero.",
+      "stripeNotConfigured": "El apoyo con tarjeta está activado, pero el pago aún no está configurado en este servidor.",
+      "crypto": {
+        "title": "Contribuciones en Bitcoin BTC",
+        "preferred": "Preferido",
+        "description": "Escanee el QR con su monedero: Lightning, Bitcoin BTC en cadena o Liquid. Sin cuenta, sin intermediarios.",
+        "methodsAria": "Métodos de contribución en Bitcoin BTC",
+        "qrAria": "Código QR de contribución {label}",
+        "scanHint": "Escanee con su monedero {label}",
+        "addressLabel": "Dirección {label}",
+        "copied": "Copiado",
+        "copyAddress": "Copiar dirección {label}",
+        "hints": {
+          "lightning": "Preferido: instantáneo y con bajas comisiones. Escanee con cualquier monedero Lightning.",
+          "bitcoin": "Bitcoin BTC en cadena: confirme en su monedero antes de enviar.",
+          "liquid": "Liquid Network: Bitcoin BTC rápido y confidencial en una cadena lateral."
+        }
+      },
+      "legalNotice": "Contribución voluntaria a Westara GbR (operador comercial). No es una entidad benéfica ni fiscalmente deducible, y no se emite recibo de donación.",
+      "imprintLink": "Aviso legal (Impressum)"
     },
     "settingsAiUsage": {
       "title": "Uso de IA",
@@ -1289,7 +1346,9 @@
         "desktop": "Ordenador",
         "phone": "Teléfono",
         "language": "Idioma",
-        "close": "Cerrar"
+        "close": "Cerrar",
+        "sourceCode": "Código fuente",
+        "licenseAgpl": "Westara · GNU AGPL-3.0-only"
       },
       "accountMenuAria": "Menú de la cuenta de {name}",
       "sessionActive": "Conectado · sesión activa",
@@ -1298,7 +1357,14 @@
       "settings": "Ajustes",
       "signOut": "Cerrar sesión",
       "language": "Idioma",
-      "sovereignDeployment": "Sovereign"
+      "sovereignDeployment": "Sovereign",
+      "reportIssue": "Informar de un problema",
+      "sovereignBanner": {
+        "title": "Modo autoalojado",
+        "body": "En ejecución en su propio servidor. Sus registros permanecen en su propia base de datos.",
+        "supportLink": "Apoyar a Westara GbR",
+        "dismissAria": "Cerrar aviso de modo autoalojado"
+      }
     },
     "items": {
       "budgetAi": "Perspectivas",
@@ -1370,7 +1436,8 @@
       "navAria": "Información legal",
       "privacy": "Privacidad",
       "imprint": "Aviso legal",
-      "opensInNewTab": "Se abre en una pestaña nueva"
+      "opensInNewTab": "Se abre en una pestaña nueva",
+      "sourceCode": "Código fuente (AGPL-3.0)"
     },
     "feedback": {
       "ariaLabel": "Enviar comentarios"

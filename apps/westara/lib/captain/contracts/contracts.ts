@@ -47,6 +47,7 @@ export {
 export { stripContractSecretsForAsk } from "@/lib/captain/contracts/contracts-map";
 export {
   type ContractWriteInput,
+  confirmSuggestedContracts,
   createHouseholdContract,
   deleteHouseholdContract,
   detachContractsCategory,

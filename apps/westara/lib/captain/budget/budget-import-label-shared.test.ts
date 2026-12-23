@@ -1107,3 +1107,39 @@ describe("resolveBankImportDefaultLabel (Westara account, not the file owner)", 
     ).toBe(formatBudgetImportRunLabel(now, "en-US"));
   });
 });
+
+describe("resolveBankImportAccountMatch by the file's bank", () => {
+  const cash = (id: string, name: string) => ({
+    id,
+    name,
+    accountType: "bank_cash" as const,
+    isActive: true,
+  });
+  const dkb = cash("dkb", "DKB Girokonto");
+  const spk = cash("spk", "Sparkasse Girokonto");
+  const match = (
+    accounts: ReturnType<typeof cash>[],
+    rememberedId: string | null = "spk",
+  ) =>
+    resolveBankImportAccountMatch({ accounts, rememberedId, fileBank: "dkb" });
+
+  it("prefers the account named after the bank to the last one used", () => {
+    expect(match([dkb, spk])).toEqual({ id: "dkb", source: "bank" });
+  });
+
+  it("asks when only another bank's account is left", () => {
+    expect(match([spk])).toEqual({ id: null, source: null });
+    expect(match([spk], null)).toEqual({ id: null, source: null });
+  });
+
+  it("keeps the last account when its name says no bank", () => {
+    expect(match([cash("giro", "Girokonto"), spk], "giro")).toEqual({
+      id: "giro",
+      source: "remembered",
+    });
+  });
+
+  it("does not choose between two accounts at the same bank", () => {
+    expect(match([dkb, cash("dkb-2", "DKB Zweitkonto")], null).id).toBeNull();
+  });
+});

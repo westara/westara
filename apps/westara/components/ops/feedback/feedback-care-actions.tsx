@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
 import { useEffect, useState } from "react";
+import { OpsSelect } from "@/components/ops/ops-select";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -161,24 +162,22 @@ export function FeedbackCareActions({
         <label className="sr-only" htmlFor="feedback-reply-template">
           Reply template
         </label>
-        <select
+        <OpsSelect<FeedbackReplyTemplateId>
           id="feedback-reply-template"
+          size="sm"
+          align="end"
           value={template}
-          onChange={(event) =>
-            setTemplate(event.target.value as FeedbackReplyTemplateId)
-          }
-          className="ml-auto h-8 max-w-[11rem] rounded-md border border-[var(--ops-border)] bg-transparent px-2 text-xs"
-        >
-          {(
+          onValueChange={setTemplate}
+          className="ml-auto h-8 max-w-[12.5rem] px-2.5 text-xs sm:h-8"
+          options={(
             Object.keys(
               FEEDBACK_REPLY_TEMPLATE_LABELS,
             ) as FeedbackReplyTemplateId[]
-          ).map((id) => (
-            <option key={id} value={id}>
-              {FEEDBACK_REPLY_TEMPLATE_LABELS[id][locale]}
-            </option>
-          ))}
-        </select>
+          ).map((id) => ({
+            value: id,
+            label: FEEDBACK_REPLY_TEMPLATE_LABELS[id][locale],
+          }))}
+        />
         <div className="flex rounded-md border border-[var(--ops-border)] p-0.5">
           <Button
             type="button"

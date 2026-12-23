@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, ExternalLink } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
+import { OpsSelect } from "@/components/ops/ops-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -147,17 +148,18 @@ export function QueueTableControls({
         <Label htmlFor="merchant-logo-page-size" className="sr-only">
           Rows
         </Label>
-        <select
+        <OpsSelect
           id="merchant-logo-page-size"
           aria-label="Rows per page"
-          value={pageSize}
-          onChange={(event) => onPageSizeChange(Number(event.target.value))}
-          className="captain-input captain-focus-ring h-10 px-2 text-sm"
-        >
-          <option value={25}>25 rows</option>
-          <option value={50}>50 rows</option>
-          <option value={100}>100 rows</option>
-        </select>
+          value={String(pageSize)}
+          onValueChange={(next) => onPageSizeChange(Number(next))}
+          className="h-10 sm:h-10"
+          options={[
+            { value: "25", label: "25 rows" },
+            { value: "50", label: "50 rows" },
+            { value: "100", label: "100 rows" },
+          ]}
+        />
         <p className="m-0 text-sm text-[var(--ops-fg)]">
           {total === 0
             ? "0 names"
@@ -184,23 +186,28 @@ export function QueueTableControls({
         <Label htmlFor="merchant-logo-verdict" className="sr-only">
           Verdict
         </Label>
-        <select
+        <OpsSelect<MerchantLogoVerdict>
           id="merchant-logo-verdict"
           aria-label="Verdict"
+          align="end"
           value={verdict}
-          onChange={(event) =>
-            onVerdictChange(event.target.value as MerchantLogoVerdict)
-          }
-          className="captain-focus-ring h-10 shrink-0 cursor-pointer rounded-md border border-[var(--ops-accent)] bg-[color-mix(in_srgb,var(--ops-accent)_16%,var(--ops-panel))] px-2.5 text-sm font-medium text-[var(--ops-fg)]"
-        >
-          <option value="open">Open · {formatOpsNumber(counts.open)}</option>
-          <option value="pinned">
-            Pinned · {formatOpsNumber(counts.pinned)}
-          </option>
-          <option value="rejected">
-            Rejected · {formatOpsNumber(counts.rejected)}
-          </option>
-        </select>
+          onValueChange={onVerdictChange}
+          className="h-10 shrink-0 border-[var(--ops-accent)] bg-[color-mix(in_srgb,var(--ops-accent)_16%,var(--ops-panel))] font-medium hover:border-[var(--ops-accent)] hover:bg-[color-mix(in_srgb,var(--ops-accent)_22%,var(--ops-panel))] sm:h-10"
+          options={[
+            {
+              value: "open",
+              label: `Open · ${formatOpsNumber(counts.open)}`,
+            },
+            {
+              value: "pinned",
+              label: `Pinned · ${formatOpsNumber(counts.pinned)}`,
+            },
+            {
+              value: "rejected",
+              label: `Rejected · ${formatOpsNumber(counts.rejected)}`,
+            },
+          ]}
+        />
       </div>
     </div>
   );
@@ -263,7 +270,7 @@ export function LogoDevCheckLink({
       rel="noopener noreferrer"
       aria-label={`${action} ${search.query} on Logo.dev`}
       title="Logo.dev"
-      className="captain-focus-ring inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-[var(--ops-border)] text-[var(--ops-fg-muted)] hover:bg-[var(--ops-hover)] hover:text-[var(--ops-fg)]"
+      className="captain-focus-ring inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-[var(--ops-border)] text-[var(--ops-muted)] hover:bg-[var(--ops-hover)] hover:text-[var(--ops-fg)]"
     >
       <ExternalLink className="size-4" aria-hidden />
     </a>

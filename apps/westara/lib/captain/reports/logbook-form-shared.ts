@@ -10,9 +10,9 @@ import {
 } from "@/lib/captain/accounts/logbook-defaults-shared";
 import {
   formatNumberForGermanInput,
-  parseGermanMoneyInput,
   parseGermanNumberInput,
   parseGermanPriceInput,
+  parseSignedGermanMoneyInput,
 } from "@/lib/captain/core/number-input-shared";
 import type { TransactionType } from "@/lib/captain/core/types";
 import {
@@ -242,7 +242,20 @@ export function parseOptionalNumber(value: string): number | null {
 }
 
 export function parseOptionalMoney(value: string): number | null {
-  return parseGermanMoneyInput(value);
+  return parseSignedGermanMoneyInput(value);
+}
+
+/**
+ * On a cash account the quantity is an amount of money: `3.214` is 3214.
+ * Shares and coins keep their decimals: `1.234` BTC is 1.234.
+ */
+export function parseLogbookQuantity(
+  value: string,
+  accountType: string | null | undefined,
+): number | null {
+  return isFiatLedgerAccountType(accountType)
+    ? parseOptionalMoney(value)
+    : parseOptionalNumber(value);
 }
 
 export function parseOptionalPrice(value: string): number | null {
@@ -433,7 +446,8 @@ export function toFormValues(
     transactionType,
     transactionDate: formatLogbookDateInput(row.transactionDate),
     quantity: formatNumberForGermanInput(displayQty, {
-      maxFractionDigits: 8,
+      // Cash to the cent: `12,345` would be read back as thousands.
+      maxFractionDigits: isFiatLedgerAccountType(accountType) ? 2 : 8,
       trimTrailingZeros: true,
       grouping: false,
     }),
@@ -620,7 +634,7 @@ export function buildLogbookTransactionPayload(
     };
   }
 
-  const quantity = parseRequiredNumber(values.quantity);
+  const quantity = parseLogbookQuantity(values.quantity, options?.accountType);
   const keepOpeningSign =
     values.transactionType === "opening_balance" &&
     openingBalanceKeepsSign({
@@ -693,8 +707,8 @@ export function buildLogbookTransactionPayload(
         values.transactionType,
         amountEur,
       ),
-      fee: parseOptionalNumber(values.fee),
-      tax: parseOptionalNumber(values.tax),
+      fee: parseOptionalMoney(values.fee),
+      tax: parseOptionalMoney(values.tax),
       exchange: values.exchange.trim() || null,
       notes: values.notes.trim() || null,
     },

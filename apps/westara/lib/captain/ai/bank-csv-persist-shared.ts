@@ -14,7 +14,10 @@ export {
   bankCsvReplaceOrphanIds,
 } from "@/lib/captain/ai/bank-csv-types-shared";
 
-import { isBudgetAccountTransferCategory } from "@/lib/captain/budget/budget-categories-shared";
+import {
+  isBudgetAccountTransferCategory,
+  isUncategorizedBudgetCategory,
+} from "@/lib/captain/budget/budget-categories-shared";
 import type { ImportBalanceParityResult } from "@/lib/captain/budget/budget-import-balance-parity-shared";
 import type {
   AccountStatementRow,
@@ -39,6 +42,42 @@ export function countBankImportCreatedFlows(
   return { expenseCount, incomeCount };
 }
 
+export type BankImportCreatedTotals = {
+  expenseTotal: number;
+  incomeTotal: number;
+  /** Saved rows with a category other than "not assigned". */
+  categorizedCount: number;
+};
+
+/** Sums and assigned rows of what was really saved. Cents, so sums stay exact. */
+export function sumBankImportCreatedRows(
+  rows: readonly {
+    flow?: string | null;
+    amount?: number | string | null;
+    category?: string | null;
+  }[],
+): BankImportCreatedTotals {
+  let expenseCents = 0;
+  let incomeCents = 0;
+  let categorizedCount = 0;
+  for (const row of rows) {
+    const cents = Math.round(Math.abs(Number(row.amount)) * 100);
+    if (Number.isFinite(cents)) {
+      if (row.flow === "income") incomeCents += cents;
+      else if (row.flow === "expense") expenseCents += cents;
+    }
+    const category = row.category?.trim();
+    if (category && !isUncategorizedBudgetCategory(category)) {
+      categorizedCount += 1;
+    }
+  }
+  return {
+    expenseTotal: expenseCents / 100,
+    incomeTotal: incomeCents / 100,
+    categorizedCount,
+  };
+}
+
 export type BankCsvPersistResult = {
   created: number;
   updated: number;
@@ -57,6 +96,8 @@ export type BankCsvPersistResult = {
   summary: string;
   /** IDs of newly created budget_transactions (for Autopilot suggest). */
   createdIds: string[];
+  /** Sums over the created rows. Absent when nothing was sent. */
+  createdTotals?: BankImportCreatedTotals;
   /** Persisted Statement check row when envelope was provided. */
   statement: AccountStatementRow | null;
   /** Autopilot starter rules inserted on first bank path. */
@@ -228,6 +269,7 @@ export async function persistBankCsvToBudget(
     monthCount,
     expenseLineCount: createdFlows.expenseCount,
     incomeLineCount: createdFlows.incomeCount,
+    createdTotals: sumBankImportCreatedRows(outcome.rows),
     summary: `${formatBankCsvSavePlanSummary(plan)} · ${outcome.created} line-items saved${replaceNote}`,
     createdIds: outcome.rows.map((row) => row.id),
     statement: outcome.statement,

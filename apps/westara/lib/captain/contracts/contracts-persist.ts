@@ -343,6 +343,50 @@ export async function patchHouseholdContract(
   });
 }
 
+/**
+ * Confirm the suggestions the captain saw, all or none (C2: only these ids,
+ * never "every suggestion"). One already active counts as confirmed, so a
+ * retry after a lost answer succeeds; any other status refuses the whole set.
+ */
+export async function confirmSuggestedContracts(
+  actorUserId: string,
+  contractIds: readonly string[],
+  personFilter: HouseholdPersonFilter = { kind: "me" },
+): Promise<{ confirmed: number }> {
+  await assertContractsModule(actorUserId);
+  const scope = await resolveHouseholdLedgerScope(actorUserId, personFilter);
+  const writeUserId = assertLedgerWriteUserId(scope);
+  await assertContractsBookEnabled(writeUserId);
+  const ids = [...new Set(contractIds)];
+  return withHouseholdLedgerWrite(scope, async (db) => {
+    const mine = and(
+      eq(householdContracts.userId, writeUserId),
+      inArray(householdContracts.id, ids),
+    );
+    const rows = await db
+      .select({ id: householdContracts.id, status: householdContracts.status })
+      .from(householdContracts)
+      .where(mine)
+      .orderBy(householdContracts.id)
+      .for("update");
+    if (rows.length !== ids.length) {
+      throw new DomainError("NOT_FOUND", { httpStatus: 404 });
+    }
+    for (const row of rows) {
+      const from = isContractStatus(row.status) ? row.status : "ended";
+      if (from === "active") continue;
+      if (!canTransitionContractStatus(from, "active", "confirm")) {
+        throw new DomainError("INVALID_STATUS", { httpStatus: 409 });
+      }
+    }
+    await db
+      .update(householdContracts)
+      .set({ status: "active", updatedAt: new Date() })
+      .where(and(mine, eq(householdContracts.status, "suggested")));
+    return { confirmed: ids.length };
+  });
+}
+
 export async function rejectHouseholdContract(
   actorUserId: string,
   contractId: string,

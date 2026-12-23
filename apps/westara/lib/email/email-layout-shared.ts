@@ -10,6 +10,7 @@ import {
   buildWestaraEmailDocumentHtml,
   buildWestaraEmailParagraphHtml,
   escapeEmailHtml,
+  WESTARA_EMAIL_LAYOUT,
 } from "@captain/brand-shared";
 import { WESTARA_EMAIL_COMPANY_LINE } from "@captain/marketing-shared";
 
@@ -21,7 +22,7 @@ function linkify(escaped: string): string {
   return escaped.replace(
     URL_RE,
     (url) =>
-      `<a href="${url}" target="_blank" style="color:#0A2540;text-decoration:underline;">${url}</a>`,
+      `<a href="${url}" target="_blank" style="color:${WESTARA_EMAIL_LAYOUT.link};text-decoration:underline;">${url}</a>`,
   );
 }
 

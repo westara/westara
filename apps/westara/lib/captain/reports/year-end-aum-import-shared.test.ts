@@ -37,11 +37,13 @@ describe("parseYearEndAumCsv", () => {
   it("parses the public example CSV used for download", () => {
     const preview = parseYearEndAumCsv(YEAR_END_AUM_EXAMPLE_CSV);
     expect(preview.errors).toEqual([]);
-    expect(preview.rows).toHaveLength(3);
-    expect(preview.rows.map((row) => row.year)).toEqual([2022, 2023, 2024]);
-    expect(preview.rows[0]?.totalAum).toBe(100_000);
-    expect(preview.rows[1]?.taxRefundEur).toBe(1200);
-    expect(preview.rows[2]?.btcEur).toBe(30_000);
+    expect(preview.rows).toHaveLength(4);
+    expect(preview.rows.map((row) => row.year)).toEqual([
+      2022, 2023, 2024, 2025,
+    ]);
+    expect(preview.rows[0]?.totalAum).toBe(24_800);
+    expect(preview.rows[1]?.taxRefundEur).toBe(1180);
+    expect(preview.rows[3]?.btcEur).toBe(0);
   });
 
   it("keeps public/examples file in sync with YEAR_END_AUM_EXAMPLE_CSV", () => {

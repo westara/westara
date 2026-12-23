@@ -12,6 +12,7 @@ import {
 import { OpsEmptyState } from "@/components/ops/ops-empty-state";
 import { OpsErrorCard } from "@/components/ops/ops-error-card";
 import { OpsPageHeader } from "@/components/ops/ops-page-header";
+import { OpsSelect } from "@/components/ops/ops-select";
 import { OpsSupportComposer } from "@/components/ops/ops-support-composer";
 import {
   OpsSupportSeverityPill,
@@ -50,9 +51,6 @@ import {
 } from "@/lib/ops/ops-support-ticket-shared";
 import { formatOpsWhen } from "@/lib/ops/ops-time-shared";
 import { cn } from "@/lib/utils";
-
-const SELECT_CLASS =
-  "h-11 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:h-9";
 
 type TicketTab = "thread" | "context";
 
@@ -260,9 +258,9 @@ function TicketNotices({ detail }: { detail: OpsSupportTicketDetail }) {
       ) : null}
       {detail.category === "billing" ? (
         <p className="text-sm text-[var(--ops-muted)]">
-          Billing ticket. The contract record is on{" "}
+          Billing ticket. Check matching declarations on{" "}
           <Link
-            href="/ops/contracts"
+            href={`/ops/contracts?q=${encodeURIComponent(detail.email)}`}
             className="captain-focus-ring font-medium text-[var(--ops-fg)] underline-offset-2 hover:underline"
           >
             Contracts
@@ -342,42 +340,53 @@ function TicketTriage({
 
   return (
     <div className="space-y-3">
-      <label className="block space-y-1">
-        <span className="text-sm text-[var(--ops-muted)]">Status</span>
-        <select
+      <div className="space-y-1">
+        <label
+          htmlFor="ops-support-ticket-status"
+          className="block text-sm text-[var(--ops-muted)]"
+        >
+          Status
+        </label>
+        <OpsSelect
+          id="ops-support-ticket-status"
+          size="sm"
           aria-label="Status"
-          className={SELECT_CLASS}
+          className="w-full"
           value={status}
           disabled={save.isPending}
-          onChange={(event) => {
-            const value = event.target.value;
+          onValueChange={(value) => {
             if (isOpsSupportStatus(value)) setStatus(value);
           }}
+          options={OPS_SUPPORT_STATUSES.map((item) => ({
+            value: item,
+            label: opsSupportStatusLabel(item),
+          }))}
+        />
+      </div>
+      <div className="space-y-1">
+        <label
+          htmlFor="ops-support-ticket-severity"
+          className="block text-sm text-[var(--ops-muted)]"
         >
-          {OPS_SUPPORT_STATUSES.map((item) => (
-            <option key={item} value={item}>
-              {opsSupportStatusLabel(item)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="block space-y-1">
-        <span className="text-sm text-[var(--ops-muted)]">Severity</span>
-        <select
+          Severity
+        </label>
+        <OpsSelect
+          id="ops-support-ticket-severity"
+          size="sm"
           aria-label="Severity"
-          className={SELECT_CLASS}
+          className="w-full"
           value={severity}
           disabled={save.isPending}
-          onChange={(event) => setSeverity(event.target.value)}
-        >
-          <option value="">Not set</option>
-          {OPS_SUPPORT_SEVERITIES.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-      </label>
+          onValueChange={setSeverity}
+          options={[
+            { value: "", label: "Not set" },
+            ...OPS_SUPPORT_SEVERITIES.map((item) => ({
+              value: item,
+              label: item,
+            })),
+          ]}
+        />
+      </div>
       <Button
         type="button"
         size="sm"
@@ -449,8 +458,29 @@ function TicketContext({
               Open tenant
             </Link>
           ) : (
-            <span className="text-[var(--ops-muted)]">No household</span>
+            <Link
+              href={`/ops/search?q=${encodeURIComponent(detail.email)}`}
+              className="captain-focus-ring text-[var(--ops-muted)] underline-offset-2 hover:text-[var(--ops-fg)] hover:underline"
+            >
+              Search tenant
+            </Link>
           )}
+        </Fact>
+        <Fact label="Related queues">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Link
+              href={`/ops/contracts?q=${encodeURIComponent(detail.email)}`}
+              className="captain-focus-ring text-[var(--ops-muted)] underline-offset-2 hover:text-[var(--ops-fg)] hover:underline"
+            >
+              Contracts
+            </Link>
+            <Link
+              href={`/ops/feedback?source=website&q=${encodeURIComponent(detail.email)}`}
+              className="captain-focus-ring text-[var(--ops-muted)] underline-offset-2 hover:text-[var(--ops-fg)] hover:underline"
+            >
+              Website contact
+            </Link>
+          </div>
         </Fact>
         <Fact label="Received">{formatOpsWhen(detail.createdAt)}</Fact>
         <Fact label="Locale">{locale}</Fact>

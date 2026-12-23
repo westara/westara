@@ -49,14 +49,14 @@
       "emailNotVerified": "Confirmez votre e-mail avant de vous connecter. Vérifiez votre boîte ou demandez un nouveau lien.",
       "emailNotVerifiedCta": "Ouvrir la page de confirmation / renvoyer l’e-mail",
       "rateLimited": "Trop de tentatives. Attendez quelques minutes et réessayez.",
-      "verification": "Ce lien de connexion n’est pas valide ou a déjà été utilisé. Demandez un nouveau lien, puis utilisez le bouton dans l’e-mail.",
+      "verification": "Ce lien a expiré ou a déjà été utilisé. Nous vous en envoyons volontiers un nouveau.",
       "emailSignin": "Impossible d’envoyer l’e-mail de connexion. Réessayez dans un instant.",
       "accessDenied": "La connexion n’est pas autorisée pour ce compte.",
       "configuration": "Un problème est survenu de notre côté. Réessayez plus tard.",
       "signInFailed": "Échec de la connexion. Réessayez.",
       "couldNotCreateAccount": "Impossible de créer le compte",
       "turnstileRequired": "Terminez la vérification et réessayez.",
-      "turnstileFailed": "Échec de la vérification. Refaites le contrôle."
+      "turnstileFailed": "Cela n’a pas fonctionné. Veuillez réessayer."
     },
     "login": {
       "forgotPassword": "Mot de passe oublié ?",
@@ -265,7 +265,7 @@
       "verificationFailed": "Ce lien a expiré ou n’est pas valide. Demandez-en un nouveau ci-dessous.",
       "resendFailed": "Envoi impossible pour le moment. Patientez un instant et réessayez.",
       "emailSent": "Si nous connaissons cette adresse, un nouvel e-mail est en route",
-      "missingEmail": "Ouvrez le lien de confirmation de votre e-mail — il contient votre adresse",
+      "missingEmail": "Ce lien est incomplet. Ouvrez-le à nouveau depuis l’e-mail.",
       "missingEmailHint": "Pas de lien sous la main ? Revenez à la connexion, ou créez un compte si vous n’êtes pas encore inscrit",
       "goSignUp": "Créer un compte",
       "confirmCta": "Confirmer l'e-mail",
@@ -439,7 +439,7 @@
         },
         "multiCurrency": {
           "q": "Puis-je mélanger euros, dollars et d’autres devises ?",
-          "a": "Oui. Choisissez une devise de base : l’euro par défaut, ou USD, CAD, GBP, CHF ou BTC. Les soldes en direct dans ces devises y sont convertis pour un seul chiffre de patrimoine ; l’historique, le prix de revient et les budgets gardent leurs montants d’origine. Un portefeuille 100 % en euros fonctionne comme avant."
+          "a": "Oui. Choisissez une devise de base : l’euro par défaut, ou USD, CAD, GBP, CHF ou BTC. Les soldes en direct dans ces devises y sont convertis pour un seul chiffre de patrimoine ; l’historique, le prix de revient et les budgets gardent leurs montants d’origine. Un portefeuille 100 % en euros fonctionne comme avant."
         },
         "bitcoin": {
           "q": "Westara prend-il en charge le Bitcoin ?",
@@ -602,7 +602,7 @@
       "inviteEmailLabel": "E-mail de l’invitation",
       "errors": {
         "missingToken": "Ce lien d’invitation semble incomplet.",
-        "notFound": "Invitation introuvable.",
+        "notFound": "Cette invitation n’est plus valable. Demandez-en une nouvelle à la personne qui l’a envoyée.",
         "expired": "Cette invitation a expiré. Demandez-en une nouvelle à la personne qui vous a invité.",
         "acceptFailed": "Impossible d’accepter l’invitation."
       },
@@ -640,7 +640,64 @@
       "alreadySetUp": "Déjà configuré ?",
       "errors": {
         "invalidInput": "Vérifiez vos informations et réessayez",
-        "setupFailed": "Échec de la configuration — réessayez"
+        "setupFailed": "Échec de la configuration — réessayez",
+        "passwordMismatch": "Les mots de passe ne correspondent pas.",
+        "setupTokenRequired": "Saisissez le code de configuration de ce serveur."
+      },
+      "confirmPasswordLabel": "Confirmer le mot de passe",
+      "currencyLabel": "Devise principale",
+      "setupTokenLabel": "Code de configuration"
+    },
+    "stage": {
+      "offer": {
+        "aria": "Ce que vous obtenez",
+        "headline": "{days} jours <em>gratuits.</em>",
+        "lead": "Sans données de paiement. S’arrête tout seul.",
+        "todayTitle": "Aujourd’hui",
+        "todayBody": "Solo est ouvert : patrimoine, budget du foyer, contrats et IA.",
+        "endTitle": "Après {days} jours",
+        "endBody": "Vous continuez automatiquement avec le tarif Gratuit : 0 €, sans abonnement.",
+        "anytimeTitle": "À tout moment",
+        "anytimeBody": "Exportez vos données ou supprimez votre compte."
+      },
+      "brand": {
+        "aria": "À propos de Westara",
+        "headline": "Savoir où <em>vous en êtes.</em>",
+        "lead": "Patrimoine et budget du foyer au même endroit.",
+        "netWorth": "Patrimoine net",
+        "sample": "Données d’exemple"
+      },
+      "signUp": {
+        "sub": "Juste votre e-mail. Sans mot de passe.",
+        "terms": "En créant un compte, vous acceptez nos <terms>conditions générales</terms>. Le traitement des données est expliqué dans la <privacy>politique de confidentialité</privacy>.",
+        "inviteCode": "Saisir un code d’invitation"
+      },
+      "inbox": {
+        "title": "Consultez votre <em>boîte mail.</em>",
+        "sent": "Nous vous avons envoyé un lien. Un clic, et vous y êtes.",
+        "setPassword": "Vous pourrez ensuite choisir un nouveau mot de passe.",
+        "spam": "Rien reçu ? Regardez dans les spams.",
+        "openProvider": "Ouvrir {provider}",
+        "changeEmail": "Autre adresse e-mail",
+        "resend": "Renvoyer",
+        "resendIn": "Renvoyer dans {seconds} s"
+      },
+      "login": {
+        "title": "Bon <em>retour.</em>",
+        "linkInstead": "Recevoir un lien par e-mail",
+        "linkTitle": "Se connecter par <em>lien.</em>",
+        "linkSub": "Nous vous envoyons un lien. Un clic, et vous y êtes.",
+        "forgotTitle": "Mot de passe <em>oublié ?</em>",
+        "forgotSub": "Nous vous envoyons un lien. Vous pourrez ensuite choisir un nouveau mot de passe.",
+        "sendLink": "Envoyer le lien",
+        "usePassword": "Se connecter par mot de passe",
+        "noEmailRecoveryHint": "L’envoi d’e-mails n’est pas configuré sur ce serveur. Pour réinitialiser un mot de passe, contactez l’administrateur ou utilisez l’action de récupération."
+      },
+      "confirm": {
+        "newTitle": "Vous y êtes <em>presque.</em>",
+        "newCta": "Ouvrir mon compte",
+        "invalidTitle": "Ce lien <em>n’est plus valable.</em>",
+        "newLink": "Envoyer un nouveau lien"
       }
     }
   }

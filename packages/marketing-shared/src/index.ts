@@ -19,6 +19,7 @@ export * from "./marketing-copy";
 export * from "./marketing-urls-shared";
 export * from "./meta-descriptions-shared";
 export * from "./origins-shared";
+export * from "./oss-source-link-shared";
 export * from "./paths-shared";
 export * from "./plan-broker-marks-shared";
 export * from "./plan-card-shared";

@@ -1,10 +1,29 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 import { StandaloneLegalLinks } from "@/components/captain/standalone-legal-links";
 
 import { reportException } from "@/lib/observability/report-exception";
+
+/**
+ * No providers here. The first render runs while the failed page is still in
+ * the document, so its <html> tells whether the install is self-hosted
+ * (app/layout.tsx). The <html> below repeats the marker to keep that answer.
+ */
+function isSelfHostedPage(): boolean {
+  return document.documentElement.dataset.captainDeployment === "sovereign";
+}
+
+/** The server can't tell, so it keeps the links the hosted app must show. */
+function isSelfHostedOnServer(): boolean {
+  return false;
+}
+
+/** The marker never changes while a page is open. */
+function subscribeToNothing(): () => void {
+  return () => undefined;
+}
 
 /**
  * Root App Router error boundary — required for Sentry to see fatal client render errors.
@@ -17,6 +36,12 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const selfHosted = useSyncExternalStore(
+    subscribeToNothing,
+    isSelfHostedPage,
+    isSelfHostedOnServer,
+  );
+
   useEffect(() => {
     reportException(error, {
       route: "global-error",
@@ -26,7 +51,10 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      data-captain-deployment={selfHosted ? "sovereign" : undefined}
+    >
       <body
         style={{
           fontFamily: "system-ui, sans-serif",
@@ -88,7 +116,9 @@ export default function GlobalError({
           >
             Try again
           </button>
-          <StandaloneLegalLinks className="standalone-legal-links--below" />
+          {selfHosted ? null : (
+            <StandaloneLegalLinks className="standalone-legal-links--below" />
+          )}
         </div>
       </body>
     </html>

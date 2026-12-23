@@ -55,12 +55,14 @@ vi.mock("@/lib/db", () => ({
   withUserDb: async (_u: string, fn: (db: unknown) => unknown) =>
     fn(fakeDb(false)),
 }));
-// Sovereign skips the plan checks, so the fake DB only sees the invite path.
+let sovereignMode = true;
 vi.mock("@/lib/deployment/mode", () => ({
-  isSovereign: () => true,
-  isSaaS: () => false,
+  isSovereign: () => sovereignMode,
+  isSaaS: () => !sovereignMode,
 }));
 vi.mock("@/lib/auth/household-invite-email", () => ({
+  buildHouseholdInviteUrl: (baseUrl: string, token: string) =>
+    `${baseUrl.replace(/\/$/, "")}/invite?token=${token}`,
   sendHouseholdInviteEmail: vi.fn(async () => {}),
   canSendHouseholdInviteEmail: vi.fn(() => true),
 }));
@@ -102,6 +104,7 @@ beforeEach(() => {
   updates.length = 0;
   ops.length = 0;
   failUpdates = false;
+  sovereignMode = true;
   vi.mocked(sendHouseholdInviteEmail).mockReset();
   vi.mocked(sendHouseholdInviteEmail).mockResolvedValue(undefined);
   vi.mocked(canSendHouseholdInviteEmail).mockReset();
@@ -111,8 +114,10 @@ beforeEach(() => {
 describe("createHouseholdInvite email delivery", () => {
   it("sends the invite and keeps it when the email goes out", async () => {
     queueInviteSelects();
-    await expect(createHouseholdInvite(input)).resolves.toEqual({
+    await expect(createHouseholdInvite(input)).resolves.toMatchObject({
       inviteId: "inv-new",
+      emailSent: true,
+      inviteUrl: expect.stringMatching(/\/invite\?token=[a-f0-9]{64}$/),
     });
     expect(inserts).toHaveLength(1);
     expect(updates).toHaveLength(0);
@@ -125,7 +130,20 @@ describe("createHouseholdInvite email delivery", () => {
     );
   });
 
-  it("refuses before writing anything when no email provider is set up", async () => {
+  it("returns a copyable invite link without email on sovereign installs", async () => {
+    vi.mocked(canSendHouseholdInviteEmail).mockReturnValue(false);
+    queueInviteSelects();
+    await expect(createHouseholdInvite(input)).resolves.toMatchObject({
+      inviteId: "inv-new",
+      emailSent: false,
+      inviteUrl: expect.stringMatching(/\/invite\?token=[a-f0-9]{64}$/),
+    });
+    expect(inserts).toHaveLength(1);
+    expect(sendHouseholdInviteEmail).not.toHaveBeenCalled();
+  });
+
+  it("refuses before writing anything on SaaS when no email provider is set up", async () => {
+    sovereignMode = false;
     vi.mocked(canSendHouseholdInviteEmail).mockReturnValue(false);
     queueInviteSelects();
     const err = await createHouseholdInvite(input).catch((e: unknown) => e);

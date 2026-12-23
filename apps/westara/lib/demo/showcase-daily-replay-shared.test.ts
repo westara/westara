@@ -16,8 +16,8 @@ import { showcaseSalaryCategory } from "./showcase-tenant-config";
 import { buildShowcasePlan } from "./showcase-tenant-plan";
 import { showcaseReplayDates } from "./showcase-tenant-replay";
 
-const NOW = new Date("2026-12-18T09:00:00.000Z");
-const TODAY = "2026-12-18";
+const NOW = new Date("2027-01-05T09:00:00.000Z");
+const TODAY = "2027-01-05";
 const appRoot = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 
 function closesFor(plan: ReturnType<typeof buildShowcasePlan>) {
@@ -26,7 +26,7 @@ function closesFor(plan: ReturnType<typeof buildShowcasePlan>) {
     if (holding.quoteMode === "statement") continue;
     out.set(
       priceHistoryStorageSymbol(holding),
-      showcaseReplayDates("2025-10-31", TODAY).map((date) => ({
+      showcaseReplayDates("2025-12-31", TODAY).map((date) => ({
         date,
         close: holding.price,
       })),
@@ -46,7 +46,7 @@ describe("showcase daily replay plan", () => {
     });
     expect(result.status).toBe("ready");
     if (result.status !== "ready") return;
-    expect(result.snapshots).toHaveLength(4);
+    expect(result.snapshots).toHaveLength(3);
     expect(new Set(result.snapshots.map((row) => row.date))).toEqual(
       new Set([TODAY]),
     );
@@ -104,8 +104,8 @@ describe("showcase Insights Stand date", () => {
     expect(newestOverviewDate([stuck, "2026-11-30"])).toBe(stuck);
     const pair = showcaseActivityPair(TODAY, salary);
     expect(pair.date).toBe(TODAY);
-    expect(pair.monthStart).toBe("2026-12-01");
-    expect(pair.monthEnd).toBe("2026-12-31");
+    expect(pair.monthStart).toBe("2027-01-01");
+    expect(pair.monthEnd).toBe("2027-01-31");
     expect(newestOverviewDate([pair.date, "2026-11-30"])).toBe(TODAY);
   });
 

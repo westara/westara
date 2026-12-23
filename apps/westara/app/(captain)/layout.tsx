@@ -224,7 +224,6 @@ async function CaptainLayoutContent({
         <ParkedPreferenceFinish
           userId={userId}
           displayName={identity?.displayName ?? session?.user?.name ?? null}
-          email={shellEmail}
           captainFocus={shellSettings?.captainFocus ?? null}
         />
       ) : null}

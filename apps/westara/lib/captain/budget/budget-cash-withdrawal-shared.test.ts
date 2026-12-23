@@ -1,15 +1,19 @@
 import { describe, expect, it } from "vitest";
+import { parseCamt } from "@/lib/captain/ai/bank-camt-parsers-shared";
 import {
   atmRecognitionHints,
   cashTinApplyFromForBank,
+  cashWithdrawalBookingMemo,
   cashWithdrawalClusterNeedle,
   cashWithdrawalDepositAccount,
   cashWithdrawalLogbookExternalRef,
   isAtmRecognitionRule,
   isBankBookAccountName,
   isCashWithdrawalBookingText,
+  isCashWithdrawalRuleNeedle,
   isEligibleCashTinAccount,
   isOpenBankingCashAccount,
+  isPosDebitBookingText,
 } from "@/lib/captain/budget/budget-cash-withdrawal-shared";
 import { BUDGET_ACCOUNT_TRANSFER_CATEGORY } from "@/lib/captain/budget/budget-categories-shared";
 import { payeeMatchesRule } from "@/lib/captain/budget/budget-rules-shared";
@@ -275,9 +279,9 @@ describe("cashWithdrawalClusterNeedle", () => {
     expect(cashWithdrawalClusterNeedle("UBS\nBargeldbezug")).toBe(
       "bargeldbezug",
     );
-    expect(cashWithdrawalClusterNeedle("Commerzbank\nKartenverfügung")).toBe(
-      "kartenverfuegung",
-    );
+    expect(
+      cashWithdrawalClusterNeedle("Commerzbank\nKartenverfügung"),
+    ).toBeNull();
     expect(cashWithdrawalClusterNeedle("HVB\nBarauszahlung")).toBe(
       "barauszahlung",
     );
@@ -301,6 +305,111 @@ describe("cashWithdrawalClusterNeedle", () => {
     expect(payeeMatchesRule("batman comics", "atm")).toBe(false);
     expect(payeeMatchesRule(VR_ATM, "girocard ga")).toBe(true);
     expect(payeeMatchesRule("REWE girocard", "girocard ga")).toBe(false);
+  });
+
+  it("drops bare Kartenverfügung, excludes POSD, and recognises CWDL/CWDR", () => {
+    expect(cashWithdrawalClusterNeedle("Kartenverfügung")).toBeNull();
+    expect(
+      cashWithdrawalClusterNeedle("Diamond Barbershop\nKartenverfügung"),
+    ).toBeNull();
+    expect(isCashWithdrawalBookingText("Kartenverfügung")).toBe(false);
+    expect(isCashWithdrawalRuleNeedle("kartenverfuegung")).toBe(false);
+    expect(isCashWithdrawalRuleNeedle("Kartenverfügung")).toBe(false);
+    expect(
+      isAtmRecognitionRule({
+        payeeContains: "kartenverfuegung",
+        category: BUDGET_ACCOUNT_TRANSFER_CATEGORY,
+      }),
+    ).toBe(false);
+    expect(cashWithdrawalBookingMemo("Kartenverfügung")).toBeNull();
+
+    // POSD is explicitly excluded even when an ATM word also appears.
+    expect(isPosDebitBookingText("PMNT/CCRD/POSD")).toBe(true);
+    expect(isPosDebitBookingText("POSD")).toBe(true);
+    expect(isPosDebitBookingText("PMNT/CCRD/CWDL")).toBe(false);
+    expect(
+      cashWithdrawalClusterNeedle("Kartenverfügung PMNT/CCRD/POSD"),
+    ).toBeNull();
+    expect(
+      cashWithdrawalClusterNeedle("Geldautomat PMNT/CCRD/POSD"),
+    ).toBeNull();
+    expect(cashWithdrawalClusterNeedle("ATM Shop POSD")).toBeNull();
+    expect(cashWithdrawalClusterNeedle("GA 00123456 POSD")).toBeNull();
+    expect(cashWithdrawalBookingMemo("PMNT/CCRD/POSD")).toBeNull();
+
+    // Kartenverfügung with explicit ATM markers or ISO 20022 CWDL/CWDR still matches.
+    expect(cashWithdrawalClusterNeedle("Kartenverfügung Geldautomat")).toBe(
+      "geldautomat",
+    );
+    expect(cashWithdrawalClusterNeedle("Kartenverfügung Barauszahlung")).toBe(
+      "barauszahlung",
+    );
+    expect(
+      cashWithdrawalClusterNeedle("Kartenverfügung girocard GA 37040044"),
+    ).toBe("girocard ga");
+    expect(cashWithdrawalClusterNeedle("Kartenverfügung PMNT/CCRD/CWDL")).toBe(
+      "cash withdrawal",
+    );
+    expect(cashWithdrawalClusterNeedle("PMNT/CCRD/CWDR")).toBe(
+      "cash withdrawal",
+    );
+    expect(cashWithdrawalBookingMemo("CWDL")).toBe("Cash withdrawal");
+    expect(cashWithdrawalBookingMemo("PMNT/CCRD/CWDR")).toBe("Cash withdrawal");
+  });
+
+  it("does not flag CAMT PMNT/CCRD/POSD Kartenverfügung shop payments as ATM, while CWDL still matches", () => {
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.052.001.08">
+  <BkToCstmrAcctRpt>
+    <Rpt>
+      <Acct><Id><IBAN>DE00500105175407324931</IBAN></Id></Acct>
+      <Ntry>
+        <Amt Ccy="EUR">20.00</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <BookgDt><Dt>2026-12-21</Dt></BookgDt>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>CCRD</Cd><SubFmlyCd>POSD</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <RltdPties><Cdtr><Pty><Nm>DZ BANK AG</Nm></Pty></Cdtr></RltdPties>
+          <RmtInf><Ustrd>Diamond Barbershop//Frankfurt am/DE/0</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+        <AddtlNtryInf>Kartenverfügung</AddtlNtryInf>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">7.00</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <BookgDt><Dt>2026-12-21</Dt></BookgDt>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>CCRD</Cd><SubFmlyCd>POSD</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <RltdPties><Cdtr><Pty><Nm>DZ BANK AG</Nm></Pty></Cdtr></RltdPties>
+          <RmtInf><Ustrd>SUMUP  .TRAUBENGLUECK//MAINZ/DE/0</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+        <AddtlNtryInf>Kartenverfügung</AddtlNtryInf>
+      </Ntry>
+      <Ntry>
+        <Amt Ccy="EUR">100.00</Amt>
+        <CdtDbtInd>DBIT</CdtDbtInd>
+        <BookgDt><Dt>2026-12-21</Dt></BookgDt>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>CCRD</Cd><SubFmlyCd>CWDL</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <RltdPties><Cdtr><Pty><Nm>Musterbank</Nm></Pty></Cdtr></RltdPties>
+          <RmtInf><Ustrd>Karte 4921</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+        <AddtlNtryInf>Kartenverfügung</AddtlNtryInf>
+      </Ntry>
+    </Rpt>
+  </BkToCstmrAcctRpt>
+</Document>`;
+    const parsed = parseCamt(xml);
+    expect(parsed.transactions).toHaveLength(3);
+    const [barbershop, sumup, atm] = parsed.transactions;
+    expect(cashWithdrawalClusterNeedle(barbershop?.description)).toBeNull();
+    expect(isCashWithdrawalBookingText(barbershop?.description)).toBe(false);
+    expect(cashWithdrawalClusterNeedle(sumup?.description)).toBeNull();
+    expect(isCashWithdrawalBookingText(sumup?.description)).toBe(false);
+    expect(cashWithdrawalClusterNeedle(atm?.description)).toBe(
+      "cash withdrawal",
+    );
+    expect(isCashWithdrawalBookingText(atm?.description)).toBe(true);
   });
 });
 

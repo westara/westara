@@ -9,6 +9,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { bindActivationStorageUserIdSilent } from "@/lib/captain/bridge/bridge-activation-client-shared";
+import { writeBridgeWealthAmountsHidden } from "@/lib/captain/bridge/bridge-wealth-privacy-shared";
 import { writeFirstNetWorthRecord } from "@/lib/captain/bridge/first-net-worth-client-shared";
 import type { FirstNetWorthFacts } from "@/lib/captain/bridge/first-net-worth-progress-shared";
 
@@ -54,8 +55,8 @@ function facts(
   };
 }
 
-function tree(cardFacts: FirstNetWorthFacts) {
-  const card = <FirstNetWorthProgressCard facts={cardFacts} />;
+function tree(cardFacts: FirstNetWorthFacts, href?: string) {
+  const card = <FirstNetWorthProgressCard facts={cardFacts} href={href} />;
   const body = (
     <>
       {landmarks.heading ? (
@@ -131,6 +132,26 @@ describe("FirstNetWorthProgressCard", () => {
     expect(
       document.querySelector("[data-testid='first-net-worth-progress']"),
     ).toBeNull();
+  });
+
+  it("is one line on Haushalt that opens Vermögen and is not used up", () => {
+    writeFirstNetWorthRecord("active");
+    const known = facts({ realTotalShown: true, total: 4212.88 });
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    roots.push(root);
+    act(() => root?.render(tree(known, "/bridge/wealth")));
+    expect(host.querySelector("a")?.getAttribute("href")).toBe(
+      "/bridge/wealth",
+    );
+    expect(host.querySelector("button")).toBeNull();
+    expect(host.textContent).toContain("4.212,88");
+    expect(host.querySelector("[data-phase='line']")).not.toBeNull();
+
+    act(() => writeBridgeWealthAmountsHidden(true));
+    expect(host.textContent).not.toMatch(/\d/);
+    act(() => writeBridgeWealthAmountsHidden(false));
   });
 
   it("does not paint the three-step list after an account exists", () => {

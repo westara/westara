@@ -38,6 +38,7 @@ import {
 import { openCaptainAccountMenu } from "@/lib/captain/profile/account-menu-shared";
 import { formatMessage } from "@/lib/i18n/message-format";
 import { cn } from "@/lib/utils";
+import { useOptionalDeploymentRuntime } from "@/providers/deployment-provider";
 
 export type CaptainMobileNavDrawerProps = {
   open: boolean;
@@ -165,6 +166,8 @@ export function CaptainMobileNavDrawer({
   const tFeedback = useTranslations("nav.feedback");
   const tMeta = useTranslations("metadata");
   const { openFeedback } = useFeedbackSheet();
+  const deployment = useOptionalDeploymentRuntime();
+  const showOpsNav = hasOpsAccess && deployment?.mode !== "sovereign";
   const close = () => onOpenChange(false);
 
   // Desktop uses the sidebar — drop open state when viewport hits md+.
@@ -280,7 +283,7 @@ export function CaptainMobileNavDrawer({
                   onNavigate={close}
                 />
               </li>
-              {hasOpsAccess ? (
+              {showOpsNav ? (
                 <li>
                   <DrawerNavLink
                     href="/ops"

@@ -1,6 +1,7 @@
 /** Browser fetch for household contracts. */
 
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
+import type { ContractScanSummary } from "@/lib/captain/contracts/contracts-scan-shared";
 import type { HouseholdContractRow } from "@/lib/captain/contracts/contracts-shared";
 import { withHouseholdPersonQuery } from "@/lib/household/ledger-scope-shared";
 import type { HouseholdContractPatchInput } from "@/lib/validations/contracts";
@@ -48,12 +49,25 @@ export async function deleteHouseholdContractClient(
 
 export async function scanHouseholdContractsClient(
   person?: string | null,
-): Promise<HouseholdContractRow[]> {
+): Promise<{ rows: HouseholdContractRow[]; summary: ContractScanSummary }> {
   const url = withHouseholdPersonQuery("/api/contracts/scan", person);
-  const data = await captainFetchJson<{ rows: HouseholdContractRow[] }>(url, {
+  return captainFetchJson<{
+    rows: HouseholdContractRow[];
+    summary: ContractScanSummary;
+  }>(url, { method: "POST" });
+}
+
+/** Confirms exactly these suggestions, all or none. */
+export async function confirmHouseholdContractsClient(
+  ids: readonly string[],
+  person?: string | null,
+): Promise<number> {
+  const url = withHouseholdPersonQuery("/api/contracts/confirm", person);
+  const data = await captainFetchJson<{ confirmed: number }>(url, {
     method: "POST",
+    body: JSON.stringify({ ids }),
   });
-  return data.rows;
+  return data.confirmed;
 }
 
 export async function markActualsContractClient(

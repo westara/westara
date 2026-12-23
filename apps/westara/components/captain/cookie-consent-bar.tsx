@@ -1,10 +1,7 @@
 "use client";
 
-import {
-  type MarketingLocale,
-  marketingCookieConsentCopy,
-} from "@captain/marketing-shared";
-import { useLocale } from "next-intl";
+import { marketingCookieConsentCopy } from "@captain/marketing-shared";
+import { useLocale, useTranslations } from "next-intl";
 import { type MouseEvent, useEffect, useSyncExternalStore } from "react";
 import { useMarketingLegalHrefs } from "@/hooks/use-marketing-legal-hrefs";
 import {
@@ -17,6 +14,7 @@ import {
   CAPTAIN_CONSENT_READY_ATTR,
   wasConsentClickHandledByBootstrap,
 } from "@/lib/captain/cookie-consent-bootstrap-script";
+import { normalizeAppRequestLocale } from "@/lib/i18n/app-request-locale-shared";
 import { cn } from "@/lib/utils";
 import { useOptionalDeploymentRuntime } from "@/providers/deployment-provider";
 
@@ -29,10 +27,6 @@ function chooseConsent(
   // The inline click handler already wrote + dispatched this click.
   if (wasConsentClickHandledByBootstrap(event.nativeEvent)) return;
   writeProductCookieConsent(value);
-}
-
-function toMarketingLocale(locale: string): MarketingLocale {
-  return locale === "de" ? "de" : "en";
 }
 
 function subscribeProductConsent(onStoreChange: () => void) {
@@ -61,7 +55,9 @@ function getProductConsentServerSnapshot(): BannerState {
 export function CookieConsentBar() {
   const deployment = useOptionalDeploymentRuntime();
   const isSovereign = deployment?.mode === "sovereign";
-  const locale = toMarketingLocale(useLocale());
+  // All website languages, not only German and English.
+  const locale = normalizeAppRequestLocale(useLocale()) ?? "en";
+  const site = useTranslations("auth.site");
   const copy = marketingCookieConsentCopy(locale);
   const privacyHref = useMarketingLegalHrefs().privacyHref;
   const state = useSyncExternalStore(
@@ -106,12 +102,7 @@ export function CookieConsentBar() {
               rel="noopener noreferrer"
             >
               {copy.privacyLink}
-              <span className="sr-only">
-                {" "}
-                (
-                {locale === "de" ? "Öffnet in neuem Tab" : "Opens in a new tab"}
-                )
-              </span>
+              <span className="sr-only"> ({site("legalLinksNewTabHint")})</span>
             </a>
           </p>
         </div>

@@ -228,17 +228,17 @@ describe("fixture delete checks", () => {
     }
     expect(
       productionFixtureDeleteHost(
-        "postgres://captain_app:ep-misty-silence@evil.example/neondb",
+        "postgres://captain_app:ep-example-prod@evil.example/neondb",
       ).ok,
     ).toBe(false);
     expect(
       productionFixtureDeleteHost(
-        "postgres://captain_app:secret@localhost/ep-misty-silence",
+        "postgres://captain_app:secret@localhost/ep-example-prod",
       ).ok,
     ).toBe(false);
     expect(
       productionFixtureDeleteHost(
-        `${prod}?options=endpoint%3Dep-sparkling-breeze`,
+        `${prod}?options=endpoint%3Dep-example-e2e`,
       ).ok,
     ).toBe(false);
     expect(productionFixtureDeleteHost("").ok).toBe(false);
@@ -249,18 +249,18 @@ describe("fixture delete checks", () => {
 
   it("refuses lookalike hosts and accepts only the real compute", () => {
     const refused = [
-      "ep-misty-silence.evil.com",
-      "xep-misty-silence.region.aws.neon.tech",
-      "ep-misty-silence-x.region.aws.neon.tech.attacker.io",
-      "evil-ep-misty-silence.neon.tech",
-      "ep-misty-silence.neon.tech.evil",
-      "ep-misty-silence-asv3urzz.c-4.eu-central-1.aws.neon.tech.attacker.io",
-      "ep-misty-silence-other.c-4.eu-central-1.aws.neon.tech",
+      "ep-example-prod.evil.com",
+      "xep-example-prod.region.aws.neon.tech",
+      "ep-example-prod-x.region.aws.neon.tech.attacker.io",
+      "evil-ep-example-prod.neon.tech",
+      "ep-example-prod.neon.tech.evil",
+      "ep-example-prod-000000.c-4.eu-central-1.aws.neon.tech.attacker.io",
+      "ep-example-prod-other.c-4.eu-central-1.aws.neon.tech",
       "203.0.113.10",
       "2001:db8::1",
       "::1",
       "",
-      "ep-misty-silence-asv3urzz.c-4.eu-central-1.aws.neon.tech.",
+      "ep-example-prod-000000.c-4.eu-central-1.aws.neon.tech.",
     ];
     for (const host of refused) {
       expect(isFixtureDeleteProductionHost(host)).toBe(false);
@@ -288,7 +288,7 @@ describe("fixture delete checks", () => {
     ).toBe(false);
     expect(
       productionFixtureDeleteHost(
-        "postgres://captain_app:secret@ep-misty-silence.evil.com/neondb",
+        "postgres://captain_app:secret@ep-example-prod.evil.com/neondb",
       ).ok,
     ).toBe(false);
   });

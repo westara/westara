@@ -49,7 +49,12 @@ describe("service-table RLS migration", () => {
       path.join(repoRoot, "scripts/apply-force-rls.mts"),
       "utf8",
     );
-    expect(script).toContain("c.relrowsecurity = true");
-    expect(script).not.toContain("pg_policies");
+    const helper = readFileSync(
+      path.join(repoRoot, "scripts/force-rls-tables.mts"),
+      "utf8",
+    );
+    expect(script).toContain("forceRlsOnEnabledTables");
+    expect(helper).toContain("c.relrowsecurity = true");
+    expect(helper).not.toContain("pg_policies");
   });
 });

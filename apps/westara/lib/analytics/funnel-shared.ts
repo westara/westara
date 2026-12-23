@@ -55,6 +55,12 @@ export type FunnelHouseholdFact = {
   firstRealBookAt: string | null;
   /** When onboarding finished. Null when it never has. */
   onboardingCompletedAt: string | null;
+  /** Optional sanitized signup attribution from `signup_attributions`. */
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  utmContent?: string | null;
+  refCode?: string | null;
 };
 
 export type FunnelIsoWeek = {
@@ -73,6 +79,8 @@ export type FunnelWeek = {
   /** signup_click plus marketing_cta_click. Null when Umami is not connected. */
   signupClicks: number | null;
   signUps: number;
+  /** Sign-ups in this week that started a Solo trial. */
+  trialStarts: number;
   firstImports: number;
   day7Returns: number;
   conversions: number;
@@ -362,6 +370,7 @@ export function buildFunnelWeeks(
       visits: null,
       signupClicks: null,
       signUps: 0,
+      trialStarts: 0,
       firstImports: 0,
       day7Returns: 0,
       conversions: 0,
@@ -381,6 +390,7 @@ export function buildFunnelWeeks(
     const bucket = byStart.get(week.weekStart);
     if (!bucket) continue;
     bucket.signUps += 1;
+    if (fact.trialUsedAt) bucket.trialStarts += 1;
     const locale = localeKey(fact.locale);
     bucket.signUpsByLocale[locale] = (bucket.signUpsByLocale[locale] ?? 0) + 1;
     if (fact.firstImportAt) bucket.firstImports += 1;
@@ -462,6 +472,7 @@ export function funnelWeeksToCsv(
     "net_worth_7d_rate",
     "first_number_same_day_rate",
     "median_minutes_to_first_number",
+    "trial_starts",
     ...locales.map((locale) => `sign_ups_${locale}`),
   ];
   const lines = [header.join(",")];
@@ -480,6 +491,7 @@ export function funnelWeeksToCsv(
         csvRate(week.firstNetWorthRate),
         csvRate(week.firstSessionRealBookRate),
         csvCell(week.medianMinutesToRealBook),
+        String(week.trialStarts),
         ...locales.map((locale) => String(week.signUpsByLocale[locale] ?? 0)),
       ].join(","),
     );
@@ -488,4 +500,141 @@ export function funnelWeeksToCsv(
     lines.push(`paid_start_unknown,${options.paidStartUnknown}`);
   }
   return `${lines.join("\n")}\n`;
+}
+
+export const FUNNEL_ATTRIBUTION_WINDOW_DAYS = 28;
+const MAX_ATTRIBUTION_BUCKETS = 20;
+const SAFE_ATTRIBUTION_KEY = /^[a-z0-9][a-z0-9_.-]{0,63}$/;
+
+export type FunnelAttributionBucket = {
+  key: string;
+  signUps: number;
+  trialStarts: number;
+  firstImports: number;
+  day7Returns: number;
+  conversions: number;
+};
+
+export type FunnelAttributionReport = {
+  windowDays: number;
+  totalSignUps: number;
+  bySource: FunnelAttributionBucket[];
+  byCampaign: FunnelAttributionBucket[];
+  byRef: FunnelAttributionBucket[];
+};
+
+export function normalizeAttributionBucketKey(
+  raw: string | null | undefined,
+): string | null {
+  if (typeof raw !== "string") return null;
+  const cleaned = raw.trim().toLowerCase();
+  if (!cleaned || cleaned.includes("@")) return null;
+  return SAFE_ATTRIBUTION_KEY.test(cleaned) ? cleaned : null;
+}
+
+function addToBucket(
+  map: Map<string, FunnelAttributionBucket>,
+  key: string,
+  flags: {
+    trial: boolean;
+    imported: boolean;
+    day7: boolean;
+    converted: boolean;
+  },
+): void {
+  const existing = map.get(key) ?? {
+    key,
+    signUps: 0,
+    trialStarts: 0,
+    firstImports: 0,
+    day7Returns: 0,
+    conversions: 0,
+  };
+  existing.signUps += 1;
+  if (flags.trial) existing.trialStarts += 1;
+  if (flags.imported) existing.firstImports += 1;
+  if (flags.day7) existing.day7Returns += 1;
+  if (flags.converted) existing.conversions += 1;
+  map.set(key, existing);
+}
+
+function sortAttributionBuckets(
+  map: Map<string, FunnelAttributionBucket>,
+  limit = MAX_ATTRIBUTION_BUCKETS,
+): FunnelAttributionBucket[] {
+  return [...map.values()]
+    .sort(
+      (a, b) =>
+        b.signUps - a.signUps ||
+        b.firstImports - a.firstImports ||
+        a.key.localeCompare(b.key),
+    )
+    .slice(0, limit);
+}
+
+/**
+ * Rolling N-day aggregate attribution from `signup_attributions`.
+ * Aggregate counts only; demo/fixture households excluded.
+ */
+export function buildFunnelAttribution(
+  facts: readonly FunnelHouseholdFact[],
+  now: Date,
+  windowDays = FUNNEL_ATTRIBUTION_WINDOW_DAYS,
+): FunnelAttributionReport {
+  const days = Math.max(1, Math.min(365, Math.floor(windowDays)));
+  const startMs = now.getTime() - days * 86_400_000;
+  const endMs = now.getTime();
+  const bySource = new Map<string, FunnelAttributionBucket>();
+  const byCampaign = new Map<string, FunnelAttributionBucket>();
+  const byRef = new Map<string, FunnelAttributionBucket>();
+  let totalSignUps = 0;
+
+  for (const fact of facts) {
+    if (isFunnelHouseholdExcluded(fact)) continue;
+    const signedUp = new Date(fact.signedUpAt);
+    const ms = signedUp.getTime();
+    if (!Number.isFinite(ms) || ms < startMs || ms > endMs) continue;
+
+    totalSignUps += 1;
+    const flags = {
+      trial: Boolean(fact.trialUsedAt),
+      imported: Boolean(fact.firstImportAt),
+      day7: countsAsDay7(signedUp, fact.loginDays),
+      converted:
+        !fact.paidStartUnknown &&
+        countsAsConversion(signedUp, fact.trialUsedAt, fact.paidStartedAt),
+    };
+
+    const sourceKey = normalizeAttributionBucketKey(fact.utmSource) ?? "direct";
+    addToBucket(bySource, sourceKey, flags);
+
+    const campaignKey = normalizeAttributionBucketKey(fact.utmCampaign);
+    if (campaignKey) addToBucket(byCampaign, campaignKey, flags);
+
+    const refKey = normalizeAttributionBucketKey(fact.refCode);
+    if (refKey) addToBucket(byRef, refKey, flags);
+  }
+
+  return {
+    windowDays: days,
+    totalSignUps,
+    bySource: sortAttributionBuckets(bySource),
+    byCampaign: sortAttributionBuckets(byCampaign),
+    byRef: sortAttributionBuckets(byRef),
+  };
+}
+
+export type WeeklyFunnelPulse = {
+  current: FunnelWeek | null;
+  previous: FunnelWeek | null;
+};
+
+/** Latest two ISO weeks for the Ops Marketing weekly review strip. */
+export function summarizeWeeklyFunnelPulse(
+  weeks: readonly FunnelWeek[],
+): WeeklyFunnelPulse {
+  return {
+    current: weeks[0] ?? null,
+    previous: weeks[1] ?? null,
+  };
 }

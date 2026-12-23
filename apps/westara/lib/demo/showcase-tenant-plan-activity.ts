@@ -19,34 +19,34 @@ export function showcaseJanActivity(now: Date = new Date()): {
 } {
   const importJobs: ShowcaseImportJob[] = [
     {
-      id: sid("import:sparkasse-2026-08"),
+      id: sid("import:nordmark-2026-10"),
       owner: "jan",
-      filename: "Umsatz_2026-08_Sparkasse.csv",
+      filename: "Umsatz_2026-10_Sparkasse.csv",
       status: "completed",
       rowsTotal: 214,
       rowsImported: 214,
-      startedAt: "2026-09-02T18:10:00.000Z",
-      completedAt: "2026-09-02T18:10:12.000Z",
+      startedAt: "2026-11-02T18:10:00.000Z",
+      completedAt: "2026-11-02T18:10:12.000Z",
     },
     {
-      id: sid("import:sparkasse-2026-09"),
+      id: sid("import:nordmark-2026-11"),
       owner: "jan",
-      filename: "Umsatz_2026-09_Sparkasse.csv",
+      filename: "Umsatz_2026-11_Sparkasse.csv",
       status: "completed",
       rowsTotal: 186,
       rowsImported: 186,
-      startedAt: "2026-10-03T18:05:00.000Z",
-      completedAt: "2026-10-03T18:05:09.000Z",
+      startedAt: "2026-12-03T18:05:00.000Z",
+      completedAt: "2026-12-03T18:05:09.000Z",
     },
     {
-      id: sid("import:ing-camt-2026-10"),
+      id: sid("import:rheinblick-camt-2026-10"),
       owner: "jan",
-      filename: "CAMT053_2026-10_ING.xml",
+      filename: "Umsatz_2026-12_DKB.csv",
       status: "completed",
       rowsTotal: 97,
       rowsImported: 97,
-      startedAt: "2026-10-28T19:40:00.000Z",
-      completedAt: "2026-10-28T19:40:06.000Z",
+      startedAt: "2026-12-20T19:40:00.000Z",
+      completedAt: "2026-12-20T19:40:06.000Z",
     },
   ];
   const aiConversations: ShowcaseAiConversation[] = [
@@ -54,21 +54,21 @@ export function showcaseJanActivity(now: Date = new Date()): {
       id: sid("ai:etf-sparplan"),
       owner: "jan",
       title: "Sparplan auf den MSCI World",
-      createdAt: "2026-10-08T07:40:00.000Z",
-      updatedAt: "2026-10-08T07:40:18.000Z",
+      createdAt: "2026-11-18T07:40:00.000Z",
+      updatedAt: "2026-11-18T07:40:18.000Z",
       messages: [
         {
           role: "user",
           content:
-            "Was würde sich ändern, wenn wir den MSCI-World-Sparplan von 250 Euro auf 300 Euro setzen?",
-          createdAt: "2026-10-08T07:40:00.000Z",
+            "Was würde sich ändern, wenn wir den MSCI-World-Sparplan von 175 Euro auf 225 Euro setzen?",
+          createdAt: "2026-11-18T07:40:00.000Z",
           householdScope: false,
         },
         {
           role: "assistant",
           content:
-            "Der Sparplan läuft heute mit 250 Euro im Monat. 50 Euro mehr gingen vom Giro aufs Depot, der Notgroschen bliebe unberührt. Ob ihr anhebt, ist eure Entscheidung. Das ist keine Empfehlung.",
-          createdAt: "2026-10-08T07:40:18.000Z",
+            "Der Sparplan läuft heute mit 175 Euro im Monat. 50 Euro mehr gingen vom Giro aufs Depot, der Notgroschen bliebe unberührt. Ob ihr anhebt, ist eure Entscheidung. Das ist keine Empfehlung.",
+          createdAt: "2026-11-18T07:40:18.000Z",
           householdScope: false,
         },
       ],
@@ -77,21 +77,21 @@ export function showcaseJanActivity(now: Date = new Date()): {
       id: sid("ai:budget-oktober"),
       owner: "jan",
       title: "Lebensmittel im Oktober",
-      createdAt: "2026-10-28T20:05:00.000Z",
-      updatedAt: "2026-10-28T20:05:14.000Z",
+      createdAt: "2026-12-20T20:05:00.000Z",
+      updatedAt: "2026-12-20T20:05:14.000Z",
       messages: [
         {
           role: "user",
           content:
             "Wir haben im Oktober mehr für Lebensmittel ausgegeben. Liegt das noch im Haushaltsplan?",
-          createdAt: "2026-10-28T20:05:00.000Z",
+          createdAt: "2026-12-20T20:05:00.000Z",
           householdScope: false,
         },
         {
           role: "assistant",
           content:
             "Der Oktober liegt bei Lebensmitteln etwas über dem üblichen Monat. Restaurants lagen darunter, deshalb bleibt der Monat insgesamt im Plan. Der Notgroschen ist davon nicht angetastet.",
-          createdAt: "2026-10-28T20:05:14.000Z",
+          createdAt: "2026-12-20T20:05:14.000Z",
           householdScope: false,
         },
       ],

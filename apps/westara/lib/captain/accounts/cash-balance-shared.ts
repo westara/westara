@@ -13,6 +13,7 @@
  * allocation) and the logbook reconcile, so all four show the same number.
  */
 import { accountHubAisOwnsCash } from "@/lib/captain/accounts/account-hub-actions-shared";
+import { isCashOnHandAccountName } from "@/lib/captain/budget/budget-cash-withdrawal-shared";
 import { ledgerEventSortKey } from "@/lib/captain/ledger/stock-split-shared";
 
 export type CashBalanceEvent = {
@@ -105,6 +106,31 @@ export function isManualCashBalanceAccount(input: {
   const currency = input.nativeCurrency?.trim().toUpperCase() || "EUR";
   if (currency !== "EUR") return false;
   return !accountHubAisOwnsCash(input);
+}
+
+/** A bank account Westara knows bookings of, but no balance. */
+export type MissingCashBalance = {
+  bookingCount: number;
+  /** Latest booking (YYYY-MM-DD). */
+  lastBookingDate: string | null;
+};
+
+/**
+ * True when a manual cash account has bookings and nothing that says where it
+ * started: no opening balance and no other logbook movement. The sum of its
+ * bookings is not a balance, so it stays out of every total.
+ * Cash on hand is left out: a wallet starts empty.
+ */
+export function isCashBalanceMissing(input: {
+  bookingCount: number;
+  hasLogbook: boolean;
+  isPortemonnaie?: boolean | null;
+  isLinkedWallet?: boolean;
+  name?: string | null;
+}): boolean {
+  if (input.bookingCount <= 0 || input.hasLogbook) return false;
+  if (input.isPortemonnaie === true || input.isLinkedWallet) return false;
+  return !isCashOnHandAccountName(input.name);
 }
 
 /** Cash symbols a manual EUR Bargeld book may carry (backfill scope). */

@@ -82,7 +82,7 @@ export function appendShowcaseHorizonBookings(
     push({
       accountKey: "joint",
       date,
-      payee: "Gehalt Brückner Technik GmbH",
+      payee: "AlpenTech Systems GmbH",
       cents: SHOWCASE_HORIZON_SPEND_CENTS,
       flow: "income",
       category: salary,
@@ -92,7 +92,7 @@ export function appendShowcaseHorizonBookings(
     push({
       accountKey: "joint",
       date,
-      payee: "REWE",
+      payee: "Grünmarkt Frische",
       cents: SHOWCASE_HORIZON_SPEND_CENTS,
       flow: "expense",
       category: "Groceries",
@@ -117,8 +117,7 @@ export function appendShowcaseBudgetHorizon(
     const forecast = buildYearForecastTable(toBudgetRows(next), slot.year);
     const income = eurosToCents(forecast.income.monthTotals[slot.month] ?? 0);
     const expense = eurosToCents(forecast.expense.monthTotals[slot.month] ?? 0);
-    const net = income - expense;
-    if (income > 0 && net > 0) continue;
+    if (income > 0) continue;
     const add = Math.max(0, expense - income) + 100;
     next.push({
       id: sid(`horizon-income:${slot.year}:${slot.month}`),

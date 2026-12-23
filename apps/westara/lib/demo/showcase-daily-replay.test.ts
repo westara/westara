@@ -45,14 +45,14 @@ import { runShowcaseDailyReplay } from "./showcase-daily-replay";
 import { showcasePriceInstruments } from "./showcase-price-plan";
 import { buildShowcasePlan } from "./showcase-tenant-plan";
 
-const NOW = new Date("2026-12-18T09:00:00.000Z");
+const NOW = new Date("2027-01-05T09:00:00.000Z");
 
 function rowsFor() {
   const plan = buildShowcasePlan(NOW);
   return showcasePriceInstruments(plan.holdings).map((row) => ({
     symbol: row.storageSymbol,
     asset_class: row.assetClass,
-    price_date: "2026-12-17",
+    price_date: "2027-01-04",
     close: "10",
   }));
 }
@@ -71,15 +71,15 @@ describe("runShowcaseDailyReplay", () => {
     expect(result).toMatchObject({
       ok: true,
       skipped: false,
-      date: "2026-12-18",
-      snapshotsWritten: 4,
+      date: "2027-01-05",
+      snapshotsWritten: 3,
     });
     const snaps = inserts.filter((row) => row.values.snapshotDate);
-    expect(snaps).toHaveLength(4);
+    expect(snaps).toHaveLength(3);
     expect(new Set(snaps.map((row) => row.values.snapshotDate))).toEqual(
-      new Set(["2026-12-18"]),
+      new Set(["2027-01-05"]),
     );
-    expect(new Set(tenantCalls).size).toBe(4);
+    expect(new Set(tenantCalls).size).toBe(3);
   });
 
   it("skips quietly when there are no stored prices", async () => {
@@ -88,7 +88,7 @@ describe("runShowcaseDailyReplay", () => {
       ok: true,
       skipped: true,
       reason: "no_prices",
-      date: "2026-12-18",
+      date: "2027-01-05",
     });
     expect(tenantCalls).toHaveLength(0);
     expect(inserts).toHaveLength(0);

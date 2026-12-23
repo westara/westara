@@ -172,7 +172,7 @@ describe("account Hilfe & Support menu", () => {
     expect(helpMenu).toContain("WESTARA_HELP_LEARN_HREF");
     expect(helpMenu).toContain('href="/settings/kontakt"');
     expect(helpMenu).not.toContain("WESTARA_HELP_CENTER_HREF");
-    expect(helpMenu).not.toContain('target="_blank"');
+    expect(helpMenu).toContain("WESTARA_ISSUES_URL");
     expect(sidebar).toContain("feedback.openFeedback()");
   });
 
@@ -205,6 +205,9 @@ describe("account Hilfe & Support menu", () => {
     expect(aboutSurface).toContain("westara-about-build");
     expect(aboutSurface).toContain("WESTARA_PRODUCT_VERSION");
     expect(aboutSurface).toContain("WESTARA_ABOUT_LEGAL_LINKS");
+    expect(aboutSurface).toContain("westara-about-source-code");
+    expect(aboutSurface).toContain("WESTARA_SOURCE_CODE_URL");
+    expect(aboutSurface).toContain("licenseAgpl");
     expect(aboutSurface).toContain("licenseInter");
     expect(aboutSurface).toContain("licenseGeist");
     expect(aboutSurface).toContain("licenseMore");
@@ -214,7 +217,7 @@ describe("account Hilfe & Support menu", () => {
     expect(changelogSheet).toContain('target="_blank"');
     expect(changelogSheet).toContain('rel="noopener"');
     expect(changelogSheet).toContain("https://www.westara.io/changelog");
-    expect(helpMenu).not.toContain('target="_blank"');
+    expect(helpMenu).toContain("captain-account-menu-report-issue");
     expect(sidebar).toContain(
       "const [changelogOpen, setChangelogOpen] = useState(false)",
     );

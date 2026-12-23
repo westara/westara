@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, gte, lte } from "drizzle-orm";
+import { and, eq, gte, lte, sql } from "drizzle-orm";
 
 import { budgetTxNum } from "@/lib/captain/budget/budget-transactions-map-shared";
 import {
@@ -14,6 +14,7 @@ import {
 import { persistHouseholdContract } from "@/lib/captain/contracts/contracts-persist";
 import {
   type ContractScanExistingCluster,
+  type ContractScanSummary,
   collapseSuggestionsByRejectKey,
   existingClusterBlocksSuggestion,
   isUtilityContractCategory,
@@ -25,6 +26,10 @@ import {
   isContractKind,
   visibleContractName,
 } from "@/lib/captain/contracts/contracts-shared";
+import {
+  contractScanWindow,
+  readContractScanSummary,
+} from "@/lib/captain/contracts/contracts-suggestions";
 import { budgetTransactions, householdContracts } from "@/lib/db/domain-schema";
 import {
   assertLedgerWriteUserId,
@@ -36,18 +41,19 @@ import type { HouseholdPersonFilter } from "@/lib/household/ledger-scope-shared"
 export async function runContractPatternScan(
   actorUserId: string,
   personFilter: HouseholdPersonFilter = { kind: "me" },
-): Promise<HouseholdContractRow[]> {
+): Promise<{ rows: HouseholdContractRow[]; summary: ContractScanSummary }> {
   await assertContractsModule(actorUserId);
   const scope = await resolveHouseholdLedgerScope(actorUserId, personFilter);
   const writeUserId = assertLedgerWriteUserId(scope);
   await assertContractsBookEnabled(writeUserId);
-  const end = new Date();
-  const start = new Date(end);
-  start.setUTCDate(start.getUTCDate() - 400);
-  const windowStart = start.toISOString().slice(0, 10);
-  const windowEnd = end.toISOString().slice(0, 10);
+  const { start: windowStart, end: windowEnd } = contractScanWindow();
 
   return withHouseholdLedgerWrite(scope, async (db) => {
+    // An import scans by itself: two scans at once would both miss the
+    // other's suggestions and list every contract twice.
+    await db.execute(
+      sql`select pg_advisory_xact_lock(hashtext(${`contracts-scan:${writeUserId}`}))`,
+    );
     await reconcileLiveContractEvidence(db, writeUserId);
     const [bookings, existingRows] = await Promise.all([
       db
@@ -168,6 +174,9 @@ export async function runContractPatternScan(
         source: "pattern",
       });
     }
-    return created;
+    return {
+      rows: created,
+      summary: await readContractScanSummary(db, writeUserId),
+    };
   });
 }

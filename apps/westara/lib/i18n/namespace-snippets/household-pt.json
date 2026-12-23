@@ -266,7 +266,12 @@
       "send": "Enviar convite",
       "expires": "expira",
       "revokeAria": "Revogar convite",
-      "empty": "Ainda sem convites pendentes"
+      "empty": "Ainda sem convites pendentes",
+      "linkReadyTitle": "Ligação de convite pronta para {email}",
+      "linkOnlyTitle": "Partilha esta ligação de convite com {email}",
+      "linkOnceHint": "Mostrada apenas uma vez. Partilha-a em privado. O destinatário pode definir uma palavra-passe e juntar-se diretamente.",
+      "copyLink": "Copiar ligação",
+      "linkCopied": "Copiado"
     },
     "nav": {
       "ariaLabel": "Secções da família",
@@ -307,7 +312,9 @@
       "ownershipTransferred": "Titularidade transferida",
       "deleted": "Agregado dissolvido",
       "sharingEnded": "Partilha terminada",
-      "illiquidUpdated": "Casa e bens updated"
+      "illiquidUpdated": "Casa e bens updated",
+      "inviteLinkCreated": "Ligação de convite criada",
+      "inviteLinkCopied": "Ligação de convite copiada"
     },
     "common": {
       "unlimited": "Ilimitado",

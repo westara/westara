@@ -64,8 +64,8 @@ function alertRowHtml(
     threshold: escapeEmailHtml(formatAlertNumber(item.threshold, locale)),
   });
   return `<tr>
-    <td style="padding:12px 0;border-bottom:${border};font-family:${WESTARA_EMAIL_LAYOUT.fontFamily};">
-      <div style="font-size:14px;line-height:1.4;font-weight:600;color:${WESTARA_EMAIL_LAYOUT.navy};">${escapeEmailHtml(symbol)} ${escapeEmailHtml(label)}</div>
+    <td class="wst-row" style="padding:12px 0;border-bottom:${border};font-family:${WESTARA_EMAIL_LAYOUT.fontFamily};">
+      <div style="font-size:14px;line-height:1.4;font-weight:600;color:${WESTARA_EMAIL_LAYOUT.headline};">${escapeEmailHtml(symbol)} ${escapeEmailHtml(label)}</div>
       <div style="padding-top:4px;font-size:13px;line-height:1.4;color:${WESTARA_EMAIL_LAYOUT.muted};">${detail}</div>
     </td>
   </tr>`;

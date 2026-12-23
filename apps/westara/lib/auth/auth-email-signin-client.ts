@@ -17,11 +17,14 @@ import {
   emailSignInError,
   shouldRetryEmailSignIn,
 } from "@/lib/auth/auth-signin-result-shared";
+import { EMAIL_LINK_SIGNUP_PARAM } from "@/lib/auth/email-link-handoff-shared";
 
 export type EmailSignInInput = {
   email: string;
   callbackUrl: string;
   surface?: AuthConversionSurface;
+  /** Serialized sign-up facts. Travels in the emailed link. */
+  signup?: string;
 };
 
 export type EmailSignInOutcome =
@@ -88,6 +91,7 @@ async function postEmailSignIn(
     callbackUrl: input.callbackUrl,
     json: "true",
   });
+  if (input.signup) body.set(EMAIL_LINK_SIGNUP_PARAM, input.signup);
 
   const res = await fetch("/api/auth/signin/email", {
     method: "POST",

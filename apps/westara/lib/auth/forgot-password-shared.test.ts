@@ -1,27 +1,17 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { safeAuthCallbackPath } from "@/lib/auth/auth-callback-shared";
 
 import {
   EMAIL_LINK_SENT_REDIRECT,
   FORGOT_PASSWORD_RESEND_COOLDOWN_SEC,
+  isSetPasswordCallback,
   isSilentEmailSignInError,
-  maskAuthEmail,
   passwordMagicLinkStepUpHref,
   profilePasswordSettingsHref,
-  splitMagicSentAroundEmail,
   withForgotPasswordCallback,
 } from "@/lib/auth/forgot-password-shared";
 
 describe("forgot-password helpers", () => {
-  it("masks the typed address without revealing the local part", () => {
-    expect(maskAuthEmail("Mario@Westara.io")).toBe("m•••@westara.io");
-    expect(maskAuthEmail("a@b.co")).toBe("a•••@b.co");
-    expect(maskAuthEmail("not-an-email")).toBe("•••");
-    expect(maskAuthEmail("")).toBe("•••");
-  });
-
   it("puts the forgot-password flag on the callback and keeps it through 2FA", () => {
     expect(withForgotPasswordCallback("/bridge")).toBe(
       "/bridge?forgotPassword=1",
@@ -55,53 +45,15 @@ describe("forgot-password helpers", () => {
     );
   });
 
-  it("lifts the masked address out of every locale without rewriting the sentence", () => {
-    const mask = maskAuthEmail("a.captain@example.com");
-    const dir = resolve("lib/i18n/namespace-snippets");
-    const files = readdirSync(dir).filter((name) =>
-      /^auth-marketing-[a-z]{2}\.json$/.test(name),
+  it("knows a callback that asks for a new password", () => {
+    expect(isSetPasswordCallback(withForgotPasswordCallback("/bridge"))).toBe(
+      true,
     );
-    expect(files).toHaveLength(11);
-
-    for (const file of files) {
-      const json = JSON.parse(readFileSync(resolve(dir, file), "utf8")) as {
-        auth: { login: { forgotSent: string; forgotSentGeneric: string } };
-      };
-      const template = json.auth.login.forgotSent;
-      expect(template).toContain("{maskedEmail}");
-      const sent = template.replace("{maskedEmail}", mask);
-      const parts = splitMagicSentAroundEmail(sent, mask);
-      expect(parts.email).toBe(mask);
-      expect(parts.before.length).toBeGreaterThan(0);
-      expect(sent.startsWith(parts.before)).toBe(true);
-      expect(sent.endsWith(parts.after)).toBe(true);
-      expect(parts.before.includes(mask)).toBe(false);
-      expect(parts.after.includes(mask)).toBe(false);
-
-      const generic = splitMagicSentAroundEmail(
-        json.auth.login.forgotSentGeneric,
-        null,
-      );
-      expect(generic.email).toBeNull();
-      expect(generic.before).toBe(json.auth.login.forgotSentGeneric);
-    }
-
-    const german = splitMagicSentAroundEmail(
-      "Wir haben dir einen Link an a•••@example.com geschickt. Danach.",
-      "a•••@example.com",
-    );
-    expect(german).toEqual({
-      before: "Wir haben dir einen Link an",
-      email: "a•••@example.com",
-      punct: "",
-      after: "geschickt. Danach.",
-    });
-
-    const english = splitMagicSentAroundEmail(
-      "We sent a link to a•••@example.com. One click signs you in.",
-      "a•••@example.com",
-    );
-    expect(english.punct).toBe(".");
-    expect(english.after).toBe("One click signs you in.");
+    for (const path of [
+      "/bridge",
+      "",
+      "https://evil.example/?forgotPassword=1",
+    ])
+      expect(isSetPasswordCallback(path)).toBe(false);
   });
 });

@@ -299,7 +299,7 @@
   },
   "cookieConsent": {
     "title": "Cookies og analyse",
-    "body": "Nødvendige cookies til sprog og udseende. Valgfri analyse (Vercel Web Analytics og Speed Insights) kun med dit samtykke — det hjælper os med at forbedre sitet. Nærmere i privatlivspolitikken.",
+    "body": "Nødvendige cookies til sprog og udseende. Valgfri analyse (Vercel Web Analytics og Speed Insights) kun med dit samtykke — det hjælper os med at forbedre sitet.",
     "acceptAll": "Acceptér alle",
     "essentialOnly": "Kun nødvendige",
     "privacyLink": "Privatliv",

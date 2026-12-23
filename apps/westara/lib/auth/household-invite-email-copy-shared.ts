@@ -15,9 +15,8 @@ export type HouseholdInviteEmailCopy = {
   /** `{inviter}` `{household}` `{role}` */
   intro: string;
   cta: string;
-  /** First line under the button. HTML joins the two lines with a break. */
+  /** Line under the button. */
   expires: string;
-  signup: string;
   roles: Record<HouseholdInviteEmailRole, string>;
 };
 
@@ -28,7 +27,6 @@ const COPY: Record<AppRequestLocale, HouseholdInviteEmailCopy> = {
     intro: "{inviter} invited you to join the {household} household as {role}.",
     cta: "Accept invitation",
     expires: "This link expires in 7 days.",
-    signup: "New to Westara? Sign up with this email first.",
     roles: { admin: "Admin", member: "Member", viewer: "Viewer" },
   },
   de: {
@@ -38,8 +36,6 @@ const COPY: Record<AppRequestLocale, HouseholdInviteEmailCopy> = {
       "{inviter} hat dich eingeladen, dem Haushalt {household} als {role} beizutreten.",
     cta: "Einladung annehmen",
     expires: "Dieser Link ist 7 Tage gültig.",
-    signup:
-      "Neu bei Westara? Registriere dich zuerst mit dieser E-Mail-Adresse.",
     roles: { admin: "Admin", member: "Mitglied", viewer: "Betrachter" },
   },
   es: {
@@ -49,7 +45,6 @@ const COPY: Record<AppRequestLocale, HouseholdInviteEmailCopy> = {
       "{inviter} le ha invitado a unirse al hogar {household} como {role}.",
     cta: "Aceptar invitación",
     expires: "Este enlace caduca en 7 días.",
-    signup: "¿Aún no usa Westara? Regístrese antes con este correo.",
     roles: { admin: "Admin", member: "Miembro", viewer: "Solo consulta" },
   },
   fr: {
@@ -59,7 +54,6 @@ const COPY: Record<AppRequestLocale, HouseholdInviteEmailCopy> = {
       "{inviter} vous invite à rejoindre le foyer {household} en tant que {role}.",
     cta: "Accepter l’invitation",
     expires: "Ce lien est valable 7 jours.",
-    signup: "Vous découvrez Westara ? Inscrivez-vous d’abord avec cet e-mail.",
     roles: { admin: "Admin", member: "Membre", viewer: "Lecture seule" },
   },
   it: {
@@ -69,8 +63,6 @@ const COPY: Record<AppRequestLocale, HouseholdInviteEmailCopy> = {
       "{inviter} l’ha invitata a unirsi alla famiglia {household} come {role}.",
     cta: "Accetta invito",
     expires: "Questo link scade tra 7 giorni.",
-    signup:
-      "È la prima volta su Westara? Si registri prima con questo indirizzo e-mail.",
     roles: {
       admin: "Amministratore",
       member: "Membro",
@@ -84,7 +76,6 @@ const COPY: Record<AppRequestLocale, HouseholdInviteEmailCopy> = {
       "{inviter} enviou-lhe um convite para se juntar ao agregado {household} como {role}.",
     cta: "Aceitar convite",
     expires: "Esta ligação expira em 7 dias.",
-    signup: "Novo na Westara? Registe-se primeiro com este e-mail.",
     roles: { admin: "Admin", member: "Membro", viewer: "Só consulta" },
   },
   nl: {
@@ -94,7 +85,6 @@ const COPY: Record<AppRequestLocale, HouseholdInviteEmailCopy> = {
       "{inviter} heeft u uitgenodigd om als {role} lid te worden van het huishouden {household}.",
     cta: "Uitnodiging accepteren",
     expires: "Deze link is 7 dagen geldig.",
-    signup: "Nieuw bij Westara? Registreer u eerst met dit e-mailadres.",
     roles: { admin: "Beheerder", member: "Lid", viewer: "Alleen bekijken" },
   },
   da: {
@@ -104,7 +94,6 @@ const COPY: Record<AppRequestLocale, HouseholdInviteEmailCopy> = {
       "{inviter} har inviteret dig til at deltage i husstanden {household} som {role}.",
     cta: "Acceptér invitation",
     expires: "Dette link er gyldigt i 7 dage.",
-    signup: "Ny hos Westara? Opret dig først med denne e-mail.",
     roles: { admin: "Admin", member: "Medlem", viewer: "Kun visning" },
   },
   pl: {
@@ -114,8 +103,6 @@ const COPY: Record<AppRequestLocale, HouseholdInviteEmailCopy> = {
       "{inviter} zaprasza Cię do dołączenia do gospodarstwa {household} jako {role}.",
     cta: "Przyjmij zaproszenie",
     expires: "Ten link jest ważny 7 dni.",
-    signup:
-      "Pierwszy raz w Westara? Najpierw zarejestruj się tym adresem e-mail.",
     roles: { admin: "Admin", member: "Członek", viewer: "Tylko podgląd" },
   },
   el: {
@@ -125,7 +112,6 @@ const COPY: Record<AppRequestLocale, HouseholdInviteEmailCopy> = {
       "Ο/Η {inviter} σας προσκάλεσε να γίνετε μέλος του νοικοκυριού {household} ως {role}.",
     cta: "Αποδοχή πρόσκλησης",
     expires: "Αυτός ο σύνδεσμος ισχύει 7 ημέρες.",
-    signup: "Πρώτη φορά στη Westara; Εγγραφείτε πρώτα με αυτό το e-mail.",
     roles: { admin: "Διαχειριστής", member: "Μέλος", viewer: "Μόνο προβολή" },
   },
   ru: {
@@ -135,7 +121,6 @@ const COPY: Record<AppRequestLocale, HouseholdInviteEmailCopy> = {
       "{inviter} приглашает вас присоединиться к дому «{household}» с ролью «{role}».",
     cta: "Принять приглашение",
     expires: "Ссылка действует 7 дней.",
-    signup: "Впервые в Westara? Сначала зарегистрируйтесь с этой почтой.",
     roles: { admin: "Админ", member: "Участник", viewer: "Только просмотр" },
   },
 };

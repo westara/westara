@@ -11,6 +11,7 @@ import {
   BridgeCashflowTrendWindows,
 } from "@/components/captain/bridge/bridge-cashflow-trend";
 import { BridgeCategoryPlanCard } from "@/components/captain/bridge/bridge-category-plan-card";
+import { BridgeCategorySpendCard } from "@/components/captain/bridge/bridge-category-spend-card";
 import { BridgeContractNextName } from "@/components/captain/bridge/bridge-contract-next-name";
 import { BridgeHouseholdHero } from "@/components/captain/bridge/bridge-household-hero";
 import { BridgeInstrumentModeToggle } from "@/components/captain/bridge/bridge-instrument-mode-toggle";
@@ -62,7 +63,10 @@ import {
   resolveBridgeCashflowTrendWindow,
   subscribeBridgeCashflowTrendWindow,
 } from "@/lib/captain/bridge/bridge-cashflow-trend-shared";
-import { bridgeCategoryWatch } from "@/lib/captain/bridge/bridge-category-plan-shared";
+import {
+  bridgeCategorySpend,
+  bridgeCategoryWatch,
+} from "@/lib/captain/bridge/bridge-category-plan-shared";
 import { bridgeMonthSavingsRate } from "@/lib/captain/bridge/bridge-month-savings-shared";
 import { buildBridgePlanGauge } from "@/lib/captain/bridge/bridge-plan-gauge-shared";
 import type { OverviewInsightsPayload } from "@/lib/captain/bridge/overview-insights-payload-shared";
@@ -380,6 +384,8 @@ export function BridgeCashflowOverview({
 
   /** Kategorien card: each category of this month against its plan. */
   const categoryPlan = bridgeCategoryWatch(activeSnapshot.categoryPlan ?? []);
+  /** Without a plan: where the month's money went. */
+  const categorySpend = bridgeCategorySpend(activeSnapshot.categoryPlan ?? []);
   /** The contract debited next, as its own line in „Monat im Blick“. */
   const contractNext = contractsCommitted?.next ?? null;
 
@@ -780,11 +786,13 @@ export function BridgeCashflowOverview({
               footer={insightLines}
             />
           </BridgeOverviewPulse>
-          {categoryPlan || glanceCard ? (
+          {categoryPlan || categorySpend || glanceCard ? (
             <div
               className="bridge-hh-row"
               data-row="where"
-              data-split={categoryPlan && glanceCard ? "1" : "0"}
+              data-split={
+                (categoryPlan || categorySpend) && glanceCard ? "1" : "0"
+              }
             >
               {categoryPlan ? (
                 <BridgeCategoryPlanCard
@@ -795,6 +803,13 @@ export function BridgeCashflowOverview({
                     activeSnapshot.planHref,
                     person,
                   )}
+                  amountsHidden={amountsHidden}
+                />
+              ) : categorySpend ? (
+                <BridgeCategorySpendCard
+                  spend={categorySpend}
+                  categoryLabel={categoryLabel}
+                  rowHref={(category) => actualsDetailHref("expense", category)}
                   amountsHidden={amountsHidden}
                 />
               ) : null}

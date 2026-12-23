@@ -4,6 +4,7 @@ import { BUDGET_ACCOUNT_TRANSFER_CATEGORY } from "@/lib/captain/budget/budget-ca
 import type { BudgetEntryRow } from "@/lib/captain/budget/budget-shared";
 
 import {
+  bridgeCategorySpend,
   bridgeCategoryWatch,
   buildBridgeCategoryPlanRows,
 } from "./bridge-category-plan-shared";
@@ -108,5 +109,77 @@ describe("bridgeCategoryWatch („Wo es klemmt“, mockup G)", () => {
     expect(
       bridgeCategoryWatch([{ category: "A", actual: 10, planned: 0 }]),
     ).toBeNull();
+  });
+});
+
+describe("bridgeCategorySpend („Wohin das Geld ging“, no budget)", () => {
+  const spent = (...rows: [string, number][]) =>
+    rows.map(([category, actual]) => ({ category, actual, planned: 0 }));
+
+  it("names the largest, sums up the rest and adds up to the month", () => {
+    const rows = spent(
+      ["Clothing", 13.99],
+      ["Housing", 1180],
+      ["Groceries", 356.4],
+      ["Other", 63.25],
+      ["Utilities", 147.08],
+      ["Mobility", 121.3],
+      ["Restaurants", 64.2],
+      ["Sport", 39.9],
+    );
+    const spend = bridgeCategorySpend(rows);
+    expect(spend?.rows.map((row) => row.category)).toEqual([
+      "Housing",
+      "Groceries",
+      "Utilities",
+      "Mobility",
+      "Restaurants",
+    ]);
+    expect(spend?.rest?.count).toBe(2);
+    expect(spend?.rest?.actual).toBeCloseTo(53.89, 10);
+    expect(spend?.unassigned).toEqual({ actual: 63.25 });
+    expect(spend?.scale).toBe(1180);
+    const shown =
+      (spend?.rows ?? []).reduce((sum, row) => sum + row.actual, 0) +
+      (spend?.rest?.actual ?? 0) +
+      (spend?.unassigned?.actual ?? 0);
+    expect(shown).toBeCloseTo(1986.12, 10);
+  });
+
+  it("shows a sixth category instead of a line that only counts it", () => {
+    const spend = bridgeCategorySpend(
+      spent(["A", 6], ["B", 5], ["C", 4], ["D", 3], ["E", 2], ["F", 1]),
+    );
+    expect(spend?.rows).toHaveLength(6);
+    expect(spend?.rest).toBeNull();
+  });
+
+  it("keeps the bars inside the card when the rest is the largest sum", () => {
+    const spend = bridgeCategorySpend(
+      spent(
+        ...Array.from(
+          { length: 12 },
+          (_, i) => [`K${i}`, 10] as [string, number],
+        ),
+      ),
+    );
+    expect(spend?.scale).toBe(70);
+  });
+
+  it("has nothing to show with a plan or an empty month", () => {
+    expect(bridgeCategorySpend([])).toBeNull();
+    expect(bridgeCategorySpend(spent(["A", 0]))).toBeNull();
+    expect(
+      bridgeCategorySpend([
+        ...spent(["A", 10]),
+        { category: "B", actual: 0, planned: 50 },
+      ]),
+    ).toBeNull();
+    expect(bridgeCategorySpend(spent(["Other", 20]))).toEqual({
+      rows: [],
+      rest: null,
+      unassigned: { actual: 20 },
+      scale: 0,
+    });
   });
 });

@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Cpu, RotateCcw, Save } from "lucide-react";
 import { useMemo, useState } from "react";
 import { AiModelRoutingAdvanced } from "@/components/ops/ai-model-routing-advanced";
+import { OpsSelect } from "@/components/ops/ops-select";
 import { OpsMetricChip } from "@/components/ops/ops-status";
 import { StatusPill } from "@/components/ops/status-pill";
 import { Button } from "@/components/ui/button";
@@ -343,27 +344,32 @@ export function AiModelRoutingEditor({
                         >
                           {info.label} model
                         </Label>
-                        <select
+                        <OpsSelect
                           id={`model-slot-${info.slot}`}
+                          size="sm"
                           value={selectVal}
-                          onChange={(e) =>
-                            onSlotSelectChange(info.slot, e.target.value)
+                          onValueChange={(next) =>
+                            onSlotSelectChange(info.slot, next)
                           }
-                          className="h-9 w-full rounded-md border border-[var(--ops-border)] bg-transparent px-3 text-sm"
-                        >
-                          <option value={INHERIT_VALUE}>
-                            Inherit (code / env default)
-                          </option>
-                          {pickerOptions.map((opt) => (
-                            <option key={opt.id} value={opt.id}>
-                              {opt.label}
-                              {opt.badge ? ` · ${opt.badge}` : ""} — {opt.id}
-                            </option>
-                          ))}
-                          <option value={CUSTOM_VALUE}>
-                            Custom API model id…
-                          </option>
-                        </select>
+                          className="w-full"
+                          options={[
+                            {
+                              value: INHERIT_VALUE,
+                              label: "Inherit (code / env default)",
+                            },
+                            ...pickerOptions.map((opt) => ({
+                              value: opt.id,
+                              label: opt.badge
+                                ? `${opt.label} · ${opt.badge}`
+                                : opt.label,
+                              description: opt.id,
+                            })),
+                            {
+                              value: CUSTOM_VALUE,
+                              label: "Custom API model id…",
+                            },
+                          ]}
+                        />
                         {selectVal === CUSTOM_VALUE ? (
                           <Input
                             value={customBySlot[info.slot] ?? ""}

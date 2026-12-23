@@ -150,8 +150,28 @@ function stripBrackets(host: string): string {
   return host;
 }
 
-function isBlockedHost(hostname: string): boolean {
+const METADATA_BLOCKED_HOSTNAMES = new Set([
+  "metadata.google.internal",
+  "metadata.google.com",
+  "instance-data",
+  "metadata",
+]);
+
+function isMetadataHost(hostname: string): boolean {
   const h = stripBrackets(hostname.toLowerCase().replace(/\.$/, ""));
+  if (METADATA_BLOCKED_HOSTNAMES.has(h) || h.includes("metadata.google")) {
+    return true;
+  }
+  const v4 = parseIpv4Octets(h);
+  return Boolean(v4 && v4[0] === 169 && v4[1] === 254);
+}
+
+function isBlockedHost(hostname: string, allowPrivateHosts = false): boolean {
+  const h = stripBrackets(hostname.toLowerCase().replace(/\.$/, ""));
+  if (isMetadataHost(h)) return true;
+  if (/^\d+(?:\.\d+)*$/.test(h) && !parseIpv4Octets(h)) return true;
+  if (h.includes(":") && !parseIpv6Hextets(h)) return true;
+  if (allowPrivateHosts) return false;
   if (BLOCKED_HOSTNAMES.has(h)) return true;
   if (
     h.endsWith(".local") ||
@@ -160,19 +180,18 @@ function isBlockedHost(hostname: string): boolean {
   ) {
     return true;
   }
-  if (h === "metadata" || h.includes("metadata.google")) return true;
-  if (/^\d+(?:\.\d+)*$/.test(h) && !parseIpv4Octets(h)) return true;
-  if (h.includes(":") && !parseIpv6Hextets(h)) return true;
   return isNonPublicIpAddress(h);
 }
 
 /**
  * Parse and validate a custom Esplora HTTP base URL.
- * Production default: https only. Set allowHttp for local dev LAN nodes.
+ * Production default: https only + public hosts only.
+ * Operator-controlled env on sovereign/local may pass `allowHttp` and
+ * `allowPrivateHosts` to reach a LAN / Start9 / Umbrel Esplora node.
  */
 export function parseBtcEsploraBaseUrl(
   input: string,
-  options?: { allowHttp?: boolean },
+  options?: { allowHttp?: boolean; allowPrivateHosts?: boolean },
 ): BtcIndexerUrlResult {
   const raw = input.trim();
   if (!raw) {
@@ -211,7 +230,7 @@ export function parseBtcEsploraBaseUrl(
   }
 
   const host = url.hostname;
-  if (!host || isBlockedHost(host)) {
+  if (!host || isBlockedHost(host, Boolean(options?.allowPrivateHosts))) {
     return {
       ok: false,
       code: "SSRF_BLOCKED",

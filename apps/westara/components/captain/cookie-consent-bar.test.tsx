@@ -22,6 +22,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("next-intl", () => ({
   useLocale: () => "de",
+  useTranslations: () => (key: string) => key,
 }));
 
 vi.mock("@/hooks/use-captain-theme", () => ({

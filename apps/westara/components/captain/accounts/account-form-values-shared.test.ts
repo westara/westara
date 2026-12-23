@@ -3,8 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   accountFormWritePayload,
   accountIbanPayload,
+  accountToFormValues,
   emptyAccountForm,
+  illiquidMetaFromForm,
 } from "@/components/captain/accounts/account-form-values-shared";
+import type { AccountSettingsRow } from "@/lib/captain/accounts/accounts-settings-shared";
 
 /**
  * Bug: an account that stores only ibanLast4 (new-write rows; `iban` column
@@ -122,4 +125,69 @@ describe("accountFormWritePayload — Darlehensbetrag", () => {
   it("never sends it for a leftover other row (loan-only CHECK)", () => {
     expect("originalPrincipal" in payload("other", "400000")).toBe(false);
   });
+});
+
+describe("illiquidMetaFromForm — values below 1", () => {
+  it.each(["0,125", "0.125"])("keeps %s as a decimal", (typed) => {
+    const land = {
+      ...emptyAccountForm("EUR", "home"),
+      siteKind: "land" as const,
+      landArea: typed,
+      landAreaUnit: "ha" as const,
+    };
+    expect(illiquidMetaFromForm(land)?.landAreaM2).toBe(1250);
+
+    const coin = { ...emptyAccountForm("EUR", "valuable"), weightGrams: typed };
+    expect(illiquidMetaFromForm(coin)?.weightGrams).toBe(0.125);
+  });
+
+  it.each([
+    ["999", 999],
+    ["0,999", 999],
+    ["0.585", 585],
+    ["1.000", 1000],
+    ["999,9", undefined],
+    ["0", undefined],
+  ])("reads fineness %s as %s parts per thousand", (typed, fineness) => {
+    const coin = { ...emptyAccountForm("EUR", "valuable"), fineness: typed };
+    expect(illiquidMetaFromForm(coin)?.fineness).toBe(fineness);
+  });
+});
+
+describe("weight in grams", () => {
+  const weigh = (typed: string) =>
+    illiquidMetaFromForm({
+      ...emptyAccountForm("EUR", "valuable"),
+      weightGrams: typed,
+    })?.weightGrams;
+
+  it.each([
+    ["31,103", 31.103],
+    ["31,1035", 31.1035],
+    ["0,125", 0.125],
+    ["1,000", 1],
+    ["12,5", 12.5],
+    ["1.000", 1000],
+    ["1.250", 1250],
+    ["1.250,5", 1250.5],
+    ["1000", 1000],
+  ])("reads %s as %s", (typed, grams) => {
+    expect(weigh(typed)).toBe(grams);
+  });
+
+  it.each([31.103, 3.214, 31.1035, 0.125, 1250, 12.5])(
+    "opens a stored weight of %s so that saving keeps it",
+    (stored) => {
+      const values = accountToFormValues(
+        {
+          name: "Krügerrand",
+          accountType: "valuable",
+          illiquidMeta: { metal: "gold", weightGrams: stored },
+        } as AccountSettingsRow,
+        "EUR",
+      );
+      expect(values.weightGrams).toBe(String(stored).replace(".", ","));
+      expect(illiquidMetaFromForm(values)?.weightGrams).toBe(stored);
+    },
+  );
 });

@@ -238,7 +238,7 @@
       "verificationFailed": "That link expired or is invalid. Request a new one below.",
       "resendFailed": "Could not send right now. Wait a moment and try again.",
       "emailSent": "If we have this address, a fresh email is on its way",
-      "missingEmail": "Open the confirmation link from your email — it includes your address",
+      "missingEmail": "This link is incomplete. Open it from the email again.",
       "missingEmailHint": "No link handy? Return to sign in, or create an account if you have not signed up yet",
       "goSignUp": "Create an account",
       "confirmCta": "Confirm email",
@@ -575,7 +575,7 @@
       "inviteEmailLabel": "Invite email",
       "errors": {
         "missingToken": "This invite link looks incomplete.",
-        "notFound": "Invite not found.",
+        "notFound": "This invitation is no longer valid. Ask the person who invited you for a new one.",
         "expired": "This invite has expired. Ask the person who invited you for a new one.",
         "acceptFailed": "Could not accept invite."
       },
@@ -613,8 +613,13 @@
       "alreadySetUp": "Already set up?",
       "errors": {
         "invalidInput": "Please check your details and try again",
-        "setupFailed": "Setup failed — please try again"
-      }
+        "setupFailed": "Setup failed — please try again",
+        "passwordMismatch": "Passwords do not match.",
+        "setupTokenRequired": "Enter the setup code for this server."
+      },
+      "confirmPasswordLabel": "Confirm password",
+      "currencyLabel": "Main currency",
+      "setupTokenLabel": "Setup code"
     },
     "oauth": {
       "continueGoogle": "Continue with Google",
@@ -626,7 +631,7 @@
       "emailNotVerified": "Please confirm your email before signing in. Check your inbox or request a new link.",
       "emailNotVerifiedCta": "Open confirmation page / resend email",
       "rateLimited": "Too many tries. Please wait a few minutes and try again.",
-      "verification": "That sign-in link isn't valid or was already used. Request a new link, then tap the button in the email.",
+      "verification": "This link has expired or was already used. We’re happy to send you a new one.",
       "emailSignin": "Couldn't send the sign-in email. Please try again in a moment.",
       "accessDenied": "Sign-in wasn't allowed for this account.",
       "configuration": "Something went wrong on our end. Please try again later.",
@@ -641,7 +646,59 @@
       "oauthLinkRequiresIntent": "Connect this provider from Settings.",
       "oauthLinkEmailMismatch": "That Google account uses a different email. Sign in with the matching mailbox, or connect Apple Hide My Email from Settings.",
       "turnstileRequired": "Please complete the verification check and try again.",
-      "turnstileFailed": "Verification failed. Please complete the check again."
+      "turnstileFailed": "That didn’t work. Please try again."
+    },
+    "stage": {
+      "offer": {
+        "aria": "What you get",
+        "headline": "{days} days <em>free.</em>",
+        "lead": "No payment details. Ends on its own.",
+        "todayTitle": "Today",
+        "todayBody": "Solo is open: wealth, household budget, contracts, and AI.",
+        "endTitle": "After {days} days",
+        "endBody": "You continue on the Free plan automatically: €0, no subscription.",
+        "anytimeTitle": "Any time",
+        "anytimeBody": "Export your data or delete your account."
+      },
+      "brand": {
+        "aria": "About Westara",
+        "headline": "Know where <em>you stand.</em>",
+        "lead": "Wealth and household budget in one place.",
+        "netWorth": "Net worth",
+        "sample": "Sample data"
+      },
+      "signUp": {
+        "sub": "Just your email. No password needed.",
+        "terms": "By creating an account you accept our <terms>Terms</terms>. How we handle data is explained in the <privacy>Privacy Policy</privacy>.",
+        "inviteCode": "Enter invitation code"
+      },
+      "inbox": {
+        "title": "Check your <em>inbox.</em>",
+        "sent": "We sent you a link. One click and you’re in.",
+        "setPassword": "After that you can set a new password.",
+        "spam": "Nothing there? Check your spam folder.",
+        "openProvider": "Open {provider}",
+        "changeEmail": "Use a different email",
+        "resend": "Send again",
+        "resendIn": "Send again in {seconds}s"
+      },
+      "login": {
+        "title": "Welcome <em>back.</em>",
+        "linkInstead": "Email me a link instead",
+        "linkTitle": "Sign in with a <em>link.</em>",
+        "linkSub": "We’ll email you a link. One click and you’re in.",
+        "forgotTitle": "Forgot your <em>password?</em>",
+        "forgotSub": "We’ll email you a link. After that you can set a new password.",
+        "sendLink": "Send link",
+        "usePassword": "Sign in with password",
+        "noEmailRecoveryHint": "Email delivery is not configured on this server. To reset a password, ask your server admin or use the password recovery action."
+      },
+      "confirm": {
+        "newTitle": "Almost <em>there.</em>",
+        "newCta": "Open my account",
+        "invalidTitle": "This link <em>no longer works.</em>",
+        "newLink": "Send a new link"
+      }
     }
   }
 }

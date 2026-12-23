@@ -28,6 +28,7 @@ import type { BudgetIntelligenceResult } from "@/lib/captain/ai/ai-intelligence-
 import type { BankTransactionPeriod } from "@/lib/captain/ai/bank-csv-shared";
 import type { BankImportModalSaveChrome } from "@/lib/captain/budget/budget-bank-import-shared";
 import { numberFormatLocale } from "@/lib/i18n/config";
+import { useCaptainContracts } from "@/providers/captain-contracts-provider";
 
 export type UseBankCsvImportOptions = {
   onOpenScenarios?: () => void;
@@ -35,7 +36,8 @@ export type UseBankCsvImportOptions = {
   onDeeperAnalysis?: (result: BudgetIntelligenceResult) => void;
   onDeeperAnalysisError?: () => void;
   onImportSuccess?: () => void;
-  onClose?: () => void;
+  /** Suggestions are waiting: the page under the sheet shows them. */
+  onContractsFound?: () => void;
   inModal?: boolean;
   onModalSaveChromeChange?: (chrome: BankImportModalSaveChrome | null) => void;
   initialFiles?: File[] | null;
@@ -47,7 +49,7 @@ export function useBankCsvImport({
   onDeeperAnalysis,
   onDeeperAnalysisError,
   onImportSuccess,
-  onClose,
+  onContractsFound,
   inModal = false,
   onModalSaveChromeChange,
   initialFiles = null,
@@ -64,6 +66,7 @@ export function useBankCsvImport({
       }).format(0),
     [formatLocale],
   );
+  const { contractsEnabled } = useCaptainContracts();
   const autopilotCopy = useBudgetAutopilotCopy();
   const { categoryLabel } = useBudgetCopy();
   const {
@@ -73,7 +76,14 @@ export function useBankCsvImport({
   } = useBudgetCustomCategories();
   const { overrides: platformOverrides } = useBudgetPlatformOverrides();
 
-  const state = useBankCsvImportState();
+  const state = useBankCsvImportState({
+    initialLoading: Boolean(initialFiles?.length),
+    initialFileName: initialFiles?.length
+      ? initialFiles.length > 1
+        ? `${initialFiles[0]?.name ?? ""} +${initialFiles.length - 1}`
+        : (initialFiles[0]?.name ?? null)
+      : null,
+  });
   const account = useBankCsvImportAccount({ state, copy, formatLocale });
   const review = useBankCsvImportReview({
     state,
@@ -101,16 +111,16 @@ export function useBankCsvImport({
     account,
     review,
     copy,
-    autopilotCopy,
     formatLocale,
     toastCaptainError,
     persistNewCategories,
     inModal,
-    onClose,
     onImportSuccess,
     onModalSaveChromeChange,
     confirmStaleCash: staleCashConfirm.request,
     viewerUserId: session?.user?.id ?? null,
+    contractsEnabled,
+    onContractsFound,
   });
 
   return {
@@ -133,12 +143,12 @@ export function useBankCsvImport({
     result: state.result,
     rows: state.rows,
     parseSummary: state.parseSummary,
-    parseError: state.parseError,
-    setParseError: state.setParseError,
+    readProblems: state.readProblems,
     sourceFileName: state.sourceFileName,
     isParsingFile: state.isParsingFile,
     loadingMessage: state.loadingMessage,
-    justSaved: state.justSaved,
+    savedImport: state.savedImport,
+    setSavedImport: state.setSavedImport,
     importTruncated: state.importTruncated,
     handleFiles: analyze.handleFiles,
     updateRowCategory: review.updateRowCategory,
@@ -157,6 +167,8 @@ export function useBankCsvImport({
     balancePlaceholder,
     fleetCashEligibility: commit.fleetCashEligibility,
     updateFleetCash: commit.updateFleetCash,
+    printedBalance: commit.printedBalance,
+    takesPrintedBalance: commit.takesPrintedBalance,
     fleetCashChange: commit.fleetCashChange,
     crossAccountWarning: commit.crossAccountWarning,
     setFleetCashEdited: state.setFleetCashEdited,
@@ -210,6 +222,7 @@ export function useBankCsvImport({
     isAnalyzingDups: commit.isAnalyzingDups,
     activeDupAnalysis: commit.activeDupAnalysis,
     importRowMarks: commit.importRowMarks,
+    importRowSkipMatches: commit.importRowSkipMatches,
     effectiveMergeMode: commit.effectiveMergeMode,
     saveWouldChangeNothing: commit.saveWouldChangeNothing,
     saveDisabled: commit.saveDisabled,

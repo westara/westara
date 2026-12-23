@@ -34,7 +34,11 @@ import {
   isCashAccountType,
 } from "@/lib/captain/accounts/logbook-defaults-shared";
 import { isoDateToday } from "@/lib/captain/core/date-picker-calendar-shared";
-import { parseGermanMoneyInput } from "@/lib/captain/core/number-input-shared";
+import {
+  formatNumberForGermanInput,
+  parseGermanMoneyInput,
+  parseGermanNumberInput,
+} from "@/lib/captain/core/number-input-shared";
 import type { AccountType } from "@/lib/captain/core/types";
 
 export function emptyAccountForm(
@@ -140,7 +144,9 @@ export function accountToFormValues(
     weightGrams:
       account.illiquidMeta?.weightGrams == null
         ? ""
-        : String(account.illiquidMeta.weightGrams),
+        : formatNumberForGermanInput(account.illiquidMeta.weightGrams, {
+            grouping: false,
+          }),
     fineness:
       account.illiquidMeta?.fineness == null
         ? ""
@@ -224,6 +230,23 @@ export function withIlliquidFormPick(
   };
 }
 
+/**
+ * Weight in grams. One comma is a decimal, also with three digits behind it:
+ * `31,103` is an ounce of gold. A dot groups thousands: `1.000` is a kilo.
+ */
+export function parseWeightInput(value: string): number | null {
+  return /^\d+,\d+$/.test(value.trim())
+    ? parseGermanNumberInput(value)
+    : parseGermanMoneyInput(value);
+}
+
+/** Fineness in parts per thousand. `0,999` is another way to write 999. */
+export function parseFinenessInput(value: string): number | null {
+  const n = parseGermanMoneyInput(value);
+  if (n == null || n <= 0 || n >= 1) return n;
+  return Math.round(n * 1_000_000) / 1000;
+}
+
 export function illiquidMetaFromForm(values: AccountFormValues) {
   return illiquidPhysicalMetaForType(
     parseIlliquidPhysicalMeta({
@@ -232,8 +255,8 @@ export function illiquidMetaFromForm(values: AccountFormValues) {
       mileageKm: parseGermanMoneyInput(values.mileageKm),
       metal: values.metal.trim() || undefined,
       form: values.form.trim() || undefined,
-      weightGrams: parseGermanMoneyInput(values.weightGrams),
-      fineness: parseGermanMoneyInput(values.fineness),
+      weightGrams: parseWeightInput(values.weightGrams),
+      fineness: parseFinenessInput(values.fineness),
       siteKind: values.siteKind === "land" ? "land" : undefined,
       landUse: values.landUse.trim() || undefined,
       itemKind: values.itemKind === "misc" ? "misc" : undefined,

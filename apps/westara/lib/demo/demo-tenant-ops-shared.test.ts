@@ -36,7 +36,7 @@ describe("demo tenant posture", () => {
   it("refuses production without naming the host", () => {
     const posture = demoTenantPosture({
       DATABASE_URL:
-        "postgres://captain_app:secret@ep-misty-silence-asv3urzz.c-4.eu-central-1.aws.neon.tech/neondb",
+        "postgres://captain_app:secret@ep-example-prod-000000.c-4.eu-central-1.aws.neon.tech/neondb",
       DEMO_SEED_PASSWORD: secret,
     });
     expect(posture.writes).toBe("refused");

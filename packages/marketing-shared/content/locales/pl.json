@@ -299,7 +299,7 @@
   },
   "cookieConsent": {
     "title": "Pliki cookie i analityka",
-    "body": "Niezbędne pliki cookie służą do języka i wyglądu. Analityka (Vercel Web Analytics i Speed Insights) — tylko za Twoją zgodą: pomaga nam ulepszać stronę. Szczegóły w polityce prywatności.",
+    "body": "Niezbędne pliki cookie służą do języka i wyglądu. Analityka (Vercel Web Analytics i Speed Insights) — tylko za Twoją zgodą: pomaga nam ulepszać stronę.",
     "acceptAll": "Zaakceptuj wszystkie",
     "essentialOnly": "Tylko niezbędne",
     "privacyLink": "Prywatność",

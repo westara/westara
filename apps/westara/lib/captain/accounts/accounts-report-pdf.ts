@@ -324,7 +324,9 @@ async function renderAccountsReportPdf(
         formatLocaleForUiLocale(locale),
       ).slice(0, 14),
       String(accountListEventsCount(row)),
-      row.loanBalanceKnown === false ? "—" : money(row.totalValue, true),
+      row.loanBalanceKnown === false || row.balanceMissing
+        ? "—"
+        : money(row.totalValue, true),
       (row.nativeCurrency ?? ccy).toUpperCase().slice(0, 4),
     ]),
     columnStyles: {

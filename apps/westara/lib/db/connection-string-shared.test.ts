@@ -3,6 +3,7 @@ import {
   databaseRoleFromUrl,
   normalizeDatabaseUrl,
   redactDatabaseErrorMessage,
+  usesNeonDriver,
 } from "@/lib/db/connection-string-shared";
 
 describe("normalizeDatabaseUrl", () => {
@@ -88,5 +89,35 @@ describe("diagnoseDatabaseUrlEnv", () => {
     expect(d.ok).toBe(false);
     if (d.ok) return;
     expect(d.issue).toBe("owner_role");
+  });
+});
+
+describe("usesNeonDriver", () => {
+  it("is true for Neon hosts, direct and pooler", () => {
+    for (const host of [
+      "ep-x.c-4.eu-central-1.aws.neon.tech",
+      "ep-x-pooler.neon.tech",
+      "EP-X.NEON.TECH",
+    ]) {
+      expect(usesNeonDriver(`postgresql://u:p@${host}/db`), host).toBe(true);
+    }
+  });
+
+  it("is false for plain Postgres, also when it is not localhost", () => {
+    for (const host of [
+      "localhost:5432",
+      "127.0.0.1:5432",
+      "[::1]:5432",
+      "postgres:5432", // container name
+      "192.168.1.20:5432",
+      "db.example.com",
+      "neon.tech.example.com",
+    ]) {
+      expect(usesNeonDriver(`postgres://u:p@${host}/db`), host).toBe(false);
+    }
+  });
+
+  it("leaves an unreadable URL to the Neon path, which reports it", () => {
+    expect(usesNeonDriver("DATABASE_URL=nope")).toBe(true);
   });
 });

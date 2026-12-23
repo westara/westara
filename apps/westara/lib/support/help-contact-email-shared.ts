@@ -7,10 +7,8 @@ import {
   buildWestaraEmailDocumentHtml,
   buildWestaraEmailHeadlineHtml,
   buildWestaraEmailParagraphHtml,
+  buildWestaraEmailQuoteHtml,
   escapeEmailHtml,
-  WESTARA_BRAND,
-  WESTARA_EMAIL_LAYOUT,
-  WESTARA_EMAIL_STYLE,
 } from "@captain/brand-shared";
 
 export type HelpContactConfirmationMail = {
@@ -57,7 +55,7 @@ export function buildHelpContactConfirmationEmail(input: {
   const text = copy(input.locale);
   const quoted = preview(input.message);
   const subject = `${text.subject} (${input.ref})`;
-  const quote = `<p style="${WESTARA_EMAIL_STYLE.section}">${escapeEmailHtml(text.quotedLabel)}</p><blockquote style="margin:0;padding:14px 16px;border-left:3px solid ${WESTARA_BRAND.goldCta};background:${WESTARA_EMAIL_LAYOUT.canvas};color:${WESTARA_EMAIL_LAYOUT.ink};font-family:${WESTARA_EMAIL_LAYOUT.fontFamily};font-size:14px;line-height:1.55;text-align:left;">${escapeEmailHtml(quoted)}</blockquote>`;
+  const quote = buildWestaraEmailQuoteHtml(text.quotedLabel, quoted);
   const html = buildWestaraEmailDocumentHtml({
     assetOrigin: input.assetOrigin,
     align: "center",

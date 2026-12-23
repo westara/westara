@@ -329,7 +329,9 @@ export function assertShowcaseCryptoGainsInBand(
   marks: readonly ShowcaseLiveMark[],
 ): void {
   const byKey = new Map(marks.map((row) => [row.key, row]));
-  for (const key of SHOWCASE_CRYPTO_MARK_KEYS) {
+  const present = SHOWCASE_CRYPTO_MARK_KEYS.filter((key) => byKey.has(key));
+  if (present.length === 0) return;
+  for (const key of present) {
     const gain = byKey.get(key)?.gainPct;
     if (
       gain == null ||

@@ -89,6 +89,7 @@ function emptyPage(
 }
 
 function potBalance(row: AccountSettingsRow): number | null {
+  if (row.balanceMissing) return null;
   const value = Number(row.totalValue);
   return Number.isFinite(value) ? value : null;
 }

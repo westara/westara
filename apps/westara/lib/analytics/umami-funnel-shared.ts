@@ -326,3 +326,77 @@ function timeZoneOffsetMs(instant: Date, timeZone: string): number {
   );
   return asUtc - instant.getTime();
 }
+
+export type UmamiMetricRow = {
+  value: string;
+  count: number;
+};
+
+export type UmamiAttributionSnapshot = {
+  windowDays: number;
+  bySource: UmamiMetricRow[];
+  byCampaign: UmamiMetricRow[];
+  topHelpPages: UmamiMetricRow[];
+};
+
+const SAFE_UTM_METRIC = /^[a-z0-9][a-z0-9_.-]{0,63}$/;
+const SAFE_HELP_PATH = /^\/help\/[a-z0-9][a-z0-9-]{0,79}$/;
+
+/**
+ * Sanitize Umami `/metrics` rows for UTM dimensions or `/help/<slug>` pages.
+ * Drops anything with `@`, query strings, or non-allowlisted characters.
+ */
+export function readUmamiMetricRows(
+  body: unknown,
+  kind: "utm" | "helpPath",
+): UmamiMetricRow[] {
+  const rows = Array.isArray(body)
+    ? body
+    : body &&
+        typeof body === "object" &&
+        Array.isArray((body as { data?: unknown }).data)
+      ? (body as { data: unknown[] }).data
+      : null;
+  if (!rows) return [];
+
+  const totals = new Map<string, number>();
+  for (const row of rows) {
+    if (!row || typeof row !== "object") continue;
+    const record = row as Record<string, unknown>;
+    const raw = typeof record.x === "string" ? record.x.trim() : "";
+    const count = readCount(record.y);
+    if (!raw || count == null || count <= 0 || raw.includes("@")) continue;
+
+    let normalized: string | null = null;
+    if (kind === "utm") {
+      const lower = raw.toLowerCase();
+      if (SAFE_UTM_METRIC.test(lower)) normalized = lower;
+    } else {
+      const pathOnly = raw.split("?")[0]?.split("#")[0]?.replace(/\/+$/, "");
+      const lower = pathOnly?.toLowerCase() ?? "";
+      if (SAFE_HELP_PATH.test(lower)) normalized = lower;
+    }
+    if (!normalized) continue;
+    totals.set(normalized, (totals.get(normalized) ?? 0) + count);
+  }
+
+  return [...totals.entries()]
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
+}
+
+export function mergeUmamiMetricRows(
+  lists: readonly UmamiMetricRow[][],
+  limit = 12,
+): UmamiMetricRow[] {
+  const totals = new Map<string, number>();
+  for (const list of lists) {
+    for (const row of list) {
+      totals.set(row.value, (totals.get(row.value) ?? 0) + row.count);
+    }
+  }
+  return [...totals.entries()]
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value))
+    .slice(0, Math.max(1, limit));
+}

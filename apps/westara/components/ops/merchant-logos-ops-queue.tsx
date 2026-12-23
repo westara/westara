@@ -20,6 +20,8 @@ import {
   QueueTableControls,
 } from "@/components/ops/merchant-logos-ops-queue-parts";
 import { MerchantLogoBrandSearch } from "@/components/ops/merchant-logos-ops-search";
+import { OpsConfirmSheet } from "@/components/ops/ops-detail-sheet";
+import { OpsSelect } from "@/components/ops/ops-select";
 import {
   OpsTableEmptyRow,
   OpsTableFrame,
@@ -103,6 +105,10 @@ type HeldDecision = {
 export function MerchantLogoQueue({ rows }: { rows: MerchantLogoQueueRow[] }) {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<MerchantLogoVerdict>("open");
+  const [confirmDeleteRow, setConfirmDeleteRow] = useState<{
+    labelHash: string;
+    label: string;
+  } | null>(null);
   const [sorting, setSorting] = useState<SortingState>([
     { id: "asked", desc: true },
   ]);
@@ -666,7 +672,7 @@ export function MerchantLogoQueue({ rows }: { rows: MerchantLogoQueueRow[] }) {
                           </span>
                           <button
                             type="button"
-                            className="captain-focus-ring w-fit text-sm text-[var(--ops-fg-muted)] underline-offset-2 hover:text-[var(--ops-fg)] hover:underline"
+                            className="captain-focus-ring w-fit text-sm text-[var(--ops-muted)] underline-offset-2 hover:text-[var(--ops-fg)] hover:underline"
                             aria-label={`Search brands for ${row.label}`}
                             onClick={() => findBrand(row.label)}
                           >
@@ -684,7 +690,7 @@ export function MerchantLogoQueue({ rows }: { rows: MerchantLogoQueueRow[] }) {
                           {hold?.verdict === "rejected" ? (
                             <span
                               role="status"
-                              className="captain-type-meta text-[var(--ops-fg-muted)]"
+                              className="captain-type-meta text-[var(--ops-muted)]"
                             >
                               Rejected
                             </span>
@@ -717,26 +723,26 @@ export function MerchantLogoQueue({ rows }: { rows: MerchantLogoQueueRow[] }) {
                           />
                           <LogoDevCheckLink label={row.label} domain={draft} />
                           {verdict === "pinned" && savedDomain ? (
-                            <select
+                            <OpsSelect
                               aria-label={`Category lock for ${row.label}`}
                               value={category ?? ""}
                               disabled={pending}
-                              onChange={(event) =>
+                              onValueChange={(nextCategory) =>
                                 saveCategory.mutate({
                                   labelHash: row.labelHash,
                                   label: row.label,
-                                  category: event.target.value,
+                                  category: nextCategory,
                                 })
                               }
-                              className="captain-input captain-focus-ring h-10 w-48 shrink-0 px-2 text-sm"
-                            >
-                              <option value="">No category lock</option>
-                              {CATEGORY_LOCKS.map((option) => (
-                                <option key={option} value={option}>
-                                  {option}
-                                </option>
-                              ))}
-                            </select>
+                              className="w-48 shrink-0"
+                              options={[
+                                { value: "", label: "No category lock" },
+                                ...CATEGORY_LOCKS.map((option) => ({
+                                  value: option,
+                                  label: option,
+                                })),
+                              ]}
+                            />
                           ) : null}
                         </div>
                       </TableCell>
@@ -809,19 +815,12 @@ export function MerchantLogoQueue({ rows }: { rows: MerchantLogoQueueRow[] }) {
                               aria-label={`Delete ${row.label}`}
                               title="Delete"
                               className="size-8 border-[var(--ops-border)] bg-transparent text-[var(--ops-fg)] hover:bg-[var(--ops-hover)] hover:text-[var(--ops-fg)]"
-                              onClick={() => {
-                                if (
-                                  !window.confirm(
-                                    `Delete the rejected name ${row.label}? A booking can ask for it again.`,
-                                  )
-                                ) {
-                                  return;
-                                }
-                                removeRejected.mutate({
+                              onClick={() =>
+                                setConfirmDeleteRow({
                                   labelHash: row.labelHash,
                                   label: row.label,
-                                });
-                              }}
+                                })
+                              }
                             >
                               <Trash2 className="size-4" aria-hidden />
                             </Button>
@@ -836,6 +835,30 @@ export function MerchantLogoQueue({ rows }: { rows: MerchantLogoQueueRow[] }) {
           </Table>
         </OpsTableFrame>
       </CardContent>
+      <OpsConfirmSheet
+        open={confirmDeleteRow !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmDeleteRow(null);
+        }}
+        title="Delete rejected name?"
+        description="Removes the rejected decision so a future booking can ask for this merchant mark again."
+        confirmLabel="Delete"
+        confirmVariant="destructive"
+        busy={removeRejected.isPending}
+        onConfirm={() => {
+          if (!confirmDeleteRow) return;
+          removeRejected.mutate(confirmDeleteRow, {
+            onSuccess: () => setConfirmDeleteRow(null),
+          });
+        }}
+        summary={
+          confirmDeleteRow ? (
+            <p className="font-mono text-sm text-[var(--ops-fg)]">
+              {confirmDeleteRow.label}
+            </p>
+          ) : null
+        }
+      />
     </Card>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { AuthFieldError } from "@/components/auth/auth-field-error";
-import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 
 type LoginPasswordInputProps = {
@@ -13,7 +12,6 @@ type LoginPasswordInputProps = {
   onToggleShowPassword: () => void;
   showLabel: string;
   hideLabel: string;
-  placeholder: string;
   autoComplete: "current-password" | "new-password";
   error?: string;
   /** Extra describedby ids (e.g. live requirements list). */
@@ -30,7 +28,6 @@ export function LoginPasswordInput({
   onToggleShowPassword,
   showLabel,
   hideLabel,
-  placeholder,
   autoComplete,
   error,
   describedBy,
@@ -39,12 +36,11 @@ export function LoginPasswordInput({
   const describedByValue =
     [errorId, describedBy].filter(Boolean).join(" ") || undefined;
   return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+    <div className="auth-field">
+      <label htmlFor={id}>{label}</label>
       <PasswordInput
         id={id}
         autoComplete={autoComplete}
-        placeholder={placeholder}
         className="auth-conversion-input"
         value={value}
         onChange={(e) => onChange(e.target.value)}

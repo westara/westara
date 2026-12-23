@@ -11,6 +11,9 @@ const setGettingStartedChromeDays = vi.fn();
 const getPlatformOnboardingSettings = vi.fn();
 const setPlatformOnboardingSettings = vi.fn();
 const getMarketingActivationStats = vi.fn();
+const loadProductFunnelWeeks = vi.fn();
+const loadUmamiFunnel = vi.fn();
+const loadUmamiAttribution = vi.fn();
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
@@ -23,6 +26,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/deployment/mode", () => ({
   isSaaS: () => isSaaS(),
+  getDeploymentMode: () => (isSaaS() ? "saas" : "sovereign"),
 }));
 vi.mock("@/lib/auth/session", () => ({
   getApiUserId: () => getApiUserId(),
@@ -51,16 +55,41 @@ vi.mock("@/lib/ops/activation-stats", () => ({
   getMarketingActivationStats: (...args: unknown[]) =>
     getMarketingActivationStats(...args),
 }));
+vi.mock("@/lib/analytics/funnel-query", () => ({
+  loadProductFunnelWeeks: (...args: unknown[]) =>
+    loadProductFunnelWeeks(...args),
+}));
+vi.mock("@/lib/analytics/umami-funnel-query", () => ({
+  loadUmamiFunnel: (...args: unknown[]) => loadUmamiFunnel(...args),
+  loadUmamiAttribution: (...args: unknown[]) => loadUmamiAttribution(...args),
+}));
+vi.mock("@/lib/ops/platform-runtime-settings", () => ({
+  ensurePlatformRuntimeSettingsLoaded: vi.fn().mockResolvedValue(null),
+  peekPlatformRuntimeSettings: vi.fn().mockReturnValue(null),
+}));
+vi.mock("@/lib/ops/postiz-ops", () => ({
+  loadPostizOpsSnapshot: vi.fn().mockResolvedValue({
+    status: "unconfigured",
+    dashboardUrl: null,
+    publishedThisWeekTotal: 0,
+    scheduledNext7dTotal: 0,
+    failedCount: 0,
+    channels: [],
+    note: null,
+  }),
+}));
 
 import {
   GET as getActivationSettings,
   PATCH as patchActivationSettings,
 } from "@/app/api/ops/marketing/activation-settings/route";
 import { GET as getActivationStats } from "@/app/api/ops/marketing/activation-stats/route";
+import { POST as postCopyLint } from "@/app/api/ops/marketing/copy-lint/route";
 import {
   GET as getOnboardingSettings,
   PATCH as patchOnboardingSettings,
 } from "@/app/api/ops/marketing/onboarding-settings/route";
+import { GET as getMarketingPulse } from "@/app/api/ops/marketing/pulse/route";
 
 const USER = "11111111-1111-4111-8111-111111111111";
 const BASE = "https://app.westara.test/api/ops/marketing";
@@ -105,6 +134,24 @@ const calls = [
     name: "GET activation-stats",
     run: () => getActivationStats(new Request(`${BASE}/activation-stats`)),
   },
+  {
+    name: "GET pulse",
+    run: () => getMarketingPulse(),
+  },
+  {
+    name: "POST copy-lint",
+    run: () =>
+      postCopyLint(
+        new Request(`${BASE}/copy-lint`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            text: "Westara Software — morning view.",
+            surface: "social_post",
+          }),
+        }),
+      ),
+  },
 ] as const;
 
 const cases = calls.map((entry) => [entry.name, entry.run] as const);
@@ -115,6 +162,7 @@ function expectNoWork() {
   expect(getPlatformOnboardingSettings).not.toHaveBeenCalled();
   expect(setPlatformOnboardingSettings).not.toHaveBeenCalled();
   expect(getMarketingActivationStats).not.toHaveBeenCalled();
+  expect(loadProductFunnelWeeks).not.toHaveBeenCalled();
   expect(recordOperatorAudit).not.toHaveBeenCalled();
 }
 
@@ -141,6 +189,26 @@ beforeEach(() => {
     matchFocus: true,
   });
   getMarketingActivationStats.mockResolvedValue({ cohortDays: 30 });
+  loadProductFunnelWeeks.mockResolvedValue({
+    weeks: [],
+    paidStartUnknown: 0,
+    netWorth7d: { signUps: 0, reached: 0 },
+    firstSession7d: { signUps: 0, reached: 0 },
+    attribution28d: {
+      windowDays: 28,
+      totalSignUps: 0,
+      bySource: [],
+      byCampaign: [],
+      byRef: [],
+    },
+  });
+  loadUmamiFunnel.mockResolvedValue({
+    connected: false,
+    weeks: [],
+    events: [],
+    note: null,
+  });
+  loadUmamiAttribution.mockResolvedValue(null);
 });
 
 describe("marketing ops routes use the shared ops guard", () => {
@@ -234,5 +302,16 @@ describe("marketing ops writes are attributed and audited", () => {
     expect(res.status).toBe(400);
     expect(setGettingStartedChromeDays).not.toHaveBeenCalled();
     expect(recordOperatorAudit).not.toHaveBeenCalled();
+  });
+
+  it("copy-lint rejects malformed payload with 400", async () => {
+    const res = await postCopyLint(
+      new Request(`${BASE}/copy-lint`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ surface: "invalid_surface" }),
+      }),
+    );
+    expect(res.status).toBe(400);
   });
 });

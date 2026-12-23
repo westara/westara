@@ -11,7 +11,7 @@ Westara follows the [Contributor Covenant, version 2.1](https://www.contributor-
 
 ## Reporting
 
-Contact the maintainers at **support@westara.io** with "Code of conduct" in the subject. We read every report, keep it confidential, and reply within a week.
+Contact the maintainers at **support@westara.io** with "Code of conduct" in the subject. We read every report, keep it confidential, and reply within a week. How we handle personal data in reports is described in our [privacy policy](https://www.westara.io/privacy).
 
 ## Enforcement
 

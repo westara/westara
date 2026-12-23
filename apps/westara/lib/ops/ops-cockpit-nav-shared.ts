@@ -124,10 +124,67 @@ export function buildOpsNavSignals(
         label: `Payment infra ${infraTile.status}`,
       });
     }
+    const sentryTile = report.stack.find((t) => t.id === "errors");
+    if (sentryTile && sentryTile.status !== "ok") {
+      signals.push({
+        href: "/ops/sentry",
+        status: sentryTile.status,
+        label: `Sentry ${sentryTile.status}`,
+      });
+    }
+    const legalTile = report.stack.find((t) => t.id === "legal");
+    if (legalTile && legalTile.status !== "ok") {
+      signals.push({
+        href: "/ops/legal",
+        status: legalTile.status,
+        label: `Legal ${legalTile.status}`,
+      });
+    }
+  }
+
+  if (
+    report.sections.support &&
+    report.support &&
+    report.support.ticketsOpen > 0
+  ) {
+    const due = report.support.ticketsDue;
+    const open = report.support.ticketsOpen;
+    const urgent = report.support.ticketsUrgent;
+    signals.push({
+      href: "/ops/support",
+      count: due > 0 ? due : open,
+      status: urgent > 0 ? "error" : due > 0 ? "warn" : undefined,
+      label:
+        urgent > 0
+          ? `${urgent} S0–S1, ${open} open`
+          : due > 0
+            ? `${due} due today`
+            : `${open} open`,
+    });
   }
 
   const feedbackSignal = opsFeedbackNavSignal(report);
   if (feedbackSignal) signals.push(feedbackSignal);
+
+  if (
+    report.sections.contracts &&
+    report.contracts &&
+    (report.contracts.pendingReview > 0 || report.contracts.refundDue > 0)
+  ) {
+    const count =
+      report.contracts.pendingReview > 0
+        ? report.contracts.pendingReview
+        : report.contracts.refundDue;
+    signals.push({
+      href: "/ops/contracts",
+      count,
+      status: report.contracts.slaOverdue > 0 ? "error" : "warn",
+      label:
+        report.contracts.slaOverdue > 0
+          ? `${report.contracts.slaOverdue} SLA overdue`
+          : `${count} pending review`,
+    });
+  }
 
   const aiTile = report.stack?.find((t) => t.id === "ai");
   if (report.sections.ai && aiTile && aiTile.status !== "ok") {

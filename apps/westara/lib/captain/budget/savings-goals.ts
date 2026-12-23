@@ -125,16 +125,17 @@ export async function getSavingsGoalsPage(
   const today = isoDateInTimeZone(new Date(), profile.timezone || "UTC");
   const limit = savingsGoalLimit(entitlements);
   const pots = potsFrom(accounts);
-  const balanceById = new Map(
-    accounts.map((row) => [row.id, Number(row.totalValue)]),
-  );
+  // An account without a balance is not worth 0: its goal reads incomplete.
+  const balanceOf = (row: AccountSettingsRow): number =>
+    row.balanceMissing ? Number.NaN : Number(row.totalValue);
+  const balanceById = new Map(accounts.map((row) => [row.id, balanceOf(row)]));
   const potSources = new Map(
     accounts.map((row) => [
       row.id,
       {
         id: row.id,
         accountType: row.accountType,
-        totalValue: Number(row.totalValue),
+        totalValue: balanceOf(row),
         hasEtoroConnect: row.hasEtoroConnect,
         hasWealthapiConnect: row.hasWealthapiConnect,
         hasIbkrConnect: row.hasIbkrConnect,

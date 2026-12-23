@@ -6,7 +6,7 @@
  * Client events are optional product telemetry only.
  */
 
-export const AUTH_CONVERSION_LAYOUT = "v2-density-split" as const;
+export const AUTH_CONVERSION_LAYOUT = "v3-offer-email" as const;
 
 export type AuthConversionSurface = "login" | "sign-up" | "verify-email";
 

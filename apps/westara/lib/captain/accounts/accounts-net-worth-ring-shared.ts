@@ -76,7 +76,26 @@ export type AccountsNetWorthRingRow = {
    * so a list Wert still reduces the book.
    */
   loanBalanceKnown?: boolean;
+  /** Bookings but no balance: the total leaves the account out. */
+  balanceMissing?: unknown;
+  name?: string;
 };
+
+/** Accounts a total leaves out, and whether anything else is in it. */
+export function accountsWithoutBalance(
+  rows: readonly AccountsNetWorthRingRow[],
+  ring: Pick<AccountsNetWorthRing, "total" | "assetsNet" | "debts">,
+): { count: number; name: string; nothingKnown: boolean } | null {
+  const missing = rows.filter(
+    (row) => row.balanceMissing && row.isActive !== false,
+  );
+  if (missing.length === 0) return null;
+  return {
+    count: missing.length,
+    name: missing[0]?.name ?? "",
+    nothingKnown: ring.total === 0 && ring.assetsNet === 0 && ring.debts === 0,
+  };
+}
 
 /** One account's FX-converted sleeves from the Übersicht holdings book. */
 export type AccountsNetWorthMarketMark = {

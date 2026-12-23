@@ -39,7 +39,7 @@ import {
   captainFetchJson,
 } from "@/lib/api/captain-fetch-shared";
 import { isCashSnapshotStaleRefusal } from "@/lib/captain/budget/bank-import-fleet-cash-shared";
-import { parseGermanNumberInput } from "@/lib/captain/core/number-input-shared";
+import { parseSignedGermanMoneyInput } from "@/lib/captain/core/number-input-shared";
 import { CAPTAIN_DIALOG_ACTION_CLASS } from "@/lib/captain/core/ui-classes-shared";
 import type { ImportAccountOption } from "@/lib/captain/import/import-transaction-accounts-shared";
 import {
@@ -84,7 +84,7 @@ export function CashSnapshot({
   const [staleMessage, setStaleMessage] = useState<string | null>(null);
 
   const handleSave = async (force = false) => {
-    const balanceEur = parseGermanNumberInput(balance);
+    const balanceEur = parseSignedGermanMoneyInput(balance);
     if (!accountId) {
       toast.error(copy.cash.pickAccount);
       return;

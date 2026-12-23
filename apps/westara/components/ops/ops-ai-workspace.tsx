@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 
@@ -87,20 +88,28 @@ export function OpsAiWorkspace() {
         description="Can captains use Grok, what it costs, and which model we send"
         backHref="/ops"
         actions={
-          <Button
-            size="sm"
-            variant="outline"
-            className="gap-1.5"
-            disabled={refreshing}
-            aria-label={refreshing ? "Refreshing…" : "Refresh Grok status"}
-            onClick={() => void handleRefresh()}
-          >
-            <RefreshCw
-              className={cn("size-3.5", refreshing && "ops-spin")}
-              aria-hidden
-            />
-            Refresh
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/ops/feedback?tab=votes"
+              className="captain-focus-ring inline-flex h-8 items-center rounded-md border border-[var(--ops-border)] bg-[var(--ops-panel)] px-2.5 text-xs font-medium text-[var(--ops-fg)] hover:bg-[var(--ops-hover)]"
+            >
+              Grok thumbs →
+            </Link>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5"
+              disabled={refreshing}
+              aria-label={refreshing ? "Refreshing…" : "Refresh Grok status"}
+              onClick={() => void handleRefresh()}
+            >
+              <RefreshCw
+                className={cn("size-3.5", refreshing && "ops-spin")}
+                aria-hidden
+              />
+              Refresh
+            </Button>
+          </div>
         }
       />
 

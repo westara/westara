@@ -81,6 +81,8 @@ export type AccountsCsvRow = {
   totalValue: number;
   /** Loan with no known Restschuld — export a blank Wert instead of 0. */
   loanBalanceKnown?: boolean;
+  /** Bank account with bookings but no balance: blank as well. */
+  balanceMissing?: unknown;
   cashValue: number;
   equitiesValue: number;
   btcValue: number;
@@ -121,8 +123,10 @@ export function accountsRowsToCsv(
         network: row.network,
       }),
       accountListEventsCount(row),
-      row.loanBalanceKnown === false ? "" : row.totalValue.toFixed(2),
-      row.cashValue.toFixed(2),
+      row.loanBalanceKnown === false || row.balanceMissing
+        ? ""
+        : row.totalValue.toFixed(2),
+      row.balanceMissing ? "" : row.cashValue.toFixed(2),
       row.equitiesValue.toFixed(2),
       row.btcValue.toFixed(2),
       row.isActive ? "yes" : "no",

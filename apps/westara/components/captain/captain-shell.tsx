@@ -20,6 +20,7 @@ import { CaptainMobileNavDrawer } from "@/components/captain/captain-mobile-nav-
 import { CaptainPhoneOverflowBookProvider } from "@/components/captain/captain-phone-overflow-book";
 import { CaptainsBar } from "@/components/captain/captains-bar";
 import { CommandPalette } from "@/components/captain/command-palette";
+import { DemoModeBanner } from "@/components/captain/demo-mode-banner";
 import { FeedbackProvider } from "@/components/captain/feedback/feedback-provider";
 import { ForgotPasswordBanner } from "@/components/captain/forgot-password-banner";
 import { HouseholdWelcomeDialog } from "@/components/captain/household/household-welcome-dialog";
@@ -336,6 +337,7 @@ export function CaptainShell({
                           />
 
                           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                            <DemoModeBanner demoHousehold={demoHousehold} />
                             <SovereignModeBanner />
                             <SovereignOfflineExplainer />
                             <CaptainPhoneOverflowBookProvider>

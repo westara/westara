@@ -8,6 +8,7 @@ import {
   parseGermanPriceInput,
   parseGermanShareQuantity,
   parseNumber,
+  parseSignedGermanMoneyInput,
   sanitizeGermanDecimalInput,
 } from "@/lib/captain/core/number-input-shared";
 
@@ -124,6 +125,63 @@ describe("number-input-shared", () => {
         trimTrailingZeros: true,
       }),
     ).toBe("12,5");
+  });
+});
+
+describe("parseSignedGermanMoneyInput", () => {
+  it.each([
+    ["3.214", 3214],
+    ["1.250.000", 1_250_000],
+    ["3214", 3214],
+    ["3214,80", 3214.8],
+    ["3.214,80", 3214.8],
+    ["3,214.80", 3214.8],
+    ["3,214", 3214],
+    ["312,40", 312.4],
+    ["0,05", 0.05],
+  ])("reads %s the same with and without minus", (typed, amount) => {
+    expect(parseSignedGermanMoneyInput(typed)).toBe(amount);
+    expect(parseSignedGermanMoneyInput(typed)).toBe(
+      parseGermanMoneyInput(typed),
+    );
+    for (const minus of ["-", "\u2212", "\u2013"]) {
+      expect(parseSignedGermanMoneyInput(`${minus}${typed}`)).toBe(-amount);
+    }
+  });
+
+  // No amount is written with a 0 in front of its thousands.
+  it.each([
+    ["0,125", 0.125],
+    ["0.125", 0.125],
+    ["0,500", 0.5],
+    ["0.050", 0.05],
+    ["0,5", 0.5],
+  ])("reads %s as a decimal, not as thousands", (typed, amount) => {
+    expect(parseGermanMoneyInput(typed)).toBe(amount);
+    expect(parseSignedGermanMoneyInput(typed)).toBe(amount);
+    expect(parseSignedGermanMoneyInput(`-${typed}`)).toBe(-amount);
+  });
+
+  it.each(["0.125.000", "0,125,000", "0.125,50"])(
+    "refuses %s: a 0 in front of thousands",
+    (typed) => {
+      expect(parseGermanMoneyInput(typed)).toBeNull();
+      expect(parseSignedGermanMoneyInput(`-${typed}`)).toBeNull();
+    },
+  );
+
+  it("leaves parseNumber alone, which the file imports use", () => {
+    expect(parseNumber("0,125")).toBe(125);
+    expect(parseNumber("0.125")).toBe(0.125);
+  });
+
+  it("reads zero as 0, also with a minus", () => {
+    expect(parseSignedGermanMoneyInput("0")).toBe(0);
+    expect(parseSignedGermanMoneyInput("-0,00")).toBe(0);
+  });
+
+  it.each(["", " ", "-", "--5", "abc", "1.250.00"])("refuses %j", (typed) => {
+    expect(parseSignedGermanMoneyInput(typed)).toBeNull();
   });
 });
 

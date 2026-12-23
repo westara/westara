@@ -74,6 +74,8 @@ type BridgeKpiSectionProps = {
   pendingSettlement?: PendingSettlementSnapshot | null;
   /** Giro snapshot move. Does not change Tag. */
   cashSnapshotMove?: CashSnapshotMove | null;
+  /** Right under the total: an account it leaves out, or its day. */
+  underTotal?: ReactNode;
   /** Book chart — sits directly under the wealth total. */
   afterHero?: ReactNode;
   /**
@@ -175,6 +177,7 @@ export function BridgeKpiSection({
   className,
   pendingSettlement = null,
   cashSnapshotMove = null,
+  underTotal = null,
   afterHero = null,
   showAmountToggle = false,
   eyebrow,
@@ -505,6 +508,7 @@ export function BridgeKpiSection({
             </p>
           </>
         )}
+        {underTotal}
         {/*
           Vermögen dashboard (2026-12-21, mockup F): one change line
           shows, the chip's window. „Heute“ waits behind the ⓘ on it and

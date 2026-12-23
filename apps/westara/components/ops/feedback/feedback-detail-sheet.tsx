@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
+import Link from "next/link";
 import { type RefObject, useState } from "react";
 import { FeedbackCareActions } from "@/components/ops/feedback/feedback-care-actions";
 import {
@@ -33,6 +34,7 @@ import {
 } from "@/lib/ops/feedback-ops-care-shared";
 import { fetchOpsJson } from "@/lib/ops/ops-query-shared";
 import { formatOpsWhen } from "@/lib/ops/ops-time-shared";
+import { buildOpsTenantDetailPath } from "@/lib/ops/tenant-search-shared";
 
 type ParsedBody = ReturnType<typeof parseFeedbackBodyForOps>;
 
@@ -185,9 +187,33 @@ export function FeedbackDetailSheet({
                         Email
                       </a>
                     ) : null}
+                    {detail.householdId ? (
+                      <Link
+                        href={buildOpsTenantDetailPath(detail.householdId)}
+                        className="captain-focus-ring text-sm font-medium text-[var(--ops-fg)] underline-offset-2 hover:underline"
+                      >
+                        Open tenant
+                      </Link>
+                    ) : null}
+                    <Link
+                      href={`/ops/support?q=${encodeURIComponent(detail.userEmail)}`}
+                      className="captain-focus-ring text-sm text-[var(--ops-muted)] underline-offset-2 hover:text-[var(--ops-fg)] hover:underline"
+                    >
+                      Support tickets
+                    </Link>
                   </div>
                 ) : (
-                  <p className="text-[var(--ops-muted)]">No account email</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-[var(--ops-muted)]">No account email</p>
+                    {detail.householdId ? (
+                      <Link
+                        href={buildOpsTenantDetailPath(detail.householdId)}
+                        className="captain-focus-ring text-sm font-medium text-[var(--ops-fg)] underline-offset-2 hover:underline"
+                      >
+                        Open tenant
+                      </Link>
+                    ) : null}
+                  </div>
                 )}
                 <p className="text-[var(--ops-muted)]">
                   Deleted 12 months after it arrived.

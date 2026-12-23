@@ -3551,6 +3551,25 @@
       "pdfFailed": "Échec de l’export PDF",
       "csvExported": "Comptes exportés",
       "csvExportedDescription": "{count} comptes"
+    },
+    "balance": {
+      "unknown": "Inconnu",
+      "enter": "Saisir le solde",
+      "enterFor": "Saisir le solde : {name}",
+      "save": "Enregistrer le solde",
+      "saveFailed": "Le solde n’a pas été enregistré. Veuillez réessayer.",
+      "later": "Saisir plus tard",
+      "fieldToday": "Solde aujourd’hui, {date}",
+      "fieldOn": "Solde au {date}",
+      "sheetTitle": "Combien y a-t-il sur le compte aujourd’hui ?",
+      "sheetHint": "Saisissez le solde et Westara connaîtra aussi votre patrimoine.",
+      "invalid": "Saisissez un montant, par exemple 1250",
+      "wealthLabel": "Votre patrimoine",
+      "wealthUnknown": "Pas encore connu",
+      "wealthUnknownBody": "{count, plural, one {# écriture est là, le solde du compte manque} other {# écritures sont là, le solde du compte manque}}",
+      "wealthWithout": "{count, plural, one {Sans {name}, dont le solde manque} other {Sans # comptes, dont le solde manque}}",
+      "rowMeta": "{count, plural, one {# écriture, {date}} other {# écritures jusqu’au {date}}}",
+      "asOf": "{count, plural, one {# compte, au {date}} other {# comptes, au {date}}}"
     }
   },
   "bankCsv": {
@@ -3638,10 +3657,10 @@
     "supportedFormatsLink": "Formats pris en charge",
     "supportedFormatsAria": "Formats de relevé bancaire pris en charge",
     "uploadAria": "Déposer un relevé bancaire",
-    "dragDropHint": "Glissez un export bancaire ici · max. 500 lignes",
+    "dragDropHint": "Glissez un export bancaire ici",
     "dropzoneTitle": "Déposez votre fichier ici",
     "dropzoneSubtitle": "Le format est détecté automatiquement",
-    "dropzoneFormatLine": "CSV ou CAMT · jusqu’à 500 lignes",
+    "dropzoneFormatLine": "CSV ou CAMT · jusqu’à {max} lignes",
     "dropzoneLoading": "Analyse…",
     "parseErrorTitle": "Impossible de lire le fichier",
     "chooseCsv": "Choisir un fichier",
@@ -3687,7 +3706,10 @@
         "amount": "Sans montant",
         "duplicate": "Doublon",
         "openBanking": "Open Banking",
-        "visibleRow": "Déjà présent · même jour et montant"
+        "visibleRow": "Déjà présent · même jour et montant",
+        "duplicateMatched": "Déjà enregistrée · {date}, {amount}",
+        "openBankingMatched": "Open Banking · {date}, {amount}",
+        "visibleRowMatched": "Déjà enregistrée · {date}, {amount}"
       }
     },
     "merge": {
@@ -3804,7 +3826,8 @@
       "softSkipCount": "{count, plural, one {# d’entre elles ignorée : une opération du même jour et montant existe déjà} other {# d’entre elles ignorées : une opération du même jour et montant existe déjà}}",
       "linkCount": "{count, plural, one {# opération existante sera liée au relevé} other {# opérations existantes seront liées au relevé}}",
       "crossAccountWarning": "{count, plural, one {# ligne existe peut-être déjà sur {account} (même date, montant et libellé)} other {# lignes existent peut-être déjà sur {account} (même date, montant et libellé)}}",
-      "crossAccountMeHint": "Les comptes des autres membres du foyer ne sont pas vérifiés dans cette vue"
+      "crossAccountMeHint": "Les comptes des autres membres du foyer ne sont pas vérifiés dans cette vue",
+      "takesBalance": "Westara reprend le solde lors de l’enregistrement."
     },
     "captainsAdvice": "Conseil",
     "chartSpent": "Dépensé",
@@ -3820,7 +3843,8 @@
       "readingCsv": "Lecture du fichier…",
       "parsing": "Analyse…",
       "processingInBrowser": "Traitement dans le navigateur…",
-      "refiningGrok": "Affinage des catégories avec Grok…"
+      "refiningGrok": "Affinage des catégories avec Grok…",
+      "openingPreview": "Ouverture de l'aperçu d'import…"
     },
     "camt": {
       "corruptedFile": "Impossible de lire le fichier CAMT. L’archive ou le XML est peut-être corrompu.",
@@ -3877,7 +3901,9 @@
       "openingLabel": "Solde d’ouverture",
       "closingLabel": "Solde de clôture",
       "manualBalancesHint": "Facultatif — saisissez les deux pour le même contrôle de relevé lorsque les soldes manquent dans le fichier. Ne bloque jamais l’enregistrement",
-      "gapPlainLine": "Relevé {period}: écart de {delta} — ouverture + opérations ≠ clôture"
+      "gapPlainLine": "Relevé {period}: écart de {delta} — ouverture + opérations ≠ clôture",
+      "printedLabel": "Solde selon la banque",
+      "printedOn": "au {date}"
     },
     "habit": {
       "neverImported": "Importez un relevé bancaire pour tenir le Réel à jour — tout format pris en charge",
@@ -3910,7 +3936,101 @@
     },
     "insightsToggle": "Analyses",
     "insightsToggleAria": "Afficher ou masquer les graphiques et notes IA",
-    "insightsSummary": "Graphiques et notes IA"
+    "insightsSummary": "Graphiques et notes IA",
+    "readProblem": {
+      "empty": {
+        "title": "Ce fichier est vide",
+        "body": "Téléchargez de nouveau les opérations auprès de votre banque."
+      },
+      "no_table": {
+        "title": "Ce fichier ne contient pas de liste d’opérations",
+        "body": "Westara a besoin d’une ligne avec les noms des colonnes, par exemple date, bénéficiaire et montant. Il est souvent utile de choisir « CSV » ou « CAMT » plutôt que « Excel » auprès de votre banque."
+      },
+      "no_amount": {
+        "title": "La colonne du montant manque dans ce fichier",
+        "body": "Westara a trouvé la date, mais aucun montant. Il est souvent utile de choisir « CSV » ou « CAMT » plutôt que « Excel » auprès de votre banque."
+      },
+      "no_date": {
+        "title": "La date manque dans ce fichier",
+        "body": "Westara a trouvé le montant, mais aucune date lisible. Il est souvent utile de choisir « CSV » ou « CAMT » plutôt que « Excel » auprès de votre banque."
+      },
+      "no_rows": {
+        "title": "Ce fichier ne contient aucune opération",
+        "body": "Le fichier est lisible, mais vide. Choisissez une période plus longue auprès de votre banque."
+      },
+      "no_amount_values": {
+        "title": "Les montants de ce fichier sont illisibles",
+        "body": "La colonne est là, mais Westara n’y reconnaît aucun montant. Signalez-nous le format pour que nous le vérifiions."
+      },
+      "corrupted": {
+        "title": "Ce fichier est endommagé",
+        "body": "Téléchargez-le de nouveau auprès de votre banque et réessayez."
+      },
+      "broker_file": {
+        "title": "Ce sont des opérations sur titres",
+        "body": "Cet import concerne votre compte bancaire. Importez ce fichier dans les opérations sur titres."
+      },
+      "wrong_type": {
+        "title": "Westara ne peut pas lire ce type de fichier",
+        "body": "Choisissez « CSV » ou « CAMT » plutôt que PDF ou Excel auprès de votre banque."
+      },
+      "chooseOther": "Choisir un autre fichier",
+      "reportTitle": "Signaler le format",
+      "reportHint": "Noms des colonnes uniquement, aucune opération",
+      "reportBody": "Westara ne peut pas lire le fichier de ma banque.\n\nMa banque : \nNoms des colonnes : {columns}"
+    },
+    "fileGuide": {
+      "title": "Comment obtenir le bon fichier",
+      "hint": "En trois étapes",
+      "step1": "Ouvrez les opérations de votre compte dans la banque en ligne.",
+      "step2": "Exportez-les en CSV ou CAMT, pas en PDF ni en Excel.",
+      "step3": "Choisissez le fichier ici. Vous n’avez rien à y modifier.",
+      "banks": "Westara reconnaît : {banks}.",
+      "other": "D’autres banques conviennent aussi si le fichier a des colonnes pour la date, le bénéficiaire et le montant."
+    },
+    "leftOut": {
+      "unread": "Sans montant lisible, non incluses : {count}",
+      "pending": "Seulement annoncées par la banque, non incluses : {count}",
+      "otherList": "D’une deuxième liste d’opérations, non incluses : {count}. Exportez cette liste dans un fichier à part."
+    },
+    "saved": {
+      "title": "{count, plural, one {# écriture enregistrée} other {# écritures enregistrées}}",
+      "titleNone": "Aucune nouvelle écriture",
+      "titleFailed": "Rien n’a été enregistré",
+      "titleBalance": "Solde enregistré",
+      "range": "{account}, du {from} au {to}",
+      "balanceOn": "Solde au {date}",
+      "fromBankFile": "Repris de votre fichier {bank}",
+      "fromFile": "Repris de votre fichier",
+      "change": "Modifier",
+      "cancel": "Annuler",
+      "entered": "Saisi par vous",
+      "kept": "Reste inchangé",
+      "keptOlder": "{days, plural, one {Reste inchangé. Votre fichier date d’un jour plus tôt.} other {Reste inchangé. Votre fichier date de # jours plus tôt.}}",
+      "keptSame": "Correspond à votre fichier",
+      "keptOther": "Reste inchangé. Votre fichier indique {amount}.",
+      "keptComputed": "Calculé à partir de votre solde au {date} et des écritures suivantes",
+      "negative": "Compte en moins dans votre patrimoine",
+      "restore": "Revenir à {amount} du {date}",
+      "askBody": "Votre fichier ne contient pas de solde. Saisissez-le et Westara connaîtra aussi votre patrimoine.",
+      "failedLabel": "Solde",
+      "failedTitle": "Non enregistré",
+      "failedBody": "{count, plural, one {Votre écriture est là. Il ne manque que le solde.} other {Vos # écritures sont là. Il ne manque que le solde.}}",
+      "retry": "Réessayer",
+      "savedHeading": "Enregistré",
+      "bookings": "{count, plural, one {# écriture} other {# écritures}}",
+      "categorized": "Classées dans une catégorie",
+      "categorizedOf": "{done} sur {total}",
+      "replaced": "{count, plural, one {# écriture importée auparavant remplacée} other {# écritures importées auparavant remplacées}}",
+      "linked": "{count, plural, one {Liée à # écriture existante} other {Liées à # écritures existantes}}",
+      "toOverview": "Voir l’aperçu",
+      "viewBookings": "Voir les écritures",
+      "recurring": "Paiements réguliers",
+      "recurringConfirm": "À confirmer sur l’aperçu",
+      "recurringFound": "{count, plural, one {# trouvé} other {# trouvés}}",
+      "recurringNone": "Aucun pour l’instant",
+      "recurringNeeds": "Westara a besoin d’écritures sur 3 mois au moins"
+    }
   },
   "logbook": {
     "toolbar": {

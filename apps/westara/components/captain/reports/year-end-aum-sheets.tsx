@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { useReportsCopy } from "@/hooks/use-reports-copy";
-import { parseGermanNumberInput } from "@/lib/captain/core/number-input-shared";
+import { parseGermanMoneyInput } from "@/lib/captain/core/number-input-shared";
 import { CAPTAIN_TOOLBAR_CONTROL_CLASS } from "@/lib/captain/core/toolbar-ui-shared";
 import type { LivePortfolioSnapshot } from "@/lib/captain/reports/aum-report-shared";
 import { cn } from "@/lib/utils";
@@ -42,7 +42,7 @@ export type Draft = {
 export function parseOptionalAmount(value: string): number | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
-  const n = parseGermanNumberInput(trimmed);
+  const n = parseGermanMoneyInput(trimmed);
   return n != null && n >= 0 ? n : null;
 }
 

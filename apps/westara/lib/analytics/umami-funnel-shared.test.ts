@@ -1,11 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildFunnelWeeks } from "@/lib/analytics/funnel-shared";
-import { loadUmamiFunnelWeeks } from "@/lib/analytics/umami-funnel-load";
+import {
+  loadUmamiAttributionMetrics,
+  loadUmamiFunnelWeeks,
+} from "@/lib/analytics/umami-funnel-load";
 import {
   applyUmamiMeasurement,
   berlinMidnightUtcMs,
+  mergeUmamiMetricRows,
   parseUmamiFunnelConfig,
   readUmamiMeasurement,
+  readUmamiMetricRows,
   UMAMI_FUNNEL_DISCONNECTED_NOTE,
   UMAMI_FUNNEL_EVENT_NAMES,
   UMAMI_FUNNEL_UNAVAILABLE_NOTE,
@@ -263,5 +268,76 @@ describe("umami funnel loader", () => {
     );
     expect(current?.visits).toBe(2);
     expect(current?.signupClicks).toBe(1);
+  });
+
+  it("sanitizes Umami UTM and /help/* metrics and fails soft per metric", async () => {
+    expect(
+      readUmamiMetricRows(
+        [
+          { x: "X", y: 12 },
+          { x: "x", y: 3 },
+          { x: "user@example.com", y: 9 },
+          { x: "bad space", y: 4 },
+        ],
+        "utm",
+      ),
+    ).toEqual([{ value: "x", count: 15 }]);
+
+    expect(
+      readUmamiMetricRows(
+        [
+          { x: "/help/start-self-host?utm_source=x", y: 8 },
+          { x: "/help/start-self-host/", y: 2 },
+          { x: "/plans", y: 20 },
+          { x: "/help/anna@example.com", y: 5 },
+        ],
+        "helpPath",
+      ),
+    ).toEqual([{ value: "/help/start-self-host", count: 10 }]);
+
+    expect(
+      mergeUmamiMetricRows([
+        [{ value: "x", count: 5 }],
+        [
+          { value: "x", count: 4 },
+          { value: "youtube", count: 7 },
+        ],
+      ]),
+    ).toEqual([
+      { value: "x", count: 9 },
+      { value: "youtube", count: 7 },
+    ]);
+
+    expect(
+      await loadUmamiAttributionMetrics({ config: null, now: NOW }),
+    ).toBeNull();
+
+    const loaded = await loadUmamiAttributionMetrics({
+      now: NOW,
+      windowDays: 28,
+      config: {
+        host: "https://stats.westara.io",
+        websiteIds: [WEBSITE],
+        token: "umami_test",
+      },
+      fetchImpl: async (url) => {
+        if (url.includes("type=utm_source")) {
+          return jsonResponse([{ x: "x", y: 14 }]);
+        }
+        if (url.includes("type=utm_campaign")) {
+          return jsonResponse({ error: "unsupported" }, 400);
+        }
+        return jsonResponse([
+          { x: "/help/family-sharing", y: 11 },
+          { x: "/plans", y: 50 },
+        ]);
+      },
+    });
+    expect(loaded).toEqual({
+      windowDays: 28,
+      bySource: [{ value: "x", count: 14 }],
+      byCampaign: [],
+      topHelpPages: [{ value: "/help/family-sharing", count: 11 }],
+    });
   });
 });

@@ -211,7 +211,8 @@ function ringRow(row: AccountSettingsRow): McpNetWorthRow | null {
 
 /**
  * Balance the Konten cell shows.
- * A Sachwert keeps its own currency. An unknown loan is null, not zero.
+ * A Sachwert keeps its own currency. An unknown loan is null, not zero, and
+ * so is a bank account that has bookings but no balance.
  */
 function listedBalance(
   row: AccountSettingsRow,
@@ -223,7 +224,7 @@ function listedBalance(
       currency: homeCurrency(row.nativeCurrency || home),
     };
   }
-  if (row.loanBalanceKnown === false) {
+  if (row.loanBalanceKnown === false || row.balanceMissing) {
     return { balance: null, currency: home };
   }
   const value = Number(row.totalValue);

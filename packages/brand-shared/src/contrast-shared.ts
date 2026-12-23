@@ -15,6 +15,29 @@ function parseHex(hex: string): { r: number; g: number; b: number } {
   };
 }
 
+/**
+ * `color` as seen on `groundHex`: `rgba()` is mixed with the ground, a hex
+ * comes back as it is. For places that cannot paint translucency (mail).
+ */
+export function opaqueColor(color: string, groundHex: string): string {
+  if (color.startsWith("#")) {
+    parseHex(color);
+    return color;
+  }
+  const channels = color.match(/^rgba\(([^)]+)\)$/)?.[1]?.split(",");
+  const [r, g, b, a] = (channels ?? []).map((part) => Number(part.trim()));
+  if (r === undefined || g === undefined || b === undefined || !(a && a <= 1)) {
+    throw new Error(`Invalid color: ${color}`);
+  }
+  const ground = parseHex(groundHex);
+  const mix = (over: number, under: number) =>
+    Math.round(over * a + under * (1 - a))
+      .toString(16)
+      .padStart(2, "0")
+      .toUpperCase();
+  return `#${mix(r, ground.r)}${mix(g, ground.g)}${mix(b, ground.b)}`;
+}
+
 function channelLuminance(c: number): number {
   const s = c / 255;
   return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;

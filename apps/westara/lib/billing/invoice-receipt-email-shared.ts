@@ -358,7 +358,7 @@ function factsTableHtml(facts: readonly Fact[]): string {
 }
 
 function textLinkHtml(href: string, label: string): string {
-  return `<a href="${escapeEmailAttr(href)}" target="_blank" style="color:${WESTARA_EMAIL_LAYOUT.navy};font-family:${WESTARA_EMAIL_LAYOUT.fontFamily};font-size:14px;font-weight:600;text-decoration:underline;">${escapeEmailHtml(label)}</a>`;
+  return `<a href="${escapeEmailAttr(href)}" target="_blank" style="color:${WESTARA_EMAIL_LAYOUT.link};font-family:${WESTARA_EMAIL_LAYOUT.fontFamily};font-size:14px;font-weight:600;text-decoration:underline;">${escapeEmailHtml(label)}</a>`;
 }
 
 /** Stripe invoice links only. Anything else is treated as missing. */

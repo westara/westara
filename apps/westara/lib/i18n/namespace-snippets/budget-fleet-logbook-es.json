@@ -3551,6 +3551,25 @@
       "pdfFailed": "Fallo al exportar el PDF",
       "csvExported": "Cuentas exportadas",
       "csvExportedDescription": "{count} cuentas"
+    },
+    "balance": {
+      "unknown": "Desconocido",
+      "enter": "Introducir saldo",
+      "enterFor": "Introducir saldo: {name}",
+      "save": "Guardar saldo",
+      "saveFailed": "El saldo no se ha guardado. Inténtelo de nuevo.",
+      "later": "Introducir más tarde",
+      "fieldToday": "Saldo de hoy, {date}",
+      "fieldOn": "Saldo a {date}",
+      "sheetTitle": "¿Cuánto hay hoy en la cuenta?",
+      "sheetHint": "Introduzca el saldo y Westara conocerá también su patrimonio.",
+      "invalid": "Introduzca un importe, por ejemplo 1250",
+      "wealthLabel": "Su patrimonio",
+      "wealthUnknown": "Aún desconocido",
+      "wealthUnknownBody": "{count, plural, one {Hay un movimiento, falta el saldo de la cuenta} other {Hay # movimientos, falta el saldo de la cuenta}}",
+      "wealthWithout": "{count, plural, one {Sin {name}, falta su saldo} other {Sin # cuentas, falta su saldo}}",
+      "rowMeta": "{count, plural, one {# movimiento, {date}} other {# movimientos hasta el {date}}}",
+      "asOf": "{count, plural, one {# cuenta, a {date}} other {# cuentas, a {date}}}"
     }
   },
   "bankCsv": {
@@ -3638,10 +3657,10 @@
     "supportedFormatsLink": "Formatos admitidos",
     "supportedFormatsAria": "Formatos de extracto bancario admitidos",
     "uploadAria": "Subir extracto bancario",
-    "dragDropHint": "Arrastre aquí una exportación bancaria · máx. 500 filas",
+    "dragDropHint": "Arrastre aquí una exportación bancaria",
     "dropzoneTitle": "Suelte el archivo aquí",
     "dropzoneSubtitle": "Detectamos el formato automáticamente",
-    "dropzoneFormatLine": "CSV o CAMT · hasta 500 filas",
+    "dropzoneFormatLine": "CSV o CAMT · hasta {max} filas",
     "dropzoneLoading": "Analizando…",
     "parseErrorTitle": "No se pudo leer el archivo",
     "chooseCsv": "Elegir archivo",
@@ -3687,7 +3706,10 @@
         "amount": "Sin importe",
         "duplicate": "Duplicado",
         "openBanking": "Open Banking",
-        "visibleRow": "Ya existe · mismo día e importe"
+        "visibleRow": "Ya existe · mismo día e importe",
+        "duplicateMatched": "Ya guardada · {date}, {amount}",
+        "openBankingMatched": "Open Banking · {date}, {amount}",
+        "visibleRowMatched": "Ya guardada · {date}, {amount}"
       }
     },
     "merge": {
@@ -3804,7 +3826,8 @@
       "softSkipCount": "{count, plural, one {# de ellas se omite: ya existe un movimiento con el mismo día e importe} other {# de ellas se omiten: ya existe un movimiento con el mismo día e importe}}",
       "linkCount": "{count, plural, one {# movimiento existente se vinculará al extracto} other {# movimientos existentes se vincularán al extracto}}",
       "crossAccountWarning": "{count, plural, one {Es posible que # línea ya exista en {account} (misma fecha, importe y concepto)} other {Es posible que # líneas ya existan en {account} (misma fecha, importe y concepto)}}",
-      "crossAccountMeHint": "En esta vista no se comprueban las cuentas de otros miembros del hogar"
+      "crossAccountMeHint": "En esta vista no se comprueban las cuentas de otros miembros del hogar",
+      "takesBalance": "Westara incorpora el saldo al guardar."
     },
     "captainsAdvice": "Consejo",
     "chartSpent": "Gastado",
@@ -3820,7 +3843,8 @@
       "readingCsv": "Leyendo el archivo…",
       "parsing": "Analizando…",
       "processingInBrowser": "Procesando en el navegador…",
-      "refiningGrok": "Afinando categorías con Grok…"
+      "refiningGrok": "Afinando categorías con Grok…",
+      "openingPreview": "Abriendo vista previa de importación…"
     },
     "camt": {
       "corruptedFile": "No se pudo leer el archivo CAMT. El archivo o el XML pueden estar dañados.",
@@ -3877,7 +3901,9 @@
       "openingLabel": "Saldo inicial",
       "closingLabel": "Saldo de cierre",
       "manualBalancesHint": "Opcional — introduzca ambos para la misma comprobación cuando el archivo no traiga saldos. Nunca bloquea el guardado.",
-      "gapPlainLine": "Extracto {period}: descuadre de {delta} — saldo inicial + operaciones ≠ cierre"
+      "gapPlainLine": "Extracto {period}: descuadre de {delta} — saldo inicial + operaciones ≠ cierre",
+      "printedLabel": "Saldo según el banco",
+      "printedOn": "a {date}"
     },
     "habit": {
       "neverImported": "Importe un extracto bancario para mantener Real al día — cualquier formato admitido",
@@ -3910,7 +3936,101 @@
     },
     "insightsToggle": "Análisis",
     "insightsToggleAria": "Mostrar u ocultar gráficos y notas de IA",
-    "insightsSummary": "Gráficos y notas de IA"
+    "insightsSummary": "Gráficos y notas de IA",
+    "readProblem": {
+      "empty": {
+        "title": "Este archivo está vacío",
+        "body": "Descargue de nuevo las operaciones en su banco."
+      },
+      "no_table": {
+        "title": "En este archivo no hay una lista de operaciones",
+        "body": "Westara necesita una línea con los nombres de las columnas, por ejemplo fecha, beneficiario e importe. Suele ayudar elegir «CSV» o «CAMT» en lugar de «Excel» en su banco."
+      },
+      "no_amount": {
+        "title": "En este archivo falta la columna del importe",
+        "body": "Westara ha encontrado la fecha, pero ningún importe. Suele ayudar elegir «CSV» o «CAMT» en lugar de «Excel» en su banco."
+      },
+      "no_date": {
+        "title": "En este archivo falta la fecha",
+        "body": "Westara ha encontrado el importe, pero ninguna fecha legible. Suele ayudar elegir «CSV» o «CAMT» en lugar de «Excel» en su banco."
+      },
+      "no_rows": {
+        "title": "En este archivo no hay operaciones",
+        "body": "El archivo se puede leer, pero está vacío. Elija un periodo más largo en su banco."
+      },
+      "no_amount_values": {
+        "title": "Los importes de este archivo no se pueden leer",
+        "body": "La columna está, pero Westara no reconoce ningún importe en ella. Infórmenos del formato para que lo revisemos."
+      },
+      "corrupted": {
+        "title": "Este archivo está dañado",
+        "body": "Descárguelo de nuevo en su banco e inténtelo otra vez."
+      },
+      "broker_file": {
+        "title": "Son operaciones de valores",
+        "body": "Esta importación es para su cuenta bancaria. Importe este archivo en las operaciones de valores."
+      },
+      "wrong_type": {
+        "title": "Westara no puede leer este tipo de archivo",
+        "body": "Elija «CSV» o «CAMT» en lugar de PDF o Excel en su banco."
+      },
+      "chooseOther": "Elegir otro archivo",
+      "reportTitle": "Informar del formato",
+      "reportHint": "Solo los nombres de las columnas, sin operaciones",
+      "reportBody": "Westara no puede leer el archivo de mi banco.\n\nMi banco: \nNombres de las columnas: {columns}"
+    },
+    "fileGuide": {
+      "title": "Cómo obtener el archivo correcto",
+      "hint": "En tres pasos",
+      "step1": "Abra las operaciones de su cuenta en la banca en línea.",
+      "step2": "Expórtelas como CSV o CAMT, no como PDF ni Excel.",
+      "step3": "Elija el archivo aquí. No tiene que cambiar nada en él.",
+      "banks": "Westara reconoce: {banks}.",
+      "other": "Otros bancos también sirven si el archivo tiene columnas de fecha, beneficiario e importe."
+    },
+    "leftOut": {
+      "unread": "Sin importe legible, no incluidas: {count}",
+      "pending": "Solo anunciadas por el banco, no incluidas: {count}",
+      "otherList": "De una segunda lista de operaciones, no incluidas: {count}. Exporte esa lista como archivo aparte."
+    },
+    "saved": {
+      "title": "{count, plural, one {# movimiento guardado} other {# movimientos guardados}}",
+      "titleNone": "No hay movimientos nuevos",
+      "titleFailed": "No se ha guardado nada",
+      "titleBalance": "Saldo guardado",
+      "range": "{account}, del {from} al {to}",
+      "balanceOn": "Saldo a {date}",
+      "fromBankFile": "Tomado de su archivo de {bank}",
+      "fromFile": "Tomado de su archivo",
+      "change": "Cambiar",
+      "cancel": "Cancelar",
+      "entered": "Introducido por usted",
+      "kept": "Se mantiene",
+      "keptOlder": "{days, plural, one {Se mantiene. Su archivo es de un día antes.} other {Se mantiene. Su archivo es de # días antes.}}",
+      "keptSame": "Coincide con su archivo",
+      "keptOther": "Se mantiene. En su archivo figuran {amount}.",
+      "keptComputed": "Calculado a partir de su saldo a {date} y los movimientos posteriores",
+      "negative": "Resta en su patrimonio",
+      "restore": "Volver a {amount} de {date}",
+      "askBody": "Su archivo no incluye ningún saldo. Introdúzcalo y Westara conocerá también su patrimonio.",
+      "failedLabel": "Saldo",
+      "failedTitle": "No guardado",
+      "failedBody": "{count, plural, one {Su movimiento está guardado. Solo falta el saldo.} other {Sus # movimientos están guardados. Solo falta el saldo.}}",
+      "retry": "Intentar de nuevo",
+      "savedHeading": "Guardado",
+      "bookings": "{count, plural, one {# movimiento} other {# movimientos}}",
+      "categorized": "Con categoría asignada",
+      "categorizedOf": "{done} de {total}",
+      "replaced": "{count, plural, one {# movimiento importado antes, sustituido} other {# movimientos importados antes, sustituidos}}",
+      "linked": "{count, plural, one {Vinculado a un movimiento existente} other {Vinculados a # movimientos existentes}}",
+      "toOverview": "Ir al resumen",
+      "viewBookings": "Ver movimientos",
+      "recurring": "Pagos periódicos",
+      "recurringConfirm": "Los confirma en el resumen",
+      "recurringFound": "{count, plural, one {# encontrado} other {# encontrados}}",
+      "recurringNone": "Aún ninguno",
+      "recurringNeeds": "Westara necesita apuntes de al menos 3 meses"
+    }
   },
   "logbook": {
     "toolbar": {

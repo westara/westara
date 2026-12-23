@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-
 import { ReportsExportHost } from "@/components/captain/reports/reports-export-host";
 import { ReportsPlanGate } from "@/components/captain/reports/reports-plan-gate";
 import { YearEndAumPageClient } from "@/components/captain/year-end-aum-page-client";
@@ -10,6 +9,7 @@ import {
   getCaptainPlanEyebrowLabel,
 } from "@/lib/captain/core/page-plan-eyebrow";
 import { getCaptainProfile } from "@/lib/captain/profile";
+import { resolveCaptainDisplayName } from "@/lib/captain/profile/user-display";
 import {
   getLivePortfolioSnapshot,
   getYearEndAumReport,
@@ -56,7 +56,10 @@ export default async function YearEndAumReportPage({
     getCaptainPlanEyebrowLabel(userId),
   ]);
 
-  const captainName = session.user?.name ?? session.user?.email ?? "You";
+  const captainName = resolveCaptainDisplayName({
+    displayName: session.user?.name,
+    email: session.user?.email ?? "",
+  });
 
   return (
     <ReportsExportHost

@@ -35,6 +35,7 @@ import {
   LOGBOOK_NAME_MAX_LENGTH,
   type LogbookFormValues,
   normalizeLedgerSubmitValues,
+  parseLogbookQuantity,
 } from "@/lib/captain/reports/logbook-form-shared";
 import { cn } from "@/lib/utils";
 import { LogbookTransactionAssignmentSection } from "./logbook-transaction-assignment-section";
@@ -266,7 +267,12 @@ export function LogbookTransactionFormFields(
                   isCashAccountType(selectedAccountType) &&
                   values.transactionType === "opening_balance"
                 }
-                maxFractionDigits={8}
+                parseValue={(value) =>
+                  parseLogbookQuantity(value, selectedAccountType)
+                }
+                maxFractionDigits={
+                  isFiatLedgerAccountType(selectedAccountType) ? 2 : 8
+                }
                 trimTrailingZeros
                 grouping={false}
                 disabled={saving}

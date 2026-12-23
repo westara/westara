@@ -692,43 +692,18 @@ export type BankCsvAnalyzeRequest = {
   importAccountId?: string | null;
 };
 
-export const BANK_CSV_FORMAT_GUIDE: {
-  format: BankCsvFormat;
-  hint: string;
-}[] = [
-  {
-    format: "revolut",
-    hint: "Export → Statements → CSV (Completed Date, Description, Amount)",
-  },
-  {
-    format: "n26",
-    hint: "Settings → Export → CSV (Date, Payee, Amount EUR)",
-  },
-  {
-    format: "wise",
-    hint: "Activity → Export CSV (Date, Description, Amount, Direction)",
-  },
-  {
-    format: "commerzbank",
-    hint: "Kontoauszug → CSV (;) with Buchungstag, Buchungstext, Betrag — or preferred CAMT.052/053 (ZIP/XML) when available",
-  },
-  {
-    format: "sparkasse",
-    hint: "Umsätze exportieren — CSV (Datum, Verwendungszweck, Betrag ;) · CAMT.052/053 (ZIP/XML) strongly advised for full structured data",
-  },
-  {
-    format: "volksbank",
-    hint: "VR/Volksbank Umsätze — CSV (Buchungstag, Name Zahlungsbeteiligter, Betrag ;) · CAMT.052/053 (ZIP/XML) primary/recommended in most VR online banking",
-  },
-  {
-    format: "camt052",
-    hint: "Recommended for German banks — CAMT.052 (intraday) or CAMT.053 (full statement); upload .xml or .zip for ISO 20022 counterpart + remittance and clean dates",
-  },
-  {
-    format: "generic",
-    hint: "Any bank export with date, description/merchant, amount columns",
-  },
-];
+/** Banks whose CSV layout is read by name, in the order the guide lists them. */
+export const BANK_CSV_RECOGNISED_BANKS = [
+  "sparkasse",
+  "volksbank",
+  "commerzbank",
+  "dkb",
+  "ing",
+  "comdirect",
+  "n26",
+  "revolut",
+  "wise",
+] as const satisfies readonly BankCsvFormat[];
 
 export const SAMPLE_BANK_CSV = `date,description,amount,currency
 2026-03-01,REWE Markt,-84.32,EUR

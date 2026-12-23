@@ -196,6 +196,9 @@ export default async function RootLayout({
       {...(shell.sidebarCollapsed
         ? { "data-captain-sidebar-collapsed": shell.sidebarCollapsed }
         : {})}
+      {...(deploymentRuntime.mode === "sovereign"
+        ? { "data-captain-deployment": "sovereign" }
+        : {})}
       style={{ colorScheme: shell.themeClass }}
     >
       <head>

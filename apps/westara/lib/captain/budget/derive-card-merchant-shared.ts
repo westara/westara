@@ -42,6 +42,10 @@ const CARD_MARKER_PATTERN = /\b(?:ECTL|ELV|Ortszeit|Kartenzahlung|girocard)\b/i;
 /** `SUMUP *CAFE` / `Payone *Shop`. */
 const RAIL_STAR_PATTERN = /^(.+?)\s*\*\s*(.+)$/;
 
+/** `SUMUP .TRAUBENGLUECK` / `PAYPAL-.ESPRESSO 30SEC` / `PAYPAL .SHOP`. */
+const RAIL_DOT_PREFIX_PATTERN =
+  /^(?:sumup|paypal|zettle|izettle|sq|square|payone|adyen|stripe|concardis|nexi|worldline)\s*(?:[-–—]?\.|\*)\s*(.+)$/i;
+
 /** Brands that should keep a fixed casing after ALL-CAPS cleanup. */
 const BRAND_CASING: Readonly<Record<string, string>> = {
   rewe: "REWE",
@@ -113,15 +117,24 @@ function hasCardRemittancePattern(remittance: string): boolean {
 }
 
 function shopFromRailStar(name: string): string | null {
-  const match = RAIL_STAR_PATTERN.exec(name);
-  if (!match) return null;
-  const rail = match[1]?.trim() ?? "";
-  const shop = match[2]?.trim() ?? "";
-  if (!shop || shop.length < 2) return null;
-  if (!matchCardPaymentProcessor(rail) && !/\bsumup\b/i.test(rail)) {
-    return null;
+  const star = RAIL_STAR_PATTERN.exec(name);
+  if (star) {
+    const rail = star[1]?.trim() ?? "";
+    const shop = star[2]?.trim() ?? "";
+    if (
+      shop.length >= 2 &&
+      (matchCardPaymentProcessor(rail) ||
+        /\b(?:sumup|paypal|zettle|izettle|sq|square)\b/i.test(rail))
+    ) {
+      return shop;
+    }
   }
-  return shop;
+  const dot = RAIL_DOT_PREFIX_PATTERN.exec(name);
+  if (dot) {
+    const shop = dot[1]?.trim() ?? "";
+    if (shop.length >= 2) return shop;
+  }
+  return null;
 }
 
 /**
@@ -316,9 +329,10 @@ export function deriveCardMerchant(
 
   const rawMerchant = extractCardMerchantFromRemittance(remittance);
   if (!rawMerchant) return null;
-  if (matchCardPaymentProcessor(rawMerchant)) return null;
+  const unwrapped = shopFromRailStar(rawMerchant) ?? rawMerchant;
+  if (matchCardPaymentProcessor(unwrapped)) return null;
 
-  const readable = toReadableMerchantCase(rawMerchant);
+  const readable = toReadableMerchantCase(unwrapped);
   if (!readable || readable.length < 2) return null;
   if (readable.toLowerCase() === counterpart.toLowerCase()) return null;
   return readable;

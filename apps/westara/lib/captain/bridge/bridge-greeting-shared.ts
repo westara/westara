@@ -11,6 +11,7 @@ import {
   isAutoWrittenHouseholdName,
   ONBOARDING_HOUSEHOLD_NAME_DEFAULTS,
 } from "@/lib/captain/core/household-name-shared";
+import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
 import {
   DEFAULT_CAPTAIN_TIMEZONE,
   isValidIanaTimezone,
@@ -119,7 +120,7 @@ export function bridgePageGreeting(input: {
     title: composeBridgeGreeting({
       timeZone: input.timeZone,
       now,
-      givenName: householdGivenName(input.displayName),
+      givenName: householdGivenName(givenDisplayName(input.displayName)),
       phrases: {
         morning: input.copy.greetingMorning,
         day: input.copy.greetingDay,

@@ -158,7 +158,7 @@ export function OpsTestCaptainProvisionPanel() {
           <CardDescription>
             Create or refresh a tenant account with a complimentary household
             for beta testing. Sets a password, verifies email, skips onboarding
-            by default, and grants Pro or Family without Stripe.
+            by default, and grants Solo or Family without Stripe.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -253,7 +253,7 @@ export function OpsTestCaptainProvisionPanel() {
                 value={plan}
                 onChange={setPlan}
                 options={PLAN_OPTIONS}
-                className="w-full sm:w-auto"
+                className="w-full sm:w-auto sm:min-w-[14rem]"
               />
             </div>
 

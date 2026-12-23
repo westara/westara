@@ -426,7 +426,7 @@ const FONT = WESTARA_EMAIL_LAYOUT.fontFamily;
 function stepsTableHtml(steps: WelcomeCopy["steps"]): string {
   const rows = steps
     .map((step, index) => {
-      const number = `<td valign="top" style="padding:0 12px 12px 0;width:20px;font-family:${FONT};font-size:15px;line-height:1.65;font-weight:600;color:${WESTARA_EMAIL_LAYOUT.navy};">${index + 1}</td>`;
+      const number = `<td valign="top" style="padding:0 12px 12px 0;width:20px;font-family:${FONT};font-size:15px;line-height:1.65;font-weight:600;color:${WESTARA_EMAIL_LAYOUT.headline};">${index + 1}</td>`;
       const body = `<td valign="top" style="padding:0 0 12px 0;font-family:${FONT};font-size:15px;line-height:1.65;color:${WESTARA_EMAIL_LAYOUT.ink};"><b>${escapeEmailHtml(step.title)}</b> ${escapeEmailHtml(step.text)}</td>`;
       return `<tr>${number}${body}</tr>`;
     })
@@ -435,7 +435,7 @@ function stepsTableHtml(steps: WelcomeCopy["steps"]): string {
 }
 
 function trialBoxHtml(label: string, text: string): string {
-  return `<div style="margin:8px 0 8px 0;padding:14px 16px;background:#F8F5EE;border-radius:8px;font-family:${FONT};font-size:14px;line-height:1.55;color:${WESTARA_EMAIL_LAYOUT.ink};"><b style="color:${WESTARA_EMAIL_LAYOUT.navy};">${escapeEmailHtml(label)}</b> ${escapeEmailHtml(text)}</div>`;
+  return `<div class="wst-panel" style="margin:8px 0 20px 0;${WESTARA_EMAIL_STYLE.panel}"><b>${escapeEmailHtml(label)}</b> ${escapeEmailHtml(text)}</div>`;
 }
 
 export function buildWelcomeE0Email(input: {

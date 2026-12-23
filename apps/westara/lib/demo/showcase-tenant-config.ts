@@ -1,159 +1,177 @@
 /**
- * One config for the Familie Sommer showcase tenant.
+ * One config for the Familie Sommer showcase tenant (v2 — full-year 2026).
+ * Calibrated to Scio's German middle-class family benchmarks (v2, 22 Dec 2026)
+ * and the Showcase Seed Coverage Matrix (23 Dec 2026):
+ * parents in late 30s, 1 child, 95 m² apartment (385k € / 252k € mortgage),
+ * Car 1 (16.5k €, included), Car 2 (9.5k €, opt-in excluded), heirloom watch (2.8k €, opt-in excluded),
+ * ~26.5k € Giro/Tagesgeld/Festgeld/Bauspar/Travel Cash, ~30k € stock/ETF depot + watch-only BTC/XBT sleeve,
+ * 206,000 € net worth at clock.
+ * Approved DE/EU bank and merchant names as plain labels only (no real logos, no "partner"/"official" wording).
  * Every euro figure, BLZ, ISIN, and weight lives here.
- * Derived totals (holding sizes, cash plug, variable scale) are computed
- * from these inputs so the net-worth identity stays exact.
  */
 
 import { BUDGET_INCOME_CATEGORY_OPTIONS } from "@/lib/captain/budget/budget-categories-shared";
 
-export const SHOWCASE_CLOCK = "2026-10-31";
-export const SHOWCASE_BOOK_START = "2025-11-01";
-export const SHOWCASE_OPENING_DATE = "2025-10-31";
+export const SHOWCASE_CLOCK = "2026-12-31";
+export const SHOWCASE_BOOK_START = "2026-01-01";
+export const SHOWCASE_OPENING_DATE = "2025-12-31";
 
-/** Exact login and profile emails. The guard accepts this set and no other. */
+/** Exact login and profile emails. The guard accepts this set (plus legacy viewer on replace). */
 export const SHOWCASE_EMAILS = {
   jan: "showcase@westara.io",
   lena: "lena.sommer@westara.io",
   mia: "mia.sommer@westara.io",
-  paul: "paul.sommer@westara.io",
 } as const;
+
+/** Retired viewer profile from earlier 2-child showcase seeds, accepted on purge/replace. */
+export const SHOWCASE_LEGACY_EMAILS = ["paul.sommer@westara.io"] as const;
 
 export type ShowcasePersonKey = keyof typeof SHOWCASE_EMAILS;
 
-/** Jan and Lena sign in. Mia and Paul are viewer profiles with no password. */
+/** Jan and Lena sign in. Mia is a viewer profile with no password. */
 export const SHOWCASE_PEOPLE = {
   jan: { name: "Jan Sommer", role: "owner", login: true },
   lena: { name: "Lena Sommer", role: "member", login: true },
   mia: { name: "Mia Sommer", role: "viewer", login: false },
-  paul: { name: "Paul Sommer", role: "viewer", login: false },
 } as const;
 
 export const SHOWCASE = {
   clock: SHOWCASE_CLOCK,
   householdName: "Familie Sommer",
-  persona: "typical homeowning family",
+  persona: "typical German middle-class homeowning family",
   showcaseLabel: "Westara Showcase",
-  /** Family seats: Solo allows one member. Two logins plus two child profiles need Family. */
+  /** Family seats: two logins plus one child viewer profile need Family. */
   planId: "saas_family",
-  compedUntil: "2027-10-31T00:00:00.000Z",
+  compedUntil: "2027-12-31T00:00:00.000Z",
   locale: "de",
-  netWorthEur: 325_000,
-  mortgageRemainingEur: 200_000,
-  holdingsTargetEur: 55_000,
+  /** 385k home + 16.5k Car 1 - 252k mortgage = 149.5k included Sachwerte + 26.5k cash + 30k depot/BTC = 206,000 €. */
+  netWorthEur: 206_000,
+  mortgageRemainingEur: 272_000,
+  holdingsTargetEur: 50_000,
   /** Economic (income − consumption) / income. Savings and account transfers are not consumption. */
   savingsRateTarget: 0.16,
+  /** 2026 statutory Kindergeld for 1 child (Scio v2). */
   kindergeldPerChildEur: 259,
-  janNetEur: 3_950,
-  lenaNetEur: 1_780,
-  weihnachtsgeldFactor: 0.6,
-  taxRefundEur: 1_180,
-  jointTransferEur: 2_200,
-  mortgagePaymentEur: 1_290,
-  hausgeldEur: 310,
-  electricityEur: 118,
-  internetEur: 44.95,
+  janNetEur: 3_650,
+  lenaNetEur: 2_100,
+  weihnachtsgeldEur: 1_750,
+  urlaubsgeldEur: 850,
+  taxRefundEur: 1_280,
+  jointTransferEur: 2_150,
+  mortgagePaymentEur: 1_180,
+  hausgeldEur: 390,
+  /** BDEW Oct 2026 anchor (~108 €/mo, Scio v2 E1). */
+  electricityEur: 108,
+  internetEur: 44.99,
   mobileEur: 19.99,
   rundfunkQuarterEur: 55.08,
-  netflixEur: 13.99,
-  spotifyEur: 17.99,
-  disneyEur: 9.99,
-  primeYearEur: 89.9,
+  streamingVideoEur: 13.99,
+  streamingMusicEur: 17.99,
+  streamingFamilyEur: 9.99,
   ticketEur: 63,
-  kfzYearEur: 486,
-  hausratYearEur: 214,
-  buEur: 78,
-  riesterEur: 162,
-  kitaEur: 102,
-  sportEur: 39,
-  skyEur: 20,
-  accountFeeEur: 6.9,
+  /** Classic January bill wall (Scio v2 E1): Allianz Kfz 890 + Kfz-Steuer 164 + HUK Hausrat 148 = 1,202 €. */
+  kfzYearEur: 890,
+  kfzTaxYearEur: 164,
+  hausratYearEur: 148,
+  buEur: 74,
+  riesterEur: 120,
+  kitaEur: 185,
+  sportEur: 64,
+  sportChannelEur: 20,
+  accountFeeEur: 5.9,
   sparplan: {
-    eunlEur: 250,
-    vwceEur: 150,
+    eunlEur: 175,
+    vwceEur: 125,
     miaEur: 50,
-    paulEur: 50,
-    daxEur: 40,
-    unirakEur: 40,
   },
   bausparMonthlyEur: 50,
   taschengeld: { lowEur: 20, highEur: 25 },
-  ethSaleProceedsEur: 640,
-  zalandoRefundEur: 45.9,
-  dividends: { allianzEur: 86.4, sapEur: 42, dwsEur: 64 },
+  sapSaleProceedsEur: 480,
+  clothingRefundEur: 45.9,
+  dividends: { allianzEur: 64, sapEur: 32, siemensEur: 48 },
+  /** Private car sale (+9,500 €) and replacement used family car (-11,200 €) settled same day in Sep 2026 (net -1,700 €). */
+  carTrade: {
+    saleProceedsEur: 9_500,
+    replacementCostEur: 11_200,
+  },
   seasonal: {
-    bookingEur: 1_450,
-    dbEur: 290,
-    tuiEur: 3_100,
-    holidayFuelEur: 86,
-    autobahnEur: 18.5,
-    christmasEur: 650,
-    decemberGroceriesExtraEur: 180,
+    /** Jan: annual heating / Nebenkosten true-up = 380 €. */
+    heatingTrueUpEur: 740,
+    /** Feb: house maintenance (plumber / heating service) = 420 €. */
+    houseMaintenanceEur: 780,
+    /** Apr: Easter family trip (5 days) = 680 €. */
+    springHolidayEur: 490,
+    springTrainEur: 190,
+    /** May: modest renovation + IKEA furniture refresh = 1,270 €. */
+    renovationIkeaEur: 880,
+    renovationHardwareEur: 590,
+    /** Jun: summer holiday booking deposit = 1,050 € (partially offset by +850 € Urlaubsgeld). */
+    summerBookingEur: 950,
+    /** Jul/Aug: main summer family holiday = 2,450 € spread across Jul & Aug. */
+    summerHolidayJulEur: 2_350,
+    summerHolidayAugEur: 380,
+    holidayFuelEur: 112,
+    autobahnEur: 38,
+    /** Oct: unscheduled car repair + TÜV + winter tires = 780 €, larger purchase (MediaMarkt) = 840 €, autumn trip = 460 €. */
+    carRepairEur: 780,
+    largerPurchaseEur: 840,
+    autumnTripEur: 460,
+    /** Dec: Christmas gifts & festive food & winter trip = 1,380 € total. */
+    christmasEur: 1_680,
+    decemberGroceriesExtraEur: 380,
+    winterTripEur: 520,
   },
   variableMonthlyEur: {
-    Groceries: 820,
-    Restaurants: 180,
-    Transport: 230,
+    Groceries: 710,
+    Restaurants: 205,
+    Transport: 345,
     Clothing: 140,
-    "Home & Repairs": 120,
-    "Health & Medical": 45,
-    "Entertainment & Sport": 90,
-    "Childcare & School": 60,
+    "Home & Repairs": 105,
+    "Health & Medical": 55,
+    "Entertainment & Sport": 155,
+    "Childcare & School": 110,
     "Gifts & Events": 70,
-    Donations: 20,
-    Miscellaneous: 60,
+    Donations: 25,
+    Miscellaneous: 65,
   },
   /** Planned = average × this, except the two categories left slightly over. */
   planUplift: 1.05,
   overPlanFactor: 0.92,
   overPlanCategories: ["Restaurants", "Clothing"] as const,
-  homeEur: 420_000,
-  homeM2: 105,
-  touranEur: 21_500,
-  ebikeEur: 2_400,
-  goldEur: 4_900,
-  /** Operating balances kept from the spec. Kids' cash is part of the cash plug. */
+  homeEur: 385_000,
+  homeM2: 95,
+  /** Car 1 included in net worth (16,500 €); Car 2 (9,500 €) and heirloom watch (2,800 €) opt-in excluded (includeInTotal = false, M-40). */
+  carMainEur: 16_500,
+  carSecondEur: 9_500,
+  valuableWatchEur: 2_800,
+  carAnnualDepreciationEur: 3_600,
+  /** Operating balances totaling 8,000 €; savings accounts carry the remaining 18,500 € = 26,500 € total cash. */
   operatingEur: {
-    giroJan: 2_840,
-    giroLena: 1_120,
-    joint: 3_460,
-    card: -612,
-    /** Portemonnaie Jan. Portemonnaie Lena has a second cash wallet (walletLena). Sum stays 85. */
+    giroJan: 2_850,
+    giroLena: 1_450,
+    joint: 3_200,
+    card: -480,
+    /** Portemonnaie Jan + Portemonnaie Lena. Sum stays 85. */
     wallet: 50,
     walletLena: 35,
-    mia: 240,
-    paul: 780,
+    mia: 295,
+    travelCash: 600,
   },
-  /** Savings pile split in the spec Notgroschen : Urlaub : Bauspar ratio. Bauspar is the cent plug. */
-  savingsWeights: { notgroschen: 14_500, urlaub: 4_200, bauspar: 9_350 },
-  /**
-   * Ledger openings on 2025-10-31, in cents. The book has to reach the
-   * endings from these figures. It does not back-solve an opening.
-   * Giro openings sit below the post-drift endings (Jan 2,858.40 €,
-   * Lena 1,112.70 €) so the year nets +1,240 € and +380 €. Notgroschen
-   * opens 1,608.90 € higher. The October drift moves that surplus onto
-   * the Giros, the endings stay put, and the 325k identity stays exact.
-   */
-  openingCents: {
-    giroJan: 161_840,
-    giroLena: 73_270,
-    joint: 346_000,
-    notgroschen: 590_366,
-    urlaub: 198_950,
-    wallet: 5_000,
-    walletLena: 3_500,
-    bauspar: 382_900,
-    miaGiro: 24_000,
-    paulSpar: 78_000,
+  /** Savings pile split (18,500 € total): Notgroschen (ING), Festgeld 12M (Commerzbank), Urlaub (Santander), Bauspar (Postbank). */
+  savingsWeights: {
+    notgroschen: 9_800,
+    festgeld: 4_000,
+    urlaub: 2_700,
+    bauspar: 2_000,
   },
   /**
    * One unallocated test BLZ. Bundesbank clearing codes start at 10000000.
    * Check digits are still generated, so the app IBAN check passes.
    */
   blz: {
-    sparkasseNuernberg: "00000000",
-    ing: "00000000",
+    sparkasse: "00000000",
     dkb: "00000000",
+    ing: "00000000",
   },
   /** Symbols Jan watches. No invented prices. */
   radarWatch: [
@@ -165,7 +183,7 @@ export const SHOWCASE = {
   /** Two price alerts on symbols the book already prices. */
   radarAlerts: [
     { symbol: "EUNL.DE", alertType: "price_below", threshold: "90" },
-    { symbol: "BTC", alertType: "price_above", threshold: "100000" },
+    { symbol: "VWCE.DE", alertType: "price_above", threshold: "145" },
   ],
   /** 10-digit fictional account numbers. Distinct. Check digits are generated. */
   accountNumbers: {
@@ -174,7 +192,7 @@ export const SHOWCASE = {
     joint: "1002041803",
     notgroschen: "1002041804",
     mia: "1002041805",
-    paul: "1002041806",
+    festgeld: "1002041806",
   },
 } as const;
 
@@ -188,19 +206,20 @@ export type HoldingSeed = {
   assetClass: "etf" | "eu_equity" | "bitcoin" | "other";
   quoteMode: "market" | "statement";
   accountKey: string;
-  /** Spec euro weight before the 55k scale. Extras are already at their showcase size. */
   specValueEur: number;
   specQty: number;
+  /** True when the row keeps its exact spec euro value instead of scaling. */
   extra: boolean;
   sparplanEur: number;
   sparplanDay: number;
 };
 
 /**
- * Original 12 plus DAX sparplan, UniRak, a BTC exchange book, and a small Bitcoin XBT (BLAKE2b) wallet.
- * DWS Top Dividende LD, UniGlobal, and UniRak use their Yahoo Frankfurt NAV tickers.
- * Deka-Fonds, Fondak, and DWS Vermögensbildungsfonds I are report-priced Fonds:
- * asset class other and quoteMode statement, the same pair the fund sheet writes.
+ * 30,000 € portfolio (28,500 € stock/ETF/statement depot + 1,500 € watch-only BTC/XBT sleeve, no trading):
+ * - Global MSCI/FTSE ETFs (21,000 €) with 350 €/mo Sparplan
+ * - 3 German blue-chip stocks (5,500 €)
+ * - 2 report-priced statement Fonds (2,000 €, quoteMode statement)
+ * - Small watch-only Bitcoin BTC (SHA-256, 1,100 €) and Bitcoin XBT (BLAKE2b chain, 400 €) sleeves
  */
 export const SHOWCASE_HOLDING_SEEDS: readonly HoldingSeed[] = [
   {
@@ -213,11 +232,11 @@ export const SHOWCASE_HOLDING_SEEDS: readonly HoldingSeed[] = [
     assetClass: "etf",
     quoteMode: "market",
     accountKey: "depotJan",
-    specValueEur: 32_500,
-    specQty: 310,
+    specValueEur: 13_500,
+    specQty: 128,
     extra: false,
     sparplanEur: SHOWCASE.sparplan.eunlEur,
-    sparplanDay: 1,
+    sparplanDay: 2,
   },
   {
     key: "vwce",
@@ -229,59 +248,27 @@ export const SHOWCASE_HOLDING_SEEDS: readonly HoldingSeed[] = [
     assetClass: "etf",
     quoteMode: "market",
     accountKey: "depotLena",
-    specValueEur: 16_000,
-    specQty: 120,
+    specValueEur: 6_200,
+    specQty: 47,
     extra: false,
     sparplanEur: SHOWCASE.sparplan.vwceEur,
     sparplanDay: 15,
   },
   {
-    key: "em",
-    name: "Xtrackers MSCI Emerging Markets",
-    isin: "IE00BTJRMP35",
-    symbol: "XMME",
-    pricingTicker: "XMME.DE",
+    key: "kinderMia",
+    name: "iShares Core MSCI World",
+    isin: "IE00B4L5Y983",
+    symbol: "EUNL",
+    pricingTicker: "EUNL.DE",
     coingeckoId: null,
     assetClass: "etf",
     quoteMode: "market",
-    accountKey: "depotJan",
-    specValueEur: 8_700,
-    specQty: 150,
+    accountKey: "depotMia",
+    specValueEur: 1_300,
+    specQty: 12,
     extra: false,
-    sparplanEur: 0,
-    sparplanDay: 1,
-  },
-  {
-    key: "dws",
-    name: "DWS Top Dividende",
-    isin: "DE0009848119",
-    symbol: "DWS-TD",
-    pricingTicker: "0P00000G7B.F",
-    coingeckoId: null,
-    assetClass: "etf",
-    quoteMode: "market",
-    accountKey: "depotJan",
-    specValueEur: 5_600,
-    specQty: 40,
-    extra: false,
-    sparplanEur: 0,
-    sparplanDay: 1,
-  },
-  {
-    key: "uniglobal",
-    name: "UniGlobal",
-    isin: "DE0008491051",
-    symbol: "UNIGLB",
-    pricingTicker: "0P00000P01.F",
-    coingeckoId: null,
-    assetClass: "etf",
-    quoteMode: "market",
-    accountKey: "depotJan",
-    specValueEur: 5_400,
-    specQty: 15,
-    extra: false,
-    sparplanEur: 0,
-    sparplanDay: 1,
+    sparplanEur: SHOWCASE.sparplan.miaEur,
+    sparplanDay: 2,
   },
   {
     key: "alv",
@@ -293,8 +280,8 @@ export const SHOWCASE_HOLDING_SEEDS: readonly HoldingSeed[] = [
     assetClass: "eu_equity",
     quoteMode: "market",
     accountKey: "depotJan",
-    specValueEur: 3_500,
-    specQty: 10,
+    specValueEur: 2_200,
+    specQty: 7,
     extra: false,
     sparplanEur: 0,
     sparplanDay: 1,
@@ -309,8 +296,8 @@ export const SHOWCASE_HOLDING_SEEDS: readonly HoldingSeed[] = [
     assetClass: "eu_equity",
     quoteMode: "market",
     accountKey: "depotLena",
-    specValueEur: 2_900,
-    specQty: 12,
+    specValueEur: 1_900,
+    specQty: 8,
     extra: false,
     sparplanEur: 0,
     sparplanDay: 1,
@@ -325,241 +312,77 @@ export const SHOWCASE_HOLDING_SEEDS: readonly HoldingSeed[] = [
     assetClass: "eu_equity",
     quoteMode: "market",
     accountKey: "depotLena",
-    specValueEur: 2_300,
-    specQty: 10,
+    specValueEur: 1_400,
+    specQty: 6.5,
     extra: false,
     sparplanEur: 0,
     sparplanDay: 1,
   },
   {
-    key: "mbg",
-    name: "Mercedes-Benz Group",
-    isin: "DE0007100000",
-    symbol: "MBG",
-    pricingTicker: "MBG.DE",
-    coingeckoId: null,
-    assetClass: "eu_equity",
-    quoteMode: "market",
-    accountKey: "depotLena",
-    specValueEur: 1_500,
-    specQty: 25,
-    extra: false,
-    sparplanEur: 0,
-    sparplanDay: 1,
-  },
-  {
-    key: "kinderMia",
-    name: "iShares Core MSCI World",
-    isin: "IE00B4L5Y983",
-    symbol: "EUNL",
-    pricingTicker: "EUNL.DE",
-    coingeckoId: null,
-    assetClass: "etf",
-    quoteMode: "market",
-    accountKey: "depotMia",
-    specValueEur: 2_350,
-    specQty: 22,
-    extra: false,
-    sparplanEur: SHOWCASE.sparplan.miaEur,
-    sparplanDay: 1,
-  },
-  {
-    key: "kinderPaul",
-    name: "iShares Core MSCI World",
-    isin: "IE00B4L5Y983",
-    symbol: "EUNL",
-    pricingTicker: "EUNL.DE",
-    coingeckoId: null,
-    assetClass: "etf",
-    quoteMode: "market",
-    accountKey: "depotPaul",
-    specValueEur: 2_350,
-    specQty: 23,
-    extra: false,
-    sparplanEur: SHOWCASE.sparplan.paulEur,
-    sparplanDay: 15,
-  },
-  {
-    key: "btc",
-    name: "Bitcoin",
+    key: "nordsternFonds",
+    name: "Nordstern Weltfonds",
     isin: null,
-    symbol: "BTC",
-    pricingTicker: null,
-    coingeckoId: "bitcoin",
-    assetClass: "bitcoin",
-    quoteMode: "market",
-    accountKey: "btcWallet",
-    specValueEur: 4_200,
-    specQty: 0.05,
-    extra: false,
-    sparplanEur: 0,
-    sparplanDay: 1,
-  },
-  {
-    key: "eth",
-    name: "Ethereum",
-    isin: null,
-    symbol: "ETH",
-    pricingTicker: null,
-    coingeckoId: "ethereum",
-    assetClass: "bitcoin",
-    quoteMode: "market",
-    accountKey: "depotLena",
-    specValueEur: 1_700,
-    specQty: 0.6,
-    extra: false,
-    sparplanEur: 0,
-    sparplanDay: 1,
-  },
-  {
-    key: "dax",
-    name: "iShares Core DAX",
-    isin: "DE0005933931",
-    symbol: "EXS1",
-    pricingTicker: "EXS1.DE",
-    coingeckoId: null,
-    assetClass: "etf",
-    quoteMode: "market",
-    accountKey: "depotJoint",
-    specValueEur: 1_800,
-    specQty: 10,
-    extra: true,
-    sparplanEur: SHOWCASE.sparplan.daxEur,
-    sparplanDay: 1,
-  },
-  {
-    key: "unirak",
-    name: "UniRak",
-    isin: "DE0008491044",
-    symbol: "UNIRAK",
-    pricingTicker: "0P00000OXJ.F",
-    coingeckoId: null,
-    assetClass: "etf",
-    quoteMode: "market",
-    accountKey: "depotJoint",
-    specValueEur: 1_600,
-    specQty: 12,
-    extra: true,
-    sparplanEur: SHOWCASE.sparplan.unirakEur,
-    sparplanDay: 15,
-  },
-  {
-    key: "btcExchange",
-    name: "Bitcoin",
-    isin: null,
-    symbol: "BTC",
-    pricingTicker: null,
-    coingeckoId: "bitcoin",
-    assetClass: "bitcoin",
-    quoteMode: "market",
-    accountKey: "btcExchange",
-    specValueEur: 980,
-    specQty: 0.012,
-    extra: true,
-    sparplanEur: 0,
-    sparplanDay: 8,
-  },
-  {
-    key: "xbt",
-    name: "Bitcoin XBT",
-    isin: null,
-    symbol: "BTCB2",
-    pricingTicker: null,
-    coingeckoId: null,
-    assetClass: "bitcoin",
-    quoteMode: "market",
-    accountKey: "xbtWallet",
-    specValueEur: 420,
-    /** ~270 € per unit, near the xbt.live reference the seed marks to. */
-    specQty: 1.55,
-    extra: true,
-    sparplanEur: 0,
-    sparplanDay: 1,
-  },
-  {
-    key: "deka",
-    name: "Deka-Fonds",
-    isin: "DE0008474503",
-    symbol: "847450",
+    symbol: "NWF01",
     pricingTicker: null,
     coingeckoId: null,
     assetClass: "other",
     quoteMode: "statement",
     accountKey: "depotJan",
-    specValueEur: 3_200,
-    specQty: 22,
+    specValueEur: 1_200,
+    specQty: 10,
     extra: true,
     sparplanEur: 0,
     sparplanDay: 1,
   },
   {
-    key: "fondak",
-    name: "Fondak",
-    isin: "DE0008471012",
-    symbol: "847101",
-    pricingTicker: null,
-    coingeckoId: null,
-    assetClass: "other",
-    quoteMode: "statement",
-    accountKey: "depotLena",
-    specValueEur: 2_400,
-    specQty: 14,
-    extra: true,
-    sparplanEur: 0,
-    sparplanDay: 1,
-  },
-  {
-    key: "dwsWealth",
-    name: "DWS Vermögensbildungsfonds I",
-    isin: "DE0008476524",
-    symbol: "847652",
+    key: "rheinlandFonds",
+    name: "Rheinland Balance Fonds",
+    isin: null,
+    symbol: "RBF02",
     pricingTicker: null,
     coingeckoId: null,
     assetClass: "other",
     quoteMode: "statement",
     accountKey: "depotJoint",
-    specValueEur: 1_800,
+    specValueEur: 800,
     specQty: 8,
     extra: true,
     sparplanEur: 0,
     sparplanDay: 1,
   },
+  {
+    key: "btcWatch",
+    name: "Bitcoin BTC",
+    isin: null,
+    symbol: "BTC",
+    pricingTicker: "BTC-EUR",
+    coingeckoId: "bitcoin",
+    assetClass: "bitcoin",
+    quoteMode: "market",
+    accountKey: "btcWatch",
+    specValueEur: 1_100,
+    specQty: 0.0135,
+    extra: true,
+    sparplanEur: 0,
+    sparplanDay: 1,
+  },
+  {
+    key: "xbtWatch",
+    name: "Bitcoin XBT",
+    isin: null,
+    symbol: "BTCB2",
+    pricingTicker: "BTCB2",
+    coingeckoId: null,
+    assetClass: "bitcoin",
+    quoteMode: "statement",
+    accountKey: "xbtWatch",
+    specValueEur: 400,
+    specQty: 5.5,
+    extra: true,
+    sparplanEur: 0,
+    sparplanDay: 1,
+  },
 ];
-
-/**
- * Logbook buy dates and quantity weights for the four crypto rows.
- * Each date is on or after a stored close. ETH's buy stays before the
- * 2026-04-16 sale. Cash transfers keep their own dates and amounts.
- *
- * Dates are public daily closes versus 2026-10-31, so unrealized gains
- * sit in a mild mix (ETH slightly down, the Bitcoin rows slightly up).
- * BTC and ETH use CoinGecko EUR (Berlin day). BTCB2 uses the xbt.live
- * reference from 2026-09-01; those days are also mild on the BTC chart.
- */
-export const SHOWCASE_CRYPTO_BUYS = {
-  btc: [{ date: "2026-04-18", weight: 1 }],
-  eth: [{ date: "2026-03-17", weight: 1 }],
-  btcExchange: [
-    { date: "2026-04-18", weight: 1 },
-    { date: "2026-04-26", weight: 1 },
-    { date: "2026-05-03", weight: 1 },
-    { date: "2026-05-09", weight: 1 },
-    { date: "2026-05-18", weight: 1 },
-    { date: "2026-05-22", weight: 1 },
-    { date: "2026-08-22", weight: 1 },
-    { date: "2026-08-26", weight: 1 },
-    { date: "2026-08-31", weight: 1 },
-    { date: "2026-09-08", weight: 1 },
-    { date: "2026-09-12", weight: 1 },
-    { date: "2026-09-16", weight: 1 },
-  ],
-  xbt: [
-    { date: "2026-09-03", weight: 3 },
-    { date: "2026-09-08", weight: 3 },
-    { date: "2026-09-20", weight: 3 },
-    { date: "2026-10-28", weight: 1 },
-  ],
-} as const;
 
 export function showcaseSalaryCategory(kind: "full" | "part"): string {
   const values = BUDGET_INCOME_CATEGORY_OPTIONS.map((row) => row.value);

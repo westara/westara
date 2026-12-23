@@ -12,9 +12,9 @@ import {
 } from "./demo-seed-guard-shared";
 
 const PROD =
-  "postgres://captain_app:secret@ep-misty-silence-asv3urzz.c-4.eu-central-1.aws.neon.tech/neondb";
+  "postgres://captain_app:secret@ep-example-prod-000000.c-4.eu-central-1.aws.neon.tech/neondb";
 const PROD_POOL =
-  "postgres://captain_app:secret@ep-misty-silence-asv3urzz-pooler.c-4.eu-central-1.aws.neon.tech/neondb";
+  "postgres://captain_app:secret@ep-example-prod-000000-pooler.c-4.eu-central-1.aws.neon.tech/neondb";
 const E2E = `postgres://neondb_owner:secret@${DEMO_E2E_HOST_MARKER}.c-4.eu-central-1.aws.neon.tech/neondb`;
 const E2E_POOL = `postgres://neondb_owner:secret@${DEMO_E2E_HOST_MARKER}-pooler.c-4.eu-central-1.aws.neon.tech/neondb`;
 

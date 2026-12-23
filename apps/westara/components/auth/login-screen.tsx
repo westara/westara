@@ -2,24 +2,31 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
+import { type FormEvent, useEffect, useState } from "react";
 import type { z } from "zod";
-import { AuthConversionFormHeader } from "@/components/auth/auth-conversion-form-header";
-import { AuthConversionProductPanel } from "@/components/auth/auth-conversion-product-panel";
-import { AuthAlert } from "@/components/auth/auth-flow-shell";
+
+import {
+  AuthInboxStep,
+  EmailLinkCheck,
+} from "@/components/auth/auth-inbox-step";
 import { AuthInviteOnlyCallout } from "@/components/auth/auth-invite-only-callout";
-import { AuthLegalLink } from "@/components/auth/auth-legal-link";
-import { AuthMarketingPageShell } from "@/components/auth/auth-site-chrome";
+import {
+  AuthStage,
+  AuthStageHeader,
+  AuthStageNote,
+  stageEmphasis,
+} from "@/components/auth/auth-stage";
+import { StageButton } from "@/components/auth/auth-stage-controls";
 import { LoginMagicLinkForm } from "@/components/auth/login-magic-link-form";
 import { LoginRegisterForm } from "@/components/auth/login-register-form";
 import { LoginSignInForm } from "@/components/auth/login-sign-in-form";
 import { LoginTwoFactorForm } from "@/components/auth/login-two-factor-form";
 import { OauthButtons } from "@/components/auth/oauth-buttons";
 import { useTurnstile } from "@/components/auth/turnstile-field";
-import { ContractActionInlineLinks } from "@/components/legal/contract-action-links";
 import { useAuthCopy } from "@/hooks/use-auth-copy";
 import { useDeployment } from "@/hooks/use-deployment";
-import { useMarketingLegalHrefs } from "@/hooks/use-marketing-legal-hrefs";
+import { useEmailLink } from "@/hooks/use-email-link";
 import { trackAuthConversionEvent } from "@/lib/analytics/auth-conversion-funnel-client";
 import {
   CaptainFetchError,
@@ -34,7 +41,6 @@ import {
   signInWithCredentials,
   warmCredentialsCsrf,
 } from "@/lib/auth/auth-credentials-signin-client";
-import { signInWithEmail } from "@/lib/auth/auth-email-signin-client";
 import {
   buildVerifyEmailPath,
   clearEmailVerifiedAck,
@@ -42,22 +48,11 @@ import {
   normalizeAuthEmailParam,
 } from "@/lib/auth/email-verification-shared";
 import {
-  FORGOT_PASSWORD_RESEND_COOLDOWN_SEC,
-  isSilentEmailSignInError,
-  maskAuthEmail,
+  isSetPasswordCallback,
   withForgotPasswordCallback,
 } from "@/lib/auth/forgot-password-shared";
 import { firstUnmetPasswordRequirement } from "@/lib/auth/password";
-import {
-  TURNSTILE_ACTIONS,
-  turnstileGateFailureCopy,
-} from "@/lib/auth/turnstile-shared";
-import {
-  AUTH_SECONDARY_ACTION_ROW_CLASS,
-  AUTH_TEXT_LINK_BUTTON_GOLD_CLASS,
-  AUTH_TEXT_LINK_BUTTON_MUTED_CLASS,
-  AUTH_TEXT_LINK_GOLD_CLASS,
-} from "@/lib/captain/auth/auth-conversion-ui-shared";
+import { TURNSTILE_ACTIONS } from "@/lib/auth/turnstile-shared";
 import {
   parseSignupAttribution,
   signupAttributionToPayload,
@@ -71,46 +66,11 @@ import {
 } from "@/lib/household/household-invite-auth-shared";
 import { withBusy } from "@/lib/react/with-busy-shared";
 
-type AuthView = "signin" | "magic" | "register";
-
 /**
- * Resend countdown clock. `Date.now` stays out of render (`react-hooks/purity`).
- * The snapshot is a cached millisecond; the interval publishes a new one.
+ * `link`: sign in with an emailed link. `forgot`: the same mail, but the
+ * person wants to set a password afterwards.
  */
-const cooldownListeners = new Set<() => void>();
-let cooldownNowMs = 0;
-let cooldownTimer: ReturnType<typeof setInterval> | null = null;
-
-function subscribeCooldownNow(onStoreChange: () => void) {
-  cooldownListeners.add(onStoreChange);
-  if (cooldownTimer == null) {
-    cooldownNowMs = Date.now();
-    cooldownTimer = setInterval(() => {
-      cooldownNowMs = Date.now();
-      for (const listener of cooldownListeners) listener();
-    }, 250);
-  }
-  return () => {
-    cooldownListeners.delete(onStoreChange);
-    if (cooldownListeners.size === 0 && cooldownTimer != null) {
-      clearInterval(cooldownTimer);
-      cooldownTimer = null;
-      cooldownNowMs = 0;
-    }
-  };
-}
-
-function getCooldownNowMs() {
-  return cooldownNowMs;
-}
-
-function subscribeCooldownIdle() {
-  return () => {};
-}
-
-function getCooldownIdleNowMs() {
-  return 0;
-}
+type AuthView = "signin" | "link" | "forgot" | "register";
 
 function fieldError(result: z.ZodSafeParseError<unknown>, field: string) {
   return result.error.issues.find((i) => i.path[0] === field)?.message;
@@ -141,6 +101,7 @@ export function LoginScreen({
   twoFactorPending = false,
 }: LoginScreenProps) {
   const auth = useAuthCopy();
+  const t = useTranslations("auth.stage.login");
   const runtime = useDeployment();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -157,43 +118,51 @@ export function LoginScreen({
       })
     : appendCallbackQuery("/sign-up", callbackUrl);
   const authErrorCode = searchParams.get("error");
+  const linkExpired = authErrorCode === "Verification";
   const showVerifiedBanner = searchParams.get("verified") === "1";
   const showRegisteredBanner = searchParams.get("registered") === "1";
+  const showSetupBanner = searchParams.get("setup") === "1";
+  const emailAvailable =
+    runtime.mode !== "sovereign" || runtime.emailDeliveryConfigured !== false;
   const registrationClosed =
     searchParams.get("registration") === "closed" && !inviteJoin;
-  const initialMagicSent =
+  const mailSent =
     searchParams.get("verify") === "1" || searchParams.get("sent") === "1";
 
-  const [view, setView] = useState<AuthView>(
-    initialMagicSent || searchParams.get("magic") === "1" ? "magic" : "signin",
-  );
+  const [view, setView] = useState<AuthView>(() => {
+    if (mailSent || linkExpired || searchParams.get("magic") === "1") {
+      return isSetPasswordCallback(callbackUrl) ? "forgot" : "link";
+    }
+    return "signin";
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   /** Set when credentials sign-in fails with EMAIL_NOT_VERIFIED — deep-link to resend. */
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
-  const [magicSent, setMagicSent] = useState(initialMagicSent);
-  const [sentMask, setSentMask] = useState<string | null>(
-    initialMagicSent && emailFromQuery ? maskAuthEmail(emailFromQuery) : null,
-  );
-  const [resendEpoch, setResendEpoch] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   /** URL `?error=` survives view switches; dismiss on submit / switch. */
   const [dismissedUrlError, setDismissedUrlError] = useState(false);
+  /** The bot check for mails starts with the first request, not on page load. */
+  const [linkAsked, setLinkAsked] = useState(false);
 
-  const [signInEmail, setSignInEmail] = useState(emailFromQuery);
+  // One address for every view, so nobody types it twice.
+  const [email, setEmail] = useState(emailFromQuery);
   const [signInPassword, setSignInPassword] = useState("");
-  const [magicEmail, setMagicEmail] = useState(emailFromQuery);
   const [registerName, setRegisterName] = useState("");
-  const [registerEmail, setRegisterEmail] = useState(emailFromQuery);
   const [registerPassword, setRegisterPassword] = useState("");
   const [registerNotesConsent, setRegisterNotesConsent] = useState(false);
 
   // Eager interaction-only: challenge starts on page load so a token is ready
   // before submit (Cloudflare-recommended). Deferred execute raced cold first clicks.
   const loginTurnstile = useTurnstile(TURNSTILE_ACTIONS.login);
-  const magicTurnstile = useTurnstile(TURNSTILE_ACTIONS.magicLink);
   const registerTurnstile = useTurnstile(TURNSTILE_ACTIONS.register);
+  const link = useEmailLink({
+    surface: "login",
+    initialSent: mailSent
+      ? { email: emailFromQuery || null, callbackUrl }
+      : null,
+  });
 
   useEffect(() => {
     trackAuthConversionEvent("auth.login.view", { surface: "login" });
@@ -201,39 +170,15 @@ export function LoginScreen({
     warmCredentialsCsrf();
   }, []);
 
-  // Tick only while a sign-in link is on screen. Idle snapshot is 0 so the
-  // sign-in form does not re-render on the interval.
-  const clockMs = useSyncExternalStore(
-    magicSent ? subscribeCooldownNow : subscribeCooldownIdle,
-    magicSent ? getCooldownNowMs : getCooldownIdleNowMs,
-    getCooldownIdleNowMs,
-  );
-  const cooldownMs = FORGOT_PASSWORD_RESEND_COOLDOWN_SEC * 1000;
-  // ?sent=1 / ?verify=1 starts magicSent with no epoch. Stamp it once the
-  // client clock exists — never from 0, which would expire the cooldown.
-  if (magicSent && resendEpoch === 0 && clockMs > 0) {
-    setResendEpoch(clockMs + cooldownMs);
-  } else if (!magicSent && resendEpoch !== 0) {
-    setResendEpoch(0);
-  }
-
-  const resendSeconds = !magicSent
-    ? 0
-    : resendEpoch > 0 && clockMs > 0
-      ? Math.max(0, Math.ceil((resendEpoch - clockMs) / 1000))
-      : FORGOT_PASSWORD_RESEND_COOLDOWN_SEC;
-
   const effectiveShowSignUpLink = showSignUpLink || inviteJoin;
   const showInlineRegister =
     allowRegistration && !showSignUpLink && !inviteJoin;
-
   const bannerError =
     formError ??
+    link.error ??
     (!dismissedUrlError && authErrorCode
       ? auth.authError(authErrorCode)
       : null);
-
-  const cardSubtitle = auth.login.cardSubtitles[view];
 
   function dismissUrlError() {
     setDismissedUrlError(true);
@@ -249,12 +194,11 @@ export function LoginScreen({
     setFormError(null);
     setFieldErrors({});
     setUnverifiedEmail(null);
-    setMagicSent(false);
-    setResendEpoch(0);
+    link.restart();
     dismissUrlError();
   }
 
-  async function onSignIn(e: React.FormEvent) {
+  async function onSignIn(e: FormEvent) {
     e.preventDefault();
     setFormError(null);
     setFieldErrors({});
@@ -262,7 +206,7 @@ export function LoginScreen({
     dismissUrlError();
 
     const parsed = auth.signInSchema.safeParse({
-      email: signInEmail,
+      email: email.trim(),
       password: signInPassword,
     });
 
@@ -276,15 +220,15 @@ export function LoginScreen({
 
     const normalizedEmail = parsed.data.email.trim().toLowerCase();
 
-    // Snapshot at click — token is single-use; do not re-read React state mid-flight.
-    const turnstileToken = loginTurnstile.getToken();
-    if (loginTurnstile.enabled && !turnstileToken) {
-      setFormError(auth.errors.turnstileRequired);
-      loginTurnstile.reset();
-      return;
-    }
-
     await withBusy(setSubmitting, async () => {
+      let turnstileToken = "";
+      try {
+        turnstileToken = await loginTurnstile.waitForToken();
+      } catch {
+        setFormError(auth.errors.turnstileRequired);
+        loginTurnstile.reset();
+        return;
+      }
       const outcome = await signInWithCredentials({
         email: normalizedEmail,
         password: parsed.data.password,
@@ -317,93 +261,35 @@ export function LoginScreen({
     });
   }
 
-  async function onMagicLink(e?: React.FormEvent) {
-    e?.preventDefault();
+  /** Send right away: the typed address is all a link needs. */
+  async function requestLink(next: "link" | "forgot") {
     setFormError(null);
     setFieldErrors({});
-    dismissUrlError();
-
-    const parsed = auth.magicLinkSchema.safeParse({ email: magicEmail });
+    setUnverifiedEmail(null);
+    const parsed = auth.magicLinkSchema.safeParse({ email: email.trim() });
     if (!parsed.success) {
-      const message = fieldError(parsed, "email") ?? "";
-      if (magicSent) setFormError(message);
-      else setFieldErrors({ email: message });
+      setFieldErrors({ email: fieldError(parsed, "email") ?? "" });
       return;
     }
-
-    const magicToken = magicTurnstile.getToken();
-    if (magicTurnstile.enabled && !magicToken) {
-      setFormError(auth.errors.turnstileRequired);
-      magicTurnstile.reset();
-      return;
-    }
-
-    await withBusy(setSubmitting, async () => {
-      try {
-        if (magicTurnstile.enabled) {
-          // Siteverify + short-lived pass cookie; Email provider cannot carry
-          // the raw token into sendVerificationRequest.
-          const gate = await fetch("/api/auth/turnstile", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
-            body: JSON.stringify({
-              token: magicToken,
-              action: TURNSTILE_ACTIONS.magicLink,
-            }),
-          });
-          if (!gate.ok) {
-            // 503 = check temporarily unavailable, not a failed challenge.
-            setFormError(
-              turnstileGateFailureCopy(gate.status) === "unavailable"
-                ? auth.authError("Configuration")
-                : auth.errors.turnstileFailed,
-            );
-            magicTurnstile.reset();
-            return;
-          }
-        }
-
-        const normalizedEmail = parsed.data.email.trim().toLowerCase();
-        const outcome = await signInWithEmail({
-          email: normalizedEmail,
-          callbackUrl: withForgotPasswordCallback(callbackUrl),
-          surface: "login",
-        });
-
-        const silent =
-          !outcome.ok && isSilentEmailSignInError(outcome.errorCode);
-        if (!outcome.ok && !silent) {
-          setFormError(auth.authError(outcome.errorCode));
-          magicTurnstile.reset();
-          trackAuthConversionEvent("auth.login.submit_error", {
-            surface: "login",
-            errorCode: outcome.errorCode,
-          });
-          return;
-        }
-
-        // Token + pass cookie are single-use; remount before another send.
-        // A silent denial (unknown mailbox) uses the same screen and does
-        // not reveal that no mail was sent.
-        magicTurnstile.reset();
-        setSentMask(maskAuthEmail(normalizedEmail));
-        setResendEpoch(Date.now() + FORGOT_PASSWORD_RESEND_COOLDOWN_SEC * 1000);
-        setMagicSent(true);
-      } catch {
-        setFormError(auth.errors.emailSignin);
-        magicTurnstile.reset();
-      }
+    dismissUrlError();
+    setLinkAsked(true);
+    const ok = await link.send({
+      email: parsed.data.email.toLowerCase(),
+      callbackUrl:
+        next === "forgot"
+          ? withForgotPasswordCallback(callbackUrl)
+          : callbackUrl,
     });
+    if (ok) setView(next);
   }
 
-  async function onRegister(e: React.FormEvent) {
+  async function onRegister(e: FormEvent) {
     e.preventDefault();
     setFormError(null);
     setFieldErrors({});
 
     const parsed = auth.registerSchema.safeParse({
-      email: registerEmail,
+      email: email.trim(),
       password: registerPassword,
       displayName: registerName || undefined,
     });
@@ -469,7 +355,7 @@ export function LoginScreen({
 
         if (!outcome.ok) {
           switchView("signin");
-          setSignInEmail(parsed.data.email);
+          setEmail(parsed.data.email);
           setFormError(auth.authError(outcome.errorCode));
           trackAuthConversionEvent("auth.login.submit_error", {
             surface: "login",
@@ -490,273 +376,192 @@ export function LoginScreen({
     });
   }
 
-  /** Card H2 only for inline register — password is default; magic is a quiet text path. */
-  const showCardTitle = view === "register";
-  const legal = useMarketingLegalHrefs();
-  const privacyLink = privacyHref ?? legal.privacyHref;
-
-  function openMagicLink() {
-    // Carry typed email into magic form so the user does not re-type.
-    if (signInEmail.trim()) setMagicEmail(signInEmail);
-    switchView("magic");
+  if (link.sent) {
+    return (
+      <AuthStage siteHomeHref={siteHomeHref} privacyHref={privacyHref}>
+        <AuthInboxStep link={link} setsPassword={view === "forgot"} />
+      </AuthStage>
+    );
   }
 
-  function openPasswordSignIn() {
-    if (magicEmail.trim()) setSignInEmail(magicEmail);
-    switchView("signin");
+  if (twoFactorPending) {
+    return (
+      <AuthStage siteHomeHref={siteHomeHref} privacyHref={privacyHref}>
+        <LoginTwoFactorForm />
+      </AuthStage>
+    );
   }
+
+  const header = {
+    signin: { title: t.rich("title", stageEmphasis), sub: null },
+    link: { title: t.rich("linkTitle", stageEmphasis), sub: t("linkSub") },
+    forgot: {
+      title: t.rich("forgotTitle", stageEmphasis),
+      sub: t("forgotSub"),
+    },
+    register: {
+      title: auth.login.views.register,
+      sub: auth.login.cardSubtitles.register,
+    },
+  }[view];
 
   return (
-    <AuthMarketingPageShell
-      activePage="login"
-      showSignUp={effectiveShowSignUpLink}
-      mutedBackground
-      siteHomeHref={siteHomeHref}
-    >
-      <div className="auth-conversion marketing-hero-enter">
-        <AuthConversionProductPanel variant="login" />
-
-        <section className="auth-conversion-form">
-          <div className="auth-conversion-form-inner">
-            {twoFactorPending ? null : (
-              <AuthConversionFormHeader
-                title={auth.loginPage.headline}
-                subtitle={auth.loginPage.subtitle}
-              />
-            )}
-
-            {(inviteOnly || registrationClosed) && !inviteJoin ? (
-              <AuthInviteOnlyCallout className="mt-5" />
+    <AuthStage siteHomeHref={siteHomeHref} privacyHref={privacyHref}>
+      <AuthStageHeader
+        key={view}
+        title={header.title}
+        sub={bannerError && linkExpired ? null : header.sub}
+      />
+      <div className="auth-stage__body">
+        {(inviteOnly || registrationClosed) && !inviteJoin ? (
+          <AuthInviteOnlyCallout />
+        ) : null}
+        {showVerifiedBanner || showRegisteredBanner || showSetupBanner ? (
+          <AuthStageNote tone="done">
+            {showVerifiedBanner
+              ? auth.login.banners.verified
+              : auth.login.banners.registered}
+          </AuthStageNote>
+        ) : null}
+        {bannerError ? (
+          <AuthStageNote tone="error">
+            {bannerError}
+            {unverifiedEmail ? (
+              <>
+                {" "}
+                <Link
+                  href={appendCallbackQuery(
+                    buildVerifyEmailPath(unverifiedEmail),
+                    callbackUrl,
+                  )}
+                  className="auth-link auth-link--inline"
+                >
+                  {auth.errors.emailNotVerifiedCta}
+                </Link>
+              </>
             ) : null}
+          </AuthStageNote>
+        ) : null}
 
-            <div className="auth-conversion-card">
-              {twoFactorPending ? (
-                <LoginTwoFactorForm />
-              ) : (
-                <>
-                  {showVerifiedBanner ? (
-                    <div className="mb-4">
-                      <AuthAlert variant="success">
-                        {auth.login.banners.verified}
-                      </AuthAlert>
-                    </div>
-                  ) : null}
-
-                  {showRegisteredBanner && !showVerifiedBanner ? (
-                    <div className="mb-4">
-                      <AuthAlert variant="success">
-                        {auth.login.banners.registered}
-                      </AuthAlert>
-                    </div>
-                  ) : null}
-
-                  {showCardTitle ? (
-                    <div className="mb-4">
-                      <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
-                        {auth.login.views[view]}
-                      </h2>
-                      {cardSubtitle ? (
-                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                          {cardSubtitle}
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : null}
-
-                  {bannerError ? (
-                    <div
-                      className="mb-4 rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2.5 text-sm text-destructive"
-                      role="alert"
-                    >
-                      <p>{bannerError}</p>
-                      {unverifiedEmail ? (
-                        <p className="mt-2">
-                          <Link
-                            href={appendCallbackQuery(
-                              buildVerifyEmailPath(unverifiedEmail),
-                              callbackUrl,
-                            )}
-                            className="font-medium underline underline-offset-2 hover:text-destructive/90"
-                          >
-                            {auth.errors.emailNotVerifiedCta}
-                          </Link>
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : null}
-
-                  {view === "signin" ? (
-                    <>
-                      <LoginSignInForm
-                        email={signInEmail}
-                        password={signInPassword}
-                        onEmailChange={setSignInEmail}
-                        onPasswordChange={setSignInPassword}
-                        showPassword={showPassword}
-                        onToggleShowPassword={() => setShowPassword((v) => !v)}
-                        fieldErrors={fieldErrors}
-                        submitting={submitting}
-                        onSubmit={onSignIn}
-                        labels={{
-                          email: auth.form.email,
-                          emailPlaceholder: auth.form.emailPlaceholder,
-                          password: auth.form.password,
-                          passwordPlaceholder: auth.form.passwordPlaceholder,
-                          showPassword: auth.form.showPassword,
-                          hidePassword: auth.form.hidePassword,
-                          forgotPassword: auth.login.forgotPassword,
-                          submit: auth.login.views.signin,
-                          submitting: auth.login.signingIn,
-                          trustWhisper: auth.loginPage.trustWhisper,
-                        }}
-                        privacyLink={privacyLink}
-                        turnstile={loginTurnstile}
-                        onForgotPassword={openMagicLink}
-                      />
-                      <OauthButtons
-                        googleEnabled={runtime.googleLoginEnabled}
-                        appleEnabled={runtime.appleLoginEnabled && !inviteToken}
-                        callbackUrl={
-                          inviteToken
-                            ? householdInviteCallbackPath(inviteToken)
-                            : callbackUrl
-                        }
-                        attribution={signupAttributionToPayload(
-                          parseSignupAttribution(searchParams),
-                        )}
-                        labels={auth.oauth}
-                        onError={(code) => setFormError(auth.authError(code))}
-                        className="mt-4"
-                      />
-                    </>
-                  ) : null}
-
-                  {view === "magic" ? (
-                    <>
-                      <LoginMagicLinkForm
-                        email={magicEmail}
-                        onEmailChange={setMagicEmail}
-                        fieldErrors={fieldErrors}
-                        submitting={submitting}
-                        magicSent={magicSent}
-                        resendCooldownSeconds={resendSeconds}
-                        onSubmit={(event) => void onMagicLink(event)}
-                        onResend={() => void onMagicLink()}
-                        labels={{
-                          email: auth.form.email,
-                          emailPlaceholder: auth.form.emailPlaceholder,
-                          magicIntro: auth.login.magicIntro,
-                          sent: sentMask
-                            ? auth.login.forgotSent(sentMask)
-                            : auth.login.forgotSentGeneric,
-                          sentEmail: sentMask,
-                          spamHint: auth.login.forgotSpamHint,
-                          sendMagicLink: auth.login.sendMagicLink,
-                          sending: auth.login.sending,
-                          resend: auth.login.resendSignInLink,
-                          resendIn:
-                            auth.login.resendSignInLinkIn(resendSeconds),
-                        }}
-                        turnstile={magicTurnstile}
-                      />
-                      {!magicSent ? (
-                        <p className="auth-login-magic-whisper">
-                          <button
-                            type="button"
-                            onClick={openPasswordSignIn}
-                            className={AUTH_TEXT_LINK_BUTTON_MUTED_CLASS}
-                          >
-                            {auth.login.usePasswordInstead}
-                          </button>
-                        </p>
-                      ) : null}
-                    </>
-                  ) : null}
-
-                  {view === "register" ? (
-                    <LoginRegisterForm
-                      name={registerName}
-                      email={registerEmail}
-                      password={registerPassword}
-                      onNameChange={setRegisterName}
-                      onEmailChange={setRegisterEmail}
-                      onPasswordChange={setRegisterPassword}
-                      showPassword={showPassword}
-                      onToggleShowPassword={() => setShowPassword((v) => !v)}
-                      fieldErrors={fieldErrors}
-                      submitting={submitting}
-                      onSubmit={onRegister}
-                      onSwitchToSignIn={() => switchView("signin")}
-                      labels={{
-                        displayName: auth.form.displayName,
-                        namePlaceholder: auth.form.namePlaceholder,
-                        email: auth.form.email,
-                        emailPlaceholder: auth.form.emailPlaceholder,
-                        password: auth.form.password,
-                        passwordMinPlaceholder:
-                          auth.form.passwordMinPlaceholder,
-                        showPassword: auth.form.showPassword,
-                        hidePassword: auth.form.hidePassword,
-                        createAccount: auth.login.createAccount,
-                        creatingAccount: auth.login.creatingAccount,
-                        alreadyHaveAccount: auth.login.alreadyHaveAccount,
-                        passwordReqsAria: auth.form.passwordReqsAria,
-                        passwordReqs: auth.form.passwordReqs,
-                      }}
-                      turnstile={registerTurnstile}
-                      notesConsent={registerNotesConsent}
-                      onNotesConsentChange={setRegisterNotesConsent}
-                    />
-                  ) : null}
-
-                  {view !== "register" &&
-                  (effectiveShowSignUpLink || showInlineRegister) ? (
-                    <p className={AUTH_SECONDARY_ACTION_ROW_CLASS}>
-                      {effectiveShowSignUpLink ? (
-                        <>
-                          {auth.login.newHere}{" "}
-                          <Link
-                            href={signUpHref}
-                            className={AUTH_TEXT_LINK_GOLD_CLASS}
-                          >
-                            {auth.login.createAnAccount}
-                          </Link>
-                        </>
-                      ) : (
-                        <>
-                          {auth.login.needAccount}{" "}
-                          <button
-                            type="button"
-                            onClick={() => switchView("register")}
-                            className={AUTH_TEXT_LINK_BUTTON_GOLD_CLASS}
-                          >
-                            {auth.login.createOne}
-                          </button>
-                        </>
-                      )}
-                    </p>
-                  ) : null}
-                </>
+        {view === "signin" ? (
+          <>
+            <OauthButtons
+              googleEnabled={runtime.googleLoginEnabled}
+              appleEnabled={runtime.appleLoginEnabled && !inviteToken}
+              callbackUrl={
+                inviteToken
+                  ? householdInviteCallbackPath(inviteToken)
+                  : callbackUrl
+              }
+              attribution={signupAttributionToPayload(
+                parseSignupAttribution(searchParams),
               )}
-            </div>
+              labels={auth.oauth}
+              onError={(code) => setFormError(auth.authError(code))}
+            />
+            <LoginSignInForm
+              email={email}
+              password={signInPassword}
+              onEmailChange={setEmail}
+              onPasswordChange={setSignInPassword}
+              showPassword={showPassword}
+              onToggleShowPassword={() => setShowPassword((v) => !v)}
+              fieldErrors={fieldErrors}
+              submitting={submitting}
+              onSubmit={(event) => void onSignIn(event)}
+              onForgotPassword={() => {
+                switchView("forgot");
+                // The address is already there: no second click for it.
+                if (
+                  auth.magicLinkSchema.safeParse({ email: email.trim() })
+                    .success
+                )
+                  void requestLink("forgot");
+              }}
+              showForgotPassword={emailAvailable}
+              turnstile={loginTurnstile}
+            />
+            {emailAvailable ? (
+              <div className="auth-stage__next">
+                <StageButton
+                  tone="plain"
+                  busy={link.sending}
+                  onClick={() => void requestLink("link")}
+                >
+                  {t("linkInstead")}
+                </StageButton>
+                {linkAsked ? <EmailLinkCheck link={link} /> : null}
+              </div>
+            ) : (
+              <p className="auth-stage__fine">{t("noEmailRecoveryHint")}</p>
+            )}
+          </>
+        ) : null}
 
-            <p className="auth-conversion-legal">
-              <AuthLegalLink href={privacyLink}>
-                {auth.site.footerPrivacy}
-              </AuthLegalLink>
-              {" · "}
-              <AuthLegalLink href={legal.imprintHref}>
-                {auth.site.footerImprint}
-              </AuthLegalLink>
-              {" · "}
-              <AuthLegalLink href={legal.termsHref}>
-                {auth.site.footerTerms}
-              </AuthLegalLink>
-              <ContractActionInlineLinks />
-            </p>
-          </div>
-        </section>
+        {view === "link" || view === "forgot" ? (
+          <>
+            <LoginMagicLinkForm
+              email={email}
+              onEmailChange={setEmail}
+              error={fieldErrors.email}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void requestLink(view);
+              }}
+              link={link}
+              submitLabel={t("sendLink")}
+            />
+            <button
+              type="button"
+              onClick={() => switchView("signin")}
+              className="auth-link auth-stage__next"
+            >
+              {t("usePassword")}
+            </button>
+          </>
+        ) : null}
+
+        {view === "register" ? (
+          <LoginRegisterForm
+            name={registerName}
+            email={email}
+            password={registerPassword}
+            onNameChange={setRegisterName}
+            onEmailChange={setEmail}
+            onPasswordChange={setRegisterPassword}
+            showPassword={showPassword}
+            onToggleShowPassword={() => setShowPassword((v) => !v)}
+            fieldErrors={fieldErrors}
+            submitting={submitting}
+            onSubmit={(event) => void onRegister(event)}
+            onSwitchToSignIn={() => switchView("signin")}
+            turnstile={registerTurnstile}
+            notesConsent={registerNotesConsent}
+            onNotesConsentChange={setRegisterNotesConsent}
+          />
+        ) : null}
+
+        {view === "signin" && effectiveShowSignUpLink ? (
+          <p className="auth-stage__switch">
+            {auth.login.newHere}{" "}
+            <Link href={signUpHref} className="auth-link">
+              {auth.site.headerCta}
+            </Link>
+          </p>
+        ) : null}
+        {view === "signin" && showInlineRegister ? (
+          <p className="auth-stage__switch">
+            {auth.login.needAccount}{" "}
+            <button
+              type="button"
+              onClick={() => switchView("register")}
+              className="auth-link"
+            >
+              {auth.login.createOne}
+            </button>
+          </p>
+        ) : null}
       </div>
-    </AuthMarketingPageShell>
+    </AuthStage>
   );
 }

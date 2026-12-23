@@ -1,6 +1,14 @@
 /** Bank CSV period grouping, save plans, and duplicate impact. */
 
 import {
+  type BankCsvImportRowMark,
+  type BankCsvImportRowPlanItem,
+  type BankCsvImportRowSkipMatch,
+  bankCsvRowSkipMessageKey,
+  indexBankCsvImpactLedger,
+  resolveBankCsvSkipMatch,
+} from "@/lib/captain/ai/bank-csv-skip-match-shared";
+import {
   BANK_CSV_MAX_IMPORT_ROWS,
   type BankCsvExpensePeriodGroup,
   type BankCsvRefSource,
@@ -17,7 +25,6 @@ import {
   collectBankCsvClaimedExistingHashes,
   findStoredBankCsvImportHash,
   isBankCsvImportHash,
-  isBankCsvLegacyContentHash,
   matchBankCsvStoredLine,
 } from "@/lib/captain/ai/bank-csv-types-shared";
 import { isBankAisImportHash } from "@/lib/captain/bank-ais/bank-ais-shared";
@@ -301,26 +308,12 @@ function bankCsvImpactKeys(row: BankCsvDupImpactRow, accountId: string) {
   });
 }
 
-function indexBankCsvImpactLedger(
-  existing: readonly BankCsvDupImpactExisting[],
-  accountId: string,
-): { storedHashes: Set<string>; legacyOnAccount: Set<string> } {
-  const storedHashes = new Set<string>();
-  const legacyOnAccount = new Set<string>();
-  for (const row of existing) {
-    if (!row.importHash) continue;
-    storedHashes.add(row.importHash);
-    if (!budgetTransactionOccupiesImportSkipSlot(row)) continue;
-    if (
-      accountId &&
-      (row.accountId?.trim() || "") === accountId &&
-      isBankCsvLegacyContentHash(row.importHash)
-    ) {
-      legacyOnAccount.add(row.importHash);
-    }
-  }
-  return { storedHashes, legacyOnAccount };
-}
+export {
+  type BankCsvImportRowMark,
+  type BankCsvImportRowPlanItem,
+  type BankCsvImportRowSkipMatch,
+  bankCsvRowSkipMessageKey,
+};
 
 export type BankCsvDupImpactExisting = {
   date: string;
@@ -461,7 +454,10 @@ function consumeSoftIdentitySkip(
   use: BudgetActualsSoftSlotUse,
   incomingHash: string | null,
   line: Pick<BankCsvDupImpactRow, "description" | "slotMatchText">,
-): "skip_open_banking" | "skip_visible_row" | null {
+): {
+  mark: "skip_open_banking" | "skip_visible_row";
+  matchedDate: string | null;
+} | null {
   if (!ident) return null;
   // Same helper as persist (C1-3 slots, then the C-1 card slip window).
   const taken = budgetActualsTakeSoftSlotWithCardSlip({
@@ -473,7 +469,11 @@ function consumeSoftIdentitySkip(
     use,
   });
   if (!taken) return null;
-  return taken.openBanking ? "skip_open_banking" : "skip_visible_row";
+  const matchedDate = taken.matchedIdent.split("|")[1]?.trim() || null;
+  return {
+    mark: taken.openBanking ? "skip_open_banking" : "skip_visible_row",
+    matchedDate,
+  };
 }
 
 export type BankCsvDupImpactOptions = Pick<
@@ -483,57 +483,6 @@ export type BankCsvDupImpactOptions = Pick<
   /** Selected cash account — required to match Holen / AIS overlap. */
   accountId?: string | null;
 };
-
-/**
- * What this file line will do on save.
- * `save` includes a Replace refresh of bank text already stored.
- */
-export type BankCsvImportRowMark =
-  | "save"
-  | "skip_spending"
-  | "skip_income"
-  | "skip_transfer"
-  | "skip_date"
-  | "skip_amount"
-  | "skip_duplicate"
-  | "skip_open_banking"
-  | "skip_visible_row";
-
-/** i18n key under `table.rowSkip`. Exhaustive so a new mark cannot fall through. */
-export function bankCsvRowSkipMessageKey(
-  mark: Exclude<BankCsvImportRowMark, "save">,
-):
-  | "spending"
-  | "income"
-  | "transfer"
-  | "date"
-  | "amount"
-  | "duplicate"
-  | "openBanking"
-  | "visibleRow" {
-  switch (mark) {
-    case "skip_spending":
-      return "spending";
-    case "skip_income":
-      return "income";
-    case "skip_transfer":
-      return "transfer";
-    case "skip_date":
-      return "date";
-    case "skip_amount":
-      return "amount";
-    case "skip_duplicate":
-      return "duplicate";
-    case "skip_open_banking":
-      return "openBanking";
-    case "skip_visible_row":
-      return "visibleRow";
-    default: {
-      const unreachable: never = mark;
-      return unreachable;
-    }
-  }
-}
 
 /**
  * Per-row save mark. Filter, date, and amount skips are known immediately.
@@ -549,6 +498,19 @@ export function markBankCsvImportRows(
   return planBankCsvImportRows(rows, existing, options).marks;
 }
 
+/** Per-row save mark plus matched record detail (date + amount) for skipped duplicates. */
+export function markBankCsvImportRowsWithMatches(
+  rows: readonly BankCsvDupImpactRow[],
+  existing: readonly BankCsvDupImpactExisting[] | null,
+  options: BankCsvDupImpactOptions & { mergeMode?: BankCsvSaveMergeMode },
+): BankCsvImportRowPlanItem[] {
+  const { marks, matches } = planBankCsvImportRows(rows, existing, options);
+  return marks.map((mark, index) => {
+    const match = matches[index];
+    return match ? { mark, match } : { mark };
+  });
+}
+
 /**
  * Marks plus F7b links. A soft-skipped line with a bank ref links one free
  * Holen/manual row on its key (persist: oldest first). A line whose hash a
@@ -558,7 +520,11 @@ function planBankCsvImportRows(
   rows: readonly BankCsvDupImpactRow[],
   existing: readonly BankCsvDupImpactExisting[] | null,
   options: BankCsvDupImpactOptions & { mergeMode?: BankCsvSaveMergeMode },
-): { marks: BankCsvImportRowMark[]; linkCount: number } {
+): {
+  marks: BankCsvImportRowMark[];
+  matches: Array<BankCsvImportRowSkipMatch | undefined>;
+  linkCount: number;
+} {
   const mergeMode = options.mergeMode ?? "add";
   const knowLedger = existing != null;
   const importAccountId = options.accountId?.trim() || "";
@@ -575,6 +541,7 @@ function planBankCsvImportRows(
   const linkedSlots = indexBankCsvLinkedSlots(existing ?? []);
 
   const seenInThisBatch = new Set<string>();
+  const firstInBatchByPrimary = new Map<string, BankCsvImportRowSkipMatch>();
   const claimedLegacy = new Set<string>();
   const slotUse: BudgetActualsSoftSlotUse = {
     matched: new Map(),
@@ -582,33 +549,54 @@ function planBankCsvImportRows(
   };
   const linksUsed = new Map<string, number>();
   let linkCount = 0;
+  const matches: Array<BankCsvImportRowSkipMatch | undefined> = [];
 
   const marks = rows.map((row): BankCsvImportRowMark => {
     if (row.flow === "expense" && !options.includeExpenses) {
+      matches.push(undefined);
       return "skip_spending";
     }
     if (row.flow === "income" && !options.includeIncome) {
+      matches.push(undefined);
       return "skip_income";
     }
     if (
       options.excludeAccountTransfers &&
       isBudgetAccountTransferCategory(row.category)
     ) {
+      matches.push(undefined);
       return "skip_transfer";
     }
-    if (!parseBankTransactionPeriod(row.date)) return "skip_date";
-    if (!Number.isFinite(row.amount) || row.amount <= 0) return "skip_amount";
+    if (!parseBankTransactionPeriod(row.date)) {
+      matches.push(undefined);
+      return "skip_date";
+    }
+    if (!Number.isFinite(row.amount) || row.amount <= 0) {
+      matches.push(undefined);
+      return "skip_amount";
+    }
 
     const keys = bankCsvImpactKeys(row, importAccountId);
     // Same order as persist: stored hash first, then a linked slot row.
+    const storedHashKey = knowLedger
+      ? findStoredBankCsvImportHash(keys.primary, ledger.storedHashes)
+      : null;
     const linkedHit =
-      knowLedger &&
-      !seenInThisBatch.has(keys.primary) &&
-      !findStoredBankCsvImportHash(keys.primary, ledger.storedHashes)
+      knowLedger && !seenInThisBatch.has(keys.primary) && !storedHashKey
         ? findBankCsvLinkedSlot(keys.primary, linkedSlots, importAccountId)
         : null;
     if (linkedHit) {
       seenInThisBatch.add(keys.primary);
+      if (!firstInBatchByPrimary.has(keys.primary)) {
+        firstInBatchByPrimary.set(keys.primary, {
+          date: row.date,
+          amount: Math.abs(row.amount),
+        });
+      }
+      const linkedMatch = bankCsvImportHashLookupKeys(keys.primary)
+        .map((k) => ledger.byLinkedHash.get(k))
+        .find((m) => m != null);
+      matches.push(resolveBankCsvSkipMatch(linkedMatch, row));
       return linkedHit.openBanking ? "skip_open_banking" : "skip_duplicate";
     }
     let slot: ReturnType<typeof matchBankCsvStoredLine>;
@@ -626,11 +614,26 @@ function planBankCsvImportRows(
       seenInThisBatch.add(keys.primary);
       slot = "new";
     }
+    if (!firstInBatchByPrimary.has(keys.primary) && slot !== "in_file") {
+      firstInBatchByPrimary.set(keys.primary, {
+        date: row.date,
+        amount: Math.abs(row.amount),
+      });
+    }
     if (
       slot === "in_file" ||
       ((slot === "stored" || slot === "legacy_claim") &&
         mergeMode !== "replace")
     ) {
+      const matched =
+        slot === "in_file"
+          ? firstInBatchByPrimary.get(keys.primary)
+          : slot === "stored" && storedHashKey
+            ? ledger.byHash.get(storedHashKey)
+            : slot === "legacy_claim" && keys.legacyClaim
+              ? ledger.byLegacy.get(keys.legacyClaim)
+              : undefined;
+      matches.push(resolveBankCsvSkipMatch(matched, row));
       return "skip_duplicate";
     }
 
@@ -653,12 +656,17 @@ function planBankCsvImportRows(
           linkCount += 1;
         }
       }
-      return softSkip;
+      matches.push({
+        date: softSkip.matchedDate || row.date,
+        amount: Math.abs(row.amount),
+      });
+      return softSkip.mark;
     }
 
+    matches.push(undefined);
     return "save";
   });
-  return { marks, linkCount };
+  return { marks, matches, linkCount };
 }
 
 /**

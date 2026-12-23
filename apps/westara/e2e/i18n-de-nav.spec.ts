@@ -1,11 +1,16 @@
 import type { BrowserContext, Page } from "@playwright/test";
 
-import { authMarketingCopy } from "./helpers/auth-marketing-copy";
+import esAuth from "../lib/i18n/namespace-snippets/auth-marketing-es.json";
+import {
+  authMarketingCopy,
+  plainHeadline,
+} from "./helpers/auth-marketing-copy";
 import { setCaptainLocaleCookie, setGermanLocale } from "./helpers/locale";
 import { gotoCaptain } from "./helpers/navigation";
 import { expect, test } from "./test";
 
 const authDe = authMarketingCopy("de");
+const ES_LOGIN_TITLE = plainHeadline(esAuth.auth.stage.login.title);
 
 /**
  * Cookie is request source of truth; also PATCH profile so multi-device
@@ -170,19 +175,14 @@ test.describe("German locale — public marketing", () => {
   test("login page shows German form labels", async ({ page }) => {
     await page.goto("/login");
 
-    // H1 is the login identity (Anmelden / Sign in) — one page title only
+    // One page title only.
     await expect(
       page.getByRole("heading", {
-        name: authDe.loginPage.headline,
+        name: plainHeadline(authDe.stage.login.title),
         level: 1,
       }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("heading", {
-        name: authDe.loginPage.headline,
-        exact: true,
-      }),
-    ).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.locator("#signin-email")).toBeVisible();
     await expect(page.locator("#signin-password")).toBeVisible();
     await expect(
@@ -232,9 +232,6 @@ test.describe("Spanish locale — public auth funnel", () => {
       await page.goto("/login");
     }
 
-    await expect(
-      page.getByRole("heading", { name: /Iniciar sesión|Sign in/i }),
-    ).toBeVisible();
     // Password mode primary CTA
     await expect(
       page
@@ -243,9 +240,8 @@ test.describe("Spanish locale — public auth funnel", () => {
         })
         .first(),
     ).toBeVisible();
-    // Prefer Spanish headline when funnel pack loaded
-    await expect(
-      page.getByRole("heading", { name: "Iniciar sesión" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      ES_LOGIN_TITLE,
+    );
   });
 });

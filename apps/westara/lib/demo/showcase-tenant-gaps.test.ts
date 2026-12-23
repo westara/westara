@@ -29,7 +29,7 @@ function line(lines: ReturnType<typeof evaluateShowcaseGaps>, rule: string) {
 describe("showcase date horizon", () => {
   const { plan, lines } = gaps(NOW);
 
-  it("keeps the Giro year and the 325k identity", () => {
+  it("keeps the Giro year and the 206k identity", () => {
     const yearNet = (key: string) => {
       const row = plan.accounts.find((account) => account.key === key);
       if (!row || row.openingCents == null || row.endingCents == null) {
@@ -37,9 +37,9 @@ describe("showcase date horizon", () => {
       }
       return row.endingCents - row.openingCents;
     };
-    expect(yearNet("giroJan")).toBe(124_000);
+    expect(yearNet("giroJan")).toBe(100_000);
     expect(yearNet("giroLena")).toBe(38_000);
-    expect(plan.netWorthCents).toBe(32_500_000);
+    expect(plan.netWorthCents).toBe(20_600_000);
     expect(plan.savingsRate).toBeGreaterThanOrEqual(0.12);
     expect(plan.savingsRate).toBeLessThanOrEqual(0.2);
   });
@@ -75,10 +75,10 @@ describe("showcase date horizon", () => {
     ).toBe(true);
     expect(
       later.plan.logbook.some(
-        (row) => row.symbol === "ETH" && row.transactionType === "sell",
+        (row) => row.symbol === "SAP" && row.transactionType === "sell",
       ) &&
         later.plan.logbook.find(
-          (row) => row.symbol === "ETH" && row.transactionType === "sell",
+          (row) => row.symbol === "SAP" && row.transactionType === "sell",
         )?.date,
     ).toBe("2026-04-16");
     expect(later.lines.filter((row) => row.status === "FAIL")).toEqual([]);
@@ -94,7 +94,9 @@ describe("showcase gap checks", () => {
     expect(lines.filter((row) => row.status === "FAIL")).toEqual([]);
     expect(line(lines, "chat").detail).toMatch(/messages=[1-9]/);
     expect(line(lines, "credits").detail).toMatch(/remaining=[1-9]/);
-    expect(line(lines, "import-history").detail).toContain("CAMT053");
+    expect(line(lines, "import-history").detail).toContain(
+      "Umsatz_2026-12_DKB.csv",
+    );
     expect(line(lines, "prices").detail).toBe("stale=0 unresolved=0");
     expect(line(lines, "wallet").detail).toMatch(/min_cents=\d+/);
   });

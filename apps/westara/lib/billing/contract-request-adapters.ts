@@ -65,6 +65,7 @@ import {
 import type { StripeAccountMode } from "@/lib/billing/stripe-mode-shared";
 import { isSaasPlanId } from "@/lib/billing/subscriptions-shared";
 import { WITHDRAWAL_CONSENT_AUDIT_ACTION } from "@/lib/billing/withdrawal-consent-audit";
+import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
 import { withOwnerDb, withServiceDb } from "@/lib/db";
 import { users } from "@/lib/db/auth-schema";
 import { contractRequests } from "@/lib/db/contract-requests-schema";
@@ -663,7 +664,7 @@ export async function queueAccountDeletionRefund(input: {
         .values({
           type: "account_deletion",
           kind: "ordinary",
-          name: owner?.name?.trim() || email,
+          name: givenDisplayName(owner?.name) || email,
           email,
           confirmationEmail: email,
           locale: "de",

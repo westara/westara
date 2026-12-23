@@ -39,7 +39,9 @@
       "ownershipTransferred": "Ownership transferred",
       "deleted": "Household disbanded",
       "sharingEnded": "Sharing ended",
-      "illiquidUpdated": "Home & valuables updated"
+      "illiquidUpdated": "Home & valuables updated",
+      "inviteLinkCreated": "Invite link created",
+      "inviteLinkCopied": "Invite link copied"
     },
     "common": {
       "unlimited": "Unlimited",
@@ -117,7 +119,12 @@
       "revokeAria": "Revoke invite",
       "empty": "No pending invites yet",
       "namePrompt": "What should we call your household?",
-      "nameHint": "The name appears on the invite."
+      "nameHint": "The name appears on the invite.",
+      "linkReadyTitle": "Invite link ready for {email}",
+      "linkOnlyTitle": "Share this invite link with {email}",
+      "linkOnceHint": "Shown once. Copy and share it privately. The recipient can set a password and join directly.",
+      "copyLink": "Copy link",
+      "linkCopied": "Copied"
     },
     "usage": {
       "sovereign": "All features are enabled in sovereign mode"

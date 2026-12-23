@@ -7,6 +7,7 @@ import pg from "pg";
 
 import { logger } from "@/lib/logger";
 
+import { usesNeonDriver } from "./connection-string-shared";
 import { wrapPgPoolConnect } from "./pg-client-serialize";
 import {
   CAPTAIN_POOL_OPTIONS,
@@ -76,7 +77,7 @@ function createPool(connectionString: string): DbPool {
     allowExitOnIdle: CAPTAIN_POOL_OPTIONS.allowExitOnIdle,
   };
 
-  if (isLocalPostgres(connectionString)) {
+  if (!usesNeonDriver(connectionString)) {
     // maxLifetimeSeconds is supported by pg pools used in practice; types lag behind.
     const pool = wrapPgPoolConnect(
       new pg.Pool(options as pg.PoolConfig & { maxLifetimeSeconds: number }),
@@ -111,7 +112,7 @@ export function createCaptainDbForClient(
   connectionString: string,
   client: pg.PoolClient,
 ): CaptainDb {
-  if (isLocalPostgres(connectionString)) {
+  if (!usesNeonDriver(connectionString)) {
     return drizzlePg(client, { schema });
   }
   return drizzleNeon(client as unknown as NeonPool, { schema });

@@ -13,6 +13,12 @@ describe("parseReceivableAmount", () => {
     expect(parseReceivableAmount("5.000")).toBe(5000);
   });
 
+  it("reads 0,500 as 50 cents and still rejects a third decimal", () => {
+    expect(parseReceivableAmount("0,500")).toBe(0.5);
+    expect(parseReceivableAmount("0.500")).toBe(0.5);
+    expect(parseReceivableAmount("0,125")).toBeNull();
+  });
+
   it("rejects blank, zero, and a third decimal", () => {
     expect(parseReceivableAmount("")).toBeNull();
     expect(parseReceivableAmount("0")).toBeNull();

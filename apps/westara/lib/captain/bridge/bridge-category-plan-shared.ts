@@ -148,6 +148,58 @@ export function bridgeCategoryWatch(
   };
 }
 
+/** Categories „Wohin das Geld ging“ names before it sums up the rest. */
+export const BRIDGE_CATEGORY_SPEND_LIMIT = 5;
+
+export type BridgeCategorySpend = {
+  /** The largest categories, largest first. */
+  rows: { category: string; actual: number }[];
+  /** The other categories together. */
+  rest: { count: number; actual: number } | null;
+  /** Spending still waiting for a category: an action, not a row. */
+  unassigned: { actual: number } | null;
+  /** Longest bar: the largest amount shown. */
+  scale: number;
+};
+
+/**
+ * The month by category for a captain without a budget, where „Wo es
+ * klemmt“ has nothing to compare. Rows, rest and unassigned add up to the
+ * month's Ausgaben. Null with a plan, or with nothing spent.
+ */
+export function bridgeCategorySpend(
+  rows: readonly BridgeCategoryPlanRow[],
+  limit = BRIDGE_CATEGORY_SPEND_LIMIT,
+): BridgeCategorySpend | null {
+  if (rows.some((row) => row.planned > 0)) return null;
+  const spent = rows
+    .filter((row) => Number.isFinite(row.actual) && row.actual > 0)
+    .map(({ category, actual }) => ({ category, actual }))
+    .sort(
+      (a, b) => b.actual - a.actual || a.category.localeCompare(b.category),
+    );
+  if (spent.length === 0) return null;
+  const sum = (part: typeof spent) =>
+    part.reduce((total, row) => total + row.actual, 0);
+  const open = spent.filter(
+    (row) => row.category === BRIDGE_CATEGORY_UNASSIGNED,
+  );
+  const named = spent.filter(
+    (row) => row.category !== BRIDGE_CATEGORY_UNASSIGNED,
+  );
+  // One category more takes no more room than the line that would sum it up.
+  const shown = named.slice(0, named.length === limit + 1 ? limit + 1 : limit);
+  const others = named.slice(shown.length);
+  const rest =
+    others.length > 0 ? { count: others.length, actual: sum(others) } : null;
+  return {
+    rows: shown,
+    rest,
+    unassigned: open.length > 0 ? { actual: sum(open) } : null,
+    scale: Math.max(shown[0]?.actual ?? 0, rest?.actual ?? 0),
+  };
+}
+
 export type BridgeCategoryViewMode = "table" | "deviation";
 
 export const BRIDGE_CATEGORY_VIEW_STORAGE_KEY =

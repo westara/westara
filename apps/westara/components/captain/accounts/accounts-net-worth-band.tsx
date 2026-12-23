@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { KeyboardEvent } from "react";
 import { useId, useMemo, useState } from "react";
 
@@ -14,6 +15,7 @@ import {
   type AccountsNetWorthRing,
   type AccountsNetWorthRingOptions,
   type AccountsNetWorthRingRow,
+  accountsWithoutBalance,
   buildAccountsNetWorthRing,
 } from "@/lib/captain/accounts/accounts-net-worth-ring-shared";
 import type { AccountSourceCounts } from "@/lib/captain/accounts/accounts-source-shared";
@@ -138,6 +140,12 @@ export function AccountsNetWorthBand({
       statementClosingByAccountId,
     ],
   );
+  const tBalance = useTranslations("accounts.balance");
+  const without = accountsWithoutBalance(rows, ring);
+  const withoutLine =
+    without && !without.nothingKnown
+      ? tBalance("wealthWithout", { count: without.count, name: without.name })
+      : null;
   const filtering = activeGroup != null;
   const activeMeta = filtering
     ? ring.groups.find((group) => group.group === activeGroup)
@@ -203,6 +211,24 @@ export function AccountsNetWorthBand({
         )
       : copy.netWorthBand.filterCleared;
 
+  const total = without?.nothingKnown ? (
+    <p
+      className="accounts-nw-band__total font-semibold tracking-tight text-foreground"
+      data-testid="accounts-net-worth-unknown"
+    >
+      {tBalance("wealthUnknown")}
+    </p>
+  ) : (
+    <p
+      className={cn(
+        "accounts-nw-band__total font-mono font-semibold tabular-nums tracking-tight",
+        accountSaldoToneClass(ring.total),
+      )}
+    >
+      <FormattedAmount text={money(ring.total)} surface="hero" zero="figure" />
+    </p>
+  );
+
   return (
     <section
       className={cn("accounts-nw-band", className)}
@@ -228,20 +254,13 @@ export function AccountsNetWorthBand({
           <p className="captain-type-label min-w-0 truncate text-muted-foreground">
             {copy.netWorthBand.label}
           </p>
-          <p
-            className={cn(
-              "accounts-nw-band__total font-mono font-semibold tabular-nums tracking-tight",
-              accountSaldoToneClass(ring.total),
-            )}
-          >
-            <FormattedAmount
-              text={money(ring.total)}
-              surface="hero"
-              zero="figure"
-            />
-          </p>
+          {total}
         </div>
-        <SummaryMeta inventoryLine={inventoryLine} grossLine={grossLine} />
+        <SummaryMeta
+          inventoryLine={inventoryLine}
+          grossLine={grossLine}
+          withoutLine={withoutLine}
+        />
       </div>
 
       <div className="accounts-nw-band__desktop">
@@ -259,21 +278,11 @@ export function AccountsNetWorthBand({
           <p className="captain-type-label truncate text-muted-foreground">
             {copy.netWorthBand.label}
           </p>
-          <p
-            className={cn(
-              "accounts-nw-band__total font-mono font-semibold tabular-nums tracking-tight",
-              accountSaldoToneClass(ring.total),
-            )}
-          >
-            <FormattedAmount
-              text={money(ring.total)}
-              surface="hero"
-              zero="figure"
-            />
-          </p>
+          {total}
           <SummaryMeta
             inventoryLine={inventoryLine}
             grossLine={grossLine}
+            withoutLine={withoutLine}
             testId
           />
         </div>
@@ -381,13 +390,16 @@ export function AccountsNetWorthBand({
 function SummaryMeta({
   inventoryLine,
   grossLine,
+  withoutLine,
   testId = false,
 }: {
   inventoryLine: string | null;
   grossLine: string | null;
+  /** Accounts the total leaves out because their balance is unknown. */
+  withoutLine: string | null;
   testId?: boolean;
 }) {
-  if (!inventoryLine && !grossLine) return null;
+  if (!inventoryLine && !grossLine && !withoutLine) return null;
   return (
     <div className="accounts-nw-band__meta">
       {inventoryLine ? (
@@ -404,6 +416,14 @@ function SummaryMeta({
           data-testid={testId ? "accounts-gross-line" : undefined}
         >
           {grossLine}
+        </p>
+      ) : null}
+      {withoutLine ? (
+        <p
+          className="captain-type-meta text-pretty text-muted-foreground"
+          data-testid={testId ? "accounts-without-balance" : undefined}
+        >
+          {withoutLine}
         </p>
       ) : null}
     </div>
