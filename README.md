@@ -90,7 +90,7 @@ Some things exist only on Westara Cloud, because they need commercial contracts 
 
 ## Self-hosting
 
-Westara runs on your own server in sovereign mode: one household per install, no subscriptions, and your books stay in your own Postgres database. This repository ships the Docker image and the Compose files.
+Westara runs on your own server in sovereign mode: one household per install, no subscriptions, and your books stay in your own Postgres database. This repository ships the Dockerfile and the Compose files.
 
 | Platform                | Status                        | Where                                                                                                         |
 | ----------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -121,7 +121,7 @@ EOF
 docker compose -f docker-compose.image.yml up --build -d
 ```
 
-Self-hosted installs are single-household and admin-created. The first login goes through the platform's create-admin action (the [self-hosting guide shows the command](docs/self-hosting.md#6-create-your-admin-account)). Back up `.env` safely: without `INTEGRATION_SECRETS_KEY` and `BOOK_SECRETS_KEY`, database backups cannot be fully restored.
+Self-hosted installs are single-household and admin-created. The first login goes through the platform's create-admin action (the [self-hosting guide shows the command](docs/self-hosting.md#6-create-your-admin-account)). There is no public sign-up and no outbound email; the [self-hosting guide](docs/self-hosting.md) lists the account commands. Back up `.env` safely: without `INTEGRATION_SECRETS_KEY` and `BOOK_SECRETS_KEY`, database backups cannot be fully restored.
 
 Once the prebuilt image is published, the root [`compose.yaml`](compose.yaml) pulls it instead of building (`docker compose up -d` with a `.env` next to it). For HTTPS, custom domains, backups, password recovery and running from source, follow the [self-hosting guide](docs/self-hosting.md). All settings are in [docs/configuration.md](docs/configuration.md).
 

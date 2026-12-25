@@ -8712,33 +8712,6 @@
         "viewer": "Solo lettura"
       }
     },
-    "sovereignSetup": {
-      "marketing": {
-        "badge": "Funziona sul suo server",
-        "subtitle": "Il suo patrimonio resta su questo dispositivo — privato per natura",
-        "bullets": {
-          "local": "Le sue informazioni restano sul server di casa",
-          "noPaywall": "Nessun abbonamento richiesto",
-          "donation": "Sostegno opzionale al progetto — mai obbligatorio"
-        }
-      },
-      "eyebrow": "Configurazione iniziale",
-      "title": "Benvenuto",
-      "subtitle": "Crei l’account principale per questo server di casa. Le nuove iscrizioni si chiudono dopo la configurazione, a meno che non le riattivi.",
-      "nameLabel": "Il suo nome",
-      "submit": "Avvia Westara",
-      "submitting": "Configurazione in corso…",
-      "alreadySetUp": "Già configurato?",
-      "errors": {
-        "invalidInput": "Controlli i dati e riprovi",
-        "setupFailed": "Configurazione non riuscita — riprovi",
-        "passwordMismatch": "Le password non corrispondono.",
-        "setupTokenRequired": "Inserisca il codice di configurazione di questo server."
-      },
-      "confirmPasswordLabel": "Conferma password",
-      "currencyLabel": "Valuta principale",
-      "setupTokenLabel": "Codice di configurazione"
-    },
     "confirmSignIn": {
       "title": "Conferma accesso",
       "description": "Alcune app di posta aprono i link prima di lei e possono invalidare un link di accesso monouso. Usi il pulsante qui sotto per completare l’accesso.",
@@ -8845,7 +8818,8 @@
         "forgotSub": "Le inviamo un link. Poi potrà scegliere una nuova password.",
         "sendLink": "Invia link",
         "usePassword": "Accedere con password",
-        "noEmailRecoveryHint": "L’invio di e-mail non è configurato su questo server. Per reimpostare la password, contatti l’amministratore o usi l’azione di ripristino."
+        "noEmailRecoveryHint": "L’invio di e-mail non è configurato su questo server. Per reimpostare la password, contatti l’amministratore o usi l’azione di ripristino.",
+        "adminCreatesAccounts": "Non ha ancora un account? Gli account su questo server li crea l’amministratore del server."
       },
       "confirm": {
         "newTitle": "Ci siamo <em>quasi.</em>",
@@ -10566,7 +10540,8 @@
       "linkOnlyTitle": "Condividi questo link di invito con {email}",
       "linkOnceHint": "Mostrato una sola volta. Lo condivida in privato: il destinatario potrà impostare una password e unirsi direttamente.",
       "copyLink": "Copia link",
-      "linkCopied": "Copiato"
+      "linkCopied": "Copiato",
+      "selfHostedHint": "Su questo server self-hosted non ci sono inviti via e-mail. Chieda all’amministratore del server di aggiungere un membro (add-household-member)."
     },
     "usage": {
       "sovereign": "Tutte le funzioni sono attive in modalità Sovereign"

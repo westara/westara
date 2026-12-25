@@ -1787,33 +1787,6 @@
         "viewer": "Solo consulta"
       }
     },
-    "sovereignSetup": {
-      "marketing": {
-        "badge": "Funciona en su propio servidor",
-        "subtitle": "Su patrimonio se queda en este dispositivo — privado por diseño",
-        "bullets": {
-          "local": "Su información se queda en su servidor de casa",
-          "noPaywall": "Sin suscripción",
-          "donation": "Apoyo opcional al proyecto — nunca obligatorio"
-        }
-      },
-      "eyebrow": "Primera configuración",
-      "title": "Bienvenido",
-      "subtitle": "Cree la cuenta principal de este servidor de casa. Tras la configuración se cierran las altas nuevas, salvo que las vuelva a activar.",
-      "nameLabel": "Su nombre",
-      "submit": "Iniciar Westara",
-      "submitting": "Configurando…",
-      "alreadySetUp": "¿Ya está configurado?",
-      "errors": {
-        "invalidInput": "Compruebe sus datos e inténtelo de nuevo",
-        "setupFailed": "La configuración falló — inténtelo de nuevo",
-        "passwordMismatch": "Las contraseñas no coinciden.",
-        "setupTokenRequired": "Introduzca el código de configuración de este servidor."
-      },
-      "confirmPasswordLabel": "Confirmar contraseña",
-      "currencyLabel": "Moneda principal",
-      "setupTokenLabel": "Código de configuración"
-    },
     "confirmSignIn": {
       "title": "Confirmar el acceso",
       "description": "Algunas aplicaciones de correo abren los enlaces antes que usted y pueden invalidar un enlace de un solo uso. Pulse el botón para terminar de iniciar sesión.",
@@ -1920,7 +1893,8 @@
         "forgotSub": "Le enviamos un enlace. Después podrá elegir una nueva contraseña.",
         "sendLink": "Enviar enlace",
         "usePassword": "Entrar con contraseña",
-        "noEmailRecoveryHint": "El envío de correo no está configurado en este servidor. Para restablecer una contraseña, consulte al administrador o utilice la acción de recuperación."
+        "noEmailRecoveryHint": "El envío de correo no está configurado en este servidor. Para restablecer una contraseña, consulte al administrador o utilice la acción de recuperación.",
+        "adminCreatesAccounts": "¿Aún no tiene cuenta? El administrador del servidor crea las cuentas de este servidor."
       },
       "confirm": {
         "newTitle": "Ya casi <em>está.</em>",
@@ -5410,7 +5384,8 @@
       "linkOnlyTitle": "Comparta este enlace de invitación con {email}",
       "linkOnceHint": "Se muestra una sola vez. Compártalo en privado: la persona podrá crear su contraseña y unirse directamente.",
       "copyLink": "Copiar enlace",
-      "linkCopied": "Copiado"
+      "linkCopied": "Copiado",
+      "selfHostedHint": "En este servidor autoalojado no hay invitaciones por correo. Pida al administrador del servidor que añada un miembro (add-household-member)."
     },
     "usage": {
       "sovereign": "Todas las funciones están activas en modo soberano"

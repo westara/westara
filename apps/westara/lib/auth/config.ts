@@ -68,6 +68,10 @@ import {
   signInClaimsFromAccount,
 } from "@/lib/auth/password-session-strength-shared";
 import {
+  sovereignBlocksAuthProvider,
+  wrapAuthAdapterSovereignCreateUser,
+} from "@/lib/auth/sovereign-account-gate";
+import {
   AuthRateLimitError,
   assertWithinAuthRateLimit,
   clearAuthAttempts,
@@ -196,13 +200,15 @@ function buildAuthOptions(): NextAuthOptions {
     // pnpm can install two drizzle-orm peer graphs (with vs without
     // @opentelemetry/api via react-doctor → Sentry). AuthDb and the adapter's
     // SqlFlavorOptions then fail assignability even though runtime is one DB.
-    adapter: wrapAuthAdapterLinkAccount(
-      DrizzleAdapter(getAuthDb() as Parameters<typeof DrizzleAdapter>[0], {
-        usersTable: users,
-        accountsTable: accountsAuth,
-        sessionsTable: sessions,
-        verificationTokensTable: verificationTokens,
-      }),
+    adapter: wrapAuthAdapterSovereignCreateUser(
+      wrapAuthAdapterLinkAccount(
+        DrizzleAdapter(getAuthDb() as Parameters<typeof DrizzleAdapter>[0], {
+          usersTable: users,
+          accountsTable: accountsAuth,
+          sessionsTable: sessions,
+          verificationTokensTable: verificationTokens,
+        }),
+      ),
     ),
     // JWT sessions: next-auth middleware decodes JWT cookies only (not DB session tokens).
     session: { strategy: "jwt", maxAge: CAPTAIN_SESSION_JWT_MAX_AGE_SEC },
@@ -313,6 +319,12 @@ function buildAuthOptions(): NextAuthOptions {
       EmailProvider({
         from: process.env.EMAIL_FROM ?? "Westara <onboarding@resend.dev>",
         async sendVerificationRequest({ identifier, url }) {
+          // Self-hosted: no outbound email and no magic links. The signIn
+          // callback already refuses; this is the last line before a send.
+          if (sovereignBlocksAuthProvider("email")) {
+            setAuthFlowError("EmailSignin");
+            throw new Error("Email sign-in is not available on this server");
+          }
           if (!url.startsWith("http://") && !url.startsWith("https://")) {
             setAuthFlowError("Configuration");
             throw new Error(
@@ -536,6 +548,12 @@ function buildAuthOptions(): NextAuthOptions {
     callbacks: {
       async signIn({ user, account, profile, email }) {
         const provider = account?.provider;
+        // Self-hosted: password sign-in only. A magic link could create a
+        // user (and would need email), so refuse it before any lookup.
+        if (account && sovereignBlocksAuthProvider(provider)) {
+          logger.warn("auth.sign_in.sovereign_provider_blocked", { provider });
+          return false;
+        }
         if (account && (provider === "google" || provider === "apple")) {
           const decision = await evaluateOauthSignIn({
             provider,

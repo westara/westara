@@ -316,7 +316,6 @@ export function buildMarketingAuthChromeOverlay(
       ...(extras
         ? {
             householdInvite: extras.householdInvite,
-            sovereignSetup: extras.sovereignSetup,
           }
         : {}),
     },
@@ -390,7 +389,6 @@ const FUNNEL_FLOW_EXTRAS: Partial<
     {
       legalLinksNewTabHint: string;
       householdInvite: Record<string, unknown>;
-      sovereignSetup: Record<string, unknown>;
       landing: FunnelLandingExtras;
     }
   >
@@ -494,30 +492,6 @@ const FUNNEL_FLOW_EXTRAS: Partial<
         viewer: "Lecture seule",
       },
     },
-    sovereignSetup: {
-      marketing: {
-        badge: "Tourne sur votre propre serveur",
-        subtitle:
-          "Votre patrimoine reste sur cet appareil — privé dès l’origine",
-        bullets: {
-          local: "Vos informations restent sur votre serveur à la maison",
-          noPaywall: "Aucun abonnement requis",
-          donation: "Soutien facultatif au projet — jamais obligatoire",
-        },
-      },
-      eyebrow: "Première configuration",
-      title: "Bienvenue",
-      subtitle:
-        "Créez le compte principal de ce serveur. Les inscriptions se ferment après cette étape, sauf si vous les rouvrez.",
-      nameLabel: "Votre nom",
-      submit: "Lancer Westara",
-      submitting: "Mise en place…",
-      alreadySetUp: "Déjà configuré ?",
-      errors: {
-        invalidInput: "Vérifiez vos informations et réessayez",
-        setupFailed: "Échec de la configuration — réessayez",
-      },
-    },
   },
   es: {
     legalLinksNewTabHint: "Se abre en una pestaña nueva",
@@ -616,30 +590,6 @@ const FUNNEL_FLOW_EXTRAS: Partial<
         admin: "Admin",
         member: "Miembro",
         viewer: "Solo lectura",
-      },
-    },
-    sovereignSetup: {
-      marketing: {
-        badge: "Funciona en su propio servidor",
-        subtitle:
-          "Su patrimonio permanece en este aparato — privado por diseño",
-        bullets: {
-          local: "Su información permanece en su servidor de casa",
-          noPaywall: "Sin suscripción",
-          donation: "Apoyo opcional al proyecto — nunca obligatorio",
-        },
-      },
-      eyebrow: "Primera configuración",
-      title: "Bienvenido",
-      subtitle:
-        "Cree la cuenta principal de este servidor doméstico. Las altas se cierran después, salvo que las vuelva a abrir.",
-      nameLabel: "Su nombre",
-      submit: "Poner en marcha Westara",
-      submitting: "Preparando…",
-      alreadySetUp: "¿Ya está configurado?",
-      errors: {
-        invalidInput: "Compruebe sus datos e inténtelo de nuevo",
-        setupFailed: "La configuración falló — inténtelo de nuevo",
       },
     },
   },

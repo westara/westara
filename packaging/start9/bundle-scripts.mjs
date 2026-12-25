@@ -31,6 +31,8 @@ await build({
     "scripts/run-internal-cron.mts",
     "scripts/reset-captain-password.mts",
     "scripts/create-sovereign-admin.mts",
+    "scripts/add-household-member.mts",
+    "scripts/disable-account.mts",
   ],
   outdir: resolve(outdir),
   outExtension: { ".js": ".mjs" },

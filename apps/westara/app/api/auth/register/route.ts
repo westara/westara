@@ -27,7 +27,7 @@ import { TURNSTILE_ACTIONS } from "@/lib/auth/turnstile-shared";
 import { parseProductNotesConsentFlag } from "@/lib/captain/comms/email-notes-consent-shared";
 import { withServiceDb } from "@/lib/db";
 import { users } from "@/lib/db/auth-schema";
-import { isSaaS } from "@/lib/deployment/mode";
+import { isSaaS, isSovereign } from "@/lib/deployment/mode";
 import { resolveRegistrationEnabled } from "@/lib/deployment/registration";
 import {
   householdInviteRegisterDecision,
@@ -41,6 +41,14 @@ import { registerSchema } from "@/lib/validations";
 
 export async function POST(request: Request) {
   const requestId = resolveRequestId(request);
+
+  // Self-hosted (sovereign) installs have no public enrolment, whatever
+  // REGISTRATION_ENABLED says and even with a household invite token. Answer
+  // 404 before the body, rate limits or any lookup, so nothing is created and
+  // the response does not say whether registration would be open.
+  if (isSovereign()) {
+    return jsonError("Not found", 404, { requestId });
+  }
 
   const ip = getClientIp(request.headers) ?? "unknown";
 

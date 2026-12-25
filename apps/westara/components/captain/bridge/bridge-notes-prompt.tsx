@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { NotesConsentCheckbox } from "@/components/captain/notes-consent-checkbox";
+import { useDeployment } from "@/hooks/use-deployment";
 import { useProfileNotesPromptCopy } from "@/hooks/use-profile-copy";
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
 import { NOTES_CHECKBOX_TEXT_KEY } from "@/lib/captain/comms/email-notes-checkbox-shared";
@@ -19,9 +20,12 @@ type BridgeNotesPromptProps = {
 };
 
 export function BridgeNotesPrompt({
-  visible,
+  visible: visibleProp,
   className,
 }: BridgeNotesPromptProps) {
+  // Self-hosted servers send no email, so there is nothing to opt in to.
+  const selfHosted = useDeployment().mode === "sovereign";
+  const visible = visibleProp && !selfHosted;
   const copy = useProfileNotesPromptCopy();
   const queryClient = useQueryClient();
   const [ticked, setTicked] = useState(false);

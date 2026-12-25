@@ -821,28 +821,6 @@ export function useAuthCopy() {
         roleLabelFor: (role: HouseholdRole) =>
           t(`householdInvite.roles.${role}`),
       },
-      sovereignSetup: {
-        marketing: {
-          badge: t("sovereignSetup.marketing.badge"),
-          subtitle: t("sovereignSetup.marketing.subtitle"),
-          bullets: [
-            t("sovereignSetup.marketing.bullets.local"),
-            t("sovereignSetup.marketing.bullets.noPaywall"),
-            t("sovereignSetup.marketing.bullets.donation"),
-          ],
-        },
-        eyebrow: t("sovereignSetup.eyebrow"),
-        title: t("sovereignSetup.title"),
-        subtitle: t("sovereignSetup.subtitle"),
-        nameLabel: t("sovereignSetup.nameLabel"),
-        submit: t("sovereignSetup.submit"),
-        submitting: t("sovereignSetup.submitting"),
-        alreadySetUp: t("sovereignSetup.alreadySetUp"),
-        errors: {
-          invalidInput: t("sovereignSetup.errors.invalidInput"),
-          setupFailed: t("sovereignSetup.errors.setupFailed"),
-        },
-      },
       pricing: {
         title: t("pricing.title"),
         subtitle: t("pricing.subtitle"),

@@ -271,7 +271,8 @@
       "linkOnlyTitle": "Comparta este enlace de invitación con {email}",
       "linkOnceHint": "Se muestra una sola vez. Compártalo en privado: la persona podrá crear su contraseña y unirse directamente.",
       "copyLink": "Copiar enlace",
-      "linkCopied": "Copiado"
+      "linkCopied": "Copiado",
+      "selfHostedHint": "En este servidor autoalojado no hay invitaciones por correo. Pida al administrador del servidor que añada un miembro (add-household-member)."
     },
     "nav": {
       "ariaLabel": "Secciones del hogar",

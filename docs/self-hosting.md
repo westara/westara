@@ -70,13 +70,28 @@ curl -sf http://127.0.0.1:3003/api/health/ready
 
 Self-hosted installs are single-household and admin-created. The first login goes through the platform's create-admin action: run the bundled `create-sovereign-admin.mjs` admin script (see [Scripts in the image](../packaging/start9/README.md#scripts-in-the-image)). Then sign in at `http://localhost:3003` (or your HTTPS reverse proxy URL after setting `WESTARA_URL`). Any additional optional variables from [configuration.md](configuration.md) (such as `BTC_ESPLORA_URL`, `MCP_CONNECTOR_ENABLED`, or broker toggles) can be added directly to `.env`. Both `app` and `cron` load it.
 
-### Password or 2FA recovery (Docker)
+### Accounts and recovery (Docker)
+
+A self-hosted install has no public sign-up and sends no email (no invites, magic links or reset mails, even with `RESEND_API_KEY` set). Accounts are managed with the bundled scripts; each accepts `--json`. There is no `/sign-up` or `/setup` page; both return 404.
 
 If you lose your password or authenticator device, run the bundled recovery script inside the container:
 
 ```bash
 docker compose exec app node scripts/reset-captain-password.mjs --list
 docker compose exec app node scripts/reset-captain-password.mjs --email you@example.com --generate --clear-2fa
+```
+
+To add someone to your household (at most 6 people, owner included). A generated password is shown once:
+
+```bash
+docker compose exec app node scripts/add-household-member.mjs --email partner@example.com --generate [--name "Sam"] [--role member|viewer|admin] [--household <household id or owner email>]
+```
+
+To disable a login without deleting its data (it is signed out everywhere), and to turn it back on:
+
+```bash
+docker compose exec app node scripts/disable-account.mjs --email partner@example.com
+docker compose exec app node scripts/disable-account.mjs --email partner@example.com --enable
 ```
 
 ## Try it locally
@@ -272,7 +287,7 @@ docker compose -f docker-compose.image.yml exec app node scripts/create-sovereig
 
 Source installs use the same script from `scripts/` (`create-sovereign-admin.mts`) against your database. The Docker command above is the tested way to run it.
 
-Password recovery is covered by the `reset-captain-password` CLI (see [Password or 2FA recovery](#password-or-2fa-recovery-docker)).
+There is no public sign-up and no `/setup` page; both return 404. Password recovery is covered by the `reset-captain-password` CLI, and household members are added or disabled with the commands in [Accounts and recovery](#accounts-and-recovery-docker).
 
 ### 7. Schedule the background jobs
 

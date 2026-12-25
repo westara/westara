@@ -1787,33 +1787,6 @@
         "viewer": "Lecture seule"
       }
     },
-    "sovereignSetup": {
-      "marketing": {
-        "badge": "Tourne sur votre propre serveur",
-        "subtitle": "Votre patrimoine reste sur cet appareil — privé par conception",
-        "bullets": {
-          "local": "Vos informations restent sur votre serveur à la maison",
-          "noPaywall": "Sans abonnement",
-          "donation": "Soutien facultatif au projet — jamais obligatoire"
-        }
-      },
-      "eyebrow": "Première configuration",
-      "title": "Bienvenue",
-      "subtitle": "Créez le compte principal de ce serveur personnel. Les inscriptions se ferment après la configuration, sauf si vous les réactivez.",
-      "nameLabel": "Votre nom",
-      "submit": "Lancer Westara",
-      "submitting": "Configuration…",
-      "alreadySetUp": "Déjà configuré ?",
-      "errors": {
-        "invalidInput": "Vérifiez vos informations et réessayez",
-        "setupFailed": "Échec de la configuration — réessayez",
-        "passwordMismatch": "Les mots de passe ne correspondent pas.",
-        "setupTokenRequired": "Saisissez le code de configuration de ce serveur."
-      },
-      "confirmPasswordLabel": "Confirmer le mot de passe",
-      "currencyLabel": "Devise principale",
-      "setupTokenLabel": "Code de configuration"
-    },
     "confirmSignIn": {
       "title": "Confirmer la connexion",
       "description": "Certaines applications de messagerie ouvrent les liens avant vous et peuvent invalider un lien à usage unique. Utilisez le bouton ci-dessous pour terminer la connexion.",
@@ -1920,7 +1893,8 @@
         "forgotSub": "Nous vous envoyons un lien. Vous pourrez ensuite choisir un nouveau mot de passe.",
         "sendLink": "Envoyer le lien",
         "usePassword": "Se connecter par mot de passe",
-        "noEmailRecoveryHint": "L’envoi d’e-mails n’est pas configuré sur ce serveur. Pour réinitialiser un mot de passe, contactez l’administrateur ou utilisez l’action de récupération."
+        "noEmailRecoveryHint": "L’envoi d’e-mails n’est pas configuré sur ce serveur. Pour réinitialiser un mot de passe, contactez l’administrateur ou utilisez l’action de récupération.",
+        "adminCreatesAccounts": "Pas encore de compte ? L’administrateur du serveur crée les comptes sur ce serveur."
       },
       "confirm": {
         "newTitle": "Vous y êtes <em>presque.</em>",
@@ -5410,7 +5384,8 @@
       "linkOnlyTitle": "Partage ce lien d’invitation avec {email}",
       "linkOnceHint": "Affiché une seule fois. Partagez-le en privé : la personne pourra définir un mot de passe et rejoindre directement.",
       "copyLink": "Copier le lien",
-      "linkCopied": "Copié"
+      "linkCopied": "Copié",
+      "selfHostedHint": "Ce serveur auto-hébergé n’envoie pas d’invitations par e-mail. Demandez à l’administrateur du serveur d’ajouter un membre (add-household-member)."
     },
     "usage": {
       "sovereign": "Toutes les fonctions sont actives en mode Sovereign"

@@ -124,7 +124,8 @@
       "linkOnlyTitle": "Einladungslink für {email} teilen",
       "linkOnceHint": "Wird einmalig angezeigt. Privat weitergeben: Die Person kann direkt ein Passwort setzen und beitreten.",
       "copyLink": "Link kopieren",
-      "linkCopied": "Kopiert"
+      "linkCopied": "Kopiert",
+      "selfHostedHint": "Auf diesem selbst gehosteten Server gibt es keine E-Mail-Einladungen. Bitte den Server-Admin, ein Mitglied hinzuzufügen (add-household-member)."
     },
     "usage": {
       "sovereign": "Alle Funktionen sind im Sovereign-Modus aktiviert"

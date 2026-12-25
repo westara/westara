@@ -594,33 +594,6 @@
         "viewer": "Betrachter"
       }
     },
-    "sovereignSetup": {
-      "marketing": {
-        "badge": "Läuft auf deinem eigenen Server",
-        "subtitle": "Dein Vermögen bleibt auf diesem Gerät — privat by design",
-        "bullets": {
-          "local": "Deine Daten bleiben auf deinem Server zu Hause",
-          "noPaywall": "Kein Abo nötig",
-          "donation": "Optionale Unterstützung fürs Projekt — nie erforderlich"
-        }
-      },
-      "eyebrow": "Erste Einrichtung",
-      "title": "Willkommen",
-      "subtitle": "Erstelle das Hauptkonto für diesen Heimserver. Neue Anmeldungen schließen nach der Einrichtung, außer du schaltest die Registrierung wieder ein.",
-      "nameLabel": "Dein Name",
-      "submit": "Westara starten",
-      "submitting": "Wird eingerichtet…",
-      "alreadySetUp": "Bereits eingerichtet?",
-      "errors": {
-        "invalidInput": "Bitte Angaben prüfen und erneut versuchen",
-        "setupFailed": "Einrichtung fehlgeschlagen — bitte erneut versuchen",
-        "passwordMismatch": "Die Passwörter stimmen nicht überein.",
-        "setupTokenRequired": "Gib den Einrichtungscode dieses Servers ein."
-      },
-      "confirmPasswordLabel": "Passwort bestätigen",
-      "currencyLabel": "Hauptwährung",
-      "setupTokenLabel": "Einrichtungscode"
-    },
     "oauth": {
       "continueGoogle": "Weiter mit Google",
       "continueApple": "Weiter mit Apple",
@@ -691,7 +664,8 @@
         "forgotSub": "Wir schicken dir einen Link. Danach kannst du ein neues Passwort festlegen.",
         "sendLink": "Link schicken",
         "usePassword": "Mit Passwort anmelden",
-        "noEmailRecoveryHint": "Auf diesem Server ist kein E-Mail-Versand eingerichtet. Zum Zurücksetzen eines Passworts wende dich an den Server-Admin oder nutze die Passwort-Wiederherstellung."
+        "noEmailRecoveryHint": "Auf diesem Server ist kein E-Mail-Versand eingerichtet. Zum Zurücksetzen eines Passworts wende dich an den Server-Admin oder nutze die Passwort-Wiederherstellung.",
+        "adminCreatesAccounts": "Noch kein Konto? Konten auf diesem Server legt der Server-Admin an."
       },
       "confirm": {
         "newTitle": "Fast <em>geschafft.</em>",

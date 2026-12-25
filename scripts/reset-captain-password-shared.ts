@@ -6,6 +6,7 @@
 
 import { randomBytes } from "node:crypto";
 
+import { DISABLED_PASSWORD_HASH_PREFIX } from "../apps/westara/lib/auth/account-disabled-shared";
 import { getPasswordPolicyError } from "../apps/westara/lib/auth/password";
 
 export type ResetPasswordCommand =
@@ -30,7 +31,8 @@ export const LIST_ACCOUNTS_SQL = `
          EXISTS (
            SELECT 1 FROM captain_totp t
            WHERE t.user_id = u.id AND t.enabled_at IS NOT NULL
-         ) AS two_factor_enabled
+         ) AS two_factor_enabled,
+         left(COALESCE(u.password_hash, ''), ${DISABLED_PASSWORD_HASH_PREFIX.length}) = '${DISABLED_PASSWORD_HASH_PREFIX}' AS disabled
   FROM users u
   ORDER BY lower(u.email) ASC
 `;

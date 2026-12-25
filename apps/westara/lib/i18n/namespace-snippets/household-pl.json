@@ -271,7 +271,8 @@
       "linkOnlyTitle": "Udostępnij ten link zaproszenia osobie {email}",
       "linkOnceHint": "Wyświetlany tylko raz. Przekaż go prywatnie. Odbiorca może ustawić hasło i od razu dołączyć.",
       "copyLink": "Kopiuj link",
-      "linkCopied": "Skopiowano"
+      "linkCopied": "Skopiowano",
+      "selfHostedHint": "Na tym samodzielnie hostowanym serwerze nie ma zaproszeń e-mail. Poproś administratora serwera o dodanie członka (add-household-member)."
     },
     "nav": {
       "ariaLabel": "Sekcje gospodarstwa",

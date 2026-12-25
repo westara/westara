@@ -621,33 +621,6 @@
         "viewer": "Tylko podgląd"
       }
     },
-    "sovereignSetup": {
-      "marketing": {
-        "badge": "Działa na Twoim serwerze",
-        "subtitle": "Twój majątek zostaje na tym urządzeniu — prywatne z założenia",
-        "bullets": {
-          "local": "Twoje dane zostają na serwerze domowym",
-          "noPaywall": "Bez wymaganej subskrypcji",
-          "donation": "Opcjonalne wsparcie projektu — nigdy nie wymagane"
-        }
-      },
-      "eyebrow": "Pierwsza konfiguracja",
-      "title": "Witamy",
-      "subtitle": "Utwórz główne konto dla tego serwera domowego. Nowe rejestracje zamykają się po konfiguracji, chyba że włączysz je z powrotem.",
-      "nameLabel": "Twoje imię",
-      "submit": "Uruchom Westarę",
-      "submitting": "Ustawiam…",
-      "alreadySetUp": "Już skonfigurowane?",
-      "errors": {
-        "invalidInput": "Sprawdź dane i spróbuj ponownie",
-        "setupFailed": "Konfiguracja nieudana — spróbuj ponownie",
-        "passwordMismatch": "Hasła nie są takie same.",
-        "setupTokenRequired": "Wpisz kod konfiguracji tego serwera."
-      },
-      "confirmPasswordLabel": "Potwierdź hasło",
-      "currencyLabel": "Główna waluta",
-      "setupTokenLabel": "Kod konfiguracji"
-    },
     "stage": {
       "offer": {
         "aria": "Co otrzymujesz",
@@ -691,7 +664,8 @@
         "forgotSub": "Wyślemy Ci link. Potem możesz ustawić nowe hasło.",
         "sendLink": "Wyślij link",
         "usePassword": "Zaloguj się hasłem",
-        "noEmailRecoveryHint": "Wysyłka e-mail nie jest skonfigurowana na tym serwerze. Aby zresetować hasło, skontaktuj się z administratorem lub użyj akcji odzyskiwania."
+        "noEmailRecoveryHint": "Wysyłka e-mail nie jest skonfigurowana na tym serwerze. Aby zresetować hasło, skontaktuj się z administratorem lub użyj akcji odzyskiwania.",
+        "adminCreatesAccounts": "Nie masz jeszcze konta? Konta na tym serwerze zakłada administrator serwera."
       },
       "confirm": {
         "newTitle": "Prawie <em>gotowe.</em>",

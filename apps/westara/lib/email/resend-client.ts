@@ -11,6 +11,7 @@ import {
   shouldBypassOutboundEmailForE2e,
 } from "@/lib/auth/email-provider-shared";
 import type { DemoMailActor } from "@/lib/demo/demo-mail-actor";
+import { isSovereign } from "@/lib/deployment/mode";
 import { addressesIncludeDemo } from "@/lib/email/demo-mail-addresses";
 import { logger } from "@/lib/logger";
 
@@ -94,7 +95,12 @@ export type CaptainEmailResult =
 
 let resendClient: Resend | undefined;
 
+/**
+ * Self-hosted (sovereign) installs send no email at all: Resend is never
+ * constructed and RESEND_API_KEY is never read, whatever the env says.
+ */
 export function isResendConfigured(): boolean {
+  if (isSovereign()) return false;
   return isValidResendApiKey(process.env.RESEND_API_KEY);
 }
 
@@ -140,6 +146,15 @@ function payloadTouchesDemo(payload: CaptainEmailPayload): boolean {
 export async function sendCaptainEmail(
   payload: CaptainEmailPayload,
 ): Promise<CaptainEmailResult> {
+  // Sovereign: no outbound email. Return before reading EMAIL_FROM /
+  // EMAIL_REPLY_TO or touching the demo and E2E paths.
+  if (isSovereign()) {
+    return {
+      ok: false,
+      error: "Email provider is not configured",
+      configured: false,
+    };
+  }
   // Demo logins must not look like a successful send. This runs before the
   // E2E bypass, which returns ok: true without calling Resend.
   const headers = resolveCaptainEmailHeaders(payload);

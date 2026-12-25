@@ -271,7 +271,8 @@
       "linkOnlyTitle": "Del dette invitationslink med {email}",
       "linkOnceHint": "Vises én gang. Del det privat: Modtageren kan vælge en adgangskode og deltage direkte.",
       "copyLink": "Kopiér link",
-      "linkCopied": "Kopieret"
+      "linkCopied": "Kopieret",
+      "selfHostedHint": "På denne selvhostede server er der ingen e-mailinvitationer. Bed serveradministratoren om at tilføje et medlem (add-household-member)."
     },
     "nav": {
       "ariaLabel": "Husstandsafsnit",

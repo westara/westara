@@ -5,6 +5,7 @@ import { jsonApiError } from "@/lib/api/map-api-error";
 import { resolveRequestId } from "@/lib/api/request-id-shared";
 import { unauthorizedJson } from "@/lib/auth/api-response";
 import { getApiUserId } from "@/lib/auth/session";
+import { isSovereign } from "@/lib/deployment/mode";
 import { getHouseholdForDataScope } from "@/lib/entitlements/household";
 import { mapHouseholdInviteRouteError } from "@/lib/household/household-route-errors";
 import {
@@ -40,6 +41,14 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const requestId = resolveRequestId(request);
+  // Self-hosted: no email invites. The server admin adds members with
+  // scripts/add-household-member.mjs instead.
+  if (isSovereign()) {
+    return jsonApiError(
+      { error: "Not found", code: "NOT_FOUND", requestId },
+      404,
+    );
+  }
   const userId = await getApiUserId();
   if (!userId) return unauthorizedJson(requestId);
 

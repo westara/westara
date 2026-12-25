@@ -621,33 +621,6 @@
         "viewer": "Solo lettura"
       }
     },
-    "sovereignSetup": {
-      "marketing": {
-        "badge": "Funziona sul suo server",
-        "subtitle": "Il suo patrimonio resta su questo dispositivo — privato per natura",
-        "bullets": {
-          "local": "Le sue informazioni restano sul server di casa",
-          "noPaywall": "Nessun abbonamento richiesto",
-          "donation": "Sostegno opzionale al progetto — mai obbligatorio"
-        }
-      },
-      "eyebrow": "Configurazione iniziale",
-      "title": "Benvenuto",
-      "subtitle": "Crei l’account principale per questo server di casa. Le nuove iscrizioni si chiudono dopo la configurazione, a meno che non le riattivi.",
-      "nameLabel": "Il suo nome",
-      "submit": "Avvia Westara",
-      "submitting": "Configurazione in corso…",
-      "alreadySetUp": "Già configurato?",
-      "errors": {
-        "invalidInput": "Controlli i dati e riprovi",
-        "setupFailed": "Configurazione non riuscita — riprovi",
-        "passwordMismatch": "Le password non corrispondono.",
-        "setupTokenRequired": "Inserisca il codice di configurazione di questo server."
-      },
-      "confirmPasswordLabel": "Conferma password",
-      "currencyLabel": "Valuta principale",
-      "setupTokenLabel": "Codice di configurazione"
-    },
     "stage": {
       "offer": {
         "aria": "Cosa ottiene",
@@ -691,7 +664,8 @@
         "forgotSub": "Le inviamo un link. Poi potrà scegliere una nuova password.",
         "sendLink": "Invia link",
         "usePassword": "Accedere con password",
-        "noEmailRecoveryHint": "L’invio di e-mail non è configurato su questo server. Per reimpostare la password, contatti l’amministratore o usi l’azione di ripristino."
+        "noEmailRecoveryHint": "L’invio di e-mail non è configurato su questo server. Per reimpostare la password, contatti l’amministratore o usi l’azione di ripristino.",
+        "adminCreatesAccounts": "Non ha ancora un account? Gli account su questo server li crea l’amministratore del server."
       },
       "confirm": {
         "newTitle": "Ci siamo <em>quasi.</em>",

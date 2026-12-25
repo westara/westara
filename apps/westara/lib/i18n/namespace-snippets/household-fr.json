@@ -271,7 +271,8 @@
       "linkOnlyTitle": "Partage ce lien d’invitation avec {email}",
       "linkOnceHint": "Affiché une seule fois. Partagez-le en privé : la personne pourra définir un mot de passe et rejoindre directement.",
       "copyLink": "Copier le lien",
-      "linkCopied": "Copié"
+      "linkCopied": "Copié",
+      "selfHostedHint": "Ce serveur auto-hébergé n’envoie pas d’invitations par e-mail. Demandez à l’administrateur du serveur d’ajouter un membre (add-household-member)."
     },
     "nav": {
       "ariaLabel": "Rubriques du foyer",

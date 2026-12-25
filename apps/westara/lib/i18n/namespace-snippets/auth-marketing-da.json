@@ -621,33 +621,6 @@
         "viewer": "Kun visning"
       }
     },
-    "sovereignSetup": {
-      "marketing": {
-        "badge": "Kører på din egen server",
-        "subtitle": "Din formue bliver på denne enhed — privat fra starten",
-        "bullets": {
-          "local": "Dine oplysninger bliver på din hjemmeserver",
-          "noPaywall": "Intet abonnement kræves",
-          "donation": "Valgfri støtte til projektet — aldrig påkrævet"
-        }
-      },
-      "eyebrow": "Første opsætning",
-      "title": "Velkommen",
-      "subtitle": "Opret hovedkontoen til denne hjemmeserver. Nye tilmeldinger lukker efter opsætning, medmindre du tænder dem igen.",
-      "nameLabel": "Dit navn",
-      "submit": "Start Westara",
-      "submitting": "Sætter tingene op…",
-      "alreadySetUp": "Allerede sat op?",
-      "errors": {
-        "invalidInput": "Tjek dine oplysninger, og prøv igen",
-        "setupFailed": "Opsætning mislykkedes — prøv igen",
-        "passwordMismatch": "Adgangskoderne stemmer ikke overens.",
-        "setupTokenRequired": "Indtast opsætningskoden for denne server."
-      },
-      "confirmPasswordLabel": "Bekræft adgangskode",
-      "currencyLabel": "Hovedvaluta",
-      "setupTokenLabel": "Opsætningskode"
-    },
     "stage": {
       "offer": {
         "aria": "Det får du",
@@ -691,7 +664,8 @@
         "forgotSub": "Vi sender dig et link. Derefter kan du vælge en ny adgangskode.",
         "sendLink": "Send link",
         "usePassword": "Log ind med adgangskode",
-        "noEmailRecoveryHint": "E-mail er ikke konfigureret på denne server. Kontakt serveradministratoren eller brug gendannelseshandlingen for at nulstille en adgangskode."
+        "noEmailRecoveryHint": "E-mail er ikke konfigureret på denne server. Kontakt serveradministratoren eller brug gendannelseshandlingen for at nulstille en adgangskode.",
+        "adminCreatesAccounts": "Ingen konto endnu? Serveradministratoren opretter konti på denne server."
       },
       "confirm": {
         "newTitle": "Næsten <em>i mål.</em>",

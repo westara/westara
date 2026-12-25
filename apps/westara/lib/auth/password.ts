@@ -1,5 +1,7 @@
 import bcrypt from "bcryptjs";
 
+import { isDisabledPasswordHash } from "@/lib/auth/account-disabled-shared";
+
 export {
   evaluatePasswordRequirements,
   firstUnmetPasswordRequirement,
@@ -64,7 +66,9 @@ export async function verifyPasswordSafe(
   plain: string,
   hash: string | null | undefined,
 ): Promise<boolean> {
-  if (!hash) {
+  // A disabled login (self-hosted disable-account) never matches. Spend the
+  // same CPU as a real check so timing does not tell it apart.
+  if (!hash || isDisabledPasswordHash(hash)) {
     // Burn equivalent CPU, then fail. Result is intentionally discarded.
     await bcrypt.compare(plain, DUMMY_HASH);
     return false;

@@ -271,7 +271,8 @@
       "linkOnlyTitle": "Deel deze uitnodigingslink met {email}",
       "linkOnceHint": "Wordt één keer getoond. Deel hem privé. De ontvanger kan direct een wachtwoord instellen en deelnemen.",
       "copyLink": "Link kopiëren",
-      "linkCopied": "Gekopieerd"
+      "linkCopied": "Gekopieerd",
+      "selfHostedHint": "Op deze zelf gehoste server zijn er geen e-mailuitnodigingen. Vraag de serverbeheerder om een lid toe te voegen (add-household-member)."
     },
     "nav": {
       "ariaLabel": "Onderdelen huishouden",

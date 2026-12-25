@@ -271,7 +271,8 @@
       "linkOnlyTitle": "Condividi questo link di invito con {email}",
       "linkOnceHint": "Mostrato una sola volta. Lo condivida in privato: il destinatario potrà impostare una password e unirsi direttamente.",
       "copyLink": "Copia link",
-      "linkCopied": "Copiato"
+      "linkCopied": "Copiato",
+      "selfHostedHint": "Su questo server self-hosted non ci sono inviti via e-mail. Chieda all’amministratore del server di aggiungere un membro (add-household-member)."
     },
     "nav": {
       "ariaLabel": "Sezioni della famiglia",

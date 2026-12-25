@@ -124,7 +124,8 @@
       "linkOnlyTitle": "Share this invite link with {email}",
       "linkOnceHint": "Shown once. Copy and share it privately. The recipient can set a password and join directly.",
       "copyLink": "Copy link",
-      "linkCopied": "Copied"
+      "linkCopied": "Copied",
+      "selfHostedHint": "On this self-hosted server there are no email invites. Ask the server admin to add a member (add-household-member)."
     },
     "usage": {
       "sovereign": "All features are enabled in sovereign mode"

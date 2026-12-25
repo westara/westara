@@ -33,6 +33,10 @@ When the app starts, it checks its settings. A missing required value stops it w
 
 **Back up both keys outside the server.** Encrypted fields can't be read without them, and a changed key doesn't decrypt old data.
 
+## Email
+
+Self-hosted installs send no email, and `RESEND_API_KEY` / `EMAIL_FROM` are ignored. There is no public sign-up, no `/setup` page, no email invite, magic link or password-reset mail; `REGISTRATION_ENABLED` and `SOVEREIGN_SETUP_TOKEN` have no effect. Accounts are managed on the server: `create-sovereign-admin` (first account), `add-household-member`, `disable-account` and `reset-captain-password`; see [self-hosting.md](self-hosting.md).
+
 ## Prices and market data
 
 Prices work without any key: there's always a free fallback source. Keys improve coverage, speed and rate limits.

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -10,14 +10,13 @@ import { getSession } from "@/lib/auth/session";
 import { isCaptainTwoFactorPendingSession } from "@/lib/auth/two-factor-shared";
 import { getSaasTrialDays } from "@/lib/billing/config";
 import { getAuthChromeHrefs } from "@/lib/deployment/auth-chrome-hrefs";
-import { isSaaS } from "@/lib/deployment/mode";
+import { isSaaS, isSovereign } from "@/lib/deployment/mode";
 import { resolveRegistrationEnabled } from "@/lib/deployment/registration";
 import {
   householdInviteTokenFromCallback,
   parseHouseholdInviteToken,
 } from "@/lib/household/household-invite-auth-shared";
 import { getInvitePreviewByToken } from "@/lib/household/invites";
-import { sovereignSetupNeeded } from "@/lib/onboarding/setup-service";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.signUp");
@@ -42,10 +41,12 @@ type SignUpPageProps = {
 };
 
 export default async function SignUpPage({ searchParams }: SignUpPageProps) {
-  const saas = isSaaS();
-  if (!saas && (await sovereignSetupNeeded())) {
-    redirect("/setup");
+  // Self-hosted installs have no public enrolment, not even with an invite
+  // token: accounts come from the admin CLIs.
+  if (isSovereign()) {
+    notFound();
   }
+  const saas = isSaaS();
 
   const [params, session] = await Promise.all([
     searchParams ??

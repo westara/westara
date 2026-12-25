@@ -93,39 +93,65 @@ describe("nextReleaseVersion", () => {
 describe("resolveReleaseVersion", () => {
   it("prefers a valid WESTARA_VERSION override", () => {
     expect(
-      resolveReleaseVersion({ WESTARA_VERSION: "v1.4.2" }, repo({ n: 1 }).run),
+      resolveReleaseVersion(
+        { WESTARA_VERSION: "v1.4.2" },
+        repo({ n: 1 }).run,
+        undefined,
+        undefined,
+        () => null,
+      ),
     ).toBe("1.4.2");
     expect(
       resolveReleaseVersion(
         { WESTARA_VERSION: "junk" },
         repo({ n: 2, tags: { "v1.1.7": 1 } }).run,
         () => {},
+        undefined,
+        () => null,
       ),
     ).toBe("1.1.7");
   });
 
   it("uses the tag on HEAD", () => {
     const r = repo({ n: 5, tags: { "v1.1.7": 4 } });
-    expect(resolveReleaseVersion({}, r.run, r.fetchGit)).toBe("1.1.7");
+    expect(
+      resolveReleaseVersion({}, r.run, r.fetchGit, undefined, () => null),
+    ).toBe("1.1.7");
   });
 
   it("counts first-parent commits since the latest tag, with rollover", () => {
     const one = repo({ n: 4, tags: { "v1.1.3": 2 } });
-    expect(resolveReleaseVersion({}, one.run, one.fetchGit)).toBe("1.1.4");
+    expect(
+      resolveReleaseVersion({}, one.run, one.fetchGit, undefined, () => null),
+    ).toBe("1.1.4");
     const three = repo({ n: 6, tags: { "v1.1.3": 2 } });
-    expect(resolveReleaseVersion({}, three.run, three.fetchGit)).toBe("1.1.6");
+    expect(
+      resolveReleaseVersion(
+        {},
+        three.run,
+        three.fetchGit,
+        undefined,
+        () => null,
+      ),
+    ).toBe("1.1.6");
     const roll = repo({ n: 5, tags: { "v1.1.49": 1 } });
-    expect(resolveReleaseVersion({}, roll.run, roll.fetchGit)).toBe("1.2.1");
+    expect(
+      resolveReleaseVersion({}, roll.run, roll.fetchGit, undefined, () => null),
+    ).toBe("1.2.1");
   });
 
   it("restarts the count from a tagged commit in the middle", () => {
     const r = repo({ n: 6, tags: { "v1.1.0": 0, "v1.1.9": 3 } });
-    expect(resolveReleaseVersion({}, r.run, r.fetchGit)).toBe("1.1.11");
+    expect(
+      resolveReleaseVersion({}, r.run, r.fetchGit, undefined, () => null),
+    ).toBe("1.1.11");
   });
 
   it("returns the seed in a full clone before the first tag", () => {
     const r = repo({ n: 5, tags: { "v1.0.0": 1 } });
-    expect(resolveReleaseVersion({}, r.run, r.fetchGit)).toBe("1.1.1");
+    expect(
+      resolveReleaseVersion({}, r.run, r.fetchGit, undefined, () => null),
+    ).toBe("1.1.1");
     expect(r.state.fetches).toEqual([]);
   });
 
@@ -137,6 +163,8 @@ describe("resolveReleaseVersion", () => {
           throw new Error("no git");
         },
         () => {},
+        undefined,
+        () => null,
       ),
     ).toBeNull();
   });
@@ -147,7 +175,9 @@ describe("resolveReleaseVersion", () => {
       shallow: true,
       fetchedTags: { "v1.1.5": 1 },
     });
-    expect(resolveReleaseVersion({}, r.run, r.fetchGit)).toBe("1.1.6");
+    expect(
+      resolveReleaseVersion({}, r.run, r.fetchGit, undefined, () => null),
+    ).toBe("1.1.6");
     expect(r.state.fetches).toEqual([["--tags", "--quiet", "origin"]]);
   });
 
@@ -157,7 +187,9 @@ describe("resolveReleaseVersion", () => {
       shallow: true,
       unshallowedTags: { "v1.1.5": 0 },
     });
-    expect(resolveReleaseVersion({}, r.run, r.fetchGit)).toBe("1.1.7");
+    expect(
+      resolveReleaseVersion({}, r.run, r.fetchGit, undefined, () => null),
+    ).toBe("1.1.7");
     expect(r.state.fetches.map((a) => a[0])).toEqual(["--tags", "--unshallow"]);
   });
 
@@ -166,9 +198,13 @@ describe("resolveReleaseVersion", () => {
       throw new Error("offline");
     };
     const r = repo({ n: 3, shallow: true });
-    expect(resolveReleaseVersion({}, r.run, r.fetchGit, offline)).toBeNull();
+    expect(
+      resolveReleaseVersion({}, r.run, r.fetchGit, offline, () => null),
+    ).toBeNull();
     const boom = repo({ n: 3, shallow: true });
-    expect(resolveReleaseVersion({}, boom.run, offline, offline)).toBeNull();
+    expect(
+      resolveReleaseVersion({}, boom.run, offline, offline, () => null),
+    ).toBeNull();
   });
 
   describe("export stamp", () => {
@@ -225,7 +261,7 @@ describe("resolveReleaseVersion", () => {
       ls: (args: string[], ms: number) => string[],
     ) => {
       const r = repo({ n: 3, shallow: true });
-      return resolveReleaseVersion(env, r.run, r.fetchGit, ls);
+      return resolveReleaseVersion(env, r.run, r.fetchGit, ls, () => null);
     };
 
     it("uses the release tag that points at the built commit", () => {
@@ -290,7 +326,9 @@ describe("resolveReleaseVersion", () => {
 
   it("shallow with a reachable tag does not fetch", () => {
     const r = repo({ n: 4, shallow: true, tags: { "v1.1.2": 2 } });
-    expect(resolveReleaseVersion({}, r.run, r.fetchGit)).toBe("1.1.3");
+    expect(
+      resolveReleaseVersion({}, r.run, r.fetchGit, undefined, () => null),
+    ).toBe("1.1.3");
     expect(r.state.fetches).toEqual([]);
   });
 });
@@ -338,7 +376,7 @@ describe("planReleaseTags", () => {
     const r = repo({ n: 6, tags: { "v1.1.49": 1 } });
     const last = planReleaseTags(r.run, "HEAD").at(-1);
     expect(last?.tag.slice(1)).toBe(
-      resolveReleaseVersion({}, r.run, r.fetchGit),
+      resolveReleaseVersion({}, r.run, r.fetchGit, undefined, () => null),
     );
   });
 });

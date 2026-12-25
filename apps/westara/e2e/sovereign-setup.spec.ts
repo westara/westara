@@ -1,26 +1,12 @@
-import {
-  deleteUserByEmailForE2e,
-  E2E_DEPLOYMENT_PASSWORD,
-  fetchSetupStatus,
-} from "./helpers/deployment";
-import { BRIDGE_PAGE_HEADING, isBridgeHomePathname } from "./helpers/pages";
+import { fetchSetupStatus } from "./helpers/deployment";
 import { expect, test } from "./test";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
+// Self-hosted installs have no web first-boot: the first account comes from
+// scripts/create-sovereign-admin.mjs (StartOS: Actions -> Create Admin Account).
 test.describe("@sovereign setup", () => {
-  test("/setup redirects when first-boot is not required", {
-    tag: "@sovereign",
-  }, async ({ page }) => {
-    const status = await fetchSetupStatus(page.request);
-    test.skip(status.needsSetup, "Instance still needs first-boot setup");
-
-    await page.goto("/setup");
-    await page.waitForURL("**/login");
-    await expect(page.locator("#signin-email")).toBeVisible();
-  });
-
-  test("sovereign first-boot completes when database has zero users", {
+  test("/setup, /sign-up and /register are gone on a self-hosted install", {
     tag: "@sovereign",
   }, async ({ page }) => {
     const status = await fetchSetupStatus(page.request);
@@ -28,28 +14,48 @@ test.describe("@sovereign setup", () => {
       status.mode !== "sovereign",
       "Requires DEPLOYMENT_MODE=sovereign",
     );
-    test.skip(!status.needsSetup, "Requires empty database (zero users)");
+    expect(status.needsSetup).toBe(false);
+    expect(status.registrationEnabled).toBe(false);
 
-    const email = `e2e-sovereign-${Date.now()}@example.com`;
-
-    try {
-      await page.goto("/setup");
-      await expect(
-        page.getByRole("heading", { name: "Welcome" }),
-      ).toBeVisible();
-
-      await page.locator("#setup-name").fill("E2E Sovereign Captain");
-      await page.locator("#setup-email").fill(email);
-      await page.locator("#setup-password").fill(E2E_DEPLOYMENT_PASSWORD);
-
-      await page.getByRole("button", { name: "Launch Westara" }).click();
-
-      await page.waitForURL((url) => isBridgeHomePathname(url.pathname));
-      await expect(
-        page.getByRole("heading", { name: BRIDGE_PAGE_HEADING }),
-      ).toBeVisible();
-    } finally {
-      await deleteUserByEmailForE2e(email);
+    for (const path of ["/setup", "/sign-up", "/register"]) {
+      const res = await page.goto(path);
+      expect(res?.status(), path).toBe(404);
     }
+
+    const register = await page.request.post("/api/auth/register", {
+      data: {},
+    });
+    expect(register.status()).toBe(404);
+    const setup = await page.request.post("/api/setup/sovereign", {
+      data: {},
+    });
+    expect(setup.status()).toBe(404);
+  });
+
+  test("/login shows the server-admin note on a self-hosted install", {
+    tag: "@sovereign",
+  }, async ({ page }) => {
+    const status = await fetchSetupStatus(page.request);
+    test.skip(
+      status.mode !== "sovereign",
+      "Requires DEPLOYMENT_MODE=sovereign",
+    );
+
+    await page.goto("/login");
+    await expect(page.locator("#signin-email")).toBeVisible();
+    await expect(
+      page.getByTestId("sovereign-admin-accounts-note"),
+    ).toBeVisible();
+  });
+
+  test("/setup redirects to /login on SaaS", {
+    tag: "@sovereign",
+  }, async ({ page }) => {
+    const status = await fetchSetupStatus(page.request);
+    test.skip(status.mode === "sovereign", "SaaS only");
+
+    await page.goto("/setup");
+    await page.waitForURL("**/login");
+    await expect(page.locator("#signin-email")).toBeVisible();
   });
 });

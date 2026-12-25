@@ -8712,33 +8712,6 @@
         "viewer": "View only"
       }
     },
-    "sovereignSetup": {
-      "marketing": {
-        "badge": "Runs on your own server",
-        "subtitle": "Your wealth stays on this device — private by design",
-        "bullets": {
-          "local": "Your information stays on your home server",
-          "noPaywall": "No subscription required",
-          "donation": "Optional support for the project — never required"
-        }
-      },
-      "eyebrow": "First-time setup",
-      "title": "Welcome",
-      "subtitle": "Create the main account for this home server. New sign-ups close after setup unless you turn them back on.",
-      "nameLabel": "Your name",
-      "submit": "Launch Westara",
-      "submitting": "Setting things up…",
-      "alreadySetUp": "Already set up?",
-      "errors": {
-        "invalidInput": "Please check your details and try again",
-        "setupFailed": "Setup failed — please try again",
-        "passwordMismatch": "Passwords do not match.",
-        "setupTokenRequired": "Enter the setup code for this server."
-      },
-      "confirmPasswordLabel": "Confirm password",
-      "currencyLabel": "Main currency",
-      "setupTokenLabel": "Setup code"
-    },
     "confirmSignIn": {
       "title": "Confirm sign-in",
       "description": "Some email apps open links before you do, which can break one-time sign-in links. Tap the button below to finish signing in.",
@@ -8845,7 +8818,8 @@
         "forgotSub": "We’ll email you a link. After that you can set a new password.",
         "sendLink": "Send link",
         "usePassword": "Sign in with password",
-        "noEmailRecoveryHint": "Email delivery is not configured on this server. To reset a password, ask your server admin or use the password recovery action."
+        "noEmailRecoveryHint": "Email delivery is not configured on this server. To reset a password, ask your server admin or use the password recovery action.",
+        "adminCreatesAccounts": "No account yet? The server admin creates accounts on this server."
       },
       "confirm": {
         "newTitle": "Almost <em>there.</em>",
@@ -10566,7 +10540,8 @@
       "linkOnlyTitle": "Share this invite link with {email}",
       "linkOnceHint": "Shown once. Copy and share it privately. The recipient can set a password and join directly.",
       "copyLink": "Copy link",
-      "linkCopied": "Copied"
+      "linkCopied": "Copied",
+      "selfHostedHint": "On this self-hosted server there are no email invites. Ask the server admin to add a member (add-household-member)."
     },
     "usage": {
       "sovereign": "All features are enabled in sovereign mode"

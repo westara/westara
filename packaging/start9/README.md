@@ -29,8 +29,10 @@ The image includes these helper scripts in `/app/scripts` (see `bundle-scripts.m
 | `run-internal-cron.mjs`      | The background job scheduler (prices, alerts, clean-ups)                                |
 | `create-sovereign-admin.mjs` | Admin CLI: creates an admin account and household                                       |
 | `reset-captain-password.mjs` | Recovery: lists accounts, resets a password, clears two-step sign-in                    |
+| `add-household-member.mjs`   | Admin CLI: adds a login to an existing household                                        |
+| `disable-account.mjs`        | Admin CLI: disables a login without deleting its data, or enables it again              |
 
-The two account scripts use `DATABASE_URL_UNPOOLED`, the database owner connection.
+The account scripts use `DATABASE_URL_UNPOOLED`, the database owner connection.
 
 ## Local development (Postgres via Docker)
 
@@ -96,7 +98,9 @@ To use a prebuilt image instead of building locally, once it is published, set `
 
 Your books stay in this Postgres. Price lookups and every connection you switch on still call outside services. See [what your server contacts](../../docs/self-hosting.md#what-your-server-contacts).
 
-## Password and 2FA recovery
+## Accounts and recovery
+
+Self-hosting has no public sign-up and sends no email: there is no `/sign-up` or `/setup` page, no email invites, no magic links and no password-reset mail, even when `RESEND_API_KEY` is set. Accounts and recovery go through these commands.
 
 To reset a forgotten password, or clear two-step sign-in:
 
@@ -112,6 +116,21 @@ To create an admin account (it only refuses an email that is already taken):
 ```bash
 docker compose -f docker-compose.image.yml exec app node scripts/create-sovereign-admin.mjs --email you@example.com --generate
 ```
+
+To add someone to your household (at most 6 people, owner included; without `--household` the only household on the server is used). A generated password is shown once:
+
+```bash
+docker compose -f docker-compose.image.yml exec app node scripts/add-household-member.mjs --email partner@example.com --generate [--name "Sam"] [--role member|viewer|admin] [--household <household id or owner email>]
+```
+
+To disable a login without deleting its data (signs it out everywhere), and to turn it back on:
+
+```bash
+docker compose -f docker-compose.image.yml exec app node scripts/disable-account.mjs --email partner@example.com
+docker compose -f docker-compose.image.yml exec app node scripts/disable-account.mjs --email partner@example.com --enable
+```
+
+All four commands accept `--json`.
 
 ## Backup
 

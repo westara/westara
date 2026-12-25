@@ -89,6 +89,11 @@ type LoginScreenProps = {
   privacyHref?: string;
   siteHomeHref?: string;
   twoFactorPending?: boolean;
+  /**
+   * Self-hosted (sovereign): no sign-up, invites or email flows. Shows the
+   * "the server admin creates accounts" note instead.
+   */
+  sovereignAdminAccounts?: boolean;
 };
 
 export function LoginScreen({
@@ -99,6 +104,7 @@ export function LoginScreen({
   privacyHref,
   siteHomeHref,
   twoFactorPending = false,
+  sovereignAdminAccounts = false,
 }: LoginScreenProps) {
   const auth = useAuthCopy();
   const t = useTranslations("auth.stage.login");
@@ -109,7 +115,8 @@ export function LoginScreen({
   const inviteToken =
     householdInviteTokenFromCallback(callbackUrl) ||
     parseHouseholdInviteToken(searchParams.get("inviteToken"));
-  const inviteJoin = liveInviteJoin;
+  const selfHosted = sovereignAdminAccounts;
+  const inviteJoin = liveInviteJoin && !selfHosted;
   const emailFromQuery = normalizeAuthEmailParam(searchParams.get("email"));
   const signUpHref = inviteToken
     ? householdInviteSignUpHref({
@@ -123,14 +130,18 @@ export function LoginScreen({
   const showRegisteredBanner = searchParams.get("registered") === "1";
   const showSetupBanner = searchParams.get("setup") === "1";
   const emailAvailable =
-    runtime.mode !== "sovereign" || runtime.emailDeliveryConfigured !== false;
+    !selfHosted &&
+    (runtime.mode !== "sovereign" || runtime.emailDeliveryConfigured !== false);
   const registrationClosed =
-    searchParams.get("registration") === "closed" && !inviteJoin;
+    !selfHosted && searchParams.get("registration") === "closed" && !inviteJoin;
   const mailSent =
     searchParams.get("verify") === "1" || searchParams.get("sent") === "1";
 
   const [view, setView] = useState<AuthView>(() => {
-    if (mailSent || linkExpired || searchParams.get("magic") === "1") {
+    if (
+      emailAvailable &&
+      (mailSent || linkExpired || searchParams.get("magic") === "1")
+    ) {
       return isSetPasswordCallback(callbackUrl) ? "forgot" : "link";
     }
     return "signin";
@@ -170,9 +181,9 @@ export function LoginScreen({
     warmCredentialsCsrf();
   }, []);
 
-  const effectiveShowSignUpLink = showSignUpLink || inviteJoin;
+  const effectiveShowSignUpLink = !selfHosted && (showSignUpLink || inviteJoin);
   const showInlineRegister =
-    allowRegistration && !showSignUpLink && !inviteJoin;
+    !selfHosted && allowRegistration && !showSignUpLink && !inviteJoin;
   const bannerError =
     formError ??
     link.error ??
@@ -547,6 +558,14 @@ export function LoginScreen({
             <Link href={signUpHref} className="auth-link">
               {auth.site.headerCta}
             </Link>
+          </p>
+        ) : null}
+        {view === "signin" && selfHosted ? (
+          <p
+            className="auth-stage__switch"
+            data-testid="sovereign-admin-accounts-note"
+          >
+            {t("adminCreatesAccounts")}
           </p>
         ) : null}
         {view === "signin" && showInlineRegister ? (

@@ -621,33 +621,6 @@
         "viewer": "Alleen bekijken"
       }
     },
-    "sovereignSetup": {
-      "marketing": {
-        "badge": "Draait op uw eigen server",
-        "subtitle": "Uw vermogen blijft op dit apparaat — privé van ontwerp",
-        "bullets": {
-          "local": "Uw gegevens blijven op uw thuisserver",
-          "noPaywall": "Geen abonnement nodig",
-          "donation": "Optionele steun voor het project — nooit verplicht"
-        }
-      },
-      "eyebrow": "Eerste instelling",
-      "title": "Welkom",
-      "subtitle": "Maak het hoofdaccount voor deze thuisserver. Nieuwe registraties sluiten na de instelling, tenzij u ze weer aanzet.",
-      "nameLabel": "Uw naam",
-      "submit": "Westara starten",
-      "submitting": "Bezig met instellen…",
-      "alreadySetUp": "Al ingesteld?",
-      "errors": {
-        "invalidInput": "Controleer uw gegevens en probeer het opnieuw",
-        "setupFailed": "Instellen mislukt — probeer het opnieuw",
-        "passwordMismatch": "De wachtwoorden komen niet overeen.",
-        "setupTokenRequired": "Voer de installatiecode voor deze server in."
-      },
-      "confirmPasswordLabel": "Wachtwoord bevestigen",
-      "currencyLabel": "Hoofdvaluta",
-      "setupTokenLabel": "Installatiecode"
-    },
     "stage": {
       "offer": {
         "aria": "Dit krijgt u",
@@ -691,7 +664,8 @@
         "forgotSub": "We sturen u een link. Daarna kunt u een nieuw wachtwoord kiezen.",
         "sendLink": "Link sturen",
         "usePassword": "Inloggen met wachtwoord",
-        "noEmailRecoveryHint": "E-mailverzending is niet ingesteld op deze server. Neem contact op met de serverbeheerder of gebruik de herstelactie om een wachtwoord te resetten."
+        "noEmailRecoveryHint": "E-mailverzending is niet ingesteld op deze server. Neem contact op met de serverbeheerder of gebruik de herstelactie om een wachtwoord te resetten.",
+        "adminCreatesAccounts": "Nog geen account? De serverbeheerder maakt accounts op deze server aan."
       },
       "confirm": {
         "newTitle": "Bijna <em>klaar.</em>",

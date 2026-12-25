@@ -271,7 +271,8 @@
       "linkOnlyTitle": "Partilha esta ligação de convite com {email}",
       "linkOnceHint": "Mostrada apenas uma vez. Partilha-a em privado. O destinatário pode definir uma palavra-passe e juntar-se diretamente.",
       "copyLink": "Copiar ligação",
-      "linkCopied": "Copiado"
+      "linkCopied": "Copiado",
+      "selfHostedHint": "Neste servidor auto-alojado não há convites por e-mail. Pede ao administrador do servidor para adicionar um membro (add-household-member)."
     },
     "nav": {
       "ariaLabel": "Secções da família",

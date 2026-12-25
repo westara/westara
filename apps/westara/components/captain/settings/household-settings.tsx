@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { BridgeSetupProgressPayload } from "@/hooks/use-bridge-setup-progress";
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
+import { useDeployment } from "@/hooks/use-deployment";
 import { useHouseholdCopy } from "@/hooks/use-household-copy";
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
 import { invalidateCaptainBarStats } from "@/lib/captain/bridge/bar-stats-query-shared";
@@ -71,6 +72,8 @@ function roleBadgeClass(role: string): string {
 export function HouseholdSettings() {
   const h = useHouseholdCopy();
   const tHousehold = useTranslations("household");
+  // Self-hosted: no email invites; the server admin adds members by CLI.
+  const selfHosted = useDeployment().mode === "sovereign";
   const queryClient = useQueryClient();
   const { toastCaptainError } = useCaptainErrorToast();
   const { illiquidEnabled, setIlliquidEnabled } = useCaptainIlliquid();
@@ -617,7 +620,16 @@ export function HouseholdSettings() {
         </ProfileSettingsGroup>
       ) : null}
 
-      {overview.canManageMembers ? (
+      {overview.canManageMembers && selfHosted ? (
+        <ProfileSettingsGroup id="invites" title={h.invites.title}>
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="household-invites-self-hosted"
+          >
+            {tHousehold("invites.selfHostedHint")}
+          </p>
+        </ProfileSettingsGroup>
+      ) : overview.canManageMembers ? (
         <ProfileSettingsGroup
           id="invites"
           title={h.invites.title}

@@ -1,24 +1,19 @@
 import "server-only";
 
-import { getDeploymentMode, isSovereign } from "@/lib/deployment/mode";
+import { getDeploymentMode } from "@/lib/deployment/mode";
 import { resolveRegistrationEnabled } from "@/lib/deployment/registration";
-import { countUsers } from "@/lib/entitlements/household";
 import type { SetupStatus } from "@/lib/onboarding/setup-shared";
 
+/**
+ * Public status for StartOS health checks and the e2e helpers.
+ * needsSetup is always false: there is no web first-boot. Self-hosted
+ * installs create the first account with scripts/create-sovereign-admin.mjs,
+ * and resolveRegistrationEnabled() is false in sovereign mode.
+ */
 export async function getSetupStatus(): Promise<SetupStatus> {
-  const mode = getDeploymentMode();
-  const [userCount, registrationEnabled] = await Promise.all([
-    countUsers(),
-    resolveRegistrationEnabled(),
-  ]);
   return {
-    mode,
-    needsSetup: isSovereign() && userCount === 0,
-    registrationEnabled,
+    mode: getDeploymentMode(),
+    needsSetup: false,
+    registrationEnabled: await resolveRegistrationEnabled(),
   };
-}
-
-export async function sovereignSetupNeeded(): Promise<boolean> {
-  if (!isSovereign()) return false;
-  return (await countUsers()) === 0;
 }

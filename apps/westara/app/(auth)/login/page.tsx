@@ -8,14 +8,13 @@ import { safeAuthCallbackPath } from "@/lib/auth/auth-callback-shared";
 import { getSession } from "@/lib/auth/session";
 import { isCaptainTwoFactorPendingSession } from "@/lib/auth/two-factor-shared";
 import { getAuthChromeHrefs } from "@/lib/deployment/auth-chrome-hrefs";
-import { isSaaS } from "@/lib/deployment/mode";
+import { isSaaS, isSovereign } from "@/lib/deployment/mode";
 import { resolveRegistrationEnabled } from "@/lib/deployment/registration";
 import {
   householdInviteTokenFromCallback,
   parseHouseholdInviteToken,
 } from "@/lib/household/household-invite-auth-shared";
 import { getInvitePreviewByToken } from "@/lib/household/invites";
-import { sovereignSetupNeeded } from "@/lib/onboarding/setup-service";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.login");
@@ -59,10 +58,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     redirect(safeAuthCallbackPath(callbackRaw));
   }
 
-  if (await sovereignSetupNeeded()) {
-    redirect("/setup");
-  }
-
   const callbackPath = safeAuthCallbackPath(callbackRaw);
   const inviteToken =
     householdInviteTokenFromCallback(callbackPath) ||
@@ -88,6 +83,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         privacyHref={chrome.privacyHref}
         siteHomeHref={chrome.siteHomeHref}
         twoFactorPending={twoFactorPending}
+        sovereignAdminAccounts={isSovereign()}
       />
     </Suspense>
   );

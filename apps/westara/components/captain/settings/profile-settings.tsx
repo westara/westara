@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isCaptainStandaloneDisplay } from "@/hooks/use-captain-app-viewport";
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
+import { useDeployment } from "@/hooks/use-deployment";
 import { useProfileCopy } from "@/hooks/use-profile-copy";
 import { useShellCopy } from "@/hooks/use-shell-copy";
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
@@ -104,6 +105,8 @@ export function ProfileSettings({
   const [currencyConfirmOpen, setCurrencyConfirmOpen] = useState(false);
 
   const twoFactorEnabled = twoFactor.status === "enabled";
+  // Self-hosted servers send no email: no alert-email or notes toggles.
+  const emailSettingsShown = useDeployment().mode !== "sovereign";
 
   const [exportingData, setExportingData] = useState(false);
   const [alertEmail, setAlertEmail] = useState(profile.alertEmail);
@@ -465,40 +468,44 @@ export function ProfileSettings({
           <LanguageToggle id="profile-language" />
         </ProfileSettingsRow>
 
-        <ProfileSettingsRow
-          label={copy.security.alertEmailsTitle}
-          htmlFor="profile-alert-emails"
-          tip={copy.security.alertEmailsDesc(profile.email)}
-          tipAria={copy.security.alertEmailsDescAria}
-        >
-          <ProfileToggleSwitch
-            id="profile-alert-emails"
-            checked={alertEmailShown}
-            disabled={savingAlerts}
-            ariaLabel={copy.security.alertEmailsToggle}
-            onCheckedChange={(enabled) => void toggleAlertEmail(enabled)}
-          />
-        </ProfileSettingsRow>
+        {emailSettingsShown ? (
+          <>
+            <ProfileSettingsRow
+              label={copy.security.alertEmailsTitle}
+              htmlFor="profile-alert-emails"
+              tip={copy.security.alertEmailsDesc(profile.email)}
+              tipAria={copy.security.alertEmailsDescAria}
+            >
+              <ProfileToggleSwitch
+                id="profile-alert-emails"
+                checked={alertEmailShown}
+                disabled={savingAlerts}
+                ariaLabel={copy.security.alertEmailsToggle}
+                onCheckedChange={(enabled) => void toggleAlertEmail(enabled)}
+              />
+            </ProfileSettingsRow>
 
-        <ProfileSettingsRow
-          label={copy.security.notesEmailsTitle}
-          layout="stack"
-          description={
-            notesShown.status === "pending"
-              ? copy.security.notesEmailsPending
-              : undefined
-          }
-        >
-          <NotesConsentCheckbox
-            id="profile-notes-emails"
-            checked={isNotesConsentToggleOn(
-              notesShown.status,
-              notesShown.confirmExpiresAt,
-            )}
-            disabled={savingNotes}
-            onCheckedChange={(enabled) => void toggleNotesEmail(enabled)}
-          />
-        </ProfileSettingsRow>
+            <ProfileSettingsRow
+              label={copy.security.notesEmailsTitle}
+              layout="stack"
+              description={
+                notesShown.status === "pending"
+                  ? copy.security.notesEmailsPending
+                  : undefined
+              }
+            >
+              <NotesConsentCheckbox
+                id="profile-notes-emails"
+                checked={isNotesConsentToggleOn(
+                  notesShown.status,
+                  notesShown.confirmExpiresAt,
+                )}
+                disabled={savingNotes}
+                onCheckedChange={(enabled) => void toggleNotesEmail(enabled)}
+              />
+            </ProfileSettingsRow>
+          </>
+        ) : null}
 
         {!standalone ? (
           <ProfileSettingsRow

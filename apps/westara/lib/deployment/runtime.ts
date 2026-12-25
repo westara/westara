@@ -85,8 +85,10 @@ export async function buildDeploymentRuntime(
       deploymentIsSovereign: sovereign,
       envRaw: process.env.DATA_EXPORT_RESTORE_ENABLED,
     }),
+    // Sovereign sends no email (no Resend), so no screen may offer a send.
     emailDeliveryConfigured:
-      isResendConfigured() || process.env.NODE_ENV === "development",
+      !sovereign &&
+      (isResendConfigured() || process.env.NODE_ENV === "development"),
     /** MCP connector — off unless the env flag says otherwise. */
     mcpConnectorEnabled: isMcpConnectorEnabled(),
     selfHostTips: sovereign

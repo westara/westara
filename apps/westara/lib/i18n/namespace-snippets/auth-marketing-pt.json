@@ -621,33 +621,6 @@
         "viewer": "Só consulta"
       }
     },
-    "sovereignSetup": {
-      "marketing": {
-        "badge": "Funciona no seu próprio servidor",
-        "subtitle": "O seu património permanece neste dispositivo — privado por conceção",
-        "bullets": {
-          "local": "A sua informação permanece no seu servidor doméstico",
-          "noPaywall": "Sem subscrição",
-          "donation": "Apoio opcional ao projeto — nunca obrigatório"
-        }
-      },
-      "eyebrow": "Primeira configuração",
-      "title": "Bem-vindo",
-      "subtitle": "Crie a conta principal deste servidor doméstico. Os novos registos encerram após a configuração, salvo se os voltar a ativar.",
-      "nameLabel": "O seu nome",
-      "submit": "Iniciar Westara",
-      "submitting": "A configurar…",
-      "alreadySetUp": "Já está configurado?",
-      "errors": {
-        "invalidInput": "Verifique os seus dados e tente novamente",
-        "setupFailed": "A configuração falhou — tente novamente",
-        "passwordMismatch": "As palavras-passe não coincidem.",
-        "setupTokenRequired": "Introduz o código de configuração deste servidor."
-      },
-      "confirmPasswordLabel": "Confirmar palavra-passe",
-      "currencyLabel": "Moeda principal",
-      "setupTokenLabel": "Código de configuração"
-    },
     "stage": {
       "offer": {
         "aria": "O que recebe",
@@ -691,7 +664,8 @@
         "forgotSub": "Enviamos-lhe uma ligação. Depois pode definir uma nova palavra-passe.",
         "sendLink": "Enviar ligação",
         "usePassword": "Entrar com palavra-passe",
-        "noEmailRecoveryHint": "O envio de e-mail não está configurado neste servidor. Para repor uma palavra-passe, contacta o administrador ou usa a ação de recuperação."
+        "noEmailRecoveryHint": "O envio de e-mail não está configurado neste servidor. Para repor uma palavra-passe, contacta o administrador ou usa a ação de recuperação.",
+        "adminCreatesAccounts": "Ainda não tens conta? As contas neste servidor são criadas pelo administrador do servidor."
       },
       "confirm": {
         "newTitle": "Está <em>quase.</em>",

@@ -1,13 +1,18 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+
+import { isSovereign } from "@/lib/deployment/mode";
 
 type RegisterPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-/** Friendly alias — forwards to the canonical sign-up page. */
+/** Friendly alias — forwards to the canonical sign-up page (404 when self-hosted). */
 export default async function RegisterPage({
   searchParams,
 }: RegisterPageProps) {
+  if (isSovereign()) {
+    notFound();
+  }
   const params = await searchParams;
   const query = new URLSearchParams();
 

@@ -8712,33 +8712,6 @@
         "viewer": "Só consulta"
       }
     },
-    "sovereignSetup": {
-      "marketing": {
-        "badge": "Funciona no seu próprio servidor",
-        "subtitle": "O seu património permanece neste dispositivo — privado por conceção",
-        "bullets": {
-          "local": "A sua informação permanece no seu servidor doméstico",
-          "noPaywall": "Sem subscrição",
-          "donation": "Apoio opcional ao projeto — nunca obrigatório"
-        }
-      },
-      "eyebrow": "Primeira configuração",
-      "title": "Bem-vindo",
-      "subtitle": "Crie a conta principal deste servidor doméstico. Os novos registos encerram após a configuração, salvo se os voltar a ativar.",
-      "nameLabel": "O seu nome",
-      "submit": "Iniciar Westara",
-      "submitting": "A configurar…",
-      "alreadySetUp": "Já está configurado?",
-      "errors": {
-        "invalidInput": "Verifique os seus dados e tente novamente",
-        "setupFailed": "A configuração falhou — tente novamente",
-        "passwordMismatch": "As palavras-passe não coincidem.",
-        "setupTokenRequired": "Introduz o código de configuração deste servidor."
-      },
-      "confirmPasswordLabel": "Confirmar palavra-passe",
-      "currencyLabel": "Moeda principal",
-      "setupTokenLabel": "Código de configuração"
-    },
     "confirmSignIn": {
       "title": "Confirmar início de sessão",
       "description": "Algumas aplicações de e-mail abrem as ligações antes de si, o que pode invalidar ligações de início de sessão de uso único. Toque no botão abaixo para terminar o início de sessão.",
@@ -8845,7 +8818,8 @@
         "forgotSub": "Enviamos-lhe uma ligação. Depois pode definir uma nova palavra-passe.",
         "sendLink": "Enviar ligação",
         "usePassword": "Entrar com palavra-passe",
-        "noEmailRecoveryHint": "O envio de e-mail não está configurado neste servidor. Para repor uma palavra-passe, contacta o administrador ou usa a ação de recuperação."
+        "noEmailRecoveryHint": "O envio de e-mail não está configurado neste servidor. Para repor uma palavra-passe, contacta o administrador ou usa a ação de recuperação.",
+        "adminCreatesAccounts": "Ainda não tens conta? As contas neste servidor são criadas pelo administrador do servidor."
       },
       "confirm": {
         "newTitle": "Está <em>quase.</em>",
@@ -10566,7 +10540,8 @@
       "linkOnlyTitle": "Partilha esta ligação de convite com {email}",
       "linkOnceHint": "Mostrada apenas uma vez. Partilha-a em privado. O destinatário pode definir uma palavra-passe e juntar-se diretamente.",
       "copyLink": "Copiar ligação",
-      "linkCopied": "Copiado"
+      "linkCopied": "Copiado",
+      "selfHostedHint": "Neste servidor auto-alojado não há convites por e-mail. Pede ao administrador do servidor para adicionar um membro (add-household-member)."
     },
     "usage": {
       "sovereign": "Todas as funções estão ativas no modo Sovereign"
