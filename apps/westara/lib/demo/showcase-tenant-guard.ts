@@ -4,6 +4,9 @@
  * The catalog demo seed is a different gate and is not used here.
  */
 
+import { tmpdir } from "node:os";
+import path from "node:path";
+
 import { parse as parsePgConnectionString } from "pg-connection-string";
 
 import {
@@ -63,11 +66,17 @@ export function showcasePersonForEmail(
   return found?.[0] ?? null;
 }
 
+/** Portable default for `--login-out`. The seed script writes it with mode 600. */
+export const SHOWCASE_LOGIN_OUT_DEFAULT = path.join(
+  tmpdir(),
+  "westara-showcase.login",
+);
+
 export function parseShowcaseArgs(argv: readonly string[]): ShowcaseArgs {
   let execute = false;
   let purge = false;
   let confirmProdDemo = false;
-  let loginOut = "/home/box/secrets/westara-showcase.login";
+  let loginOut = SHOWCASE_LOGIN_OUT_DEFAULT;
   let priceLog = SHOWCASE_PRICE_LOG_DEFAULT;
   for (const arg of argv) {
     if (arg === "--") continue;

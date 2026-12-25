@@ -25,8 +25,10 @@ type Locale = keyof typeof MESSAGES;
 let root: Root;
 let host: HTMLDivElement;
 
+const onSavedSpy = vi.fn();
+
 function Entry() {
-  const entry = useCashBalanceEntry(() => {});
+  const entry = useCashBalanceEntry(onSavedSpy);
   return (
     <CashBalanceField
       entry={entry}
@@ -140,6 +142,24 @@ describe.each(["de", "en"] as const)("bank balance field (%s)", (locale) => {
 });
 
 describe("bank balance field after a failed save", () => {
+  it("forwards the server message to onSaved after POST /api/import/cash 200", async () => {
+    saveBalance.mockResolvedValue({
+      ok: true,
+      balanceEur: 3214,
+      asOfDate: "2026-12-22",
+      message: "Bargeld-Saldo auf €3.214,00 aktualisiert",
+    });
+    show("de");
+    typeKeys("3.214");
+    await submit();
+    expect(onSavedSpy).toHaveBeenCalledWith({
+      accountId: "acct",
+      asOfDate: "2026-12-22",
+      amount: 3214,
+      message: "Bargeld-Saldo auf €3.214,00 aktualisiert",
+    });
+  });
+
   it("keeps the error when only the format changes", async () => {
     saveBalance.mockResolvedValue({ ok: false, error: "No connection" });
     show("de");
@@ -152,3 +172,17 @@ describe("bank balance field after a failed save", () => {
     );
   });
 });
+
+describe.each(["de", "en"] as const)(
+  "bank balance placeholder (%s)",
+  (locale) => {
+    it("uses the same decimal comma as the value shown after leaving the field", () => {
+      show(locale);
+      expect(field().value).toBe("");
+      expect(field().placeholder).toBe("0,00");
+      typeKeys("0");
+      act(() => field().blur());
+      expect(field().value).toBe("0,00");
+    });
+  },
+);

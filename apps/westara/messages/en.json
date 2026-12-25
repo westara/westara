@@ -5707,7 +5707,8 @@
         "brokerHint": "Optional — helps keep multi-depot households clear",
         "iban": "IBAN",
         "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
-        "ibanHint": "Optional. Matches CAMT and Open Banking. Lists show only the last four digits",
+        "ibanHint": "Optional. Only needed so statement imports (CAMT) can set the balance automatically. Leave it blank or enter only the last four digits, and no full IBAN is stored. Only the last four digits are shown.",
+        "ibanRemove": "Remove IBAN",
         "depotRef": "Depot number",
         "depotRefPlaceholder": "Optional depot / account number",
         "depotRefHint": "Helps match broker exports when you have more than one depot",
@@ -5815,11 +5816,16 @@
         "confirmReassign": "Move bookings and delete account",
         "cancel": "Cancel"
       },
+      "ibanRemove": {
+        "title": "Remove IBAN?",
+        "body": "The stored full IBAN is deleted from this account. Statement imports (CAMT) can then no longer set the balance automatically."
+      },
       "toast": {
         "invalidName": "Enter a valid account name",
         "added": "Account added",
         "updated": "Account updated",
         "removed": "Account removed",
+        "ibanRemoved": "IBAN removed",
         "couldNotAdd": "Could not add account",
         "couldNotSave": "Could not save",
         "couldNotDelete": "Could not delete account",
@@ -6464,7 +6470,11 @@
         "wkn": "WKN",
         "isin": "ISIN",
         "wknPlaceholder": "e.g. 883121",
-        "isinPlaceholder": "e.g. US7475251036"
+        "isinPlaceholder": "e.g. US7475251036",
+        "netProceeds": "Net proceeds",
+        "netProceedsHint": "From your broker statement. Fills amount and price.",
+        "netProceedsInvalid": "Enter net proceeds of 0 or more",
+        "netProceedsTooLow": "Net proceeds plus fee and tax must be above 0"
       },
       "ledger": {
         "fiatPrice": "Fiat price ({code})",
@@ -6547,7 +6557,8 @@
         "invalidAmount": "Enter a valid amount",
         "baseTotalRequired": "Enter the total in {code}",
         "btcOpeningTotalRequired": "Enter the amount paid for cost basis",
-        "btcOpeningBaseCurrency": "Enter amounts in {code}"
+        "btcOpeningBaseCurrency": "Enter amounts in {code}",
+        "invalidPrice": "Enter a price of 0 or more"
       },
       "toast": {
         "openingBalanceSaved": "Opening balance saved",
@@ -9266,7 +9277,8 @@
       "cardAccountNotPositive": "A credit-card account cannot take a positive Giro cash snapshot",
       "cardStatementOnGiro": "This is a credit-card statement. It cannot set the cash balance of a Giro account. Pick the card account.",
       "fxRateMissing": "No EUR exchange rate is available for that date. Pick another as-of date.",
-      "staleAsOf": "A newer cash balance is already saved for this account. Confirm to overwrite it with this older date."
+      "staleAsOf": "A newer cash balance is already saved for this account. Confirm to overwrite it with this older date.",
+      "ibanNotMatched": "This statement's IBAN does not match the IBAN saved on this account, so the balance was not changed."
     },
     "cash": {
       "emptyTitle": "No cash account yet",
@@ -9598,7 +9610,7 @@
       "suspicious_holding_days_mismatch": "Holding days {days} ≠ date range ({diff} days)",
       "suspicious_withholding_exceeds_gross": "Withholding {withholding} exceeds gross {gross}",
       "duplicate_workbook": "Duplicate in file — same fingerprint or broker order id as an earlier row",
-      "duplicate_existing": "Already in Activity — matched by date, amount, quantity (and broker order id when present)",
+      "duplicate_existing": "Already in Activity: matched by date, amount, quantity (and broker order id when present)",
       "duplicate_manual": "Possible match for a logged trade — review before importing to avoid double-counting",
       "suspicious_aum_holdings_drift": "Latest AUM ({aum}) differs from holdings total ({holdings}) by >5 %"
     }
@@ -10964,7 +10976,54 @@
     "screenshotDismiss": "Close",
     "helpInsteadAria": "Open Help & Learn",
     "replyRequested": "I'd like a reply",
-    "noSecretsHint": "Please don't enter account numbers or passwords."
+    "noSecretsHint": "Please don't enter account numbers or passwords.",
+    "selfHostMail": {
+      "title": "Send feedback to Westara",
+      "lead": "Your feedback goes out through your own mail app. Nothing is sent through Westara servers. If this device has no mail app, copy the text or scan the QR code with your phone.",
+      "warning": "Please do not include account numbers, balances, passwords or other people's data.",
+      "openMailApp": "Open mail app",
+      "copyText": "Copy text",
+      "showQr": "Show QR code",
+      "hideQr": "Hide QR code",
+      "copied": "Copied",
+      "copyFailed": "Could not copy. Select the text in the preview and copy it yourself.",
+      "noMailAppHelp": "No mail app on this device? Tap \"Copy text\". Then write a mail to {email} on any device and paste the text in. Or tap \"Show QR code\" and scan it with your phone's camera. Your phone opens the mail, ready to send.",
+      "qrHint": "Scan this QR code with your phone's camera to open the mail there.",
+      "qrAlt": "QR code that opens the feedback mail to {email}",
+      "qrTooLong": "This message is too long for a QR code. Use \"Copy text\" instead.",
+      "previewTitle": "What the mail will contain",
+      "previewLead": "This is exactly what goes into the mail. You send it yourself from your mail app, and you can edit it there first.",
+      "previewTo": "To",
+      "previewSubject": "Subject",
+      "previewBody": "Message",
+      "senderNote": "Your mail goes from your own mail account, so we see the address you send from. We use it only to reply to you.",
+      "retention": "We keep mail to {email} for 12 months after our last reply.",
+      "privacyLink": "Privacy policy",
+      "imprintLink": "Imprint",
+      "mail": {
+        "subject": "Westara feedback (self-hosted): {topic}",
+        "contactSubject": "Westara contact (self-hosted): {topic}",
+        "labelTopic": "Topic",
+        "labelVersion": "Westara version",
+        "labelInstanceId": "Instance ID",
+        "labelLanguage": "Language",
+        "reminder": "Please do not include account numbers, balances, passwords or other people's data."
+      },
+      "tip": {
+        "title": "Leave a tip for Westara",
+        "voluntary": "Voluntary tip to Westara GbR. You get nothing in return, and Westara works the same with or without a tip.",
+        "noReceipt": "This is not a tax-deductible donation, and we do not issue donation receipts.",
+        "privacy": "Bitcoin BTC on-chain payments are recorded publicly on the blockchain and are pseudonymous. Lightning payments are not publicly visible in the same way. Westara does not link your tip to your identity.",
+        "recipient": "Recipient: Westara GbR",
+        "lightningLabel": "Lightning",
+        "onchainLabel": "Bitcoin BTC on-chain",
+        "addressLabel": "{label} address",
+        "copyAddress": "Copy {label} address",
+        "scanHint": "Scan with your {label} wallet",
+        "qrAlt": "{label} tip QR code",
+        "methodsAria": "Tip methods"
+      }
+    }
   },
   "aiChat": {
     "systemIntro": "You are Ask Westara. Answer from the tenant's books using tools. Be concise and clear. Not financial advice.",

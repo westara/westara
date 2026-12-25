@@ -189,6 +189,14 @@ else
   fail=1
 fi
 
+# WESTARA_FORCE_BUILD=1 builds even when nothing watched changed (env-only change).
+if (cd apps/westara && WESTARA_FORCE_BUILD=1 VERCEL_GIT_COMMIT_REF=main VERCEL_GIT_PREVIOUS_SHA="$prev" sh scripts/ignore-build.sh); then
+  echo "FAIL WESTARA_FORCE_BUILD=1 should build"
+  fail=1
+else
+  echo "ok   build  (WESTARA_FORCE_BUILD=1, readme only)"
+fi
+
 # No previous deploy sha (first deploy of a branch): always build.
 if (cd apps/westara && VERCEL_GIT_PREVIOUS_SHA="" sh scripts/ignore-build.sh); then
   echo "FAIL empty VERCEL_GIT_PREVIOUS_SHA should build"

@@ -59,17 +59,24 @@ export function useBudgetCustomCategories(enabled = true) {
   const migrationStarted = useRef(false);
 
   const queryKey = budgetCustomCategoriesQueryKey();
+  const keyState = queryClient.getQueryState(queryKey);
+  const rootState = queryClient.getQueryState(
+    BUDGET_CUSTOM_CATEGORIES_QUERY_KEY,
+  );
   const prefetched =
     queryClient.getQueryData<BudgetCustomCategory[]>(queryKey) ??
     queryClient.getQueryData<BudgetCustomCategory[]>(
       BUDGET_CUSTOM_CATEGORIES_QUERY_KEY,
     );
+  const prefetchedUpdatedAt =
+    keyState?.dataUpdatedAt || rootState?.dataUpdatedAt || undefined;
 
   const query = useQuery({
     queryKey,
     queryFn: fetchBudgetCustomCategories,
     enabled,
     initialData: prefetched,
+    initialDataUpdatedAt: prefetchedUpdatedAt,
     staleTime: 60_000,
   });
 

@@ -32,6 +32,8 @@ test.describe("Captain mobile flow", () => {
           name: /Log family spending|Open Income & expenses|Open Actuals|See Groceries/i,
         })
         .or(captainMain(page).getByText(/^(Wealth|Vermögen|Total|Gesamt)$/i))
+        // On phones the header eyebrow "Wealth" is hidden (#528); skip hidden matches.
+        .filter({ visible: true })
         .first(),
     ).toBeVisible();
 

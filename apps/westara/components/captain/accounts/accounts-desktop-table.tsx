@@ -201,13 +201,18 @@ export function AccountsDesktopTable({
     hideEvents,
   });
 
-  function statementGapLine(accountId: string): string | null {
-    const statement = statementByAccountId[accountId];
+  function statementGapLine(row: AccountSettingsRow): string | null {
+    const statement = statementByAccountId[row.id];
     if (!statement) return null;
     return buildAccountStatementGapLine(
       statement,
       formatLocale,
       copy.table.statementGapLine,
+      undefined,
+      {
+        asOfDate: row.cashOpeningAsOf,
+        updatedAt: row.cashOpeningUpdatedAt,
+      },
     );
   }
 
@@ -340,7 +345,7 @@ export function AccountsDesktopTable({
                     row={row}
                     hideOwner
                     mixedSources={mixedSources}
-                    statementGapLine={statementGapLine(row.id)}
+                    statementGapLine={statementGapLine(row)}
                     isSaving={savingIds.has(row.id)}
                     formatLocale={formatLocale}
                     baseCurrency={baseCurrency}
@@ -397,7 +402,7 @@ export function AccountsDesktopTable({
                     row={row}
                     hideOwner={false}
                     mixedSources={mixedSources}
-                    statementGapLine={statementGapLine(row.id)}
+                    statementGapLine={statementGapLine(row)}
                     isSaving={savingIds.has(row.id)}
                     formatLocale={formatLocale}
                     baseCurrency={baseCurrency}
@@ -424,7 +429,7 @@ export function AccountsDesktopTable({
                 row={row}
                 hideOwner={false}
                 mixedSources={mixedSources}
-                statementGapLine={statementGapLine(row.id)}
+                statementGapLine={statementGapLine(row)}
                 isSaving={savingIds.has(row.id)}
                 formatLocale={formatLocale}
                 baseCurrency={baseCurrency}

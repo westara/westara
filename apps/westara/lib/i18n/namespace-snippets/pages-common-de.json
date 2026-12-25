@@ -1854,7 +1854,7 @@
     "usage": {
       "dailyQuota": "Tägliches Nachrichtenkontingent",
       "usedOfLimit": "{used} / {limit} · {remaining} übrig",
-      "tooltip": "Westara-Cloud: monatliche KI-Credits (Solo 200 pro Person, Familie 300 für den ganzen Haushalt, Zurücksetzung am 1.). Selbst gehostet: Tageslimit dieses Servers.",
+      "tooltip": "Westara Cloud: monatliche KI-Credits (Solo 200 pro Person, Familie 300 für den ganzen Haushalt, Zurücksetzung am 1.). Selbst gehostet: Tageslimit dieses Servers.",
       "progressAria": "{used} von {limit} KI-Anfragen heute genutzt",
       "resetsUtc": "Zurücksetzung um Mitternacht UTC",
       "monthlyQuota": "Monatliche KI-Credits",
@@ -2082,7 +2082,7 @@
     },
     "dailyCap": {
       "title": "Tägliches Nachrichtenlimit erreicht",
-      "message": "Bis morgen, {captainName} — das KI-Tageslimit dieses selbst gehosteten Servers ist erreicht (Zurücksetzung um Mitternacht UTC). In der Westara-Cloud gelten stattdessen monatliche KI-Credits.",
+      "message": "Bis morgen, {captainName} — das KI-Tageslimit dieses selbst gehosteten Servers ist erreicht (Zurücksetzung um Mitternacht UTC). In der Westara Cloud gelten stattdessen monatliche KI-Credits.",
       "steps": ["Nach Mitternacht UTC erneut versuchen"],
       "primaryLabel": "Grok-Status"
     },

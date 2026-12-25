@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import {
   createContext,
   type ReactNode,
@@ -9,8 +10,12 @@ import {
   useState,
 } from "react";
 
-import { OpsDocSheet } from "@/components/ops/ops-doc-sheet";
 import type { OpsDocRef } from "@/lib/ops/ops-docs-shared";
+
+const OpsDocSheet = dynamic(
+  () => import("@/components/ops/ops-doc-sheet").then((mod) => mod.OpsDocSheet),
+  { ssr: false },
+);
 
 type OpsDocsContextValue = {
   openDoc: (ref: OpsDocRef) => void;
@@ -38,12 +43,14 @@ export function OpsDocsProvider({ children }: { children: ReactNode }) {
   return (
     <OpsDocsContext.Provider value={value}>
       {children}
-      <OpsDocSheet
-        target={target}
-        open={open}
-        generation={generation}
-        onOpenChange={setOpen}
-      />
+      {target !== null ? (
+        <OpsDocSheet
+          target={target}
+          open={open}
+          generation={generation}
+          onOpenChange={setOpen}
+        />
+      ) : null}
     </OpsDocsContext.Provider>
   );
 }

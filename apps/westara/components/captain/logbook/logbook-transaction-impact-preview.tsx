@@ -34,6 +34,7 @@ import {
   formatDate,
   formatMoney,
   formatQty,
+  formatUnitPrice,
 } from "@/lib/captain/core/formatters";
 import type { TransactionType } from "@/lib/captain/core/types";
 import { formatBtcOpeningPreviewRows } from "@/lib/captain/reports/logbook-btc-opening-shared";
@@ -664,7 +665,7 @@ export function LogbookTransactionImpactPreviewCard(
           value:
             preview.price != null
               ? opticalMoney(
-                  formatMoney(preview.price, currency, true, formatLocale),
+                  formatUnitPrice(preview.price, currency, formatLocale),
                 )
               : "—",
         },

@@ -3192,7 +3192,8 @@
         "brokerHint": "Facultatif — aide à distinguer plusieurs comptes-titres dans le foyer",
         "iban": "IBAN",
         "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
-        "ibanHint": "Facultatif. Sert à l’appariement CAMT et Open Banking. Les listes n’affichent que les quatre derniers chiffres",
+        "ibanHint": "Facultatif. Sert uniquement à ce que les imports de relevés (CAMT) définissent le solde automatiquement. Laissez le champ vide ou saisissez seulement les quatre derniers chiffres : aucun IBAN complet n’est alors enregistré. Seuls les quatre derniers chiffres sont affichés.",
+        "ibanRemove": "Retirer l’IBAN",
         "depotRef": "N° de compte-titres",
         "depotRefPlaceholder": "N° de compte-titres / compte (facultatif)",
         "depotRefHint": "Aide à apparier les exports de courtier si vous avez plusieurs comptes-titres",
@@ -3263,6 +3264,10 @@
         "confirm": "Supprimer le compte",
         "confirmLinked": "Supprimer le compte et les données"
       },
+      "ibanRemove": {
+        "title": "Retirer l’IBAN ?",
+        "body": "L’IBAN complet enregistré est supprimé de ce compte. Les imports de relevés (CAMT) ne pourront alors plus définir le solde automatiquement."
+      },
       "toast": {
         "reassigned": "Compte supprimé · écritures déplacées",
         "invalidName": "Saisissez un nom de compte valide",
@@ -3270,6 +3275,7 @@
         "added": "Compte ajouté",
         "updated": "Compte mis à jour",
         "removed": "Compte retiré",
+        "ibanRemoved": "IBAN retiré",
         "couldNotAdd": "Impossible d’ajouter le compte",
         "couldNotSave": "Enregistrement impossible",
         "couldNotDelete": "Impossible de supprimer le compte",
@@ -4150,6 +4156,10 @@
         "fee": "Commission",
         "tax": "Impôt",
         "netCash": "Espèces nettes",
+        "netProceeds": "Produit net",
+        "netProceedsHint": "Selon l'avis d'opéré du courtier. Remplit montant et prix.",
+        "netProceedsInvalid": "Saisissez un produit net de 0 ou plus",
+        "netProceedsTooLow": "Le produit net plus commission et impôt doit être supérieur à 0",
         "currency": "Devise",
         "exchange": "Place",
         "shares": "Titres",
@@ -4258,6 +4268,7 @@
         "splitQtySame": "Les titres après le fractionnement doivent différer de ceux d’avant",
         "quantityRequired": "Saisissez une quantité supérieure à zéro",
         "invalidAmount": "Saisissez un montant valide",
+        "invalidPrice": "Saisissez un prix de 0 ou plus",
         "baseTotalRequired": "Saisissez le total en {code}",
         "btcOpeningTotalRequired": "Saisissez le montant versé pour le prix de revient",
         "btcOpeningBaseCurrency": "Saisissez les montants en {code}"

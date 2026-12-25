@@ -28,16 +28,23 @@ export function useHelpFaq({ enabled }: UseHelpFaqOptions) {
   const { mode } = useDeployment();
   const productMode = mode === "sovereign" ? "sovereign" : "saas";
   const [payload, setPayload] = useState<HelpContentPayload | null>(null);
+  const [loadedLocale, setLoadedLocale] = useState<string | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
     void loadHelpContentForLocale(locale).then(
       (next) => {
-        if (!cancelled) setPayload(next);
+        if (!cancelled) {
+          setPayload(next);
+          setLoadedLocale(locale);
+        }
       },
       () => {
-        if (!cancelled) setPayload(null);
+        if (!cancelled) {
+          setPayload(null);
+          setLoadedLocale(locale);
+        }
       },
     );
     return () => {
@@ -45,9 +52,11 @@ export function useHelpFaq({ enabled }: UseHelpFaqOptions) {
     };
   }, [enabled, locale]);
 
+  const loading = enabled && loadedLocale !== locale;
+
   return useMemo(() => {
     if (!payload) {
-      return { sections: [], resources: [] };
+      return { sections: [], resources: [], loading };
     }
     return {
       sections: buildHelpFaqSections(
@@ -64,6 +73,7 @@ export function useHelpFaq({ enabled }: UseHelpFaqOptions) {
         productMode,
         false,
       ),
+      loading,
     };
-  }, [payload, productMode]);
+  }, [loading, payload, productMode]);
 }

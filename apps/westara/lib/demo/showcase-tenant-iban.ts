@@ -1,6 +1,7 @@
 /**
  * Fictional German IBANs. Check digits use the same mod-97 the app stores by.
- * The full IBAN is for validation only. Persistence keeps last4.
+ * The full IBAN is for validation only. Showcase persistence keeps last4 only
+ * (it reads `ibanLast4` from parseIbanForStorage and drops the full IBAN).
  */
 
 import {
@@ -33,9 +34,10 @@ export function showcaseIbanForStorage(
   if (!isValidIbanFormat(full)) {
     throw new Error("Showcase IBAN failed the app check");
   }
-  const stored = parseIbanForStorage(full);
-  if (stored.iban !== null || !stored.ibanLast4) {
-    throw new Error("Showcase IBAN storage must keep last4 only");
+  // Showcase rows keep last4 only: read just `ibanLast4`, never `stored.iban`.
+  const { ibanLast4 } = parseIbanForStorage(full);
+  if (!ibanLast4) {
+    throw new Error("Showcase IBAN storage must keep last4");
   }
-  return { iban: null, ibanLast4: stored.ibanLast4, full };
+  return { iban: null, ibanLast4, full };
 }

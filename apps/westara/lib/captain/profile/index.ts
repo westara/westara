@@ -4,7 +4,10 @@ import { eq } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { getEmailNotesConsent } from "@/lib/captain/comms/email-notes-consent";
 import { EMPTY_EMAIL_NOTES_CONSENT } from "@/lib/captain/comms/email-notes-consent-shared";
-import type { CaptainFocus } from "@/lib/captain/core/captain-focus-shared";
+import {
+  type CaptainFocus,
+  normalizeCaptainFocus,
+} from "@/lib/captain/core/captain-focus-shared";
 import { SUPPORTED_CURRENCIES } from "@/lib/captain/fx/fx-shared";
 import {
   CaptainAccountGoneError,
@@ -16,9 +19,6 @@ import { isValidIanaTimezone } from "@/lib/captain/profile/timezone-shared";
 import { storedCaptainDisplayName } from "@/lib/captain/profile/user-display";
 import {
   type CaptainTheme,
-  getAlertEmailEnabled,
-  getCaptainFocus,
-  getUserTheme,
   setCaptainFocus,
 } from "@/lib/captain/profile/user-settings";
 import { withServiceDb, withUserDb } from "@/lib/db";
@@ -122,23 +122,23 @@ export async function getCaptainProfile(
 }
 
 async function _getCaptainProfileImpl(userId: string): Promise<CaptainProfile> {
-  const [userRow, profileRow, theme, alertEmail, captainFocus, notesConsent] =
-    await Promise.all([
-      withServiceDb(async (db) => {
-        const [row] = await db
-          .select({
-            email: users.email,
-            name: users.name,
-            emailVerified: users.emailVerified,
-            passwordHash: users.passwordHash,
-          })
-          .from(users)
-          .where(eq(users.id, userId))
-          .limit(1);
-        return row ?? null;
-      }),
-      withUserDb(userId, async (db) => {
-        const [row] = await db
+  const [userRow, tenantRow, notesConsent] = await Promise.all([
+    withServiceDb(async (db) => {
+      const [row] = await db
+        .select({
+          email: users.email,
+          name: users.name,
+          emailVerified: users.emailVerified,
+          passwordHash: users.passwordHash,
+        })
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
+      return row ?? null;
+    }),
+    withUserDb(userId, async (db) => {
+      const [[profileRow], [settingsRow]] = await Promise.all([
+        db
           .select({
             displayName: profiles.displayName,
             baseCurrency: profiles.baseCurrency,
@@ -147,18 +147,37 @@ async function _getCaptainProfileImpl(userId: string): Promise<CaptainProfile> {
           })
           .from(profiles)
           .where(eq(profiles.id, userId))
-          .limit(1);
-        return row ?? null;
-      }),
-      getUserTheme(userId),
-      getAlertEmailEnabled(userId),
-      getCaptainFocus(userId),
-      getEmailNotesConsent(userId).catch(() => EMPTY_EMAIL_NOTES_CONSENT),
-    ]);
+          .limit(1),
+        db
+          .select({
+            theme: userSettings.theme,
+            alertEmail: userSettings.alertEmail,
+            captainFocus: userSettings.captainFocus,
+          })
+          .from(userSettings)
+          .where(eq(userSettings.userId, userId))
+          .limit(1),
+      ]);
+      return {
+        profileRow: profileRow ?? null,
+        settingsRow: settingsRow ?? null,
+      };
+    }),
+    getEmailNotesConsent(userId).catch(() => EMPTY_EMAIL_NOTES_CONSENT),
+  ]);
 
   if (!userRow) {
     throw new Error("PROFILE_NOT_FOUND");
   }
+
+  const { profileRow, settingsRow } = tenantRow;
+  const rawTheme = settingsRow?.theme;
+  const theme: CaptainTheme =
+    rawTheme === "light" || rawTheme === "dark" || rawTheme === "system"
+      ? rawTheme
+      : "system";
+  const alertEmail = settingsRow?.alertEmail === true;
+  const captainFocus = normalizeCaptainFocus(settingsRow?.captainFocus);
 
   const displayName = storedCaptainDisplayName({
     displayName: profileRow?.displayName,

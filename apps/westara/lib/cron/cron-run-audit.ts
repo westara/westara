@@ -1,6 +1,6 @@
 import "server-only";
 
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 
 import {
   type CronRunAuditAction,
@@ -106,4 +106,61 @@ export async function getRecentCronRuns(
       .orderBy(desc(auditLog.createdAt))
       .limit(capped);
   });
+}
+
+/**
+ * Batch-load the last N cron.* audit rows per action in ONE SQL window query.
+ * Replaces 2×N sequential/parallel `audit_log` lookups in Ops platform health.
+ */
+export async function getRecentCronRunsBatch(
+  actions: readonly CronRunAuditAction[],
+  limit = 8,
+): Promise<Map<CronRunAuditAction, { createdAt: Date; metadata: unknown }[]>> {
+  const result = new Map<
+    CronRunAuditAction,
+    { createdAt: Date; metadata: unknown }[]
+  >();
+  if (actions.length === 0) return result;
+  const uniqueActions = [...new Set(actions)];
+  const capped = Math.min(Math.max(limit, 1), 20);
+
+  await withOwnerDb(async (db) => {
+    const ranked = db
+      .select({
+        action: auditLog.action,
+        createdAt: auditLog.createdAt,
+        metadata: auditLog.metadata,
+        rn: sql<number>`row_number() over (partition by ${auditLog.action} order by ${auditLog.createdAt} desc)`.as(
+          "rn",
+        ),
+      })
+      .from(auditLog)
+      .where(inArray(auditLog.action, uniqueActions))
+      .as("ranked");
+
+    const rows = await db
+      .select({
+        action: ranked.action,
+        createdAt: ranked.createdAt,
+        metadata: ranked.metadata,
+      })
+      .from(ranked)
+      .where(sql`${ranked.rn} <= ${capped}`)
+      .orderBy(ranked.action, desc(ranked.createdAt));
+
+    for (const row of rows) {
+      const key = row.action as CronRunAuditAction;
+      const list = result.get(key) ?? [];
+      list.push({
+        createdAt:
+          row.createdAt instanceof Date
+            ? row.createdAt
+            : new Date(row.createdAt),
+        metadata: row.metadata,
+      });
+      result.set(key, list);
+    }
+  });
+
+  return result;
 }

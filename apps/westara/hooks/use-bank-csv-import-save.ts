@@ -21,6 +21,7 @@ import {
   patchBankImportAccountIdentity,
 } from "@/hooks/use-bank-csv-import-save-helpers";
 import type { BankCsvImportState } from "@/hooks/use-bank-csv-import-state";
+import { useBankImportFullIbanMatch } from "@/hooks/use-bank-import-full-iban-match";
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
 import { isValidIbanFormat } from "@/lib/captain/accounts/account-iban-shared";
 import { readAccountSettingsRow } from "@/lib/captain/accounts/accounts-client-shared";
@@ -297,6 +298,13 @@ export function useBankCsvImportSave(input: {
     parseSummary,
     effectiveIntegrity?.closing,
   );
+  const { closingFromCamt, accountFullIbanMatched } =
+    useBankImportFullIbanMatch({
+      parseSummary,
+      effectiveIntegrity,
+      importAccountId,
+      creatingFromFile,
+    });
   const fleetCashEligibility = useMemo(
     () =>
       resolveBankImportFleetCashEligibility({
@@ -330,6 +338,8 @@ export function useBankCsvImportSave(input: {
         fileAccountName: parseSummary?.accountName ?? null,
         statementCardSlips: bankImportStatementLooksLikeCardSlips(rows),
         fileIban: parseSummary?.iban ?? null,
+        fullIbanMatch: accountFullIbanMatched,
+        closingFromCamt,
         accountExplicit:
           accountEdited &&
           !creatingFromFile &&
@@ -351,6 +361,8 @@ export function useBankCsvImportSave(input: {
       parseSummary?.periodEnd,
       parseSummary?.accountName,
       parseSummary?.iban,
+      accountFullIbanMatched,
+      closingFromCamt,
       accountEdited,
       accountDraft,
       rows,
@@ -372,6 +384,9 @@ export function useBankCsvImportSave(input: {
     userValue: fleetCashDraft,
     rememberedPref: rememberedFleetCashPref,
   });
+  // On only because of the CLBD default: not a choice to remember.
+  const fleetCashOnByDefault =
+    fleetCashToggle && !fleetCashEdited && rememberedFleetCashPref !== true;
   const fleetCashSwitchedOff = bankImportFleetCashSwitchIntentionallyOff({
     edited: fleetCashEdited,
     draft: fleetCashDraft,
@@ -667,6 +682,8 @@ export function useBankCsvImportSave(input: {
               notes: copy.saveSection.fleetCashLogbookNotes(resolvedImportNote),
               fallbackError: copy.toasts.fleetCashFailedOnly,
               statementIban: parseSummary?.iban,
+              // Default-caused on: the server re-checks the full IBAN.
+              requireFullIbanMatch: fleetCashOnByDefault,
             },
             () => confirmStaleCash(copy.saveSection.fleetCashStaleConfirm),
           );
@@ -757,7 +774,7 @@ export function useBankCsvImportSave(input: {
           accountId &&
           bankImportShouldRememberFleetCashPref({
             edited: fleetCashEdited,
-            switchOn: fleetCashToggle,
+            switchOn: fleetCashToggle && !fleetCashOnByDefault,
           })
         ) {
           writeFleetCashPrefForAccount(accountId, fleetCashToggle);

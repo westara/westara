@@ -5,6 +5,7 @@ vi.mock("server-only", () => ({}));
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { WESTARA_PRODUCT_VERSION } from "@captain/brand-shared";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -242,7 +243,7 @@ describe("MCP tool security schemes", () => {
 });
 
 describe("initialize serverInfo", () => {
-  it("names Westara Software at server version 1.0.1 and nothing else", () => {
+  it("names Westara Software at the product version and nothing else", () => {
     const result = initializeResult();
     expect(Object.keys(result).sort()).toEqual([
       "capabilities",
@@ -252,7 +253,7 @@ describe("initialize serverInfo", () => {
     expect(result.serverInfo).toEqual({
       name: "westara",
       title: "Westara Software",
-      version: "1.0.1",
+      version: WESTARA_PRODUCT_VERSION,
     });
     expect(result.capabilities).toEqual({ tools: { listChanged: false } });
     expect(result.protocolVersion).toBe("2025-06-18");

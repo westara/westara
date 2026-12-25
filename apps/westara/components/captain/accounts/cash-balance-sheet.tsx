@@ -18,6 +18,7 @@ import { useFormatLocale } from "@/hooks/use-format-locale";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { bridgeNetWorthTodayYmd } from "@/lib/captain/bridge/family-wealth-window-shared";
 import { formatDateDayLongMonth } from "@/lib/captain/core/formatters";
+import { toast } from "@/lib/captain/toast/captain-toast";
 import { cn } from "@/lib/utils";
 
 type CashBalanceSheetProps = {
@@ -68,10 +69,14 @@ function CashBalanceForm({
   onDone: () => void;
 }) {
   const t = useTranslations("accounts.balance");
+  const tImport = useTranslations("import");
   const router = useRouter();
   const formatLocale = useFormatLocale();
   const today = bridgeNetWorthTodayYmd();
-  const entry = useCashBalanceEntry(() => {
+  const entry = useCashBalanceEntry((done) => {
+    toast.success(tImport("cash.savedTitle"), {
+      description: done.message,
+    });
     router.refresh();
     onDone();
   });

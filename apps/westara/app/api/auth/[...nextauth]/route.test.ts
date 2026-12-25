@@ -14,6 +14,9 @@ const seen = vi.hoisted(() => ({
   link: undefined as unknown,
   answer: null as Response | null,
 }));
+const bindReferralOauthTicket = vi.hoisted(() =>
+  vi.fn(async (_ticket: string | null, _csrfToken: string) => undefined),
+);
 
 vi.mock("server-only", () => ({}));
 vi.mock("next-auth", () => ({
@@ -28,7 +31,7 @@ vi.mock("next-auth", () => ({
 }));
 vi.mock("@/lib/auth/config", () => ({ getAuthOptions: () => ({}) }));
 vi.mock("@/lib/captain/referral/referral", () => ({
-  bindReferralOauthTicket: async () => undefined,
+  bindReferralOauthTicket,
 }));
 
 const { GET, POST } = await import("./route");
@@ -116,5 +119,30 @@ describe("emailed link through the sign-in route", () => {
     expect(location.pathname).toBe("/login");
     expect(location.searchParams.get("email")).toBe("mia@example.com");
     expect(location.searchParams.get("callbackUrl")).toBe(INVITE);
+  });
+});
+
+describe("referral ticket through the sign-in route", () => {
+  beforeEach(() => {
+    seen.body = "";
+    bindReferralOauthTicket.mockClear();
+  });
+
+  it("binds the ticket to this browser and keeps it out of NextAuth", async () => {
+    await signIn("google", { csrfToken: "csrf", referralTicket: "ticket-1" });
+    expect(bindReferralOauthTicket).toHaveBeenCalledTimes(1);
+    expect(bindReferralOauthTicket).toHaveBeenCalledWith("ticket-1", "csrf");
+    expect(new URLSearchParams(seen.body).get("referralTicket")).toBeNull();
+  });
+
+  it("without a ticket still clears an abandoned referral start for this browser", async () => {
+    await signIn("google", { csrfToken: "csrf" });
+    expect(bindReferralOauthTicket).toHaveBeenCalledTimes(1);
+    expect(bindReferralOauthTicket).toHaveBeenCalledWith(null, "csrf");
+  });
+
+  it("clears an abandoned referral start on an emailed-link sign-in too", async () => {
+    await signIn("email", { email: "mia@example.com", csrfToken: "csrf" });
+    expect(bindReferralOauthTicket).toHaveBeenCalledWith(null, "csrf");
   });
 });

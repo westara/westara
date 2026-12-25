@@ -37,7 +37,7 @@ export function AuthInboxStep({
   continueTo,
 }: AuthInboxStepProps) {
   const t = useTranslations("auth.stage.inbox");
-  const { status } = useSession();
+  const { status, update } = useSession();
   const { sent, sending, error, resendSeconds } = link;
   const target = continueTo ?? sent?.callbackUrl;
 
@@ -46,6 +46,23 @@ export function AuthInboxStep({
   useEffect(() => {
     if (status === "authenticated" && target) window.location.assign(target);
   }, [status, target]);
+
+  // Global SessionProvider disables refetchOnWindowFocus to avoid focus storms;
+  // re-check session specifically while waiting for a magic-link tab return.
+  useEffect(() => {
+    if (!sent || !target || status === "authenticated") return;
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === "visible") {
+        void update();
+      }
+    };
+    window.addEventListener("focus", onFocusOrVisible);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+    return () => {
+      window.removeEventListener("focus", onFocusOrVisible);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+    };
+  }, [sent, status, target, update]);
 
   if (!sent) return null;
   const provider = mailProviderForEmail(sent.email);

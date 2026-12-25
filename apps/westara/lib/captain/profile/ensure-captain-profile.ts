@@ -10,6 +10,36 @@ import { logger } from "@/lib/logger";
 
 /** Coalesce concurrent ensures for the same user within one isolate. */
 const ensureInflight = new Map<string, Promise<void>>();
+/** Short positive TTL cache so hot reads don't repeat 3 owner-DB queries on every load. */
+const ENSURED_PROFILE_TTL_MS = 5 * 60_000;
+const ENSURED_PROFILE_MAX_ENTRIES = 2_000;
+const ensuredProfileAt = new Map<string, number>();
+
+function isProfileEnsureCacheActive(): boolean {
+  return process.env.NODE_ENV !== "test" && process.env.VITEST !== "true";
+}
+
+function isProfileRecentlyEnsured(userId: string): boolean {
+  if (!isProfileEnsureCacheActive()) return false;
+  const ts = ensuredProfileAt.get(userId);
+  if (ts === undefined) return false;
+  if (Date.now() - ts < ENSURED_PROFILE_TTL_MS) return true;
+  ensuredProfileAt.delete(userId);
+  return false;
+}
+
+function markProfileEnsured(userId: string): void {
+  if (!isProfileEnsureCacheActive()) return;
+  if (ensuredProfileAt.size >= ENSURED_PROFILE_MAX_ENTRIES) {
+    const oldest = ensuredProfileAt.keys().next().value;
+    if (oldest !== undefined) ensuredProfileAt.delete(oldest);
+  }
+  ensuredProfileAt.set(userId, Date.now());
+}
+
+export function invalidateEnsuredProfileShellCache(userId: string): void {
+  ensuredProfileAt.delete(userId);
+}
 
 /** Thrown when shell bootstrap cannot run because the auth user row is gone. */
 export class CaptainAccountGoneError extends Error {
@@ -32,8 +62,11 @@ export class CaptainAccountGoneError extends Error {
  */
 export async function ensureCaptainProfileShell(
   userId: string,
-  options?: { displayName?: string },
+  options?: { displayName?: string; force?: boolean },
 ): Promise<void> {
+  if (!options?.force && isProfileRecentlyEnsured(userId)) {
+    return;
+  }
   const displayName = options?.displayName?.trim() ?? "";
   const existing = ensureInflight.get(userId);
   if (existing) {
@@ -49,6 +82,7 @@ export async function ensureCaptainProfileShell(
       .limit(1);
 
     if (!userRow) {
+      ensuredProfileAt.delete(userId);
       throw new CaptainAccountGoneError(userId);
     }
 
@@ -67,6 +101,8 @@ export async function ensureCaptainProfileShell(
       .insert(userSettings)
       .values({ userId, theme: "system" })
       .onConflictDoNothing();
+
+    markProfileEnsured(userId);
   }).finally(() => {
     ensureInflight.delete(userId);
   });
@@ -171,7 +207,7 @@ export async function withEnsuredUserSettingsWrite<T>(
       userId,
       message: error instanceof Error ? error.message : String(error),
     });
-    await ensureCaptainProfileShell(userId, options);
+    await ensureCaptainProfileShell(userId, { ...options, force: true });
     return await withUserDb(userId, fn);
   }
 }

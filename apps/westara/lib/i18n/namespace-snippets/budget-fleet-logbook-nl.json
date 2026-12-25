@@ -3192,7 +3192,8 @@
         "brokerHint": "Optioneel — houdt huishoudens met meerdere depots overzichtelijk",
         "iban": "IBAN",
         "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
-        "ibanHint": "Optioneel. Matcht CAMT en Open Banking. Lijsten tonen alleen de laatste vier cijfers",
+        "ibanHint": "Optioneel. Alleen nodig zodat imports van afschriften (CAMT) het saldo automatisch instellen. Laat het veld leeg of voer alleen de laatste vier cijfers in, dan wordt er geen volledig IBAN opgeslagen. Alleen de laatste vier cijfers worden getoond.",
+        "ibanRemove": "IBAN verwijderen",
         "depotRef": "Depotnummer",
         "depotRefPlaceholder": "Optioneel depot- / rekeningnummer",
         "depotRefHint": "Helpt brokerexports te matchen als u meer dan één depot heeft",
@@ -3263,6 +3264,10 @@
         "confirm": "Rekening verwijderen",
         "confirmLinked": "Rekening en gegevens verwijderen"
       },
+      "ibanRemove": {
+        "title": "IBAN verwijderen?",
+        "body": "Het opgeslagen volledige IBAN wordt van deze rekening verwijderd. Imports van afschriften (CAMT) kunnen het saldo dan niet meer automatisch instellen."
+      },
       "toast": {
         "reassigned": "Rekening verwijderd · boekingen verplaatst",
         "invalidName": "Voer een geldige rekeningnaam in",
@@ -3270,6 +3275,7 @@
         "added": "Rekening toegevoegd",
         "updated": "Rekening bijgewerkt",
         "removed": "Rekening verwijderd",
+        "ibanRemoved": "IBAN verwijderd",
         "couldNotAdd": "Rekening kon niet worden toegevoegd",
         "couldNotSave": "Opslaan mislukt",
         "couldNotDelete": "Rekening kon niet worden verwijderd",
@@ -4150,6 +4156,10 @@
         "fee": "Kosten",
         "tax": "Belasting",
         "netCash": "Netto cash",
+        "netProceeds": "Netto-opbrengst",
+        "netProceedsHint": "Van de brokerafrekening. Vult bedrag en koers in.",
+        "netProceedsInvalid": "Voer een netto-opbrengst van 0 of meer in",
+        "netProceedsTooLow": "Netto-opbrengst plus kosten en belasting moet boven 0 liggen",
         "currency": "Valuta",
         "exchange": "Beurs",
         "shares": "Aandelen",
@@ -4258,6 +4268,7 @@
         "splitQtySame": "Het aantal aandelen na de split moet afwijken van het aantal ervoor",
         "quantityRequired": "Voer een aantal groter dan nul in",
         "invalidAmount": "Voer een geldig bedrag in",
+        "invalidPrice": "Voer een koers van 0 of meer in",
         "baseTotalRequired": "Voer het totaal in {code} in",
         "btcOpeningTotalRequired": "Voer het betaalde bedrag in voor de aanschafwaarde",
         "btcOpeningBaseCurrency": "Voer bedragen in {code} in"

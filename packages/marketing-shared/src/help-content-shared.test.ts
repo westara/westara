@@ -819,7 +819,11 @@ describe("help privacy honesty (EN/DE)", () => {
           .find((item) => item.id === "security-two-factor")
           ?.answer.split("\n\n")[0] ?? "";
       expect(twoFactorLead, locale).toMatch(/Solo/);
-      expect(twoFactorLead, locale).toMatch(/Sovereign/);
+      // The lead also lists the self-hosted install, worded as "your own server".
+      expect(twoFactorLead, locale).toMatch(
+        /your own server|deinem eigenen Server|din egen server|δικό σας διακομιστή|su propio servidor|votre propre serveur|suo server|uw eigen server|własnym serwerze|seu próprio servidor|собственном сервере/,
+      );
+      expect(twoFactorLead, locale).not.toMatch(/Sovereign/);
       expect(twoFactorLead, locale).not.toMatch(
         /not available|nicht verfügbar|ikke tilgængelig|δεν είναι διαθέσιμ|no está disponible|n’est pas disponible|non è disponibile|niet beschikbaar|nie jest dostępne|não está disponível|недоступн/i,
       );

@@ -14,7 +14,7 @@ When the app starts, it checks its settings. A missing required value stops it w
 
 | Variable                | What it does                                                                                                                                                                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DEPLOYMENT_MODE`       | Set to `sovereign` for a self-hosted install. Defaults to `saas` (the hosted service) when unset                                                                                                                                |
+| `DEPLOYMENT_MODE`       | Set to `sovereign` for a self-hosted install. Defaults to `saas` (Westara Cloud) when unset                                                                                                                                     |
 | `DATABASE_URL`          | Postgres connection for the `captain_app` role. This role must not be a superuser or have `BYPASSRLS`                                                                                                                           |
 | `DATABASE_URL_UNPOOLED` | Postgres connection for the owner role. Used for migrations and system-wide writes                                                                                                                                              |
 | `CAPTAIN_APP_PASSWORD`  | Password `pnpm db:provision-app-role` gives the `captain_app` role: at least 24 characters, letters, digits and `_ . ~ -` (use `openssl rand -hex 32`). Use the same password in `DATABASE_URL`. The app itself doesn't read it |
@@ -30,19 +30,8 @@ When the app starts, it checks its settings. A missing required value stops it w
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `INTEGRATION_SECRETS_KEY` | 32-byte key (base64) that encrypts stored API keys and Bitcoin watch-only keys. **Required** to connect Bitcoin addresses or brokers                         |
 | `BOOK_SECRETS_KEY`        | 32-byte key (base64) that encrypts sensitive budget fields: IBANs, account-holder names, notes, payees. Use a different value from `INTEGRATION_SECRETS_KEY` |
-| `REGISTRATION_ENABLED`    | Set to `false`. The first account is created at `/setup`; after that, people join by household invite (copyable link or optional [email](#email))            |
-| `SOVEREIGN_SETUP_TOKEN`   | Optional one-time code required on `/setup` until the first account exists — useful if the server is publicly reachable before first-time setup              |
 
 **Back up both keys outside the server.** Encrypted fields can't be read without them, and a changed key doesn't decrypt old data.
-
-## Email
-
-Optional on self-hosted installs. Household invites work without email (Westara generates a one-time link you can copy and share privately), and account passwords can be recovered via the CLI (`node scripts/reset-captain-password.mjs`). If you also want emailed invites, magic-link sign-in, and email password resets, configure [Resend](https://resend.com):
-
-| Variable         | What it does                                                                                                |
-| ---------------- | ----------------------------------------------------------------------------------------------------------- |
-| `RESEND_API_KEY` | Your Resend API key                                                                                         |
-| `EMAIL_FROM`     | Sender, e.g. `Westara <notifications@mail.example.com>`. The domain must be verified in your Resend account |
 
 ## Prices and market data
 
@@ -72,7 +61,7 @@ Tracks balances of Bitcoin BTC addresses and extended public keys. Westara never
 | `BTC_WATCH_MAX_ACCOUNTS_PER_USER` | Maximum watch-only wallets per user (default 5)                                                                                                                                                                                      |
 | `BTC_WATCH_SYNC_BUDGET_MS`        | Time limit for one sync run, in milliseconds                                                                                                                                                                                         |
 
-For privacy, run your own Esplora (for example on the same Start9 or Umbrel box) and set `BTC_ESPLORA_URL` to it. Otherwise the public explorer sees which addresses you look up.
+For privacy, run your own Esplora (for example on the same Start9 box) and set `BTC_ESPLORA_URL` to it. Otherwise the public explorer sees which addresses you look up.
 
 ## AI assistant (optional)
 
@@ -121,7 +110,7 @@ A read-only connector that lets AI clients you approve (for example Cursor) look
 
 ## Support page
 
-Sovereign installs show a "Support the project" page under Settings. These variables set what it offers; leave them unset to hide an option.
+Self-hosted installs show a "Support the project" page under Settings. Separately, the Feedback sheet shows a voluntary "Leave a tip" block when `LIGHTNING_DONATION_URI` or `BTC_DONATION_ADDRESS` is set. These variables set what it offers; leave them unset to hide an option.
 
 | Variable                             | What it does                                                                   |
 | ------------------------------------ | ------------------------------------------------------------------------------ |
@@ -145,7 +134,7 @@ Sovereign installs show a "Support the project" page under Settings. These varia
 | `SENTRY_DSN`             | Sends server errors to your Sentry project                    |
 | `NEXT_PUBLIC_SENTRY_DSN` | Sends browser errors to your Sentry project (needs a rebuild) |
 
-## Hosted service only
+## Westara Cloud only
 
 The code also reads variables for billing, bank account sync, social sign-in, bot protection, analytics and the operations console. They only take effect when `DEPLOYMENT_MODE=saas`, and a self-hosted install doesn't need them.
 

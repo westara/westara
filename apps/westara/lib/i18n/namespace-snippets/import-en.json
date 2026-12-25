@@ -417,7 +417,8 @@
       "cardAccountNotPositive": "A credit-card account cannot take a positive Giro cash snapshot",
       "cardStatementOnGiro": "This is a credit-card statement. It cannot set the cash balance of a Giro account. Pick the card account.",
       "fxRateMissing": "No EUR exchange rate is available for that date. Pick another as-of date.",
-      "staleAsOf": "A newer cash balance is already saved for this account. Confirm to overwrite it with this older date."
+      "staleAsOf": "A newer cash balance is already saved for this account. Confirm to overwrite it with this older date.",
+      "ibanNotMatched": "This statement's IBAN does not match the IBAN saved on this account, so the balance was not changed."
     },
     "cash": {
       "emptyTitle": "No cash account yet",
@@ -705,7 +706,7 @@
       "suspicious_holding_days_mismatch": "Holding days {days} ≠ date range ({diff} days)",
       "suspicious_withholding_exceeds_gross": "Withholding {withholding} exceeds gross {gross}",
       "duplicate_workbook": "Duplicate in file — same fingerprint or broker order id as an earlier row",
-      "duplicate_existing": "Already in Activity — matched by date, amount, quantity (and broker order id when present)",
+      "duplicate_existing": "Already in Activity: matched by date, amount, quantity (and broker order id when present)",
       "duplicate_manual": "Possible match for a logged trade — review before importing to avoid double-counting",
       "suspicious_aum_holdings_drift": "Latest AUM ({aum}) differs from holdings total ({holdings}) by >5 %"
     },

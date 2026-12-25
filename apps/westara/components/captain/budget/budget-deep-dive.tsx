@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BankAisActualsWhisper } from "@/components/captain/bank-ais/bank-ais-actuals-whisper";
@@ -27,7 +28,6 @@ import { BudgetSpendToolbarActions } from "@/components/captain/budget/budget-sp
 import { BudgetStatementCheckBadge } from "@/components/captain/budget/budget-statement-check-badge";
 import { BudgetTransactionInbox } from "@/components/captain/budget/budget-transaction-inbox";
 import { BudgetTransactionMiniSheet } from "@/components/captain/budget/budget-transaction-mini-sheet";
-import { BudgetTrendChart } from "@/components/captain/budget/budget-trend-chart";
 import { BudgetWelcomeHero } from "@/components/captain/budget/budget-welcome-hero";
 import { SavingsTransferSuggestion } from "@/components/captain/budget/savings-transfer-suggestion";
 import { useBudgetSpendUrl } from "@/components/captain/budget/use-budget-spend-url";
@@ -51,6 +51,15 @@ import {
   BUDGET_SPEND_IMPORT_PARAM,
   isBudgetSpendImportOpen,
 } from "@/lib/captain/budget/budget-bank-import-shared";
+
+const BudgetTrendChart = dynamic(
+  () =>
+    import("@/components/captain/budget/budget-trend-chart").then(
+      (mod) => mod.BudgetTrendChart,
+    ),
+  { ssr: false },
+);
+
 import {
   adjacentActualsCategories,
   aggregateCategorySummary,

@@ -198,6 +198,15 @@ async function deleteHouseholdScopeFixture(
       [partnerId, HOUSEHOLD_SCOPE_NOTE],
     );
     await client.query(
+      `DELETE FROM holdings
+        WHERE user_id = $1
+          AND account_id IN (
+            SELECT id FROM accounts
+             WHERE user_id = $1 AND slug LIKE 'e2e-mcp-hh-%'
+          )`,
+      [partnerId],
+    );
+    await client.query(
       "DELETE FROM accounts WHERE user_id = $1 AND slug LIKE 'e2e-mcp-hh-%'",
       [partnerId],
     );
@@ -215,6 +224,15 @@ async function deleteHouseholdScopeFixture(
     [captainId, HOUSEHOLD_SCOPE_NOTE],
   );
   await client.query(
+    `DELETE FROM holdings
+      WHERE user_id = $1
+        AND account_id IN (
+          SELECT id FROM accounts
+           WHERE user_id = $1 AND slug LIKE 'e2e-mcp-hh-%'
+        )`,
+    [captainId],
+  );
+  await client.query(
     "DELETE FROM accounts WHERE user_id = $1 AND slug LIKE 'e2e-mcp-hh-%'",
     [captainId],
   );
@@ -223,11 +241,152 @@ async function deleteHouseholdScopeFixture(
   }
 }
 
+type HouseholdWealthIds = {
+  wallet: string;
+  jointWallet: string | null;
+  depot: string;
+  holding: string;
+  jointHolding: string;
+  asset: string;
+  jointAsset: string;
+};
+
+/** Ids from the last seedHouseholdScopeFixture() call. */
+let householdWealthIds: {
+  partner: HouseholdWealthIds;
+  own: HouseholdWealthIds;
+} | null = null;
+
+/**
+ * Wallets, depots with one holding each, and Sachwerte for one user, under
+ * that user's RLS context. The partner gets a private EUR wallet and a joint
+ * CHF wallet. The captain gets one private CHF wallet (EUR flags may exist).
+ */
+async function seedHouseholdWealthRows(
+  client: pg.PoolClient,
+  userId: string,
+  householdId: string,
+  who: "partner" | "own",
+): Promise<HouseholdWealthIds> {
+  const tag = who === "partner" ? "HH Other" : "HH Own";
+  const code = who === "partner" ? "HHOTH" : "HHOWN";
+  const insertAccount = async (
+    suffix: string,
+    name: string,
+    type: string,
+    attribution: string,
+    extra: { portemonnaie?: boolean; currency?: string; value?: number },
+  ): Promise<string> => {
+    const row = await client.query<{ id: string }>(
+      `INSERT INTO accounts (
+         user_id, household_id, name, slug, account_type, attribution,
+         connection_status, statement_book, is_portemonnaie, base_currency,
+         your_value
+       ) VALUES ($1, $2, $3, $4, $5, $6, 'manual', false, $7, $8, $9)
+       RETURNING id`,
+      [
+        userId,
+        householdId,
+        name,
+        `e2e-mcp-hh-${who}-${suffix}`,
+        type,
+        attribution,
+        extra.portemonnaie === true,
+        extra.currency ?? "EUR",
+        extra.value ?? null,
+      ],
+    );
+    const id = row.rows[0]?.id;
+    if (!id) throw new Error(`wealth account ${suffix} missing`);
+    return id;
+  };
+  const insertHolding = async (
+    accountId: string,
+    symbol: string,
+    name: string,
+  ): Promise<string> => {
+    const row = await client.query<{ id: string }>(
+      `INSERT INTO holdings (
+         user_id, account_id, symbol, name, asset_class, currency,
+         quantity, last_price_native
+       ) VALUES ($1, $2, $3, $4, 'etf', 'EUR', 1, 10)
+       RETURNING id`,
+      [userId, accountId, symbol, name],
+    );
+    const id = row.rows[0]?.id;
+    if (!id) throw new Error(`holding ${symbol} missing`);
+    return id;
+  };
+  const wallet = await insertAccount(
+    "wallet",
+    `${tag} Wallet`,
+    "bank_cash",
+    "mine",
+    { portemonnaie: true, currency: who === "partner" ? "EUR" : "CHF" },
+  );
+  const jointWallet =
+    who === "partner"
+      ? await insertAccount(
+          "jwallet",
+          `${tag} Joint Wallet`,
+          "bank_cash",
+          "joint",
+          { portemonnaie: true, currency: "CHF" },
+        )
+      : null;
+  const depot = await insertAccount(
+    "depot",
+    `${tag} Depot`,
+    "bank_portfolio",
+    "mine",
+    {},
+  );
+  const jointDepot = await insertAccount(
+    "jdepot",
+    `${tag} Joint Depot`,
+    "bank_portfolio",
+    "joint",
+    {},
+  );
+  const holding = await insertHolding(depot, `${code}P`, `${tag} Position`);
+  const jointHolding = await insertHolding(
+    jointDepot,
+    `${code}J`,
+    `${tag} Joint Position`,
+  );
+  const asset = await insertAccount(
+    "asset",
+    `${tag} House`,
+    "property",
+    "mine",
+    {
+      value: 111000,
+    },
+  );
+  const jointAsset = await insertAccount(
+    "jasset",
+    `${tag} Joint Car`,
+    "vehicle",
+    "joint",
+    { value: 22000 },
+  );
+  return {
+    wallet,
+    jointWallet,
+    depot,
+    holding,
+    jointHolding,
+    asset,
+    jointAsset,
+  };
+}
+
 /**
  * Second household member on the captain's data-scope household.
  * Returns false when that household is missing so the test can skip.
  */
 async function seedHouseholdScopeFixture(): Promise<boolean> {
+  householdWealthIds = null;
   return withOwnerClient(async (client) => {
     const captains = await client.query<{ id: string }>(
       "SELECT id FROM users WHERE email = $1 LIMIT 1",
@@ -330,7 +489,20 @@ async function seedHouseholdScopeFixture(): Promise<boolean> {
           ],
         );
       }
+      const partnerBooks = await seedHouseholdWealthRows(
+        client,
+        partnerId,
+        householdId,
+        "partner",
+      );
       await asDbUser(client, captainId);
+      const ownBooks = await seedHouseholdWealthRows(
+        client,
+        captainId,
+        householdId,
+        "own",
+      );
+      householdWealthIds = { partner: partnerBooks, own: ownBooks };
       const own = await client.query<{ id: string }>(
         `INSERT INTO accounts (
            user_id, household_id, name, slug, account_type,
@@ -1246,6 +1418,176 @@ test.describe("MCP connector — token flow", () => {
     }
   });
 
+  test("wallets, holdings and Sachwerte keep another member's private books out", async ({
+    page,
+  }) => {
+    const seeded = await seedHouseholdScopeFixture();
+    if (!seeded || !householdWealthIds) {
+      test.skip(true, "e2e captain has no household for data scope");
+      return;
+    }
+    const ids = householdWealthIds;
+    let illiquidPrior: { hadRow: boolean; enabled: boolean } | null = null;
+    try {
+      await loginAsCaptain(page);
+      const granted = await page.request.post("/api/mcp/authorize/grant", {
+        data: {
+          clientId: CLIENT_ID,
+          redirectUri: REDIRECT_URI,
+          scope: "cash.wallets.read wealth.holdings.read wealth.illiquid.read",
+          codeChallenge: CHALLENGE,
+          codeChallengeMethod: "S256",
+        },
+      });
+      await expectGrantOk(granted);
+      const { code } = (await granted.json()) as { code: string };
+      const tokenRes = await page.request.post("/api/mcp/token", {
+        form: {
+          grant_type: "authorization_code",
+          code,
+          code_verifier: VERIFIER,
+          client_id: CLIENT_ID,
+          redirect_uri: REDIRECT_URI,
+        },
+      });
+      expect(tokenRes.ok()).toBeTruthy();
+      const tokens = (await tokenRes.json()) as { access_token: string };
+
+      illiquidPrior = await withMcpArt9Rows(async (client, userId) => {
+        const prior = await client.query<{ illiquid_enabled: boolean }>(
+          "SELECT illiquid_enabled FROM user_settings WHERE user_id = $1",
+          [userId],
+        );
+        await client.query(
+          `INSERT INTO user_settings (user_id, illiquid_enabled)
+           VALUES ($1, true)
+           ON CONFLICT (user_id) DO UPDATE SET illiquid_enabled = true`,
+          [userId],
+        );
+        return {
+          hadRow: prior.rows.length > 0,
+          enabled: prior.rows[0]?.illiquid_enabled === true,
+        };
+      });
+      if (illiquidPrior == null) {
+        test.skip(true, "E2E captain database is unset");
+        return;
+      }
+
+      const call = async (rpcId: number, tool: string) =>
+        mcpToolText(page.request, tokens.access_token, rpcId, tool, {});
+      const walletsText = await call(2, "get_cash_wallets");
+      const holdingsText = await call(3, "list_holdings");
+      const assetsText = await call(4, "list_illiquid_assets");
+
+      const wallets = (
+        JSON.parse(walletsText) as {
+          wallets: Array<{ id: string; name: string; ownership: string }>;
+        }
+      ).wallets;
+      const holdings = (
+        JSON.parse(holdingsText) as {
+          holdings: Array<{
+            id: string;
+            name: string | null;
+            ownership: string;
+          }>;
+        }
+      ).holdings;
+      const assets = (
+        JSON.parse(assetsText) as {
+          assets: Array<{ id: string; name: string; ownership: string }>;
+        }
+      ).assets;
+
+      // Another member's private and unassigned books never appear.
+      const hidden = [
+        ids.partner.wallet,
+        ids.partner.depot,
+        ids.partner.holding,
+        ids.partner.asset,
+      ];
+      for (const text of [walletsText, holdingsText, assetsText]) {
+        for (const id of hidden) expect(text).not.toContain(id);
+        for (const name of [
+          "HH Other Wallet",
+          "HH Other Depot",
+          "HH Other Position",
+          "HH Other House",
+          "Private mine",
+          "Unassigned",
+        ]) {
+          expect(text).not.toContain(name);
+        }
+      }
+
+      // Own rows and the other member's joint rows appear.
+      expect(wallets.find((row) => row.id === ids.own.wallet)).toMatchObject({
+        name: "HH Own Wallet",
+        ownership: "own",
+      });
+      expect(
+        wallets.find((row) => row.id === ids.partner.jointWallet),
+      ).toMatchObject({ name: "HH Other Joint Wallet", ownership: "joint" });
+      expect(holdings.find((row) => row.id === ids.own.holding)).toMatchObject({
+        name: "HH Own Position",
+        ownership: "own",
+      });
+      expect(
+        holdings.find((row) => row.id === ids.partner.jointHolding),
+      ).toMatchObject({ name: "HH Other Joint Position", ownership: "joint" });
+      expect(assets.find((row) => row.id === ids.own.asset)).toMatchObject({
+        name: "HH Own House",
+        ownership: "own",
+      });
+      expect(
+        assets.find((row) => row.id === ids.partner.jointAsset),
+      ).toMatchObject({ name: "HH Other Joint Car", ownership: "joint" });
+
+      for (const row of [...wallets, ...holdings, ...assets]) {
+        expect(["own", "joint"]).toContain(row.ownership);
+      }
+    } finally {
+      await withOwnerClient(async (client) => {
+        const captains = await client.query<{ id: string }>(
+          "SELECT id FROM users WHERE email = $1 LIMIT 1",
+          [E2E_CAPTAIN_EMAIL],
+        );
+        const captainId = captains.rows[0]?.id;
+        if (!captainId) return;
+        await client.query("BEGIN");
+        try {
+          await deleteHouseholdScopeFixture(client, captainId);
+          await client.query("COMMIT");
+        } catch (error) {
+          await client.query("ROLLBACK").catch(() => undefined);
+          throw error;
+        }
+      });
+      const prior = illiquidPrior as {
+        hadRow: boolean;
+        enabled: boolean;
+      } | null;
+      if (prior) {
+        await withMcpArt9Rows(async (client, userId) => {
+          if (prior.hadRow) {
+            await client.query(
+              "UPDATE user_settings SET illiquid_enabled = $2 WHERE user_id = $1",
+              [userId, prior.enabled],
+            );
+          } else {
+            await client.query("DELETE FROM user_settings WHERE user_id = $1", [
+              userId,
+            ]);
+          }
+        });
+      }
+      await page.request.delete("/api/settings/mcp-connections", {
+        data: { clientId: CLIENT_ID },
+      });
+    }
+  });
+
   test("rejects near-miss redirect URIs without echoing them", async ({
     page,
   }) => {
@@ -1375,7 +1717,7 @@ test.describe("MCP connector — token flow", () => {
     });
   });
 
-  test("get_cash_wallets returns an own wallet and drops it when that wallet is gone", async ({
+  test("get_cash_wallets returns own wallets, including partner-labelled, and drops them when gone", async ({
     page,
   }) => {
     const slugs = [
@@ -1521,7 +1863,6 @@ test.describe("MCP connector — token flow", () => {
       expect(happyText).not.toContain(giroNote);
       expect(happyText).not.toContain(partnerNote);
       expect(happyText).not.toContain("E2E Giro");
-      expect(happyText).not.toContain("E2E Partner Bargeld");
       const happy = JSON.parse(happyText) as {
         wallets: Array<{
           id: string;
@@ -1544,9 +1885,17 @@ test.describe("MCP connector — token flow", () => {
       expect(happy.wallets.some((item) => item.id === seeded.giroId)).toBe(
         false,
       );
-      expect(happy.wallets.some((item) => item.id === seeded.partnerId)).toBe(
-        false,
-      );
+      // #568: a partner label on the holder's own book is still own scope.
+      expect(
+        happy.wallets.find((item) => item.id === seeded.partnerId),
+      ).toEqual({
+        id: seeded.partnerId,
+        name: "E2E Partner Bargeld",
+        currency: "CHF",
+        balance: 0,
+        ownership: "own",
+        lastActivity: null,
+      });
 
       await withMcpArt9Rows(async (client, userId) => {
         await clearCashFixture(client, userId);
@@ -1582,7 +1931,7 @@ test.describe("MCP connector — token flow", () => {
     }
   });
 
-  test("list_holdings returns an own position and drops partner and Fonds rows", async ({
+  test("list_holdings returns own and partner-labelled own positions and drops Fonds rows", async ({
     page,
   }) => {
     const slugs = [
@@ -1742,9 +2091,7 @@ test.describe("MCP connector — token flow", () => {
       expect(happyText).not.toContain(ownNote);
       expect(happyText).not.toContain(partnerNote);
       expect(happyText).not.toContain(fondsNote);
-      expect(happyText).not.toContain("E2E Partner Position");
       expect(happyText).not.toContain("E2E Fonds");
-      expect(happyText).not.toContain("E2EPART");
       expect(happyText).not.toContain("E2EFOND");
       const happy = JSON.parse(happyText) as {
         holdings: Array<{
@@ -1762,9 +2109,21 @@ test.describe("MCP connector — token flow", () => {
         currency: string;
       };
       expect(happy.currency).toBe(seeded.currency);
+      // #568: a partner label on the holder's own book is still own scope.
       expect(
-        happy.holdings.some((item) => item.id === seeded.partnerHoldingId),
-      ).toBe(false);
+        happy.holdings.find((item) => item.id === seeded.partnerHoldingId),
+      ).toEqual({
+        id: seeded.partnerHoldingId,
+        symbol: "E2EPART",
+        displayName: null,
+        name: "E2E Partner Position",
+        quantity: 1,
+        value: 9,
+        currency: seeded.currency,
+        source: "manual",
+        ownership: "own",
+        priceStatus: "unresolved",
+      });
       expect(
         happy.holdings.some((item) => item.id === seeded.fondsHoldingId),
       ).toBe(false);
@@ -1951,7 +2310,7 @@ test.describe("MCP connector — token flow", () => {
     }
   });
 
-  test("list_illiquid_assets is empty while Sachwerte are off, then returns own and joint only", async ({
+  test("list_illiquid_assets is empty while Sachwerte are off, then returns own and joint assets", async ({
     page,
   }) => {
     const slugs = [
@@ -2129,7 +2488,6 @@ test.describe("MCP connector — token flow", () => {
       expect(happyText).not.toContain(jointNote);
       expect(happyText).not.toContain(partnerNote);
       expect(happyText).not.toContain(fondsNote);
-      expect(happyText).not.toContain("E2E Partner House");
       expect(happyText).not.toContain("E2E Fonds");
       const happy = JSON.parse(happyText) as {
         assets: Array<{
@@ -2143,8 +2501,16 @@ test.describe("MCP connector — token flow", () => {
         preferenceNote: string | null;
       };
       expect(happy.preferenceNote).toBeNull();
-      expect(happy.assets.some((item) => item.id === seeded.partnerId)).toBe(
-        false,
+      // #568: a partner label on the holder's own book is still own scope.
+      expect(happy.assets.find((item) => item.id === seeded.partnerId)).toEqual(
+        {
+          id: seeded.partnerId,
+          name: "E2E Partner House",
+          category: "home",
+          value: 9,
+          currency: seeded.currency,
+          ownership: "own",
+        },
       );
       expect(happy.assets.some((item) => item.id === seeded.fondsId)).toBe(
         false,

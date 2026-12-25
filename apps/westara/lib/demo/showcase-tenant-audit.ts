@@ -99,7 +99,7 @@ export function auditShowcasePlan(plan: ShowcasePlan): string[] {
     fail("Home is not linked to the mortgage");
   }
   if (loan?.remainingPrincipalCents !== 27_200_000) {
-    fail("Loan principal is not 252,000 EUR");
+    fail("Loan principal is not 272,000 EUR");
   }
   const vehicles = plan.accounts.filter((row) => row.accountType === "vehicle");
   const includedVehicles = vehicles.filter((row) => row.includeInTotal);

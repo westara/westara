@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAccountsCopy } from "@/hooks/use-accounts-copy";
@@ -59,11 +60,14 @@ export function AccountFormIdentityFields({
   values,
   saving,
   onChange,
+  ibanRemoveAction,
 }: {
   formId: string;
   values: AccountFormValues;
   saving: boolean;
   onChange: (patch: Partial<AccountFormValues>) => void;
+  /** "Remove IBAN" under the hint; edit of a manual account with a stored full IBAN only. */
+  ibanRemoveAction?: ReactNode;
 }) {
   const copy = useAccountsCopy();
   const cash = isCashAccountType(values.accountType);
@@ -114,7 +118,10 @@ export function AccountFormIdentityFields({
                 spellCheck={false}
                 className={cn(FORM_CONTROL, "font-mono tracking-wide")}
               />
-              <p className={FIELD_HINT}>{copy.form.fields.ibanHint}</p>
+              <p id={`${formId}-iban-hint`} className={FIELD_HINT}>
+                {copy.form.fields.ibanHint}
+              </p>
+              {ibanRemoveAction}
             </div>
           ) : null}
           {depot ? (

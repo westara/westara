@@ -233,6 +233,24 @@ describe("getPlatformRuntimeSettings cold read", () => {
     expect(dbState.calls).toBe(2);
   });
 
+  it("does not run a second full select for maxAgeMs callers when updated_at is unchanged", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-10-01T12:00:00Z"));
+      seedMode("sandbox", "2026-10-01T00:00:00.000Z", 60_000);
+      dbState.rows = [settingsRow("live", "2026-10-01T00:00:00.000Z")];
+
+      vi.advanceTimersByTime(2_500);
+      const meta = await getPlatformRuntimeSettingsMeta({ maxAgeMs: 2_000 });
+
+      expect(meta.billing.stripeMode).toBe("sandbox");
+      // Only the lightweight updated_at stamp probe should have run.
+      expect(dbState.calls).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("drops the snapshot when a stripe mode write commits", async () => {
     seedMode("live", "2026-10-01T00:00:00.000Z", 60_000);
     dbState.locked = [{ billing: { stripeMode: "live", saasTrialDays: 14 } }];

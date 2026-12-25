@@ -2284,6 +2284,10 @@
         "fee": "Fee",
         "tax": "Tax",
         "netCash": "Net cash",
+        "netProceeds": "Net proceeds",
+        "netProceedsHint": "From your broker statement. Fills amount and price.",
+        "netProceedsInvalid": "Enter net proceeds of 0 or more",
+        "netProceedsTooLow": "Net proceeds plus fee and tax must be above 0",
         "currency": "Currency",
         "exchange": "Exchange",
         "shares": "Shares",
@@ -2392,6 +2396,7 @@
         "splitQtySame": "Shares after the split must differ from shares before",
         "quantityRequired": "Enter a quantity greater than zero",
         "invalidAmount": "Enter a valid amount",
+        "invalidPrice": "Enter a price of 0 or more",
         "baseTotalRequired": "Enter the total in {code}",
         "btcOpeningTotalRequired": "Enter the amount paid for cost basis",
         "btcOpeningBaseCurrency": "Enter amounts in {code}"
@@ -3893,7 +3898,8 @@
         "brokerHint": "Optional — helps keep multi-depot households clear",
         "iban": "IBAN",
         "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
-        "ibanHint": "Optional. Matches CAMT and Open Banking. Lists show only the last four digits",
+        "ibanHint": "Optional. Only needed so statement imports (CAMT) can set the balance automatically. Leave it blank or enter only the last four digits, and no full IBAN is stored. Only the last four digits are shown.",
+        "ibanRemove": "Remove IBAN",
         "depotRef": "Depot number",
         "depotRefPlaceholder": "Optional depot / account number",
         "depotRefHint": "Helps match broker exports when you have more than one depot",
@@ -3973,12 +3979,17 @@
         "confirmLinked": "Delete account and records",
         "confirmReassign": "Move bookings and delete account"
       },
+      "ibanRemove": {
+        "title": "Remove IBAN?",
+        "body": "The stored full IBAN is deleted from this account. Statement imports (CAMT) can then no longer set the balance automatically."
+      },
       "toast": {
         "invalidName": "Enter a valid account name",
         "chainRequired": "Choose which chain this wallet watches",
         "added": "Account added",
         "updated": "Account updated",
         "removed": "Account removed",
+        "ibanRemoved": "IBAN removed",
         "reassigned": "Account removed · bookings moved",
         "couldNotAdd": "Could not add account",
         "couldNotSave": "Could not save",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 import {
   BUDGET_PLATFORM_OVERRIDES_QUERY_KEY,
@@ -20,9 +20,16 @@ export function BudgetPlatformOverridesHydrator({
   children,
 }: BudgetPlatformOverridesHydratorProps) {
   const queryClient = useQueryClient();
-  queryClient.setQueryData(
-    BUDGET_PLATFORM_OVERRIDES_QUERY_KEY,
-    normalizeBudgetPlatformOverrides(overrides),
-  );
+  const seededRef = useRef<BudgetPlatformCategoryOverride[] | null>(null);
+
+  useEffect(() => {
+    if (seededRef.current === overrides) return;
+    seededRef.current = overrides;
+    queryClient.setQueryData(
+      BUDGET_PLATFORM_OVERRIDES_QUERY_KEY,
+      normalizeBudgetPlatformOverrides(overrides),
+    );
+  }, [overrides, queryClient]);
+
   return children;
 }

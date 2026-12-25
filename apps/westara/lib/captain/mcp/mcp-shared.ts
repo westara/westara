@@ -5,6 +5,7 @@
  * origin plus `/mcp`; every token is audience-bound to it (RFC 8707).
  */
 
+import { WESTARA_PRODUCT_VERSION } from "@captain/brand-shared";
 import { mcpCimdClientLabel } from "@/lib/captain/mcp/mcp-cimd-shared";
 
 /** PKCE methods this authorization server accepts. OAuth 2.1: S256 only. */
@@ -139,7 +140,7 @@ export const MCP_SERVER_NAME = "westara";
 export const MCP_SERVER_TITLE = "Westara Software";
 
 /** Registry card version. This is the server version, not the protocol date. */
-export const MCP_SERVER_VERSION = "1.0.1";
+export const MCP_SERVER_VERSION = WESTARA_PRODUCT_VERSION;
 
 /**
  * Anonymous discovery body cap, in bytes. Checked before `JSON.parse`.

@@ -4,11 +4,13 @@ import {
   allocationDeltaFxNeeds,
   BRIDGE_ALLOCATION_BTC_SHARE_FACT_MONTHS,
   BRIDGE_ALLOCATION_PRICE_LOOKBACK_SESSIONS,
+  buildBridgeAllocationFact,
   buildBtcShareHighFact,
   priceChangePctFromCloses,
   priceChangePctOverDays,
   usdTapeClose,
 } from "@/lib/captain/bridge/bridge-allocation-insight-shared";
+import { computeTreasuryBreakdown } from "@/lib/captain/bridge/treasury-shared";
 
 describe("priceChangePctFromCloses", () => {
   it("returns null when the series is too short", () => {
@@ -87,6 +89,68 @@ describe("buildBtcShareHighFact", () => {
   it("returns null for missing or zero weight", () => {
     expect(buildBtcShareHighFact(null, seriesOf(60, 20))).toBeNull();
     expect(buildBtcShareHighFact(0, seriesOf(60, 20))).toBeNull();
+  });
+});
+
+describe("buildBridgeAllocationFact", () => {
+  const asOf = "2026-10-09";
+  /** 60 days at 5 %, latest day at the share under test (a window high). */
+  function highSeries(latest: number) {
+    const end = new Date(`${asOf}T12:00:00.000Z`);
+    return Array.from({ length: 60 }, (_, i) => {
+      const d = new Date(end);
+      d.setUTCDate(d.getUTCDate() - (59 - i));
+      return {
+        date: d.toISOString().slice(0, 10),
+        btcWeight: i === 59 ? latest : 5,
+      };
+    });
+  }
+
+  it("hides the fact for a mixed BTC + XBT book (history is BTC only)", () => {
+    // Showcase sample: BTC 1.132,90 + XBT 400,00 on a 10.000 book.
+    const t = computeTreasuryBreakdown([
+      { symbol: "BTC", assetClass: "bitcoin", marketValue: 1132.9 },
+      { symbol: "BTCB2", assetClass: "bitcoin", marketValue: 400 },
+      { symbol: "AAPL", assetClass: "us_equity", marketValue: 8467.1 },
+    ]);
+    expect(t.btcValue).toBe(1132.9);
+    expect(t.xbtValue).toBe(400);
+    // Combined share: (1132,90 + 400) / 10.000 = 15,329 % -> 11,3 + 4,0.
+    expect(t.btcPct + t.xbtPct).toBeCloseTo(15.3, 5);
+    expect(
+      buildBridgeAllocationFact(t, highSeries(t.btcPct), { asOf }),
+    ).toBeNull();
+    expect(
+      buildBridgeAllocationFact(t, highSeries(t.btcPct + t.xbtPct), { asOf }),
+    ).toBeNull();
+  });
+
+  it("keeps the BTC share and history check for a BTC-only book", () => {
+    const t = computeTreasuryBreakdown([
+      { symbol: "BTC", assetClass: "bitcoin", marketValue: 1132.9 },
+      { symbol: "AAPL", assetClass: "us_equity", marketValue: 8867.1 },
+    ]);
+    expect(
+      buildBridgeAllocationFact(t, highSeries(t.btcPct), { asOf }),
+    ).toEqual({
+      kind: "btc_share_high",
+      weightPct: t.btcPct,
+      months: BRIDGE_ALLOCATION_BTC_SHARE_FACT_MONTHS,
+    });
+    // History peaked above today's share: the existing check still hides it.
+    const past = highSeries(t.btcPct).map((p, i) =>
+      i === 30 ? { ...p, btcWeight: 40 } : p,
+    );
+    expect(buildBridgeAllocationFact(t, past, { asOf })).toBeNull();
+  });
+
+  it("stays hidden for an XBT-only book (btcPct is 0)", () => {
+    const t = computeTreasuryBreakdown([
+      { symbol: "BTCB2", assetClass: "bitcoin", marketValue: 400 },
+      { symbol: "AAPL", assetClass: "us_equity", marketValue: 9600 },
+    ]);
+    expect(buildBridgeAllocationFact(t, highSeries(4), { asOf })).toBeNull();
   });
 });
 

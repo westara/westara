@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import {
   evaluatePasswordRequirements,
   type PasswordRequirementId,
-} from "@/lib/auth/password";
+} from "@/lib/auth/password-policy-shared";
 import { cn } from "@/lib/utils";
 
 export type PasswordRequirementsLabels = Record<PasswordRequirementId, string>;

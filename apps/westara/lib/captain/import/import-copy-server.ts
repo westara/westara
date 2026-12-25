@@ -144,6 +144,7 @@ export type ImportApiErrorKey =
   | "cashAccountNotEur"
   | "cardAccountNotPositive"
   | "cardStatementOnGiro"
+  | "ibanNotMatched"
   | "fxRateMissing"
   | "staleAsOf"
   | "serverError";
@@ -159,6 +160,7 @@ const CASH_SNAPSHOT_API_KEYS: Record<CashSnapshotErrorCode, ImportApiErrorKey> =
     cashAccountNotEur: "cashAccountNotEur",
     cardAccountNotPositive: "cardAccountNotPositive",
     cardStatementOnGiro: "cardStatementOnGiro",
+    ibanNotMatched: "ibanNotMatched",
     fxRateMissing: "fxRateMissing",
     staleAsOf: "staleAsOf",
   };

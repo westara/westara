@@ -53,6 +53,7 @@ function sampleAccount(
     isActive: true,
     iban: null,
     ibanLast4: null,
+    hasStoredFullIban: false,
     institutionName: "VR Bank",
     externalRef: null,
     network: null,

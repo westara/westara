@@ -23,7 +23,7 @@ import {
   serializeHouseholdPersonFilter,
 } from "@/lib/household/ledger-scope-shared";
 
-function useHouseholdPersonFilterState(): {
+function useHouseholdPersonFilterState(enabled = true): {
   options: HouseholdPersonFilterOption[];
   serialized: string;
   value: string;
@@ -35,6 +35,7 @@ function useHouseholdPersonFilterState(): {
   const { data } = useQuery({
     queryKey: HOUSEHOLD_FILTER_QUERY_KEY,
     queryFn: fetchHouseholdFilterData,
+    enabled,
     staleTime: HOUSEHOLD_FILTER_STALE_MS,
     retry: 1,
   });
@@ -64,8 +65,8 @@ function useHouseholdPersonFilterState(): {
 }
 
 /** Current Me / person / All label, or `null` on solo shells. */
-export function useHouseholdPersonFilterLabel(): string | null {
-  const { options, serialized } = useHouseholdPersonFilterState();
+export function useHouseholdPersonFilterLabel(enabled = true): string | null {
+  const { options, serialized } = useHouseholdPersonFilterState(enabled);
   return labelForHouseholdPersonFilter(options, serialized);
 }
 

@@ -11,6 +11,14 @@ import {
   parseCamtZip,
 } from "@/lib/captain/ai/bank-camt-parsers-shared";
 import {
+  deutscheBankAmount,
+  isDeutscheBankPostbankFormat,
+  isDeutscheBankPostbankHeader,
+  padGermanDate,
+  readDeutscheBankFooterBalance,
+  readDeutscheBankPreamble,
+} from "@/lib/captain/ai/bank-csv-deutsche-bank-postbank-shared";
+import {
   type BankCsvIssue,
   columnIndex,
   describeMissingTable,
@@ -43,6 +51,8 @@ export type BankCsvFormat =
   | "n26"
   | "wise"
   | "commerzbank"
+  | "deutsche-bank"
+  | "postbank"
   | "sparkasse"
   | "volksbank"
   | "dkb"
@@ -129,6 +139,8 @@ const FORMAT_LABELS: Record<BankCsvFormat, string> = {
   n26: "N26",
   wise: "Wise",
   commerzbank: "Commerzbank",
+  "deutsche-bank": "Deutsche Bank",
+  postbank: "Postbank",
   sparkasse: "Sparkasse",
   volksbank: "VR / Volksbank",
   dkb: "DKB",
@@ -482,6 +494,7 @@ function buildGermanBankHashDescription(
 }
 
 export function detectBankFormat(headers: string[]): BankCsvFormat {
+  if (isDeutscheBankPostbankHeader(headers)) return "deutsche-bank";
   const joined = headers.join(" ");
   if (joined.includes("completed date") && joined.includes("description")) {
     return "revolut";
@@ -659,6 +672,7 @@ function rowToTransaction(
 
   if (
     format === "commerzbank" ||
+    isDeutscheBankPostbankFormat(format) ||
     format === "sparkasse" ||
     format === "volksbank" ||
     format === "dkb" ||
@@ -671,7 +685,10 @@ function rowToTransaction(
       ["betrag"],
       ["betrag", "umsatz in ", "umsatz"],
     );
-    const amount = parseBankCsvAmount(cells[amountIdx] ?? "", "grouping");
+    const dbFormat = isDeutscheBankPostbankFormat(format);
+    const amount = dbFormat
+      ? deutscheBankAmount(cells, headers)
+      : parseBankCsvAmount(cells[amountIdx] ?? "", "grouping");
     if (amount == null)
       return { tx: null, error: `Line ${lineNo}: invalid amount` };
     const identity =
@@ -686,7 +703,9 @@ function rowToTransaction(
     return {
       tx: {
         id: makeId(),
-        date: cells[dateIdx] ?? "",
+        date: dbFormat
+          ? padGermanDate(cells[dateIdx] ?? "")
+          : (cells[dateIdx] ?? ""),
         description: resolved.payee,
         hashDescription,
         amount: Math.abs(amount),
@@ -789,7 +808,12 @@ export function parseBankCsv(text: string): ParseBankCsvResult {
   const delimiter = table?.delimiter ?? detectDelimiter(lines[0]);
   const rawHeader = parseCsvLine(lines[headerIndex] ?? "", delimiter);
   const headerCells = rawHeader.map(normalizeHeader);
-  const format = detectBankFormat(headerCells);
+  let format = detectBankFormat(headerCells);
+  const preamble = isDeutscheBankPostbankFormat(format)
+    ? readDeutscheBankPreamble(lines.slice(0, headerIndex), delimiter)
+    : null;
+  if (preamble?.postbank) format = "postbank";
+  let footerBalance: BankCsvPrintedBalance | null = null;
   const transactions: ParsedBankTransaction[] = [];
   const errors: string[] = [];
   const dataRows: string[][] = [];
@@ -811,6 +835,10 @@ export function parseBankCsv(text: string): ParseBankCsvResult {
     );
     if (inOtherList) {
       if (dated) otherListRowCount += 1;
+      continue;
+    }
+    if (preamble && normalizeHeader(cells[0] ?? "") === "kontostand") {
+      footerBalance = readDeutscheBankFooterBalance(cells, readBankDate);
       continue;
     }
     if (isPendingBankCsvRow(cells, headerCells, cells[0] ?? "")) {
@@ -844,13 +872,17 @@ export function parseBankCsv(text: string): ParseBankCsvResult {
     };
   }
 
-  const identity = extractCsvOwnAccountIdentity(headerCells, dataRows);
+  const identity = preamble
+    ? { iban: preamble.iban, accountName: preamble.accountName }
+    : extractCsvOwnAccountIdentity(headerCells, dataRows);
   const statement = csvStatementFromIdentity(format, identity);
-  const printedBalance = readBankCsvPrintedBalance(
-    lines.slice(0, headerIndex),
-    delimiter,
-    lastBankDate(transactions),
-  );
+  const printedBalance =
+    footerBalance ??
+    readBankCsvPrintedBalance(
+      lines.slice(0, headerIndex),
+      delimiter,
+      lastBankDate(transactions),
+    );
 
   return {
     format,

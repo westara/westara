@@ -126,7 +126,19 @@ export function LogbookTransactionFormSheet({
   const draftFeedFormId = useId();
   const isMobile = useIsMobile();
   const formatLocale = useFormatLocale();
-  const isCreate = mode === "create";
+  /**
+   * Copy turns the open edit sheet into a create form with the same values.
+   * Nothing is written until Save; closing the sheet ends the copy.
+   */
+  const [copySourceId, setCopySourceId] = useState<string | null>(null);
+  if (!open && copySourceId !== null) setCopySourceId(null);
+  const isCopy =
+    mode === "edit" &&
+    copySourceId !== null &&
+    copySourceId === transaction?.id;
+  const isCreate = mode === "create" || isCopy;
+  /** Source row for edit only; a copy is a new row. */
+  const editTransaction = isCopy ? null : transaction;
   const portfolioBase = normalizeCurrencyCode(baseCurrency);
   const [draftFeedOpen, setDraftFeedOpen] = useState(false);
   const [instrumentIssue, setInstrumentIssue] =
@@ -135,6 +147,7 @@ export function LogbookTransactionFormSheet({
   const {
     values,
     touchValues,
+    markCopyDraft,
     instrumentSetup,
     setInstrumentSetup,
     lastSyncedSymbolRef,
@@ -158,7 +171,7 @@ export function LogbookTransactionFormSheet({
   } = useLogbookTransactionFormState({
     open,
     isCreate,
-    transaction,
+    transaction: editTransaction,
     accounts,
     knownInstruments,
     defaultAccountId,
@@ -218,8 +231,8 @@ export function LogbookTransactionFormSheet({
     btcWatchStatus?.accountId === values.accountId?.trim() &&
     btcWatchStatus.connected;
   const isBtcWatchReconcile = logbookRowIsBtcWatchReconcile({
-    externalRef: transaction?.externalRef,
-    notes: transaction?.notes,
+    externalRef: editTransaction?.externalRef,
+    notes: editTransaction?.notes,
   });
 
   const preview = useMemo(
@@ -254,10 +267,10 @@ export function LogbookTransactionFormSheet({
     fee: preview.fee,
     tax: preview.tax,
     transactionDate: values.transactionDate,
-    excludeEventId: transaction?.id ?? null,
+    excludeEventId: editTransaction?.id ?? null,
     tradeCurrency: values.currency,
     portfolioBase,
-    externalRef: transaction?.externalRef,
+    externalRef: editTransaction?.externalRef,
   });
 
   const {
@@ -270,7 +283,6 @@ export function LogbookTransactionFormSheet({
     setDuplicateMatches,
     setPendingCreateBody,
     handleSubmit,
-    handleCopy,
     handleDelete,
     confirmDuplicateCreate,
   } = useLogbookTransactionMutations({
@@ -280,7 +292,7 @@ export function LogbookTransactionFormSheet({
     portfolioBase,
     isCreate,
     isBtcExchangeOpening,
-    transaction,
+    transaction: editTransaction,
     needsInstrumentSetup,
     instrumentSetup,
     normalizedSymbol,
@@ -290,6 +302,14 @@ export function LogbookTransactionFormSheet({
     onOpenChange,
     onInstrumentIssue: setInstrumentIssue,
   });
+
+  /** Prefill a create form from this row. No request until Save. */
+  function handleCopy() {
+    if (!transaction) return;
+    markCopyDraft();
+    setInstrumentIssue(null);
+    setCopySourceId(transaction.id);
+  }
 
   const sheetTitle = logbookCopy.formTitle(
     selectedAccountType,
@@ -357,7 +377,7 @@ export function LogbookTransactionFormSheet({
     ),
     ledgerBaseValueLabel: logbookCopy.ledgerBaseValueLabel(portfolioBase),
     network: selectedAccount?.network,
-    lockedFxRate: transaction?.fxRate ?? null,
+    lockedFxRate: editTransaction?.fxRate ?? null,
   } as const;
 
   const previewCard = (
@@ -421,7 +441,7 @@ export function LogbookTransactionFormSheet({
                   "h-10 min-h-10 w-full gap-2 sm:w-auto",
                 )}
                 disabled={saving}
-                onClick={() => void handleCopy()}
+                onClick={handleCopy}
               >
                 <Copy className="size-4" aria-hidden />
                 {logbookCopy.form.actions.copy}
@@ -585,11 +605,11 @@ export function LogbookTransactionFormSheet({
 
           <div className="captain-trade-body">
             <div className="captain-trade-form-scroll overflow-x-clip overflow-y-auto px-6 py-8 md:px-7 md:py-8">
-              {!isCreate && transaction ? (
+              {!isCreate && editTransaction ? (
                 <div className="mb-6 space-y-2">
                   <LogbookImportProvenance
-                    hasImportHash={transaction.hasImportHash}
-                    externalRef={transaction.externalRef}
+                    hasImportHash={editTransaction.hasImportHash}
+                    externalRef={editTransaction.externalRef}
                     labels={logbookCopy.form.provenance}
                   />
                   {isBtcWatchReconcile ? (
@@ -632,7 +652,7 @@ export function LogbookTransactionFormSheet({
                 handleSubmit={handleSubmit}
                 lastSyncedSymbolRef={lastSyncedSymbolRef}
                 currencyTouchedRef={currencyTouchedRef}
-                lockedFxRate={transaction?.fxRate ?? null}
+                lockedFxRate={editTransaction?.fxRate ?? null}
                 btcWatchManualWarn={
                   !isBtcWatchReconcile && btcWatchConnected
                     ? logbookCopy.form.watchOnlyManualWarn

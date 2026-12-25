@@ -68,6 +68,7 @@ async function neonGet(
       Authorization: neonBearerAuthorization(apiKey),
     },
     cache: "no-store",
+    signal: AbortSignal.timeout(8_000),
   });
   const text = await res.text();
   let body: unknown;
@@ -103,6 +104,7 @@ async function neonPatch(
     },
     body: JSON.stringify(body),
     cache: "no-store",
+    signal: AbortSignal.timeout(8_000),
   });
   const text = await res.text();
   let parsed: unknown;

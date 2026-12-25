@@ -88,7 +88,7 @@ export function DeploymentProvider({
       void refreshRuntime();
     }, 0);
     const id = window.setInterval(() => {
-      void refreshRuntime();
+      if (document.visibilityState === "visible") void refreshRuntime();
     }, AUTH_RUNTIME_POLL_MS);
     const onVis = () => {
       if (document.visibilityState === "visible") void refreshRuntime();

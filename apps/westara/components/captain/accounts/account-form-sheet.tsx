@@ -26,6 +26,7 @@ import {
   withAccountFormType,
   withIlliquidFormPick,
 } from "@/components/captain/accounts/account-form-values-shared";
+import { AccountIbanRemoveAction } from "@/components/captain/accounts/account-iban-remove-action";
 import { AccountSavingsFlagField } from "@/components/captain/accounts/account-savings-flag-field";
 import { BtcWalletChainField } from "@/components/captain/accounts/btc-wallet-chain-field";
 import { CaptainDecisionRow } from "@/components/captain/captain-decision-row";
@@ -63,6 +64,7 @@ import {
   accountFormTypeHintKind,
   accountIdentityEmptyHintKind,
   accountListIsPortemonnaie,
+  accountOffersFullIbanRemoval,
   accountTypeChangeLock,
   accountTypeValuesForSelect,
   slugifyAccountName,
@@ -189,6 +191,8 @@ export function AccountFormSheet({
   const morePanelId = `${formId}-more-panel`;
   const [saving, setSaving] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const offerFullIbanRemoval =
+    mode === "edit" && account != null && accountOffersFullIbanRemoval(account);
   const [identityOpen, setIdentityOpen] = useState(() =>
     accountHasIdentityDetails(
       accountToFormValues(mode === "edit" ? account : null, baseCode),
@@ -872,6 +876,16 @@ export function AccountFormSheet({
                       saving={saving}
                       onChange={(patch) =>
                         setValues((prev) => ({ ...prev, ...patch }))
+                      }
+                      ibanRemoveAction={
+                        offerFullIbanRemoval && account ? (
+                          <AccountIbanRemoveAction
+                            accountId={account.id}
+                            disabled={saving}
+                            describedById={`${formId}-iban-hint`}
+                            onUpdated={onUpdated}
+                          />
+                        ) : null
                       }
                     />
                   </AccountFormCollapsibleSection>

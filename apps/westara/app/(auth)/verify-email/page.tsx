@@ -48,11 +48,13 @@ function firstParam(value: string | string[] | undefined): string | undefined {
 export default async function VerifyEmailPage({
   searchParams,
 }: VerifyEmailPageProps) {
-  const params = await searchParams;
+  const [params, registrationEnabled, chrome] = await Promise.all([
+    searchParams,
+    isSaaS() ? resolveRegistrationEnabled() : Promise.resolve(false),
+    getAuthChromeHrefs(),
+  ]);
   const email = normalizeAuthEmailParam(firstParam(params.email));
-
-  const showSignUp = isSaaS() && (await resolveRegistrationEnabled());
-  const chrome = await getAuthChromeHrefs();
+  const showSignUp = isSaaS() && registrationEnabled;
 
   return (
     <Suspense fallback={<VerifyFallback />}>

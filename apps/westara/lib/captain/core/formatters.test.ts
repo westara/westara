@@ -17,6 +17,7 @@ import {
   formatMonthYear,
   formatPctPoints,
   formatPctValue,
+  formatPercentPoints,
   formatPrice,
   formatQty,
   formatQtyCompact,
@@ -25,6 +26,7 @@ import {
   formatSignedMoney,
   formatSignedMoneyCompact,
   formatSignedPct,
+  formatUnitPrice,
   protectNumericDisplay,
 } from "@/lib/captain/core/formatters";
 import { formatLocaleForUiLocale } from "@/lib/i18n/config";
@@ -47,18 +49,18 @@ describe("EUR chart axis formatters", () => {
 
   it("formatMoneyChartAxis uses the requested currency", () => {
     const en = formatLocaleForUiLocale("en");
-    expect(formatMoneyChartAxis(5000, "USD", en)).toMatch(/5\.000/);
+    expect(formatMoneyChartAxis(5000, "USD", en)).toMatch(/5,000/);
     expect(formatMoneyChartAxis(Number.NaN, "CHF", en)).toBe("—");
   });
 });
 
 describe("locale-aware money formatters", () => {
-  it("formats EUR with European separators for both UI languages", () => {
+  it("formats EUR with German separators in DE and English separators in EN", () => {
     const de = formatLocaleForUiLocale("de");
     const en = formatLocaleForUiLocale("en");
 
     expect(formatEur(1234.5, true, de)).toMatch(/1\.234,50/);
-    expect(formatEur(1234.5, true, en)).toMatch(/1\.234,50/);
+    expect(formatEur(1234.5, true, en)).toMatch(/1,234\.50/);
   });
 
   it("keeps an explicit en-US escape hatch", () => {
@@ -82,7 +84,7 @@ describe("locale-aware money formatters", () => {
   it("formats BTC base without treating it as a fiat ISO code", () => {
     const en = formatLocaleForUiLocale("en");
     expect(formatMoney(0.01234567, "BTC", true, en)).toMatch(/BTC/);
-    expect(formatMoney(0.01234567, "BTC", true, en)).toMatch(/0,01234567/);
+    expect(formatMoney(0.01234567, "BTC", true, en)).toMatch(/0.01234567/);
   });
 
   it("keeps sign and currency on one unbreakable token", () => {
@@ -107,7 +109,7 @@ describe("locale-aware money formatters", () => {
     const de = formatLocaleForUiLocale("de");
     const en = formatLocaleForUiLocale("en");
     expect(formatPctValue(12.5, de)).toMatch(/12,50/);
-    expect(formatPctValue(12.5, en)).toMatch(/12,50/);
+    expect(formatPctValue(12.5, en)).toMatch(/12\.50/);
     expect(formatSignedPct(-3.1, de)).toContain("−");
     expect(formatSignedPct(3.1, en)).toContain("+");
   });
@@ -116,7 +118,7 @@ describe("locale-aware money formatters", () => {
     const de = formatLocaleForUiLocale("de");
     const en = formatLocaleForUiLocale("en");
     expect(formatPctPoints(12.34, de)).toBe("12,3");
-    expect(formatPctPoints(12.34, en)).toBe("12,3");
+    expect(formatPctPoints(12.34, en)).toBe("12.3");
     expect(formatPctPoints(Number.NaN, en)).toBe("—");
   });
 
@@ -203,17 +205,17 @@ describe("locale-aware money formatters", () => {
     expect(formatMonthLong(0, en)).toBe("M0");
   });
 
-  it("reuses number formatters for remapped English locales", () => {
+  it("formats English quantities with English separators", () => {
     const en = formatLocaleForUiLocale("en");
     expect(formatQty(1000, en)).toBe(formatQty(1000, en));
-    expect(formatQty(1000, en)).toMatch(/1\.000/);
+    expect(formatQty(1000, en)).toMatch(/1,000/);
   });
 });
 
 describe("formatQtyCompact", () => {
   it("caps fraction digits for dense chrome", () => {
     const en = formatLocaleForUiLocale("en");
-    expect(formatQtyCompact(2.23663479, en, 3)).toBe("2,237");
+    expect(formatQtyCompact(2.23663479, en, 3)).toBe("2.237");
     expect(formatQtyCompact(3, en, 3)).toBe("3");
     expect(formatQtyCompact(Number.NaN, en)).toBe("—");
   });
@@ -251,5 +253,43 @@ describe("formatDateDayLongMonth", () => {
       "21\u00a0December",
     );
     expect(formatDateDayLongMonth(null, "de-DE", 2026)).toBe("—");
+  });
+});
+
+describe("Showcase numbers follow the UI locale (card 353720773)", () => {
+  const plain = (value: string) => value.replace(/[\u00a0\u202f]/g, " ");
+
+  it("shows the EN Allokation total and weight with English separators (€129,500, 62.7%)", () => {
+    const en = formatLocaleForUiLocale("en");
+    expect(plain(formatEur(129500, false, en))).toBe("€129,500");
+    expect(plain(formatPercentPoints(62.7, en))).toBe("62.7%");
+  });
+
+  it("keeps German formats in DE", () => {
+    const de = formatLocaleForUiLocale("de");
+    expect(plain(formatEur(129500, false, de))).toBe("129.500 €");
+    expect(plain(formatPercentPoints(62.7, de))).toBe("62,7 %");
+  });
+
+  it.each([
+    ["fr", "129 500 €", "62,7 %"],
+    ["es", "129.500 €", "62,7 %"],
+    ["nl", "€ 129.500", "62,7%"],
+    ["it", "129.500 €", "62,7%"],
+    ["pl", "129 500 €", "62,7%"],
+  ] as const)("formats %s per its own Intl locale", (ui, money, pct) => {
+    const tag = formatLocaleForUiLocale(ui);
+    expect(plain(formatEur(129500, false, tag))).toBe(money);
+    expect(plain(formatPercentPoints(62.7, tag))).toBe(pct);
+  });
+});
+
+describe("formatUnitPrice", () => {
+  it("keeps up to 6 price decimals and at least 2", () => {
+    const de = formatLocaleForUiLocale("de");
+    expect(formatUnitPrice(0.750086, "EUR", de)).toMatch(/^0,750086\s?€$/);
+    expect(formatUnitPrice(0.7501, "EUR", de)).toMatch(/^0,7501\s?€$/);
+    expect(formatUnitPrice(110.5, "EUR", de)).toMatch(/^110,50\s?€$/);
+    expect(formatUnitPrice(0.12345678, "EUR", de)).toMatch(/^0,123457\s?€$/);
   });
 });

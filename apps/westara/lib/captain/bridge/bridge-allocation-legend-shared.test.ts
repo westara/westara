@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-
+import { buildBridgeAllocationFact } from "@/lib/captain/bridge/bridge-allocation-insight-shared";
 import {
   allocationChangeIsNotable,
   allocationClassLabel,
@@ -280,5 +280,29 @@ describe("Vermögen Allokation, lean (mockup F)", () => {
     expect(allocationChangeIsNotable(9.9)).toBe(false);
     expect(allocationChangeIsNotable(null)).toBe(false);
     expect(allocationChangeIsNotable(Number.NaN)).toBe(false);
+  });
+});
+
+describe("Allokation footer fact (Bitcoin BTC share)", () => {
+  const asOf = "2026-10-09";
+  const series = Array.from({ length: 60 }, (_, i) => {
+    const d = new Date(`${asOf}T12:00:00.000Z`);
+    d.setUTCDate(d.getUTCDate() - (59 - i));
+    return {
+      date: d.toISOString().slice(0, 10),
+      btcWeight: i === 59 ? 11.3 : 5,
+    };
+  });
+
+  it("is hidden for a mixed BTC + XBT book", () => {
+    const treasury = { btcValue: 1132.9, xbtValue: 400, btcPct: 11.3 };
+    expect(buildBridgeAllocationFact(treasury, series, { asOf })).toBeNull();
+  });
+
+  it("is returned for a BTC-only book at its high", () => {
+    const treasury = { btcValue: 1132.9, xbtValue: 0, btcPct: 11.3 };
+    expect(buildBridgeAllocationFact(treasury, series, { asOf })).toMatchObject(
+      { kind: "btc_share_high", weightPct: 11.3 },
+    );
   });
 });

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { and, eq, isNull } from "drizzle-orm";
+import { cache } from "react";
 
 import { withServiceDb } from "@/lib/db";
 import { staffRoles } from "@/lib/db/staff-schema";
@@ -39,22 +40,45 @@ function setStaffUserCache(userId: string, value: boolean, now: number): void {
   }
 }
 
+const getStaffRolesForUserCached = cache(
+  async (userId: string): Promise<StaffRole[]> => {
+    const legacy = getLegacyAdminUserIds();
+    if (legacy.has(userId)) {
+      return ["super_admin"];
+    }
+
+    const rows = await withServiceDb(async (db) =>
+      db
+        .select({ role: staffRoles.role })
+        .from(staffRoles)
+        .where(
+          and(eq(staffRoles.userId, userId), isNull(staffRoles.revokedAt)),
+        ),
+    );
+
+    return normalizeStaffRoles(rows.map((row) => row.role));
+  },
+);
+
 export async function getStaffRolesForUser(
   userId: string,
 ): Promise<StaffRole[]> {
-  const legacy = getLegacyAdminUserIds();
-  if (legacy.has(userId)) {
-    return ["super_admin"];
+  if (process.env.NODE_ENV === "test" || process.env.VITEST === "true") {
+    const legacy = getLegacyAdminUserIds();
+    if (legacy.has(userId)) {
+      return ["super_admin"];
+    }
+    const rows = await withServiceDb(async (db) =>
+      db
+        .select({ role: staffRoles.role })
+        .from(staffRoles)
+        .where(
+          and(eq(staffRoles.userId, userId), isNull(staffRoles.revokedAt)),
+        ),
+    );
+    return normalizeStaffRoles(rows.map((row) => row.role));
   }
-
-  const rows = await withServiceDb(async (db) =>
-    db
-      .select({ role: staffRoles.role })
-      .from(staffRoles)
-      .where(and(eq(staffRoles.userId, userId), isNull(staffRoles.revokedAt))),
-  );
-
-  return normalizeStaffRoles(rows.map((row) => row.role));
+  return getStaffRolesForUserCached(userId);
 }
 
 /**

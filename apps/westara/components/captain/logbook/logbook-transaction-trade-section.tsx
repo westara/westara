@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { InstrumentIsinSuggest } from "@/components/captain/instrument/instrument-isin-suggest";
 import { IsinFieldMark } from "@/components/captain/instrument/isin-field-mark";
@@ -26,7 +26,10 @@ import {
   formatInstrumentIdsLine,
   symbolIdentifierKindHint,
 } from "@/lib/captain/core/identity-shared";
-import { parseGermanPriceInput } from "@/lib/captain/core/number-input-shared";
+import {
+  parseGermanMoneyInput,
+  parseGermanPriceInput,
+} from "@/lib/captain/core/number-input-shared";
 import type { TransactionType } from "@/lib/captain/core/types";
 import { LOGBOOK_E2E } from "@/lib/captain/logbook/e2e-contract-shared";
 import { applyIsinSuggestion } from "@/lib/captain/pricing/instrument-isin-suggest-shared";
@@ -41,7 +44,12 @@ import {
   LOGBOOK_NAME_MAX_LENGTH,
   type LogbookFormValues,
 } from "@/lib/captain/reports/logbook-form-shared";
-import { applyLogbookTradeMath } from "@/lib/captain/reports/logbook-trade-math-shared";
+import {
+  applyLogbookSellNetProceeds,
+  applyLogbookTradeMath,
+  deriveLogbookSellNetProceeds,
+  type LogbookSellNetErrorCode,
+} from "@/lib/captain/reports/logbook-trade-math-shared";
 import {
   formatLockedFxRateLabel,
   logbookTradeUsesLockedFx,
@@ -137,6 +145,83 @@ export function LogbookTransactionTradeSection({
   const priceCurrencyCode = isBtcExchangeOpening
     ? portfolioBase
     : values.currency?.trim().toUpperCase() || portfolioBase;
+
+  // Sell net proceeds is a form helper (not stored). A typed net stays pinned
+  // while the amount is the one it produced; fee/tax edits keep the net and
+  // recompute the amount. Editing quantity, price or amount drops the pin and
+  // the field shows amount - fee - tax again.
+  const showNetProceeds =
+    values.transactionType === "sell" &&
+    !isStockSplit &&
+    !isBtcExchangeOpening &&
+    !formMoneyIsPortfolioBase;
+  const [netPin, setNetPin] = useState<{
+    net: string;
+    amountEur: string;
+    fee: string;
+    tax: string;
+    error: LogbookSellNetErrorCode | null;
+  } | null>(null);
+  const activeNetPin =
+    netPin &&
+    netPin.amountEur === values.amountEur &&
+    netPin.fee === values.fee &&
+    netPin.tax === values.tax
+      ? netPin
+      : null;
+  const netProceedsValue = activeNetPin
+    ? activeNetPin.net
+    : deriveLogbookSellNetProceeds(values);
+
+  function handleNetProceedsChange(nextNet: string) {
+    const result = applyLogbookSellNetProceeds(values, nextNet);
+    if (!result.ok) {
+      setNetPin({
+        net: nextNet,
+        amountEur: values.amountEur,
+        fee: values.fee,
+        tax: values.tax,
+        error: result.code,
+      });
+      return;
+    }
+    setNetPin({
+      net: nextNet,
+      amountEur: result.fields.amountEur,
+      fee: values.fee,
+      tax: values.tax,
+      error: null,
+    });
+    touchValues((prev) => ({ ...prev, ...result.fields }));
+  }
+
+  function handleFeeTaxChange(field: "fee" | "tax", next: string) {
+    const pinned = activeNetPin;
+    if (pinned && !pinned.error && pinned.net.trim()) {
+      const result = applyLogbookSellNetProceeds(
+        { ...values, [field]: next },
+        pinned.net,
+      );
+      if (result.ok) {
+        setNetPin({
+          ...pinned,
+          amountEur: result.fields.amountEur,
+          [field]: next,
+        });
+        touchValues((prev) => ({ ...prev, [field]: next, ...result.fields }));
+        return;
+      }
+      setNetPin({ ...pinned, [field]: next, error: result.code });
+    }
+    touchValues((prev) => ({ ...prev, [field]: next }));
+  }
+
+  const netProceedsError =
+    activeNetPin?.error === "invalidNetProceeds"
+      ? logbookCopy.form.fields.netProceedsInvalid
+      : activeNetPin?.error === "netProceedsTooLow"
+        ? logbookCopy.form.fields.netProceedsTooLow
+        : null;
 
   const symbolIdHint = useMemo(
     () => symbolIdentifierKindHint(values.symbol),
@@ -601,9 +686,7 @@ export function LogbookTransactionTradeSection({
           showCurrencyInLabel={false}
           labelClassName="captain-field-label"
           value={values.fee}
-          onChange={(nextFee) =>
-            touchValues((prev) => ({ ...prev, fee: nextFee }))
-          }
+          onChange={(nextFee) => handleFeeTaxChange("fee", nextFee)}
           placeholder={logbookCopy.form.ledger.zeroPlaceholder}
           disabled={saving}
         />
@@ -615,12 +698,50 @@ export function LogbookTransactionTradeSection({
           showCurrencyInLabel={false}
           labelClassName="captain-field-label"
           value={values.tax}
-          onChange={(nextTax) =>
-            touchValues((prev) => ({ ...prev, tax: nextTax }))
-          }
+          onChange={(nextTax) => handleFeeTaxChange("tax", nextTax)}
           placeholder={logbookCopy.form.ledger.zeroPlaceholder}
           disabled={saving}
         />
+        {showNetProceeds ? (
+          <div className={FIELD_STACK}>
+            <MoneyAmountField
+              id={`${formId}-net-proceeds`}
+              data-testid="logbook-sell-net-proceeds"
+              label={logbookCopy.form.fields.netProceeds}
+              currencyCode={formMoneyCurrencyCode}
+              currencySymbol={moneyCurrencySymbol(formMoneyCurrencyCode)}
+              showCurrencyInLabel={false}
+              labelClassName="captain-field-label"
+              value={netProceedsValue}
+              onChange={handleNetProceedsChange}
+              parseValue={parseGermanMoneyInput}
+              placeholder={logbookCopy.form.ledger.zeroPlaceholder}
+              disabled={saving}
+              aria-invalid={netProceedsError ? true : undefined}
+              aria-describedby={
+                netProceedsError
+                  ? `${formId}-net-proceeds-error`
+                  : `${formId}-net-proceeds-hint`
+              }
+            />
+            {netProceedsError ? (
+              <p
+                id={`${formId}-net-proceeds-error`}
+                role="alert"
+                className="captain-type-meta text-destructive"
+              >
+                {netProceedsError}
+              </p>
+            ) : (
+              <p
+                id={`${formId}-net-proceeds-hint`}
+                className="captain-type-meta text-muted-foreground"
+              >
+                {logbookCopy.form.fields.netProceedsHint}
+              </p>
+            )}
+          </div>
+        ) : null}
       </div>
     </div>
   );

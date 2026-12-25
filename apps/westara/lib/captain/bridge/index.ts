@@ -26,7 +26,7 @@ import {
 import {
   allocationDeltaFxNeeds,
   type BridgeAllocationFact,
-  buildBtcShareHighFact,
+  buildBridgeAllocationFact,
 } from "@/lib/captain/bridge/bridge-allocation-insight-shared";
 import {
   type BridgeAllocationGlance,
@@ -466,13 +466,9 @@ async function portfolioTotalsForRows(rows: FleetRow[], baseCurrency: string) {
   };
 }
 
-/**
- * FX market book the Konten ring shares with Übersicht.
- * Same holdings path as `getBridgePageData`: portfolioTotalsForRows, then treasury.
- */
-export async function loadKontenRingMarketBook(
+async function loadKontenRingMarketBookUncached(
   userId: string,
-  personFilter: HouseholdPersonFilter = { kind: "all" },
+  personFilter: HouseholdPersonFilter,
 ): Promise<AccountsNetWorthMarketBook> {
   const [profile, fleetRows, sleeves] = await Promise.all([
     getCaptainProfile(userId),
@@ -520,6 +516,29 @@ export async function loadKontenRingMarketBook(
     },
     sleeves,
   );
+}
+
+/**
+ * FX market book the Konten ring shares with Übersicht.
+ * Same holdings path as `getBridgePageData`: portfolioTotalsForRows, then treasury.
+ */
+export async function loadKontenRingMarketBook(
+  userId: string,
+  personFilter: HouseholdPersonFilter = { kind: "all" },
+): Promise<AccountsNetWorthMarketBook> {
+  if (process.env.NODE_ENV === "test") {
+    return loadKontenRingMarketBookUncached(userId, personFilter);
+  }
+  const personKey = serializeHouseholdPersonFilter(personFilter);
+  return unstable_cache(
+    async (uid: string, person: string): Promise<AccountsNetWorthMarketBook> =>
+      loadKontenRingMarketBookUncached(uid, parseHouseholdPersonFilter(person)),
+    ["konten-ring-market-book-v1"],
+    {
+      revalidate: 30,
+      tags: [`bridge-page-${userId}`, `fleet-page-${userId}`],
+    },
+  )(userId, personKey);
 }
 
 export async function getBridgePageData(
@@ -667,7 +686,7 @@ export async function getBridgePageData(
           pricingTicker: row.pricingTicker,
         }),
       }));
-      const allocationFact = buildBtcShareHighFact(treasury.btcPct, aumSeries);
+      const allocationFact = buildBridgeAllocationFact(treasury, aumSeries);
       // FX map and month wealth do not depend on each other. Allocation
       // holdings are built from the FX result after both finish.
       const [fxToDisplay, monthWealth] = await Promise.all([

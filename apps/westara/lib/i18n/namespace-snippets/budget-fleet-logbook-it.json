@@ -3192,7 +3192,8 @@
         "brokerHint": "Facoltativo — aiuta a distinguere più conti titoli in famiglia",
         "iban": "IBAN",
         "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
-        "ibanHint": "Facoltativo. Abbina CAMT e Open Banking. Gli elenchi mostrano solo le ultime quattro cifre",
+        "ibanHint": "Facoltativo. Serve solo perché le importazioni di estratti conto (CAMT) impostino il saldo automaticamente. Lo lasci vuoto o inserisca solo le ultime quattro cifre: così non viene salvato l’IBAN completo. Vengono mostrate solo le ultime quattro cifre.",
+        "ibanRemove": "Rimuovi IBAN",
         "depotRef": "Numero conto titoli",
         "depotRefPlaceholder": "Numero conto titoli / conto (facoltativo)",
         "depotRefHint": "Aiuta ad abbinare gli export del broker se ha più di un conto titoli",
@@ -3263,6 +3264,10 @@
         "confirm": "Elimina conto",
         "confirmLinked": "Elimina conto e registrazioni"
       },
+      "ibanRemove": {
+        "title": "Rimuovere l’IBAN?",
+        "body": "L’IBAN completo salvato viene eliminato da questo conto. Le importazioni di estratti conto (CAMT) non potranno più impostare il saldo automaticamente."
+      },
       "toast": {
         "reassigned": "Conto rimosso · scritture spostate",
         "invalidName": "Inserisca un nome conto valido",
@@ -3270,6 +3275,7 @@
         "added": "Conto aggiunto",
         "updated": "Conto aggiornato",
         "removed": "Conto rimosso",
+        "ibanRemoved": "IBAN rimosso",
         "couldNotAdd": "Impossibile aggiungere il conto",
         "couldNotSave": "Impossibile salvare",
         "couldNotDelete": "Impossibile eliminare il conto",
@@ -4150,6 +4156,10 @@
         "fee": "Commissione",
         "tax": "Imposta",
         "netCash": "Cassa netta",
+        "netProceeds": "Ricavo netto",
+        "netProceedsHint": "Dal rendiconto del broker. Compila importo e prezzo.",
+        "netProceedsInvalid": "Inserisca un ricavo netto pari o superiore a 0",
+        "netProceedsTooLow": "Ricavo netto più commissione e imposta deve essere superiore a 0",
         "currency": "Valuta",
         "exchange": "Piazza",
         "shares": "Azioni",
@@ -4258,6 +4268,7 @@
         "splitQtySame": "Le azioni dopo il frazionamento devono differire da quelle prima",
         "quantityRequired": "Inserisca una quantità maggiore di zero",
         "invalidAmount": "Inserisca un importo valido",
+        "invalidPrice": "Inserisca un prezzo pari o superiore a 0",
         "baseTotalRequired": "Inserisca il totale in {code}",
         "btcOpeningTotalRequired": "Inserisca l’importo pagato per il costo di carico",
         "btcOpeningBaseCurrency": "Inserisca gli importi in {code}"

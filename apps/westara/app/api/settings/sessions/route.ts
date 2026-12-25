@@ -16,8 +16,10 @@ export async function GET(request: NextRequest) {
   if (!userId) return unauthorizedJson(requestId);
 
   try {
-    const session = await getSession();
-    const token = await readCurrentSessionToken(request);
+    const [session, token] = await Promise.all([
+      getSession(),
+      readCurrentSessionToken(request),
+    ]);
     const sidFromToken =
       token?.sub === userId && typeof token.sid === "string" ? token.sid : null;
     const sid =

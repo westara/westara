@@ -26,6 +26,8 @@ import { monorepoRoot, westaraAppRoot } from "./monorepo-root";
 type HelpPayload = {
   sections: Array<{
     id: string;
+    title?: string;
+    description?: string;
     items: Array<{
       id: string;
       question?: string;
@@ -33,6 +35,12 @@ type HelpPayload = {
       productMode?: string;
       links?: Array<{ label: string; href: string }>;
     }>;
+  }>;
+  resources?: Array<{
+    label: string;
+    href: string;
+    description?: string;
+    depth?: string;
   }>;
 };
 
@@ -555,6 +563,79 @@ describe("help content FAQ SSOT parity", () => {
       expect(out.toLowerCase(), locale).not.toMatch(
         /attach provider keys if you want marks|anbiedersleutels als u koersen|clés de fournisseur si vous voulez|chiavi di fornitori se vuole|claves de proveedor si quiere|chaves de fornecedor se quiser|udbydernøgler, hvis du vil have kurser|klucze dostawców, jeśli chce|κλειδιά παρόχου αν θέλετε|ключи поставщиков, если нужны/,
       );
+    }
+  });
+
+  it("every Help locale: self-host states own keys vs Westara Cloud-only and omits internal env/slug names", () => {
+    const locales = [
+      "en",
+      "de",
+      "el",
+      "es",
+      "fr",
+      "it",
+      "pt",
+      "nl",
+      "da",
+      "pl",
+      "ru",
+    ] as const;
+    const byId = (payload: HelpPayload, id: string) => {
+      for (const section of payload.sections) {
+        const item = section.items.find((row) => row.id === id);
+        if (item) return item.answer ?? "";
+      }
+      return "";
+    };
+    for (const locale of locales) {
+      const payload = loadHelp(root, locale);
+      const host = byId(payload, "start-self-host");
+      const resource = payload.resources?.find(
+        (row) => row.href === "/help?item=start-self-host",
+      );
+      expect(resource?.description, locale).toBeTruthy();
+
+      for (const [field, text] of [
+        ["start-self-host", host],
+        ["resource", resource?.description ?? ""],
+      ] as const) {
+        expect(text, `${locale} ${field}`).toMatch(/Open Banking/);
+        expect(text, `${locale} ${field}`).toMatch(/Google/);
+        expect(text, `${locale} ${field}`).toMatch(/Apple/);
+        expect(text, `${locale} ${field}`).toMatch(/Westara Cloud/);
+      }
+
+      expect(host.toLowerCase(), locale).toMatch(
+        /broker|mægler|μεσίτη|bróker|courtier|corretor|брокер/,
+      );
+      expect(host.toLowerCase(), locale).toMatch(
+        /own keys|eigene schlüssel|egne nøgler|δικά σας κλειδιά|propias claves|propres clés|sue chiavi|eigen sleutels|własnych kluczy|próprias chaves|собственные ключи/,
+      );
+
+      expect(host.toLowerCase(), locale).not.toMatch(
+        /keys for ai and live bank|für ki und live-bank|nøgler til ai og live bank|ζωντανή σύνδεση τράπεζας|el banco en directo|la banque en direct|la banca in diretta|live bankkoppeling|żywego połączenia z bankiem|o banco em direto|живого подключения банка/,
+      );
+
+      const userFacingTexts: string[] = [
+        ...(payload.resources ?? []).flatMap((r) => [
+          r.label,
+          r.description ?? "",
+        ]),
+        ...payload.sections.flatMap((s) => [
+          s.title ?? "",
+          s.description ?? "",
+          ...s.items.flatMap((item) => [
+            item.question ?? "",
+            item.answer ?? "",
+            ...(item.links ?? []).map((link) => link.label),
+          ]),
+        ]),
+      ];
+      for (const text of userFacingTexts) {
+        expect(text, locale).not.toMatch(
+          /NEXTAUTH_URL|AUTH_URL|start-self-host-outbound/,
+        );
+      }
     }
   });
 

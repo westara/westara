@@ -273,8 +273,9 @@ export function AccountsSettingsTable({
   }, [refreshAccountsBase, refreshAis]);
 
   useEffect(() => {
+    if (initialAis != null) return;
     void refreshAis();
-  }, [refreshAis]);
+  }, [initialAis, refreshAis]);
 
   useEffect(() => {
     const handler = () => {

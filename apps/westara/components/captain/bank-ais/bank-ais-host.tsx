@@ -1,12 +1,10 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { BankAisConnectSheet } from "@/components/captain/bank-ais/bank-ais-connect-sheet";
 import { BankAisProgressReopen } from "@/components/captain/bank-ais/bank-ais-progress-reopen";
-import { BankAisReturnSheet } from "@/components/captain/bank-ais/bank-ais-return-sheet";
-import { BudgetRulesSuggestSheet } from "@/components/captain/budget/budget-rules-suggest-sheet";
 import { useBankAisCopy } from "@/hooks/use-bank-ais-copy";
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
 import { dispatchAccountsRowsRefresh } from "@/lib/captain/accounts/accounts-page-shared";
@@ -30,6 +28,7 @@ import {
   type BankAisPlatformStatus,
   bankAisFirstAutoOpenMapRemoteId,
 } from "@/lib/captain/bank-ais/bank-ais-shared";
+import { readBankAisStatusShared } from "@/lib/captain/bank-ais/bank-ais-status-read-shared";
 import {
   type BankAisConnectDetail,
   type BankAisHostMapResolve,
@@ -48,6 +47,31 @@ import {
   parseBankAisReturnTo,
 } from "@/lib/captain/bank-ais/bank-ais-ui-shared";
 import { suggestBudgetRulesClient } from "@/lib/captain/budget/budget-rules-client-shared";
+
+const BankAisConnectSheet = dynamic(
+  () =>
+    import("@/components/captain/bank-ais/bank-ais-connect-sheet").then(
+      (mod) => mod.BankAisConnectSheet,
+    ),
+  { ssr: false },
+);
+
+const BankAisReturnSheet = dynamic(
+  () =>
+    import("@/components/captain/bank-ais/bank-ais-return-sheet").then(
+      (mod) => mod.BankAisReturnSheet,
+    ),
+  { ssr: false },
+);
+
+const BudgetRulesSuggestSheet = dynamic(
+  () =>
+    import("@/components/captain/budget/budget-rules-suggest-sheet").then(
+      (mod) => mod.BudgetRulesSuggestSheet,
+    ),
+  { ssr: false },
+);
+
 import { toast } from "@/lib/captain/toast/captain-toast";
 
 function returnToFromPath(pathname: string): BankAisReturnTo {
@@ -300,9 +324,7 @@ export function BankAisHost() {
     let cancelled = false;
     void (async () => {
       try {
-        const data = await captainFetchJson<BankAisPlatformStatus>(
-          "/api/bank-ais/status",
-        );
+        const data = await readBankAisStatusShared("/api/bank-ais/status");
         if (cancelled || openedPendingMap.current) return;
         const pendingId = bankAisFirstAutoOpenMapRemoteId(
           data.connections ?? [],

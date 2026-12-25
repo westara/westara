@@ -62,6 +62,8 @@ export async function POST(request: Request) {
       force?: boolean;
       undo?: unknown;
       statementIban?: unknown;
+      /** Import switch on only by the CLBD default: server re-checks the IBAN. */
+      requireFullIbanMatch?: unknown;
     } | null;
 
     if (body?.undo) {
@@ -97,6 +99,7 @@ export async function POST(request: Request) {
             typeof body.statementIban === "string"
               ? body.statementIban.slice(0, 64)
               : null,
+          requireFullIbanMatch: body.requireFullIbanMatch === true,
         },
         {
           locale,

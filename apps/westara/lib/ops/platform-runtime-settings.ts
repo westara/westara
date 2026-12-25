@@ -144,12 +144,9 @@ export async function getPlatformRuntimeSettingsMeta(opts?: {
       cache = {
         meta: cache.meta,
         expiresAt: now + PLATFORM_RUNTIME_SETTINGS_CACHE_TTL_MS,
-        loadedAt: cache.loadedAt,
+        loadedAt: now,
       };
-      // Unchanged row. A maxAgeMs caller (turnstile) still wants a full read.
-      if (opts?.maxAgeMs == null || now - cache.loadedAt <= opts.maxAgeMs) {
-        return cache.meta;
-      }
+      return cache.meta;
     } else if (stamp === undefined && snapshotIsCurrent(now, opts?.maxAgeMs)) {
       return cache.meta;
     }

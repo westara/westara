@@ -1,7 +1,5 @@
 import "server-only";
 
-import { desc } from "drizzle-orm";
-
 import {
   maskApiKey,
   type PricingCacheStats,
@@ -37,32 +35,43 @@ function providerStatus(
   };
 }
 
-async function loadCacheStats(): Promise<PricingCacheStats> {
+const SAMPLE_QUOTES_TTL_MS = 5 * 60_000;
+const sampleQuotesCache = new Map<
+  string,
+  { quotes: PricingSampleQuote[]; expiresAt: number }
+>();
+
+async function loadCacheSummary(): Promise<{
+  cache: PricingCacheStats;
+  lastRefreshAt: string | null;
+}> {
   return withServiceDb(async (db) => {
-    const rows = await db.select().from(priceCache);
+    const rows = await db
+      .select({
+        fetchedAt: priceCache.fetchedAt,
+        assetClass: priceCache.assetClass,
+      })
+      .from(priceCache);
     let fresh = 0;
+    let latestMs = -1;
     for (const row of rows) {
       if (isPriceCacheFresh(row.fetchedAt, row.assetClass)) fresh += 1;
+      if (row.fetchedAt) {
+        const ms =
+          row.fetchedAt instanceof Date
+            ? row.fetchedAt.getTime()
+            : new Date(row.fetchedAt).getTime();
+        if (Number.isFinite(ms) && ms > latestMs) latestMs = ms;
+      }
     }
     return {
-      totalSymbols: rows.length,
-      freshCount: fresh,
-      staleCount: Math.max(0, rows.length - fresh),
+      cache: {
+        totalSymbols: rows.length,
+        freshCount: fresh,
+        staleCount: Math.max(0, rows.length - fresh),
+      },
+      lastRefreshAt: latestMs >= 0 ? new Date(latestMs).toISOString() : null,
     };
-  });
-}
-
-async function loadLastRefreshAt(): Promise<string | null> {
-  return withServiceDb(async (db) => {
-    const [row] = await db
-      .select({ fetchedAt: priceCache.fetchedAt })
-      .from(priceCache)
-      .orderBy(desc(priceCache.fetchedAt))
-      .limit(1);
-    if (!row?.fetchedAt) return null;
-    const d =
-      row.fetchedAt instanceof Date ? row.fetchedAt : new Date(row.fetchedAt);
-    return d.toISOString();
   });
 }
 
@@ -77,11 +86,10 @@ function stocksChain(creds: ResolvedPricingCredentials): string[] {
 export async function getPricingIntegrationStatus(
   userId: string,
 ): Promise<PricingIntegrationStatus> {
-  const [settings, creds, cache, lastRefreshAt] = await Promise.all([
+  const [settings, creds, cacheSummary] = await Promise.all([
     getPricingIntegrationSettings(userId),
     resolvePricingCredentials(userId),
-    loadCacheStats(),
-    loadLastRefreshAt(),
+    loadCacheSummary(),
   ]);
 
   const polygon = providerStatus(
@@ -113,8 +121,8 @@ export async function getPricingIntegrationStatus(
     stocksReady: true,
     bitcoinReady: true,
     stocksChain: stocksChain(creds),
-    lastRefreshAt,
-    cache,
+    lastRefreshAt: cacheSummary.lastRefreshAt,
+    cache: cacheSummary.cache,
     sampleQuotes,
     userKeysAllowed: creds.userKeysAllowed,
     managedByPlatform: !creds.userKeysAllowed,
@@ -124,19 +132,31 @@ export async function getPricingIntegrationStatus(
 export async function fetchSampleQuotes(
   creds: ResolvedPricingCredentials,
 ): Promise<PricingSampleQuote[]> {
-  const out: PricingSampleQuote[] = [];
-  const usdEur =
-    (creds.polygonApiKey
-      ? await fetchPolygonUsdEur(creds.polygonApiKey)
-      : null) ?? creds.eurUsdFallback;
-
-  // Sample quote only. A CoinGecko 429 must not blank Integrationen.
-  let cg: Awaited<ReturnType<typeof fetchCoinGeckoPrices>>;
-  try {
-    cg = await fetchCoinGeckoPrices(["BTC"], creds.coingeckoApiKey);
-  } catch {
-    cg = new Map<string, { priceEur: number; changePct: number | null }>();
+  const cacheActive =
+    process.env.NODE_ENV !== "test" && process.env.VITEST !== "true";
+  const cacheKey = `${Boolean(creds.polygonApiKey)}:${Boolean(creds.coingeckoApiKey)}`;
+  if (cacheActive) {
+    const cached = sampleQuotesCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.quotes;
+    }
   }
+
+  // Run all external sample fetches in parallel instead of 3 sequential calls.
+  const [usdEurRaw, cg, mstr] = await Promise.all([
+    creds.polygonApiKey
+      ? fetchPolygonUsdEur(creds.polygonApiKey).catch(() => null)
+      : Promise.resolve(null),
+    fetchCoinGeckoPrices(["BTC"], creds.coingeckoApiKey).catch(
+      () => new Map<string, { priceEur: number; changePct: number | null }>(),
+    ),
+    creds.polygonApiKey
+      ? fetchPolygonQuote("MSTR", creds.polygonApiKey).catch(() => null)
+      : Promise.resolve(null),
+  ]);
+
+  const usdEur = usdEurRaw ?? creds.eurUsdFallback;
+  const out: PricingSampleQuote[] = [];
   const btc = cg.get("BTC");
   if (btc) {
     out.push({
@@ -149,22 +169,22 @@ export async function fetchSampleQuotes(
     });
   }
 
-  if (creds.polygonApiKey) {
-    try {
-      const mstr = await fetchPolygonQuote("MSTR", creds.polygonApiKey);
-      if (mstr) {
-        out.push({
-          symbol: "MSTR",
-          label: "MicroStrategy",
-          priceEur: mstr.priceUsd * usdEur,
-          changePct24h: mstr.changePct,
-          source: mstr.source,
-          assetClass: "stock",
-        });
-      }
-    } catch {
-      // rate limit — skip sample
-    }
+  if (mstr) {
+    out.push({
+      symbol: "MSTR",
+      label: "MicroStrategy",
+      priceEur: mstr.priceUsd * usdEur,
+      changePct24h: mstr.changePct,
+      source: mstr.source,
+      assetClass: "stock",
+    });
+  }
+
+  if (cacheActive && out.length > 0) {
+    sampleQuotesCache.set(cacheKey, {
+      quotes: out,
+      expiresAt: Date.now() + SAMPLE_QUOTES_TTL_MS,
+    });
   }
 
   return out;

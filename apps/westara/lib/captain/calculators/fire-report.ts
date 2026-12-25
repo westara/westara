@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, gte, lt } from "drizzle-orm";
+import { and, eq, gte, lt, or, sql } from "drizzle-orm";
 
 import { getBridgePageData } from "@/lib/captain/bridge";
 import { getBudgetRows } from "@/lib/captain/budget";
@@ -73,30 +73,36 @@ async function readFireLedger(
     return { fees: [], accountNames: new Map() };
   }
   return withHouseholdLedgerDb(scope, async (db) => {
-    const accountRows = await db
-      .select({ id: accounts.id, name: accounts.name })
-      .from(accounts)
-      .where(ledgerUserIdPredicate(accounts.userId, scope.filterUserIds));
-    const accountNames = new Map(accountRows.map((row) => [row.id, row.name]));
-
-    const rows = await db
-      .select({
-        transactionType: transactions.transactionType,
-        fee: transactions.fee,
-        feeBase: transactions.feeBase,
-        currency: transactions.currency,
-        fxRate: transactions.fxRate,
-        amountEur: transactions.amountEur,
-        accountId: transactions.accountId,
-      })
-      .from(transactions)
-      .where(
-        and(
-          ledgerUserIdPredicate(transactions.userId, scope.filterUserIds),
-          gte(transactions.transactionDate, fromYmd),
-          lt(transactions.transactionDate, toExclusiveYmd),
+    const [accountRows, rows] = await Promise.all([
+      db
+        .select({ id: accounts.id, name: accounts.name })
+        .from(accounts)
+        .where(ledgerUserIdPredicate(accounts.userId, scope.filterUserIds)),
+      db
+        .select({
+          transactionType: transactions.transactionType,
+          fee: transactions.fee,
+          feeBase: transactions.feeBase,
+          currency: transactions.currency,
+          fxRate: transactions.fxRate,
+          amountEur: transactions.amountEur,
+          accountId: transactions.accountId,
+        })
+        .from(transactions)
+        .where(
+          and(
+            ledgerUserIdPredicate(transactions.userId, scope.filterUserIds),
+            gte(transactions.transactionDate, fromYmd),
+            lt(transactions.transactionDate, toExclusiveYmd),
+            or(
+              eq(transactions.transactionType, "fee"),
+              sql`coalesce(${transactions.fee}, 0) > 0`,
+              sql`coalesce(${transactions.feeBase}, 0) > 0`,
+            ),
+          ),
         ),
-      );
+    ]);
+    const accountNames = new Map(accountRows.map((row) => [row.id, row.name]));
     const fees: FireFeeRow[] = [];
     for (const row of rows) {
       const account = {

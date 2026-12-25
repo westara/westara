@@ -7,12 +7,12 @@
  * `--purge` deletes only that household.
  *
  *   pnpm db:seed:demo-tenant
- *   pnpm db:seed:demo-tenant -- --execute --login-out /home/box/secrets/westara-showcase.login
+ *   pnpm db:seed:demo-tenant -- --execute --login-out ~/secrets/westara-showcase.login
  *
  * Household rows use DATABASE_URL. Missing shared price bars use the owner
  * URL (DATABASE_URL_UNPOOLED or DATABASE_SERVICE_URL) on that same host class.
  * Inserts are ON CONFLICT DO NOTHING. Purge does not delete price rows.
- * No migration. Login passwords go to `--login-out` (default `/home/box/secrets/westara-showcase.login`,
+ * No migration. Login passwords go to `--login-out` (default `<os tmpdir>/westara-showcase.login`,
  * mode 600). Inserted price rows append to `--price-log`. The process prints
  * paths only, never the password or a full IBAN.
  */

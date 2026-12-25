@@ -97,7 +97,8 @@
       }
     },
     "api": {
-      "staleAsOf": "Un solde d’espèces plus récent est déjà enregistré pour ce compte. Confirmez pour l’écraser avec cette date plus ancienne."
+      "staleAsOf": "Un solde d’espèces plus récent est déjà enregistré pour ce compte. Confirmez pour l’écraser avec cette date plus ancienne.",
+      "ibanNotMatched": "L’IBAN de ce relevé ne correspond pas à l’IBAN enregistré pour ce compte : le solde n’a pas été modifié."
     },
     "cash": {
       "staleConfirm": "Un solde d’espèces plus récent est déjà enregistré pour ce compte. Confirmez pour l’écraser avec cette date plus ancienne.",

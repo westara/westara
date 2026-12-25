@@ -220,10 +220,21 @@ function firstUniqueSignal(
   return { status: "none" };
 }
 
+/** Depot number the file states, digits only, or "" when it states none. */
+function statedDepotNumber(
+  source: ImportSourceAccount | null | undefined,
+): string {
+  const depot = digitsOnly(source?.depotNumber);
+  return depot.length >= 4 ? depot : "";
+}
+
 /**
  * Match the file's depot number or holder to one fleet depot.
- * A depot number that hits two accounts asks and does not fall through.
- * A holder tie, or a tie on IBAN last 4 or depot last 4, falls through.
+ * When the file states a depot number, only the full number counts
+ * (externalRef or a whole digit run in the name). No match or two matches
+ * leave the group for the captain to pick; holder, IBAN last 4 and depot
+ * last 4 are not tried, so a file never lands in another member's depot.
+ * Without a depot number: holder, then IBAN last 4; a tie falls through.
  */
 function matchImportSourceAccount(
   accounts: ImportAccountOption[],
@@ -233,14 +244,13 @@ function matchImportSourceAccount(
   const pool = portfolioAccounts(accounts);
   if (pool.length === 0) return { status: "none" };
 
-  const depot = digitsOnly(source.depotNumber);
-  if (depot.length >= 4) {
+  const depot = statedDepotNumber(source);
+  if (depot) {
     const depotRun = new RegExp(`(?:^|\\D)${depot}(?:\\D|$)`);
-    const byNumber = firstUniqueSignal(pool, (account) => {
+    return firstUniqueSignal(pool, (account) => {
       if (digitsOnly(account.externalRef) === depot) return true;
       return depotRun.test(account.name);
     });
-    if (byNumber.status !== "none") return byNumber;
   }
 
   const holder = source.holder?.trim();
@@ -267,14 +277,6 @@ function matchImportSourceAccount(
       (account) => account.ibanLast4?.toUpperCase() === last4,
     );
     if (byIban.status === "one") return byIban;
-  }
-
-  if (depot.length >= 4) {
-    const last4 = depot.slice(-4);
-    const byLast4 = firstUniqueSignal(pool, (account) =>
-      new RegExp(`(?:^|\\D)${last4}(?:\\D|$)`).test(account.name),
-    );
-    if (byLast4.status === "one") return byLast4;
   }
 
   return { status: "none" };
@@ -309,10 +311,22 @@ export function suggestTransactionAccountMapping(
   );
   const mapping: TransactionAccountMapping = {};
   const portfolioOnly = portfolioAccounts(accounts);
+  const statedDepot = statedDepotNumber(source) !== "";
   const sourceMatch =
-    keys.length === 1 ? matchImportSourceAccount(accounts, source) : null;
+    statedDepot || keys.length === 1
+      ? matchImportSourceAccount(accounts, source)
+      : null;
 
   for (const key of keys) {
+    // One file states one depot: every group in it goes to the depot with
+    // that full number, or stays unmapped until the captain picks. No name,
+    // broker or single-depot guess.
+    if (statedDepot) {
+      if (sourceMatch?.status === "one" && sourceMatch.id) {
+        mapping[key] = sourceMatch.id;
+      }
+      continue;
+    }
     if (key === IMPORT_UNASSIGNED_ACCOUNT_KEY) {
       const picker = accountsForImportTransactionPicker(key, accounts);
       if (picker.length === 1 && picker[0]) mapping[key] = picker[0].id;
@@ -333,13 +347,6 @@ export function suggestTransactionAccountMapping(
       mapping[key] = sourceMatch.id;
       continue;
     }
-    if (sourceMatch?.status === "ambiguous") continue;
-    // A stated depot number that did not match must not fall through to the
-    // single-depot guess.
-    if (keys.length === 1 && digitsOnly(source?.depotNumber).length >= 4) {
-      continue;
-    }
-
     const brokerMatch = suggestBrokerWorkbookAccount(key, accounts);
     if (brokerMatch) {
       mapping[key] = brokerMatch;

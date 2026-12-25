@@ -21,7 +21,7 @@ import { isFxCashWallet } from "@/lib/captain/budget/budget-cash-fx-networth-sha
 import { getLatestClosingByAccountIds } from "@/lib/captain/budget/budget-statements";
 import { isPortemonnaieEnabledForUser } from "@/lib/captain/budget/portemonnaie-enabled";
 import { revealRowsAccountBookFields } from "@/lib/captain/crypto/household-envelope";
-import { loadEurCashOpeningAsOfByAccount } from "@/lib/captain/fleet/cash-opening-as-of";
+import { loadEurCashOpeningMetaByAccount } from "@/lib/captain/fleet/cash-opening-as-of";
 import { getFxRatesToBase } from "@/lib/captain/fx/fx-service";
 import {
   amountInBaseCurrency,
@@ -83,11 +83,16 @@ export async function getAccountsSettings(
           : Promise.resolve([] as { id: string }[]),
       ]);
       const linkedWalletIds = new Set(walletLinkRows.map((row) => row.id));
-      const extras = await loadAccountLinkExtras(
-        db,
-        userIds,
-        rows.map((row) => row.id),
-      );
+      const allAccountIds = rows.map((row) => row.id);
+      const bankCashAccountIds = rows
+        .filter((row) => String(row.accountType) === "bank_cash")
+        .map((row) => row.id);
+      const [extras, sleeveInputs, books, cashOpeningMeta] = await Promise.all([
+        loadAccountLinkExtras(db, userIds, allAccountIds),
+        loadStatementSleeveTotalInputs(db, userIds),
+        loadReceivableBooks(db, allAccountIds),
+        loadEurCashOpeningMetaByAccount(db, userIds, bankCashAccountIds),
+      ]);
       // Manual Bargeld: same balance as the card and fleet (logbook + bookings).
       const manualCash = rows.filter((row) =>
         isManualCashBalanceAccount({
@@ -108,18 +113,6 @@ export async function getAccountsSettings(
         manualCash,
         cashBooks,
       );
-      const sleeveInputs = await loadStatementSleeveTotalInputs(db, userIds);
-      const books = await loadReceivableBooks(
-        db,
-        rows.map((row) => row.id),
-      );
-      const cashOpeningAsOf = await loadEurCashOpeningAsOfByAccount(
-        db,
-        userIds,
-        rows
-          .filter((row) => String(row.accountType) === "bank_cash")
-          .map((row) => row.id),
-      );
       return {
         rows,
         txStats,
@@ -130,7 +123,7 @@ export async function getAccountsSettings(
         missingBalances,
         sleeveInputs,
         books,
-        cashOpeningAsOf,
+        cashOpeningMeta,
       };
     }),
   ]);
@@ -182,7 +175,9 @@ export async function getAccountsSettings(
       ...(balanceMissing
         ? { balanceMissing, nativeCashBalance: null }
         : { balanceAsOf: loaded.cashBooks.get(row.id)?.asOfDate ?? null }),
-      cashOpeningAsOf: loaded.cashOpeningAsOf.get(row.id) ?? null,
+      cashOpeningAsOf: loaded.cashOpeningMeta.get(row.id)?.asOfDate ?? null,
+      cashOpeningUpdatedAt:
+        loaded.cashOpeningMeta.get(row.id)?.updatedAt ?? null,
     };
     // Flag on: a non-EUR Portemonnaie is not in the Konten / owner total.
     // A CHF Sparkonto that is not a wallet stays as loaded.
@@ -211,7 +206,22 @@ export async function getAccountsSettings(
   for (const sleeve of loaded.sleeveInputs) {
     currencies.add(String(sleeve.currency ?? base).toUpperCase());
   }
-  const rates = await getFxRatesToBase([...currencies], base);
+  const loanIds = mapped
+    .filter((row) =>
+      isLoanEligibleOther({
+        accountType: row.accountType,
+        remoteKind: row.aisRemoteKind,
+      }),
+    )
+    .map((row) => row.id);
+  const [rates, closings] = await Promise.all([
+    getFxRatesToBase([...currencies], base),
+    loanIds.length > 0
+      ? getLatestClosingByAccountIds(actorUserId, loanIds, personFilter).catch(
+          (): Record<string, number | null> => ({}),
+        )
+      : Promise.resolve<Record<string, number | null>>({}),
+  ]);
   const toBase = (
     amount: number | null | undefined,
     currency: string,
@@ -228,22 +238,6 @@ export async function getAccountsSettings(
       row.nativeCurrency,
     ),
   }));
-  const loanIds = withBase
-    .filter((row) =>
-      isLoanEligibleOther({
-        accountType: row.accountType,
-        remoteKind: row.aisRemoteKind,
-      }),
-    )
-    .map((row) => row.id);
-  const closings =
-    loanIds.length > 0
-      ? await getLatestClosingByAccountIds(
-          actorUserId,
-          loanIds,
-          personFilter,
-        ).catch((): Record<string, number | null> => ({}))
-      : {};
   const loaned = withBase.map((row) => {
     const closing = closings[row.id];
     const convertedClosing =

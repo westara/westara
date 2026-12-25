@@ -58,7 +58,7 @@ describe("formatFleetMoveWhisper", () => {
           DEFAULT_FORMAT_LOCALE,
         ),
       ),
-    ).toMatch(/−592,94 € · −5,10 %/);
+    ).toMatch(/−€592.94 · −5.10%/);
   });
 
   it("returns null when both parts are missing", () => {
@@ -78,7 +78,7 @@ describe("formatFleetMoveWhisper", () => {
           DEFAULT_FORMAT_LOCALE,
         ),
       ),
-    ).toMatch(/−0,56 %/);
+    ).toMatch(/−0.56%/);
   });
 });
 

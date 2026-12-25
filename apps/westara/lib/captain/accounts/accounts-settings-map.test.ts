@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
-
+import {
+  bankImportFullIbanMatches,
+  fullIbanMatchAccountIds,
+  parseIbanForStorage,
+} from "@/lib/captain/accounts/account-iban-shared";
 import {
   fetchAccountHoldingBreakdowns,
   toSettingsRow,
 } from "@/lib/captain/accounts/accounts-settings-map";
+import {
+  BOOK_FIELD_PREFIX,
+  encryptBookField,
+  mintBookDek,
+  revealBookField,
+} from "@/lib/crypto/book-envelope-core";
 import type { CaptainDb } from "@/lib/db/with-user";
 
 const baseRow = {
@@ -60,6 +70,80 @@ describe("settings IBAN", () => {
     expect(row.iban).toBeNull();
     expect(row.ibanLast4).toBe("3000");
     expect(JSON.stringify(row)).not.toContain(fullIban);
+  });
+});
+
+describe("hasStoredFullIban (Remove IBAN flag)", () => {
+  const HOUSEHOLD = "11111111-1111-4111-8111-111111111111";
+  const fullIban = "DE89370400440532013000";
+  const sealed = encryptBookField(fullIban, mintBookDek(), HOUSEHOLD);
+
+  it.each([
+    ["plaintext (legacy or no book envelope)", fullIban, true],
+    ["sealed, unrevealed", sealed, true],
+    ["null (last4 only or removed)", null, false],
+    ["blank", "  ", false],
+  ] as const)(
+    "%s -> %s, and never the IBAN or ciphertext",
+    (_label, iban, expected) => {
+      const row = toSettingsRow({ ...baseRow, iban, ibanLast4: "3000" });
+      expect(row.hasStoredFullIban).toBe(expected);
+      expect(row.iban).toBeNull();
+      expect(row.ibanLast4).toBe("3000");
+      const json = JSON.stringify(row);
+      expect(json).not.toContain(fullIban);
+      expect(json).not.toContain(BOOK_FIELD_PREFIX);
+    },
+  );
+});
+
+describe("manually typed full IBAN (sealed household book field)", () => {
+  const HOUSEHOLD = "11111111-1111-4111-8111-111111111111";
+  const typed = "de89 3704 0044 0532 0130 00";
+  const fileIban = "DE89370400440532013000";
+
+  it("never sends a typed full IBAN to the client, plain or sealed", () => {
+    const stored = parseIbanForStorage(typed);
+    const sealed = encryptBookField(
+      stored.iban ?? "",
+      mintBookDek(),
+      HOUSEHOLD,
+    );
+    for (const iban of [stored.iban, sealed]) {
+      const row = toSettingsRow({
+        ...baseRow,
+        iban,
+        ibanLast4: stored.ibanLast4,
+      });
+      expect(row.iban).toBeNull();
+      expect(row.ibanLast4).toBe("3000");
+      const json = JSON.stringify(row);
+      expect(json).not.toContain(fileIban);
+      expect(json).not.toContain(BOOK_FIELD_PREFIX);
+    }
+  });
+
+  it("round-trips seal -> reveal and then matches the CAMT file IBAN", () => {
+    const dek = mintBookDek();
+    const stored = parseIbanForStorage(typed);
+    const sealed = encryptBookField(stored.iban ?? "", dek, HOUSEHOLD);
+    expect(sealed.startsWith(BOOK_FIELD_PREFIX)).toBe(true);
+    expect(sealed).not.toContain(fileIban);
+    // Unrevealed ciphertext never matches.
+    expect(bankImportFullIbanMatches(fileIban, sealed)).toBe(false);
+
+    const revealed = revealBookField(sealed, dek, HOUSEHOLD);
+    expect(revealed).toBe(fileIban);
+    expect(
+      fullIbanMatchAccountIds(fileIban, [
+        { id: "typed", iban: revealed },
+        { id: "last4-only", iban: null },
+      ]),
+    ).toEqual(["typed"]);
+    // Wrong household (AAD) reveals nothing, so nothing matches.
+    expect(
+      revealBookField(sealed, dek, "22222222-2222-4222-8222-222222222222"),
+    ).toBeNull();
   });
 });
 

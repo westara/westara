@@ -20,9 +20,9 @@ export function showcaseSavingsGoals(): ShowcaseGoal[] {
     {
       id: sid("goal:urlaub"),
       owner: "lena",
-      accountKey: "giroLena",
+      accountKey: "urlaub",
       name: "Urlaub & Auto",
-      /** ~2,050 € ending → ~51%. */
+      /** 2,700 € Santander Tagesgeld → ~68%. */
       targetCents: cents(4_000),
     },
     {

@@ -394,6 +394,11 @@ export function AccountDetailSheet({
         statement,
         formatLocale,
         copy.table.statementGapLine,
+        undefined,
+        {
+          asOfDate: account.cashOpeningAsOf,
+          updatedAt: account.cashOpeningUpdatedAt,
+        },
       )
     : null;
 

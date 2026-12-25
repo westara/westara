@@ -323,7 +323,9 @@ export function withAccountFormType(
 /**
  * `iban` field of the account save payload.
  * Create: the entered value or null. Edit: only sent when it changes something:
- * - the user typed a new IBAN (sent as entered; the server stores last4 only);
+ * - the user typed a new IBAN (sent as entered; the server keeps last4 and
+ *   the full IBAN, sealed when the household book envelope is configured);
+ *   one to four characters keep last4 only and drop a stored full IBAN;
  * - the user emptied a field that had a value (explicit clear -> null);
  * - the account moved from a cash type to a non-bank type (clear -> null).
  * Otherwise omitted, so PATCH keeps `iban` / `ibanLast4`. Last4-only rows open

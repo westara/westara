@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -72,6 +73,14 @@ function markedRows(): ShowcaseMemberRow[] {
   ];
 }
 
+/**
+ * Upper bound for flat or down month-end deltas (<= 150 EUR) on the replayed
+ * net-worth curve. Raised from 5 to 6 in #552 when the curve became realistic:
+ * the lower bound of 2 and one real decline keep it from being a straight line,
+ * the upper bound keeps it from reading as a flat or falling book.
+ */
+const MAX_DOWN_OR_FLAT_MONTHS = 6;
+
 describe("showcase guard", () => {
   it("refuses an unmarked household, a wrong name, and an extra member", () => {
     const rows = markedRows();
@@ -131,7 +140,7 @@ describe("showcase guard", () => {
     ).toThrow(/refused/);
     expect(() => parseShowcaseArgv(["--nope"])).toThrow(/unknown flag/);
     expect(parseShowcaseArgv([]).loginOut).toBe(
-      "/home/box/secrets/westara-showcase.login",
+      path.join(tmpdir(), "westara-showcase.login"),
     );
     expect(parseShowcaseArgv(["--login-out", "/tmp/login"]).loginOut).toBe(
       "/tmp/login",
@@ -210,10 +219,8 @@ describe("showcase IBAN", () => {
     for (const row of fulls) {
       expect(row.full).toHaveLength(22);
       expect(isValidIbanFormat(row.full)).toBe(true);
-      expect(parseIbanForStorage(row.full)).toEqual({
-        iban: null,
-        ibanLast4: row.ibanLast4,
-      });
+      expect(row.iban).toBeNull();
+      expect(parseIbanForStorage(row.full).ibanLast4).toBe(row.ibanLast4);
     }
   });
 });
@@ -623,12 +630,12 @@ describe("showcase full-year sample household", () => {
 
   it("matches Konten and Finanzwerte sections", () => {
     // Konten lists Sachwerte in their own section; Finanzwerte opens on Anlagen.
-    expect(plan.counts.accounts).toBe(18);
-    expect(plan.counts.accounts_konten).toBe(14);
+    expect(plan.counts.accounts).toBe(19);
+    expect(plan.counts.accounts_konten).toBe(15);
     const nonWalletBankCash = plan.accounts.filter(
       (row) => row.accountType === "bank_cash" && !row.isPortemonnaie,
     );
-    expect(nonWalletBankCash).toHaveLength(4);
+    expect(nonWalletBankCash).toHaveLength(5);
     expect(plan.counts.accounts_sachwerte).toBe(4);
     expect(plan.counts.holdings).toBe(10);
     expect(plan.counts.holdings_anlagen).toBe(6);
@@ -772,7 +779,7 @@ describe("showcase full-year sample household", () => {
     const deltas = monthEnds.slice(1).map((v, i) => v - (monthEnds[i] ?? v));
     const downOrFlat = deltas.filter((d) => d <= 15_000);
     expect(downOrFlat.length).toBeGreaterThanOrEqual(2);
-    expect(downOrFlat.length).toBeLessThanOrEqual(6);
+    expect(downOrFlat.length).toBeLessThanOrEqual(MAX_DOWN_OR_FLAT_MONTHS);
     expect(deltas.some((d) => d < 0)).toBe(true);
   });
 

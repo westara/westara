@@ -16,6 +16,7 @@ import { appendShowcaseHorizonBookings } from "./showcase-tenant-plan-horizon";
 import {
   cents,
   dateOn,
+  firstBankingDay,
   type Month,
   months,
   NON_CONSUMPTION,
@@ -234,8 +235,7 @@ export function flattenOperating(
         });
       } else if (net < 0) {
         // First banking day of the month, before variable spends. Keeps every running balance >= 0.
-        const fillDay =
-          month.key === "2026-01" ? dateOn(month, 2) : dateOn(month, 1);
+        const fillDay = dateOn(month, firstBankingDay(month));
         push({
           accountKey: "notgroschen",
           date: fillDay,

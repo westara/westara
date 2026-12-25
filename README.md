@@ -6,14 +6,14 @@
 
 **Your wealth console.**<br />
 Your investments and your household budget, in one place.<br />
-Run it on your own server, or let us host it.
+Run it on your own server, or use Westara Cloud.
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-0A2540?style=flat-square)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/westara/westara/ci.yml?branch=main&style=flat-square&label=CI&color=0A2540)](https://github.com/westara/westara/actions/workflows/ci.yml)
-![Version: 1.0.0](https://img.shields.io/badge/version-1.0.0-D4AF37?style=flat-square)
+[![Version](https://img.shields.io/github/v/release/westara/westara?style=flat-square&color=D4AF37&label=version)](https://github.com/westara/westara/releases)
 ![Languages: 11](https://img.shields.io/badge/languages-11-0A2540?style=flat-square)
 
-[Website](https://www.westara.io) · [Self-hosting guide](docs/self-hosting.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Website](https://www.westara.io) · [Self-hosting guide](docs/self-hosting.md) · [Configuration](docs/configuration.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 <br />
 
@@ -25,7 +25,11 @@ Run it on your own server, or let us host it.
 
 <br />
 
-## Why Westara
+## What is Westara
+
+Westara is a household finance app. It keeps your investments and your household budget in one place, for you alone or for the whole household. It is open source under the AGPL-3.0, you can run it on your own server, and the hosted service **Westara Cloud** at [westara.io](https://www.westara.io) is built on it.
+
+Not a bank. Not investment, tax, or legal advice.
 
 <table>
 <tr>
@@ -33,58 +37,78 @@ Run it on your own server, or let us host it.
 
 **One view of your money**
 
-Net worth, holdings, spending and savings goals in one place. For you alone, or for the whole household.
+Net worth, holdings, spending and savings goals in one place. Each person keeps their own books, and the household view can show them together.
 
 </td>
 <td width="33%" valign="top">
 
 **No ads, no data selling**
 
-No ads, and no selling of data. Each person's books stay separate, and sensitive details are encrypted.
+Westara shows no ads and does not sell data.
 
 </td>
 <td width="33%" valign="top">
 
 **Yours to run**
 
-Use the hosted service, or run Westara on your own server. A self-hosted install has no paywall.
+Use Westara Cloud, or run Westara on your own server. A self-hosted install has no paywall and no license check.
 
 </td>
 </tr>
 </table>
 
-## What's inside
+<details>
+<summary><b>More screenshots</b></summary>
+<br />
+<img src="apps/westara/public/brand/pwa-screenshot-holdings-wide.png" alt="Westara holdings with demo data: unrealized gains and positions" width="880" />
+<br /><br />
+<img src="apps/westara/public/brand/pwa-screenshot-budget-wide.png" alt="Westara household budget with demo data: income and expenses by category" width="880" />
+<br />
+<sub>Demo data</sub>
+</details>
+
+## Features
 
 | Investments                                              | Household                                          |
 | -------------------------------------------------------- | -------------------------------------------------- |
 | Net worth, allocation and the day's biggest movers       | A budget plan with income and expenses by category |
 | Holdings across brokers and banks, in several currencies | Rules that sort recurring bookings for you         |
 | Every buy, sell, dividend and fee in one activity log    | Savings goals, contracts and a cash wallet         |
-| A watch list with momentum signals*                      | Home and valuables next to your investments        |
+| A watch list with momentum signals                       | Home and valuables next to your investments        |
 | Reports: year-end snapshot, realized gains, dividends    | Shared access, with separate books per person      |
 
-\* Read, do not transfer. Not a bank. Not investment, tax, or legal advice.
+- **Imports:** bank CSV and CAMT files, broker CSV files and a JSON template.
+- **Broker connections:** eToro and Interactive Brokers (read-only), switched on by the server operator on a self-hosted install. See [configuration](docs/configuration.md#broker-connections-optional).
+- **Bitcoin watch-only:** Bitcoin BTC (SHA-256) and Bitcoin XBT (BLAKE2b chain) addresses. Westara never holds private keys.
+- **Calculators** for FIRE, investment growth and loans.
+- **Optional AI assistant.** Off by default on self-hosted installs. IBANs it detects are removed before anything is sent.
+- **Read-only MCP connector** for AI apps you approve. Off by default.
+- **Two-step sign-in**, and export or delete all your data from Settings.
+- **11 languages:** da, de, el, en, es, fr, it, nl, pl, pt, ru.
 
-**Bringing your data in.** Import broker CSV files or a JSON template, or connect eToro, Interactive Brokers and watch-only Bitcoin BTC addresses. Bank connection (read-only) – not yet generally available on the Solo and Family plans.
+Some things exist only on Westara Cloud, because they need commercial contracts or an operations team: paid plans and billing, bank connection (coming soon), sign in with Google or Apple, and the staff operations console. See [what you get](docs/self-hosting.md#what-you-get).
 
-**Also included.** Calculators for FIRE, growth and loans · an optional AI assistant, with the IBANs it detects removed before anything is sent · a read-only connection for AI apps you approve · two-step sign-in · export or delete all your data from Settings · 11 languages.
+## Self-hosting
 
-**AI and your data.** Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.
+Westara runs on your own server in sovereign mode: one household per install, no subscriptions, and your books stay in your own Postgres database. This repository ships the Docker image and the Compose files.
 
-<details>
-<summary><b>More screenshots</b></summary>
-<br />
-<img src="apps/westara/public/brand/pwa-screenshot-holdings-wide.png" alt="Westara holdings with demo data: unrealized gains and positions" width="880" />
-</details>
+| Platform                | Status                        | Where                                                                                                         |
+| ----------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Docker / Docker Compose | From source (technical setup) | This repository: [docs/self-hosting.md](docs/self-hosting.md), [packaging/start9](packaging/start9/README.md) |
+| Start9 (StartOS)        | Sideload (.s9pk, x86_64)      | [GitHub Releases](https://github.com/westara/westara-startos/releases/latest), technical setup                |
 
-## Get started
+### Docker image
 
-**Hosted.** The hosted service runs at [westara.io](https://www.westara.io). Nothing to install.
+The image is built from `packaging/start9/Dockerfile` for `linux/amd64` and `linux/arm64`. The prebuilt image `ghcr.io/westara/westara` is not published yet, so build it locally for now.
 
-**Self-hosted with Docker Compose.** The prebuilt image is not public yet. Until then, build it locally as described in the [self-hosting guide](docs/self-hosting.md). Postgres 16, database migrations with row-level security, Westara and the built-in background job scheduler are included:
+### Quick start with Docker Compose
+
+You need Docker with the Compose plugin and about 6 GB of free memory for the first build.
+
+`packaging/start9/docker-compose.image.yml` is the working path today. It builds the image and starts Postgres 16, a one-shot database job (creates the `captain_app` role, runs migrations, turns on row-level security), the app and the background job scheduler. It reads a `.env` in `packaging/start9`.
 
 ```bash
-git clone https://github.com/westara/westara.git && cd westara
+git clone https://github.com/westara/westara.git && cd westara/packaging/start9
 (umask 077; test -e .env || cat > .env <<EOF
 POSTGRES_OWNER_PASSWORD=$(openssl rand -hex 32)
 CAPTAIN_APP_PASSWORD=$(openssl rand -hex 32)
@@ -94,19 +118,56 @@ INTEGRATION_SECRETS_KEY=$(openssl rand -base64 32)
 BOOK_SECRETS_KEY=$(openssl rand -base64 32)
 EOF
 )
-docker compose up -d
+docker compose -f docker-compose.image.yml up --build -d
 ```
 
-Open [localhost:3003/setup](http://localhost:3003/setup) and create the first account. Back up `.env` safely — without `INTEGRATION_SECRETS_KEY` and `BOOK_SECRETS_KEY`, database backups cannot be fully restored.
+Self-hosted installs are single-household and admin-created. The first login goes through the platform's create-admin action (the [self-hosting guide shows the command](docs/self-hosting.md#6-create-your-admin-account)). Back up `.env` safely: without `INTEGRATION_SECRETS_KEY` and `BOOK_SECRETS_KEY`, database backups cannot be fully restored.
 
-For HTTPS, custom domains, backups, password recovery, building locally (`packaging/start9/docker-compose.image.yml`), or running directly from source, follow the [self-hosting guide](docs/self-hosting.md).
+Once the prebuilt image is published, the root [`compose.yaml`](compose.yaml) pulls it instead of building (`docker compose up -d` with a `.env` next to it). For HTTPS, custom domains, backups, password recovery and running from source, follow the [self-hosting guide](docs/self-hosting.md). All settings are in [docs/configuration.md](docs/configuration.md).
 
-> [!NOTE]
-> Self-hosting works today from source, or with Docker Compose using an image you build locally (technical setup). The prebuilt image and the Start9OS (`.s9pk`) package are in progress.
+### Requirements
+
+| What     | Needed                                                                                                                         |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| CPU      | amd64 or arm64 (the release workflow builds both)                                                                              |
+| Memory   | 8 GB to build the image or the app (the build uses up to 6 GB). Running needs far less                                         |
+| Disk     | A few GB for the code, dependencies and image, plus your database                                                              |
+| Database | Postgres 16 (included in the Compose stacks). 16 or newer for your own server                                                  |
+| Source   | Node.js 24 and pnpm 10 (`corepack enable` installs pnpm)                                                                       |
+| Network  | Outbound access for prices and exchange rates. See [what your server contacts](docs/self-hosting.md#what-your-server-contacts) |
+| HTTPS    | A reverse proxy in front of port 3003 for anything beyond your own machine                                                     |
+
+## Configuration
+
+Westara reads its settings from environment variables. A handful are required (database connections, public URL, auth secret, job secret). Two keys encrypt stored data, and everything else (email, price sources, brokers, the AI assistant, the MCP connector, Bitcoin explorers, error monitoring) is optional. At start, the app checks its settings and prints an error or warning for anything missing.
+
+The full list is in [docs/configuration.md](docs/configuration.md).
+
+## Backup and upgrade
+
+Back up three things: the Postgres database, your `.env` or `.env.local` (above all the two `_SECRETS_KEY` values), and optionally your own data export from Settings. Test a restore once, before you need it. See [Backups](docs/self-hosting.md#backups).
+
+Migrations only go forward, so back up before every upgrade, use a release tag rather than `main`, and read the [changelog](CHANGELOG.md) first. Steps are in [Upgrading](docs/self-hosting.md#upgrading). For the Docker stack, see [packaging/start9](packaging/start9/README.md).
+
+## Security and privacy
+
+- **Row-level security.** Every tenant table has Postgres row-level security forced on. The app connects as `captain_app`, which must not be a superuser or have `BYPASSRLS`. `/api/health` reports the role in use.
+- **Encryption keys.** `INTEGRATION_SECRETS_KEY` encrypts stored API keys and watch-only keys, and `BOOK_SECRETS_KEY` encrypts sensitive budget fields such as IBANs and notes. Keep both backed up, away from the server.
+- **No telemetry from your server.** A self-hosted install has no license check and no usage reporting to Westara. Analytics and error tracking stay off unless you set your own keys. It still calls price sources, exchange rates and, only if you add them, Bitcoin explorers, email, AI and broker services. The full list is in [what your server contacts](docs/self-hosting.md#what-your-server-contacts).
+- **Westara Cloud and AI.** When you use the AI assistant, and automatically for some AI features, the data needed for that task goes to an AI provider in the US. Details are in the [privacy policy](https://www.westara.io/privacy).
+
+Report vulnerabilities privately. See [SECURITY.md](SECURITY.md), which also has a checklist for self-hosters.
+
+## Support and feedback
+
+- **Feedback from a self-hosted install:** use Feedback in the app. It opens your own mail app with a message addressed to `feedback@westara.io`. If the device has no mail app, you can copy the text or scan a QR code with your phone. Nothing is sent through Westara servers: you send the mail yourself and can edit it first.
+- **Bugs and ideas:** open an [issue](https://github.com/westara/westara/issues).
+- **Security reports:** see [SECURITY.md](SECURITY.md) (`support@westara.io` if you cannot use GitHub).
+- **Voluntary tips:** if the server operator has set a tip address, the Feedback sheet in a self-hosted install shows a "Leave a tip" option. It is a voluntary tip to Westara GbR. You get nothing in return, Westara works the same without it, and it is not a tax-deductible donation.
 
 ## Contributing
 
-Bug reports, translations and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to set up, what we check and how reviews work. Please report security issues privately, as described in [SECURITY.md](SECURITY.md).
+Bug reports, translations, documentation fixes and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to set up, what we check and how reviews work. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 <details>
 <summary><b>Developer setup</b></summary>

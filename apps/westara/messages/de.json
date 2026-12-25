@@ -5707,7 +5707,8 @@
         "brokerHint": "Optional — hält Mehrdepot-Haushalte übersichtlich",
         "iban": "IBAN",
         "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
-        "ibanHint": "Optional. Ordnet CAMT- und Open-Banking-Importe zu. Listen zeigen nur die letzten vier Stellen",
+        "ibanHint": "Optional. Wird nur gebraucht, damit Kontoauszug-Importe (CAMT) den Saldo automatisch setzen. Lass das Feld leer oder gib nur die letzten vier Stellen ein, dann wird keine vollständige IBAN gespeichert. Angezeigt werden nur die letzten vier Stellen.",
+        "ibanRemove": "IBAN entfernen",
         "depotRef": "Depotnummer",
         "depotRefPlaceholder": "Optionale Depot- / Kontonummer",
         "depotRefHint": "Hilft, Depot-Export-Dateien bei mehreren Depots zuzuordnen",
@@ -5815,11 +5816,16 @@
         "confirmReassign": "Buchungen umlegen und Konto löschen",
         "cancel": "Abbrechen"
       },
+      "ibanRemove": {
+        "title": "IBAN entfernen?",
+        "body": "Die gespeicherte vollständige IBAN wird von diesem Konto gelöscht. Kontoauszug-Importe (CAMT) können den Saldo dann nicht mehr automatisch setzen."
+      },
       "toast": {
         "invalidName": "Gib einen gültigen Kontonamen ein",
         "added": "Konto hinzugefügt",
         "updated": "Konto aktualisiert",
         "removed": "Konto entfernt",
+        "ibanRemoved": "IBAN entfernt",
         "couldNotAdd": "Konto konnte nicht hinzugefügt werden",
         "couldNotSave": "Speichern fehlgeschlagen",
         "couldNotDelete": "Konto konnte nicht gelöscht werden",
@@ -6464,7 +6470,11 @@
         "wkn": "WKN",
         "isin": "ISIN",
         "wknPlaceholder": "z. B. 883121",
-        "isinPlaceholder": "z. B. US7475251036"
+        "isinPlaceholder": "z. B. US7475251036",
+        "netProceeds": "Nettoerlös",
+        "netProceedsHint": "Aus deiner Abrechnung. Füllt Betrag und Kurs.",
+        "netProceedsInvalid": "Nettoerlös von 0 oder mehr eingeben",
+        "netProceedsTooLow": "Nettoerlös plus Gebühr und Steuer muss über 0 liegen"
       },
       "ledger": {
         "fiatPrice": "Fiat-Preis ({code})",
@@ -6547,7 +6557,8 @@
         "invalidAmount": "Gültigen Betrag eingeben",
         "baseTotalRequired": "Gesamtbetrag in {code} eingeben",
         "btcOpeningTotalRequired": "Gezahlten Betrag für den Einstand eingeben",
-        "btcOpeningBaseCurrency": "Beträge in {code} eingeben"
+        "btcOpeningBaseCurrency": "Beträge in {code} eingeben",
+        "invalidPrice": "Kurs von 0 oder mehr eingeben"
       },
       "toast": {
         "openingBalanceSaved": "Eröffnungssaldo gespeichert",
@@ -7089,7 +7100,7 @@
     "usage": {
       "dailyQuota": "Tägliches Nachrichtenkontingent",
       "usedOfLimit": "{used} / {limit} · {remaining} übrig",
-      "tooltip": "Westara-Cloud: monatliche KI-Credits (Solo 200 pro Person, Familie 300 für den ganzen Haushalt, Zurücksetzung am 1.). Selbst gehostet: Tageslimit dieses Servers.",
+      "tooltip": "Westara Cloud: monatliche KI-Credits (Solo 200 pro Person, Familie 300 für den ganzen Haushalt, Zurücksetzung am 1.). Selbst gehostet: Tageslimit dieses Servers.",
       "progressAria": "{used} von {limit} KI-Anfragen heute genutzt",
       "resetsUtc": "Zurücksetzung um Mitternacht UTC",
       "monthlyQuota": "Monatliche KI-Credits",
@@ -7310,7 +7321,7 @@
     },
     "dailyCap": {
       "title": "Tägliches Nachrichtenlimit erreicht",
-      "message": "Bis morgen, {captainName} — das KI-Tageslimit dieses selbst gehosteten Servers ist erreicht (Zurücksetzung um Mitternacht UTC). In der Westara-Cloud gelten stattdessen monatliche KI-Credits.",
+      "message": "Bis morgen, {captainName} — das KI-Tageslimit dieses selbst gehosteten Servers ist erreicht (Zurücksetzung um Mitternacht UTC). In der Westara Cloud gelten stattdessen monatliche KI-Credits.",
       "steps": ["Nach Mitternacht UTC erneut versuchen"],
       "primaryLabel": "Grok-Status"
     },
@@ -9264,7 +9275,8 @@
       "cardAccountNotPositive": "Ein Kreditkartenkonto darf keinen positiven Giro-Saldo übernehmen",
       "cardStatementOnGiro": "Das ist eine Kreditkartenabrechnung. Sie darf keinen Giro-Saldo setzen. Wähle das Kreditkartenkonto.",
       "fxRateMissing": "Für dieses Datum ist kein EUR-Wechselkurs verfügbar. Wähle ein anderes Stichtagsdatum.",
-      "staleAsOf": "Für dieses Konto ist schon ein neuerer Bargeldstand gespeichert. Bestätige, um ihn mit diesem älteren Datum zu überschreiben."
+      "staleAsOf": "Für dieses Konto ist schon ein neuerer Bargeldstand gespeichert. Bestätige, um ihn mit diesem älteren Datum zu überschreiben.",
+      "ibanNotMatched": "Die IBAN dieses Kontoauszugs passt nicht zur IBAN, die bei diesem Konto gespeichert ist. Der Saldo wurde nicht geändert."
     },
     "cash": {
       "emptyTitle": "Noch kein Bargeld-Konto",
@@ -9596,7 +9608,7 @@
       "suspicious_holding_days_mismatch": "Haltedauer {days} ≠ Zeitraum ({diff} Tage)",
       "suspicious_withholding_exceeds_gross": "Quellensteuer {withholding} übersteigt Brutto {gross}",
       "duplicate_workbook": "Duplikat in der Datei — gleicher Fingerabdruck oder Order-ID wie eine frühere Zeile",
-      "duplicate_existing": "Schon in den Depotumsätzen — Treffer über Datum, Betrag, Menge (und Order-ID, wenn vorhanden)",
+      "duplicate_existing": "Schon in den Depotumsätzen: Treffer über Datum, Betrag, Menge (und Order-ID, wenn vorhanden)",
       "duplicate_manual": "Mögliche Übereinstimmung mit einem gebuchten Umsatz — vor dem Import prüfen, um Doppelzählung zu vermeiden",
       "suspicious_aum_holdings_drift": "Letztes Vermögen ({aum}) weicht um >5 % vom Positionswert ({holdings}) ab"
     }
@@ -10962,7 +10974,54 @@
     "screenshotDismiss": "Schließen",
     "helpInsteadAria": "Hilfe & Lernen öffnen",
     "replyRequested": "Ich möchte eine Antwort",
-    "noSecretsHint": "Bitte keine Kontonummern oder Passwörter eingeben."
+    "noSecretsHint": "Bitte keine Kontonummern oder Passwörter eingeben.",
+    "selfHostMail": {
+      "title": "Feedback an Westara senden",
+      "lead": "Dein Feedback geht über dein eigenes E-Mail-Programm raus. Über Server von Westara wird nichts gesendet. Hat dieses Gerät kein E-Mail-Programm, kopier den Text oder scanne den QR-Code mit deinem Handy.",
+      "warning": "Bitte gib keine Kontonummern, Beträge, Passwörter oder Daten anderer Personen an.",
+      "openMailApp": "E-Mail-Programm öffnen",
+      "copyText": "Text kopieren",
+      "showQr": "QR-Code anzeigen",
+      "hideQr": "QR-Code ausblenden",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren hat nicht geklappt. Markier den Text in der Vorschau und kopier ihn selbst.",
+      "noMailAppHelp": "Kein E-Mail-Programm auf diesem Gerät? Tipp auf „Text kopieren“. Schreib dann auf einem beliebigen Gerät eine Mail an {email} und füg den Text ein. Oder tipp auf „QR-Code anzeigen“ und scanne ihn mit der Kamera deines Handys. Dein Handy öffnet die Mail, fertig zum Senden.",
+      "qrHint": "Scanne diesen QR-Code mit der Kamera deines Handys, um die Mail dort zu öffnen.",
+      "qrAlt": "QR-Code, der die Feedback-Mail an {email} öffnet",
+      "qrTooLong": "Diese Nachricht ist zu lang für einen QR-Code. Nutz stattdessen „Text kopieren“.",
+      "previewTitle": "Was in der Mail steht",
+      "previewLead": "Genau das steht in der Mail. Du schickst sie selbst aus deinem E-Mail-Programm und kannst sie dort vorher noch ändern.",
+      "previewTo": "An",
+      "previewSubject": "Betreff",
+      "previewBody": "Nachricht",
+      "senderNote": "Deine Mail kommt von deinem eigenen Mailkonto, wir sehen also die Adresse, von der du sendest. Wir nutzen sie nur, um dir zu antworten.",
+      "retention": "Mails an {email} bewahren wir 12 Monate nach unserer letzten Antwort auf.",
+      "privacyLink": "Datenschutzerklärung",
+      "imprintLink": "Impressum",
+      "mail": {
+        "subject": "Westara-Feedback (eigener Server): {topic}",
+        "contactSubject": "Westara-Kontakt (eigener Server): {topic}",
+        "labelTopic": "Thema",
+        "labelVersion": "Westara-Version",
+        "labelInstanceId": "Installations-ID",
+        "labelLanguage": "Sprache",
+        "reminder": "Bitte gib keine Kontonummern, Beträge, Passwörter oder Daten anderer Personen an."
+      },
+      "tip": {
+        "title": "Westara ein Trinkgeld geben",
+        "voluntary": "Freiwilliges Trinkgeld an die Westara GbR. Du bekommst dafür keine Gegenleistung, und Westara funktioniert mit und ohne Trinkgeld gleich.",
+        "noReceipt": "Das ist keine steuerlich absetzbare Spende, und wir stellen keine Spendenbescheinigung aus.",
+        "privacy": "Zahlungen mit Bitcoin BTC on-chain werden öffentlich in der Blockchain gespeichert und sind pseudonym. Lightning-Zahlungen sind nicht in gleicher Weise öffentlich sichtbar. Westara verknüpft dein Trinkgeld nicht mit deiner Identität.",
+        "recipient": "Empfänger: Westara GbR",
+        "lightningLabel": "Lightning",
+        "onchainLabel": "Bitcoin BTC on-chain",
+        "addressLabel": "{label}-Adresse",
+        "copyAddress": "{label}-Adresse kopieren",
+        "scanHint": "Mit deiner {label}-Wallet scannen",
+        "qrAlt": "QR-Code für das {label}-Trinkgeld",
+        "methodsAria": "Trinkgeld-Wege"
+      }
+    }
   },
   "aiChat": {
     "systemIntro": "Du bist Westara fragen. Antworte aus den Büchern des Mandanten mit Werkzeugen. Kurz und klar. Keine Finanzberatung.",

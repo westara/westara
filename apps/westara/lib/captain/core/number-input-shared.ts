@@ -1,7 +1,7 @@
 import {
   DEFAULT_CAPTAIN_LOCALE,
   formatLocaleForUiLocale,
-  numberFormatLocale,
+  inputNumberFormatLocale,
 } from "@/lib/i18n/config";
 
 const DEFAULT_INPUT_LOCALE = formatLocaleForUiLocale(DEFAULT_CAPTAIN_LOCALE);
@@ -214,7 +214,7 @@ export function formatNumberForGermanInput(
   const maxFractionDigits = options?.maxFractionDigits ?? 8;
   const minFractionDigits = options?.minFractionDigits ?? 0;
   const formatted = new Intl.NumberFormat(
-    numberFormatLocale(options?.formatLocale ?? DEFAULT_INPUT_LOCALE),
+    inputNumberFormatLocale(options?.formatLocale ?? DEFAULT_INPUT_LOCALE),
     {
       minimumFractionDigits: minFractionDigits,
       maximumFractionDigits: maxFractionDigits,

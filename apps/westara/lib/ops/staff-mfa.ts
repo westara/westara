@@ -2,6 +2,7 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 import { generateSecret, generateURI, verifySync } from "otplib";
+import { cache } from "react";
 
 import {
   decryptIntegrationSecret,
@@ -30,7 +31,7 @@ function verifyTotp(secret: string, token: string): boolean {
   return result.valid;
 }
 
-export async function getStaffMfaStatus(
+async function loadStaffMfaStatusFromDb(
   userId: string,
 ): Promise<StaffMfaStatus> {
   const row = await withServiceDb(async (db) =>
@@ -43,6 +44,17 @@ export async function getStaffMfaStatus(
 
   if (!row[0]) return "disabled";
   return row[0].enabledAt ? "enabled" : "pending";
+}
+
+const getStaffMfaStatusCached = cache(loadStaffMfaStatusFromDb);
+
+export async function getStaffMfaStatus(
+  userId: string,
+): Promise<StaffMfaStatus> {
+  if (process.env.NODE_ENV === "test" || process.env.VITEST === "true") {
+    return loadStaffMfaStatusFromDb(userId);
+  }
+  return getStaffMfaStatusCached(userId);
 }
 
 export async function isStaffMfaEnabled(userId: string): Promise<boolean> {

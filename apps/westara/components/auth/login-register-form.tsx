@@ -19,7 +19,7 @@ import {
 import { NotesConsentCheckbox } from "@/components/captain/notes-consent-checkbox";
 import { Input } from "@/components/ui/input";
 import { useAuthCopy } from "@/hooks/use-auth-copy";
-import { passwordRequirementsAllMet } from "@/lib/auth/password";
+import { passwordRequirementsAllMet } from "@/lib/auth/password-policy-shared";
 import { TURNSTILE_ACTIONS } from "@/lib/auth/turnstile-shared";
 
 type TurnstileApi = ReturnType<typeof useTurnstile>;

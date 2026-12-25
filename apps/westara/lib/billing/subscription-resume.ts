@@ -11,6 +11,10 @@ import {
 } from "@/lib/billing/subscription-cancel-shared";
 import { SubscriptionError } from "@/lib/billing/subscription-errors";
 import { syncFromSubscription } from "@/lib/billing/subscription-sync";
+import {
+  nextPaymentFromStripeSubscription,
+  type SaasNextPayment,
+} from "@/lib/billing/subscriptions-shared";
 import { getPrimaryHouseholdForUser } from "@/lib/entitlements/household";
 import { logger } from "@/lib/logger";
 
@@ -22,7 +26,11 @@ import { logger } from "@/lib/logger";
 export async function loadLiveSubscriptionCancelState(
   subscriptionId: string,
 ): Promise<
-  (SubscriptionCancelState & { interval: "month" | "year" | null }) | null
+  | (SubscriptionCancelState & {
+      interval: "month" | "year" | null;
+      nextPayment: SaasNextPayment | null;
+    })
+  | null
 > {
   await resolveStripeAccountMode();
   try {
@@ -33,6 +41,7 @@ export async function loadLiveSubscriptionCancelState(
       ...resolveSubscriptionCancelState(subscription),
       interval:
         interval === "year" ? "year" : interval === "month" ? "month" : null,
+      nextPayment: nextPaymentFromStripeSubscription(subscription),
     };
   } catch (error) {
     logger.warn("stripe.subscription.cancel_state_failed", {

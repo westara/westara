@@ -146,7 +146,7 @@ describe("FirstNetWorthProgressCard", () => {
       "/bridge/wealth",
     );
     expect(host.querySelector("button")).toBeNull();
-    expect(host.textContent).toContain("4.212,88");
+    expect(host.textContent).toContain("4,212.88");
     expect(host.querySelector("[data-phase='line']")).not.toBeNull();
 
     act(() => writeBridgeWealthAmountsHidden(true));

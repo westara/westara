@@ -48,12 +48,18 @@ function resolveInstrumentNames(
   instrumentRows: { symbol: string; name: string | null }[],
   txNames: Map<string, string | null>,
 ): Map<string, string | null> {
+  const instrumentNameBySymbol = new Map<string, string>();
+  for (const row of instrumentRows) {
+    const key = row.symbol.toUpperCase();
+    const trimmed = row.name?.trim();
+    if (trimmed && !instrumentNameBySymbol.has(key)) {
+      instrumentNameBySymbol.set(key, trimmed);
+    }
+  }
   const names = new Map<string, string | null>();
   for (const symbol of symbols) {
     const upper = symbol.toUpperCase();
-    const instrument = instrumentRows
-      .find((row) => row.symbol.toUpperCase() === upper)
-      ?.name?.trim();
+    const instrument = instrumentNameBySymbol.get(upper);
     const txName = txNames.get(upper)?.trim();
     names.set(upper, instrument || txName || null);
   }

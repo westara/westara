@@ -275,11 +275,57 @@ export async function loadFleetRowsFromDbForUserIds(
       .where(ledgerUserIdPredicate(holdings.userId, userIds))
       .orderBy(desc(holdings.marketValue));
 
-    const instruments = await getUserInstrumentsBySymbolsForUserIds(
-      db,
-      userIds,
-      holdingRows.map((row) => row.symbol),
-    );
+    const holdingSymbols = [
+      ...new Set(holdingRows.map((row) => row.symbol.trim().toUpperCase())),
+    ];
+    const holdingAccountIds = [
+      ...new Set(holdingRows.map((row) => row.accountId)),
+    ];
+
+    const [instruments, obHashRows, watchRows, etoroRows] = await Promise.all([
+      getUserInstrumentsBySymbolsForUserIds(
+        db,
+        userIds,
+        holdingRows.map((row) => row.symbol),
+      ),
+      holdingSymbols.length > 0
+        ? db
+            .select({
+              symbol: transactions.symbol,
+              accountId: transactions.accountId,
+              importHash: transactions.importHash,
+            })
+            .from(transactions)
+            .where(
+              and(
+                ledgerUserIdPredicate(transactions.userId, userIds),
+                inArray(transactions.symbol, holdingSymbols),
+                sql`${transactions.importHash} like 'ob:%'`,
+              ),
+            )
+        : Promise.resolve([]),
+      db
+        .select({ accountId: btcWatchConnections.accountId })
+        .from(btcWatchConnections)
+        .where(
+          and(
+            ledgerUserIdPredicate(btcWatchConnections.userId, userIds),
+            inArray(btcWatchConnections.status, ["active", "error"]),
+          ),
+        ),
+      holdingAccountIds.length > 0
+        ? db
+            .select({ accountId: etoroConnectConnections.accountId })
+            .from(etoroConnectConnections)
+            .where(
+              and(
+                ledgerUserIdPredicate(etoroConnectConnections.userId, userIds),
+                inArray(etoroConnectConnections.accountId, holdingAccountIds),
+                eq(etoroConnectConnections.status, "active"),
+              ),
+            )
+        : Promise.resolve([]),
+    ]);
 
     const priceLookupRefs = holdingRows.map((row) => ({
       symbol: row.symbol,
@@ -314,26 +360,8 @@ export async function loadFleetRowsFromDbForUserIds(
       holdingRows.map((row) => [row.accountId, row.accountName]),
     );
 
-    const holdingSymbols = [
-      ...new Set(holdingRows.map((row) => row.symbol.trim().toUpperCase())),
-    ];
     const obHashHintsByPosition = new Map<string, Set<string>>();
-    if (holdingSymbols.length > 0) {
-      const obHashRows = await db
-        .select({
-          symbol: transactions.symbol,
-          accountId: transactions.accountId,
-          importHash: transactions.importHash,
-        })
-        .from(transactions)
-        .where(
-          and(
-            ledgerUserIdPredicate(transactions.userId, userIds),
-            inArray(transactions.symbol, holdingSymbols),
-            sql`${transactions.importHash} like 'ob:%'`,
-          ),
-        );
-
+    if (obHashRows.length > 0) {
       const holdingAccountByPosition = new Set(
         holdingRows.map((row) => fleetPositionKey(row.accountId, row.symbol)),
       );
@@ -356,34 +384,7 @@ export async function loadFleetRowsFromDbForUserIds(
       }
     }
 
-    // Live links only — exclude disconnected leftovers if any exist.
-    const watchRows = await db
-      .select({ accountId: btcWatchConnections.accountId })
-      .from(btcWatchConnections)
-      .where(
-        and(
-          ledgerUserIdPredicate(btcWatchConnections.userId, userIds),
-          inArray(btcWatchConnections.status, ["active", "error"]),
-        ),
-      );
     const btcWatchAccountIds = new Set(watchRows.map((row) => row.accountId));
-
-    // Connect does not rename the depot, so the eToro label alone misses it.
-    const holdingAccountIds = [
-      ...new Set(holdingRows.map((row) => row.accountId)),
-    ];
-    const etoroRows = holdingAccountIds.length
-      ? await db
-          .select({ accountId: etoroConnectConnections.accountId })
-          .from(etoroConnectConnections)
-          .where(
-            and(
-              ledgerUserIdPredicate(etoroConnectConnections.userId, userIds),
-              inArray(etoroConnectConnections.accountId, holdingAccountIds),
-              eq(etoroConnectConnections.status, "active"),
-            ),
-          )
-      : [];
     const etoroConnectedAccountIds = new Set(
       etoroRows.map((row) => row.accountId),
     );

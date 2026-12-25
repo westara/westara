@@ -59,7 +59,7 @@ export function UmamiTracker({ websiteId, dataDomains }: UmamiTrackerProps) {
 
   return (
     <Script
-      id="umami"
+      id="westara-umami"
       src={UMAMI_STATS_SCRIPT_URL}
       strategy="afterInteractive"
       defer

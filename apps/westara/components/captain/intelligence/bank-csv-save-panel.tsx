@@ -13,7 +13,10 @@ import {
   bankCsvSaveOptionsAreDefault,
   presentBankCsvImpact,
 } from "@/lib/captain/ai/bank-csv-import-ui-shared";
-import { formatBankImportStatementAmount } from "@/lib/captain/budget/bank-import-auto-stichtag-shared";
+import {
+  formatBankImportSignedDifference,
+  formatBankImportStatementAmount,
+} from "@/lib/captain/budget/bank-import-auto-stichtag-shared";
 import { bankImportFleetCashReasonCopyKey } from "@/lib/captain/budget/bank-import-fleet-cash-shared";
 import {
   bankImportCreateFromFileTitleNeedsLast4,
@@ -539,7 +542,7 @@ export function BankCsvSaveOptionsPanel({ imp }: BankCsvSavePieceProps) {
                 className="mt-0.5 captain-type-meta tabular-nums text-muted-foreground"
                 data-testid="bank-import-fleet-cash-change"
               >
-                {copy.saveSection.fleetCashChange(
+                {`${copy.saveSection.fleetCashChange(
                   formatBankImportStatementAmount(
                     imp.fleetCashChange.currentBalance,
                     imp.formatLocale,
@@ -549,7 +552,10 @@ export function BankCsvSaveOptionsPanel({ imp }: BankCsvSavePieceProps) {
                     imp.formatLocale,
                   ),
                   formatDate(imp.fleetCashChange.nextAsOf, imp.formatLocale),
-                )}
+                )} · ${formatBankImportSignedDifference(
+                  imp.fleetCashChange.difference,
+                  imp.formatLocale,
+                )}`}
               </p>
             ) : null}
             {!imp.updateFleetCash ? (

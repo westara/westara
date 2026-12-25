@@ -19,9 +19,7 @@ import {
   type CashDepositItem,
   cashDepositItems,
 } from "@/lib/captain/budget/budget-cash-deposit-shared";
-import { assertPortemonnaieBalance } from "@/lib/captain/budget/budget-cash-floor";
 import { linkedAccountIds } from "@/lib/captain/budget/budget-cash-linked-accounts";
-import { canWriteCashWalletAccount } from "@/lib/captain/budget/budget-cash-members-shared";
 import {
   type CashDoneSplit,
   cashDoneSplits,
@@ -47,7 +45,6 @@ import {
   CASH_WITHDRAWAL_LOGBOOK_REF_PREFIX,
   cashWithdrawalClusterNeedle,
   isCashWithdrawalSplitSource,
-  isEligibleCashTinAccount,
 } from "@/lib/captain/budget/budget-cash-withdrawal-shared";
 import { BUDGET_ACCOUNT_TRANSFER_CATEGORY } from "@/lib/captain/budget/budget-categories-shared";
 import { createBudgetRule } from "@/lib/captain/budget/budget-rules";
@@ -73,6 +70,11 @@ import {
 } from "@/lib/household/ledger-scope";
 import type { HouseholdPersonFilter } from "@/lib/household/ledger-scope-shared";
 import { productMessagesForLocale } from "@/lib/i18n/product-messages-shared";
+
+export {
+  assertCashWalletWriteAllowed,
+  promoteCashAccountToPortemonnaie,
+} from "@/lib/captain/budget/budget-cash-wallet-portemonnaie";
 
 /** Suggestions look back further than the card. */
 const CASH_SUGGESTION_LOOKBACK_DAYS = 365;
@@ -153,42 +155,6 @@ async function walletBalances(
   return loadCashWalletBalances(db, userIds, walletIds);
 }
 
-/**
- * Portemonnaie writes need an explicit same-household ?person= pick when the
- * wallet is not the actor's. Outside the household → 403.
- */
-export async function assertCashWalletWriteAllowed(
-  db: CaptainDb,
-  input: {
-    actorUserId: string;
-    personFilter: HouseholdPersonFilter;
-    memberUserIds: readonly string[];
-    accountId: string | null | undefined;
-  },
-): Promise<void> {
-  if (!input.accountId) return;
-  const [row] = await db
-    .select({
-      userId: accounts.userId,
-      isPortemonnaie: accounts.isPortemonnaie,
-    })
-    .from(accounts)
-    .where(eq(accounts.id, input.accountId))
-    .limit(1);
-  if (!row) return;
-  if (
-    !canWriteCashWalletAccount({
-      actorUserId: input.actorUserId,
-      accountUserId: row.userId,
-      isPortemonnaie: row.isPortemonnaie,
-      personFilter: input.personFilter,
-      householdMemberUserIds: input.memberUserIds,
-    })
-  ) {
-    throw new DomainError("CASH_WALLET_OWN_ONLY", { httpStatus: 403 });
-  }
-}
-
 /** Übersicht Bargeld card. Household + member scoped (B3). */
 export async function loadCashOverview(
   actorUserId: string,
@@ -218,11 +184,16 @@ export async function loadCashOverview(
         !walletIds.includes(row.id),
     );
     const bankLinked = new Set<string>();
-    for (const userId of userIds) {
-      const ids = accountRows
-        .filter((row) => row.userId === userId)
-        .map((row) => row.id);
-      for (const id of await linkedAccountIds(db, userId, ids)) {
+    const linkedSets = await Promise.all(
+      userIds.map((userId) => {
+        const ids = accountRows
+          .filter((row) => row.userId === userId)
+          .map((row) => row.id);
+        return linkedAccountIds(db, userId, ids);
+      }),
+    );
+    for (const set of linkedSets) {
+      for (const id of set) {
         bankLinked.add(id);
       }
     }
@@ -544,65 +515,6 @@ export function cashWalletDefaultName(
     .replace("{ownerLabel}", ownerLabel ?? "")
     .trim()
     .slice(0, 80);
-}
-
-/**
- * Turn one manual EUR Bargeld account into this member's Portemonnaie.
- * Refuses a Giro/savings/card title, open banking, and a second EUR wallet.
- */
-export async function promoteCashAccountToPortemonnaie(
-  actorUserId: string,
-  accountId: string,
-  personFilter: HouseholdPersonFilter = { kind: "me" },
-): Promise<void> {
-  const ledger = await resolveHouseholdLedgerScope(actorUserId, personFilter);
-  const userId = assertLedgerWriteUserId(ledger);
-  await withHouseholdLedgerWrite(ledger, async (db) => {
-    const [row] = await db
-      .select({
-        id: accounts.id,
-        userId: accounts.userId,
-        name: accounts.name,
-        accountType: accounts.accountType,
-        isActive: accounts.isActive,
-        connectionStatus: accounts.connectionStatus,
-        nativeCurrency: accounts.nativeCurrency,
-        isPortemonnaie: accounts.isPortemonnaie,
-      })
-      .from(accounts)
-      .where(and(eq(accounts.id, accountId), eq(accounts.userId, userId)))
-      .limit(1);
-    if (!row) throw new DomainError("NOT_FOUND", { httpStatus: 404 });
-    if (row.isPortemonnaie) return;
-    const linked = await linkedAccountIds(db, userId, [row.id]);
-    if (
-      !isEligibleCashTinAccount({ ...row, hasBankLink: linked.has(row.id) })
-    ) {
-      throw new DomainError("PORTEMONNAIE_NOT_CASH", { httpStatus: 409 });
-    }
-    const [other] = await db
-      .select({ id: accounts.id })
-      .from(accounts)
-      .where(
-        and(
-          eq(accounts.userId, userId),
-          eq(accounts.isPortemonnaie, true),
-          sql`upper(${accounts.nativeCurrency}) = 'EUR'`,
-          sql`${accounts.id} <> ${row.id}`,
-        ),
-      )
-      .limit(1);
-    if (other)
-      throw new DomainError("PORTEMONNAIE_EXISTS", { httpStatus: 409 });
-    const balance =
-      (await loadCashWalletBalances(db, [userId], [row.id])).get(row.id) ?? 0;
-    assertPortemonnaieBalance(balance);
-    await db
-      .update(accounts)
-      .set({ isPortemonnaie: true })
-      .where(and(eq(accounts.id, row.id), eq(accounts.userId, userId)));
-    await refreshWalletHoldingWithDb(db, userId, row.id);
-  });
 }
 
 /**

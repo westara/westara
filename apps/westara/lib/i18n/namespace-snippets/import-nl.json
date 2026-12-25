@@ -97,7 +97,8 @@
       }
     },
     "api": {
-      "staleAsOf": "Voor deze rekening is al een nieuwer kassaldo opgeslagen. Bevestig om het te overschrijven met deze oudere datum."
+      "staleAsOf": "Voor deze rekening is al een nieuwer kassaldo opgeslagen. Bevestig om het te overschrijven met deze oudere datum.",
+      "ibanNotMatched": "De IBAN van dit afschrift komt niet overeen met de IBAN die bij deze rekening is opgeslagen, dus het saldo is niet gewijzigd."
     },
     "cash": {
       "staleConfirm": "Voor deze rekening is al een nieuwer kassaldo opgeslagen. Bevestig om het te overschrijven met deze oudere datum.",

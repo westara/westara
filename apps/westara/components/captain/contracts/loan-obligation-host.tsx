@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import {
   type ReactNode,
@@ -12,9 +13,6 @@ import {
   useState,
 } from "react";
 
-import { AccountFormSheet } from "@/components/captain/accounts/account-form-sheet";
-import { BudgetRuleFormSheet } from "@/components/captain/budget/budget-rule-form-sheet";
-import { BudgetContractsFormSheet } from "@/components/captain/contracts/budget-contracts-form-sheet";
 import {
   type LoanObligationDraft,
   LoanObligationNavProvider,
@@ -42,6 +40,30 @@ import {
 } from "@/lib/captain/contracts/loan-obligation-links-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import type { HouseholdContractPatchInput } from "@/lib/validations/contracts";
+
+const AccountFormSheet = dynamic(
+  () =>
+    import("@/components/captain/accounts/account-form-sheet").then(
+      (mod) => mod.AccountFormSheet,
+    ),
+  { ssr: false },
+);
+
+const BudgetRuleFormSheet = dynamic(
+  () =>
+    import("@/components/captain/budget/budget-rule-form-sheet").then(
+      (mod) => mod.BudgetRuleFormSheet,
+    ),
+  { ssr: false },
+);
+
+const BudgetContractsFormSheet = dynamic(
+  () =>
+    import("@/components/captain/contracts/budget-contracts-form-sheet").then(
+      (mod) => mod.BudgetContractsFormSheet,
+    ),
+  { ssr: false },
+);
 
 function omitContractStatus(
   input: HouseholdContractPatchInput & { displayName: string },

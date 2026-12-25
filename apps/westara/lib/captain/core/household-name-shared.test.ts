@@ -37,10 +37,10 @@ describe("resolveOnboardingHouseholdNamePrefill", () => {
   it("prefers the existing owned household name", () => {
     expect(
       resolveOnboardingHouseholdNamePrefill({
-        existingOwnedName: "  Olinka  ",
+        existingOwnedName: "  Sample Household  ",
         defaultHouseholdName: "Personal Household",
       }),
-    ).toBe("Olinka");
+    ).toBe("Sample Household");
   });
 
   it("falls back to the i18n default when no owned name", () => {

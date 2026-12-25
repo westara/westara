@@ -147,7 +147,8 @@ export async function POST(request: Request) {
     await assertCanWriteCaptainData(userId);
     const account = await createAccountSettings(
       userId,
-      body,
+      // Account form: one to four characters store last4 only.
+      { ...body, ibanEntry: "manual" },
       personFilterFromRequestUrl(request.url),
     );
     return NextResponse.json({ ok: true, account }, { status: 201 });

@@ -3192,7 +3192,8 @@
         "brokerHint": "Opcional — ajuda a manter claros os agregados com vários depósitos",
         "iban": "IBAN",
         "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
-        "ibanHint": "Opcional. Corresponde a CAMT e Open Banking. As listas mostram só os últimos quatro dígitos",
+        "ibanHint": "Opcional. Só é necessário para que as importações de extratos (CAMT) definam o saldo automaticamente. Deixe o campo vazio ou indique apenas os últimos quatro dígitos, e o IBAN completo não é guardado. Só são mostrados os últimos quatro dígitos.",
+        "ibanRemove": "Remover IBAN",
         "depotRef": "Número de depósito",
         "depotRefPlaceholder": "Número de depósito / conta (opcional)",
         "depotRefHint": "Ajuda a corresponder exportações do corretor quando tem mais do que um depósito",
@@ -3263,6 +3264,10 @@
         "confirm": "Eliminar conta",
         "confirmLinked": "Eliminar conta e registos"
       },
+      "ibanRemove": {
+        "title": "Remover o IBAN?",
+        "body": "O IBAN completo guardado é eliminado desta conta. As importações de extratos (CAMT) deixam de poder definir o saldo automaticamente."
+      },
       "toast": {
         "reassigned": "Conta removida · lançamentos movidos",
         "invalidName": "Introduza um nome de conta válido",
@@ -3270,6 +3275,7 @@
         "added": "Conta adicionada",
         "updated": "Conta atualizada",
         "removed": "Conta removida",
+        "ibanRemoved": "IBAN removido",
         "couldNotAdd": "Não foi possível adicionar a conta",
         "couldNotSave": "Não foi possível guardar",
         "couldNotDelete": "Não foi possível eliminar a conta",
@@ -4150,6 +4156,10 @@
         "fee": "Comissão",
         "tax": "Imposto",
         "netCash": "Liquidez líquida",
+        "netProceeds": "Valor líquido",
+        "netProceedsHint": "Da nota de liquidação do corretor. Preenche montante e preço.",
+        "netProceedsInvalid": "Introduza um valor líquido de 0 ou mais",
+        "netProceedsTooLow": "O valor líquido mais comissão e imposto deve ser superior a 0",
         "currency": "Moeda",
         "exchange": "Bolsa",
         "shares": "Ações",
@@ -4258,6 +4268,7 @@
         "splitQtySame": "As ações depois do split têm de ser diferentes das de antes",
         "quantityRequired": "Introduza uma quantidade maior do que zero",
         "invalidAmount": "Introduza um montante válido",
+        "invalidPrice": "Introduza um preço de 0 ou mais",
         "baseTotalRequired": "Introduza o total em {code}",
         "btcOpeningTotalRequired": "Introduza o montante pago para o custo de aquisição",
         "btcOpeningBaseCurrency": "Introduza os montantes em {code}"

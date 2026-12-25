@@ -51,7 +51,7 @@ import {
   isSetPasswordCallback,
   withForgotPasswordCallback,
 } from "@/lib/auth/forgot-password-shared";
-import { firstUnmetPasswordRequirement } from "@/lib/auth/password";
+import { firstUnmetPasswordRequirement } from "@/lib/auth/password-policy-shared";
 import { TURNSTILE_ACTIONS } from "@/lib/auth/turnstile-shared";
 import {
   parseSignupAttribution,

@@ -51,6 +51,34 @@ describe("POST /api/import/cash snapshot errors", () => {
     vi.clearAllMocks();
   });
 
+  it("passes requireFullIbanMatch only when the body sets it to true", async () => {
+    vi.mocked(applyCashBalanceSnapshot).mockResolvedValue({
+      accountId: BODY.accountId,
+      balanceEur: BODY.balanceEur,
+      asOfDate: BODY.asOfDate,
+      message: "ok",
+    } as Awaited<ReturnType<typeof applyCashBalanceSnapshot>>);
+    await POST(cashRequest({ ...BODY, requireFullIbanMatch: true }));
+    await POST(cashRequest({ ...BODY, requireFullIbanMatch: "yes" }));
+    await POST(cashRequest(BODY));
+    const flags = vi
+      .mocked(applyCashBalanceSnapshot)
+      .mock.calls.map(([, input]) => input.requireFullIbanMatch);
+    expect(flags).toEqual([true, false, false]);
+  });
+
+  it("maps ibanNotMatched to 422 with a localized message", async () => {
+    vi.mocked(applyCashBalanceSnapshot).mockRejectedValue(
+      new CashSnapshotError("ibanNotMatched"),
+    );
+    const response = await POST(
+      cashRequest({ ...BODY, requireFullIbanMatch: true }),
+    );
+    expect(response.status).toBe(422);
+    const json = (await response.json()) as { error: string };
+    expect(json.error).toContain("IBAN");
+  });
+
   it("maps staleAsOf to 409 with a machine code and a localized message", async () => {
     vi.mocked(applyCashBalanceSnapshot).mockRejectedValue(
       new CashSnapshotError("staleAsOf"),

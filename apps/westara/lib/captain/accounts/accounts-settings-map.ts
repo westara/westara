@@ -190,6 +190,10 @@ export function toSettingsRow(
     iban: null,
     // Same derivation as the reconcile accept on the server (S2-11).
     ibanLast4: storedAccountIbanLast4(row),
+    // `accounts.iban` only ever holds a full IBAN (legacy plaintext or
+    // `enc:book:v1:` ciphertext), so non-empty works on revealed and
+    // unrevealed rows alike. Last-4-only input lives in `ibanLast4`.
+    hasStoredFullIban: Boolean(row.iban?.trim()),
     institutionName: normalizeInstitutionName(row.institutionName),
     institutionLogoUrl: counts?.institutionLogoUrl ?? null,
     externalRef: row.externalAccountId ?? null,

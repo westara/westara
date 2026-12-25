@@ -1,8 +1,8 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
 import { useRef, useState } from "react";
-import QRCode from "react-qr-code";
 
 import {
   BudgetSheet,
@@ -38,6 +38,8 @@ import {
 } from "@/lib/auth/two-factor-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import { withBusy } from "@/lib/react/with-busy-shared";
+
+const QRCode = dynamic(() => import("react-qr-code"), { ssr: false });
 
 type TwoFactorSettingsProps = {
   initial: CaptainTwoFactorSettingsSnapshot;

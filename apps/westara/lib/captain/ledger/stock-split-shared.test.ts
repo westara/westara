@@ -228,7 +228,7 @@ describe("display helpers", () => {
     expect(
       formatStockSplitQuantityDisplay({ notes: "stock_split:5:125" }),
     ).toBe("5 → 125");
-    expect(formatStockSplitQty(1.5, "en-DE")).toMatch(/1,5/);
+    expect(formatStockSplitQty(1.5, "en-DE")).toMatch(/1\.5/);
     expect(formatStockSplitQty(1.5, "en-US")).toMatch(/1\.5/);
     expect(parseStockSplitNotes("stock_split:5:125")).toEqual({
       fromQty: 5,

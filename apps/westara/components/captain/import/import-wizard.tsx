@@ -744,7 +744,9 @@ export function ImportWizard(props: ImportWizardProps) {
             file?.name ?? job?.filename ?? copy.wizard.defaultWorkbookFilename
           }
           progress={
-            job?.progress ?? {
+            (job?.status === "completed"
+              ? { phase: "completed", step: "done", current: 1, total: 1 }
+              : job?.progress) ?? {
               phase: "importing",
               step: yearEndCommitting ? "year-end-aum" : "queue",
               current: 0,

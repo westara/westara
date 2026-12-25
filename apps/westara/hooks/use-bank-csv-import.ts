@@ -27,8 +27,16 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import type { BudgetIntelligenceResult } from "@/lib/captain/ai/ai-intelligence-shared";
 import type { BankTransactionPeriod } from "@/lib/captain/ai/bank-csv-shared";
 import type { BankImportModalSaveChrome } from "@/lib/captain/budget/budget-bank-import-shared";
-import { numberFormatLocale } from "@/lib/i18n/config";
+import { inputNumberFormatLocale } from "@/lib/i18n/config";
 import { useCaptainContracts } from "@/providers/captain-contracts-provider";
+
+/** Manual balance inputs accept European separators in every UI language. */
+export function bankBalancePlaceholder(formatLocale: string): string {
+  return new Intl.NumberFormat(inputNumberFormatLocale(formatLocale), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(0);
+}
 
 export type UseBankCsvImportOptions = {
   onOpenScenarios?: () => void;
@@ -59,11 +67,7 @@ export function useBankCsvImport({
   const formatLocale = useFormatLocale();
   const isMobile = useIsMobile();
   const balancePlaceholder = useMemo(
-    () =>
-      new Intl.NumberFormat(numberFormatLocale(formatLocale), {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(0),
+    () => bankBalancePlaceholder(formatLocale),
     [formatLocale],
   );
   const { contractsEnabled } = useCaptainContracts();

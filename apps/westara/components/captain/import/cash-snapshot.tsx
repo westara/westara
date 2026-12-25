@@ -303,7 +303,10 @@ export function CashSnapshot({
       </AlertDialog>
 
       {saved ? (
-        <p className="flex items-center gap-2 captain-type-meta text-emerald-600 dark:text-emerald-400">
+        <p
+          role="status"
+          className="flex items-center gap-2 captain-type-meta text-emerald-600 dark:text-emerald-400"
+        >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden />
           {copy.cash.savedMessage}
         </p>

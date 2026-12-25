@@ -1,14 +1,3 @@
-import helpDa from "@captain/marketing-shared/content/help-da.json";
-import helpDe from "@captain/marketing-shared/content/help-de.json";
-import helpEl from "@captain/marketing-shared/content/help-el.json";
-import helpEn from "@captain/marketing-shared/content/help-en.json";
-import helpEs from "@captain/marketing-shared/content/help-es.json";
-import helpFr from "@captain/marketing-shared/content/help-fr.json";
-import helpIt from "@captain/marketing-shared/content/help-it.json";
-import helpNl from "@captain/marketing-shared/content/help-nl.json";
-import helpPl from "@captain/marketing-shared/content/help-pl.json";
-import helpPt from "@captain/marketing-shared/content/help-pt.json";
-import helpRu from "@captain/marketing-shared/content/help-ru.json";
 import { getRequestConfig } from "next-intl/server";
 
 import { isFullProductUiLocale } from "@/lib/i18n/app-request-locale-shared";
@@ -18,19 +7,43 @@ import { deepMergeMessages } from "@/lib/i18n/deep-merge-messages-shared";
 import { productMessagesForLocale } from "@/lib/i18n/product-messages-shared";
 import { resolveRequestAppLocale } from "@/lib/i18n/resolve-locale";
 
-/** Static imports so Help catalog invalidates when the JSON changes. */
-function loadHelpContent(locale: CaptainLocale) {
-  if (locale === "de") return helpDe;
-  if (locale === "es") return helpEs;
-  if (locale === "fr") return helpFr;
-  if (locale === "it") return helpIt;
-  if (locale === "pt") return helpPt;
-  if (locale === "nl") return helpNl;
-  if (locale === "da") return helpDa;
-  if (locale === "pl") return helpPl;
-  if (locale === "ru") return helpRu;
-  if (locale === "el") return helpEl;
-  return helpEn;
+/** Per-locale dynamic import so cold serverless boots don't parse all 11 (~3.7 MB) catalogs. */
+async function loadHelpContent(locale: CaptainLocale) {
+  switch (locale) {
+    case "de":
+      return (await import("@captain/marketing-shared/content/help-de.json"))
+        .default;
+    case "es":
+      return (await import("@captain/marketing-shared/content/help-es.json"))
+        .default;
+    case "fr":
+      return (await import("@captain/marketing-shared/content/help-fr.json"))
+        .default;
+    case "it":
+      return (await import("@captain/marketing-shared/content/help-it.json"))
+        .default;
+    case "pt":
+      return (await import("@captain/marketing-shared/content/help-pt.json"))
+        .default;
+    case "nl":
+      return (await import("@captain/marketing-shared/content/help-nl.json"))
+        .default;
+    case "da":
+      return (await import("@captain/marketing-shared/content/help-da.json"))
+        .default;
+    case "pl":
+      return (await import("@captain/marketing-shared/content/help-pl.json"))
+        .default;
+    case "ru":
+      return (await import("@captain/marketing-shared/content/help-ru.json"))
+        .default;
+    case "el":
+      return (await import("@captain/marketing-shared/content/help-el.json"))
+        .default;
+    default:
+      return (await import("@captain/marketing-shared/content/help-en.json"))
+        .default;
+  }
 }
 
 export default getRequestConfig(async () => {
@@ -39,8 +52,7 @@ export default getRequestConfig(async () => {
   const baseLocale: CaptainLocale = isFullProductUiLocale(locale)
     ? locale
     : "en";
-  // Static catalog (same as Help) so Turbopack invalidates when JSON changes.
-  const helpContent = loadHelpContent(baseLocale);
+  const helpContent = await loadHelpContent(baseLocale);
 
   let messages: Record<string, unknown> = {
     ...(productMessagesForLocale(baseLocale) as Record<string, unknown>),

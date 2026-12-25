@@ -47,6 +47,53 @@
       "imageReadFailed": "Bild konnte nicht gelesen werden",
       "imageCompressFailed": "Bild konnte nicht vorbereitet werden",
       "imageEmpty": "Kein Bild gefunden"
+    },
+    "selfHostMail": {
+      "title": "Feedback an Westara senden",
+      "lead": "Dein Feedback geht über dein eigenes E-Mail-Programm raus. Über Server von Westara wird nichts gesendet. Hat dieses Gerät kein E-Mail-Programm, kopier den Text oder scanne den QR-Code mit deinem Handy.",
+      "warning": "Bitte gib keine Kontonummern, Beträge, Passwörter oder Daten anderer Personen an.",
+      "openMailApp": "E-Mail-Programm öffnen",
+      "copyText": "Text kopieren",
+      "showQr": "QR-Code anzeigen",
+      "hideQr": "QR-Code ausblenden",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren hat nicht geklappt. Markier den Text in der Vorschau und kopier ihn selbst.",
+      "noMailAppHelp": "Kein E-Mail-Programm auf diesem Gerät? Tipp auf „Text kopieren“. Schreib dann auf einem beliebigen Gerät eine Mail an {email} und füg den Text ein. Oder tipp auf „QR-Code anzeigen“ und scanne ihn mit der Kamera deines Handys. Dein Handy öffnet die Mail, fertig zum Senden.",
+      "qrHint": "Scanne diesen QR-Code mit der Kamera deines Handys, um die Mail dort zu öffnen.",
+      "qrAlt": "QR-Code, der die Feedback-Mail an {email} öffnet",
+      "qrTooLong": "Diese Nachricht ist zu lang für einen QR-Code. Nutz stattdessen „Text kopieren“.",
+      "previewTitle": "Was in der Mail steht",
+      "previewLead": "Genau das steht in der Mail. Du schickst sie selbst aus deinem E-Mail-Programm und kannst sie dort vorher noch ändern.",
+      "previewTo": "An",
+      "previewSubject": "Betreff",
+      "previewBody": "Nachricht",
+      "senderNote": "Deine Mail kommt von deinem eigenen Mailkonto, wir sehen also die Adresse, von der du sendest. Wir nutzen sie nur, um dir zu antworten.",
+      "retention": "Mails an {email} bewahren wir 12 Monate nach unserer letzten Antwort auf.",
+      "privacyLink": "Datenschutzerklärung",
+      "imprintLink": "Impressum",
+      "mail": {
+        "subject": "Westara-Feedback (eigener Server): {topic}",
+        "contactSubject": "Westara-Kontakt (eigener Server): {topic}",
+        "labelTopic": "Thema",
+        "labelVersion": "Westara-Version",
+        "labelInstanceId": "Installations-ID",
+        "labelLanguage": "Sprache",
+        "reminder": "Bitte gib keine Kontonummern, Beträge, Passwörter oder Daten anderer Personen an."
+      },
+      "tip": {
+        "title": "Westara ein Trinkgeld geben",
+        "voluntary": "Freiwilliges Trinkgeld an die Westara GbR. Du bekommst dafür keine Gegenleistung, und Westara funktioniert mit und ohne Trinkgeld gleich.",
+        "noReceipt": "Das ist keine steuerlich absetzbare Spende, und wir stellen keine Spendenbescheinigung aus.",
+        "privacy": "Zahlungen mit Bitcoin BTC on-chain werden öffentlich in der Blockchain gespeichert und sind pseudonym. Lightning-Zahlungen sind nicht in gleicher Weise öffentlich sichtbar. Westara verknüpft dein Trinkgeld nicht mit deiner Identität.",
+        "recipient": "Empfänger: Westara GbR",
+        "lightningLabel": "Lightning",
+        "onchainLabel": "Bitcoin BTC on-chain",
+        "addressLabel": "{label}-Adresse",
+        "copyAddress": "{label}-Adresse kopieren",
+        "scanHint": "Mit deiner {label}-Wallet scannen",
+        "qrAlt": "QR-Code für das {label}-Trinkgeld",
+        "methodsAria": "Trinkgeld-Wege"
+      }
     }
   }
 }

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   mcpBookingDateClause,
   mcpBookingNewestFirstOrder,
+  mcpHouseholdAccountVisible,
   mcpVisibleBookingClause,
   selectMcpHouseholdBookings,
 } from "@/lib/captain/mcp/mcp-data-filters";
@@ -131,6 +132,7 @@ describe("list_transactions household window", () => {
     expect(page.map((booking) => booking.id)).toEqual([
       "end",
       "joint",
+      "labeled",
       "manual",
       "old",
     ]);
@@ -184,14 +186,7 @@ describe("list_transactions household window", () => {
     expect(bookings.sql).toContain('FROM "accounts"');
     expect(bookings.sql).not.toMatch(/FROM "transactions"/);
     expect(bookings.params).toEqual(
-      expect.arrayContaining([
-        "marco",
-        "ada",
-        "unassigned",
-        "mine",
-        "joint",
-        "hh-alpha",
-      ]),
+      expect.arrayContaining(["marco", "ada", "hh-alpha"]),
     );
     expect(bookings.params).not.toContain("partner");
     expect(bookings.sql).not.toContain("connection_status");
@@ -201,5 +196,104 @@ describe("list_transactions household window", () => {
       .map((part) => dialect.sqlToQuery(part).sql)
       .join(", ");
     expect(order.startsWith('"budget_transactions"."date" desc')).toBe(true);
+  });
+});
+
+describe("MCP scope: members without own login (card 353804036)", () => {
+  const account = (
+    id: string,
+    userId: string,
+    attribution: string,
+    householdId: string | null = "hh-alpha",
+  ) => ({ id, userId, householdId, attribution });
+
+  it("shows the owner an account in their own book labelled partner for a no-login member", () => {
+    for (const attribution of ["partner", "mine", "unassigned", "joint"]) {
+      expect(
+        mcpHouseholdAccountVisible(
+          account("og-depot", "marco", attribution),
+          scope,
+        ),
+      ).toBe(true);
+    }
+  });
+
+  it("shows bookings on the owner's partner-labelled account", () => {
+    const page = selectMcpHouseholdBookings(
+      [row("og-cash", "2026-10-20", "marco", "marco-partner")],
+      accounts,
+      scope,
+    );
+    expect(page.map((booking) => booking.id)).toEqual(["og-cash"]);
+  });
+
+  it("still hides another member with their own login: private, partner and unassigned", () => {
+    for (const id of [
+      "ada-private",
+      "ada-private-linked",
+      "ada-cash",
+      "ada-linked",
+    ]) {
+      const target = accounts.find((row) => row.id === id);
+      if (!target) throw new Error(`missing ${id}`);
+      expect(mcpHouseholdAccountVisible(target, scope)).toBe(false);
+    }
+    const page = selectMcpHouseholdBookings(
+      [
+        row("private", "2026-10-21", "ada", "ada-private"),
+        row("ada-cash", "2026-10-17", "ada", "ada-cash"),
+      ],
+      accounts,
+      scope,
+    );
+    expect(page).toEqual([]);
+  });
+
+  it("still shows another login member's joint account", () => {
+    const joint = accounts.find((row) => row.id === "ada-joint");
+    if (!joint) throw new Error("missing ada-joint");
+    expect(mcpHouseholdAccountVisible(joint, scope)).toBe(true);
+  });
+
+  it("keeps a login member's view to their own book plus joint accounts", () => {
+    const adaScope = { ...scope, actorUserId: "ada" };
+    expect(
+      mcpHouseholdAccountVisible(
+        account("ada-private", "ada", "partner"),
+        adaScope,
+      ),
+    ).toBe(true);
+    expect(
+      mcpHouseholdAccountVisible(
+        account("marco-giro", "marco", "mine"),
+        adaScope,
+      ),
+    ).toBe(false);
+    expect(
+      mcpHouseholdAccountVisible(
+        account("marco-partner", "marco", "partner"),
+        adaScope,
+      ),
+    ).toBe(false);
+  });
+
+  it("keeps accounts outside the household out, even on the actor's id", () => {
+    expect(
+      mcpHouseholdAccountVisible(
+        account("other-hh", "marco", "partner", "hh-beta"),
+        scope,
+      ),
+    ).toBe(false);
+    expect(
+      mcpHouseholdAccountVisible(account("stranger", "zoe", "joint"), scope),
+    ).toBe(false);
+  });
+
+  it("SQL read keeps own-book accounts of every label and other members only when joint", () => {
+    const bookings = dialect.sqlToQuery(mcpVisibleBookingClause(scope));
+    expect(bookings.sql).not.toMatch(/"attribution" in/i);
+    expect(bookings.sql).toMatch(
+      /"accounts"\."user_id" = \$\d+\s+OR "accounts"\."attribution" = 'joint'/,
+    );
   });
 });

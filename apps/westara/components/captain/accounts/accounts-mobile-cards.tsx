@@ -129,13 +129,18 @@ export function AccountsMobileCards({
       ? groupAccountsByBank(orderedRows, { locale: formatLocale })
       : null;
 
-  function statementGapLine(accountId: string): string | null {
-    const statement = statementByAccountId[accountId];
+  function statementGapLine(row: AccountSettingsRow): string | null {
+    const statement = statementByAccountId[row.id];
     if (!statement) return null;
     return buildAccountStatementGapLine(
       statement,
       formatLocale,
       copy.table.statementGapLine,
+      undefined,
+      {
+        asOfDate: row.cashOpeningAsOf,
+        updatedAt: row.cashOpeningUpdatedAt,
+      },
     );
   }
 
@@ -183,7 +188,7 @@ export function AccountsMobileCards({
                   row={row}
                   hideOwner
                   mixedSources={mixedSources}
-                  gapLine={statementGapLine(row.id)}
+                  gapLine={statementGapLine(row)}
                   isSaving={savingIds.has(row.id)}
                   formatLocale={formatLocale}
                   baseCurrency={baseCurrency}
@@ -248,7 +253,7 @@ export function AccountsMobileCards({
                     row={row}
                     hideOwner={false}
                     mixedSources={mixedSources}
-                    gapLine={statementGapLine(row.id)}
+                    gapLine={statementGapLine(row)}
                     isSaving={savingIds.has(row.id)}
                     formatLocale={formatLocale}
                     baseCurrency={baseCurrency}
@@ -281,7 +286,7 @@ export function AccountsMobileCards({
           row={row}
           hideOwner={false}
           mixedSources={mixedSources}
-          gapLine={statementGapLine(row.id)}
+          gapLine={statementGapLine(row)}
           isSaving={savingIds.has(row.id)}
           formatLocale={formatLocale}
           baseCurrency={baseCurrency}

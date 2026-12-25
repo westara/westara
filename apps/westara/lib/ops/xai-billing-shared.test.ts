@@ -20,8 +20,8 @@ import {
 
 describe("maskXaiTeamId", () => {
   it("masks long team ids", () => {
-    expect(maskXaiTeamId("65c1e471-205f-4566-9c5a-07198bcdf4ce")).toBe(
-      "65c1e471…f4ce",
+    expect(maskXaiTeamId("11111111-2222-4333-8444-555555555555")).toBe(
+      "11111111…5555",
     );
   });
 

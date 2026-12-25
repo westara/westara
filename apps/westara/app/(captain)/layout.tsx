@@ -141,6 +141,8 @@ async function CaptainLayoutContent({
     if (parkedEntry) redirect(parkedEntry);
   }
 
+  const showWhatsNew = Boolean(userId) && !onboarding?.requiresOnboarding;
+
   // Soft-fail non-critical shell data so a Neon blip / cache revalidation
   // ErrorEvent cannot take down every captain page with the generic boundary.
   const [
@@ -153,6 +155,9 @@ async function CaptainLayoutContent({
     householdChrome,
     ibkrConnectOffered,
     demoHousehold,
+    whatsNewRelease,
+    portemonnaieNavEnabled,
+    cookieStore,
   ] = userId
     ? await Promise.all([
         getUserShellSettings(userId).catch((error) => {
@@ -187,8 +192,34 @@ async function CaptainLayoutContent({
           console.error("[captain-layout] demo household", error);
           return false;
         }),
+        showWhatsNew
+          ? getLocale()
+              .then((locale) => loadWhatsNewRelease(userId, locale))
+              .catch((error) => {
+                console.error("[captain-layout] whats new", error);
+                return null;
+              })
+          : Promise.resolve(null),
+        actorHasPortemonnaieAccount(userId).catch((error) => {
+          console.error("[captain-layout] portemonnaie nav", error);
+          return false;
+        }),
+        cookies(),
       ])
-    : [null, null, null, false, [], [], null, false, false];
+    : [
+        null,
+        null,
+        null,
+        false,
+        [],
+        [],
+        null,
+        false,
+        false,
+        null,
+        false,
+        await cookies(),
+      ];
 
   // Ops console is SaaS-only and off unless OPS_ENABLED; Radar coming-soon
   // preview follows staff in any mode.
@@ -199,16 +230,6 @@ async function CaptainLayoutContent({
     entitlements,
   });
 
-  const showWhatsNew = Boolean(userId) && !onboarding?.requiresOnboarding;
-  const whatsNewRelease =
-    showWhatsNew && userId
-      ? await loadWhatsNewRelease(userId, await getLocale()).catch((error) => {
-          console.error("[captain-layout] whats new", error);
-          return null;
-        })
-      : null;
-
-  const cookieStore = await cookies();
   const sidebarCookie = cookieStore.get(
     CAPTAIN_SIDEBAR_COLLAPSED_COOKIE,
   )?.value;
@@ -247,7 +268,7 @@ async function CaptainLayoutContent({
                 ? hasFeatureAccess(entitlements, "household_contracts")
                 : !isSaaS(),
             })}
-            portemonnaieNavEnabled={await actorHasPortemonnaieAccount(userId)}
+            portemonnaieNavEnabled={portemonnaieNavEnabled}
             actualsSplitEnabled={parseActualsSplitEnabled(
               process.env.ACTUALS_SPLIT_ENABLED,
             )}

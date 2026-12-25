@@ -20,6 +20,21 @@ export type ResetPasswordCommand =
     }
   | { kind: "error"; message: string };
 
+/**
+ * `--list` query (StartOS "List Accounts"). The users table has no
+ * created_at column, so order by email. Keep in sync with the users schema.
+ */
+export const LIST_ACCOUNTS_SQL = `
+  SELECT u.email,
+         u.name,
+         EXISTS (
+           SELECT 1 FROM captain_totp t
+           WHERE t.user_id = u.id AND t.enabled_at IS NOT NULL
+         ) AS two_factor_enabled
+  FROM users u
+  ORDER BY lower(u.email) ASC
+`;
+
 const PASSWORD_ALPHABET =
   "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 

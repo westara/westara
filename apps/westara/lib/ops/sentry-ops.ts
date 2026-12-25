@@ -52,6 +52,7 @@ async function fetchRecentUnresolvedIssues(input: {
       },
       // Ops panel refresh — avoid caching stale open issues forever
       cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) {
       const text = await res.text().catch(() => "");

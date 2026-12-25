@@ -21,7 +21,7 @@
     "/": {
       "en": {
         "url": "https://www.westara.io",
-        "description": "Westara Software is German cloud software for household finances and net worth. Your household’s accounts and portfolio in one number. Plus your budget. Read, do not transfer.",
+        "description": "Westara Software is cloud software for household finances and net worth. Your household’s accounts and portfolio in one number. Plus your budget. Read, do not transfer.",
         "chars": 175,
         "current": "One view of your wealth instead of a mess of banks, brokers and spreadsheets. Accounts, spending and your financial life – private, in one place.",
         "current_chars": 145,
@@ -29,7 +29,7 @@
       },
       "de": {
         "url": "https://www.westara.io/de",
-        "description": "Westara Software ist eine deutsche Cloud-Software für private Haushaltsfinanzen. Konten und Depot deines Haushalts in einer Zahl, in deiner gewählten Basiswährung. Dazu dein Budget. Lesen, nicht überweisen.",
+        "description": "Westara Software ist eine Cloud-Software für private Haushaltsfinanzen. Konten und Depot deines Haushalts in einer Zahl, in deiner gewählten Basiswährung. Dazu dein Budget. Lesen, nicht überweisen.",
         "chars": 206,
         "current": "Ein Vermögensüberblick statt Bank-, Broker- und Tabellen-Chaos. Konten, Ausgaben und dein Finanzleben – privat an einem Ort.",
         "current_chars": 124,

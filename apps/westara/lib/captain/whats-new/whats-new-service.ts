@@ -30,16 +30,28 @@ export async function loadWhatsNewRelease(
   userId: string,
   locale: string,
 ): Promise<WhatsNewSheetModel | null> {
-  const snapshot = await withUserDb(userId, async (db) => {
-    const [profile] = await db
-      .select({ createdAt: profiles.createdAt })
-      .from(profiles)
-      .where(eq(profiles.id, userId))
-      .limit(1);
-    const dismissed = await db
-      .select({ releaseId: whatsNewDismissals.releaseId })
-      .from(whatsNewDismissals)
-      .where(eq(whatsNewDismissals.userId, userId));
+  return withUserDb(userId, async (db) => {
+    const [[profile], dismissed] = await Promise.all([
+      db
+        .select({ createdAt: profiles.createdAt })
+        .from(profiles)
+        .where(eq(profiles.id, userId))
+        .limit(1),
+      db
+        .select({ releaseId: whatsNewDismissals.releaseId })
+        .from(whatsNewDismissals)
+        .where(eq(whatsNewDismissals.userId, userId)),
+    ]);
+
+    if (!profile?.createdAt) return null;
+
+    const model = selectCurrentWhatsNewRelease(
+      locale,
+      profile.createdAt,
+      dismissed.map((row) => row.releaseId),
+    );
+    if (!model) return null;
+
     const votes = await db
       .select({
         releaseId: whatsNewVotes.releaseId,
@@ -49,33 +61,22 @@ export async function loadWhatsNewRelease(
       })
       .from(whatsNewVotes)
       .where(eq(whatsNewVotes.userId, userId));
+
+    const saved = new Map<string, WhatsNewSavedVote>();
+    for (const row of votes) {
+      if (row.releaseId !== model.releaseId) continue;
+      const value = asVoteValue(row.value);
+      if (!value) continue;
+      saved.set(row.updateId, { value, comment: row.comment });
+    }
     return {
-      createdAt: profile?.createdAt ?? null,
-      dismissedReleaseIds: dismissed.map((row) => row.releaseId),
-      votes,
+      ...model,
+      updates: model.updates.map((update) => ({
+        ...update,
+        saved: saved.get(update.id) ?? null,
+      })),
     };
   });
-  if (!snapshot.createdAt) return null;
-  const model = selectCurrentWhatsNewRelease(
-    locale,
-    snapshot.createdAt,
-    snapshot.dismissedReleaseIds,
-  );
-  if (!model) return null;
-  const saved = new Map<string, WhatsNewSavedVote>();
-  for (const row of snapshot.votes) {
-    if (row.releaseId !== model.releaseId) continue;
-    const value = asVoteValue(row.value);
-    if (!value) continue;
-    saved.set(row.updateId, { value, comment: row.comment });
-  }
-  return {
-    ...model,
-    updates: model.updates.map((update) => ({
-      ...update,
-      saved: saved.get(update.id) ?? null,
-    })),
-  };
 }
 
 /** Insert or update the one row for this captain, release, and bullet. */

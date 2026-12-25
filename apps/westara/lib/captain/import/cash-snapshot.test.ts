@@ -90,6 +90,12 @@ vi.mock("@/lib/logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }));
 
+/** Revealed `accounts.iban` of the locked row (household envelope is mocked). */
+let storedIban: string | null = null;
+vi.mock("@/lib/captain/accounts/accounts-iban-match", () => ({
+  revealStoredAccountIban: vi.fn(async () => storedIban),
+}));
+
 /** Account name per test (default a Giro). */
 let accountName = "SYNTH Giro";
 
@@ -133,6 +139,7 @@ import {
 import { applyCashBalanceSnapshot } from "@/lib/captain/import/cash-snapshot";
 import { CashSnapshotError } from "@/lib/captain/import/cash-snapshot-errors-shared";
 import { formatImportCashOpeningPreviousForLocale } from "@/lib/captain/import/import-copy-server";
+import { logger } from "@/lib/logger";
 
 const PRIOR = {
   id: "tx-prior",
@@ -205,6 +212,43 @@ describe("applyCashBalanceSnapshot stale guard (H1c)", () => {
       { locale: "de" },
     );
     expect(upsertOpeningBalanceTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("logs old balance, new closing and the difference (card 353242427)", async () => {
+    await applyCashBalanceSnapshot(
+      "user-synth",
+      {
+        accountId: "acct-synth",
+        balanceEur: 16.85,
+        asOfDate: "2023-09-30",
+        notesKind: "statement_closing",
+      },
+      { locale: "de" },
+    );
+    expect(logger.info).toHaveBeenCalledWith("cash_snapshot.applied", {
+      accountId: "acct-synth",
+      source: "statement_closing",
+      asOfDate: "2023-09-30",
+      balanceEur: 16.85,
+      previousAsOf: "2023-09-01",
+      previousBalanceEur: 20,
+      differenceEur: -3.15,
+      forced: false,
+    });
+  });
+
+  it("a refused older as-of logs no applied line", async () => {
+    await expect(
+      applyCashBalanceSnapshot(
+        "user-synth",
+        { accountId: "acct-synth", balanceEur: 16.85, asOfDate: "2023-08-01" },
+        { locale: "de" },
+      ),
+    ).rejects.toMatchObject({ code: "staleAsOf" });
+    expect(logger.info).not.toHaveBeenCalledWith(
+      "cash_snapshot.applied",
+      expect.anything(),
+    );
   });
 
   it("pin: first snapshot (no stored opening) → written, no previous note", async () => {
@@ -305,6 +349,80 @@ describe("applyCashBalanceSnapshot card statement guard (#392 S2-3)", () => {
   });
 });
 
+describe("applyCashBalanceSnapshot full-IBAN guard for the CLBD default (card 353242427)", () => {
+  /** Synthetic DE IBAN with valid mod-97 check digits (made-up bank code). */
+  function synthIban(accountNumber: string): string {
+    const bban = `99901234${accountNumber}`;
+    let remainder = 0;
+    for (const digit of `${bban}131400`) {
+      remainder = (remainder * 10 + Number(digit)) % 97;
+    }
+    return `DE${String(98 - remainder).padStart(2, "0")}${bban}`;
+  }
+  const FILE_IBAN = synthIban("0000135790");
+  const SAME_TAIL = synthIban("0001135790");
+  const input = {
+    accountId: "acct-synth",
+    balanceEur: 80,
+    asOfDate: "2023-08-31",
+    notesKind: "statement_closing" as const,
+    statementIban: FILE_IBAN,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    txLog.length = 0;
+    lockLog.length = 0;
+    accountName = "SYNTH Giro";
+    storedIban = null;
+    vi.mocked(readCanonicalCashOpeningBalance).mockResolvedValue(null);
+  });
+
+  it("default-caused write on the matching account: written", async () => {
+    storedIban = FILE_IBAN.replace(/(.{4})/g, "$1 ");
+    await applyCashBalanceSnapshot("user-synth", {
+      ...input,
+      requireFullIbanMatch: true,
+    });
+    expect(upsertOpeningBalanceTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("default-caused write, stored IBAN differs (same last 4), legacy or empty: refused before any write", async () => {
+    for (const stored of [SAME_TAIL, "5790", "DE00 LEGACY", "", null]) {
+      storedIban = stored;
+      txLog.length = 0;
+      await expect(
+        applyCashBalanceSnapshot("user-synth", {
+          ...input,
+          requireFullIbanMatch: true,
+        }),
+      ).rejects.toMatchObject({ code: "ibanNotMatched" });
+      expect(txLog).toEqual(["tx:begin", "tx:rollback"]);
+    }
+    expect(upsertOpeningBalanceTransaction).not.toHaveBeenCalled();
+  });
+
+  it("multi-account: account A's file sent to account B (B stores its own IBAN) is refused", async () => {
+    // Locked row is B; its stored IBAN is B's. The file IBAN is A's.
+    storedIban = SAME_TAIL;
+    await expect(
+      applyCashBalanceSnapshot("user-synth", {
+        ...input,
+        accountId: "acct-b",
+        statementIban: FILE_IBAN,
+        requireFullIbanMatch: true,
+      }),
+    ).rejects.toMatchObject({ code: "ibanNotMatched" });
+    expect(upsertOpeningBalanceTransaction).not.toHaveBeenCalled();
+  });
+
+  it("a manual on (no flag) is unchanged: written even without a stored IBAN", async () => {
+    storedIban = null;
+    await applyCashBalanceSnapshot("user-synth", input);
+    expect(upsertOpeningBalanceTransaction).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("opening note uses the note locale (#360 S3-8)", () => {
   const NBSP = String.fromCharCode(0xa0);
 
@@ -317,13 +435,13 @@ describe("opening note uses the note locale (#360 S3-8)", () => {
     ).toBe(`vorher 80,01${NBSP}€ @ 07.09.2023`);
   });
 
-  it("EN: English words, product number and date format", () => {
+  it("EN: English words, English number format, product date format", () => {
     expect(
       formatImportCashOpeningPreviousForLocale("en", {
         amount: 80.01,
         date: "2023-09-07",
       }),
-    ).toBe(`previously 80,01${NBSP}€ @ 07.09.2023`);
+    ).toBe(`previously 80.01\u00a0€ @ 07.09.2023`);
   });
 
   it("always two decimals, never the ISO date", () => {

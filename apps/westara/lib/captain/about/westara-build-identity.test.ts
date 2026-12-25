@@ -98,7 +98,10 @@ describe("next build env", () => {
     expect(config).toContain("NEXT_PUBLIC_WESTARA_GIT_COMMIT");
     expect(config).toContain("VERCEL_GIT_COMMIT_SHA");
     expect(config).toContain('git", ["rev-parse", "--short=7", "HEAD"]');
-    expect(config).toContain("name: readWestaraPackageVersion() || undefined");
+    expect(config).toContain(
+      "name: westaraProductVersion || readWestaraPackageVersion() || undefined",
+    );
+    expect(config).toContain("NEXT_PUBLIC_WESTARA_PRODUCT_VERSION");
     expect(config).toContain("dist: resolveSentryDist()");
     expect(config).not.toContain("3a6ca112");
   });

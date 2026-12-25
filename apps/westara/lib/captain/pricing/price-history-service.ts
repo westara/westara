@@ -98,6 +98,57 @@ export async function countPriceHistoryDays(
   );
 }
 
+/**
+ * Batch-count stored history bars for many instruments in ONE `GROUP BY` query.
+ * Keyed by `${ref.symbol}:${ref.assetClass}` matching caller lookup keys.
+ */
+export async function countPriceHistoryDaysBatch(
+  refs: readonly PriceInstrumentRef[],
+): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (refs.length === 0) return out;
+
+  const storageByCallerKey = new Map<
+    string,
+    { storageSymbol: string; assetClass: AssetClass }
+  >();
+  const uniqueStorageSymbols = new Set<string>();
+  for (const ref of refs) {
+    const storageSymbol = priceHistoryStorageSymbol(ref);
+    const assetClass = ref.assetClass as AssetClass;
+    storageByCallerKey.set(`${ref.symbol}:${ref.assetClass}`, {
+      storageSymbol,
+      assetClass,
+    });
+    uniqueStorageSymbols.add(storageSymbol);
+  }
+
+  const countsByStorage = await withServiceDb(async (db) => {
+    const rows = await db
+      .select({
+        symbol: priceHistory.symbol,
+        assetClass: priceHistory.assetClass,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(priceHistory)
+      .where(inArray(priceHistory.symbol, [...uniqueStorageSymbols]))
+      .groupBy(priceHistory.symbol, priceHistory.assetClass);
+    const map = new Map<string, number>();
+    for (const row of rows) {
+      map.set(`${row.symbol}:${row.assetClass}`, row.count);
+    }
+    return map;
+  });
+
+  for (const [callerKey, target] of storageByCallerKey) {
+    out.set(
+      callerKey,
+      countsByStorage.get(`${target.storageSymbol}:${target.assetClass}`) ?? 0,
+    );
+  }
+  return out;
+}
+
 export async function latestStoredPriceHistoryDate(
   symbol: string,
   assetClass: AssetClass,

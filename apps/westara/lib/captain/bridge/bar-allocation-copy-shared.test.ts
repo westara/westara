@@ -7,7 +7,7 @@ describe("formatBarAllocationLine", () => {
   const en = formatLocaleForUiLocale("en");
   const de = formatLocaleForUiLocale("de");
 
-  it("formats equities, cash, and BTC slices (English UI, European numbers)", () => {
+  it("formats equities, cash, and BTC slices (English UI, English numbers)", () => {
     expect(
       formatBarAllocationLine(
         { equitiesPct: 50, cashPct: 10, btcPct: 40 },
@@ -15,7 +15,7 @@ describe("formatBarAllocationLine", () => {
         "cash",
         en,
       ),
-    ).toBe("50,0\u00a0% eq · 10,0\u00a0% cash · 40,0\u00a0% BTC");
+    ).toBe("50.0% eq · 10.0% cash · 40.0% BTC");
   });
 
   it("uses smart cash label (currency code)", () => {
@@ -26,7 +26,7 @@ describe("formatBarAllocationLine", () => {
         "EUR",
         en,
       ),
-    ).toBe("50,0\u00a0% eq · 10,0\u00a0% EUR · 40,0\u00a0% BTC");
+    ).toBe("50.0% eq · 10.0% EUR · 40.0% BTC");
   });
 
   it("localizes segment words and DE decimal separators", () => {
@@ -49,7 +49,7 @@ describe("formatBarAllocationLine", () => {
         "cash",
         en,
       ),
-    ).toBe("50,0\u00a0% eq · 10,0\u00a0% cash · 40,0\u00a0% BTC");
+    ).toBe("50.0% eq · 10.0% cash · 40.0% BTC");
     expect(
       formatBarAllocationLine(
         { equitiesPct: 40, cashPct: 10, btcPct: 30, xbtPct: 20 },
@@ -57,8 +57,6 @@ describe("formatBarAllocationLine", () => {
         "cash",
         en,
       ),
-    ).toBe(
-      "40,0\u00a0% eq · 10,0\u00a0% cash · 30,0\u00a0% BTC · 20,0\u00a0% Bitcoin XBT",
-    );
+    ).toBe("40.0% eq · 10.0% cash · 30.0% BTC · 20.0% Bitcoin XBT");
   });
 });

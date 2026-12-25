@@ -168,7 +168,7 @@ export function AiAssistantSheet({
             : {}),
         }
       : undefined;
-  const personLabel = useHouseholdPersonFilterLabel();
+  const personLabel = useHouseholdPersonFilterLabel(open && memberCount > 1);
   const searchParams = useSearchParams();
   const personFilter = parseHouseholdPersonFilter(
     searchParams.get(HOUSEHOLD_PERSON_QUERY),

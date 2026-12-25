@@ -62,7 +62,9 @@ export default async function BudgetRulesPage({
     await Promise.all([
       rulesRead,
       getBudgetRulesRecentAnalytics(userId, todayIso, personFilter, rulesRead),
-      loadBudgetRulesAssistantState(userId, personFilter),
+      loadBudgetRulesAssistantState(userId, personFilter, {
+        timezone: profile.timezone,
+      }),
       getTranslations("pages.budgetRules"),
       getCaptainPlanEyebrowLabel(userId),
     ]);

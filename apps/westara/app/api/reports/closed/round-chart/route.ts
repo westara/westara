@@ -44,29 +44,33 @@ export async function GET(request: Request) {
     );
   }
 
-  const stored = await getUserInstrument(userId, symbol, personFilter);
+  const [stored, chartEvents] = await Promise.all([
+    getUserInstrument(userId, symbol, personFilter),
+    getSymbolChartEventsBetween(
+      userId,
+      symbol,
+      { from: openDate, to: closeDate },
+      accountId,
+      personFilter,
+    ),
+  ]);
   const assetClass = stored?.assetClass
     ? stored.assetClass
     : isBtcSymbol(symbol)
       ? BITCOIN_ASSET_CLASS
       : null;
 
-  const chartEvents = await getSymbolChartEventsBetween(
-    userId,
-    symbol,
-    { from: openDate, to: closeDate },
-    accountId,
-    personFilter,
-  );
-
   const quoteCurrency = pickClosedRoundQuoteCurrency(chartEvents);
 
   if (!assetClass) {
-    return NextResponse.json({
-      priceHistory: [],
-      chartEvents,
-      quoteCurrency,
-    });
+    return NextResponse.json(
+      {
+        priceHistory: [],
+        chartEvents,
+        quoteCurrency,
+      },
+      { headers: { "Cache-Control": "private, max-age=300" } },
+    );
   }
 
   const historyRef = resolveHistoryInstrumentRef({
@@ -81,9 +85,12 @@ export async function GET(request: Request) {
     POSITION_SHEET_PRICE_HISTORY_FETCH,
   );
 
-  return NextResponse.json({
-    priceHistory,
-    chartEvents,
-    quoteCurrency,
-  });
+  return NextResponse.json(
+    {
+      priceHistory,
+      chartEvents,
+      quoteCurrency,
+    },
+    { headers: { "Cache-Control": "private, max-age=300" } },
+  );
 }

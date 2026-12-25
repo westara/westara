@@ -837,6 +837,8 @@ export const analyzeCsvRequestSchema = z
       "dkb",
       "ing",
       "comdirect",
+      "deutsche-bank",
+      "postbank",
       "generic",
       "camt052",
       "camt053",

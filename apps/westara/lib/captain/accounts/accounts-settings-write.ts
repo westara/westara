@@ -3,12 +3,12 @@ import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { DomainError } from "@/lib/api/domain-error-shared";
 import { normalizeAccountNativeCurrency } from "@/lib/captain/accounts/account-currency-shared";
-import {
-  isValidIbanFormat,
-  normalizeInstitutionName,
-  parseIbanForStorage,
-} from "@/lib/captain/accounts/account-iban-shared";
+import { normalizeInstitutionName } from "@/lib/captain/accounts/account-iban-shared";
 import { loadAccountLinkExtras } from "@/lib/captain/accounts/account-link-extras";
+import {
+  accountIbanUpdates,
+  parseAccountIbanInput,
+} from "@/lib/captain/accounts/accounts-settings-iban-write";
 import {
   accountSettingsSelect,
   extrasToRowCounts,
@@ -77,10 +77,22 @@ export type AccountSettingsPatch = {
   attribution?: AccountAttribution;
   color?: string;
   isActive?: boolean;
-  /** Raw or normalized IBAN; empty/null clears. Throws INVALID_IBAN when invalid. Persist last4 only. */
+  /**
+   * Raw or normalized IBAN; empty/null clears. Throws INVALID_IBAN when invalid.
+   * Persists last4 plus the full IBAN, sealed when the household book envelope
+   * is configured. With `ibanEntry: "manual"`, one to four characters store
+   * only last4 and drop a stored full IBAN.
+   */
   iban?: string | null;
   /** Last4 when the compact IBAN is not sent (AIS / file identity backfill). */
   ibanLast4?: string | null;
+  /** Set only by the settings routes: the account form accepts last-4-only input. */
+  ibanEntry?: "manual";
+  /**
+   * "Remove IBAN": clears `accounts.iban`, keeps `ibanLast4`. Manual accounts
+   * only (409 IBAN_REMOVE_NOT_MANUAL otherwise). Not combined with `iban`.
+   */
+  removeFullIban?: true;
   institutionName?: string | null;
   externalRef?: string | null;
   network?: string | null;
@@ -110,6 +122,8 @@ export type CreateAccountInput = {
   attribution?: AccountAttribution;
   color?: string;
   iban?: string | null;
+  /** Set only by the settings route: the account form accepts last-4-only input. */
+  ibanEntry?: "manual";
   institutionName?: string | null;
   externalRef?: string | null;
   network?: string | null;
@@ -226,7 +240,7 @@ async function insertAccountSettingsRow(
   }
 
   const slug = await resolveUniqueSlug(db, userId, baseSlug);
-  const ibanFields = parseIbanForStorage(input.iban);
+  const ibanFields = parseAccountIbanInput(input.iban, input.ibanEntry);
   const nativeCurrency = normalizeAccountNativeCurrency(
     input.accountType,
     input.nativeCurrency,
@@ -297,7 +311,9 @@ async function insertAccountSettingsRow(
     attribution: normalizeAccountAttribution(input.attribution),
     nativeCurrency,
     color: accountTypeAccentColor(input.accountType),
-    iban: ibanFields.iban,
+    iban: householdId
+      ? await encryptHouseholdBookField(householdId, ibanFields.iban)
+      : ibanFields.iban,
     ibanLast4: ibanFields.ibanLast4,
     institutionName: normalizeInstitutionName(input.institutionName),
     externalAccountId: normalizeExternalRef(input.externalRef),
@@ -860,17 +876,10 @@ export async function updateAccountSettings(
     }
     // patch.color ignored — accent is product-owned via account type
     if (patch.isActive !== undefined) updates.isActive = patch.isActive;
-    if (patch.iban !== undefined) {
-      const ibanFields = parseIbanForStorage(patch.iban);
-      updates.iban = ibanFields.iban;
-      updates.ibanLast4 = ibanFields.ibanLast4;
-    } else if (patch.ibanLast4 !== undefined) {
-      const last4 = patch.ibanLast4?.trim().toUpperCase() || null;
-      if (last4 && (last4.length > 4 || !/^[A-Z0-9]{1,4}$/.test(last4))) {
-        throw new Error("INVALID_IBAN");
-      }
-      updates.ibanLast4 = last4;
-    }
+    Object.assign(
+      updates,
+      await accountIbanUpdates(db, { userId, accountId, target, patch }),
+    );
     if (patch.institutionName !== undefined) {
       updates.institutionName = normalizeInstitutionName(patch.institutionName);
     }
@@ -885,21 +894,6 @@ export async function updateAccountSettings(
       updates.notes = target.householdId
         ? await encryptHouseholdBookField(target.householdId, notes)
         : notes;
-    }
-
-    if (
-      updates.iban === undefined &&
-      target.iban &&
-      target.householdId &&
-      isValidIbanFormat(target.iban)
-    ) {
-      const sealed = await encryptHouseholdBookField(
-        target.householdId,
-        target.iban,
-      );
-      if (sealed && sealed !== target.iban) {
-        updates.iban = sealed;
-      }
     }
 
     if (

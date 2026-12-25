@@ -24,6 +24,7 @@ function account(
     isActive: true,
     iban: null,
     ibanLast4: null,
+    hasStoredFullIban: false,
     institutionName: null,
     externalRef: null,
     network: null,

@@ -267,6 +267,29 @@ export function formatPrice(
   return formatMoney(value, currency, true, formatLocale);
 }
 
+/**
+ * Unit price for a trade: at least 2 and up to 6 decimals, so a broker price
+ * such as 0,750086 is not shown as 0,75.
+ */
+export function formatUnitPrice(
+  value: number,
+  currency = "EUR",
+  formatLocale = DEFAULT_FORMAT_LOCALE,
+): string {
+  const code = currency.trim().toUpperCase() || "EUR";
+  if (code === "BTC" || !Number.isFinite(value)) {
+    return formatMoney(value, code, true, formatLocale);
+  }
+  return protectNumericDisplay(
+    new Intl.NumberFormat(numberFormatLocale(formatLocale), {
+      style: "currency",
+      currency: code,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 6,
+    }).format(value),
+  );
+}
+
 export function formatSignedMoney(
   value: number | null | undefined,
   currency = "EUR",

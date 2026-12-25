@@ -1,13 +1,23 @@
 /**
  * Public product version. One string for the app, the site, health, and Sentry.
  * Grammar: MAJOR.MINOR.PATCH with optional -beta.N or -rc.N (N starts at 1).
- * Bump with pnpm version:beta, version:rc, version:release, or version:patch.
- * A deploy does not bump it.
+ * Every merge to main is tagged vX.Y.Z by scripts/release-version.mjs
+ * (patch 0-50, then the minor goes up). next.config.ts inlines that version as
+ * NEXT_PUBLIC_WESTARA_PRODUCT_VERSION; the constant below is the fallback.
+ * pnpm version:beta, version:rc, version:release, version:patch cut a fallback.
  * The build stamp (date · commit) stays a separate line.
  * Decision: docs/adr/0005-product-version.md
  */
 
-export const WESTARA_PRODUCT_VERSION = "1.0.0";
+export const WESTARA_PRODUCT_VERSION_FALLBACK = "1.1.0";
+
+/** Direct env read so Next inlines it. Invalid or empty falls back. */
+const BUILD_VERSION = process.env.NEXT_PUBLIC_WESTARA_PRODUCT_VERSION?.trim();
+
+export const WESTARA_PRODUCT_VERSION =
+  BUILD_VERSION && /^\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+)?$/.test(BUILD_VERSION)
+    ? BUILD_VERSION
+    : WESTARA_PRODUCT_VERSION_FALLBACK;
 
 const VERSION_RE =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(beta|rc)\.(0|[1-9]\d*))?$/;

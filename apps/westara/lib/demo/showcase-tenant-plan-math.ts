@@ -43,6 +43,15 @@ export function dateOn(month: Month, day: number): string {
 }
 
 /**
+ * Non-banking holiday on a fixed calendar date, year-independent.
+ * Only 1 January for now: the seeded book never needs more, and adding
+ * movable holidays (Easter) would move seeded 2026 dates.
+ */
+export function isBankHoliday(isoDate: string): boolean {
+  return isoDate.slice(5) === "01-01";
+}
+
+/**
  * Nearest weekday on or after `day` (or on/before when direction is "prev").
  * Keeps German payroll and standing-order debits on realistic banking days,
  * which naturally shifts calendar posting dates from month to month.
@@ -56,11 +65,16 @@ export function businessDay(
   let d = Math.min(Math.max(day, 1), last);
   for (let step = 0; step < 5; step += 1) {
     const dow = new Date(Date.UTC(month.year, month.month - 1, d)).getUTCDay();
-    const isNewYearsDay = month.month === 1 && d === 1;
-    if (dow !== 0 && dow !== 6 && !isNewYearsDay) return d;
+    const holiday = isBankHoliday(`${month.key}-${String(d).padStart(2, "0")}`);
+    if (dow !== 0 && dow !== 6 && !holiday) return d;
     d = direction === "next" ? Math.min(last, d + 1) : Math.max(1, d - 1);
   }
   return d;
+}
+
+/** First banking day of the month: not a weekend, not a bank holiday. */
+export function firstBankingDay(month: Month): number {
+  return businessDay(month, 1, "next");
 }
 
 export function allocateCents(

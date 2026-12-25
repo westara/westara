@@ -29,6 +29,7 @@ function bustFleetBridgeTags(
   revalidateTag(`bridge-page-${userId}`, { expire: 0 });
   revalidateTag(`bridge-bar-${userId}`, { expire: 0 });
   revalidatePath("/fleet", "page");
+  revalidatePath("/accounts", "page");
   revalidatePath("/log", "page");
   revalidatePath("/bridge", "page");
   revalidatePath("/(captain)", "layout");

@@ -219,6 +219,21 @@ function round1(n: number): number {
 }
 
 /**
+ * Footer fact for the Bridge allocation. The AUM history stores a BTC-only
+ * weight (no XBT history), so a book with both coins cannot be checked on the
+ * combined "Bitcoin" share the footer label names: hide it until a combined
+ * history exists. BTC-only books keep the BTC share and history check.
+ */
+export function buildBridgeAllocationFact(
+  treasury: { btcValue: number; xbtValue: number; btcPct: number },
+  series: readonly { date: string; btcWeight?: number | null }[],
+  options?: { months?: number; asOf?: string },
+): BridgeAllocationFact | null {
+  if (treasury.btcValue > 0 && treasury.xbtValue > 0) return null;
+  return buildBtcShareHighFact(treasury.btcPct, series, options);
+}
+
+/**
  * When live BTC weight is at (or within eps of) its maximum over the last
  * `months`, return a quiet fact. Hide when history is thin or weight is not
  * at a high.

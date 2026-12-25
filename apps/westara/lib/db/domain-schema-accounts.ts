@@ -62,7 +62,10 @@ export const accounts = pgTable(
       .default("manual"),
     externalAccountId: text("external_account_id"),
     /**
-     * Compact IBAN leftover or `enc:book:v1:` ciphertext. New writes store last4 only.
+     * Full IBAN only: compact plaintext or `enc:book:v1:` ciphertext. Typed IBANs are
+     * stored beside ibanLast4, sealed when the household book envelope is configured
+     * (households without a key outside production SaaS, and rows without a
+     * household, keep plaintext). Last-4-only input never lands here.
      * Prefer masked display via ibanLast4 in UI lists.
      */
     iban: text("iban"),

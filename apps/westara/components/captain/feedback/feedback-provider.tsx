@@ -6,7 +6,7 @@ import {
   FeedbackContext,
   type FeedbackOpenOptions,
 } from "@/components/captain/feedback/feedback-context";
-import { FeedbackSheet } from "@/components/captain/feedback/feedback-sheet";
+import { FeedbackSheet } from "@/components/captain/feedback/feedback-sheet-switch";
 
 export type { FeedbackOpenOptions } from "@/components/captain/feedback/feedback-context";
 export {

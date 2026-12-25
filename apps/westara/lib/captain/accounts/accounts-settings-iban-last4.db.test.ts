@@ -29,6 +29,7 @@ describe.skipIf(!hasDb)("account edit keeps ibanLast4", () => {
           iban: accounts.iban,
           ibanLast4: accounts.ibanLast4,
           name: accounts.name,
+          householdId: accounts.householdId,
         })
         .from(accounts)
         .where(eq(accounts.id, accountId)),
@@ -94,16 +95,49 @@ describe.skipIf(!hasDb)("account edit keeps ibanLast4", () => {
     expect((await stored())?.ibanLast4).toBeNull();
   });
 
-  it("a newly entered IBAN replaces ibanLast4 and stores no full IBAN", {
+  it("a newly entered IBAN replaces ibanLast4 and stores the full IBAN sealed", {
     timeout: 60_000,
   }, async () => {
     const { updateAccountSettings } = await import(
       "@/lib/captain/accounts/accounts-settings-write"
     );
+    const { revealStoredAccountIban } = await import(
+      "@/lib/captain/accounts/accounts-iban-match"
+    );
+    const { bookEnvelopeEnabled, isBookFieldCiphertext } = await import(
+      "@/lib/crypto/book-envelope-core"
+    );
     await seedLast4Only();
+    const dto = await updateAccountSettings(userId, accountId, {
+      iban: "de02 1203 0000 0000 2020 51",
+    });
+    expect(dto?.iban).toBeNull();
+    expect(JSON.stringify(dto)).not.toContain("DE02120300000000202051");
+    const row = await stored();
+    expect(row?.ibanLast4).toBe("2051");
+    expect(row?.iban).toBeTruthy();
+    // Sealed when the book envelope is configured, else legacy plaintext.
+    if (bookEnvelopeEnabled()) {
+      expect(isBookFieldCiphertext(row?.iban)).toBe(true);
+    }
+    expect(
+      await revealStoredAccountIban({
+        householdId: row?.householdId ?? null,
+        iban: row?.iban ?? null,
+      }),
+    ).toBe("DE02120300000000202051");
+  });
+
+  it("clearing the IBAN clears both the full IBAN and ibanLast4", {
+    timeout: 60_000,
+  }, async () => {
+    const { updateAccountSettings } = await import(
+      "@/lib/captain/accounts/accounts-settings-write"
+    );
     await updateAccountSettings(userId, accountId, {
       iban: "DE02120300000000202051",
     });
-    expect(await stored()).toMatchObject({ ibanLast4: "2051", iban: null });
+    await updateAccountSettings(userId, accountId, { iban: "" });
+    expect(await stored()).toMatchObject({ ibanLast4: null, iban: null });
   });
 });

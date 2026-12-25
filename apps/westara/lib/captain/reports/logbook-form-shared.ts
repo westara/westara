@@ -524,6 +524,7 @@ export const LOGBOOK_PAYLOAD_ERROR_CODES = [
   "splitQtySame",
   "quantityRequired",
   "invalidAmount",
+  "invalidPrice",
   "baseTotalRequired",
   "btcOpeningTotalRequired",
   "btcOpeningBaseCurrency",
@@ -543,6 +544,7 @@ const LOGBOOK_PAYLOAD_ERROR_EN: Record<LogbookPayloadErrorCode, string> = {
   splitQtySame: "Shares after the split must differ from shares before",
   quantityRequired: "Enter a quantity greater than zero",
   invalidAmount: "Enter a valid amount",
+  invalidPrice: "Enter a price of 0 or more",
   baseTotalRequired: "Enter the total in {code}",
   btcOpeningTotalRequired: "Enter the amount paid for cost basis",
   btcOpeningBaseCurrency: "Enter amounts in {code}",
@@ -689,6 +691,12 @@ export function buildLogbookTransactionPayload(
   }
 
   const price = parseOptionalPrice(values.price);
+  if (
+    values.price.trim() &&
+    (price == null || !Number.isFinite(price) || price < 0)
+  ) {
+    return payloadFail("invalidPrice");
+  }
 
   return {
     ok: true,

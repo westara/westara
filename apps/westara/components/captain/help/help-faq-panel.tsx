@@ -52,7 +52,11 @@ type HelpMode = "home" | "topic" | "article" | "search" | "missing";
  * The search query is a shallow history write so typing does not re-render the page.
  */
 export function HelpFaqPanel() {
-  const { sections: allSections, resources: allResources } = useHelpFaq({
+  const {
+    sections: allSections,
+    resources: allResources,
+    loading: helpLoading,
+  } = useHelpFaq({
     enabled: true,
   });
   const t = useTranslations("help.ui");
@@ -121,7 +125,7 @@ export function HelpFaqPanel() {
 
   const articleId = itemParam;
   const activeArticle = articleId ? (itemIndex.get(articleId) ?? null) : null;
-  const missingArticle = Boolean(articleId) && !activeArticle;
+  const missingArticle = !helpLoading && Boolean(articleId) && !activeArticle;
 
   const activeTopicId =
     activeArticle?.section.id ??

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, gte, inArray } from "drizzle-orm";
 
 import { repairBridgeAumTape } from "@/lib/captain/bridge/family-wealth-shared";
 import { getCaptainProfile } from "@/lib/captain/profile";
@@ -69,6 +69,11 @@ async function loadBenchmarkLogbook(
 ): Promise<BenchmarkLogbookRow[]> {
   const scope = await resolveHouseholdLedgerScope(actorUserId, personFilter);
   if (scope.filterUserIds.length === 0) return [];
+  // Wealth series covers 1y; bound SQL scan to 400 days so old ledger history
+  // is never scanned only to be discarded in JS.
+  const cutoff = new Date(Date.now() - 400 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
   const rows = await withHouseholdLedgerDb(scope, (db) =>
     db
       .select({
@@ -90,6 +95,7 @@ async function loadBenchmarkLogbook(
       .where(
         and(
           ledgerUserIdPredicate(transactions.userId, scope.filterUserIds),
+          gte(transactions.transactionDate, cutoff),
           inArray(transactions.transactionType, [
             ...BENCHMARK_TRANSACTION_TYPES,
           ]),

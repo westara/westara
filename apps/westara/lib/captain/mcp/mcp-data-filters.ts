@@ -2,8 +2,10 @@
  * MCP outbound data filters.
  *
  * Three rules apply to every tool response:
- *  (c) Only the token holder's own and joint data. A partner's private
- *      accounts are filtered out.
+ *  (c) Only the token holder's own and joint data. Every account in the
+ *      token holder's own book counts as own, including one labelled
+ *      `partner` for a household member without their own login (card
+ *      353804036). Another member's private accounts are filtered out.
  *  (d) Art. 9 categories, payees and memos are dropped unless this token
  *      has Art. 9 consent and the row is the holder's own account. Joint
  *      stays dropped. Dropped amounts are in no total, bucket or count.
@@ -71,22 +73,6 @@ export function mcpImportHashProvider(
 }
 
 /**
- * Account attributions the connector may read.
- *
- * `mine` and `joint` are the token holder's own and shared data. `partner`
- * is another person's private data and is excluded. `unassigned` is kept:
- * the captain has not assigned it to anybody, so it reads as their own.
- */
-export const MCP_ALLOWED_ACCOUNT_ATTRIBUTIONS = [
-  "unassigned",
-  "mine",
-  "joint",
-] as const;
-
-export type McpAccountAttribution =
-  (typeof MCP_ALLOWED_ACCOUNT_ATTRIBUTIONS)[number];
-
-/**
  * Own-account rule for Art. 9 unmask (L-155 FIX 2).
  *
  * Own when the account belongs to the actor and is `mine` or `unassigned`,
@@ -110,20 +96,12 @@ export function mcpBookingOwnedByActor(input: {
   return attribution === "mine" || attribution === "unassigned";
 }
 
-export function isMcpAllowedAccountAttribution(
-  value: string | null | undefined,
-): boolean {
-  if (!value) return false;
-  return (MCP_ALLOWED_ACCOUNT_ATTRIBUTIONS as readonly string[]).includes(
-    value,
-  );
-}
-
 /**
  * Household the connector reads for `list_transactions`.
  *
  * `memberUserIds` is the ledger filter (every member when the token is in
- * the household). A partner-attributed account stays out.
+ * the household). An account the reader owns stays visible whatever its
+ * attribution.
  */
 export type McpHouseholdBookingScope = {
   actorUserId: string;
@@ -185,17 +163,18 @@ function accountInHousehold(
 /**
  * An account `list_transactions` may read.
  *
- * The token holder's own unassigned, mine, and joint accounts are in.
+ * Every account in the token holder's own book is in, whatever its label:
+ * `partner` on the holder's own book marks a household member without
+ * their own login, and that account is the holder's to see.
  * Another member's account is in only when `normalizeAccountAttribution`
  * is `joint` — the label the captain sets to share that account. A bank
- * link does not share it. Partner-attributed accounts stay out.
+ * link does not share it. Another member's private accounts stay out.
  */
 export function mcpHouseholdAccountVisible(
   account: McpHouseholdAccount,
   scope: McpHouseholdBookingScope,
 ): boolean {
   if (!accountInHousehold(account, scope)) return false;
-  if (!isMcpAllowedAccountAttribution(account.attribution)) return false;
   if (account.userId === scope.actorUserId) return true;
   return normalizeAccountAttribution(account.attribution) === "joint";
 }
@@ -245,7 +224,7 @@ function mcpHouseholdAccountSql(scope: McpHouseholdBookingScope): SQL {
   const household = scope.householdId
     ? sql`(${accounts.householdId} IS NULL OR ${accounts.householdId} = ${scope.householdId})`
     : sql`true`;
-  return sql`${accounts.userId} IN ${[...scope.memberUserIds]} AND ${accounts.attribution} IN ${[...MCP_ALLOWED_ACCOUNT_ATTRIBUTIONS]} AND ${household} AND (
+  return sql`${accounts.userId} IN ${[...scope.memberUserIds]} AND ${household} AND (
     ${accounts.userId} = ${scope.actorUserId}
     OR ${accounts.attribution} = 'joint'
   )`;

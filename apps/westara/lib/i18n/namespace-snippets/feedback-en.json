@@ -47,6 +47,53 @@
       "imageReadFailed": "Could not read that image",
       "imageCompressFailed": "Could not prepare that image",
       "imageEmpty": "No image found"
+    },
+    "selfHostMail": {
+      "title": "Send feedback to Westara",
+      "lead": "Your feedback goes out through your own mail app. Nothing is sent through Westara servers. If this device has no mail app, copy the text or scan the QR code with your phone.",
+      "warning": "Please do not include account numbers, balances, passwords or other people's data.",
+      "openMailApp": "Open mail app",
+      "copyText": "Copy text",
+      "showQr": "Show QR code",
+      "hideQr": "Hide QR code",
+      "copied": "Copied",
+      "copyFailed": "Could not copy. Select the text in the preview and copy it yourself.",
+      "noMailAppHelp": "No mail app on this device? Tap \"Copy text\". Then write a mail to {email} on any device and paste the text in. Or tap \"Show QR code\" and scan it with your phone's camera. Your phone opens the mail, ready to send.",
+      "qrHint": "Scan this QR code with your phone's camera to open the mail there.",
+      "qrAlt": "QR code that opens the feedback mail to {email}",
+      "qrTooLong": "This message is too long for a QR code. Use \"Copy text\" instead.",
+      "previewTitle": "What the mail will contain",
+      "previewLead": "This is exactly what goes into the mail. You send it yourself from your mail app, and you can edit it there first.",
+      "previewTo": "To",
+      "previewSubject": "Subject",
+      "previewBody": "Message",
+      "senderNote": "Your mail goes from your own mail account, so we see the address you send from. We use it only to reply to you.",
+      "retention": "We keep mail to {email} for 12 months after our last reply.",
+      "privacyLink": "Privacy policy",
+      "imprintLink": "Imprint",
+      "mail": {
+        "subject": "Westara feedback (self-hosted): {topic}",
+        "contactSubject": "Westara contact (self-hosted): {topic}",
+        "labelTopic": "Topic",
+        "labelVersion": "Westara version",
+        "labelInstanceId": "Instance ID",
+        "labelLanguage": "Language",
+        "reminder": "Please do not include account numbers, balances, passwords or other people's data."
+      },
+      "tip": {
+        "title": "Leave a tip for Westara",
+        "voluntary": "Voluntary tip to Westara GbR. You get nothing in return, and Westara works the same with or without a tip.",
+        "noReceipt": "This is not a tax-deductible donation, and we do not issue donation receipts.",
+        "privacy": "Bitcoin BTC on-chain payments are recorded publicly on the blockchain and are pseudonymous. Lightning payments are not publicly visible in the same way. Westara does not link your tip to your identity.",
+        "recipient": "Recipient: Westara GbR",
+        "lightningLabel": "Lightning",
+        "onchainLabel": "Bitcoin BTC on-chain",
+        "addressLabel": "{label} address",
+        "copyAddress": "Copy {label} address",
+        "scanHint": "Scan with your {label} wallet",
+        "qrAlt": "{label} tip QR code",
+        "methodsAria": "Tip methods"
+      }
     }
   }
 }

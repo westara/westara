@@ -91,6 +91,11 @@ export type AccountSettingsRow = {
    */
   iban: string | null;
   ibanLast4: string | null;
+  /**
+   * The row holds a full IBAN in `accounts.iban` (plaintext legacy or sealed).
+   * Only this flag reaches the browser, never the value. Drives "Remove IBAN".
+   */
+  hasStoredFullIban: boolean;
   /** Bank, broker, or exchange institution label. */
   institutionName: string | null;
   /** HTTPS bank mark from a live AIS link — list/picker only. */
@@ -145,6 +150,8 @@ export type AccountSettingsRow = {
    * Import fleet-cash uses it. Null when none is stored.
    */
   cashOpeningAsOf?: string | null;
+  /** Timestamp of the latest canonical EUR cash-opening write on this account. */
+  cashOpeningUpdatedAt?: string | null;
   purchaseAmount?: number | null;
   purchaseDate?: string | null;
   includeInTotal?: boolean;
@@ -390,6 +397,29 @@ export function accountLiveSourceOwnsType(input: {
   return (
     input.connectionStatus === "connected" || input.connectionStatus === "error"
   );
+}
+
+/**
+ * "Remove IBAN" on a manual account: clears only `accounts.iban` and keeps
+ * `ibanLast4`, which is a display label (the CAMT full-IBAN match never reads
+ * it). A live link or BTC watch owns the row's identity (AIS writes the full
+ * IBAN back), so those rows are refused. Idempotent: a row without a stored
+ * full IBAN gets the same `iban: null` write.
+ */
+export function fullIbanRemovalPatch(
+  input: Parameters<typeof accountLiveSourceOwnsType>[0],
+): { ok: true; updates: { iban: null } } | { ok: false } {
+  if (accountLiveSourceOwnsType(input)) return { ok: false };
+  return { ok: true, updates: { iban: null } };
+}
+
+/** Edit form shows "Remove IBAN": manual account with a stored full IBAN. */
+export function accountOffersFullIbanRemoval(
+  account: Parameters<typeof accountLiveSourceOwnsType>[0] & {
+    hasStoredFullIban?: boolean;
+  },
+): boolean {
+  return account.hasStoredFullIban === true && fullIbanRemovalPatch(account).ok;
 }
 
 /**

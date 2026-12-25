@@ -1,7 +1,7 @@
 /**
  * Public Esplora fallback hosts. One list per chain.
  * Blank or all-invalid env keeps the code defaults.
- * XBT* never accepts a SHA-256 explorer hostname from the Bitcoin list.
+ * Bitcoin XBT never accepts a SHA-256 explorer hostname from the Bitcoin list.
  */
 
 import { parseBtcEsploraBaseUrl } from "@/lib/captain/btc-watch/btc-watch-indexer-url-shared";
@@ -20,7 +20,7 @@ export const PLATFORM_ESPLORA_FAILOVER_DEFAULTS = [
 
 /**
  * BLAKE2b tail after the Ops / `XBT_ESPLORA_URL` primary (default
- * xbt.westara.io). Same XBT* chain. Not a SHA-256 mirror list.
+ * xbt.westara.io). Same Bitcoin XBT chain. Not a SHA-256 mirror list.
  */
 export const XBT_PLATFORM_ESPLORA_FAILOVER_DEFAULTS = [
   "https://mempool.guide/api",
@@ -51,7 +51,7 @@ function hostnameOf(baseUrl: string): string {
 }
 
 /**
- * SHA-256 hosts the XBT* tail must not use: the Bitcoin defaults, plus any
+ * SHA-256 hosts the Bitcoin XBT tail must not use: the Bitcoin defaults, plus any
  * host named by the Bitcoin fallback env or the Bitcoin primary URL.
  */
 export function bitcoinExplorerHostnames(
@@ -100,7 +100,7 @@ export function parseEsploraFallbackHosts(
 
 /**
  * Bitcoin tail: `ESPLORA_FALLBACK_HOSTS`.
- * XBT* tail: `XBT_ESPLORA_FALLBACK_HOSTS`, minus Bitcoin default hosts and any
+ * Bitcoin XBT tail: `XBT_ESPLORA_FALLBACK_HOSTS`, minus Bitcoin default hosts and any
  * host in `bitcoinFallbackRaw` or `bitcoinPrimaryRaw`.
  */
 export function resolveEsploraFallbackHosts(

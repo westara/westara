@@ -49,7 +49,7 @@ const DETAIL = {
   userId: "user-1",
   userEmail: "erika@example.net",
   householdId: "hh-1",
-  householdName: "Olinka",
+  householdName: "Sample Household",
   body: "The chart is blank",
   screenshotDataUrl: null,
   internalNote: "prior note",

@@ -1,6 +1,53 @@
 {
   "feedback": {
     "replyRequested": "Chcę otrzymać odpowiedź",
-    "noSecretsHint": "Proszę nie wpisywać numerów kont ani haseł."
+    "noSecretsHint": "Proszę nie wpisywać numerów kont ani haseł.",
+    "selfHostMail": {
+      "title": "Wyślij opinię do Westara",
+      "lead": "Twoja opinia wychodzi przez Twój własny program pocztowy. Nic nie jest wysyłane przez serwery Westara. Jeśli to urządzenie nie ma programu pocztowego, skopiuj tekst lub zeskanuj kod QR telefonem.",
+      "warning": "Proszę nie podawać numerów kont, sald, haseł ani danych innych osób.",
+      "openMailApp": "Otwórz program pocztowy",
+      "copyText": "Kopiuj tekst",
+      "showQr": "Pokaż kod QR",
+      "hideQr": "Ukryj kod QR",
+      "copied": "Skopiowano",
+      "copyFailed": "Nie udało się skopiować. Zaznacz tekst w podglądzie i skopiuj go samodzielnie.",
+      "noMailAppHelp": "Nie ma programu pocztowego na tym urządzeniu? Naciśnij „Kopiuj tekst”. Potem napisz na dowolnym urządzeniu maila na adres {email} i wklej tekst. Albo naciśnij „Pokaż kod QR” i zeskanuj go aparatem telefonu. Telefon otworzy maila gotowego do wysłania.",
+      "qrHint": "Zeskanuj ten kod QR aparatem telefonu, aby otworzyć tam maila.",
+      "qrAlt": "Kod QR, który otwiera maila z opinią na adres {email}",
+      "qrTooLong": "Ta wiadomość jest za długa na kod QR. Użyj zamiast tego „Kopiuj tekst”.",
+      "previewTitle": "Co będzie w mailu",
+      "previewLead": "Dokładnie to trafi do maila. Wysyłasz go sam ze swojego programu pocztowego i możesz go tam najpierw zmienić.",
+      "previewTo": "Do",
+      "previewSubject": "Temat",
+      "previewBody": "Wiadomość",
+      "senderNote": "Twój mail wychodzi z Twojego własnego konta pocztowego, więc widzimy adres, z którego wysyłasz. Używamy go tylko po to, żeby Ci odpowiedzieć.",
+      "retention": "Maile na adres {email} przechowujemy przez 12 miesięcy od naszej ostatniej odpowiedzi.",
+      "privacyLink": "Polityka prywatności",
+      "imprintLink": "Informacje prawne",
+      "mail": {
+        "subject": "Opinia o Westara (własny serwer): {topic}",
+        "contactSubject": "Kontakt z Westara (własny serwer): {topic}",
+        "labelTopic": "Temat",
+        "labelVersion": "Wersja Westara",
+        "labelInstanceId": "ID instalacji",
+        "labelLanguage": "Język",
+        "reminder": "Proszę nie podawać numerów kont, sald, haseł ani danych innych osób."
+      },
+      "tip": {
+        "title": "Zostaw napiwek dla Westara",
+        "voluntary": "Dobrowolny napiwek dla Westara GbR. Nic nie dostajesz w zamian, a Westara działa tak samo z napiwkiem i bez niego.",
+        "noReceipt": "To nie jest darowizna odliczana od podatku i nie wystawiamy potwierdzeń darowizny.",
+        "privacy": "Płatności Bitcoin BTC on-chain są publicznie zapisywane w blockchainie i są pseudonimowe. Płatności Lightning nie są publicznie widoczne w taki sam sposób. Westara nie łączy Twojego napiwku z Twoją tożsamością.",
+        "recipient": "Odbiorca: Westara GbR",
+        "lightningLabel": "Lightning",
+        "onchainLabel": "Bitcoin BTC on-chain",
+        "addressLabel": "Adres {label}",
+        "copyAddress": "Kopiuj adres {label}",
+        "scanHint": "Zeskanuj swoim portfelem {label}",
+        "qrAlt": "Kod QR napiwku {label}",
+        "methodsAria": "Sposoby przekazania napiwku"
+      }
+    }
   }
 }

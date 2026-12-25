@@ -120,7 +120,7 @@ export function statementStatusLabel(
       formatMoney(
         Math.abs(delta),
         currency?.trim() || DEFAULT_PORTFOLIO_BASE,
-        false,
+        true,
         formatLocale,
       ),
     );
@@ -199,22 +199,57 @@ export function buildAccountStatementTrustLine(
   return copy.periodLine(period, status);
 }
 
+export type StatementCashOpeningSupersededInput = {
+  asOfDate?: string | null;
+  updatedAt?: string | null;
+};
+
+/**
+ * True when an account's cash balance was explicitly set at or after the
+ * statement's period (and strictly after the statement row was recorded),
+ * making an older statement-import gap line stale on /accounts.
+ */
+export function isStatementGapSupersededByCashSnapshot(
+  row: Pick<AccountStatementRow, "periodEnd" | "periodStart" | "createdAt">,
+  cashOpening?: StatementCashOpeningSupersededInput | null,
+): boolean {
+  const asOf = cashOpening?.asOfDate?.trim().slice(0, 10) ?? "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf)) return false;
+  const statementAsOf = (
+    row.periodEnd ??
+    row.periodStart ??
+    row.createdAt
+  ).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(statementAsOf)) return false;
+  if (asOf < statementAsOf) return false;
+  // Fail closed: without two parseable timestamps we cannot tell that the
+  // cash balance was saved after the statement, so keep the gap visible.
+  const updatedAt = cashOpening?.updatedAt?.trim();
+  if (!updatedAt) return false;
+  const updatedMs = Date.parse(updatedAt);
+  const createdMs = Date.parse(row.createdAt);
+  if (!Number.isFinite(updatedMs) || !Number.isFinite(createdMs)) return false;
+  return updatedMs > createdMs;
+}
+
 /**
  * Plain-language gap line for account rows (Accounts hub).
- * Null when balanced/unknown — success stays quiet.
+ * Null when balanced/unknown or superseded by a newer cash balance snapshot.
  */
 export function buildAccountStatementGapLine(
   row: AccountStatementRow,
   formatLocale: string,
   formatLine: (period: string, delta: string) => string,
   currency?: string,
+  cashOpening?: StatementCashOpeningSupersededInput | null,
 ): string | null {
   if (row.integrityStatus !== "gap") return null;
+  if (isStatementGapSupersededByCashSnapshot(row, cashOpening)) return null;
   const period = formatAccountStatementPeriodLabel(row, formatLocale);
   const delta = formatMoney(
     Math.abs(row.integrityDelta),
     currency?.trim() || row.currency || DEFAULT_PORTFOLIO_BASE,
-    false,
+    true,
     formatLocale,
   );
   return formatLine(period, delta);

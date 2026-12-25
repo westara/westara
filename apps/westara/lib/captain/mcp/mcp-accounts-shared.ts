@@ -70,7 +70,7 @@ function publicName(input: {
 }
 
 /**
- * Visible accounts. Partner-private rows are dropped. The cap counts shown
+ * Visible accounts. Own-book partner rows are shown. The cap counts shown
  * accounts. A masked name does not drop the balance.
  */
 export function projectMcpAccounts(input: {

@@ -30,6 +30,29 @@ type AmountDisplayProps = {
   children?: ReactNode;
 };
 
+const amountFormatterCache = new Map<string, Intl.NumberFormat>();
+
+function getAmountFormatter(
+  locale: string,
+  currency: string,
+): Intl.NumberFormat {
+  const key = `${locale}|${currency}`;
+  const cached = amountFormatterCache.get(key);
+  if (cached) return cached;
+  const formatter = new Intl.NumberFormat(locale, {
+    style: currency === "EUR" || currency.length === 3 ? "currency" : "decimal",
+    currency: currency.length === 3 ? currency : undefined,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  if (amountFormatterCache.size >= 64) {
+    const oldest = amountFormatterCache.keys().next().value;
+    if (oldest !== undefined) amountFormatterCache.delete(oldest);
+  }
+  amountFormatterCache.set(key, formatter);
+  return formatter;
+}
+
 function formatAmount(
   value: number,
   currency: string,
@@ -37,12 +60,10 @@ function formatAmount(
   formatLocale: string,
 ) {
   const abs = Math.abs(value);
-  const formatted = new Intl.NumberFormat(numberFormatLocale(formatLocale), {
-    style: currency === "EUR" || currency.length === 3 ? "currency" : "decimal",
-    currency: currency.length === 3 ? currency : undefined,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(abs);
+  const formatted = getAmountFormatter(
+    numberFormatLocale(formatLocale),
+    currency,
+  ).format(abs);
 
   if (!signed || value === 0) return protectNumericDisplay(formatted);
   return protectNumericDisplay(value > 0 ? `+${formatted}` : `−${formatted}`);

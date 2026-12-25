@@ -1,6 +1,53 @@
 {
   "feedback": {
     "replyRequested": "Ik wil graag een antwoord",
-    "noSecretsHint": "Vul alstublieft geen rekeningnummers of wachtwoorden in."
+    "noSecretsHint": "Vul alstublieft geen rekeningnummers of wachtwoorden in.",
+    "selfHostMail": {
+      "title": "Feedback naar Westara sturen",
+      "lead": "Uw feedback gaat via uw eigen mailprogramma. Er wordt niets via servers van Westara verstuurd. Heeft dit apparaat geen mailprogramma, kopieer dan de tekst of scan de QR-code met uw telefoon.",
+      "warning": "Vermeld alstublieft geen rekeningnummers, saldi, wachtwoorden of gegevens van andere personen.",
+      "openMailApp": "Mailprogramma openen",
+      "copyText": "Tekst kopiëren",
+      "showQr": "QR-code tonen",
+      "hideQr": "QR-code verbergen",
+      "copied": "Gekopieerd",
+      "copyFailed": "Kopiëren is niet gelukt. Selecteer de tekst in het voorbeeld en kopieer die zelf.",
+      "noMailAppHelp": "Geen mailprogramma op dit apparaat? Tik op \"Tekst kopiëren\". Schrijf daarna op een willekeurig apparaat een mail aan {email} en plak de tekst erin. Of tik op \"QR-code tonen\" en scan die met de camera van uw telefoon. Uw telefoon opent de mail, klaar om te versturen.",
+      "qrHint": "Scan deze QR-code met de camera van uw telefoon om de mail daar te openen.",
+      "qrAlt": "QR-code die de feedbackmail aan {email} opent",
+      "qrTooLong": "Dit bericht is te lang voor een QR-code. Gebruik in plaats daarvan \"Tekst kopiëren\".",
+      "previewTitle": "Wat er in de mail komt te staan",
+      "previewLead": "Dit is precies wat er in de mail komt. U verstuurt de mail zelf vanuit uw mailprogramma en kunt hem daar eerst nog aanpassen.",
+      "previewTo": "Aan",
+      "previewSubject": "Onderwerp",
+      "previewBody": "Bericht",
+      "senderNote": "Uw mail komt van uw eigen mailaccount, dus wij zien het adres waarmee u verstuurt. We gebruiken het alleen om u te antwoorden.",
+      "retention": "We bewaren mails aan {email} 12 maanden na ons laatste antwoord.",
+      "privacyLink": "Privacybeleid",
+      "imprintLink": "Colofon",
+      "mail": {
+        "subject": "Westara-feedback (eigen server): {topic}",
+        "contactSubject": "Westara-contact (eigen server): {topic}",
+        "labelTopic": "Onderwerp",
+        "labelVersion": "Westara-versie",
+        "labelInstanceId": "Installatie-ID",
+        "labelLanguage": "Taal",
+        "reminder": "Vermeld alstublieft geen rekeningnummers, saldi, wachtwoorden of gegevens van andere personen."
+      },
+      "tip": {
+        "title": "Westara een fooi geven",
+        "voluntary": "Vrijwillige fooi aan Westara GbR. U krijgt er niets voor terug, en Westara werkt hetzelfde met of zonder fooi.",
+        "noReceipt": "Dit is geen fiscaal aftrekbare gift, en we geven geen bewijzen van giften af.",
+        "privacy": "On-chain betalingen met Bitcoin BTC worden openbaar vastgelegd in de blockchain en zijn pseudoniem. Lightning-betalingen zijn niet op dezelfde manier openbaar zichtbaar. Westara koppelt uw fooi niet aan uw identiteit.",
+        "recipient": "Ontvanger: Westara GbR",
+        "lightningLabel": "Lightning",
+        "onchainLabel": "Bitcoin BTC on-chain",
+        "addressLabel": "{label}-adres",
+        "copyAddress": "{label}-adres kopiëren",
+        "scanHint": "Scan met uw {label}-wallet",
+        "qrAlt": "QR-code voor fooi via {label}",
+        "methodsAria": "Manieren om een fooi te geven"
+      }
+    }
   }
 }

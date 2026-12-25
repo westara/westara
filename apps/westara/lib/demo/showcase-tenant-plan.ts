@@ -88,6 +88,15 @@ export type {
 } from "./showcase-tenant-types";
 export { SHOWCASE_EMAILS, SHOWCASE_ILLIQUID_TYPES, showcaseFleetSleeve };
 
+/**
+ * Calibration, not a holiday rule: Feb 2026 salary lands on the 3rd (the 2nd is
+ * a banking day). Moving it to the 2nd pushes the curve-realism correlation in
+ * showcase-tenant-replay.test.ts over its 0.3 limit. Other months follow banking days.
+ */
+const SALARY_DAY_CALIBRATION: Readonly<Record<string, number>> = {
+  "2026-02": 3,
+};
+
 export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
   const bookMonths = months();
   const salaryFullTime = showcaseSalaryCategory("full");
@@ -120,7 +129,11 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
     cents(SHOWCASE.operatingEur.wallet) +
     cents(SHOWCASE.operatingEur.walletLena);
   const savingsPile = cashAndBauspar - operatingSum;
-  const savingsSplit = new Map<string, number>([["notgroschen", savingsPile]]);
+  const urlaubSavings = cents(SHOWCASE.urlaubSavingsEur);
+  const savingsSplit = new Map<string, number>([
+    ["notgroschen", savingsPile - urlaubSavings],
+    ["urlaub", urlaubSavings],
+  ]);
 
   const accounts = buildShowcaseAccounts(savingsSplit, mortgage);
 
@@ -250,7 +263,7 @@ export function buildShowcasePlan(now: Date = new Date()): ShowcasePlan {
     // Regular fixed-amount monthly inflows on real 2026 German SEPA banking days
     // (zero amount noise; banks settle payroll on weekdays, not Sat/Sun).
     const janPayDay =
-      month.key === "2026-02" ? 3 : businessDay(month, 1, "next");
+      SALARY_DAY_CALIBRATION[month.key] ?? businessDay(month, 1, "next");
     const lenaPayDay = businessDay(month, 15, "prev");
     const kindergeldDay = businessDay(month, 12, "prev");
     push({

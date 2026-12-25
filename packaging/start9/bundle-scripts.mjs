@@ -30,6 +30,7 @@ await build({
     "scripts/prepare-self-host-db.mts",
     "scripts/run-internal-cron.mts",
     "scripts/reset-captain-password.mts",
+    "scripts/create-sovereign-admin.mts",
   ],
   outdir: resolve(outdir),
   outExtension: { ".js": ".mjs" },
@@ -39,8 +40,20 @@ await build({
   format: "esm",
   // pg loads this optional native driver only when asked to.
   external: ["pg-native"],
+  // App helpers (create-sovereign-admin) import "@/..." and "server-only",
+  // which only resolves to its no-op under the react-server condition.
+  conditions: ["react-server"],
+  alias: {
+    "@": resolve(repoRoot, "apps/westara"),
+    // CLI scripts run outside a Next request; cache busts are no-ops there.
+    "next/cache": resolve(repoRoot, "scripts/next-cache-cli-stub.mts"),
+  },
   // pg is CommonJS and calls require() for Node built-ins.
   banner: {
-    js: 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);',
+    js:
+      'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);' +
+      // Next.js internals pulled in by the app helpers reference CommonJS __dirname.
+      ' import { fileURLToPath as __bundleFileURLToPath } from "node:url"; import { dirname as __bundleDirname } from "node:path";' +
+      " const __filename = __bundleFileURLToPath(import.meta.url); const __dirname = __bundleDirname(__filename);",
   },
 });

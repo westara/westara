@@ -47,8 +47,11 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
     redirect("/setup");
   }
 
-  const params = (await searchParams) ?? {};
-  const session = await getSession();
+  const [params, session] = await Promise.all([
+    searchParams ??
+      Promise.resolve({} as Record<string, string | string[] | undefined>),
+    getSession(),
+  ]);
   if (session && !isCaptainTwoFactorPendingSession(session)) {
     redirect(safeAuthCallbackPath(firstSearchParam(params.callbackUrl)));
   }
@@ -57,21 +60,22 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
     parseHouseholdInviteToken(firstSearchParam(params.inviteToken)) ||
     householdInviteTokenFromCallback(firstSearchParam(params.callbackUrl));
 
+  const [preview, registrationEnabled, chrome] = await Promise.all([
+    inviteToken ? getInvitePreviewByToken(inviteToken) : Promise.resolve(null),
+    resolveRegistrationEnabled(),
+    getAuthChromeHrefs(),
+  ]);
+
   let lockedEmail = "";
   let liveInviteToken = "";
-  if (inviteToken) {
-    const preview = await getInvitePreviewByToken(inviteToken);
-    if (preview && !preview.expired) {
-      lockedEmail = preview.email;
-      liveInviteToken = inviteToken;
-    }
+  if (inviteToken && preview && !preview.expired) {
+    lockedEmail = preview.email;
+    liveInviteToken = inviteToken;
   }
 
-  if (!(await resolveRegistrationEnabled()) && !liveInviteToken) {
+  if (!registrationEnabled && !liveInviteToken) {
     redirect(saas ? "/login?registration=closed" : "/login");
   }
-
-  const chrome = await getAuthChromeHrefs();
 
   return (
     <Suspense fallback={<SignUpFallback />}>

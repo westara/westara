@@ -2,6 +2,8 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 import { inferAggregationKindFromProductName } from "@/lib/captain/account-aggregation/account-aggregation-shared";
+import { bankImportFullIbanMatches } from "@/lib/captain/accounts/account-iban-shared";
+import { revealStoredAccountIban } from "@/lib/captain/accounts/accounts-iban-match";
 import { bankImportIbanProductKind } from "@/lib/captain/budget/bank-import-card-signal-shared";
 import { bankImportAccountProductKind } from "@/lib/captain/budget/budget-import-label-shared";
 import {
@@ -66,6 +68,12 @@ export type CashSnapshotInput = {
    * account, whatever the row count (#392 S2-3).
    */
   statementIban?: string | null;
+  /**
+   * Set only when the import switch was on because of the CLBD default
+   * (card 353242427), never for a manual on. Then `statementIban` must equal
+   * the account's stored full IBAN, else `ibanNotMatched` and nothing is written.
+   */
+  requireFullIbanMatch?: boolean;
 };
 
 export type CashSnapshotResult = {
@@ -141,6 +149,8 @@ export async function applyCashBalanceSnapshot(
           name: accounts.name,
           accountType: accounts.accountType,
           nativeCurrency: accounts.nativeCurrency,
+          householdId: accounts.householdId,
+          iban: accounts.iban,
         })
         .from(accounts)
         .where(
@@ -177,6 +187,17 @@ export async function applyCashBalanceSnapshot(
         bankImportAccountProductKind(account) !== "card"
       ) {
         throw new CashSnapshotError("cardStatementOnGiro");
+      }
+      // The CLBD default only stands on a full-IBAN match (last 4 is shared
+      // by Giro and card). A manual on does not send the flag.
+      if (
+        input.requireFullIbanMatch === true &&
+        !bankImportFullIbanMatches(
+          input.statementIban,
+          await revealStoredAccountIban(account),
+        )
+      ) {
+        throw new CashSnapshotError("ibanNotMatched");
       }
 
       const prior = await readCanonicalCashOpeningBalance(
@@ -251,6 +272,22 @@ export async function applyCashBalanceSnapshot(
       return { userId, prior };
     },
   );
+
+  // Never set silently (card 353242427): old, new and difference in the log.
+  // The logbook note already carries the previous figure for the captain.
+  logger.info("cash_snapshot.applied", {
+    accountId: input.accountId,
+    source: input.notesKind ?? "snapshot",
+    asOfDate,
+    balanceEur: input.balanceEur,
+    previousAsOf: priorSnapshot?.transactionDate ?? null,
+    previousBalanceEur: priorSnapshot?.quantity ?? null,
+    differenceEur:
+      priorSnapshot != null
+        ? Math.round((input.balanceEur - priorSnapshot.quantity) * 100) / 100
+        : null,
+    forced: input.force === true,
+  });
 
   // Read-your-own-writes: bank-import Fleet cash + cash snapshot both land here.
   // Without this, Bridge/bar can keep prior cash + missing as-of for ~30s.

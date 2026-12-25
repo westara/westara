@@ -3,7 +3,7 @@ import "server-only";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { accountTypeAccentColor } from "@/lib/captain/accounts/accounts-settings-shared";
 import { getUserInstrumentsBySymbols } from "@/lib/captain/pricing/instruments";
-import { countPriceHistoryDays } from "@/lib/captain/pricing/price-history-service";
+import { countPriceHistoryDaysBatch } from "@/lib/captain/pricing/price-history-service";
 import { detectMinerFlip } from "@/lib/captain/radar/miner-flip-shared";
 import type {
   MomentumSignalKind,
@@ -128,16 +128,12 @@ export async function getRadarFleetScan(
       uniqueInstruments.map((row) => row.symbol),
     );
 
-    const historyDaysByKey = new Map<string, number>();
-    await Promise.all(
-      uniqueInstruments.map(async ({ symbol, assetClass }) => {
-        const days = await countPriceHistoryDays({
-          symbol,
-          assetClass,
-          pricingTicker: userInstruments.get(symbol)?.pricingTicker ?? null,
-        });
-        historyDaysByKey.set(`${symbol}:${assetClass}`, days);
-      }),
+    const historyDaysByKey = await countPriceHistoryDaysBatch(
+      uniqueInstruments.map(({ symbol, assetClass }) => ({
+        symbol,
+        assetClass,
+        pricingTicker: userInstruments.get(symbol)?.pricingTicker ?? null,
+      })),
     );
 
     const rows: RadarScanRow[] = scannable.map((r) => {

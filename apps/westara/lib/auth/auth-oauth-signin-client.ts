@@ -6,7 +6,7 @@
 import { normalizeReferralCode } from "@captain/marketing-shared/referral-public-shared";
 import {
   awaitCredentialsCsrfWarm,
-  fetchCsrfToken,
+  getOrFetchCsrfToken,
 } from "@/lib/auth/auth-credentials-signin-client";
 import {
   OAUTH_ATTRIBUTION_COOKIE,
@@ -75,7 +75,7 @@ export async function signInWithOauth(input: {
 
   try {
     await awaitCredentialsCsrfWarm();
-    const csrfToken = await fetchCsrfToken();
+    const csrfToken = await getOrFetchCsrfToken();
     const body = new URLSearchParams({
       csrfToken,
       callbackUrl: input.callbackUrl,

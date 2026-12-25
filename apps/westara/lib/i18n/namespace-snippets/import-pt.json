@@ -97,7 +97,8 @@
       }
     },
     "api": {
-      "staleAsOf": "Já existe um saldo de liquidez mais recente guardado para esta conta. Confirme para o substituir por esta data anterior."
+      "staleAsOf": "Já existe um saldo de liquidez mais recente guardado para esta conta. Confirme para o substituir por esta data anterior.",
+      "ibanNotMatched": "O IBAN deste extrato não corresponde ao IBAN guardado nesta conta, por isso o saldo não foi alterado."
     },
     "cash": {
       "staleConfirm": "Já existe um saldo de liquidez mais recente guardado para esta conta. Confirme para o substituir por esta data anterior.",

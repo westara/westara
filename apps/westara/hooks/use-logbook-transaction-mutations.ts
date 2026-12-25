@@ -63,7 +63,7 @@ export type UseLogbookTransactionMutationsInput = {
 };
 
 /**
- * Create / update / copy / delete + duplicate confirm for the logbook trade sheet.
+ * Create / update / delete + duplicate confirm for the logbook trade sheet.
  * Payload assembly is pure ({@link mergeLogbookSaveBodyWithInstrument}).
  */
 export function useLogbookTransactionMutations(
@@ -82,18 +82,11 @@ export function useLogbookTransactionMutations(
     failedUpdate: cashBooking
       ? toastCopy.failedUpdateBooking
       : toastCopy.failedUpdate,
-    failedCopy: cashBooking
-      ? toastCopy.failedCopyBooking
-      : toastCopy.failedCopy,
-    couldNotCopy: cashBooking
-      ? toastCopy.couldNotCopyBooking
-      : toastCopy.couldNotCopy,
     couldNotDelete: cashBooking
       ? toastCopy.couldNotDeleteBooking
       : toastCopy.couldNotDelete,
     undoAdded: cashBooking ? toastCopy.bookingAdded : null,
     undoUpdated: cashBooking ? toastCopy.bookingUpdated : null,
-    undoCopied: cashBooking ? toastCopy.bookingCopied : null,
     undoRemoved: cashBooking ? toastCopy.bookingRemoved : null,
   };
 
@@ -271,72 +264,6 @@ export function useLogbookTransactionMutations(
     });
   }
 
-  async function handleCopy() {
-    const submitValues = prepareLogbookSubmitValues(
-      input.values,
-      input.selectedAccountType,
-      input.portfolioBase,
-      input.selectedAccountNetwork,
-    );
-    const built = buildLogbookTransactionPayload(submitValues, {
-      accountType: input.selectedAccountType,
-      baseCurrency: input.portfolioBase,
-    });
-    if (!built.ok) {
-      toast.error(
-        logbookCopy.form.validation.message(built.code, built.params),
-      );
-      return;
-    }
-    const body = buildRequestBody(built.payload);
-    if (!body) return;
-    await withBusy(setSaving, async () => {
-      try {
-        // Copy is intentionally a second similar row — skip near-duplicate guard.
-        const data = await captainFetchJson<{ transaction?: LogbookRow }>(
-          logbookTxUrl(),
-          {
-            method: "POST",
-            body: JSON.stringify({ ...body, confirmDuplicate: true }),
-          },
-        );
-        if (!data.transaction) {
-          toast.error(outcome.failedCopy);
-          return;
-        }
-        const copied = data.transaction;
-        input.onCreated(copied);
-        push({
-          id: crypto.randomUUID(),
-          label: outcome.undoCopied ?? `Copy ${copied.symbol}`,
-          payload: copied,
-          undo: async () => {
-            await captainFetchJson(logbookTxUrl(copied.id), {
-              method: "DELETE",
-            });
-            input.onDeleted(copied.id);
-          },
-          redo: async () => {
-            const redoData = await captainFetchJson<{
-              transaction?: LogbookRow;
-            }>(logbookTxUrl(), {
-              method: "POST",
-              body: JSON.stringify(body),
-            });
-            if (redoData.transaction) input.onCreated(redoData.transaction);
-          },
-        });
-        // Undo strip owns confirmation (no stacked success toast).
-        input.onOpenChange(false);
-      } catch (err) {
-        toastCaptainError(outcome.couldNotCopy, err, {
-          fallbackMessage: logbookCopy.form.toast.unknownError,
-          networkMessage: logbookCopy.form.toast.networkError,
-        });
-      }
-    });
-  }
-
   async function handleDelete() {
     if (!input.transaction) return;
     const removed = input.transaction;
@@ -400,7 +327,6 @@ export function useLogbookTransactionMutations(
     pendingCreateBody,
     setPendingCreateBody,
     handleSubmit,
-    handleCopy,
     handleDelete,
     confirmDuplicateCreate,
   };

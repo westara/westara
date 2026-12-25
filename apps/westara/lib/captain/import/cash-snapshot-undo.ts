@@ -187,7 +187,10 @@ export async function undoCashBalanceSnapshot(
       if (!built) throw new CashSnapshotUndoChangedError();
       const updated = await db
         .update(transactions)
-        .set(built.values)
+        // updated_at = created_at of this row: the restore must not count as a
+        // cash save "after" a statement the original write preceded, or the
+        // /accounts statement gap would stay hidden after Undo.
+        .set({ ...built.values, updatedAt: sql`${transactions.createdAt}` })
         .where(unchanged)
         .returning({ id: transactions.id });
       if (updated.length === 0) throw new CashSnapshotUndoChangedError();

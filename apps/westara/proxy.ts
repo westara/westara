@@ -406,6 +406,13 @@ export async function proxy(request: NextRequest) {
     return redirectWithThemeHandoff(request, login);
   }
 
+  // Start the live sid lookup in parallel with the token_version check so a
+  // cold/expired tokenVersion cache doesn't add a sequential DB roundtrip.
+  const hasSid = typeof token.sid === "string" && token.sid.length > 0;
+  const sidStatusPromise = hasSid
+    ? readCaptainSessionSidStatus(token.sid as string)
+    : null;
+
   // Session revocation check — DB blip must not hard-fail the whole navigation.
   // On persistent connection errors we fail open (allow request); version mismatch
   // forces re-login; deleted account (missing-user sentinel) goes through
@@ -424,8 +431,8 @@ export async function proxy(request: NextRequest) {
       currentVersion = await getLiveUserTokenVersion(token.sub);
       versionOk = isCaptainSessionTokenValid(sessionVersion, currentVersion);
     }
-    if (!versionOk && typeof token.sid === "string" && token.sid.length > 0) {
-      const reissueGate = await readCaptainSessionSidGate(token.sid);
+    if (!versionOk && hasSid) {
+      const reissueGate = await readCaptainSessionSidGate(token.sid as string);
       versionOk = isRevokeOthersReissueStillValid({
         sessionVersion,
         currentVersion,
@@ -477,10 +484,10 @@ export async function proxy(request: NextRequest) {
 
   // Live sid check. Missing sid is a pre-release token and stays allowed.
   // Lookup errors fail open, same as the token_version gate above.
-  if (typeof token.sid === "string" && token.sid.length > 0) {
-    const status = await readCaptainSessionSidStatus(token.sid);
+  if (sidStatusPromise) {
+    const status = await sidStatusPromise;
     const verdict = classifySessionSid({
-      sid: token.sid,
+      sid: token.sid as string,
       lookup:
         status === "active"
           ? "row_active"

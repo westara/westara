@@ -1,6 +1,7 @@
 "use client";
 
 import { FileSpreadsheet, Plus } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { CaptainEmptyState } from "@/components/captain/captain-empty-state";
@@ -8,7 +9,6 @@ import { Illustration } from "@/components/captain/illustration";
 import { KpiCard } from "@/components/captain/kpi-card";
 import { MobileListCard } from "@/components/captain/mobile-list-card";
 import { PnlBarCell } from "@/components/captain/pnl-bar-cell";
-import { RealizedPnlChart } from "@/components/captain/realized-pnl-chart";
 import { useRegisterReportsExport } from "@/components/captain/reports/reports-export-host";
 import { ReportsKpiStrip } from "@/components/captain/reports-kpi-strip";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,15 @@ import type {
   RealizedYearSummary,
 } from "@/lib/captain/reports/realized-report-shared";
 import { realizedSummariesToChartSeries } from "@/lib/captain/reports/realized-report-shared";
+
+const RealizedPnlChart = dynamic(
+  () =>
+    import("@/components/captain/realized-pnl-chart").then(
+      (mod) => mod.RealizedPnlChart,
+    ),
+  { ssr: false },
+);
+
 import {
   REPORTS_CHART_PANEL_CLASS,
   REPORTS_KPI_CARD_CLASS,

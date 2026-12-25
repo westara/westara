@@ -5,23 +5,18 @@ body:
   - type: textarea
     id: problem
     attributes:
-      label: What problem would this solve?
-      description: Describe the situation you're in, not only the solution you have in mind.
+      label: Problem
+      description: What are you trying to do, and what gets in the way?
     validations:
       required: true
   - type: textarea
-    id: idea
+    id: solution
     attributes:
-      label: What would you like to happen?
+      label: Proposed solution
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: What do you do today instead?
-  - type: checkboxes
-    id: contribute
-    attributes:
-      label: Contributing
-      options:
-        - label: I'd like to build this myself (we'll agree on the approach in this issue first)
+      label: Alternatives
+      description: What do you do today, or what else did you consider?

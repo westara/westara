@@ -4,8 +4,15 @@
  * Source and licence: apps/marketing-web/vendor/umami/v3.4.0/
  * Patched so a pageview carries only the page URL (no query, no hash),
  * referrer, title, and language from <html lang>. A named event also
- * carries its name and {locale, page}. marketing_cta_click may add an
- * allowlisted cta token. signup_click stays {locale, page} only.
+ * carries its name and {locale, page}. Event data may add two allowlisted
+ * fields, never anything else from the caller:
+ *   cta  - a token matching ^[a-z0-9_-]{1,32}$, read from extra.cta or
+ *          extra.placement (placement is stored as cta). Not for signup_click.
+ *   plan - only for cta_click whose stored cta is "plans" (the /plans tier
+ *          cards), and only one of free | solo | family. Other placements
+ *          (hero, header, ...) never store a plan.
+ * signup_click stays {locale, page} only. No query string, hash, id or
+ * other URL part is ever sent.
  * When data-performance="true", a performance payload follows the vendor
  * algorithm (LCP, CLS session windows, INP 98th percentile / 40ms) and
  * POSTs type "performance". No display dimensions, no browser-language
@@ -17,7 +24,8 @@
 
   if (window.navigator?.globalPrivacyControl === true) return;
 
-  const CTA_TOKEN = /^[a-z0-9_]{1,24}$/;
+  const CTA_TOKEN = /^[a-z0-9_-]{1,32}$/;
+  const PLAN_VALUES = ["free", "solo", "family"];
   const METRIC_KEYS = ["ttfb", "fcp", "lcp", "cls", "inp", "duration"];
 
   function attr(name) {
@@ -80,9 +88,16 @@
 
   function ctaValue(extra) {
     if (!extra || typeof extra !== "object") return "";
-    const cta = extra.cta;
+    const cta = typeof extra.cta === "string" ? extra.cta : extra.placement;
     if (typeof cta !== "string" || !CTA_TOKEN.test(cta)) return "";
     return cta;
+  }
+
+  function planValue(extra) {
+    if (!extra || typeof extra !== "object") return "";
+    const plan = extra.plan;
+    if (typeof plan !== "string" || PLAN_VALUES.indexOf(plan) === -1) return "";
+    return plan;
   }
 
   function eventData(name, extra) {
@@ -90,9 +105,14 @@
       locale: pageLocale(),
       page: window.location.pathname || "/",
     };
+    let cta = "";
     if (name !== "signup_click") {
-      const cta = ctaValue(extra);
+      cta = ctaValue(extra);
       if (cta) data.cta = cta;
+    }
+    if (name === "cta_click" && cta === "plans") {
+      const plan = planValue(extra);
+      if (plan) data.plan = plan;
     }
     return data;
   }

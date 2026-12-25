@@ -72,6 +72,9 @@ export type BudgetRulesAssistantState = {
 export async function loadBudgetRulesAssistantState(
   actorUserId: string,
   personFilter: HouseholdPersonFilter,
+  preloaded?: {
+    timezone?: string;
+  },
 ): Promise<BudgetRulesAssistantState> {
   const ownerId = budgetRulesAssistantOwnerId(actorUserId, personFilter);
   const scope = await resolveHouseholdLedgerScope(actorUserId, personFilter);
@@ -82,8 +85,10 @@ export async function loadBudgetRulesAssistantState(
     };
   }
 
-  const [profile, rules, rows] = await Promise.all([
-    getCaptainProfile(actorUserId),
+  const [timezone, rules, rows] = await Promise.all([
+    preloaded?.timezone != null
+      ? Promise.resolve(preloaded.timezone)
+      : getCaptainProfile(actorUserId).then((profile) => profile.timezone),
     getBudgetRulesForDataUser(actorUserId, ownerId),
     withHouseholdLedgerDb(scope, async (db) => {
       const selected = await db
@@ -93,7 +98,7 @@ export async function loadBudgetRulesAssistantState(
       return revealBudgetTransactionRows(selected);
     }),
   ]);
-  const today = cfoPackTodayIso(new Date(), profile.timezone);
+  const today = cfoPackTodayIso(new Date(), timezone);
   const bookings: BudgetRulesZustandBooking[] = rows.map((row) => ({
     date: String(row.date),
     payee: row.payee ?? "",

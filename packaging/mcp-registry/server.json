@@ -3,7 +3,7 @@
   "name": "io.westara/mcp",
   "title": "Westara Software",
   "description": "Read-only view of the Westara data you share. No transfers or trades. Not financial advice.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "websiteUrl": "https://westara.io",
   "icons": [
     {

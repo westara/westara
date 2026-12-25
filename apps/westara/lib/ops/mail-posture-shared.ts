@@ -25,9 +25,14 @@ import { UPTIMEROBOT_DASHBOARD_URL } from "@/lib/ops/uptime-robot-shared";
 
 import {
   PRIVATE_MAIL_ALIASES,
+  PRIVATE_MAIL_BOUNCE_HOST_DETAIL,
+  PRIVATE_MAIL_BOUNCE_HOST_TIP,
   PRIVATE_MAIL_CLIENT_USERNAME_HINT,
+  PRIVATE_MAIL_CLOUDFLARE_DNS_URL,
   PRIVATE_MAIL_DNS_HINT,
+  PRIVATE_MAIL_NOTES_FROM,
   PRIVATE_MAIL_PLAYBOOK,
+  PRIVATE_MAIL_TRANSACTIONAL_FROM,
 } from "./mail-posture-private-shared";
 
 export type OpsMailCheckId =
@@ -123,13 +128,13 @@ export const WESTARA_MAIL_LANES: readonly OpsMailLane[] = [
   {
     id: "transactional",
     label: "App",
-    from: "notifications@mail.westara.io",
+    from: PRIVATE_MAIL_TRANSACTIONAL_FROM,
     via: "Resend",
   },
   {
     id: "marketing",
     label: "Notes",
-    from: "hello@news.westara.io",
+    from: PRIVATE_MAIL_NOTES_FROM,
     via: "Resend · domain not verified",
   },
 ];
@@ -203,7 +208,7 @@ export const WESTARA_MAIL_DEEP_LINKS: readonly OpsMailDeepLink[] = [
   {
     id: "cloudflare-dns",
     label: "Cloudflare DNS",
-    href: "https://dash.cloudflare.com/?to=/:account/westara.io/dns",
+    href: PRIVATE_MAIL_CLOUDFLARE_DNS_URL,
     hint: PRIVATE_MAIL_DNS_HINT,
   },
   {
@@ -344,8 +349,7 @@ export function summarizeMailPosture(
   if (fromKind === "send_westara") {
     return {
       status: "error",
-      detail:
-        "EMAIL_FROM uses the bounce host @send.westara.io — use @westara.io or @mail.westara.io",
+      detail: PRIVATE_MAIL_BOUNCE_HOST_DETAIL,
     };
   }
 
@@ -429,8 +433,7 @@ export function buildMailPostureTips(input: {
       id: "from-bounce-host",
       severity: "action",
       title: "EMAIL_FROM uses the bounce host",
-      detail:
-        "Use notifications@mail.westara.io (or legacy @westara.io). send.westara.io is bounce only.",
+      detail: PRIVATE_MAIL_BOUNCE_HOST_TIP,
     });
   } else if (from && !from.pass) {
     tips.push({

@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   accountsForImportTransactionPicker,
+  assertImportTransactionGroupsMapped,
   collectTransactionAccountKeys,
   countTransactionsByAccountKey,
   IMPORT_UNASSIGNED_ACCOUNT_KEY,
+  ImportUnmappedTransactionGroupsError,
   isTransactionAccountMappingComplete,
   listUnresolvedImportTransactionKeys,
   resolveImportTransactionAccountId,
@@ -247,7 +249,7 @@ describe("import transaction account mapping", () => {
     expect(mapping["Volksbank Depot"]).toBe("mb");
   });
 
-  it("maps a unique depot last 4 written in the account name", () => {
+  it("does not map by a depot last 4 written in the account name", () => {
     const mapping = suggestTransactionAccountMapping(
       ["Volksbank Depot"],
       [
@@ -256,7 +258,7 @@ describe("import transaction account mapping", () => {
       ],
       { depotNumber: "12340042" },
     );
-    expect(mapping["Volksbank Depot"]).toBe("mb");
+    expect(mapping["Volksbank Depot"]).toBeUndefined();
   });
 
   it("prefers a stronger name match over a generic depot", () => {
@@ -372,6 +374,177 @@ describe("import transaction account mapping", () => {
     );
     expect(gate.ok).toBe(false);
     expect(gate.reason?.key).toBe("linkTransactionGroups");
+  });
+
+  describe("stated depot number: full-number match only (MG + OG household)", () => {
+    // Synthetic household: two members, one VR depot each, one shared Giro.
+    const MG_DEPOT = "70010011";
+    const OG_DEPOT = "70020022";
+    const SHARED_GIRO_LAST4 = "0099";
+    const mgDepot = {
+      id: "mg",
+      name: "MG · VR Depot",
+      accountType: "bank_portfolio",
+      ownerLabel: "Mia Gruen",
+      ibanLast4: SHARED_GIRO_LAST4,
+      externalRef: MG_DEPOT,
+    };
+    const ogDepot = {
+      id: "og",
+      name: "OG · VR Depot",
+      accountType: "bank_portfolio",
+      ownerLabel: "Ole Gruen",
+      externalRef: OG_DEPOT,
+    };
+    const mgFile = {
+      depotNumber: MG_DEPOT,
+      holder: "Mia Gruen",
+      ibanLast4: SHARED_GIRO_LAST4,
+    };
+    const ogFile = {
+      depotNumber: OG_DEPOT,
+      holder: "Ole Gruen",
+      ibanLast4: SHARED_GIRO_LAST4,
+    };
+    const KEY = "Volksbank Depot";
+
+    it("routes the OG file only to the OG depot and the MG file only to the MG depot", () => {
+      const fleet = [mgDepot, ogDepot];
+      expect(suggestTransactionAccountMapping([KEY], fleet, ogFile)).toEqual({
+        [KEY]: "og",
+      });
+      expect(suggestTransactionAccountMapping([KEY], fleet, mgFile)).toEqual({
+        [KEY]: "mg",
+      });
+    });
+
+    it("unknown number: the shared Giro IBAN last 4 does not pull the OG file into the MG depot", () => {
+      const fleet = [mgDepot, { ...ogDepot, externalRef: undefined }];
+      const mapping = suggestTransactionAccountMapping([KEY], fleet, {
+        depotNumber: OG_DEPOT,
+        ibanLast4: SHARED_GIRO_LAST4,
+      });
+      expect(mapping[KEY]).toBeUndefined();
+      expect(() =>
+        assertImportTransactionGroupsMapped(
+          [{ accountName: KEY }],
+          mapping,
+          new Map(fleet.map((account) => [account.name, account.id])),
+        ),
+      ).toThrow(ImportUnmappedTransactionGroupsError);
+    });
+
+    it("unknown number: a matching holder does not map", () => {
+      const fleet = [{ ...mgDepot, externalRef: undefined }, ogDepot];
+      const mapping = suggestTransactionAccountMapping([KEY], fleet, {
+        depotNumber: "70030033",
+        holder: "Mia Gruen",
+      });
+      expect(mapping[KEY]).toBeUndefined();
+    });
+
+    it("unknown number: a depot last 4 in another depot's name does not map", () => {
+      const fleet = [
+        { ...mgDepot, externalRef: undefined, name: "MG · VR Depot 0022" },
+        { ...ogDepot, externalRef: undefined },
+      ];
+      const mapping = suggestTransactionAccountMapping([KEY], fleet, ogFile);
+      expect(mapping[KEY]).toBeUndefined();
+    });
+
+    it("unknown number: the broker-name hint and the single-depot guess do not map", () => {
+      const vrNamed = [
+        { id: "mg", name: "VR Port MG", accountType: "bank_portfolio" },
+        { id: "og", name: "OG Depot", accountType: "bank_portfolio" },
+      ];
+      expect(
+        suggestTransactionAccountMapping([KEY], vrNamed, {
+          depotNumber: OG_DEPOT,
+        })[KEY],
+      ).toBeUndefined();
+      expect(
+        suggestTransactionAccountMapping([KEY], [mgDepot], ogFile)[KEY],
+      ).toBeUndefined();
+    });
+
+    it("a fleet depot named like the workbook key does not beat the stated number", () => {
+      const fleet = [{ ...mgDepot, name: KEY }, ogDepot];
+      expect(suggestTransactionAccountMapping([KEY], fleet, ogFile)).toEqual({
+        [KEY]: "og",
+      });
+      const unknown = suggestTransactionAccountMapping(
+        [KEY],
+        [
+          { ...mgDepot, name: KEY },
+          { ...ogDepot, externalRef: undefined },
+        ],
+        ogFile,
+      );
+      expect(unknown[KEY]).toBeUndefined();
+    });
+
+    it("ambiguous number: two depots with the OG number leave the group unmapped and saving blocked", () => {
+      const fleet = [
+        mgDepot,
+        ogDepot,
+        { ...ogDepot, id: "og2", name: "OG Alt" },
+      ];
+      const mapping = suggestTransactionAccountMapping([KEY], fleet, ogFile);
+      expect(mapping).toEqual({});
+      expect(() =>
+        assertImportTransactionGroupsMapped(
+          [{ accountName: KEY }],
+          mapping,
+          new Map(fleet.map((account) => [account.name, account.id])),
+        ),
+      ).toThrow(ImportUnmappedTransactionGroupsError);
+      expect(
+        transactionAccountMappingGate(true, [KEY], mapping, fleet).ok,
+      ).toBe(false);
+      expect(
+        transactionAccountMappingGate(true, [KEY], { [KEY]: "og" }, fleet).ok,
+      ).toBe(true);
+    });
+
+    it("several workbook keys: every key follows the stated number, never the broker hint", () => {
+      const vrMg = {
+        id: "mg",
+        name: "VR Port MG",
+        accountType: "bank_portfolio",
+      };
+      const og = { id: "og", name: "OG Depot", accountType: "bank_portfolio" };
+      const keys = [IMPORT_UNASSIGNED_ACCOUNT_KEY, KEY];
+      expect(
+        suggestTransactionAccountMapping(
+          keys,
+          [vrMg, { ...og, externalRef: OG_DEPOT }],
+          ogFile,
+        ),
+      ).toEqual({
+        [IMPORT_UNASSIGNED_ACCOUNT_KEY]: "og",
+        [KEY]: "og",
+      });
+      expect(
+        suggestTransactionAccountMapping(keys, [vrMg, og], ogFile),
+      ).toEqual({});
+    });
+
+    it("no depot number in the file: holder and IBAN last 4 still map (unchanged)", () => {
+      const fleet = [
+        { ...mgDepot, externalRef: undefined, ibanLast4: "1111" },
+        { ...ogDepot, externalRef: undefined, ibanLast4: "2222" },
+      ];
+      expect(
+        suggestTransactionAccountMapping([KEY], fleet, { holder: "Ole Gruen" })[
+          KEY
+        ],
+      ).toBe("og");
+      expect(
+        suggestTransactionAccountMapping([KEY], fleet, { ibanLast4: "1111" })[
+          KEY
+        ],
+      ).toBe("mg");
+    });
   });
 
   it("blocks depot import when only cash accounts exist", () => {

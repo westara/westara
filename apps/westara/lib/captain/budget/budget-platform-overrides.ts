@@ -1,6 +1,7 @@
 import "server-only";
 
 import { eq } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
 
 import {
   type BudgetPlatformCategoryOverride,
@@ -15,19 +16,36 @@ import { withOwnerDb } from "@/lib/db";
 import { platformBudgetSettings } from "@/lib/db/platform-schema";
 import { logger } from "@/lib/logger";
 
+const PLATFORM_BUDGET_OVERRIDES_TAG = "platform-budget-overrides";
+
+async function loadBudgetPlatformOverridesFromDb(): Promise<
+  BudgetPlatformCategoryOverride[]
+> {
+  return withOwnerDb(async (db) => {
+    const [row] = await db
+      .select({ overrides: platformBudgetSettings.categoryOverrides })
+      .from(platformBudgetSettings)
+      .where(eq(platformBudgetSettings.id, PLATFORM_BUDGET_SETTINGS_ID))
+      .limit(1);
+
+    return normalizeBudgetPlatformOverrides(row?.overrides ?? []);
+  });
+}
+
+const getCachedBudgetPlatformOverrides = unstable_cache(
+  loadBudgetPlatformOverridesFromDb,
+  [PLATFORM_BUDGET_OVERRIDES_TAG],
+  { revalidate: 300, tags: [PLATFORM_BUDGET_OVERRIDES_TAG] },
+);
+
 export async function getBudgetPlatformOverrides(): Promise<
   BudgetPlatformCategoryOverride[]
 > {
   try {
-    return await withOwnerDb(async (db) => {
-      const [row] = await db
-        .select({ overrides: platformBudgetSettings.categoryOverrides })
-        .from(platformBudgetSettings)
-        .where(eq(platformBudgetSettings.id, PLATFORM_BUDGET_SETTINGS_ID))
-        .limit(1);
-
-      return normalizeBudgetPlatformOverrides(row?.overrides ?? []);
-    });
+    if (process.env.NODE_ENV === "test") {
+      return await loadBudgetPlatformOverridesFromDb();
+    }
+    return await getCachedBudgetPlatformOverrides();
   } catch (error) {
     // Owner/Neon blips must not take down every captain page (layout).
     logger.error("budget.platform_overrides_read_failed", { err: error });
@@ -58,6 +76,17 @@ export async function setBudgetPlatformOverrides(
         },
       });
   });
+  try {
+    const { revalidateTag } = (await import("next/cache")) as unknown as {
+      revalidateTag: (
+        tag: string,
+        profile?: "max" | "default" | { expire?: number },
+      ) => void;
+    };
+    revalidateTag(PLATFORM_BUDGET_OVERRIDES_TAG, { expire: 0 });
+  } catch {
+    // Best-effort outside Next request contexts.
+  }
   return normalized;
 }
 

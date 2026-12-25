@@ -19,7 +19,11 @@ import {
   SHOWCASE_OPENING_DATE,
   type ShowcasePersonKey,
 } from "./showcase-tenant-config";
-import { NON_CONSUMPTION, sid } from "./showcase-tenant-plan-math";
+import {
+  isBankHoliday,
+  NON_CONSUMPTION,
+  sid,
+} from "./showcase-tenant-plan-math";
 import type {
   ShowcaseAccount,
   ShowcaseBooking,
@@ -93,7 +97,7 @@ export function showcaseReplayDates(start: string, end: string): string[] {
 }
 
 function isWeekend(date: string): boolean {
-  if (date === "2026-01-01") return true;
+  if (isBankHoliday(date)) return true;
   const dow = new Date(`${date}T00:00:00.000Z`).getUTCDay();
   return dow === 0 || dow === 6;
 }

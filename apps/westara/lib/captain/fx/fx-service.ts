@@ -40,6 +40,7 @@ type MemoryEntry = {
 export { FX_FALLBACK_SOURCE };
 
 const memoryCache = new Map<string, MemoryEntry>();
+const inflightFxQuotes = new Map<string, Promise<FxRateQuote>>();
 
 function cacheKey(from: string, to: string, date?: string) {
   return `${from}:${to}:${date ?? "latest"}`;
@@ -262,7 +263,10 @@ async function fetchAlphaVantageFx(
   url.searchParams.set("apikey", apiKey);
 
   try {
-    const res = await fetch(url, { next: { revalidate: 0 } });
+    const res = await fetch(url, {
+      next: { revalidate: 0 },
+      signal: AbortSignal.timeout(4_000),
+    });
     if (!res.ok) return null;
     const data = (await res.json()) as {
       "Realtime Currency Exchange Rate"?: {
@@ -533,7 +537,11 @@ export async function getFxRateQuote(
     };
   }
 
-  return withServiceDb(async (db) => {
+  const inflightKey = `${f}:${t}:${targetDate}`;
+  const existingInflight = inflightFxQuotes.get(inflightKey);
+  if (existingInflight) return existingInflight;
+
+  const work = withServiceDb(async (db) => {
     const today = todayBerlin();
     const dbRow = await loadDbRate(db, f, t, targetDate);
     const isToday = targetDate === today;
@@ -695,7 +703,12 @@ export async function getFxRateQuote(
       fetchedAt: new Date().toISOString(),
       stale: true,
     };
+  }).finally(() => {
+    inflightFxQuotes.delete(inflightKey);
   });
+
+  inflightFxQuotes.set(inflightKey, work);
+  return work;
 }
 
 export type FxRatesToBaseOptions = {

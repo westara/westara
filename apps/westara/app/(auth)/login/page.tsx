@@ -43,9 +43,17 @@ type LoginPageProps = {
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const params = (await searchParams) ?? {};
+  const [params, session] = await Promise.all([
+    searchParams ??
+      Promise.resolve(
+        {} as {
+          callbackUrl?: string | string[];
+          inviteToken?: string | string[];
+        },
+      ),
+    getSession(),
+  ]);
   const callbackRaw = firstSearchParam(params.callbackUrl);
-  const session = await getSession();
   const twoFactorPending = isCaptainTwoFactorPendingSession(session);
   if (session && !twoFactorPending) {
     redirect(safeAuthCallbackPath(callbackRaw));
@@ -59,17 +67,16 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const inviteToken =
     householdInviteTokenFromCallback(callbackPath) ||
     parseHouseholdInviteToken(firstSearchParam(params.inviteToken));
-  let liveInviteJoin = false;
-  if (inviteToken) {
-    const preview = await getInvitePreviewByToken(inviteToken);
-    liveInviteJoin = Boolean(preview && !preview.expired);
-  }
 
-  const allowRegistration = await resolveRegistrationEnabled();
+  const [preview, allowRegistration, chrome] = await Promise.all([
+    inviteToken ? getInvitePreviewByToken(inviteToken) : Promise.resolve(null),
+    resolveRegistrationEnabled(),
+    getAuthChromeHrefs(),
+  ]);
+  const liveInviteJoin = Boolean(preview && !preview.expired);
   const saas = isSaaS();
   const showSignUpLink = saas && allowRegistration;
   const inviteOnly = saas && !allowRegistration;
-  const chrome = await getAuthChromeHrefs();
 
   return (
     <Suspense fallback={<LoginFallback />}>

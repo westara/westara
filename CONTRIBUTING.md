@@ -10,6 +10,10 @@ Found a security problem? Don't open an issue. Follow [SECURITY.md](SECURITY.md)
 - **Small fixes** (typos, copy, obvious bugs): go ahead and open a pull request.
 - **Features and larger changes:** open an issue first so we can agree on the approach. That saves you rework.
 
+## How contributions land
+
+This public repository is an export of the repository where Westara is developed, published with each release. Your pull request is reviewed here. If it is accepted, we apply it to the development repository with your name kept as the author, and it ships with the next release. We then close the pull request and say which release has it, so it can stay open or show as closed instead of merged. That is normal.
+
 ## Setup
 
 You need Node 24, pnpm 10 and Postgres (Docker is easiest).
@@ -91,6 +95,15 @@ If you don't speak a language, put the English text in that locale and say so in
 ### Database changes
 
 Create migrations with `pnpm db:generate`. Migrations are forward-only. A new tenant table needs row-level security, a test, and an entry in the data export (or a written reason why it's left out).
+
+## Documentation changes
+
+Docs are plain Markdown: `README.md`, `docs/self-hosting.md`, `docs/configuration.md`, `packaging/start9/README.md` and the policy files in the repository root.
+
+- **Typos and small fixes:** open a pull request.
+- **Missing or wrong steps:** open an issue first, or a pull request that says what you ran and what happened.
+- Write in plain English, keep links relative, and use `Westara Cloud` for the hosted service. Don't add real secrets, real IBANs or personal data to examples.
+- Settings are listed in `docs/configuration.md`. If you add or change an environment variable in code, update that table in the same pull request.
 
 ## Pull requests
 

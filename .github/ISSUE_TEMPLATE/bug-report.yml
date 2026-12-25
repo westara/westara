@@ -5,13 +5,23 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting. Please don't paste real account numbers, IBANs, balances or other financial data. Made-up values are fine.
-        Security problems go through [SECURITY.md](https://github.com/westara/westara/blob/main/SECURITY.md), not here.
-  - type: textarea
-    id: what-happened
+        Thanks for reporting. Security problems go through [SECURITY.md](https://github.com/westara/westara/blob/main/SECURITY.md), not here.
+  - type: input
+    id: version
     attributes:
-      label: What happened?
-      description: What did you see, and what did you expect instead?
+      label: Version
+      description: Shown on the About screen in the app. You can also read the "release" field of /api/health, but that detailed answer needs the CRON_SECRET as a bearer token.
+      placeholder: e.g. 1.2.3
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install type
+      options:
+        - Docker
+        - Start9
+        - Other
     validations:
       required: true
   - type: textarea
@@ -19,33 +29,33 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Go to …
-        2. Click …
-        3. See …
+        1. Go to ...
+        2. Click ...
+        3. See ...
     validations:
       required: true
-  - type: dropdown
-    id: install
+  - type: textarea
+    id: expected
     attributes:
-      label: Where are you running Westara?
-      options:
-        - Hosted (app.westara.io)
-        - Self-hosted
-        - Local development
+      label: Expected behaviour
     validations:
       required: true
-  - type: input
-    id: version
+  - type: textarea
+    id: actual
     attributes:
-      label: Version or commit
-      description: The release version, or the output of `git rev-parse --short HEAD` if you build from source.
-  - type: input
-    id: browser
-    attributes:
-      label: Browser and device
-      placeholder: e.g. Firefox 140 on macOS, Safari on iPhone
+      label: Actual behaviour
+    validations:
+      required: true
   - type: textarea
     id: logs
     attributes:
-      label: Logs or screenshots
-      description: Remove personal data first.
+      label: Logs
+      description: Remove secrets and personal data first.
+      render: shell
+  - type: checkboxes
+    id: no-secrets
+    attributes:
+      label: Before you submit
+      options:
+        - label: This report contains no secrets, passwords, API keys or financial data (account numbers, IBANs, balances).
+          required: true

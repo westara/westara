@@ -35,9 +35,8 @@ export function normalizeCaptainLocale(
 }
 
 /**
- * European separators for money / qty / % — language does not change grouping.
- * ICU `en-DE` currency style is still US-like (`€1,234.56`); callers must run
- * product format locales through `numberFormatLocale`.
+ * Fallback number tag when a caller passes no format locale (German separators).
+ * Number, currency and % otherwise follow the UI language (`numberFormatLocale`).
  */
 export const PRODUCT_NUMBER_FORMAT_LOCALE = "de-DE";
 
@@ -57,8 +56,9 @@ export const PRODUCT_DATE_FORMAT_LOCALE = "de-DE";
  * `pl` → `pl-PL`.
  * `el` → `el-GR`.
  * `ru` → `ru-DE` (Russian names, European region).
- * Number/numeric-date formatters remap via `numberFormatLocale` /
- * `numericDateFormatLocale` so English UI does not flip to US order.
+ * Numeric-date formatters remap via `numericDateFormatLocale` so numeric days
+ * stay DD.MM.YYYY. Number formatters use `numberFormatLocale`, which follows
+ * the UI language (card 353720773).
  */
 export function formatLocaleForUiLocale(uiLocale: CaptainLocale): string {
   if (uiLocale === "de") return "de-DE";
@@ -105,8 +105,28 @@ function formatTagUsesEuropeanNumberDate(formatLocale: string): boolean {
   return EUROPEAN_FORMAT_PREFIXES.some((prefix) => tag.startsWith(prefix));
 }
 
-/** NumberFormat tag: European separators for product locales. */
+/**
+ * NumberFormat tag for number, currency and % — follows the UI language.
+ * `en-DE` (English UI, European region) formats like `en-GB`: English
+ * separators with `.` decimals (`129,500`, `62.7%`). ICU `en-DE` itself
+ * keeps German separators in plain numbers, so English is pinned to `en-GB`.
+ * Every other product locale uses its own Intl locale (`fr-FR` → `129 500 €`).
+ */
 export function numberFormatLocale(formatLocale: string): string {
+  const trimmed = formatLocale.trim();
+  if (!trimmed) return PRODUCT_NUMBER_FORMAT_LOCALE;
+  const tag = trimmed.toLowerCase();
+  if (tag === "en" || tag.startsWith("en-de")) return "en-GB";
+  return trimmed;
+}
+
+/**
+ * Editable number fields keep European separators (`1.234,56`) in every UI
+ * language. Their parsers read `31.103` as German thousands and `1,234` as a
+ * decimal, so a field shown with English separators would save a different
+ * amount. Display formatting follows the UI language (`numberFormatLocale`).
+ */
+export function inputNumberFormatLocale(formatLocale: string): string {
   const trimmed = formatLocale.trim();
   if (!trimmed || formatTagUsesEuropeanNumberDate(trimmed)) {
     return PRODUCT_NUMBER_FORMAT_LOCALE;

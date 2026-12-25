@@ -683,6 +683,7 @@ export function useAccountsCopy() {
           iban: t("form.fields.iban"),
           ibanPlaceholder: t("form.fields.ibanPlaceholder"),
           ibanHint: t("form.fields.ibanHint"),
+          ibanRemove: t("form.fields.ibanRemove"),
           depotRef: t("form.fields.depotRef"),
           depotRefPlaceholder: t("form.fields.depotRefPlaceholder"),
           depotRefHint: t("form.fields.depotRefHint"),
@@ -746,6 +747,10 @@ export function useAccountsCopy() {
           confirmLinked: t("form.delete.confirmLinked"),
           confirmReassign: t("form.delete.confirmReassign"),
         },
+        ibanRemove: {
+          title: t("form.ibanRemove.title"),
+          body: t("form.ibanRemove.body"),
+        },
         typePicker: {
           name: (type: string) => {
             const key = accountFormTypePickerKey(type);
@@ -784,6 +789,7 @@ export function useAccountsCopy() {
           added: t("form.toast.added"),
           updated: t("form.toast.updated"),
           removed: t("form.toast.removed"),
+          ibanRemoved: t("form.toast.ibanRemoved"),
           reassigned: t("form.toast.reassigned"),
           couldNotAdd: t("form.toast.couldNotAdd"),
           couldNotSave: t("form.toast.couldNotSave"),

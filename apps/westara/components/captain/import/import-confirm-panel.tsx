@@ -14,6 +14,7 @@ import { useImportCopy } from "@/hooks/use-import-copy";
 import type { ImportPreview, ImportSheetKey } from "@/lib/captain/core/types";
 import {
   isNewImportRowForAccount,
+  rowViewForAccount,
   soleMappedImportAccount,
   summaryWithoutWorkbookAccount,
   transactionImportFocus,
@@ -188,6 +189,21 @@ export function ImportConfirmPanel({
             ),
           }))
       : [];
+  // Rows skipped as already on the depot: name each one (own ticker + reason)
+  // instead of leaving only the "known instruments" line.
+  const skippedRowEntries =
+    targetAccount && preview.rowManifest
+      ? preview.rowManifest
+          .map((entry) => rowViewForAccount(entry, targetAccount.id))
+          .filter((entry) => entry.status === "skipped")
+          .map((entry) => ({
+            ...entry,
+            summary: summaryWithoutWorkbookAccount(
+              entry.summary,
+              summaryAccountLabels,
+            ),
+          }))
+      : [];
   const onInstrumentMappingChange = importsTransactions
     ? onTransactionInstrumentMappingChange
     : undefined;
@@ -297,6 +313,24 @@ export function ImportConfirmPanel({
             compact
             layout="lines"
             focusAccountId={targetAccount?.id ?? null}
+          />
+        </section>
+      ) : null}
+
+      {skippedRowEntries.length > 0 && !showAllRows ? (
+        <section
+          className="space-y-3 border-t border-border/40 pt-5"
+          data-testid="import-skipped-rows"
+        >
+          <p className="text-base font-semibold tracking-tight text-foreground sm:text-sm">
+            {copy.rowReview.stats.skipped(skippedRowEntries.length)}
+          </p>
+          <ImportRowReview
+            key={`skipped-${targetAccount?.id ?? "rows"}`}
+            entries={skippedRowEntries}
+            selectedSheets={selectedSheets}
+            instrumentMapping={transactionInstrumentMapping}
+            compact
           />
         </section>
       ) : null}

@@ -648,6 +648,7 @@ describe("T1 fleet cash eligibility", () => {
       currentAsOf: "2023-08-01",
       nextBalance: 80,
       nextAsOf: "2023-08-31",
+      difference: 70,
     });
     expect(
       bankImportFleetCashChangeLine({
@@ -760,6 +761,7 @@ describe("T1 latest booking date", () => {
       currentAsOf: null,
       nextBalance: 80,
       nextAsOf: "2023-08-31",
+      difference: 70,
     });
     expect(
       bankImportFleetCashChangeLine({

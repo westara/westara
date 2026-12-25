@@ -67,6 +67,7 @@ vi.mock("@/lib/auth/throttle", () => ({
   },
 }));
 
+import { WESTARA_PRODUCT_VERSION } from "@captain/brand-shared";
 import { POST } from "@/app/api/mcp/route";
 import type { McpIssuedToken } from "@/lib/captain/mcp/mcp-oauth-store";
 import {
@@ -234,7 +235,7 @@ describe("POST /api/mcp public discovery", () => {
         serverInfo: {
           name: "westara",
           title: "Westara Software",
-          version: "1.0.1",
+          version: WESTARA_PRODUCT_VERSION,
         },
       },
     });

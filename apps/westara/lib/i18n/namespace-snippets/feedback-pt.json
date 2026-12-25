@@ -1,6 +1,53 @@
 {
   "feedback": {
     "replyRequested": "Gostaria de uma resposta",
-    "noSecretsHint": "Por favor, não introduza números de conta nem palavras-passe."
+    "noSecretsHint": "Por favor, não introduza números de conta nem palavras-passe.",
+    "selfHostMail": {
+      "title": "Enviar opinião à Westara",
+      "lead": "A sua opinião sai através do seu próprio programa de email. Nada é enviado através dos servidores da Westara. Se este dispositivo não tiver programa de email, copie o texto ou leia o código QR com o telemóvel.",
+      "warning": "Por favor, não inclua números de conta, saldos, palavras-passe nem dados de outras pessoas.",
+      "openMailApp": "Abrir o programa de email",
+      "copyText": "Copiar o texto",
+      "showQr": "Mostrar o código QR",
+      "hideQr": "Ocultar o código QR",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar. Selecione o texto na pré-visualização e copie-o você mesmo.",
+      "noMailAppHelp": "Não há programa de email neste dispositivo? Toque em \"Copiar o texto\". Depois escreva um email para {email} em qualquer dispositivo e cole o texto. Ou toque em \"Mostrar o código QR\" e leia-o com a câmara do telemóvel. O telemóvel abre o email, pronto a enviar.",
+      "qrHint": "Leia este código QR com a câmara do telemóvel para abrir lá o email.",
+      "qrAlt": "Código QR que abre o email de opinião para {email}",
+      "qrTooLong": "Esta mensagem é demasiado longa para um código QR. Use \"Copiar o texto\".",
+      "previewTitle": "O que o email vai conter",
+      "previewLead": "Isto é exatamente o que vai no email. Envia-o você mesmo a partir do seu programa de email e pode editá-lo lá primeiro.",
+      "previewTo": "Para",
+      "previewSubject": "Assunto",
+      "previewBody": "Mensagem",
+      "senderNote": "O seu email sai da sua própria conta de email, por isso vemos o endereço a partir do qual envia. Usamo-lo apenas para lhe responder.",
+      "retention": "Guardamos os emails para {email} durante 12 meses após a nossa última resposta.",
+      "privacyLink": "Política de privacidade",
+      "imprintLink": "Aviso legal",
+      "mail": {
+        "subject": "Opinião sobre a Westara (servidor próprio): {topic}",
+        "contactSubject": "Contacto com a Westara (servidor próprio): {topic}",
+        "labelTopic": "Tema",
+        "labelVersion": "Versão da Westara",
+        "labelInstanceId": "ID da instalação",
+        "labelLanguage": "Idioma",
+        "reminder": "Por favor, não inclua números de conta, saldos, palavras-passe nem dados de outras pessoas."
+      },
+      "tip": {
+        "title": "Deixar uma gorjeta à Westara",
+        "voluntary": "Gorjeta voluntária à Westara GbR. Não recebe nada em troca, e a Westara funciona da mesma forma com ou sem gorjeta.",
+        "noReceipt": "Não é um donativo dedutível nos impostos, e não emitimos recibos de donativo.",
+        "privacy": "Os pagamentos em Bitcoin BTC on-chain ficam registados publicamente na blockchain e são pseudónimos. Os pagamentos Lightning não são visíveis publicamente da mesma forma. A Westara não associa a sua gorjeta à sua identidade.",
+        "recipient": "Destinatário: Westara GbR",
+        "lightningLabel": "Lightning",
+        "onchainLabel": "Bitcoin BTC on-chain",
+        "addressLabel": "Endereço {label}",
+        "copyAddress": "Copiar o endereço {label}",
+        "scanHint": "Leia com a sua carteira {label}",
+        "qrAlt": "Código QR de gorjeta {label}",
+        "methodsAria": "Formas de dar gorjeta"
+      }
+    }
   }
 }

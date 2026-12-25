@@ -42,6 +42,7 @@ import {
 import { demoActorIsBlocked } from "@/lib/demo/demo-mail-actor";
 import { sendCaptainEmail } from "@/lib/email/resend-client";
 import { logger } from "@/lib/logger";
+import { scheduleServerAfter } from "@/lib/server-after";
 
 export type CaptainSessionListItem = {
   id: string;
@@ -150,13 +151,15 @@ export async function issueCaptainSessionOnSignIn(
     });
 
     if (sendEmail) {
-      await sendNewSignInEmail({
-        userId,
-        deviceLabel,
-        city: geo.city,
-        country: geo.country,
-        at: now,
-      });
+      scheduleServerAfter("auth.new_sign_in_email", () =>
+        sendNewSignInEmail({
+          userId,
+          deviceLabel,
+          city: geo.city,
+          country: geo.country,
+          at: now,
+        }),
+      );
     }
     return { sid };
   } catch (error) {

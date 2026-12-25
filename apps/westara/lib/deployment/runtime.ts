@@ -5,8 +5,13 @@ import {
   shouldRegisterAppleProvider,
   shouldRegisterGoogleProvider,
 } from "@/lib/auth/oauth-providers";
-import { isSovereignDonationsAvailable } from "@/lib/billing/config";
+import {
+  getBtcDonationAddress,
+  getLightningDonationUri,
+  isSovereignDonationsAvailable,
+} from "@/lib/billing/config";
 import { resolveSaasPublicPriceLabels } from "@/lib/billing/gtm-service";
+import { resolveSelfHostTipAddresses } from "@/lib/captain/feedback/self-host-tips-shared";
 import { isMcpConnectorEnabled } from "@/lib/captain/mcp/mcp-flags";
 import { getDeploymentMode } from "@/lib/deployment/mode";
 import { deploymentModeLabel } from "@/lib/deployment/mode-shared";
@@ -84,6 +89,12 @@ export async function buildDeploymentRuntime(
       isResendConfigured() || process.env.NODE_ENV === "development",
     /** MCP connector — off unless the env flag says otherwise. */
     mcpConnectorEnabled: isMcpConnectorEnabled(),
+    selfHostTips: sovereign
+      ? resolveSelfHostTipAddresses({
+          btc: getBtcDonationAddress(),
+          lightning: getLightningDonationUri(),
+        })
+      : null,
     saasPriceLabels,
   };
 }

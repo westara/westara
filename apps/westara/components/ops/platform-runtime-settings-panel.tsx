@@ -743,7 +743,7 @@ export function OpsPlatformRuntimeSettingsPanel({
             <EsploraUrlField
               id="xbt-platform-esplora"
               label={btcFields.xbtEsploraLabel}
-              placeholder="https://xbt.westara.io/api"
+              placeholder="https://esplora.example.com/api"
               hint={btcFields.xbtHint}
               draftUrl={draft.btcWatch.xbtPlatformEsploraUrl}
               effectiveUrl={effective.xbtPlatformEsploraBaseUrl}

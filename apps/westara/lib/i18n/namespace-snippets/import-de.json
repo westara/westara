@@ -417,7 +417,8 @@
       "cardAccountNotPositive": "Ein Kreditkartenkonto darf keinen positiven Giro-Saldo übernehmen",
       "cardStatementOnGiro": "Das ist eine Kreditkartenabrechnung. Sie darf keinen Giro-Saldo setzen. Wähle das Kreditkartenkonto.",
       "fxRateMissing": "Für dieses Datum ist kein EUR-Wechselkurs verfügbar. Wähle ein anderes Stichtagsdatum.",
-      "staleAsOf": "Für dieses Konto ist schon ein neuerer Bargeldstand gespeichert. Bestätige, um ihn mit diesem älteren Datum zu überschreiben."
+      "staleAsOf": "Für dieses Konto ist schon ein neuerer Bargeldstand gespeichert. Bestätige, um ihn mit diesem älteren Datum zu überschreiben.",
+      "ibanNotMatched": "Die IBAN dieses Kontoauszugs passt nicht zur IBAN, die bei diesem Konto gespeichert ist. Der Saldo wurde nicht geändert."
     },
     "cash": {
       "emptyTitle": "Noch kein Bargeld-Konto",
@@ -705,7 +706,7 @@
       "suspicious_holding_days_mismatch": "Haltedauer {days} ≠ Zeitraum ({diff} Tage)",
       "suspicious_withholding_exceeds_gross": "Quellensteuer {withholding} übersteigt Brutto {gross}",
       "duplicate_workbook": "Duplikat in der Datei — gleicher Fingerabdruck oder Order-ID wie eine frühere Zeile",
-      "duplicate_existing": "Schon in den Depotumsätzen — Treffer über Datum, Betrag, Menge (und Order-ID, wenn vorhanden)",
+      "duplicate_existing": "Schon in den Depotumsätzen: Treffer über Datum, Betrag, Menge (und Order-ID, wenn vorhanden)",
       "duplicate_manual": "Mögliche Übereinstimmung mit einem gebuchten Umsatz — vor dem Import prüfen, um Doppelzählung zu vermeiden",
       "suspicious_aum_holdings_drift": "Letztes Vermögen ({aum}) weicht um >5 % vom Positionswert ({holdings}) ab"
     },

@@ -5707,7 +5707,8 @@
         "brokerHint": "Opcional — ajuda a manter claros os agregados com vários depósitos",
         "iban": "IBAN",
         "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
-        "ibanHint": "Opcional. Corresponde a CAMT e Open Banking. As listas mostram só os últimos quatro dígitos",
+        "ibanHint": "Opcional. Só é necessário para que as importações de extratos (CAMT) definam o saldo automaticamente. Deixe o campo vazio ou indique apenas os últimos quatro dígitos, e o IBAN completo não é guardado. Só são mostrados os últimos quatro dígitos.",
+        "ibanRemove": "Remover IBAN",
         "depotRef": "Número de depósito",
         "depotRefPlaceholder": "Número de depósito / conta (opcional)",
         "depotRefHint": "Ajuda a corresponder exportações do corretor quando tem mais do que um depósito",
@@ -5815,11 +5816,16 @@
         "confirmReassign": "Mover lançamentos e eliminar conta",
         "cancel": "Cancelar"
       },
+      "ibanRemove": {
+        "title": "Remover o IBAN?",
+        "body": "O IBAN completo guardado é eliminado desta conta. As importações de extratos (CAMT) deixam de poder definir o saldo automaticamente."
+      },
       "toast": {
         "invalidName": "Introduza um nome de conta válido",
         "added": "Conta adicionada",
         "updated": "Conta atualizada",
         "removed": "Conta removida",
+        "ibanRemoved": "IBAN removido",
         "couldNotAdd": "Não foi possível adicionar a conta",
         "couldNotSave": "Não foi possível guardar",
         "couldNotDelete": "Não foi possível eliminar a conta",
@@ -6471,7 +6477,11 @@
         "wkn": "WKN",
         "isin": "ISIN",
         "wknPlaceholder": "p. ex. 883121",
-        "isinPlaceholder": "p. ex. US7475251036"
+        "isinPlaceholder": "p. ex. US7475251036",
+        "netProceeds": "Valor líquido",
+        "netProceedsHint": "Da nota de liquidação do corretor. Preenche montante e preço.",
+        "netProceedsInvalid": "Introduza um valor líquido de 0 ou mais",
+        "netProceedsTooLow": "O valor líquido mais comissão e imposto deve ser superior a 0"
       },
       "ledger": {
         "fiatPrice": "Preço em fiat ({code})",
@@ -6554,7 +6564,8 @@
         "invalidAmount": "Introduza um montante válido",
         "baseTotalRequired": "Introduza o total em {code}",
         "btcOpeningTotalRequired": "Introduza o montante pago para o custo de aquisição",
-        "btcOpeningBaseCurrency": "Introduza os montantes em {code}"
+        "btcOpeningBaseCurrency": "Introduza os montantes em {code}",
+        "invalidPrice": "Introduza um preço de 0 ou mais"
       },
       "toast": {
         "openingBalanceSaved": "Saldo inicial guardado",
@@ -9266,7 +9277,8 @@
       "cardAccountNotPositive": "Uma conta de cartão de crédito não pode receber um instantâneo positivo de conta à ordem",
       "cardStatementOnGiro": "Este é um extrato de cartão de crédito. Não pode definir o saldo de uma conta à ordem. Escolha a conta do cartão.",
       "fxRateMissing": "Não há taxa de câmbio EUR para essa data. Escolha outra data de referência.",
-      "staleAsOf": "Já existe um saldo de liquidez mais recente guardado para esta conta. Confirme para o substituir por esta data anterior."
+      "staleAsOf": "Já existe um saldo de liquidez mais recente guardado para esta conta. Confirme para o substituir por esta data anterior.",
+      "ibanNotMatched": "O IBAN deste extrato não corresponde ao IBAN guardado nesta conta, por isso o saldo não foi alterado."
     },
     "cash": {
       "emptyTitle": "Ainda não há conta de liquidez",
@@ -9598,7 +9610,7 @@
       "suspicious_holding_days_mismatch": "Dias de detenção {days} ≠ período ({diff} dias)",
       "suspicious_withholding_exceeds_gross": "A retenção na fonte {withholding} excede o bruto {gross}",
       "duplicate_workbook": "Duplicado no ficheiro — a mesma impressão digital ou id de ordem que uma linha anterior",
-      "duplicate_existing": "Já nos movimentos do depósito — correspondência por data, montante, quantidade (e id de ordem, se existir)",
+      "duplicate_existing": "Já nos movimentos do depósito: correspondência por data, montante, quantidade (e id de ordem, se existir)",
       "duplicate_manual": "Possível correspondência com um movimento já lançado — reveja antes da importação para evitar contagem dupla",
       "suspicious_aum_holdings_drift": "O último património ({aum}) desvia-se em >5 % do valor das posições ({holdings})"
     }
@@ -10964,7 +10976,54 @@
     "screenshotDropHint": "ou escolha um ficheiro · colar também funciona",
     "screenshotDismiss": "Fechar",
     "replyRequested": "Gostaria de uma resposta",
-    "noSecretsHint": "Por favor, não introduza números de conta nem palavras-passe."
+    "noSecretsHint": "Por favor, não introduza números de conta nem palavras-passe.",
+    "selfHostMail": {
+      "title": "Enviar opinião à Westara",
+      "lead": "A sua opinião sai através do seu próprio programa de email. Nada é enviado através dos servidores da Westara. Se este dispositivo não tiver programa de email, copie o texto ou leia o código QR com o telemóvel.",
+      "warning": "Por favor, não inclua números de conta, saldos, palavras-passe nem dados de outras pessoas.",
+      "openMailApp": "Abrir o programa de email",
+      "copyText": "Copiar o texto",
+      "showQr": "Mostrar o código QR",
+      "hideQr": "Ocultar o código QR",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar. Selecione o texto na pré-visualização e copie-o você mesmo.",
+      "noMailAppHelp": "Não há programa de email neste dispositivo? Toque em \"Copiar o texto\". Depois escreva um email para {email} em qualquer dispositivo e cole o texto. Ou toque em \"Mostrar o código QR\" e leia-o com a câmara do telemóvel. O telemóvel abre o email, pronto a enviar.",
+      "qrHint": "Leia este código QR com a câmara do telemóvel para abrir lá o email.",
+      "qrAlt": "Código QR que abre o email de opinião para {email}",
+      "qrTooLong": "Esta mensagem é demasiado longa para um código QR. Use \"Copiar o texto\".",
+      "previewTitle": "O que o email vai conter",
+      "previewLead": "Isto é exatamente o que vai no email. Envia-o você mesmo a partir do seu programa de email e pode editá-lo lá primeiro.",
+      "previewTo": "Para",
+      "previewSubject": "Assunto",
+      "previewBody": "Mensagem",
+      "senderNote": "O seu email sai da sua própria conta de email, por isso vemos o endereço a partir do qual envia. Usamo-lo apenas para lhe responder.",
+      "retention": "Guardamos os emails para {email} durante 12 meses após a nossa última resposta.",
+      "privacyLink": "Política de privacidade",
+      "imprintLink": "Aviso legal",
+      "mail": {
+        "subject": "Opinião sobre a Westara (servidor próprio): {topic}",
+        "contactSubject": "Contacto com a Westara (servidor próprio): {topic}",
+        "labelTopic": "Tema",
+        "labelVersion": "Versão da Westara",
+        "labelInstanceId": "ID da instalação",
+        "labelLanguage": "Idioma",
+        "reminder": "Por favor, não inclua números de conta, saldos, palavras-passe nem dados de outras pessoas."
+      },
+      "tip": {
+        "title": "Deixar uma gorjeta à Westara",
+        "voluntary": "Gorjeta voluntária à Westara GbR. Não recebe nada em troca, e a Westara funciona da mesma forma com ou sem gorjeta.",
+        "noReceipt": "Não é um donativo dedutível nos impostos, e não emitimos recibos de donativo.",
+        "privacy": "Os pagamentos em Bitcoin BTC on-chain ficam registados publicamente na blockchain e são pseudónimos. Os pagamentos Lightning não são visíveis publicamente da mesma forma. A Westara não associa a sua gorjeta à sua identidade.",
+        "recipient": "Destinatário: Westara GbR",
+        "lightningLabel": "Lightning",
+        "onchainLabel": "Bitcoin BTC on-chain",
+        "addressLabel": "Endereço {label}",
+        "copyAddress": "Copiar o endereço {label}",
+        "scanHint": "Leia com a sua carteira {label}",
+        "qrAlt": "Código QR de gorjeta {label}",
+        "methodsAria": "Formas de dar gorjeta"
+      }
+    }
   },
   "aiChat": {
     "systemIntro": "É a Perguntar à Westara. Responda a partir dos livros do capitão usando ferramentas. Seja conciso e claro. Não constitui aconselhamento financeiro.",

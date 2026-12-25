@@ -27,12 +27,15 @@ RUN pnpm install --frozen-lockfile
 FROM base AS builder
 WORKDIR /app
 ARG WESTARA_GIT_COMMIT=""
+# Resolved on the host (no .git in the build context): node scripts/release-version.mjs resolve
+ARG WESTARA_VERSION=""
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps ./apps
 COPY --from=deps /app/packages ./packages
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV WESTARA_GIT_COMMIT=${WESTARA_GIT_COMMIT}
+ENV WESTARA_VERSION=${WESTARA_VERSION}
 # next.config.ts reads the mode while building, not only at start.
 ENV DEPLOYMENT_MODE=sovereign
 RUN pnpm --filter westara build

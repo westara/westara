@@ -279,7 +279,11 @@ export async function getSaasBillingPanel(
     stripeConfigured &&
     billing.stripeSubscriptionId
   ) {
-    nextPayment = await loadStripeNextPayment(billing.stripeSubscriptionId);
+    // Reuse the Stripe subscription already retrieved above instead of making
+    // a second identical sequential `stripe.subscriptions.retrieve()` call.
+    nextPayment = liveCancel
+      ? liveCancel.nextPayment
+      : await loadStripeNextPayment(billing.stripeSubscriptionId);
   }
 
   return {

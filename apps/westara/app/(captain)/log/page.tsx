@@ -99,7 +99,27 @@ export default async function LogPage({ searchParams }: LogPageProps) {
   const highlightTransactionId = parseLogbookTransactionId(rawTransaction);
   let initialQuery = normalizeLogbookSearchQuery(rawQuery) ?? "";
 
-  const allAccounts = await getFleetAccountsForLedger(userId, personFilter);
+  const [
+    allAccounts,
+    initialHighlightTransaction,
+    accountTransactionCounts,
+    transactionYears,
+    instruments,
+    profile,
+    t,
+    planLabel,
+  ] = await Promise.all([
+    getFleetAccountsForLedger(userId, personFilter),
+    highlightTransactionId
+      ? getLogbookRowById(userId, highlightTransactionId, personFilter)
+      : Promise.resolve(null),
+    getLogbookAccountCounts(userId, personFilter),
+    getLogbookYearsWithData(userId, personFilter),
+    listUserInstruments(userId, personFilter),
+    getCaptainProfile(userId),
+    getTranslations("pages.logbook"),
+    getCaptainPlanEyebrowLabel(userId),
+  ]);
   const filterAccounts = allAccounts.map((account) => ({
     id: account.id,
     name: account.name,
@@ -122,10 +142,6 @@ export default async function LogPage({ searchParams }: LogPageProps) {
     transactionType: legacyTransactionType,
   });
 
-  const initialHighlightTransaction = highlightTransactionId
-    ? await getLogbookRowById(userId, highlightTransactionId, personFilter)
-    : null;
-
   let resolvedInitialYears = initialYears;
   if (
     resolvedInitialYears.length === 0 &&
@@ -144,37 +160,20 @@ export default async function LogPage({ searchParams }: LogPageProps) {
   /** Account filters come only from URL params — never inferred from ?transaction=. */
   const resolvedInitialAccountIds = initialAccountIds;
 
-  const [
-    pageData,
-    accountTransactionCounts,
-    transactionYears,
-    instruments,
-    profile,
-    t,
-    planLabel,
-  ] = await Promise.all([
-    getLogbookPageData(
-      userId,
-      {
-        accountIds:
-          resolvedInitialAccountIds.length > 0
-            ? resolvedInitialAccountIds
-            : undefined,
-        query: initialQuery || undefined,
-        years:
-          resolvedInitialYears.length > 0 ? resolvedInitialYears : undefined,
-        transactionTypes:
-          initialTypeFilters.length > 0 ? initialTypeFilters : undefined,
-      },
-      personFilter,
-    ),
-    getLogbookAccountCounts(userId, personFilter),
-    getLogbookYearsWithData(userId, personFilter),
-    listUserInstruments(userId, personFilter),
-    getCaptainProfile(userId),
-    getTranslations("pages.logbook"),
-    getCaptainPlanEyebrowLabel(userId),
-  ]);
+  const pageData = await getLogbookPageData(
+    userId,
+    {
+      accountIds:
+        resolvedInitialAccountIds.length > 0
+          ? resolvedInitialAccountIds
+          : undefined,
+      query: initialQuery || undefined,
+      years: resolvedInitialYears.length > 0 ? resolvedInitialYears : undefined,
+      transactionTypes:
+        initialTypeFilters.length > 0 ? initialTypeFilters : undefined,
+    },
+    personFilter,
+  );
   // Drop totals from the client list payload (header event-count chip removed).
   const { totals: _totals, accounts, ...initialList } = pageData;
 

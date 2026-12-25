@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useId } from "react";
 import { useCalculatorDecimal } from "@/components/captain/calculators/calculator-format";
 import { CalculatorFormulas } from "@/components/captain/calculators/calculator-formulas";
@@ -13,7 +14,6 @@ import {
 } from "@/components/captain/calculators/calculator-results";
 import { CalculatorTable } from "@/components/captain/calculators/calculator-table";
 import { InvestmentInputsSection } from "@/components/captain/calculators/investment-calculator-inputs";
-import { InvestmentCashFlowChart } from "@/components/captain/calculators/investment-cash-flow-chart";
 import { KpiCard } from "@/components/captain/kpi-card";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import {
@@ -25,6 +25,14 @@ import { INVESTMENT_FORMULAS } from "@/lib/captain/calculators/calculator-formul
 import type { InvestmentResult } from "@/lib/captain/calculators/investment-shared";
 import { formatPercentPoints } from "@/lib/captain/core/formatters";
 import { REPORTS_KPI_CARD_CLASS } from "@/lib/captain/reports/reports-ui-shared";
+
+const InvestmentCashFlowChart = dynamic(
+  () =>
+    import("@/components/captain/calculators/investment-cash-flow-chart").then(
+      (mod) => mod.InvestmentCashFlowChart,
+    ),
+  { ssr: false },
+);
 
 type Money = (value: number, precise?: boolean) => string;
 type Signed = (value: number | null | undefined) => string;

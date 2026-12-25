@@ -2,7 +2,7 @@
  * One config for the Familie Sommer showcase tenant (v2 — full-year 2026).
  * Calibrated to Scio's German middle-class family benchmarks (v2, 22 Dec 2026)
  * and the Showcase Seed Coverage Matrix (23 Dec 2026):
- * parents in late 30s, 1 child, 95 m² apartment (385k € / 252k € mortgage),
+ * parents in late 30s, 1 child, 95 m² apartment (385k € / 272k € mortgage),
  * Car 1 (16.5k €, included), Car 2 (9.5k €, opt-in excluded), heirloom watch (2.8k €, opt-in excluded),
  * ~26.5k € Giro/Tagesgeld/Festgeld/Bauspar/Travel Cash, ~30k € stock/ETF depot + watch-only BTC/XBT sleeve,
  * 206,000 € net worth at clock.
@@ -44,7 +44,7 @@ export const SHOWCASE = {
   planId: "saas_family",
   compedUntil: "2027-12-31T00:00:00.000Z",
   locale: "de",
-  /** 385k home + 16.5k Car 1 - 252k mortgage = 149.5k included Sachwerte + 26.5k cash + 30k depot/BTC = 206,000 €. */
+  /** 385k home + 16.5k Car 1 - 272k mortgage = 129.5k included Sachwerte + 26.5k cash + 50k depot/BTC = 206,000 €. */
   netWorthEur: 206_000,
   mortgageRemainingEur: 272_000,
   holdingsTargetEur: 50_000,
@@ -157,6 +157,8 @@ export const SHOWCASE = {
     mia: 295,
     travelCash: 600,
   },
+  /** Urlaub (Santander Tagesgeld) is a real account carved out of the savings pile; the other slices stay inside Notgroschen. */
+  urlaubSavingsEur: 2_700,
   /** Savings pile split (18,500 € total): Notgroschen (ING), Festgeld 12M (Commerzbank), Urlaub (Santander), Bauspar (Postbank). */
   savingsWeights: {
     notgroschen: 9_800,
@@ -172,6 +174,7 @@ export const SHOWCASE = {
     sparkasse: "00000000",
     dkb: "00000000",
     ing: "00000000",
+    santander: "00000000",
   },
   /** Symbols Jan watches. No invented prices. */
   radarWatch: [
@@ -193,6 +196,7 @@ export const SHOWCASE = {
     notgroschen: "1002041804",
     mia: "1002041805",
     festgeld: "1002041806",
+    urlaub: "1002041807",
   },
 } as const;
 

@@ -5707,7 +5707,8 @@
         "brokerHint": "Opcjonalne — porządkuje gospodarstwa z kilkoma rachunkami maklerskimi",
         "iban": "IBAN",
         "ibanPlaceholder": "PL61 1090 1014 0000 0712 1981 2874",
-        "ibanHint": "Opcjonalne. Dopasowuje CAMT i Open Banking. Na listach widać tylko ostatnie cztery cyfry",
+        "ibanHint": "Opcjonalne. Potrzebne tylko po to, aby importy wyciągów (CAMT) automatycznie ustawiały saldo. Zostaw pole puste albo wpisz tylko ostatnie cztery cyfry, wtedy pełny IBAN nie zostanie zapisany. Widoczne są tylko ostatnie cztery cyfry.",
+        "ibanRemove": "Usuń IBAN",
         "depotRef": "Numer rachunku maklerskiego",
         "depotRefPlaceholder": "Opcjonalny numer rachunku / depozytu",
         "depotRefHint": "Pomaga dopasować eksporty brokera, gdy masz więcej niż jeden rachunek maklerski",
@@ -5815,11 +5816,16 @@
         "confirmReassign": "Przenieś księgowania i usuń konto",
         "cancel": "Anuluj"
       },
+      "ibanRemove": {
+        "title": "Usunąć IBAN?",
+        "body": "Zapisany pełny IBAN zostanie usunięty z tego konta. Importy wyciągów (CAMT) nie będą już mogły automatycznie ustawiać salda."
+      },
       "toast": {
         "invalidName": "Podaj poprawną nazwę konta",
         "added": "Konto dodane",
         "updated": "Konto zaktualizowane",
         "removed": "Konto usunięte",
+        "ibanRemoved": "IBAN usunięty",
         "couldNotAdd": "Nie udało się dodać konta",
         "couldNotSave": "Nie udało się zapisać",
         "couldNotDelete": "Nie udało się usunąć konta",
@@ -6471,7 +6477,11 @@
         "wkn": "WKN",
         "isin": "ISIN",
         "wknPlaceholder": "np. 883121",
-        "isinPlaceholder": "np. US7475251036"
+        "isinPlaceholder": "np. US7475251036",
+        "netProceeds": "Przychód netto",
+        "netProceedsHint": "Z rozliczenia brokera. Uzupełnia kwotę i cenę.",
+        "netProceedsInvalid": "Podaj przychód netto równy 0 lub większy",
+        "netProceedsTooLow": "Przychód netto plus opłata i podatek musi być większy od 0"
       },
       "ledger": {
         "fiatPrice": "Cena fiat ({code})",
@@ -6554,7 +6564,8 @@
         "invalidAmount": "Podaj poprawną kwotę",
         "baseTotalRequired": "Podaj sumę w {code}",
         "btcOpeningTotalRequired": "Podaj zapłaconą kwotę do kosztu nabycia",
-        "btcOpeningBaseCurrency": "Podaj kwoty w {code}"
+        "btcOpeningBaseCurrency": "Podaj kwoty w {code}",
+        "invalidPrice": "Podaj cenę równą 0 lub większą"
       },
       "toast": {
         "openingBalanceSaved": "Saldo otwarcia zapisane",
@@ -9266,7 +9277,8 @@
       "cardAccountNotPositive": "Konto karty kredytowej nie przyjmie dodatniej migawki gotówki Giro",
       "cardStatementOnGiro": "To jest wyciąg z karty kredytowej. Nie może ustawić salda konta Giro. Wybierz konto karty.",
       "fxRateMissing": "Brak kursu EUR na tę datę. Wybierz inną datę.",
-      "staleAsOf": "Dla tego konta zapisano już nowsze saldo gotówki. Potwierdź, aby nadpisać je tą starszą datą."
+      "staleAsOf": "Dla tego konta zapisano już nowsze saldo gotówki. Potwierdź, aby nadpisać je tą starszą datą.",
+      "ibanNotMatched": "IBAN tego wyciągu nie zgadza się z IBAN zapisanym dla tego konta, więc saldo nie zostało zmienione."
     },
     "cash": {
       "emptyTitle": "Nie ma jeszcze konta gotówkowego",
@@ -9598,7 +9610,7 @@
       "suspicious_holding_days_mismatch": "Dni posiadania {days} ≠ okres ({diff} dni)",
       "suspicious_withholding_exceeds_gross": "Podatek u źródła {withholding} przekracza brutto {gross}",
       "duplicate_workbook": "Duplikat w pliku — ten sam odcisk lub identyfikator zlecenia co we wcześniejszym wierszu",
-      "duplicate_existing": "Już w transakcjach depozytu — trafienie po dacie, kwocie, ilości (i identyfikatorze zlecenia, jeśli jest)",
+      "duplicate_existing": "Już w transakcjach depozytu: trafienie po dacie, kwocie, ilości (i identyfikatorze zlecenia, jeśli jest)",
       "duplicate_manual": "Możliwe dopasowanie do zaksięgowanej transakcji — sprawdź przed importem, aby uniknąć podwójnego liczenia",
       "suspicious_aum_holdings_drift": "Ostatni majątek ({aum}) odbiega o >5 % od wartości pozycji ({holdings})"
     }
@@ -10964,7 +10976,54 @@
     "screenshotDropHint": "albo wybierz plik · wklejenie też działa",
     "screenshotDismiss": "Zamknij",
     "replyRequested": "Chcę otrzymać odpowiedź",
-    "noSecretsHint": "Proszę nie wpisywać numerów kont ani haseł."
+    "noSecretsHint": "Proszę nie wpisywać numerów kont ani haseł.",
+    "selfHostMail": {
+      "title": "Wyślij opinię do Westara",
+      "lead": "Twoja opinia wychodzi przez Twój własny program pocztowy. Nic nie jest wysyłane przez serwery Westara. Jeśli to urządzenie nie ma programu pocztowego, skopiuj tekst lub zeskanuj kod QR telefonem.",
+      "warning": "Proszę nie podawać numerów kont, sald, haseł ani danych innych osób.",
+      "openMailApp": "Otwórz program pocztowy",
+      "copyText": "Kopiuj tekst",
+      "showQr": "Pokaż kod QR",
+      "hideQr": "Ukryj kod QR",
+      "copied": "Skopiowano",
+      "copyFailed": "Nie udało się skopiować. Zaznacz tekst w podglądzie i skopiuj go samodzielnie.",
+      "noMailAppHelp": "Nie ma programu pocztowego na tym urządzeniu? Naciśnij „Kopiuj tekst”. Potem napisz na dowolnym urządzeniu maila na adres {email} i wklej tekst. Albo naciśnij „Pokaż kod QR” i zeskanuj go aparatem telefonu. Telefon otworzy maila gotowego do wysłania.",
+      "qrHint": "Zeskanuj ten kod QR aparatem telefonu, aby otworzyć tam maila.",
+      "qrAlt": "Kod QR, który otwiera maila z opinią na adres {email}",
+      "qrTooLong": "Ta wiadomość jest za długa na kod QR. Użyj zamiast tego „Kopiuj tekst”.",
+      "previewTitle": "Co będzie w mailu",
+      "previewLead": "Dokładnie to trafi do maila. Wysyłasz go sam ze swojego programu pocztowego i możesz go tam najpierw zmienić.",
+      "previewTo": "Do",
+      "previewSubject": "Temat",
+      "previewBody": "Wiadomość",
+      "senderNote": "Twój mail wychodzi z Twojego własnego konta pocztowego, więc widzimy adres, z którego wysyłasz. Używamy go tylko po to, żeby Ci odpowiedzieć.",
+      "retention": "Maile na adres {email} przechowujemy przez 12 miesięcy od naszej ostatniej odpowiedzi.",
+      "privacyLink": "Polityka prywatności",
+      "imprintLink": "Informacje prawne",
+      "mail": {
+        "subject": "Opinia o Westara (własny serwer): {topic}",
+        "contactSubject": "Kontakt z Westara (własny serwer): {topic}",
+        "labelTopic": "Temat",
+        "labelVersion": "Wersja Westara",
+        "labelInstanceId": "ID instalacji",
+        "labelLanguage": "Język",
+        "reminder": "Proszę nie podawać numerów kont, sald, haseł ani danych innych osób."
+      },
+      "tip": {
+        "title": "Zostaw napiwek dla Westara",
+        "voluntary": "Dobrowolny napiwek dla Westara GbR. Nic nie dostajesz w zamian, a Westara działa tak samo z napiwkiem i bez niego.",
+        "noReceipt": "To nie jest darowizna odliczana od podatku i nie wystawiamy potwierdzeń darowizny.",
+        "privacy": "Płatności Bitcoin BTC on-chain są publicznie zapisywane w blockchainie i są pseudonimowe. Płatności Lightning nie są publicznie widoczne w taki sam sposób. Westara nie łączy Twojego napiwku z Twoją tożsamością.",
+        "recipient": "Odbiorca: Westara GbR",
+        "lightningLabel": "Lightning",
+        "onchainLabel": "Bitcoin BTC on-chain",
+        "addressLabel": "Adres {label}",
+        "copyAddress": "Kopiuj adres {label}",
+        "scanHint": "Zeskanuj swoim portfelem {label}",
+        "qrAlt": "Kod QR napiwku {label}",
+        "methodsAria": "Sposoby przekazania napiwku"
+      }
+    }
   },
   "aiChat": {
     "systemIntro": "Jesteś Zapytaj Westarę. Odpowiadaj na podstawie danych kapitana, korzystając z narzędzi. Krótko i jasno. To nie jest porada finansowa.",

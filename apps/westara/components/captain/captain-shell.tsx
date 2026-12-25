@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import {
   type ReactNode,
@@ -11,7 +12,6 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { AiAssistantSheet } from "@/components/captain/ai-assistant-sheet";
 import { AlertToasts } from "@/components/captain/alert-toasts";
 import { BankAisHost } from "@/components/captain/bank-ais/bank-ais-host";
 import { BudgetOutboxConflictSheet } from "@/components/captain/budget/budget-outbox-conflict-sheet";
@@ -78,6 +78,14 @@ import { CaptainPortemonnaieNavProvider } from "@/providers/captain-portemonnaie
 import { PositionMetadataProvider } from "@/providers/position-metadata-provider";
 import { UndoStackProvider } from "@/providers/undo-stack-provider";
 
+const AiAssistantSheet = dynamic(
+  () =>
+    import("@/components/captain/intelligence/ai-assistant-sheet").then(
+      (mod) => mod.AiAssistantSheet,
+    ),
+  { ssr: false },
+);
+
 type CaptainShellProps = {
   children: ReactNode;
   userEmail?: string | null;
@@ -137,6 +145,7 @@ export function CaptainShell({
   );
 
   const [aiOpen, setAiOpen] = useState(false);
+  const [aiEverOpened, setAiEverOpened] = useState(false);
   const [aiInitialPrompt, setAiInitialPrompt] = useState<string | null>(null);
   /** Composer draft only — never auto-sends (e.g. 90d audit Warum?). */
   const [aiInitialDraft, setAiInitialDraft] = useState<string | null>(null);
@@ -160,6 +169,7 @@ export function CaptainShell({
     const search = typeof window !== "undefined" ? window.location.search : "";
     setAiChatContext(aiChatContextFromPathname(pathname, search));
     setAiSurface("ask");
+    setAiEverOpened(true);
     setAiOpen(true);
   }, [pathname]);
 
@@ -248,6 +258,7 @@ export function CaptainShell({
       setAiSurface(detail?.surface === "recap" ? "recap" : "ask");
       setAiInsightsRequest(detail?.insightsRequest ?? null);
       setAiExplainContext(detail?.explainContext);
+      setAiEverOpened(true);
       setAiOpen(true);
     };
     window.addEventListener(CAPTAIN_OPEN_AI_EVENT, onOpenAi);
@@ -268,7 +279,7 @@ export function CaptainShell({
             <CaptainPortemonnaieNavProvider enabled={portemonnaieNavEnabled}>
               <CaptainActualsSplitProvider initialEnabled={actualsSplitEnabled}>
                 <UndoStackProvider>
-                  <BudgetOutboxProvider>
+                  <BudgetOutboxProvider userId={userId}>
                     <FeedbackProvider>
                       <PositionMetadataProvider>
                         <div
@@ -291,38 +302,44 @@ export function CaptainShell({
                             hasFleetData={bar.hasFleetData}
                             searchHost={dockBarSearch ? searchHost : null}
                           />
-                          <Suspense fallback={null}>
-                            <AiAssistantSheet
-                              open={aiOpen}
-                              onOpenChange={(open) => {
-                                setAiOpen(open);
-                                if (!open) {
-                                  setAiInitialPrompt(null);
-                                  setAiInitialDraft(null);
-                                  setAiPromptNonce(0);
-                                  setAiChatContext(null);
-                                  setAiInsightsRequest(null);
-                                  setAiExplainContext(undefined);
+                          {aiEverOpened || aiOpen ? (
+                            <Suspense fallback={null}>
+                              <AiAssistantSheet
+                                open={aiOpen}
+                                onOpenChange={(open) => {
+                                  setAiOpen(open);
+                                  if (!open) {
+                                    setAiInitialPrompt(null);
+                                    setAiInitialDraft(null);
+                                    setAiPromptNonce(0);
+                                    setAiChatContext(null);
+                                    setAiInsightsRequest(null);
+                                    setAiExplainContext(undefined);
+                                  }
+                                }}
+                                initialPrompt={aiInitialPrompt}
+                                initialDraft={aiInitialDraft}
+                                promptNonce={aiPromptNonce}
+                                chatContext={aiChatContext}
+                                explainContext={aiExplainContext}
+                                captainName={chromeDisplayName}
+                                initialSurface={aiSurface}
+                                insightsRequest={aiInsightsRequest}
+                                isReadOnly={
+                                  householdChrome?.actorRole === "viewer"
                                 }
-                              }}
-                              initialPrompt={aiInitialPrompt}
-                              initialDraft={aiInitialDraft}
-                              promptNonce={aiPromptNonce}
-                              chatContext={aiChatContext}
-                              explainContext={aiExplainContext}
-                              captainName={chromeDisplayName}
-                              initialSurface={aiSurface}
-                              insightsRequest={aiInsightsRequest}
-                              isReadOnly={
-                                householdChrome?.actorRole === "viewer"
-                              }
-                              actorRole={householdChrome?.actorRole ?? "owner"}
-                              actorUserId={userId}
-                              householdId={householdChrome?.householdId ?? null}
-                              memberCount={householdChrome?.memberCount ?? 1}
-                              onPromptConsumed={consumeAiInitialPrompt}
-                            />
-                          </Suspense>
+                                actorRole={
+                                  householdChrome?.actorRole ?? "owner"
+                                }
+                                actorUserId={userId}
+                                householdId={
+                                  householdChrome?.householdId ?? null
+                                }
+                                memberCount={householdChrome?.memberCount ?? 1}
+                                onPromptConsumed={consumeAiInitialPrompt}
+                              />
+                            </Suspense>
+                          ) : null}
                           <CaptainSidebar
                             isCollapsed={isSidebarCollapsed}
                             onToggle={handleSidebarToggle}

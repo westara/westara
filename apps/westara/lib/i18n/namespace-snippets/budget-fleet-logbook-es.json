@@ -3192,7 +3192,8 @@
         "brokerHint": "Opcional — ayuda a distinguir varios depósitos en el hogar",
         "iban": "IBAN",
         "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
-        "ibanHint": "Opcional. Empareja CAMT y Open Banking. En las listas solo se ven los últimos cuatro dígitos",
+        "ibanHint": "Opcional. Solo hace falta para que las importaciones de extractos (CAMT) fijen el saldo automáticamente. Déjelo en blanco o introduzca solo los últimos cuatro dígitos, y no se guardará el IBAN completo. Solo se muestran los últimos cuatro dígitos.",
+        "ibanRemove": "Quitar IBAN",
         "depotRef": "Número de depósito",
         "depotRefPlaceholder": "Número de depósito / cuenta (opcional)",
         "depotRefHint": "Ayuda a emparejar exports del bróker si tiene más de un depósito",
@@ -3263,6 +3264,10 @@
         "confirm": "Eliminar cuenta",
         "confirmLinked": "Eliminar cuenta y registros"
       },
+      "ibanRemove": {
+        "title": "¿Quitar el IBAN?",
+        "body": "El IBAN completo guardado se elimina de esta cuenta. Las importaciones de extractos (CAMT) ya no podrán fijar el saldo automáticamente."
+      },
       "toast": {
         "reassigned": "Cuenta eliminada · apuntes movidos",
         "invalidName": "Introduzca un nombre de cuenta válido",
@@ -3270,6 +3275,7 @@
         "added": "Cuenta añadida",
         "updated": "Cuenta actualizada",
         "removed": "Cuenta eliminada",
+        "ibanRemoved": "IBAN eliminado",
         "couldNotAdd": "No se ha podido añadir la cuenta",
         "couldNotSave": "No se ha podido guardar",
         "couldNotDelete": "No se ha podido eliminar la cuenta",
@@ -4150,6 +4156,10 @@
         "fee": "Comisión",
         "tax": "Impuesto",
         "netCash": "Efectivo neto",
+        "netProceeds": "Importe neto",
+        "netProceedsHint": "De la liquidación del bróker. Rellena importe y precio.",
+        "netProceedsInvalid": "Introduzca un importe neto de 0 o más",
+        "netProceedsTooLow": "El importe neto más comisión e impuesto debe ser mayor que 0",
         "currency": "Divisa",
         "exchange": "Mercado",
         "shares": "Títulos",
@@ -4258,6 +4268,7 @@
         "splitQtySame": "Los títulos después del split deben diferir de los de antes",
         "quantityRequired": "Introduzca una cantidad mayor que cero",
         "invalidAmount": "Introduzca un importe válido",
+        "invalidPrice": "Introduzca un precio de 0 o más",
         "baseTotalRequired": "Introduzca el total en {code}",
         "btcOpeningTotalRequired": "Introduzca el importe pagado para el precio de coste",
         "btcOpeningBaseCurrency": "Introduzca los importes en {code}"

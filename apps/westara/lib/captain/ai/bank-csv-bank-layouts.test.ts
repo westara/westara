@@ -419,7 +419,12 @@ describe("amounts", () => {
 });
 
 it("the analyze request accepts every bank by name", () => {
-  for (const { format } of Object.values(LAYOUTS)) {
+  const formats = [
+    ...Object.values(LAYOUTS).map((layout) => layout.format),
+    "deutsche-bank",
+    "postbank",
+  ];
+  for (const format of formats) {
     const parsed = analyzeCsvRequestSchema.safeParse({
       year: 2026,
       month: 12,
@@ -437,6 +442,25 @@ it("the analyze request accepts every bank by name", () => {
     });
     expect(parsed.success, format).toBe(true);
   }
+});
+
+it("the analyze request still rejects an unknown format", () => {
+  const parsed = analyzeCsvRequestSchema.safeParse({
+    year: 2026,
+    month: 12,
+    format: "deutsche-postbank",
+    transactions: [
+      {
+        id: "a",
+        date: "18.12.2026",
+        description: "Muster",
+        amount: 1,
+        currency: "EUR",
+        flow: "expense",
+      },
+    ],
+  });
+  expect(parsed.success).toBe(false);
 });
 
 it("carries the balance only where the bank prints one", () => {

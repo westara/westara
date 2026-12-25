@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useId, useState } from "react";
 import {
   CalculatorInputsSection,
@@ -17,7 +18,6 @@ import {
   CalculatorIssues,
 } from "@/components/captain/calculators/calculator-results";
 import { CalculatorTable } from "@/components/captain/calculators/calculator-table";
-import { LoanYearChart } from "@/components/captain/calculators/loan-year-chart";
 import { KpiCard } from "@/components/captain/kpi-card";
 import {
   SegmentedControl,
@@ -39,6 +39,14 @@ import {
   type LoanResult,
 } from "@/lib/captain/calculators/loan-shared";
 import { REPORTS_KPI_CARD_CLASS } from "@/lib/captain/reports/reports-ui-shared";
+
+const LoanYearChart = dynamic(
+  () =>
+    import("@/components/captain/calculators/loan-year-chart").then(
+      (mod) => mod.LoanYearChart,
+    ),
+  { ssr: false },
+);
 
 type LoanInputStrings = {
   principal: string;

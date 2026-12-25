@@ -3192,7 +3192,8 @@
         "brokerHint": "Valgfrit — holder husstande med flere depoter overskuelige",
         "iban": "IBAN",
         "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
-        "ibanHint": "Valgfrit. Matcher CAMT og Open Banking. Lister viser kun de sidste fire cifre",
+        "ibanHint": "Valgfrit. Bruges kun, så import af kontoudtog (CAMT) kan sætte saldoen automatisk. Lad feltet stå tomt, eller indtast kun de sidste fire cifre, så gemmes der ikke et fuldt IBAN. Kun de sidste fire cifre vises.",
+        "ibanRemove": "Fjern IBAN",
         "depotRef": "Depotnummer",
         "depotRefPlaceholder": "Valgfrit depot- / kontonummer",
         "depotRefHint": "Hjælper med at matche mæglereksport, når du har flere depoter",
@@ -3263,6 +3264,10 @@
         "confirm": "Slet konto",
         "confirmLinked": "Slet konto og poster"
       },
+      "ibanRemove": {
+        "title": "Fjern IBAN?",
+        "body": "Det gemte fulde IBAN slettes fra denne konto. Import af kontoudtog (CAMT) kan derefter ikke længere sætte saldoen automatisk."
+      },
       "toast": {
         "reassigned": "Konto fjernet · bogføringer flyttet",
         "invalidName": "Angiv et gyldigt kontonavn",
@@ -3270,6 +3275,7 @@
         "added": "Konto tilføjet",
         "updated": "Konto opdateret",
         "removed": "Konto fjernet",
+        "ibanRemoved": "IBAN fjernet",
         "couldNotAdd": "Kontoen kunne ikke tilføjes",
         "couldNotSave": "Kunne ikke gemmes",
         "couldNotDelete": "Kontoen kunne ikke slettes",
@@ -4150,6 +4156,10 @@
         "fee": "Gebyr",
         "tax": "Skat",
         "netCash": "Netto beløb",
+        "netProceeds": "Nettoprovenu",
+        "netProceedsHint": "Fra din afregning. Udfylder beløb og kurs.",
+        "netProceedsInvalid": "Angiv et nettoprovenu på 0 eller mere",
+        "netProceedsTooLow": "Nettoprovenu plus gebyr og skat skal være over 0",
         "currency": "Valuta",
         "exchange": "Børs",
         "shares": "Aktier",
@@ -4258,6 +4268,7 @@
         "splitQtySame": "Aktier efter splittet skal være forskellige fra aktier før",
         "quantityRequired": "Angiv et antal større end nul",
         "invalidAmount": "Angiv et gyldigt beløb",
+        "invalidPrice": "Angiv en kurs på 0 eller mere",
         "baseTotalRequired": "Angiv totalen i {code}",
         "btcOpeningTotalRequired": "Angiv det betalte beløb til anskaffelse",
         "btcOpeningBaseCurrency": "Angiv beløb i {code}"

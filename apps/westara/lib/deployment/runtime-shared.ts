@@ -1,3 +1,4 @@
+import type { SelfHostTipAddresses } from "@/lib/captain/feedback/self-host-tips-shared";
 import type { EntitlementSnapshot } from "@/lib/entitlements/catalog-shared";
 
 import type { DeploymentMode } from "./mode-shared";
@@ -28,6 +29,11 @@ export type DeploymentRuntime = {
    * Display-only SaaS price labels — live public GTM offers first,
    * then catalog seed (DEFAULT_OFFER_SEED) — no env display vars.
    */
+  /**
+   * Self-host tip addresses from server config. Set only on sovereign and only
+   * when at least one real (non REPLACE_ME) address exists.
+   */
+  selfHostTips?: SelfHostTipAddresses | null;
   saasPriceLabels: {
     pro: string | null;
     family: string | null;

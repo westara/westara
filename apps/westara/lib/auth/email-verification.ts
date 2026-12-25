@@ -26,6 +26,7 @@ import {
   sendCaptainEmail,
 } from "@/lib/email/resend-client";
 import { logger } from "@/lib/logger";
+import { scheduleServerAfter } from "@/lib/server-after";
 
 export {
   buildEmailVerificationUrl,
@@ -274,13 +275,10 @@ async function confirmNotesAfterVerifyLink(email: string): Promise<void> {
  */
 export function fireWelcomeE0AfterVerify(email: string): void {
   if (process.env.EMAIL_WELCOME_E0 !== "1") return;
-  void import("@/lib/captain/comms/welcome-email")
-    .then((mod) => mod.sendWelcomeE0AfterVerify(email))
-    .catch((error: unknown) => {
-      logger.warn("auth.verify_email.welcome_failed", {
-        message: error instanceof Error ? error.message : String(error),
-      });
-    });
+  scheduleServerAfter("auth.verify_email.welcome", async () => {
+    const mod = await import("@/lib/captain/comms/welcome-email");
+    await mod.sendWelcomeE0AfterVerify(email);
+  });
 }
 
 async function hasPendingNotesParagraph(email: string): Promise<boolean> {

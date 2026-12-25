@@ -97,7 +97,8 @@
       }
     },
     "api": {
-      "staleAsOf": "Ya hay un saldo de efectivo más reciente guardado para esta cuenta. Confirme para sobrescribirlo con esta fecha anterior."
+      "staleAsOf": "Ya hay un saldo de efectivo más reciente guardado para esta cuenta. Confirme para sobrescribirlo con esta fecha anterior.",
+      "ibanNotMatched": "El IBAN de este extracto no coincide con el IBAN guardado en esta cuenta, así que el saldo no se ha cambiado."
     },
     "cash": {
       "staleConfirm": "Ya hay un saldo de efectivo más reciente guardado para esta cuenta. Confirme para sobrescribirlo con esta fecha anterior.",

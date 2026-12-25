@@ -5707,7 +5707,8 @@
         "brokerHint": "Optioneel — houdt huishoudens met meerdere depots overzichtelijk",
         "iban": "IBAN",
         "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
-        "ibanHint": "Optioneel. Matcht CAMT en Open Banking. Lijsten tonen alleen de laatste vier cijfers",
+        "ibanHint": "Optioneel. Alleen nodig zodat imports van afschriften (CAMT) het saldo automatisch instellen. Laat het veld leeg of voer alleen de laatste vier cijfers in, dan wordt er geen volledig IBAN opgeslagen. Alleen de laatste vier cijfers worden getoond.",
+        "ibanRemove": "IBAN verwijderen",
         "depotRef": "Depotnummer",
         "depotRefPlaceholder": "Optioneel depot- / rekeningnummer",
         "depotRefHint": "Helpt brokerexports te matchen als u meer dan één depot heeft",
@@ -5815,11 +5816,16 @@
         "confirmReassign": "Boekingen verplaatsen en rekening verwijderen",
         "cancel": "Annuleren"
       },
+      "ibanRemove": {
+        "title": "IBAN verwijderen?",
+        "body": "Het opgeslagen volledige IBAN wordt van deze rekening verwijderd. Imports van afschriften (CAMT) kunnen het saldo dan niet meer automatisch instellen."
+      },
       "toast": {
         "invalidName": "Voer een geldige rekeningnaam in",
         "added": "Rekening toegevoegd",
         "updated": "Rekening bijgewerkt",
         "removed": "Rekening verwijderd",
+        "ibanRemoved": "IBAN verwijderd",
         "couldNotAdd": "Rekening kon niet worden toegevoegd",
         "couldNotSave": "Opslaan mislukt",
         "couldNotDelete": "Rekening kon niet worden verwijderd",
@@ -6471,7 +6477,11 @@
         "wkn": "WKN",
         "isin": "ISIN",
         "wknPlaceholder": "bijv. 883121",
-        "isinPlaceholder": "bijv. US7475251036"
+        "isinPlaceholder": "bijv. US7475251036",
+        "netProceeds": "Netto-opbrengst",
+        "netProceedsHint": "Van de brokerafrekening. Vult bedrag en koers in.",
+        "netProceedsInvalid": "Voer een netto-opbrengst van 0 of meer in",
+        "netProceedsTooLow": "Netto-opbrengst plus kosten en belasting moet boven 0 liggen"
       },
       "ledger": {
         "fiatPrice": "Fiatprijs ({code})",
@@ -6554,7 +6564,8 @@
         "invalidAmount": "Voer een geldig bedrag in",
         "baseTotalRequired": "Voer het totaal in {code} in",
         "btcOpeningTotalRequired": "Voer het betaalde bedrag in voor de aanschafwaarde",
-        "btcOpeningBaseCurrency": "Voer bedragen in {code} in"
+        "btcOpeningBaseCurrency": "Voer bedragen in {code} in",
+        "invalidPrice": "Voer een koers van 0 of meer in"
       },
       "toast": {
         "openingBalanceSaved": "Beginsaldo opgeslagen",
@@ -9266,7 +9277,8 @@
       "cardAccountNotPositive": "Een creditcardrekening kan geen positief betaalrekeningsaldo overnemen",
       "cardStatementOnGiro": "Dit is een creditcardafschrift. Het kan het saldo van een betaalrekening niet instellen. Kies de creditcardrekening.",
       "fxRateMissing": "Er is geen EUR-wisselkoers beschikbaar voor deze datum. Kies een andere peildatum.",
-      "staleAsOf": "Voor deze rekening is al een nieuwer kassaldo opgeslagen. Bevestig om het te overschrijven met deze oudere datum."
+      "staleAsOf": "Voor deze rekening is al een nieuwer kassaldo opgeslagen. Bevestig om het te overschrijven met deze oudere datum.",
+      "ibanNotMatched": "De IBAN van dit afschrift komt niet overeen met de IBAN die bij deze rekening is opgeslagen, dus het saldo is niet gewijzigd."
     },
     "cash": {
       "emptyTitle": "Nog geen liquide rekening",
@@ -9598,7 +9610,7 @@
       "suspicious_holding_days_mismatch": "Aanhoudingsdagen {days} ≠ periode ({diff} dagen)",
       "suspicious_withholding_exceeds_gross": "Bronbelasting {withholding} overschrijdt bruto {gross}",
       "duplicate_workbook": "Duplicaat in het bestand — dezelfde vingerafdruk of order-id als een eerdere rij",
-      "duplicate_existing": "Al in de depottransacties — treffer via datum, bedrag, aantal (en order-id, indien aanwezig)",
+      "duplicate_existing": "Al in de depottransacties: treffer via datum, bedrag, aantal (en order-id, indien aanwezig)",
       "duplicate_manual": "Mogelijke match met een geboekte transactie — controleer vóór de import om dubbeltelling te vermijden",
       "suspicious_aum_holdings_drift": "Laatste vermogen ({aum}) wijkt >5 % af van de positiewaarde ({holdings})"
     }
@@ -10964,7 +10976,54 @@
     "screenshotDropHint": "of kies een bestand · plakken kan ook",
     "screenshotDismiss": "Sluiten",
     "replyRequested": "Ik wil graag een antwoord",
-    "noSecretsHint": "Vul alstublieft geen rekeningnummers of wachtwoorden in."
+    "noSecretsHint": "Vul alstublieft geen rekeningnummers of wachtwoorden in.",
+    "selfHostMail": {
+      "title": "Feedback naar Westara sturen",
+      "lead": "Uw feedback gaat via uw eigen mailprogramma. Er wordt niets via servers van Westara verstuurd. Heeft dit apparaat geen mailprogramma, kopieer dan de tekst of scan de QR-code met uw telefoon.",
+      "warning": "Vermeld alstublieft geen rekeningnummers, saldi, wachtwoorden of gegevens van andere personen.",
+      "openMailApp": "Mailprogramma openen",
+      "copyText": "Tekst kopiëren",
+      "showQr": "QR-code tonen",
+      "hideQr": "QR-code verbergen",
+      "copied": "Gekopieerd",
+      "copyFailed": "Kopiëren is niet gelukt. Selecteer de tekst in het voorbeeld en kopieer die zelf.",
+      "noMailAppHelp": "Geen mailprogramma op dit apparaat? Tik op \"Tekst kopiëren\". Schrijf daarna op een willekeurig apparaat een mail aan {email} en plak de tekst erin. Of tik op \"QR-code tonen\" en scan die met de camera van uw telefoon. Uw telefoon opent de mail, klaar om te versturen.",
+      "qrHint": "Scan deze QR-code met de camera van uw telefoon om de mail daar te openen.",
+      "qrAlt": "QR-code die de feedbackmail aan {email} opent",
+      "qrTooLong": "Dit bericht is te lang voor een QR-code. Gebruik in plaats daarvan \"Tekst kopiëren\".",
+      "previewTitle": "Wat er in de mail komt te staan",
+      "previewLead": "Dit is precies wat er in de mail komt. U verstuurt de mail zelf vanuit uw mailprogramma en kunt hem daar eerst nog aanpassen.",
+      "previewTo": "Aan",
+      "previewSubject": "Onderwerp",
+      "previewBody": "Bericht",
+      "senderNote": "Uw mail komt van uw eigen mailaccount, dus wij zien het adres waarmee u verstuurt. We gebruiken het alleen om u te antwoorden.",
+      "retention": "We bewaren mails aan {email} 12 maanden na ons laatste antwoord.",
+      "privacyLink": "Privacybeleid",
+      "imprintLink": "Colofon",
+      "mail": {
+        "subject": "Westara-feedback (eigen server): {topic}",
+        "contactSubject": "Westara-contact (eigen server): {topic}",
+        "labelTopic": "Onderwerp",
+        "labelVersion": "Westara-versie",
+        "labelInstanceId": "Installatie-ID",
+        "labelLanguage": "Taal",
+        "reminder": "Vermeld alstublieft geen rekeningnummers, saldi, wachtwoorden of gegevens van andere personen."
+      },
+      "tip": {
+        "title": "Westara een fooi geven",
+        "voluntary": "Vrijwillige fooi aan Westara GbR. U krijgt er niets voor terug, en Westara werkt hetzelfde met of zonder fooi.",
+        "noReceipt": "Dit is geen fiscaal aftrekbare gift, en we geven geen bewijzen van giften af.",
+        "privacy": "On-chain betalingen met Bitcoin BTC worden openbaar vastgelegd in de blockchain en zijn pseudoniem. Lightning-betalingen zijn niet op dezelfde manier openbaar zichtbaar. Westara koppelt uw fooi niet aan uw identiteit.",
+        "recipient": "Ontvanger: Westara GbR",
+        "lightningLabel": "Lightning",
+        "onchainLabel": "Bitcoin BTC on-chain",
+        "addressLabel": "{label}-adres",
+        "copyAddress": "{label}-adres kopiëren",
+        "scanHint": "Scan met uw {label}-wallet",
+        "qrAlt": "QR-code voor fooi via {label}",
+        "methodsAria": "Manieren om een fooi te geven"
+      }
+    }
   },
   "aiChat": {
     "systemIntro": "U bent Vraag Westara. Antwoord vanuit de boeken van de captain met tools. Wees kort en duidelijk. Geen financieel advies.",

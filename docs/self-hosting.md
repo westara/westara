@@ -14,10 +14,10 @@ All settings are listed in [configuration.md](configuration.md).
 
 Self-hosted Westara has the full app: investments, budget, reports, import, calculators, household sharing, Bitcoin BTC watch-only addresses, and the optional AI assistant and MCP connector.
 
-A few things only exist on the hosted service, because they need commercial contracts or an operations team:
+A few things only exist on Westara Cloud (the hosted service), because they need commercial contracts or an operations team:
 
-- paid plans and billing (sovereign installs can show optional donation links instead)
-- bank account sync through licensed banking providers
+- paid plans and billing (self-hosted installs can show an optional Support page and a voluntary tip option instead)
+- bank connection (coming soon)
 - sign in with Google or Apple
 - the staff operations console
 
@@ -51,19 +51,16 @@ EOF
 )
 ```
 
-Back up `.env` safely outside the server — without `INTEGRATION_SECRETS_KEY` and `BOOK_SECRETS_KEY`, database backups cannot be fully restored.
+Back up `.env` safely outside the server. Without `INTEGRATION_SECRETS_KEY` and `BOOK_SECRETS_KEY`, database backups cannot be fully restored.
 
-2. Start the stack (pulls the release image from GHCR):
-
-```bash
-docker compose up -d
-```
-
-To build the image from source locally instead (needs ~6 GB RAM):
+2. Start the stack. The prebuilt image `ghcr.io/westara/westara` is not published yet, so build it from source locally for now (needs ~6 GB RAM). This compose file reads its settings from `packaging/start9/.env`, so create the file from step 1 there:
 
 ```bash
-docker compose -f packaging/start9/docker-compose.image.yml up --build -d
+cd packaging/start9
+docker compose -f docker-compose.image.yml up --build -d
 ```
+
+Once the prebuilt image is published, `docker compose up -d` next to the root `compose.yaml` pulls it instead.
 
 3. Check readiness and create your owner account:
 
@@ -71,11 +68,11 @@ docker compose -f packaging/start9/docker-compose.image.yml up --build -d
 curl -sf http://127.0.0.1:3003/api/health/ready
 ```
 
-Open `http://localhost:3003/setup` (or your HTTPS reverse proxy URL after setting `WESTARA_URL`) and create the first account. Any additional optional variables from [configuration.md](configuration.md) (such as `BTC_ESPLORA_URL`, `MCP_CONNECTOR_ENABLED`, `RESEND_API_KEY`, or broker toggles) can be added directly to `.env` — both `app` and `cron` load it.
+Self-hosted installs are single-household and admin-created. The first login goes through the platform's create-admin action: run the bundled `create-sovereign-admin.mjs` admin script (see [Scripts in the image](../packaging/start9/README.md#scripts-in-the-image)). Then sign in at `http://localhost:3003` (or your HTTPS reverse proxy URL after setting `WESTARA_URL`). Any additional optional variables from [configuration.md](configuration.md) (such as `BTC_ESPLORA_URL`, `MCP_CONNECTOR_ENABLED`, or broker toggles) can be added directly to `.env`. Both `app` and `cron` load it.
 
 ### Password or 2FA recovery (Docker)
 
-If you lose your password or authenticator device without email configured, run the bundled recovery script inside the container:
+If you lose your password or authenticator device, run the bundled recovery script inside the container:
 
 ```bash
 docker compose exec app node scripts/reset-captain-password.mjs --list
@@ -116,7 +113,7 @@ pnpm db:migrate && pnpm db:migrate:force-rls
 pnpm dev
 ```
 
-Open http://localhost:3003. With an empty database you land on `/setup`, where you create your account. After that, the install only offers sign-in.
+Open http://localhost:3003. Self-hosted installs are single-household and admin-created. The first login goes through the platform's create-admin action; [section 6 of the production install shows the command](#6-create-your-admin-account). The install only offers sign-in.
 
 ## Production install
 
@@ -209,7 +206,6 @@ AUTH_SECRET=<same value>
 CRON_SECRET=<openssl rand -base64 32>
 INTEGRATION_SECRETS_KEY=<openssl rand -base64 32>
 BOOK_SECRETS_KEY=<openssl rand -base64 32>
-REGISTRATION_ENABLED=false
 
 SKIP_STANDALONE_OUTPUT=1
 ```
@@ -264,11 +260,19 @@ Make sure `NEXTAUTH_URL` and `AUTH_URL` match the public address exactly, includ
 
 For LAN-only or Tor installs over plain `http://`, set the URL with `http://`. Cookies then work without the `Secure` flag.
 
-### 6. Create your account
+### 6. Create your admin account
 
-Open your address. An empty install sends you to `/setup`, where you create the first account. Registration then stays closed (`REGISTRATION_ENABLED=false`).
+Self-hosted installs are single-household and admin-created. The first login goes through the platform's create-admin action. For the Docker stack, run this from the `packaging/start9` folder:
 
-To add other household members, invite them from Settings → Household. **You do not need email configured**: on a self-hosted install without [email delivery](configuration.md#email), Westara generates a one-time invite link you can copy and share privately, and the invited person sets their password and joins directly. If Resend is configured, Westara emails the invite too. The `/setup` account itself never needs email.
+```bash
+docker compose -f docker-compose.image.yml exec app node scripts/create-sovereign-admin.mjs --email you@example.com --generate
+```
+
+`--generate` prints the password once, so save it right away. Use `--password <pw>` instead to set your own. Optional flags: `--name <displayName>`, `--currency <EUR|USD|CHF|GBP>`, `--timezone <IANA-tz>` and `--json`. The script only refuses an email that is already taken.
+
+Source installs use the same script from `scripts/` (`create-sovereign-admin.mts`) against your database. The Docker command above is the tested way to run it.
+
+Password recovery is covered by the `reset-captain-password` CLI (see [Password or 2FA recovery](#password-or-2fa-recovery-docker)).
 
 ### 7. Schedule the background jobs
 
@@ -303,7 +307,7 @@ curl -fsS -m 300 -H "Authorization: Bearer $CRON_SECRET" "http://localhost:3003$
 45 6 * * *    westara-job /api/ibkr-connect/sync-cron
 ```
 
-Jobs for features that only exist on the hosted service (billing, referrals, bank sync, the operations console) aren't needed.
+Jobs for features that only exist on Westara Cloud (billing, referrals, bank sync, the operations console) aren't needed.
 
 ### 8. Check that it's healthy
 
@@ -370,19 +374,19 @@ Self-hosting is not an air gap. There is no license check and no usage reporting
 | -------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------- |
 | Yahoo Finance, CoinGecko         | Prices for the holdings and watch list you track          | Block it, and prices go stale or stay empty. The rest keeps working |
 | OpenFIGI                         | Finds the ticker for a security you import by ISIN or WKN | Same: you then set the ticker by hand                               |
-| European Central Bank            | Daily exchange rates                                      | Same: the last known rates stay                                     |
+| Public exchange-rate source      | Daily exchange rates                                      | Same: the last known rates stay                                     |
 | mempool.space or another Esplora | Only if you add a Bitcoin BTC watch-only wallet           | Point `BTC_ESPLORA_URL` at your own node                            |
 | xbt.westara.io, run by Westara   | Only if you add a Bitcoin XBT watch-only wallet           | Point `XBT_ESPLORA_URL` at your own node                            |
 | Google Fonts, the npm registry   | Only while installing and building                        | Build elsewhere and copy the result                                 |
 
-Everything else is contacted only after you set it up: other price sources, email through Resend, xAI for the assistant, and broker connections. File import works without any of them.
+Everything else is contacted only after you set it up: other price sources, xAI for the assistant, and broker connections. File import works without any of them.
 
 ## Security checklist
 
 - [ ] HTTPS in front of the app (or LAN or Tor only)
 - [ ] `captain_app` is not a superuser and has no `BYPASSRLS` (check from step 2)
 - [ ] Postgres is reachable only from the app host
-- [ ] `REGISTRATION_ENABLED=false`
+- [ ] Accounts are admin-created only (single household)
 - [ ] `INTEGRATION_SECRETS_KEY`, `BOOK_SECRETS_KEY`, `CRON_SECRET` and `NEXTAUTH_SECRET` are random and set
 - [ ] `.env.local` is readable only by the service user, and the encryption keys are backed up somewhere else
 - [ ] Two-factor sign-in turned on for every account (Settings → Security)
@@ -390,9 +394,11 @@ Everything else is contacted only after you set it up: other price sources, emai
 
 Your install shows no imprint, terms or privacy links, and its emails have no company footer: Westara GbR doesn't run your server, so its legal pages don't apply to it. If people outside your household can reach the app, check whether you need your own.
 
-## Docker image and Start9
+## Docker image and other platforms
 
-Docker Compose works today with `compose.yaml` (prebuilt GHCR image) or `packaging/start9/docker-compose.image.yml` (local build from source). The Start9OS (`.s9pk`) package is in progress in a separate wrapper repository (`westara-startos`). See [packaging/start9](../packaging/start9/README.md) for image details.
+Docker Compose works today with `packaging/start9/docker-compose.image.yml` (local build from source). The root `compose.yaml` pulls the prebuilt image `ghcr.io/westara/westara`, which is not published yet. See [packaging/start9](../packaging/start9/README.md) for image details.
+
+Start9 (StartOS) uses the sideload package (.s9pk) from [GitHub Releases](https://github.com/westara/westara-startos/releases/latest). This is a technical setup, x86_64 only; ARM devices are not supported. The install guide is in [westara/westara-startos](https://github.com/westara/westara-startos#readme).
 
 ## Troubleshooting
 

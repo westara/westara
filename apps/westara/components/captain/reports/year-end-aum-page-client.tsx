@@ -1,6 +1,7 @@
 "use client";
 
-import { AumSeriesChart } from "@/components/captain/aum-series-chart";
+import dynamic from "next/dynamic";
+
 import { YearEndAumPanel } from "@/components/captain/year-end-aum-panel";
 import type {
   LivePortfolioSnapshot,
@@ -8,6 +9,14 @@ import type {
   YearEndAumSummary,
   YearEndChartPoint,
 } from "@/lib/captain/reports/aum-report-shared";
+
+const AumSeriesChart = dynamic(
+  () =>
+    import("@/components/captain/aum-series-chart").then(
+      (mod) => mod.AumSeriesChart,
+    ),
+  { ssr: false },
+);
 
 type YearEndAumPageClientProps = {
   rows: YearEndAumRow[];

@@ -65,7 +65,7 @@ describe("Bridge morning aggregator", () => {
     expect(cfo).toContain("CFO_PACK_LOOKBACK_DAYS");
 
     expect(onboarding).not.toContain("getBridgePageData");
-    expect(onboarding).toContain("loadOnboardingAccountFlags");
+    expect(onboarding).toContain("queryOnboardingAccountFlags");
   });
 
   it("does not call getRealizedReportData on the morning path", () => {

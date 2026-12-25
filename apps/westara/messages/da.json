@@ -5707,7 +5707,8 @@
         "brokerHint": "Valgfrit — holder husstande med flere depoter overskuelige",
         "iban": "IBAN",
         "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
-        "ibanHint": "Valgfrit. Matcher CAMT og Open Banking. Lister viser kun de sidste fire cifre",
+        "ibanHint": "Valgfrit. Bruges kun, så import af kontoudtog (CAMT) kan sætte saldoen automatisk. Lad feltet stå tomt, eller indtast kun de sidste fire cifre, så gemmes der ikke et fuldt IBAN. Kun de sidste fire cifre vises.",
+        "ibanRemove": "Fjern IBAN",
         "depotRef": "Depotnummer",
         "depotRefPlaceholder": "Valgfrit depot- / kontonummer",
         "depotRefHint": "Hjælper med at matche mæglereksport, når du har flere depoter",
@@ -5815,11 +5816,16 @@
         "confirmReassign": "Flyt bogføringer og slet konto",
         "cancel": "Annuller"
       },
+      "ibanRemove": {
+        "title": "Fjern IBAN?",
+        "body": "Det gemte fulde IBAN slettes fra denne konto. Import af kontoudtog (CAMT) kan derefter ikke længere sætte saldoen automatisk."
+      },
       "toast": {
         "invalidName": "Angiv et gyldigt kontonavn",
         "added": "Konto tilføjet",
         "updated": "Konto opdateret",
         "removed": "Konto fjernet",
+        "ibanRemoved": "IBAN fjernet",
         "couldNotAdd": "Kontoen kunne ikke tilføjes",
         "couldNotSave": "Kunne ikke gemmes",
         "couldNotDelete": "Kontoen kunne ikke slettes",
@@ -6471,7 +6477,11 @@
         "wkn": "WKN",
         "isin": "ISIN",
         "wknPlaceholder": "f.eks. 883121",
-        "isinPlaceholder": "f.eks. US7475251036"
+        "isinPlaceholder": "f.eks. US7475251036",
+        "netProceeds": "Nettoprovenu",
+        "netProceedsHint": "Fra din afregning. Udfylder beløb og kurs.",
+        "netProceedsInvalid": "Angiv et nettoprovenu på 0 eller mere",
+        "netProceedsTooLow": "Nettoprovenu plus gebyr og skat skal være over 0"
       },
       "ledger": {
         "fiatPrice": "Fiat-kurs ({code})",
@@ -6554,7 +6564,8 @@
         "invalidAmount": "Angiv et gyldigt beløb",
         "baseTotalRequired": "Angiv totalen i {code}",
         "btcOpeningTotalRequired": "Angiv det betalte beløb til anskaffelse",
-        "btcOpeningBaseCurrency": "Angiv beløb i {code}"
+        "btcOpeningBaseCurrency": "Angiv beløb i {code}",
+        "invalidPrice": "Angiv en kurs på 0 eller mere"
       },
       "toast": {
         "openingBalanceSaved": "Åbningssaldo gemt",
@@ -9266,7 +9277,8 @@
       "cardAccountNotPositive": "En kreditkortkonto kan ikke tage et positivt lønkonto-snapshot",
       "cardStatementOnGiro": "Dette er en kreditkortopgørelse. Den kan ikke sætte saldoen på en lønkonto. Vælg kreditkortkontoen.",
       "fxRateMissing": "Der er ingen EUR-kurs for den dato. Vælg en anden opgørelsesdato.",
-      "staleAsOf": "Der er allerede gemt en nyere kontantsaldo for denne konto. Bekræft for at overskrive den med denne ældre dato."
+      "staleAsOf": "Der er allerede gemt en nyere kontantsaldo for denne konto. Bekræft for at overskrive den med denne ældre dato.",
+      "ibanNotMatched": "Dette kontoudtogs IBAN svarer ikke til den IBAN, der er gemt på kontoen, så saldoen blev ikke ændret."
     },
     "cash": {
       "emptyTitle": "Ingen lønkonto endnu",
@@ -9598,7 +9610,7 @@
       "suspicious_holding_days_mismatch": "Holdedage {days} ≠ tidsrum ({diff} dage)",
       "suspicious_withholding_exceeds_gross": "Kildeskat {withholding} overstiger brutto {gross}",
       "duplicate_workbook": "Dublet i filen — samme fingeraftryk eller ordre-id som en tidligere række",
-      "duplicate_existing": "Allerede i depotposteringerne — truffet via dato, beløb, antal (og ordre-id, hvis det findes)",
+      "duplicate_existing": "Allerede i depotposteringerne: truffet via dato, beløb, antal (og ordre-id, hvis det findes)",
       "duplicate_manual": "Muligt match med en bogført postering — tjek før import for at undgå dobbelttælling",
       "suspicious_aum_holdings_drift": "Seneste formue ({aum}) afviger med >5 % fra positionsværdien ({holdings})"
     }
@@ -10964,7 +10976,54 @@
     "screenshotDropHint": "eller vælg en fil · sæt ind virker også",
     "screenshotDismiss": "Luk",
     "replyRequested": "Jeg vil gerne have et svar",
-    "noSecretsHint": "Indtast venligst ikke kontonumre eller adgangskoder."
+    "noSecretsHint": "Indtast venligst ikke kontonumre eller adgangskoder.",
+    "selfHostMail": {
+      "title": "Send feedback til Westara",
+      "lead": "Din feedback sendes via dit eget mailprogram. Intet sendes via Westaras servere. Har denne enhed intet mailprogram, så kopiér teksten eller scan QR-koden med din telefon.",
+      "warning": "Angiv venligst ikke kontonumre, saldi, adgangskoder eller andre personers data.",
+      "openMailApp": "Åbn mailprogram",
+      "copyText": "Kopiér tekst",
+      "showQr": "Vis QR-kode",
+      "hideQr": "Skjul QR-kode",
+      "copied": "Kopieret",
+      "copyFailed": "Kunne ikke kopiere. Markér teksten i forhåndsvisningen, og kopiér den selv.",
+      "noMailAppHelp": "Intet mailprogram på denne enhed? Tryk på \"Kopiér tekst\". Skriv så en mail til {email} på en vilkårlig enhed, og indsæt teksten. Eller tryk på \"Vis QR-kode\", og scan den med kameraet på din telefon. Din telefon åbner mailen, klar til at sende.",
+      "qrHint": "Scan denne QR-kode med kameraet på din telefon for at åbne mailen der.",
+      "qrAlt": "QR-kode, der åbner feedbackmailen til {email}",
+      "qrTooLong": "Denne besked er for lang til en QR-kode. Brug \"Kopiér tekst\" i stedet.",
+      "previewTitle": "Hvad mailen vil indeholde",
+      "previewLead": "Det er præcis det, der kommer med i mailen. Du sender den selv fra dit mailprogram, og du kan rette i den der først.",
+      "previewTo": "Til",
+      "previewSubject": "Emne",
+      "previewBody": "Besked",
+      "senderNote": "Din mail sendes fra din egen mailkonto, så vi ser den adresse, du sender fra. Vi bruger den kun til at svare dig.",
+      "retention": "Vi gemmer mails til {email} i 12 måneder efter vores sidste svar.",
+      "privacyLink": "Privatlivspolitik",
+      "imprintLink": "Kolofon",
+      "mail": {
+        "subject": "Westara-feedback (egen server): {topic}",
+        "contactSubject": "Westara-kontakt (egen server): {topic}",
+        "labelTopic": "Emne",
+        "labelVersion": "Westara-version",
+        "labelInstanceId": "Installations-id",
+        "labelLanguage": "Sprog",
+        "reminder": "Angiv venligst ikke kontonumre, saldi, adgangskoder eller andre personers data."
+      },
+      "tip": {
+        "title": "Giv Westara drikkepenge",
+        "voluntary": "Frivillige drikkepenge til Westara GbR. Du får intet til gengæld, og Westara virker ens med og uden drikkepenge.",
+        "noReceipt": "Dette er ikke et fradragsberettiget bidrag, og vi udsteder ingen kvitteringer til skattefradrag.",
+        "privacy": "On-chain-betalinger med Bitcoin BTC registreres offentligt i blockchainen og er pseudonyme. Lightning-betalinger er ikke offentligt synlige på samme måde. Westara kobler ikke dine drikkepenge til din identitet.",
+        "recipient": "Modtager: Westara GbR",
+        "lightningLabel": "Lightning",
+        "onchainLabel": "Bitcoin BTC on-chain",
+        "addressLabel": "{label}-adresse",
+        "copyAddress": "Kopiér {label}-adresse",
+        "scanHint": "Scan med din {label}-wallet",
+        "qrAlt": "QR-kode til drikkepenge via {label}",
+        "methodsAria": "Måder at give drikkepenge"
+      }
+    }
   },
   "aiChat": {
     "systemIntro": "Du er Spørg Westara. Svar ud fra kaptajnens regnskab med værktøjer. Vær kort og klart. Ikke finansiel rådgivning.",

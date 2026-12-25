@@ -2859,6 +2859,10 @@
         "fee": "Gebühr",
         "tax": "Steuer",
         "netCash": "Netto-Cash",
+        "netProceeds": "Nettoerlös",
+        "netProceedsHint": "Aus deiner Abrechnung. Füllt Betrag und Kurs.",
+        "netProceedsInvalid": "Nettoerlös von 0 oder mehr eingeben",
+        "netProceedsTooLow": "Nettoerlös plus Gebühr und Steuer muss über 0 liegen",
         "currency": "Währung",
         "exchange": "Börse",
         "shares": "Stück",
@@ -2967,6 +2971,7 @@
         "splitQtySame": "Stückzahl nach dem Split muss sich ändern",
         "quantityRequired": "Menge größer als null eingeben",
         "invalidAmount": "Gültigen Betrag eingeben",
+        "invalidPrice": "Kurs von 0 oder mehr eingeben",
         "baseTotalRequired": "Gesamtbetrag in {code} eingeben",
         "btcOpeningTotalRequired": "Gezahlten Betrag für den Einstand eingeben",
         "btcOpeningBaseCurrency": "Beträge in {code} eingeben"
@@ -4270,7 +4275,8 @@
         "brokerHint": "Optional — hält Mehrdepot-Haushalte übersichtlich",
         "iban": "IBAN",
         "ibanPlaceholder": "DE89 3704 0044 0532 0130 00",
-        "ibanHint": "Optional. Ordnet CAMT- und Open-Banking-Importe zu. Listen zeigen nur die letzten vier Stellen",
+        "ibanHint": "Optional. Wird nur gebraucht, damit Kontoauszug-Importe (CAMT) den Saldo automatisch setzen. Lass das Feld leer oder gib nur die letzten vier Stellen ein, dann wird keine vollständige IBAN gespeichert. Angezeigt werden nur die letzten vier Stellen.",
+        "ibanRemove": "IBAN entfernen",
         "depotRef": "Depotnummer",
         "depotRefPlaceholder": "Optionale Depot- / Kontonummer",
         "depotRefHint": "Hilft, Depot-Export-Dateien bei mehreren Depots zuzuordnen",
@@ -4350,12 +4356,17 @@
         "confirmLinked": "Konto und Daten löschen",
         "confirmReassign": "Buchungen umlegen und Konto löschen"
       },
+      "ibanRemove": {
+        "title": "IBAN entfernen?",
+        "body": "Die gespeicherte vollständige IBAN wird von diesem Konto gelöscht. Kontoauszug-Importe (CAMT) können den Saldo dann nicht mehr automatisch setzen."
+      },
       "toast": {
         "invalidName": "Gib einen gültigen Kontonamen ein",
         "chainRequired": "Wähle, welche Kette dieses Wallet beobachtet",
         "added": "Konto hinzugefügt",
         "updated": "Konto aktualisiert",
         "removed": "Konto entfernt",
+        "ibanRemoved": "IBAN entfernt",
         "reassigned": "Konto entfernt · Buchungen umgelegt",
         "couldNotAdd": "Konto konnte nicht hinzugefügt werden",
         "couldNotSave": "Speichern fehlgeschlagen",

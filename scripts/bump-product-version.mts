@@ -1,6 +1,6 @@
 /**
  * One deliberate product-version cut.
- * Writes WESTARA_PRODUCT_VERSION and apps/westara/package.json together.
+ * Writes WESTARA_PRODUCT_VERSION_FALLBACK and apps/westara/package.json together.
  * Does not commit, tag, or run on deploy.
  *
  *   pnpm version:beta
@@ -48,10 +48,12 @@ if (positional.length !== 1 || !stepArg || !isStep(stepArg)) {
 
 const source = readFileSync(VERSION_FILE, "utf8");
 const constant = source.match(
-  /export const WESTARA_PRODUCT_VERSION = "([^"]+)";/,
+  /export const WESTARA_PRODUCT_VERSION_FALLBACK = "([^"]+)";/,
 );
 if (!constant?.[1]) {
-  fail("WESTARA_PRODUCT_VERSION was not found in product-version-shared.ts.");
+  fail(
+    "WESTARA_PRODUCT_VERSION_FALLBACK was not found in product-version-shared.ts.",
+  );
 }
 
 const packageSource = readFileSync(PACKAGE_FILE, "utf8");
@@ -92,8 +94,8 @@ if (dryRun) {
 }
 
 const nextSource = source.replace(
-  `export const WESTARA_PRODUCT_VERSION = "${current.raw}";`,
-  `export const WESTARA_PRODUCT_VERSION = "${next.raw}";`,
+  `export const WESTARA_PRODUCT_VERSION_FALLBACK = "${current.raw}";`,
+  `export const WESTARA_PRODUCT_VERSION_FALLBACK = "${next.raw}";`,
 );
 if (nextSource === source) {
   fail("The version constant was not replaced.");

@@ -97,7 +97,8 @@
       }
     },
     "api": {
-      "staleAsOf": "Dla tego konta zapisano już nowsze saldo gotówki. Potwierdź, aby nadpisać je tą starszą datą."
+      "staleAsOf": "Dla tego konta zapisano już nowsze saldo gotówki. Potwierdź, aby nadpisać je tą starszą datą.",
+      "ibanNotMatched": "IBAN tego wyciągu nie zgadza się z IBAN zapisanym dla tego konta, więc saldo nie zostało zmienione."
     },
     "cash": {
       "staleConfirm": "Dla tego konta zapisano już nowsze saldo gotówki. Potwierdź, aby nadpisać je tą starszą datą.",

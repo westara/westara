@@ -20,6 +20,8 @@ set -e
 if [ "$VERCEL_GIT_COMMIT_REF" = "staging" ]; then
   exit 1
 fi
+# Env-only changes (e.g. NEXT_PUBLIC flags) build nothing new: WESTARA_FORCE_BUILD=1 builds anyway, set per deploy or temporarily.
+if [ "${WESTARA_FORCE_BUILD:-}" = "1" ]; then exit 1; fi
 cd ../..
 # A production rebuild of an older main commit must not replace a newer live
 # deploy. See scripts/ignore-stale-production-sha.sh (fails open).

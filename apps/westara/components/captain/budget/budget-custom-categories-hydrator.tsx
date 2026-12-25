@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 import {
   BUDGET_CUSTOM_CATEGORIES_QUERY_KEY,
@@ -21,9 +21,16 @@ export function BudgetCustomCategoriesHydrator({
   children,
 }: BudgetCustomCategoriesHydratorProps) {
   const queryClient = useQueryClient();
-  const data = normalizeBudgetCustomCategories(categories);
-  queryClient.setQueryData(BUDGET_CUSTOM_CATEGORIES_QUERY_KEY, data);
-  queryClient.setQueryData(budgetCustomCategoriesQueryKey("me"), data);
-  queryClient.setQueryData(budgetCustomCategoriesQueryKey("all"), data);
+  const seededRef = useRef<BudgetCustomCategory[] | null>(null);
+
+  useEffect(() => {
+    if (seededRef.current === categories) return;
+    seededRef.current = categories;
+    const data = normalizeBudgetCustomCategories(categories);
+    queryClient.setQueryData(BUDGET_CUSTOM_CATEGORIES_QUERY_KEY, data);
+    queryClient.setQueryData(budgetCustomCategoriesQueryKey("me"), data);
+    queryClient.setQueryData(budgetCustomCategoriesQueryKey("all"), data);
+  }, [categories, queryClient]);
+
   return children;
 }

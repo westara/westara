@@ -33,6 +33,7 @@ function row(overrides: Partial<AccountSettingsRow> = {}): AccountSettingsRow {
     isActive: true,
     iban: "DE89370400440532013000",
     ibanLast4: "3000",
+    hasStoredFullIban: true,
     institutionName: "Volksbank",
     externalRef: null,
     network: null,

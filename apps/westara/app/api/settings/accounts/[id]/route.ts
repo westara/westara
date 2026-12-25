@@ -50,7 +50,10 @@ const bodySchema = z
     attribution: z.enum(ACCOUNT_ATTRIBUTIONS).optional(),
     color: hexColorSchema.optional(),
     isActive: z.boolean().optional(),
+    /** Full IBAN, or one to four characters for last4 only (no full IBAN kept). */
     iban: z.string().max(42).nullable().optional(),
+    /** "Remove IBAN" on a manual account: clears the full IBAN, keeps last4. */
+    removeFullIban: z.literal(true).optional(),
     ibanLast4: z
       .string()
       .trim()
@@ -116,7 +119,13 @@ const bodySchema = z
   })
   .refine((body) => Object.keys(body).length > 0, {
     message: "At least one field is required",
-  });
+  })
+  .refine(
+    (body) =>
+      body.removeFullIban !== true ||
+      (body.iban === undefined && body.ibanLast4 === undefined),
+    { message: "removeFullIban cannot be combined with iban or ibanLast4" },
+  );
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -148,7 +157,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     const updated = await updateAccountSettings(
       userId,
       accountId,
-      patch,
+      { ...patch, ibanEntry: "manual" },
       personFilter,
     );
     if (!updated) {

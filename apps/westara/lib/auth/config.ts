@@ -109,6 +109,7 @@ import { getInvitePreviewByToken } from "@/lib/household/invites";
 import { toCaptainUiLocale } from "@/lib/i18n/app-request-locale-shared";
 import { logger } from "@/lib/logger";
 import { getClientIp } from "@/lib/request-ip";
+import { scheduleServerAfter } from "@/lib/server-after";
 
 /**
  * Lazy NextAuth config — never call getAuthDb()/authSecret() at module import time.
@@ -231,8 +232,10 @@ function buildAuthOptions(): NextAuthOptions {
           const throttleKey = `${normalizedEmail}|${ip}`;
 
           try {
-            await assertWithinAuthRateLimit("login", throttleKey);
-            await assertWithinAuthRateLimit("login_account", normalizedEmail);
+            await Promise.all([
+              assertWithinAuthRateLimit("login", throttleKey),
+              assertWithinAuthRateLimit("login_account", normalizedEmail),
+            ]);
           } catch (error) {
             if (error instanceof AuthRateLimitError) {
               logger.warn("auth.login.throttled", {
@@ -268,8 +271,10 @@ function buildAuthOptions(): NextAuthOptions {
             password,
           );
           if (!user) {
-            await recordAuthAttempt("login", throttleKey);
-            await recordAuthAttempt("login_account", normalizedEmail);
+            await Promise.all([
+              recordAuthAttempt("login", throttleKey),
+              recordAuthAttempt("login_account", normalizedEmail),
+            ]);
             logger.info("auth.login.failed", { email: normalizedEmail, ip });
             // Bad password only — not rate-limit / Turnstile / unverified.
             const { recordAuthFunnelOutcomeFireAndForget } = await import(
@@ -287,8 +292,10 @@ function buildAuthOptions(): NextAuthOptions {
             throw new Error("EMAIL_NOT_VERIFIED");
           }
 
-          await clearAuthAttempts("login", throttleKey);
-          await clearAuthAttempts("login_account", normalizedEmail);
+          await Promise.all([
+            clearAuthAttempts("login", throttleKey),
+            clearAuthAttempts("login_account", normalizedEmail),
+          ]);
           logger.info("auth.login.success", {
             userId: user.id,
             email: normalizedEmail,
@@ -706,7 +713,9 @@ function buildAuthOptions(): NextAuthOptions {
         await ensureCaptainProfileShellSafe(userId, {
           displayName: user?.name ?? "",
         });
-        await touchUserLastSeen(userId);
+        scheduleServerAfter("auth.touch_user_last_seen", () =>
+          touchUserLastSeen(userId),
+        );
         return true;
       },
       async jwt({ token, user, account, trigger, session }) {
@@ -717,32 +726,32 @@ function buildAuthOptions(): NextAuthOptions {
             token.signInProvider = signInClaims.signInProvider;
             token.signInAt = signInClaims.signInAt;
           }
-          token.tokenVersion = await getUserTokenVersion(user.id);
           token.staffMfaVerified = false;
-          try {
-            const { isCaptainTwoFactorEnabled } = await import(
-              "@/lib/auth/two-factor"
-            );
-            const { captainTwoFactorJwtClaimsFromStatus } = await import(
-              "@/lib/auth/two-factor-shared"
-            );
-            const twoFactorEnabled = await isCaptainTwoFactorEnabled(user.id);
-            const claims =
-              captainTwoFactorJwtClaimsFromStatus(twoFactorEnabled);
-            token.twoFactorEnabled = claims.twoFactorEnabled;
-            token.twoFactorSatisfied = claims.twoFactorSatisfied;
-          } catch (error) {
-            logger.error("auth.two_factor_status_failed", {
-              userId: user.id,
-              message: error instanceof Error ? error.message : String(error),
-            });
-            const { captainTwoFactorJwtClaimsFromStatus } = await import(
-              "@/lib/auth/two-factor-shared"
-            );
-            const claims = captainTwoFactorJwtClaimsFromStatus("unknown");
-            token.twoFactorEnabled = claims.twoFactorEnabled;
-            token.twoFactorSatisfied = claims.twoFactorSatisfied;
-          }
+          const [tokenVersion, twoFactorResult] = await Promise.all([
+            getUserTokenVersion(user.id),
+            (async () => {
+              try {
+                const { isCaptainTwoFactorEnabled } = await import(
+                  "@/lib/auth/two-factor"
+                );
+                return await isCaptainTwoFactorEnabled(user.id);
+              } catch (error) {
+                logger.error("auth.two_factor_status_failed", {
+                  userId: user.id,
+                  message:
+                    error instanceof Error ? error.message : String(error),
+                });
+                return "unknown" as const;
+              }
+            })(),
+          ]);
+          token.tokenVersion = tokenVersion;
+          const { captainTwoFactorJwtClaimsFromStatus } = await import(
+            "@/lib/auth/two-factor-shared"
+          );
+          const claims = captainTwoFactorJwtClaimsFromStatus(twoFactorResult);
+          token.twoFactorEnabled = claims.twoFactorEnabled;
+          token.twoFactorSatisfied = claims.twoFactorSatisfied;
           // New sid on sign-in only. 2FA `session.update` does not set user.id,
           // so it keeps the sid from this sign-in. Preview/demo and a failed
           // insert leave sid unset; those JWTs stay valid like pre-release tokens.

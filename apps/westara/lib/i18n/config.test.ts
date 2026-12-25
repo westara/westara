@@ -5,6 +5,7 @@ import {
   CAPTAIN_LOCALE_LABELS,
   CAPTAIN_LOCALES,
   formatLocaleForUiLocale,
+  inputNumberFormatLocale,
   numberFormatLocale,
   numericDateFormatLocale,
   usesEuropeanDateOrder,
@@ -47,22 +48,44 @@ describe("bankHomeCountryFromUiLocale", () => {
 });
 
 describe("numberFormatLocale", () => {
-  it("remaps product locales to European separators", () => {
-    expect(numberFormatLocale("en-DE")).toBe("de-DE");
-    expect(numberFormatLocale("de-DE")).toBe("de-DE");
-    expect(numberFormatLocale("es-ES")).toBe("de-DE");
-    expect(numberFormatLocale("fr-FR")).toBe("de-DE");
-    expect(numberFormatLocale("it-IT")).toBe("de-DE");
-    expect(numberFormatLocale("pt-PT")).toBe("de-DE");
-    expect(numberFormatLocale("nl-NL")).toBe("de-DE");
-    expect(numberFormatLocale("da-DK")).toBe("de-DE");
-    expect(numberFormatLocale("pl-PL")).toBe("de-DE");
-    expect(numberFormatLocale("el-GR")).toBe("de-DE");
-    expect(numberFormatLocale("ru-DE")).toBe("de-DE");
+  it("formats English UI with English separators (en-GB)", () => {
+    expect(numberFormatLocale("en-DE")).toBe("en-GB");
+    expect(numberFormatLocale("en")).toBe("en-GB");
+  });
+
+  it("keeps every other product locale on its own Intl locale", () => {
+    for (const tag of [
+      "de-DE",
+      "es-ES",
+      "fr-FR",
+      "it-IT",
+      "pt-PT",
+      "nl-NL",
+      "da-DK",
+      "pl-PL",
+      "el-GR",
+      "ru-DE",
+      "ru-RU",
+    ]) {
+      expect(numberFormatLocale(tag)).toBe(tag);
+    }
+  });
+
+  it("falls back to de-DE when no locale is given", () => {
+    expect(numberFormatLocale("")).toBe("de-DE");
   });
 
   it("leaves explicit en-US alone", () => {
     expect(numberFormatLocale("en-US")).toBe("en-US");
+  });
+});
+
+describe("inputNumberFormatLocale", () => {
+  it("keeps European separators in editable fields for every product locale", () => {
+    expect(inputNumberFormatLocale("en-DE")).toBe("de-DE");
+    expect(inputNumberFormatLocale("fr-FR")).toBe("de-DE");
+    expect(inputNumberFormatLocale("ru-RU")).toBe("de-DE");
+    expect(inputNumberFormatLocale("")).toBe("de-DE");
   });
 });
 

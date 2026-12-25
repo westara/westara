@@ -160,13 +160,15 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = await getLocale();
-  const headerStore = await headers();
-  const [shell, deploymentRuntime, messages] = await Promise.all([
+  const [locale, headerStore, shell, messages] = await Promise.all([
+    getLocale(),
+    headers(),
     getShellHtmlSnapshot(),
-    buildDeploymentRuntime({ locale: locale === "de" ? "de" : "en" }),
     getMessages(),
   ]);
+  const deploymentRuntime = await buildDeploymentRuntime({
+    locale: locale === "de" ? "de" : "en",
+  });
   const clientMessages = rootClientMessages(messages);
   const umami = isUmamiTrackerEnabled({
     websiteId: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID,

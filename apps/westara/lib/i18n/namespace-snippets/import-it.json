@@ -97,7 +97,8 @@
       }
     },
     "api": {
-      "staleAsOf": "Per questo conto è già salvato un saldo di liquidità più recente. Confermi per sovrascriverlo con questa data precedente."
+      "staleAsOf": "Per questo conto è già salvato un saldo di liquidità più recente. Confermi per sovrascriverlo con questa data precedente.",
+      "ibanNotMatched": "L’IBAN di questo estratto conto non corrisponde all’IBAN salvato per questo conto, quindi il saldo non è stato modificato."
     },
     "cash": {
       "staleConfirm": "Per questo conto è già salvato un saldo di liquidità più recente. Confermi per sovrascriverlo con questa data precedente.",

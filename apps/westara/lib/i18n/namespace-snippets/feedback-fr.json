@@ -1,6 +1,53 @@
 {
   "feedback": {
     "replyRequested": "Je souhaiterais une réponse",
-    "noSecretsHint": "Merci de ne pas saisir de numéros de compte ni de mots de passe."
+    "noSecretsHint": "Merci de ne pas saisir de numéros de compte ni de mots de passe.",
+    "selfHostMail": {
+      "title": "Envoyer un avis à Westara",
+      "lead": "Votre avis part par votre propre logiciel de messagerie. Rien n'est envoyé par les serveurs de Westara. Si cet appareil n'a pas de logiciel de messagerie, copiez le texte ou scannez le QR code avec votre téléphone.",
+      "warning": "Merci de ne pas indiquer de numéros de compte, de soldes, de mots de passe ni de données d'autres personnes.",
+      "openMailApp": "Ouvrir le logiciel de messagerie",
+      "copyText": "Copier le texte",
+      "showQr": "Afficher le QR code",
+      "hideQr": "Masquer le QR code",
+      "copied": "Copié",
+      "copyFailed": "Impossible de copier. Sélectionnez le texte dans l'aperçu et copiez-le vous-même.",
+      "noMailAppHelp": "Pas de logiciel de messagerie sur cet appareil ? Appuyez sur « Copier le texte ». Écrivez ensuite un e-mail à {email} depuis n'importe quel appareil et collez le texte. Ou appuyez sur « Afficher le QR code » et scannez-le avec l'appareil photo de votre téléphone. Votre téléphone ouvre l'e-mail, prêt à être envoyé.",
+      "qrHint": "Scannez ce QR code avec l'appareil photo de votre téléphone pour y ouvrir l'e-mail.",
+      "qrAlt": "QR code qui ouvre l'e-mail d'avis à {email}",
+      "qrTooLong": "Ce message est trop long pour un QR code. Utilisez plutôt « Copier le texte ».",
+      "previewTitle": "Ce que contiendra l'e-mail",
+      "previewLead": "Voici exactement ce que contiendra l'e-mail. Vous l'envoyez vous-même depuis votre logiciel de messagerie et vous pouvez d'abord le modifier là.",
+      "previewTo": "À",
+      "previewSubject": "Objet",
+      "previewBody": "Message",
+      "senderNote": "Votre e-mail part de votre propre compte de messagerie, nous voyons donc l'adresse depuis laquelle vous l'envoyez. Nous l'utilisons uniquement pour vous répondre.",
+      "retention": "Nous conservons les e-mails envoyés à {email} pendant 12 mois après notre dernière réponse.",
+      "privacyLink": "Politique de confidentialité",
+      "imprintLink": "Mentions légales",
+      "mail": {
+        "subject": "Avis Westara (votre propre serveur) : {topic}",
+        "contactSubject": "Contact Westara (votre propre serveur) : {topic}",
+        "labelTopic": "Sujet",
+        "labelVersion": "Version de Westara",
+        "labelInstanceId": "ID d'installation",
+        "labelLanguage": "Langue",
+        "reminder": "Merci de ne pas indiquer de numéros de compte, de soldes, de mots de passe ni de données d'autres personnes."
+      },
+      "tip": {
+        "title": "Laisser un pourboire à Westara",
+        "voluntary": "Pourboire volontaire à Westara GbR. Vous ne recevez rien en retour, et Westara fonctionne de la même façon avec ou sans pourboire.",
+        "noReceipt": "Ce n'est pas un don déductible des impôts, et nous ne délivrons pas de reçus fiscaux.",
+        "privacy": "Les paiements en Bitcoin BTC on-chain sont enregistrés publiquement dans la blockchain et sont pseudonymes. Les paiements Lightning ne sont pas visibles publiquement de la même façon. Westara ne relie pas votre pourboire à votre identité.",
+        "recipient": "Destinataire : Westara GbR",
+        "lightningLabel": "Lightning",
+        "onchainLabel": "Bitcoin BTC on-chain",
+        "addressLabel": "Adresse {label}",
+        "copyAddress": "Copier l'adresse {label}",
+        "scanHint": "Scannez avec votre portefeuille {label}",
+        "qrAlt": "QR code de pourboire {label}",
+        "methodsAria": "Moyens de laisser un pourboire"
+      }
+    }
   }
 }

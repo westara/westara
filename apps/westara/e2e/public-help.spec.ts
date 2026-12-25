@@ -18,8 +18,14 @@ test.describe("installed PWA signed-out routing", () => {
     for (const path of ["/", "/welcome", "/plans", "/help"]) {
       await page.goto(withCaptainPwaSourcePath(path));
       await expect(page).toHaveURL(/\/login/);
+      // PR #535 renamed the login h1 to "Welcome back." / "Willkommen zurück.".
       await expect(
-        page.getByRole("heading", { name: /Sign in|Anmelden/i }),
+        page.getByRole("heading", {
+          name: /Welcome back|Willkommen zur(ü|ue)ck/i,
+        }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: /Sign in|Anmelden/i }),
       ).toBeVisible();
       await expect(
         page.getByRole("navigation", { name: "Marketing site" }),

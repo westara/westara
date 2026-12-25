@@ -5,7 +5,7 @@ import { useId } from "react";
 import { MoneyAmountField } from "@/components/captain/money-amount-field";
 import type { CashBalanceEntry } from "@/hooks/use-cash-balance-entry";
 import { useFormatLocale } from "@/hooks/use-format-locale";
-import { numberFormatLocale } from "@/lib/i18n/config";
+import { inputNumberFormatLocale } from "@/lib/i18n/config";
 
 type CashBalanceFieldProps = {
   entry: CashBalanceEntry;
@@ -41,9 +41,12 @@ export function CashBalanceField({
         allowNegative
         value={entry.value}
         onChange={entry.change}
-        placeholder={new Intl.NumberFormat(numberFormatLocale(formatLocale), {
-          minimumFractionDigits: 2,
-        }).format(0)}
+        placeholder={new Intl.NumberFormat(
+          inputNumberFormatLocale(formatLocale),
+          {
+            minimumFractionDigits: 2,
+          },
+        ).format(0)}
         disabled={entry.busy}
         autoFocus={autoFocus}
         aria-invalid={entry.error != null}

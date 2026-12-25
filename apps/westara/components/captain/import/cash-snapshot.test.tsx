@@ -6,7 +6,11 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { send } = vi.hoisted(() => ({ send: vi.fn() }));
+const { send, toastSuccess, toastError } = vi.hoisted(() => ({
+  send: vi.fn(),
+  toastSuccess: vi.fn(),
+  toastError: vi.fn(),
+}));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
   usePathname: () => "/import",
@@ -15,6 +19,12 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/api/captain-fetch-shared", async (load) => ({
   ...(await load<typeof import("@/lib/api/captain-fetch-shared")>()),
   captainFetchJson: send,
+}));
+vi.mock("@/lib/captain/toast/captain-toast", () => ({
+  toast: {
+    success: toastSuccess,
+    error: toastError,
+  },
 }));
 
 import { CashSnapshot } from "@/components/captain/import/cash-snapshot";
@@ -42,7 +52,10 @@ function type(text: string) {
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  send.mockResolvedValue({ ok: true });
+  send.mockResolvedValue({
+    ok: true,
+    result: { message: "Bargeld-Saldo auf €3.214,00 aktualisiert" },
+  });
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -56,6 +69,7 @@ beforeEach(() => {
         <CashSnapshot
           cashAccounts={[
             { id: "acct", name: "Girokonto", accountType: "bank_cash" },
+            { id: "acct-2", name: "Tagesgeld", accountType: "bank_cash" },
           ]}
         />
       </NextIntlClientProvider>,
@@ -99,4 +113,39 @@ describe("CashSnapshot", () => {
       expect(sent()).toBe(amount);
     },
   );
+
+  it("closes the account dropdown after picking an account", async () => {
+    const trigger = host.querySelector<HTMLButtonElement>(
+      "[data-testid=cash-account-select]",
+    );
+    expect(trigger).toBeTruthy();
+    await act(async () => {
+      trigger?.click();
+    });
+    expect(trigger?.getAttribute("aria-expanded")).toBe("true");
+    const items = Array.from(
+      document.querySelectorAll<HTMLElement>("[role=menuitemradio]"),
+    );
+    const second = items.find((el) => el.textContent?.includes("Tagesgeld"));
+    expect(second).toBeTruthy();
+    await act(async () => {
+      second?.click();
+    });
+    expect(trigger?.getAttribute("aria-expanded")).toBe("false");
+    expect(trigger?.textContent).toContain("Tagesgeld");
+  });
+
+  it("shows a success toast and status line after POST /api/import/cash 200", async () => {
+    type("3214");
+    await act(async () => {
+      host
+        .querySelector<HTMLButtonElement>("[data-testid=cash-snapshot-save]")
+        ?.click();
+    });
+    expect(toastSuccess).toHaveBeenCalledWith(de.import.cash.savedTitle, {
+      description: "Bargeld-Saldo auf €3.214,00 aktualisiert",
+    });
+    const status = host.querySelector<HTMLElement>("[role=status]");
+    expect(status?.textContent).toContain(de.import.cash.savedMessage);
+  });
 });

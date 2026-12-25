@@ -108,41 +108,61 @@ export default async function AccountsPage({
   const openBankingEntitled = bankAis.entitled;
   const initialAis: BankAisPlatformStatus = bankAis;
 
-  const loanIds = [
-    ...accounts
-      .filter((row) =>
-        isLoanEligibleOther({
-          accountType: row.accountType,
-          remoteKind: row.aisRemoteKind,
-        }),
-      )
-      .map((row) => row.id),
-    ...accounts
-      .map((row) =>
-        isIlliquidAccountType(row.accountType) ? row.linkedLoanAccountId : null,
-      )
-      .filter((id): id is string => Boolean(id)),
-  ];
-  const currencies = new Set<string>([profile.baseCurrency]);
-  for (const row of accounts) currencies.add(row.nativeCurrency);
-  const [loanClosingsNative, rates] = await Promise.all([
-    loanIds.length > 0
-      ? getLatestClosingByAccountIds(userId, loanIds, personFilter).catch(
-          (): Record<string, number | null> => ({}),
-        )
-      : Promise.resolve<Record<string, number | null>>({}),
-    getFxRatesToBase([...currencies], profile.baseCurrency),
-  ]);
-  const toBase = (amount: number | null, currency: string) =>
-    amountInBaseCurrency(amount, currency, profile.baseCurrency, rates);
-  const loanById = new Map(accounts.map((row) => [row.id, row]));
+  // Reuse loanClosingBase already computed by getAccountsSettings; only query
+  // closings for linked loan IDs that weren't already covered there.
   const loanClosings: Record<string, number | null> = {};
-  for (const [id, closing] of Object.entries(loanClosingsNative)) {
-    const loan = loanById.get(id);
-    loanClosings[id] = toBase(
-      closing,
-      loan?.nativeCurrency ?? profile.baseCurrency,
-    );
+  const coveredLoanIds = new Set<string>();
+  for (const row of accounts) {
+    if (
+      isLoanEligibleOther({
+        accountType: row.accountType,
+        remoteKind: row.aisRemoteKind,
+      })
+    ) {
+      coveredLoanIds.add(row.id);
+      if (row.loanClosingBase !== undefined) {
+        loanClosings[row.id] = row.loanClosingBase;
+      }
+    }
+  }
+  const missingLinkedLoanIds = [
+    ...new Set(
+      accounts
+        .map((row) =>
+          isIlliquidAccountType(row.accountType)
+            ? row.linkedLoanAccountId
+            : null,
+        )
+        .filter(
+          (id): id is string =>
+            typeof id === "string" && id.length > 0 && !coveredLoanIds.has(id),
+        ),
+    ),
+  ];
+  if (missingLinkedLoanIds.length > 0) {
+    const loanById = new Map(accounts.map((row) => [row.id, row]));
+    const currencies = new Set<string>([profile.baseCurrency]);
+    for (const id of missingLinkedLoanIds) {
+      const loan = loanById.get(id);
+      if (loan) currencies.add(loan.nativeCurrency);
+    }
+    const [loanClosingsNative, rates] = await Promise.all([
+      getLatestClosingByAccountIds(
+        userId,
+        missingLinkedLoanIds,
+        personFilter,
+      ).catch((): Record<string, number | null> => ({})),
+      getFxRatesToBase([...currencies], profile.baseCurrency),
+    ]);
+    for (const [id, closing] of Object.entries(loanClosingsNative)) {
+      const loan = loanById.get(id);
+      loanClosings[id] = amountInBaseCurrency(
+        closing,
+        loan?.nativeCurrency ?? profile.baseCurrency,
+        profile.baseCurrency,
+        rates,
+      );
+    }
   }
   const byAccount = overlayAccountStatementClosings(
     latestStatementByAccountId(statements),

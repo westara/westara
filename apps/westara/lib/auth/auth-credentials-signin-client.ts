@@ -45,21 +45,43 @@ type CredentialsCallbackResult = {
   status: number;
 };
 
-let csrfWarmPromise: Promise<void> | null = null;
+const CSRF_CACHE_TTL_MS = 5 * 60_000;
+let csrfWarmPromise: Promise<string | null> | null = null;
+let cachedCsrfToken: { token: string; fetchedAt: number } | null = null;
+
+function readCachedCsrfToken(): string | null {
+  if (!cachedCsrfToken) return null;
+  if (Date.now() - cachedCsrfToken.fetchedAt > CSRF_CACHE_TTL_MS) {
+    cachedCsrfToken = null;
+    return null;
+  }
+  return cachedCsrfToken.token;
+}
+
+/** Invalidate any cached CSRF token (called before a CSRF bounce retry). */
+export function invalidateCachedCsrfToken(): void {
+  cachedCsrfToken = null;
+  csrfWarmPromise = null;
+}
 
 /**
  * Prefetch NextAuth CSRF cookie while the user fills the form.
- * Call from login/sign-up mount so the first credentials POST rarely bounces.
+ * Call from login/sign-up mount so the first credentials POST rarely bounces
+ * and can reuse the token without a second GET /api/auth/csrf roundtrip.
  * Safe to call multiple times (deduped).
  */
 export function warmCredentialsCsrf(): void {
   if (typeof window === "undefined") return;
-  if (csrfWarmPromise) return;
+  if (readCachedCsrfToken() || csrfWarmPromise) return;
   csrfWarmPromise = fetchCsrfToken()
-    .then(() => undefined)
+    .then((token) => {
+      cachedCsrfToken = { token, fetchedAt: Date.now() };
+      return token;
+    })
     .catch(() => {
       // Allow a later submit-time fetch to retry.
       csrfWarmPromise = null;
+      return null;
     });
 }
 
@@ -68,6 +90,25 @@ export async function awaitCredentialsCsrfWarm(): Promise<void> {
   if (csrfWarmPromise) {
     await csrfWarmPromise.catch(() => undefined);
   }
+}
+
+/** Return the warmed CSRF token when fresh, otherwise fetch a new one. */
+export async function getOrFetchCsrfToken(options?: {
+  fresh?: boolean;
+}): Promise<string> {
+  if (options?.fresh) {
+    invalidateCachedCsrfToken();
+  } else {
+    const cached = readCachedCsrfToken();
+    if (cached) return cached;
+    if (csrfWarmPromise) {
+      const warmed = await csrfWarmPromise.catch(() => null);
+      if (warmed) return warmed;
+    }
+  }
+  const token = await fetchCsrfToken();
+  cachedCsrfToken = { token, fetchedAt: Date.now() };
+  return token;
 }
 
 /**
@@ -113,7 +154,7 @@ export async function signInWithCredentials(
     }
 
     try {
-      result = await postCredentialsCallback(input);
+      result = await postCredentialsCallback(input, { freshCsrf: true });
     } catch {
       return { ok: false, errorCode: "CredentialsSignin", csrfRetried };
     }
@@ -176,8 +217,9 @@ export function navigateAfterCredentialsSignIn(callbackUrl: string): void {
 
 async function postCredentialsCallback(
   input: CredentialsSignInInput,
+  options?: { freshCsrf?: boolean },
 ): Promise<CredentialsCallbackResult> {
-  const csrfToken = await fetchCsrfToken();
+  const csrfToken = await getOrFetchCsrfToken({ fresh: options?.freshCsrf });
   const body = new URLSearchParams({
     csrfToken,
     email: input.email,

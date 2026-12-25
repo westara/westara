@@ -13,7 +13,10 @@
 import bcrypt from "bcryptjs";
 import pg from "pg";
 
-import { parseResetPasswordArgs } from "./reset-captain-password-shared";
+import {
+  LIST_ACCOUNTS_SQL,
+  parseResetPasswordArgs,
+} from "./reset-captain-password-shared";
 
 const BCRYPT_ROUNDS = 12;
 
@@ -43,16 +46,7 @@ async function run(): Promise<void> {
         email: string;
         name: string | null;
         two_factor_enabled: boolean;
-      }>(`
-        SELECT u.email,
-               u.name,
-               EXISTS (
-                 SELECT 1 FROM captain_totp t
-                 WHERE t.user_id = u.id AND t.enabled_at IS NOT NULL
-               ) AS two_factor_enabled
-        FROM users u
-        ORDER BY u.created_at ASC
-      `);
+      }>(LIST_ACCOUNTS_SQL);
       if (command.json) {
         console.log(JSON.stringify({ users: res.rows }));
       } else if (res.rows.length === 0) {

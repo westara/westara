@@ -173,7 +173,7 @@ describe("formatLogbookFilterTotalsQuantity", () => {
         quantityCurrencies: ["EUR"],
         quantityByCurrency: [{ currency: "EUR", quantity: 1000 }],
       }),
-    ).toBe("1.000 EUR");
+    ).toBe("1,000 EUR");
   });
 
   it("lists multi-fiat cash separately", () => {
@@ -186,7 +186,7 @@ describe("formatLogbookFilterTotalsQuantity", () => {
           { currency: "USD", quantity: 2000 },
         ],
       }),
-    ).toBe("5.000 EUR · 2.000 USD");
+    ).toBe("5,000 EUR · 2,000 USD");
   });
 
   it("keeps equity share totals even with mixed quote currencies", () => {
@@ -203,7 +203,7 @@ describe("formatLogbookFilterTotalsQuantity", () => {
       formatLogbookFilterTotalsQuantity(2.23663479, {
         quantityUnit: "bitcoin",
       }),
-    ).toBe("2,237");
+    ).toBe("2.237");
   });
 });
 
@@ -255,7 +255,7 @@ describe("formatLogbookTypeTotalsQuantity", () => {
         undefined,
         "bitcoin",
       ),
-    ).toBe("2,237");
+    ).toBe("2.237");
   });
 });
 
@@ -276,9 +276,9 @@ describe("formatLogbookSymbolTotalsQuantity", () => {
     const { formatLogbookSymbolTotalsQuantity } = await import(
       "@/lib/captain/reports/logbook-table-shared"
     );
-    expect(formatLogbookSymbolTotalsQuantity("EUR", 1500)).toBe("1.500 EUR");
+    expect(formatLogbookSymbolTotalsQuantity("EUR", 1500)).toBe("1,500 EUR");
     expect(formatLogbookSymbolTotalsQuantity("AAPL", 12)).toBe("12");
-    expect(formatLogbookSymbolTotalsQuantity("BTC", 2.23663479)).toBe("2,237");
+    expect(formatLogbookSymbolTotalsQuantity("BTC", 2.23663479)).toBe("2.237");
   });
 });
 
@@ -294,7 +294,7 @@ describe("formatLogbookRowQuantity", () => {
         symbol: "EUR",
         currency: "EUR",
       }),
-    ).toBe("2.500 EUR");
+    ).toBe("2,500 EUR");
     expect(
       formatLogbookRowQuantity({
         transactionType: "buy",
@@ -318,6 +318,6 @@ describe("formatLogbookRowQuantity", () => {
         symbol: "BTC",
         currency: "EUR",
       }),
-    ).toBe("2,23663479");
+    ).toBe("2.23663479");
   });
 });

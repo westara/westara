@@ -27,6 +27,36 @@ export function isValidIbanFormat(raw: string | null | undefined): boolean {
   return ibanMod97Valid(iban);
 }
 
+/**
+ * Both sides carry a valid full IBAN and they are the same account.
+ * Last-4 only (account_statements, Open Banking labels) never matches here.
+ * The stored side is `accounts.iban`, which only the server reads: the
+ * settings DTO sends `iban: null` to the browser on purpose.
+ */
+export function bankImportFullIbanMatches(
+  fileIban: string | null | undefined,
+  accountIban: string | null | undefined,
+): boolean {
+  if (!isValidIbanFormat(fileIban) || !isValidIbanFormat(accountIban)) {
+    return false;
+  }
+  return normalizeIban(fileIban) === normalizeIban(accountIban);
+}
+
+/**
+ * Ids of the accounts whose stored full IBAN equals the file's full IBAN.
+ * A legacy, last-4-only or empty `iban` never matches. Server side only.
+ */
+export function fullIbanMatchAccountIds(
+  fileIban: string | null | undefined,
+  rows: readonly { id: string; iban: string | null | undefined }[],
+): string[] {
+  if (!isValidIbanFormat(fileIban)) return [];
+  return rows
+    .filter((row) => bankImportFullIbanMatches(fileIban, row.iban))
+    .map((row) => row.id);
+}
+
 /** ISO 13616 mod-97 check. */
 export function ibanMod97Valid(iban: string): boolean {
   const rearranged = `${iban.slice(4)}${iban.slice(0, 4)}`;
@@ -85,8 +115,14 @@ export function maskIban(raw: string | null | undefined): string | null {
 }
 
 /**
- * Validate an IBAN for persistence. Stores last4 only — never the compact IBAN.
+ * Validate an IBAN for persistence. Returns the normalized compact IBAN plus
+ * its last4. The server writes `iban` to `accounts.iban`, sealed when the
+ * household book envelope is configured (see `encryptHouseholdBookField`);
+ * the settings DTO never sends it to the browser.
+ * Callers that keep last4 only (eToro cash, demo showcase) read `ibanLast4`.
  * Empty → null fields. Invalid non-empty → throws "INVALID_IBAN".
+ * Provider and connector paths use this strict form; the account form uses
+ * {@link parseManualIbanInput}, which also accepts last-four-only input.
  */
 export function parseIbanForStorage(raw: string | null | undefined): {
   iban: string | null;
@@ -98,7 +134,28 @@ export function parseIbanForStorage(raw: string | null | undefined): {
   if (!iban || !isValidIbanFormat(iban)) {
     throw new Error("INVALID_IBAN");
   }
-  return { iban: null, ibanLast4: ibanLast4(iban) };
+  return { iban, ibanLast4: ibanLast4(iban) };
+}
+
+const MANUAL_LAST4_ONLY = /^[A-Z0-9]{1,4}$/;
+
+/**
+ * IBAN typed in the account form (settings create / edit only).
+ * Empty → both null. One to four letters or digits (spaces ignored, dashes
+ * not) → `iban: null` plus that value uppercased as `ibanLast4`, so no full
+ * IBAN is stored and an edit removes one that was stored before. A valid
+ * full IBAN → same as {@link parseIbanForStorage}. Anything else throws
+ * "INVALID_IBAN".
+ */
+export function parseManualIbanInput(raw: string | null | undefined): {
+  iban: string | null;
+  ibanLast4: string | null;
+} {
+  const compact = (raw ?? "").replace(/\s+/g, "").toUpperCase();
+  if (MANUAL_LAST4_ONLY.test(compact)) {
+    return { iban: null, ibanLast4: compact };
+  }
+  return parseIbanForStorage(raw);
 }
 
 export function normalizeInstitutionName(

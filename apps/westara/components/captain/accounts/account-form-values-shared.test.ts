@@ -37,6 +37,12 @@ describe("accountIbanPayload", () => {
     ).toEqual({ iban: "DE89 3704 0044 0532 0130 00" });
   });
 
+  it("edit with only the last four digits sends them (server keeps last4 only)", () => {
+    expect(accountIbanPayload({ ...editLast4Only, iban: " 8862 " })).toEqual({
+      iban: "8862",
+    });
+  });
+
   it("explicit clear: user empties a field that had a value -> null", () => {
     expect(
       accountIbanPayload({

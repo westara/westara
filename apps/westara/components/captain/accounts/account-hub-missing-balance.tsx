@@ -12,6 +12,7 @@ import { readAccountSettingsRow } from "@/lib/captain/accounts/accounts-client-s
 import type { AccountSettingsRow } from "@/lib/captain/accounts/accounts-settings-shared";
 import { bridgeNetWorthTodayYmd } from "@/lib/captain/bridge/family-wealth-window-shared";
 import { formatDateDayLongMonth } from "@/lib/captain/core/formatters";
+import { toast } from "@/lib/captain/toast/captain-toast";
 
 /** Bookings but no balance: say so and ask for it, only the owner can. */
 export function AccountHubMissingBalance({
@@ -22,10 +23,14 @@ export function AccountHubMissingBalance({
   onSaved: (account: AccountSettingsRow) => void;
 }) {
   const t = useTranslations("accounts.balance");
+  const tImport = useTranslations("import");
   const formatLocale = useFormatLocale();
   const { data: session } = useSession();
   const today = bridgeNetWorthTodayYmd();
-  const entry = useCashBalanceEntry(async () => {
+  const entry = useCashBalanceEntry(async (done) => {
+    toast.success(tImport("cash.savedTitle"), {
+      description: done.message,
+    });
     const next = await readAccountSettingsRow(account.id);
     if (next) onSaved(next);
   });

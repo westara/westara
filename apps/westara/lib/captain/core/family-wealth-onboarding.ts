@@ -26,7 +26,7 @@ import {
   calendarPeriodInTimeZone,
   DEFAULT_CAPTAIN_TIMEZONE,
 } from "@/lib/captain/profile/timezone-shared";
-import { withUserDb } from "@/lib/db";
+import { type CaptainDb, withUserDb } from "@/lib/db";
 import { userSettings } from "@/lib/db/auth-schema";
 import {
   accounts,
@@ -72,116 +72,111 @@ function activitySinceDate(now: Date): string {
   return since.toISOString().slice(0, 10);
 }
 
-async function loadOnboardingAccountFlags(userId: string): Promise<
-  {
-    accountType: string;
-  }[]
-> {
-  return withUserDb(userId, async (db) =>
-    db
-      .select({ accountType: accounts.accountType })
-      .from(accounts)
-      .where(eq(accounts.userId, userId)),
-  );
+async function queryOnboardingAccountFlags(
+  db: CaptainDb,
+  userId: string,
+): Promise<{ accountType: string }[]> {
+  return db
+    .select({ accountType: accounts.accountType })
+    .from(accounts)
+    .where(eq(accounts.userId, userId));
 }
 
 /**
  * True when one budget booking came from a file import or a bank sync.
  * Same prefixes as {@link isRealImportedOrSyncedBudgetImportHash}. Limit 1.
  */
-async function hasImportedOrSyncedBudgetBooking(
+async function queryImportedOrSyncedBudgetBooking(
+  db: CaptainDb,
   userId: string,
 ): Promise<boolean> {
-  return withUserDb(userId, async (db) => {
-    const excluded = NON_REAL_BUDGET_IMPORT_PREFIXES.map(
-      (prefix) =>
-        sql`lower(btrim(${budgetTransactions.importHash})) not like ${`${prefix}%`}`,
-    );
-    const [row] = await db
-      .select({ id: budgetTransactions.id })
-      .from(budgetTransactions)
-      .where(
-        and(
-          eq(budgetTransactions.userId, userId),
-          isNotNull(budgetTransactions.importHash),
-          sql`length(btrim(${budgetTransactions.importHash})) > 0`,
-          ...excluded,
-        ),
-      )
-      .limit(1);
+  const excluded = NON_REAL_BUDGET_IMPORT_PREFIXES.map(
+    (prefix) =>
+      sql`lower(btrim(${budgetTransactions.importHash})) not like ${`${prefix}%`}`,
+  );
+  const [row] = await db
+    .select({ id: budgetTransactions.id })
+    .from(budgetTransactions)
+    .where(
+      and(
+        eq(budgetTransactions.userId, userId),
+        isNotNull(budgetTransactions.importHash),
+        sql`length(btrim(${budgetTransactions.importHash})) > 0`,
+        ...excluded,
+      ),
+    )
+    .limit(1);
 
-    return row != null;
-  });
+  return row != null;
 }
 
-async function hasAnyBudgetTransaction(userId: string): Promise<boolean> {
-  return withUserDb(userId, async (db) => {
-    const [row] = await db
-      .select({ id: budgetTransactions.id })
-      .from(budgetTransactions)
-      .where(eq(budgetTransactions.userId, userId))
-      .limit(1);
+async function queryAnyBudgetTransaction(
+  db: CaptainDb,
+  userId: string,
+): Promise<boolean> {
+  const [row] = await db
+    .select({ id: budgetTransactions.id })
+    .from(budgetTransactions)
+    .where(eq(budgetTransactions.userId, userId))
+    .limit(1);
 
-    return row != null;
-  });
+  return row != null;
 }
 
-async function hasBudgetRulesForUser(userId: string): Promise<boolean> {
-  return withUserDb(userId, async (db) => {
-    const [row] = await db
-      .select({ id: budgetRules.id })
-      .from(budgetRules)
-      .where(eq(budgetRules.userId, userId))
-      .limit(1);
+async function queryBudgetRulesForUser(
+  db: CaptainDb,
+  userId: string,
+): Promise<boolean> {
+  const [row] = await db
+    .select({ id: budgetRules.id })
+    .from(budgetRules)
+    .where(eq(budgetRules.userId, userId))
+    .limit(1);
 
-    return row != null;
-  });
+  return row != null;
 }
 
-async function hasRecentActualsForUser(
+async function queryRecentActualsForUser(
+  db: CaptainDb,
   userId: string,
   year: number,
   month: number,
 ): Promise<boolean> {
   const prior = priorBudgetPeriod(year, month);
-
-  return withUserDb(userId, async (db) => {
-    const [row] = await db
-      .select({ id: budgetTransactions.id })
-      .from(budgetTransactions)
-      .where(
-        and(
-          eq(budgetTransactions.userId, userId),
-          or(
-            monthBucketClause(year, month),
-            monthBucketClause(prior.year, prior.month),
-          ),
+  const [row] = await db
+    .select({ id: budgetTransactions.id })
+    .from(budgetTransactions)
+    .where(
+      and(
+        eq(budgetTransactions.userId, userId),
+        or(
+          monthBucketClause(year, month),
+          monthBucketClause(prior.year, prior.month),
         ),
-      )
-      .limit(1);
+      ),
+    )
+    .limit(1);
 
-    return row != null;
-  });
+  return row != null;
 }
 
-async function hasRecentBudgetActivityForUser(
+async function queryRecentBudgetActivityForUser(
+  db: CaptainDb,
   userId: string,
   sinceDate: string,
 ): Promise<boolean> {
-  return withUserDb(userId, async (db) => {
-    const [row] = await db
-      .select({ id: budgetTransactions.id })
-      .from(budgetTransactions)
-      .where(
-        and(
-          eq(budgetTransactions.userId, userId),
-          gte(budgetTransactions.date, sinceDate),
-        ),
-      )
-      .limit(1);
+  const [row] = await db
+    .select({ id: budgetTransactions.id })
+    .from(budgetTransactions)
+    .where(
+      and(
+        eq(budgetTransactions.userId, userId),
+        gte(budgetTransactions.date, sinceDate),
+      ),
+    )
+    .limit(1);
 
-    return row != null;
-  });
+  return row != null;
 }
 
 function hasHouseholdActivity(
@@ -192,74 +187,75 @@ function hasHouseholdActivity(
   return rows.some((row) => row.planned > 0 || row.actual > 0);
 }
 
-async function hasRecentLogbookActivity(
+async function queryRecentLogbookActivity(
+  db: CaptainDb,
   userId: string,
   sinceDate: string,
 ): Promise<boolean> {
-  return withUserDb(userId, async (db) => {
-    const [row] = await db
-      .select({ id: transactions.id })
-      .from(transactions)
-      .where(
-        and(
-          eq(transactions.userId, userId),
-          gte(transactions.transactionDate, sinceDate),
-        ),
-      )
-      .limit(1);
+  const [row] = await db
+    .select({ id: transactions.id })
+    .from(transactions)
+    .where(
+      and(
+        eq(transactions.userId, userId),
+        gte(transactions.transactionDate, sinceDate),
+      ),
+    )
+    .limit(1);
 
-    return row != null;
-  });
+  return row != null;
 }
 
 /** Consent · assign · first fetch ticks for Einrichten. */
-async function openBankingSetupProgressForUser(userId: string) {
-  return withUserDb(userId, async (db) => {
-    const rows = await db
-      .select({
-        status: bankAisConnections.status,
-        accountId: bankAisConnections.accountId,
-        lastError: bankAisConnections.lastError,
-        lastSyncedAt: bankAisConnections.lastSyncedAt,
-      })
-      .from(bankAisConnections)
-      .where(
-        and(
-          eq(bankAisConnections.userId, userId),
-          eq(bankAisConnections.status, "linked"),
-        ),
-      );
-
-    return resolveBankAisSetupProgress(
-      rows.map((row) => ({
-        status: row.status,
-        accountId: row.accountId,
-        lastError: row.lastError,
-        lastSyncedAt: row.lastSyncedAt?.toISOString() ?? null,
-      })),
+async function queryOpenBankingSetupProgressForUser(
+  db: CaptainDb,
+  userId: string,
+) {
+  const rows = await db
+    .select({
+      status: bankAisConnections.status,
+      accountId: bankAisConnections.accountId,
+      lastError: bankAisConnections.lastError,
+      lastSyncedAt: bankAisConnections.lastSyncedAt,
+    })
+    .from(bankAisConnections)
+    .where(
+      and(
+        eq(bankAisConnections.userId, userId),
+        eq(bankAisConnections.status, "linked"),
+      ),
     );
-  });
+
+  return resolveBankAisSetupProgress(
+    rows.map((row) => ({
+      status: row.status,
+      accountId: row.accountId,
+      lastError: row.lastError,
+      lastSyncedAt: row.lastSyncedAt?.toISOString() ?? null,
+    })),
+  );
 }
 
 /** True when captain has linked a watch-only xpub (active or error, not disconnected). */
-async function hasBtcWatchConnectedForUser(userId: string): Promise<boolean> {
-  return withUserDb(userId, async (db) => {
-    const [row] = await db
-      .select({ id: btcWatchConnections.id })
-      .from(btcWatchConnections)
-      .where(
-        and(
-          eq(btcWatchConnections.userId, userId),
-          or(
-            eq(btcWatchConnections.status, "active"),
-            eq(btcWatchConnections.status, "error"),
-          ),
+async function queryBtcWatchConnectedForUser(
+  db: CaptainDb,
+  userId: string,
+): Promise<boolean> {
+  const [row] = await db
+    .select({ id: btcWatchConnections.id })
+    .from(btcWatchConnections)
+    .where(
+      and(
+        eq(btcWatchConnections.userId, userId),
+        or(
+          eq(btcWatchConnections.status, "active"),
+          eq(btcWatchConnections.status, "error"),
         ),
-      )
-      .limit(1);
+      ),
+    )
+    .limit(1);
 
-    return row != null;
-  });
+  return row != null;
 }
 
 function hasBudgetPlanFromRows(
@@ -314,15 +310,20 @@ async function householdNameFieldsForUser(
  * True once core setup was stamped complete. Read so a stricter step does
  * not reopen a finished setup (2026-12-21). A failed read counts as not done.
  */
-async function setupCoreCompletedForUser(userId: string): Promise<boolean> {
-  return withUserDb(userId, async (db) => {
+async function querySetupCoreCompletedForUser(
+  db: CaptainDb,
+  userId: string,
+): Promise<boolean> {
+  try {
     const [row] = await db
       .select({ at: userSettings.setupCoreCompletedAt })
       .from(userSettings)
       .where(eq(userSettings.userId, userId))
       .limit(1);
     return row?.at != null;
-  }).catch(() => false);
+  } catch {
+    return false;
+  }
 }
 
 export type FamilyWealthOnboardingPreload = {
@@ -346,9 +347,56 @@ export async function getFamilyWealthOnboardingSnapshot(
   const now = new Date();
   const sinceDate = activitySinceDate(now);
 
-  const [
-    fleetLive,
-    rows,
+  // Batch all 10 user-scoped table reads into ONE `withUserDb` transaction
+  // (avoids 10 separate BEGIN/set_config/COMMIT tx roundtrips on a max=3 pool).
+  const [fleetLive, rows, tenantFlags, hasFamilyMember, nameFields] =
+    await Promise.all([
+      preload?.hasPortfolio != null
+        ? Promise.resolve(preload.hasPortfolio)
+        : hasFleetData(userId),
+      preload?.budgetRows ?? getBudgetRows(userId),
+      withUserDb(userId, async (db) => {
+        const [
+          hasTransactions,
+          hasImportedSpending,
+          hasRules,
+          hasActuals,
+          hasBudgetActivity,
+          accountFlags,
+          logbookActive,
+          hasBtcWatch,
+          openBanking,
+          setupCoreCompleted,
+        ] = await Promise.all([
+          queryAnyBudgetTransaction(db, userId),
+          queryImportedOrSyncedBudgetBooking(db, userId),
+          queryBudgetRulesForUser(db, userId),
+          queryRecentActualsForUser(db, userId, year, month),
+          queryRecentBudgetActivityForUser(db, userId, sinceDate),
+          queryOnboardingAccountFlags(db, userId),
+          queryRecentLogbookActivity(db, userId, sinceDate),
+          queryBtcWatchConnectedForUser(db, userId),
+          queryOpenBankingSetupProgressForUser(db, userId),
+          querySetupCoreCompletedForUser(db, userId),
+        ]);
+        return {
+          hasTransactions,
+          hasImportedSpending,
+          hasRules,
+          hasActuals,
+          hasBudgetActivity,
+          accountFlags,
+          logbookActive,
+          hasBtcWatch,
+          openBanking,
+          setupCoreCompleted,
+        };
+      }),
+      hasFamilyMemberForUser(householdOverview),
+      householdNameFieldsForUser(userId, householdOverview),
+    ]);
+
+  const {
     hasTransactions,
     hasImportedSpending,
     hasRules,
@@ -358,27 +406,8 @@ export async function getFamilyWealthOnboardingSnapshot(
     logbookActive,
     hasBtcWatch,
     openBanking,
-    hasFamilyMember,
-    nameFields,
     setupCoreCompleted,
-  ] = await Promise.all([
-    preload?.hasPortfolio != null
-      ? Promise.resolve(preload.hasPortfolio)
-      : hasFleetData(userId),
-    preload?.budgetRows ?? getBudgetRows(userId),
-    hasAnyBudgetTransaction(userId),
-    hasImportedOrSyncedBudgetBooking(userId),
-    hasBudgetRulesForUser(userId),
-    hasRecentActualsForUser(userId, year, month),
-    hasRecentBudgetActivityForUser(userId, sinceDate),
-    loadOnboardingAccountFlags(userId),
-    hasRecentLogbookActivity(userId, sinceDate),
-    hasBtcWatchConnectedForUser(userId),
-    openBankingSetupProgressForUser(userId),
-    hasFamilyMemberForUser(householdOverview),
-    householdNameFieldsForUser(userId, householdOverview),
-    setupCoreCompletedForUser(userId),
-  ]);
+  } = tenantFlags;
 
   const cashOnHand = preload?.cashOnHand ?? 0;
 
@@ -426,11 +455,8 @@ export async function getFamilyWealthSetupSnapshot(
   const [
     { year, month },
     fleetLive,
-    hasTransactions,
-    hasImportedSpending,
+    tenantFlags,
     accounts,
-    hasBtcWatch,
-    openBanking,
     hasFamilyMember,
     budgetRows,
     nameFields,
@@ -438,15 +464,24 @@ export async function getFamilyWealthSetupSnapshot(
     // The period only labels the result; no read below needs it.
     currentBudgetPeriodForUser(userId),
     hasFleetData(userId),
-    hasAnyBudgetTransaction(userId),
-    hasImportedOrSyncedBudgetBooking(userId),
+    withUserDb(userId, async (db) => {
+      const [hasTransactions, hasImportedSpending, hasBtcWatch, openBanking] =
+        await Promise.all([
+          queryAnyBudgetTransaction(db, userId),
+          queryImportedOrSyncedBudgetBooking(db, userId),
+          queryBtcWatchConnectedForUser(db, userId),
+          queryOpenBankingSetupProgressForUser(db, userId),
+        ]);
+      return { hasTransactions, hasImportedSpending, hasBtcWatch, openBanking };
+    }),
     getAccountsSettings(userId),
-    hasBtcWatchConnectedForUser(userId),
-    openBankingSetupProgressForUser(userId),
     hasFamilyMemberForUser(householdOverview),
     getBudgetRows(userId),
     householdNameFieldsForUser(userId, householdOverview),
   ]);
+
+  const { hasTransactions, hasImportedSpending, hasBtcWatch, openBanking } =
+    tenantFlags;
 
   const cashOnHand = accounts.reduce(
     (sum, row) => sum + (row.cashValue > 0 ? row.cashValue : 0),

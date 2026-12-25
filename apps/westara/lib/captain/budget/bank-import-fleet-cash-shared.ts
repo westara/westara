@@ -7,6 +7,7 @@ import {
   CaptainFetchError,
   captainFetchJson,
 } from "@/lib/api/captain-fetch-shared";
+import { isValidIbanFormat } from "@/lib/captain/accounts/account-iban-shared";
 import { bankImportIbanProductKind } from "@/lib/captain/budget/bank-import-card-signal-shared";
 import {
   budgetActualsCardSlipDay,
@@ -50,8 +51,12 @@ export type BankImportFleetCashEligibility = {
   asOfDate: string | null;
   integrityStatus: StatementIntegrityStatus | null;
   /**
-   * Always false. The toggle turns on only from a per-account pref.
-   * Zero closing still needs an intentional on-toggle.
+   * The switch starts on (card 353242427): eligible (so not older than the
+   * stored balance or the latest booking), the figure is the CAMT closing
+   * (CLBD) of this file, and the file's full IBAN equals the account's full
+   * IBAN. Last-4 alone never counts (Giro and card share it). A zero
+   * closing still needs an intentional on-toggle. Nothing is written until
+   * the captain saves; the change line shows old, new and the difference.
    */
   defaultOn: boolean;
   /** True when eligible but integrity is not balanced or closing is zero (warn in UI). */
@@ -212,6 +217,26 @@ export function bankImportMayWriteFleetCash(input: {
 }
 
 /**
+ * The server said the file's full IBAN equals this account's stored full
+ * IBAN (`POST /api/settings/accounts/iban-match`). The browser never holds
+ * `accounts.iban` (the settings DTO sends null), so it cannot decide this
+ * itself. Unknown (request pending or failed) or creating from the file → false.
+ * The match must be unique and be the selected account: a file for account A
+ * never defaults account B, and when several accounts carry the same full
+ * IBAN the default stays off (ambiguous; the captain can still switch it on).
+ */
+export function bankImportAccountFullIbanMatched(input: {
+  accountId: string | null | undefined;
+  creatingFromFile: boolean;
+  matchAccountIds: readonly string[] | null | undefined;
+}): boolean {
+  const id = input.accountId?.trim();
+  if (input.creatingFromFile || !id || !input.matchAccountIds) return false;
+  const unique = new Set(input.matchAccountIds);
+  return unique.size === 1 && unique.has(id);
+}
+
+/**
  * Whether this import can safely set Fleet cash from statement closing.
  * Cash snapshot is bank_cash + EUR. A negative closing is a Giro overdraft.
  */
@@ -267,6 +292,17 @@ export function resolveBankImportFleetCashEligibility(input: {
    * decides card vs Giro even for a 1–2 line file (#392 S2-3, #359 S2-8).
    */
   fileIban?: string | null;
+  /**
+   * Server-decided: the file's full IBAN equals the target account's stored
+   * full IBAN (`bankImportAccountFullIbanMatched`). Only used for
+   * `defaultOn`. Never derive it from `AccountSettingsRow.iban` (always null).
+   */
+  fullIbanMatch?: boolean;
+  /**
+   * `closing` is the CAMT statement's own closing (CLBD), not a typed
+   * manual figure or a CSV printed balance. Only used for `defaultOn`.
+   */
+  closingFromCamt?: boolean;
 }): BankImportFleetCashEligibility {
   const integrityStatus = input.integrityStatus ?? null;
   const base = {
@@ -448,6 +484,13 @@ export function resolveBankImportFleetCashEligibility(input: {
   const zeroClosing = closing === 0;
   const balanced = integrityStatus === "balanced";
   const requiresConfirm = !balanced || zeroClosing;
+  // A gap does not block the default: the statement check keeps showing the
+  // Differenz, so a missing booking still surfaces after the save.
+  const defaultOn =
+    input.closingFromCamt === true &&
+    !zeroClosing &&
+    isValidIbanFormat(input.fileIban) &&
+    input.fullIbanMatch === true;
 
   return {
     eligible: true,
@@ -457,7 +500,7 @@ export function resolveBankImportFleetCashEligibility(input: {
     closing,
     asOfDate,
     integrityStatus,
-    defaultOn: false,
+    defaultOn,
     requiresConfirm,
     zeroClosing,
     requiresCardConfirm: accountIsCard,
@@ -480,6 +523,8 @@ export function bankImportFleetCashChangeLine(input: {
   currentAsOf: string | null;
   nextBalance: number;
   nextAsOf: string;
+  /** next − current, rounded to cents (shown signed next to the line). */
+  difference: number;
 } | null {
   if (!input.toggleOn) return null;
   if (
@@ -505,6 +550,8 @@ export function bankImportFleetCashChangeLine(input: {
     currentAsOf,
     nextBalance: input.nextBalance,
     nextAsOf: input.nextAsOf as string,
+    difference:
+      Math.round((input.nextBalance - input.currentBalance) * 100) / 100,
   };
 }
 
@@ -559,12 +606,14 @@ export function bankImportFleetCashHref(accountId: string): string {
 }
 
 /**
- * Effective toggle: user override wins; else the per-account pref.
- * When not eligible, always false. There is no default-on.
+ * Effective toggle: user override wins; else the per-account pref; else
+ * `eligibility.defaultOn` (newest CAMT CLBD on its full-IBAN account).
+ * When not eligible, always false.
  *
  * `rememberedPref` is the pref for this account id only.
  * - `true` → on when eligible
- * - `false` or omitted → off
+ * - `false` → off (an intentional off beats the default)
+ * - omitted / null → `defaultOn`
  */
 export function resolveBankImportFleetCashToggle(input: {
   eligibility: BankImportFleetCashEligibility;
@@ -574,7 +623,9 @@ export function resolveBankImportFleetCashToggle(input: {
 }): boolean {
   if (!input.eligibility.eligible) return false;
   if (input.userEdited) return input.userValue;
-  return input.rememberedPref === true;
+  if (input.rememberedPref === true) return true;
+  if (input.rememberedPref === false) return false;
+  return input.eligibility.defaultOn === true;
 }
 
 /**
@@ -617,6 +668,36 @@ export type BankImportFleetCashApplyResult =
   | { ok: false; error: string; code?: string; status?: number };
 
 /**
+ * Client POST /api/settings/accounts/iban-match: ids of the accounts (in the
+ * same household scope as the account list) whose stored full IBAN equals
+ * the file's. Only the file IBAN goes up (in the body, never the URL); only
+ * ids come back. Null when there is no valid file IBAN or the request fails:
+ * then there is no default (fail closed).
+ */
+export async function fetchBankImportFullIbanMatchAccountIds(
+  fileIban: string | null | undefined,
+  signal?: AbortSignal,
+): Promise<string[] | null> {
+  if (!isValidIbanFormat(fileIban)) return null;
+  try {
+    const body = await captainFetchJson<{
+      ok?: boolean;
+      accountIds?: unknown;
+    }>(withHouseholdPersonQuery("/api/settings/accounts/iban-match"), {
+      method: "POST",
+      body: JSON.stringify({ iban: fileIban }),
+      ...(signal ? { signal } : {}),
+    });
+    if (!body.ok || !Array.isArray(body.accountIds)) return null;
+    return body.accountIds.filter(
+      (id): id is string => typeof id === "string" && id.length > 0,
+    );
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Client POST /api/import/cash — same path as Cash snapshot on Import.
  * Never throws; callers toast and keep Actuals save success.
  */
@@ -634,6 +715,12 @@ export async function applyBankImportFleetCashSnapshot(input: {
   statementIban?: string | null;
   /** `snapshot`: the captain typed it. Default: the bank's statement said so. */
   notesKind?: "snapshot" | "statement_closing";
+  /**
+   * The switch is on only because of the CLBD default (card 353242427): the
+   * server re-checks the statement's full IBAN against `accounts.iban` and
+   * refuses on a mismatch. A manual on never sets this.
+   */
+  requireFullIbanMatch?: boolean;
 }): Promise<BankImportFleetCashApplyResult> {
   const fallback = input.fallbackError?.trim() || "Could not update Fleet cash";
   try {
@@ -661,6 +748,7 @@ export async function applyBankImportFleetCashSnapshot(input: {
         ...(notes ? { notes } : {}),
         ...(input.force ? { force: true } : {}),
         ...(input.statementIban ? { statementIban: input.statementIban } : {}),
+        ...(input.requireFullIbanMatch ? { requireFullIbanMatch: true } : {}),
       }),
     });
     if (!body.ok) {

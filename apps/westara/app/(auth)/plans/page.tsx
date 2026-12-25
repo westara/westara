@@ -44,8 +44,11 @@ export default async function PlansPage({ searchParams }: PlansPageProps) {
     redirectToMarketingSite(cutover);
   }
 
-  const showSignUp = isSaaS() && (await resolveRegistrationEnabled());
-  const { operator: legalOperator } = await getResolvedLegalOperator();
+  const [registrationEnabled, { operator: legalOperator }] = await Promise.all([
+    isSaaS() ? resolveRegistrationEnabled() : Promise.resolve(false),
+    getResolvedLegalOperator(),
+  ]);
+  const showSignUp = isSaaS() && registrationEnabled;
 
   return <PlansScreen showSignUp={showSignUp} legalOperator={legalOperator} />;
 }

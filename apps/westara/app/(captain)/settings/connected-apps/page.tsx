@@ -14,14 +14,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function McpConnectedAppsPage() {
-  const session = await getSession();
-  const userId = session?.user?.id;
-  const t = await getTranslations("mcp");
-
   // The connector ships dark. With the flag off there is no surface.
   if (!isMcpConnectorEnabled()) {
     notFound();
   }
+
+  const [session, t] = await Promise.all([
+    getSession(),
+    getTranslations("mcp"),
+  ]);
+  const userId = session?.user?.id;
 
   return (
     <CaptainPageShell

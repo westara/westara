@@ -1856,3 +1856,54 @@ describe("applyLogbookTotalsPatch", () => {
     expect(removed.netFlowEur).toBe(0);
   });
 });
+
+describe("depot sell price precision (card 355332756)", () => {
+  const sellRow: LogbookRow = {
+    ...sampleRow,
+    id: "tx-sell",
+    transactionType: "sell",
+    symbol: "FIXT",
+    name: "Fixture Penny AG",
+    quantity: -10000,
+    price: 0.750086,
+    amountEur: 7500.86,
+    amount: 7500.86,
+    fee: 0,
+    tax: 0,
+    exchange: null,
+  };
+
+  it("edit hydrates the stored 6-decimal price, not the broker's 0,7501", () => {
+    const values = toFormValues(sellRow);
+    expect(values.price).toBe("0,750086");
+    expect(values.amountEur).toBe("7500,86");
+    expect(values.quantity).toBe("10000");
+  });
+
+  it("save keeps 6 price decimals and the amount to the cent", () => {
+    const result = buildLogbookTransactionPayload(toFormValues(sellRow));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.payload.price).toBe(0.750086);
+    expect(result.payload.amountEur).toBe(7500.86);
+    expect(result.payload.quantity).toBe(-10000);
+  });
+
+  it.each(["-0,75", "abc"])(
+    "rejects price %s with a clear message",
+    (price) => {
+      const values = { ...toFormValues(sellRow), price };
+      expect(buildLogbookTransactionPayload(values)).toEqual({
+        ok: false,
+        code: "invalidPrice",
+        message: "Enter a price of 0 or more",
+      });
+    },
+  );
+
+  it("blank price still saves (amount carries the trade)", () => {
+    const values = { ...toFormValues(sellRow), price: "" };
+    const result = buildLogbookTransactionPayload(values);
+    expect(result.ok && result.payload.price).toBeNull();
+  });
+});

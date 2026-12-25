@@ -67,7 +67,9 @@ test.describe("Captain core flow", () => {
 
     const accountId = new URL(page.url()).searchParams.get("accountId");
     expect(accountId).toBeTruthy();
-    await gotoCaptain(page, `/log?create=1&accountId=${accountId}`);
+    await gotoCaptain(page, `/log?create=1&accountId=${accountId}`, {
+      searchMayBeConsumed: true,
+    });
     await expectCreateTradeSheet(page);
     await dismissCreateTradeSheet(page);
 

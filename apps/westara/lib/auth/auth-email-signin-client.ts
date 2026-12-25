@@ -11,7 +11,7 @@ import { trackAuthConversionEvent } from "@/lib/analytics/auth-conversion-funnel
 import type { AuthConversionSurface } from "@/lib/analytics/auth-conversion-funnel-shared";
 import {
   awaitCredentialsCsrfWarm,
-  fetchCsrfToken,
+  getOrFetchCsrfToken,
 } from "@/lib/auth/auth-credentials-signin-client";
 import {
   emailSignInError,
@@ -70,7 +70,7 @@ export async function signInWithEmail(
     }
 
     try {
-      result = await postEmailSignIn(input);
+      result = await postEmailSignIn(input, { freshCsrf: true });
     } catch {
       return { ok: false, errorCode: "EmailSignin", csrfRetried };
     }
@@ -83,8 +83,9 @@ export async function signInWithEmail(
 
 async function postEmailSignIn(
   input: EmailSignInInput,
+  options?: { freshCsrf?: boolean },
 ): Promise<EmailSignInCallbackResult> {
-  const csrfToken = await fetchCsrfToken();
+  const csrfToken = await getOrFetchCsrfToken({ fresh: options?.freshCsrf });
   const body = new URLSearchParams({
     csrfToken,
     email: input.email,

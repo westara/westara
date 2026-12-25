@@ -10,6 +10,7 @@ import {
   accountListDisplayValue,
   accountListEventsCount,
   accountListIsPortemonnaie,
+  accountOffersFullIbanRemoval,
   accountTypeAccentColor,
   accountTypeBadge,
   accountTypeChangeAllowed,
@@ -19,6 +20,7 @@ import {
   accountTypeValuesForSelect,
   DEFAULT_ACCOUNT_COLOR,
   formatAisLinkedRemoteAria,
+  fullIbanRemovalPatch,
   isCardAccount,
   isCashOnHandAccount,
   mapAccountType,
@@ -852,5 +854,65 @@ describe("accountConnectionUsesBtcWatchCopy", () => {
     expect(accountConnectionUsesBtcWatchCopy("bank_cash")).toBe(false);
     expect(accountConnectionUsesBtcWatchCopy("bank_portfolio")).toBe(false);
     expect(accountConnectionUsesBtcWatchCopy(null)).toBe(false);
+  });
+});
+
+describe("Remove IBAN (manual accounts only)", () => {
+  it("manual account: clears only iban and leaves ibanLast4 untouched", () => {
+    const result = fullIbanRemovalPatch({ connectionStatus: "manual" });
+    expect(result).toEqual({ ok: true, updates: { iban: null } });
+    if (result.ok) expect("ibanLast4" in result.updates).toBe(false);
+  });
+
+  it("is idempotent: the same write whether or not a full IBAN is stored", () => {
+    const first = fullIbanRemovalPatch({ connectionStatus: "manual" });
+    const again = fullIbanRemovalPatch({ connectionStatus: "manual" });
+    expect(again).toEqual(first);
+  });
+
+  it.each([
+    ["AIS bank link", { connectionStatus: "manual", hasBankLink: true }],
+    ["connected status", { connectionStatus: "connected" }],
+    ["AIS error status", { connectionStatus: "error" }],
+    ["BTC watch", { connectionStatus: "manual", hasWatchOnly: true }],
+    [
+      "live source map",
+      {
+        connectionStatus: "manual",
+        liveBookSources: {
+          ais: false,
+          etoro: true,
+          wealthapi: false,
+          ibkr: false,
+        },
+      },
+    ],
+  ])("refuses a linked account (%s)", (_label, input) => {
+    expect(fullIbanRemovalPatch(input)).toEqual({ ok: false });
+  });
+
+  it("offers the action only for a manual account with a stored full IBAN", () => {
+    expect(
+      accountOffersFullIbanRemoval({
+        connectionStatus: "manual",
+        hasStoredFullIban: true,
+      }),
+    ).toBe(true);
+    expect(
+      accountOffersFullIbanRemoval({
+        connectionStatus: "manual",
+        hasStoredFullIban: false,
+      }),
+    ).toBe(false);
+    expect(accountOffersFullIbanRemoval({ connectionStatus: "manual" })).toBe(
+      false,
+    );
+    expect(
+      accountOffersFullIbanRemoval({
+        connectionStatus: "connected",
+        hasBankLink: true,
+        hasStoredFullIban: true,
+      }),
+    ).toBe(false);
   });
 });

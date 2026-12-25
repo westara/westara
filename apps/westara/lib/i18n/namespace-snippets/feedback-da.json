@@ -1,6 +1,53 @@
 {
   "feedback": {
     "replyRequested": "Jeg vil gerne have et svar",
-    "noSecretsHint": "Indtast venligst ikke kontonumre eller adgangskoder."
+    "noSecretsHint": "Indtast venligst ikke kontonumre eller adgangskoder.",
+    "selfHostMail": {
+      "title": "Send feedback til Westara",
+      "lead": "Din feedback sendes via dit eget mailprogram. Intet sendes via Westaras servere. Har denne enhed intet mailprogram, så kopiér teksten eller scan QR-koden med din telefon.",
+      "warning": "Angiv venligst ikke kontonumre, saldi, adgangskoder eller andre personers data.",
+      "openMailApp": "Åbn mailprogram",
+      "copyText": "Kopiér tekst",
+      "showQr": "Vis QR-kode",
+      "hideQr": "Skjul QR-kode",
+      "copied": "Kopieret",
+      "copyFailed": "Kunne ikke kopiere. Markér teksten i forhåndsvisningen, og kopiér den selv.",
+      "noMailAppHelp": "Intet mailprogram på denne enhed? Tryk på \"Kopiér tekst\". Skriv så en mail til {email} på en vilkårlig enhed, og indsæt teksten. Eller tryk på \"Vis QR-kode\", og scan den med kameraet på din telefon. Din telefon åbner mailen, klar til at sende.",
+      "qrHint": "Scan denne QR-kode med kameraet på din telefon for at åbne mailen der.",
+      "qrAlt": "QR-kode, der åbner feedbackmailen til {email}",
+      "qrTooLong": "Denne besked er for lang til en QR-kode. Brug \"Kopiér tekst\" i stedet.",
+      "previewTitle": "Hvad mailen vil indeholde",
+      "previewLead": "Det er præcis det, der kommer med i mailen. Du sender den selv fra dit mailprogram, og du kan rette i den der først.",
+      "previewTo": "Til",
+      "previewSubject": "Emne",
+      "previewBody": "Besked",
+      "senderNote": "Din mail sendes fra din egen mailkonto, så vi ser den adresse, du sender fra. Vi bruger den kun til at svare dig.",
+      "retention": "Vi gemmer mails til {email} i 12 måneder efter vores sidste svar.",
+      "privacyLink": "Privatlivspolitik",
+      "imprintLink": "Kolofon",
+      "mail": {
+        "subject": "Westara-feedback (egen server): {topic}",
+        "contactSubject": "Westara-kontakt (egen server): {topic}",
+        "labelTopic": "Emne",
+        "labelVersion": "Westara-version",
+        "labelInstanceId": "Installations-id",
+        "labelLanguage": "Sprog",
+        "reminder": "Angiv venligst ikke kontonumre, saldi, adgangskoder eller andre personers data."
+      },
+      "tip": {
+        "title": "Giv Westara drikkepenge",
+        "voluntary": "Frivillige drikkepenge til Westara GbR. Du får intet til gengæld, og Westara virker ens med og uden drikkepenge.",
+        "noReceipt": "Dette er ikke et fradragsberettiget bidrag, og vi udsteder ingen kvitteringer til skattefradrag.",
+        "privacy": "On-chain-betalinger med Bitcoin BTC registreres offentligt i blockchainen og er pseudonyme. Lightning-betalinger er ikke offentligt synlige på samme måde. Westara kobler ikke dine drikkepenge til din identitet.",
+        "recipient": "Modtager: Westara GbR",
+        "lightningLabel": "Lightning",
+        "onchainLabel": "Bitcoin BTC on-chain",
+        "addressLabel": "{label}-adresse",
+        "copyAddress": "Kopiér {label}-adresse",
+        "scanHint": "Scan med din {label}-wallet",
+        "qrAlt": "QR-kode til drikkepenge via {label}",
+        "methodsAria": "Måder at give drikkepenge"
+      }
+    }
   }
 }

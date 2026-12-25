@@ -10,6 +10,7 @@ import {
   DEFAULT_CAPTAIN_LOCALE,
   formatLocaleForUiLocale,
   numberFormatLocale,
+  numericDateFormatLocale,
 } from "@/lib/i18n/config";
 
 const DEFAULT_FX_FORMAT_LOCALE = formatLocaleForUiLocale(
@@ -78,7 +79,7 @@ export function formatFxReferenceDate(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
   const date = new Date(`${day}T12:00:00Z`);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(numberFormatLocale(locale), {
+  return new Intl.DateTimeFormat(numericDateFormatLocale(locale), {
     dateStyle: "medium",
     timeZone: "UTC",
   }).format(date);

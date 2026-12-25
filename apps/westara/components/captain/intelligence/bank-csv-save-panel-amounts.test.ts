@@ -30,6 +30,10 @@ describe("bank import closing balance keeps cents (zhRtb1Q)", () => {
         ),
       );
     }
+    // Card 353242427: the change line also shows the signed difference.
+    expect(panel).toMatch(
+      /formatBankImportSignedDifference\(\s*imp\.fleetCashChange\.difference,/,
+    );
     // No whole-euro money formatter left in the panel.
     expect(panel).not.toMatch(/\bformatEur\(/);
   });

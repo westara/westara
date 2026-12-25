@@ -97,7 +97,8 @@
       }
     },
     "api": {
-      "staleAsOf": "Der er allerede gemt en nyere kontantsaldo for denne konto. Bekræft for at overskrive den med denne ældre dato."
+      "staleAsOf": "Der er allerede gemt en nyere kontantsaldo for denne konto. Bekræft for at overskrive den med denne ældre dato.",
+      "ibanNotMatched": "Dette kontoudtogs IBAN svarer ikke til den IBAN, der er gemt på kontoen, så saldoen blev ikke ændret."
     },
     "cash": {
       "staleConfirm": "Der er allerede gemt en nyere kontantsaldo for denne konto. Bekræft for at overskrive den med denne ældre dato.",

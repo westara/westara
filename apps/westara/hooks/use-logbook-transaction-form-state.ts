@@ -130,6 +130,14 @@ export function useLogbookTransactionFormState(
     setValues(action);
   };
 
+  /**
+   * Copy: the sheet switches to create mode with the current values. Treat them
+   * as user input so the create-mode reset below keeps them.
+   */
+  const markCopyDraft = () => {
+    userEditedRef.current = true;
+  };
+
   const [values, setValues] = useState<LogbookFormValues>(() =>
     toFormValues(
       isCreate ? null : transaction,
@@ -526,6 +534,7 @@ export function useLogbookTransactionFormState(
   return {
     values,
     touchValues,
+    markCopyDraft,
     instrumentSetup,
     setInstrumentSetup: touchInstrumentSetup,
     lastSyncedSymbolRef,

@@ -6,6 +6,7 @@ import {
   buildAccountStatementGapLine,
   buildAccountStatementTrustLine,
   formatAccountStatementPeriodLabel,
+  isStatementGapSupersededByCashSnapshot,
   latestStatementByAccountId,
   selectStatementForPeriod,
   statementStatusLabel,
@@ -114,10 +115,10 @@ describe("buildAccountStatementTrustLine", () => {
     expect(line).toContain("Balanced");
   });
 
-  it("shows gap delta", () => {
-    const label = statementStatusLabel("gap", 42, copy, "en-US");
+  it("shows gap delta with cents", () => {
+    const label = statementStatusLabel("gap", 42.35, copy, "en-US");
     expect(label.startsWith("Off by")).toBe(true);
-    expect(label).toMatch(/42/);
+    expect(label).toMatch(/42\.35/);
   });
 });
 
@@ -154,7 +155,7 @@ describe("buildAccountStatementGapLine", () => {
     expect(line).toMatch(/42/);
   });
 
-  it("formats the gap in statement currency, not portfolio base", () => {
+  it("formats the gap in statement currency with cents, not whole units", () => {
     const line = buildAccountStatementGapLine(
       row({
         id: "usd-gap",
@@ -168,7 +169,173 @@ describe("buildAccountStatementGapLine", () => {
       (_period, delta) => delta,
     );
     expect(line).toMatch(/\$|USD|US\$/);
+    expect(line).toContain("12.50");
     expect(line).not.toMatch(/€/);
+
+    const deLine = buildAccountStatementGapLine(
+      row({
+        id: "eur-gap",
+        currency: "EUR",
+        integrityStatus: "gap",
+        integrityDelta: 3.42,
+        periodStart: "2026-12-01",
+        periodEnd: "2026-12-23",
+      }),
+      "de-DE",
+      (_period, delta) => delta,
+    );
+    expect(deLine).toContain("3,42");
+  });
+
+  it("hides a stale statement gap once a newer cash balance snapshot supersedes it", () => {
+    const gapRow = row({
+      id: "dec-gap",
+      integrityStatus: "gap",
+      integrityDelta: 12.34,
+      periodStart: "2026-12-01",
+      periodEnd: "2026-12-23",
+      createdAt: "2026-12-23T10:00:00.000Z",
+    });
+
+    // Superseded: cash snapshot on/after periodEnd and written after statement import
+    expect(
+      isStatementGapSupersededByCashSnapshot(gapRow, {
+        asOfDate: "2026-12-23",
+        updatedAt: "2026-12-23T10:05:00.000Z",
+      }),
+    ).toBe(true);
+    expect(
+      buildAccountStatementGapLine(
+        gapRow,
+        "de-DE",
+        (period, delta) => `${period}: ${delta}`,
+        undefined,
+        {
+          asOfDate: "2026-12-23",
+          updatedAt: "2026-12-23T10:05:00.000Z",
+        },
+      ),
+    ).toBeNull();
+
+    // Not superseded when cash snapshot is for an older date
+    expect(
+      buildAccountStatementGapLine(
+        gapRow,
+        "de-DE",
+        (period, delta) => `${period}: ${delta}`,
+        undefined,
+        {
+          asOfDate: "2026-11-30",
+          updatedAt: "2026-12-23T10:05:00.000Z",
+        },
+      ),
+    ).toContain("12,34");
+
+    // Not superseded when a fresh gapped statement is imported after an older balance write
+    expect(
+      buildAccountStatementGapLine(
+        gapRow,
+        "de-DE",
+        (period, delta) => `${period}: ${delta}`,
+        undefined,
+        {
+          asOfDate: "2026-12-23",
+          updatedAt: "2026-12-23T09:55:00.000Z",
+        },
+      ),
+    ).toContain("12,34");
+  });
+
+  describe("fails closed when the cash save time is unknown (S3-1)", () => {
+    const gapRow = row({
+      id: "dec-gap",
+      integrityStatus: "gap",
+      integrityDelta: 12.34,
+      periodStart: "2026-12-01",
+      periodEnd: "2026-12-23",
+      createdAt: "2026-12-23T10:00:00.000Z",
+    });
+    const fmt = (period: string, delta: string) => `${period}: ${delta}`;
+
+    it.each([
+      ["undefined", undefined],
+      ["null", null],
+      ["empty", ""],
+      ["blank", "   "],
+      ["unparseable", "not-a-date"],
+    ])("keeps the gap when updatedAt is %s", (_label, updatedAt) => {
+      const cashOpening = { asOfDate: "2026-12-23", updatedAt };
+      expect(isStatementGapSupersededByCashSnapshot(gapRow, cashOpening)).toBe(
+        false,
+      );
+      expect(
+        buildAccountStatementGapLine(
+          gapRow,
+          "de-DE",
+          fmt,
+          undefined,
+          cashOpening,
+        ),
+      ).toContain("12,34");
+    });
+
+    it("keeps the gap when the statement createdAt is unparseable", () => {
+      const badCreated = { ...gapRow, createdAt: "2026-12-23-garbage" };
+      const cashOpening = {
+        asOfDate: "2026-12-23",
+        updatedAt: "2026-12-23T10:05:00.000Z",
+      };
+      expect(
+        isStatementGapSupersededByCashSnapshot(badCreated, cashOpening),
+      ).toBe(false);
+      expect(
+        buildAccountStatementGapLine(
+          badCreated,
+          "de-DE",
+          fmt,
+          undefined,
+          cashOpening,
+        ),
+      ).toContain("12,34");
+    });
+  });
+
+  it("keeps the gap after Undo restores a snapshot written before the statement (S3-2)", () => {
+    // Original cash save at 09:00 (dated 2026-12-31, on/after period end),
+    // statement imported at 10:00, newer save at 10:05, then Undo at 10:10.
+    const gapRow = row({
+      id: "dec-gap",
+      integrityStatus: "gap",
+      integrityDelta: 12.34,
+      periodStart: "2026-12-01",
+      periodEnd: "2026-12-23",
+      createdAt: "2026-12-23T10:00:00.000Z",
+    });
+    const originalCreatedAt = "2026-12-23T09:00:00.000Z";
+    const undoNow = "2026-12-23T10:10:00.000Z";
+
+    // Undo sets updated_at = created_at of the restored row.
+    const restored = { asOfDate: "2026-12-31", updatedAt: originalCreatedAt };
+    expect(isStatementGapSupersededByCashSnapshot(gapRow, restored)).toBe(
+      false,
+    );
+    expect(
+      buildAccountStatementGapLine(
+        gapRow,
+        "de-DE",
+        (period, delta) => `${period}: ${delta}`,
+        undefined,
+        restored,
+      ),
+    ).toContain("12,34");
+
+    // The old behaviour (updated_at = now) wrongly hid the gap.
+    expect(
+      isStatementGapSupersededByCashSnapshot(gapRow, {
+        asOfDate: "2026-12-31",
+        updatedAt: undoNow,
+      }),
+    ).toBe(true);
   });
 });
 

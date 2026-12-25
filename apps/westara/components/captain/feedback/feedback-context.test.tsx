@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/components/captain/feedback/feedback-sheet", () => ({
+vi.mock("@/components/captain/feedback/feedback-sheet-switch", () => ({
   FeedbackSheet: ({ open, draft }: { open: boolean; draft?: unknown }) =>
     createElement("div", {
       "data-testid": "feedback-sheet-stub",

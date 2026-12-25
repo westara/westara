@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import {
   XBT_FORK_BOOK_SYMBOL,
@@ -26,7 +26,9 @@ async function actorXbtHoldingsNeedMarkRefresh(
       priceUpdatedAt: holdings.priceUpdatedAt,
     })
     .from(holdings)
-    .where(eq(holdings.userId, userId));
+    .where(
+      and(eq(holdings.userId, userId), eq(holdings.assetClass, "bitcoin")),
+    );
   return rows.some((row) =>
     xbtHoldingMarkNeedsRefresh({
       symbol: row.symbol,

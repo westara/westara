@@ -59,38 +59,40 @@ export default async function OnboardingPage() {
 
   // Promote browser locale into profile only when profile is still the
   // default EN (first-run / pre-auth EN|DE toggle). Soft-fail always.
-  try {
-    const cookieLocale = await readCaptainLocaleFromRequestCookies();
-    if (cookieLocale && cookieLocale !== DEFAULT_CAPTAIN_LOCALE) {
-      const storedLocale = await getUserLocale(userId);
-      if (storedLocale === DEFAULT_CAPTAIN_LOCALE) {
-        await setUserLocale(userId, cookieLocale);
+  const [, captainFocus, planId] = await Promise.all([
+    (async () => {
+      try {
+        const cookieLocale = await readCaptainLocaleFromRequestCookies();
+        if (cookieLocale && cookieLocale !== DEFAULT_CAPTAIN_LOCALE) {
+          const storedLocale = await getUserLocale(userId);
+          if (storedLocale === DEFAULT_CAPTAIN_LOCALE) {
+            await setUserLocale(userId, cookieLocale);
+          }
+        }
+      } catch (error) {
+        logger.error("onboarding.locale_promote_failed", {
+          userId,
+          message: error instanceof Error ? error.message : String(error),
+        });
       }
-    }
-  } catch (error) {
-    logger.error("onboarding.locale_promote_failed", {
-      userId,
-      message: error instanceof Error ? error.message : String(error),
-    });
-  }
-
-  const captainFocus = await getCaptainFocus(userId).catch((error) => {
-    logger.error("onboarding.captain_focus_failed", {
-      userId,
-      message: error instanceof Error ? error.message : String(error),
-    });
-    return DEFAULT_CAPTAIN_FOCUS;
-  });
-
-  const planId = await getUserEntitlements(userId)
-    .then((snapshot) => snapshot.planId)
-    .catch((error) => {
-      logger.error("onboarding.plan_failed", {
+    })(),
+    getCaptainFocus(userId).catch((error) => {
+      logger.error("onboarding.captain_focus_failed", {
         userId,
         message: error instanceof Error ? error.message : String(error),
       });
-      return null;
-    });
+      return DEFAULT_CAPTAIN_FOCUS;
+    }),
+    getUserEntitlements(userId)
+      .then((snapshot) => snapshot.planId)
+      .catch((error) => {
+        logger.error("onboarding.plan_failed", {
+          userId,
+          message: error instanceof Error ? error.message : String(error),
+        });
+        return null;
+      }),
+  ]);
 
   return (
     <OnboardingWizard

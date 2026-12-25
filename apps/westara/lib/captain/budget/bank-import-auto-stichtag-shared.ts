@@ -93,6 +93,19 @@ export function formatBankImportStatementAmount(
   return formatEur(value, true, formatLocale);
 }
 
+/**
+ * Signed difference for the change line ("+200,00 €", "−12,40 €", "±0,00 €"
+ * is never shown: an unchanged figure has no change line). No copy key: the
+ * sign and the currency read the same in every locale.
+ */
+export function formatBankImportSignedDifference(
+  value: number,
+  formatLocale: string,
+): string {
+  const text = formatBankImportStatementAmount(value, formatLocale);
+  return value > 0 ? `+${text}` : text;
+}
+
 export function bankImportShouldRememberFleetCashPref(input: {
   edited: boolean;
   switchOn: boolean;

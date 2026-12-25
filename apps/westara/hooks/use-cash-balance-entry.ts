@@ -20,6 +20,7 @@ export type CashBalanceEntryTarget = {
 
 export type CashBalanceEntrySaved = CashBalanceEntryTarget & {
   amount: number;
+  message?: string;
 };
 
 export function useCashBalanceEntry(
@@ -66,7 +67,7 @@ export function useCashBalanceEntry(
         setError(res.error);
         return;
       }
-      await onSaved({ ...target, amount });
+      await onSaved({ ...target, amount, message: res.message });
     });
   };
 

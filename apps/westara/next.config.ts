@@ -60,6 +60,26 @@ function readWestaraDeploymentId(): string | undefined {
   return undefined;
 }
 
+/**
+ * Version this commit ships as (scripts/release-version.mjs: env override, tag
+ * on HEAD, else next after the latest reachable tag). Empty keeps the constant.
+ */
+function readWestaraProductVersion(): string {
+  try {
+    return execFileSync(
+      process.execPath,
+      [path.join(monorepoRoot, "scripts/release-version.mjs"), "resolve"],
+      {
+        cwd: monorepoRoot,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "inherit"],
+      },
+    ).trim();
+  } catch {
+    return "";
+  }
+}
+
 /** Full Vercel sha, build arg, else `git rev-parse --short=7`. Empty when unavailable. */
 function readWestaraGitCommit(): string {
   const vercel = process.env.VERCEL_GIT_COMMIT_SHA?.trim();
@@ -102,6 +122,7 @@ const disableNodeGzip =
   buildDeploymentMode === "sovereign";
 
 const westaraDeploymentId = readWestaraDeploymentId();
+const westaraProductVersion = readWestaraProductVersion();
 
 /**
  * CI's quality-mac job sets CI_TYPECHECKED=1 on its build step after `tsc` passed
@@ -117,6 +138,7 @@ const nextConfig: NextConfig = {
   // Date is the UTC day this config was evaluated (the build). No synthetic sha.
   env: {
     NEXT_PUBLIC_WESTARA_PACKAGE_VERSION: readWestaraPackageVersion(),
+    NEXT_PUBLIC_WESTARA_PRODUCT_VERSION: westaraProductVersion,
     NEXT_PUBLIC_WESTARA_BUILD_DATE: new Date().toISOString().slice(0, 10),
     NEXT_PUBLIC_WESTARA_GIT_COMMIT: readWestaraGitCommit(),
     // Browser Sentry cannot read VERCEL_ENV. Inline it so a preview build is
@@ -151,6 +173,14 @@ const nextConfig: NextConfig = {
     reactDebugChannel: false,
     // Security-upgrade reminders. Does not upgrade the app by itself.
     agentUpgrade: "security",
+    optimizePackageImports: [
+      "lucide-react",
+      "recharts",
+      "@base-ui/react",
+      "@dnd-kit/core",
+      "@dnd-kit/sortable",
+      "@tanstack/react-table",
+    ],
   },
   // Standalone / webpack NFT only. Next 16 Turbopack (Vercel) never applies
   // these globs — Ops / Brand Lab sheets ship contents.json via `new URL`.
@@ -303,7 +333,7 @@ export default withSentryConfig(nextWithIntl, {
   project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,
   release: {
-    name: readWestaraPackageVersion() || undefined,
+    name: westaraProductVersion || readWestaraPackageVersion() || undefined,
     dist: resolveSentryDist(),
   },
   silent: !process.env.CI,

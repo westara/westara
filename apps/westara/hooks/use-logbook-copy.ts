@@ -440,6 +440,10 @@ export function useLogbookCopy() {
           fee: t("form.fields.fee"),
           tax: t("form.fields.tax"),
           netCash: t("form.fields.netCash"),
+          netProceeds: t("form.fields.netProceeds"),
+          netProceedsHint: t("form.fields.netProceedsHint"),
+          netProceedsInvalid: t("form.fields.netProceedsInvalid"),
+          netProceedsTooLow: t("form.fields.netProceedsTooLow"),
           netCashBase: (base: string) =>
             formatMessage(t.raw("form.fields.netCashBase"), { base }),
           fxRate: t("form.fields.fxRate"),

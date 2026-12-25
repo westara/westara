@@ -6,6 +6,7 @@ export const CASH_SNAPSHOT_ERROR_CODES = {
   cashAccountNotEur: "cashAccountNotEur",
   cardAccountNotPositive: "cardAccountNotPositive",
   cardStatementOnGiro: "cardStatementOnGiro",
+  ibanNotMatched: "ibanNotMatched",
   fxRateMissing: "fxRateMissing",
   staleAsOf: "staleAsOf",
 } as const;

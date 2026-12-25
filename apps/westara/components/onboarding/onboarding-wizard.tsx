@@ -349,7 +349,6 @@ export function OnboardingWizard({
           exploreFirst,
         });
       router.push(redirectTo);
-      router.refresh();
     });
   }
 

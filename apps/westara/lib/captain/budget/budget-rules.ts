@@ -34,7 +34,7 @@ import {
   mapRuleRow,
   num,
 } from "@/lib/captain/budget/budget-rules-map";
-import { touchBudgetRuleApplied } from "@/lib/captain/budget/budget-rules-read";
+import { touchBudgetRulesApplied } from "@/lib/captain/budget/budget-rules-read";
 import {
   type BudgetRuleCandidate,
   type BudgetRuleRow,
@@ -566,9 +566,7 @@ export async function applyBudgetRulesBulk(
       });
     }
 
-    for (const ruleId of touchedRules) {
-      await touchBudgetRuleApplied(db, userId, ruleId);
-    }
+    await touchBudgetRulesApplied(db, userId, [...touchedRules]);
 
     if (updated > 0) {
       logger.info("budget.rules.apply_bulk", {

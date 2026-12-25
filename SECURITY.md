@@ -12,7 +12,7 @@ If you can't use GitHub, email **support@westara.io** with "Security" in the sub
 
 Please include:
 
-- what an attacker could do, and what they would need first (an account, a household invite, network access)
+- what an attacker could do, and what they would need first (an account, network access)
 - steps to reproduce, or a proof of concept
 - the version or commit you tested
 
@@ -31,7 +31,7 @@ We keep you updated, credit you in the release notes if you want, and agree a di
 **In scope**
 
 - The code in this repository: the app, the shared packages and the self-hosting image
-- Issues that also affect the hosted service at app.westara.io, as long as you find and reproduce them on your own self-hosted install
+- Issues that also affect Westara Cloud (app.westara.io), as long as you find and reproduce them on your own self-hosted install
 
 **Out of scope**
 
@@ -43,11 +43,24 @@ We keep you updated, credit you in the release notes if you want, and agree a di
 
 ## Testing rules
 
-- Test only on your own self-hosted install. Don't run security tests against app.westara.io or other hosted infrastructure.
+- Test only on your own self-hosted install. Don't run security tests against Westara Cloud (app.westara.io) or other hosted infrastructure.
 - Never access, change or delete other people's data. Stop and report as soon as you see data that isn't yours.
 
 If you follow these rules in good faith, Westara GbR will not bring civil claims or file a criminal complaint where not legally required. We can't waive public prosecution under German criminal law (StGB); that decision lies with the authorities.
 
 ## Supported versions
 
-We fix security issues in the latest release. Self-hosters should stay on the newest version.
+We fix security issues in the latest release. Self-hosters should stay on the newest version. Release notes are in [CHANGELOG.md](CHANGELOG.md).
+
+## Keeping a self-hosted install secure
+
+A short checklist. The [self-hosting guide](docs/self-hosting.md#security-checklist) has the full one.
+
+- **Use HTTPS.** Put a reverse proxy in front of port 3003 and set `NEXTAUTH_URL` and `AUTH_URL` to the public `https://` address. Plain `http://` is only for a LAN or Tor install you trust.
+- **Back up your secrets.** Keep `.env` or `.env.local` away from the server, above all `INTEGRATION_SECRETS_KEY` and `BOOK_SECRETS_KEY`. Without them a database backup can't be fully restored, and a changed key does not decrypt old data. Use two different random values, and make `NEXTAUTH_SECRET` and `CRON_SECRET` random too.
+- **Keep row-level security working.** The app must connect as `captain_app`, which must not be a superuser and must not have `BYPASSRLS`. The migration and owner role belongs only in `DATABASE_URL_UNPOOLED`. `/api/health` reports the role in use.
+- **Keep accounts admin-created.** Self-hosted installs are single-household and admin-created. The first login goes through the platform's create-admin action.
+- **Never set `E2E_SKIP_RATE_LIMITS`.** It switches off sign-in limits and other protections. It is for automated tests only, and `/api/health` reports it as an error.
+- **Limit exposure.** Reach Postgres only from the app host, and keep `.env.local` readable only by the service user.
+- **Turn on two-step sign-in** for every account (Settings, Security).
+- **Update to the latest release.** Back up first, then follow [Upgrading](docs/self-hosting.md#upgrading).

@@ -3,6 +3,7 @@ import {
   parseGermanMoneyInput,
   parseGermanNumberInput,
   parseGermanPriceInput,
+  parseSignedGermanMoneyInput,
 } from "@/lib/captain/core/number-input-shared";
 
 export type LogbookTradeMathDriver = "quantity" | "price" | "amount";
@@ -129,4 +130,91 @@ export function applyLogbookTradeMath(
   }
 
   return next;
+}
+
+export type LogbookSellNetFields = LogbookTradeMathFields & {
+  fee: string;
+  tax: string;
+};
+
+export type LogbookSellNetErrorCode =
+  | "invalidNetProceeds"
+  | "netProceedsTooLow";
+
+export type LogbookSellNetResult =
+  | { ok: true; fields: LogbookTradeMathFields }
+  | { ok: false; code: LogbookSellNetErrorCode };
+
+function moneyCents(value: string): number {
+  const parsed = parseSignedGermanMoneyInput(value);
+  return parsed == null || !Number.isFinite(parsed)
+    ? 0
+    : Math.round(parsed * 100);
+}
+
+/** Sell net proceeds shown on the form: amount - fee - tax, to the cent. */
+export function deriveLogbookSellNetProceeds(
+  fields: LogbookSellNetFields,
+): string {
+  const amount = parseTradeAmount(fields.amountEur);
+  if (amount == null || !Number.isFinite(amount) || amount <= 0) return "";
+  const netCents =
+    Math.round(amount * 100) - moneyCents(fields.fee) - moneyCents(fields.tax);
+  return formatNumberForGermanInput(netCents / 100, {
+    maxFractionDigits: 2,
+    minFractionDigits: 2,
+    grouping: false,
+  });
+}
+
+/**
+ * Sell net proceeds from the broker statement (trade currency, same as
+ * amount/fee/tax): amount = net + fee + tax in whole cents, then the unit
+ * price is amount / quantity with up to 6 decimals. Blank net changes nothing.
+ */
+export function applyLogbookSellNetProceeds(
+  fields: LogbookSellNetFields,
+  netInput: string,
+): LogbookSellNetResult {
+  const current: LogbookTradeMathFields = {
+    quantity: fields.quantity,
+    price: fields.price,
+    amountEur: fields.amountEur,
+  };
+  if (!netInput.trim()) return { ok: true, fields: current };
+
+  const net = parseTradeAmount(netInput);
+  if (net == null || !Number.isFinite(net) || net < 0) {
+    return { ok: false, code: "invalidNetProceeds" };
+  }
+  const amountCents =
+    Math.round(net * 100) + moneyCents(fields.fee) + moneyCents(fields.tax);
+  if (amountCents <= 0) return { ok: false, code: "netProceedsTooLow" };
+
+  const amount = amountCents / 100;
+  const next = {
+    ...current,
+    amountEur: formatDerivedTradeNumber(amount, "amount"),
+  };
+  const qty = parseTradeQuantity(fields.quantity);
+  if (qty != null && qty > 0) {
+    return {
+      ok: true,
+      fields: {
+        ...next,
+        price: formatDerivedTradeNumber(amount / qty, "price"),
+      },
+    };
+  }
+  const price = parseTradePrice(fields.price);
+  if (price != null && price > 0) {
+    return {
+      ok: true,
+      fields: {
+        ...next,
+        quantity: formatDerivedTradeNumber(amount / price, "quantity"),
+      },
+    };
+  }
+  return { ok: true, fields: next };
 }

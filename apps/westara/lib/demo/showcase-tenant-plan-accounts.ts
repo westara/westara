@@ -27,6 +27,10 @@ export function buildShowcaseAccounts(
   const giroLenaIban = dkbIban(SHOWCASE.accountNumbers.giroLena);
   const jointIban = sparkasseIban(SHOWCASE.accountNumbers.joint);
   const notgroschenIban = ingIban(SHOWCASE.accountNumbers.notgroschen);
+  const urlaubIban = iban(
+    SHOWCASE.blz.santander,
+    SHOWCASE.accountNumbers.urlaub,
+  );
 
   const accounts: ShowcaseAccount[] = [
     account(
@@ -88,6 +92,21 @@ export function buildShowcaseAccounts(
       false,
       savingsSplit.get("notgroschen") ?? 0,
       4,
+    ),
+    account(
+      "urlaub",
+      "lena",
+      "Santander Tagesgeld Urlaub",
+      "bank_cash",
+      "mine",
+      "Lena Sommer",
+      "Santander",
+      null,
+      urlaubIban,
+      true,
+      false,
+      savingsSplit.get("urlaub") ?? 0,
+      5,
     ),
     account(
       "card",

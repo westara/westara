@@ -3192,7 +3192,8 @@
         "brokerHint": "Opcjonalne — porządkuje gospodarstwa z kilkoma rachunkami maklerskimi",
         "iban": "IBAN",
         "ibanPlaceholder": "PL61 1090 1014 0000 0712 1981 2874",
-        "ibanHint": "Opcjonalne. Dopasowuje CAMT i Open Banking. Na listach widać tylko ostatnie cztery cyfry",
+        "ibanHint": "Opcjonalne. Potrzebne tylko po to, aby importy wyciągów (CAMT) automatycznie ustawiały saldo. Zostaw pole puste albo wpisz tylko ostatnie cztery cyfry, wtedy pełny IBAN nie zostanie zapisany. Widoczne są tylko ostatnie cztery cyfry.",
+        "ibanRemove": "Usuń IBAN",
         "depotRef": "Numer rachunku maklerskiego",
         "depotRefPlaceholder": "Opcjonalny numer rachunku / depozytu",
         "depotRefHint": "Pomaga dopasować eksporty brokera, gdy masz więcej niż jeden rachunek maklerski",
@@ -3263,6 +3264,10 @@
         "confirm": "Usuń konto",
         "confirmLinked": "Usuń konto i zapisy"
       },
+      "ibanRemove": {
+        "title": "Usunąć IBAN?",
+        "body": "Zapisany pełny IBAN zostanie usunięty z tego konta. Importy wyciągów (CAMT) nie będą już mogły automatycznie ustawiać salda."
+      },
       "toast": {
         "reassigned": "Konto usunięte · księgowania przeniesione",
         "invalidName": "Podaj poprawną nazwę konta",
@@ -3270,6 +3275,7 @@
         "added": "Konto dodane",
         "updated": "Konto zaktualizowane",
         "removed": "Konto usunięte",
+        "ibanRemoved": "IBAN usunięty",
         "couldNotAdd": "Nie udało się dodać konta",
         "couldNotSave": "Nie udało się zapisać",
         "couldNotDelete": "Nie udało się usunąć konta",
@@ -4150,6 +4156,10 @@
         "fee": "Opłata",
         "tax": "Podatek",
         "netCash": "Gotówka netto",
+        "netProceeds": "Przychód netto",
+        "netProceedsHint": "Z rozliczenia brokera. Uzupełnia kwotę i cenę.",
+        "netProceedsInvalid": "Podaj przychód netto równy 0 lub większy",
+        "netProceedsTooLow": "Przychód netto plus opłata i podatek musi być większy od 0",
         "currency": "Waluta",
         "exchange": "Giełda",
         "shares": "Akcje",
@@ -4258,6 +4268,7 @@
         "splitQtySame": "Liczba akcji po splicie musi się różnić od liczby przed",
         "quantityRequired": "Podaj ilość większą od zera",
         "invalidAmount": "Podaj poprawną kwotę",
+        "invalidPrice": "Podaj cenę równą 0 lub większą",
         "baseTotalRequired": "Podaj sumę w {code}",
         "btcOpeningTotalRequired": "Podaj zapłaconą kwotę do kosztu nabycia",
         "btcOpeningBaseCurrency": "Podaj kwoty w {code}"

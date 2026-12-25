@@ -159,7 +159,7 @@ describe("formatImportRowFlag", () => {
         message: "Already in your logbook",
       }),
     ).toBe(
-      "Schon in den Depotumsätzen — Treffer über Datum, Betrag, Menge (und Order-ID, wenn vorhanden)",
+      "Schon in den Depotumsätzen: Treffer über Datum, Betrag, Menge (und Order-ID, wenn vorhanden)",
     );
   });
 

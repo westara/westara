@@ -642,7 +642,11 @@ export function QuickImportSheet() {
                   job?.filename ??
                   copy.wizard.defaultWorkbookFilename
                 }
-                progress={job?.progress}
+                progress={
+                  job?.status === "completed"
+                    ? { phase: "completed", step: "done", current: 1, total: 1 }
+                    : job?.progress
+                }
                 rowsImported={job?.rowsImported}
                 rowsTotal={job?.rowsTotal}
               />

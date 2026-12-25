@@ -219,8 +219,8 @@ function OpsShellInner({
     queryKey: OPS_COCKPIT_QUERY_KEY,
     queryFn: fetchOpsCockpitQuery,
     enabled: canAccessOps,
-    staleTime: 30_000,
-    refetchInterval: 60_000,
+    staleTime: 90_000,
+    refetchInterval: 120_000,
     refetchIntervalInBackground: false,
   });
 

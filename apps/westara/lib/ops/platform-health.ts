@@ -43,8 +43,12 @@ import {
   isBtcWatchSyncEnabled,
   isCustomIndexerAllowed,
 } from "@/lib/captain/btc-watch/esplora-client";
-import { getLatestCronRun, getRecentCronRuns } from "@/lib/cron/cron-run-audit";
 import {
+  getRecentCronRuns,
+  getRecentCronRunsBatch,
+} from "@/lib/cron/cron-run-audit";
+import {
+  type CronRunAuditAction,
   cronActionForPath,
   cronRunOutcome,
   formatCronRunDetail,
@@ -108,7 +112,7 @@ import { ensurePlatformRuntimeSettingsLoaded } from "@/lib/ops/platform-runtime-
 import { buildOpsXaiBillingReport } from "@/lib/ops/xai-billing";
 import { toOpsXaiBillingSummary } from "@/lib/ops/xai-billing-shared";
 
-const SLICE_CACHE_TTL_MS = 45_000;
+const SLICE_CACHE_TTL_MS = 120_000;
 const btcWatchCache =
   createOpsSliceCache<OpsBtcWatchPlatformSummary>(SLICE_CACHE_TTL_MS);
 const openBankingCache =
@@ -134,12 +138,16 @@ type ReconcileSlice = {
 export async function loadOpsCronJobStatus(
   cronPath: string,
   reconcileSummary?: ReconcileSlice | null,
+  preloadedRecent?: { createdAt: Date; metadata: unknown }[],
 ): Promise<OpsPlatformJobStatus> {
   const action = cronActionForPath(cronPath);
-  const [latest, recent] = await Promise.all([
-    action ? getLatestCronRun(action) : Promise.resolve(null),
-    action ? getRecentCronRuns(action, 8) : Promise.resolve([]),
-  ]);
+  const recent =
+    preloadedRecent !== undefined
+      ? preloadedRecent
+      : action
+        ? await getRecentCronRuns(action, 8)
+        : [];
+  const latest = recent[0] ?? null;
   const lastRunAt = latest?.createdAt.toISOString() ?? null;
   const staleMinutes = opsJobStaleMinutes(cronPath);
 
@@ -273,10 +281,19 @@ export async function buildOpsPlatformHealthReport(): Promise<OpsPlatformHealthR
   // Database tile / report.envOk use databaseEnvOk (DATABASE_URL shape/role only).
   const productionEnvOk = checkProductionEnv().ok;
 
+  const catalogActions = OPS_JOB_CATALOG.map((entry) =>
+    cronActionForPath(entry.cronPath),
+  ).filter((action): action is CronRunAuditAction => Boolean(action));
+  const recentByAction = await getRecentCronRunsBatch(catalogActions, 8);
   const jobs: OpsPlatformJobStatus[] = await Promise.all(
-    OPS_JOB_CATALOG.map((entry) =>
-      loadOpsCronJobStatus(entry.cronPath, reconcileSummary),
-    ),
+    OPS_JOB_CATALOG.map((entry) => {
+      const action = cronActionForPath(entry.cronPath);
+      return loadOpsCronJobStatus(
+        entry.cronPath,
+        reconcileSummary,
+        action ? (recentByAction.get(action) ?? []) : [],
+      );
+    }),
   );
   const xaiBilling = xaiBillingReport
     ? toOpsXaiBillingSummary(xaiBillingReport)
