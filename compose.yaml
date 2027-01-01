@@ -13,6 +13,8 @@ name: westara
 
 x-westara: &westara
   image: ${WESTARA_IMAGE:-ghcr.io/westara/westara:1}
+  security_opt:
+    - no-new-privileges:true
 
 services:
   postgres:
@@ -66,7 +68,6 @@ services:
       INTEGRATION_SECRETS_KEY: ${INTEGRATION_SECRETS_KEY:?missing — see docs/self-hosting.md}
       BOOK_SECRETS_KEY: ${BOOK_SECRETS_KEY:?missing — see docs/self-hosting.md}
       REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-false}
-      AI_ENABLED_BY_DEFAULT: ${AI_ENABLED_BY_DEFAULT:-false}
       INTERNAL_CRON_ENABLED: ${INTERNAL_CRON_ENABLED:-true}
       TZ: ${TZ:-Europe/Berlin}
 

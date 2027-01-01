@@ -10,6 +10,7 @@ import {
 import { skipHouseholdAutomaticAi } from "@/lib/captain/ai/household-ai-auto";
 import { withOwnerDb } from "@/lib/db";
 import { userSettings } from "@/lib/db/auth-schema";
+import { isSovereign } from "@/lib/deployment/mode";
 import { logger } from "@/lib/logger";
 
 /**
@@ -24,6 +25,7 @@ import { logger } from "@/lib/logger";
 export async function skipAutomaticAiInsights(
   scope: AutoInsightsGateScope,
 ): Promise<boolean> {
+  if (isSovereign()) return true;
   const { actorUserId } = scope;
   // Household Ops switch wins; it already fails closed and logs its own skip.
   if (await skipHouseholdAutomaticAi(actorUserId)) return true;

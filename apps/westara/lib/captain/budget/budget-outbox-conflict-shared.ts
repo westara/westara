@@ -108,27 +108,3 @@ export function clearBudgetOutboxConflicts(): void {
     // ignore
   }
 }
-
-export const SOVEREIGN_OFFLINE_EXPLAINER_DISMISSED_KEY =
-  "captain.sovereign.offline.explainer.dismissed";
-
-export function isSovereignOfflineExplainerDismissed(): boolean {
-  if (typeof window === "undefined") return true;
-  try {
-    return (
-      window.localStorage.getItem(SOVEREIGN_OFFLINE_EXPLAINER_DISMISSED_KEY) ===
-      "1"
-    );
-  } catch {
-    return true;
-  }
-}
-
-export function dismissSovereignOfflineExplainer(): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(SOVEREIGN_OFFLINE_EXPLAINER_DISMISSED_KEY, "1");
-  } catch {
-    // ignore
-  }
-}

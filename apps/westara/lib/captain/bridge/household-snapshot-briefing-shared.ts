@@ -1,12 +1,7 @@
 /** Client-safe Übersicht PDF briefing — period, ranking, page-2 layout. */
 
 import {
-  buildSnapshotKpiStrip,
-  formatSnapshotAsOf,
-  formatSnapshotCashOnHandLabel,
   formatSnapshotEur,
-  formatSnapshotPct,
-  formatSnapshotPctUnsigned,
   type HouseholdSnapshotActivityRow,
   type HouseholdSnapshotCashflowYtd,
   type HouseholdSnapshotExportInput,
@@ -35,27 +30,6 @@ export function formatSnapshotPeriodLabel(
     month: "long",
   }).format(new Date(2024, month - 1, 1));
   return `${monthName} ${year}`;
-}
-
-export function formatSnapshotOfPlan(
-  actual: number | null | undefined,
-  planned: number | null | undefined,
-  locale: CaptainLocale,
-  labels: Pick<HouseholdSnapshotPdfLabels, "ofPlanTemplate">,
-): string | null {
-  if (
-    actual == null ||
-    planned == null ||
-    !Number.isFinite(actual) ||
-    !Number.isFinite(planned) ||
-    planned <= 0
-  ) {
-    return null;
-  }
-  const pct = (actual / planned) * 100;
-  return formatFamilyWealthMessage(labels.ofPlanTemplate, {
-    pct: formatSnapshotPctUnsigned(pct, locale),
-  });
 }
 
 export function formatSnapshotMomChip(
@@ -149,91 +123,4 @@ export function shouldSnapshotUseDetailPage(
     return true;
   }
   return false;
-}
-
-export type SnapshotBriefingKpiItem = {
-  label: string;
-  value: string;
-  hint: string | null;
-  signed?: number | null;
-};
-
-/**
- * Executive KPI strip for page 1. Wealth briefings always show this
- * (even when body columns exist). Household-only keeps the thin strip.
- */
-export function buildBriefingKpiStrip(
-  input: HouseholdSnapshotExportInput,
-  layout: SnapshotLayout,
-  labels: HouseholdSnapshotPdfLabels,
-): SnapshotBriefingKpiItem[] {
-  const locale = input.locale;
-  const items: SnapshotBriefingKpiItem[] = [];
-  const max = 4;
-
-  const push = (item: SnapshotBriefingKpiItem) => {
-    if (items.length >= max) return;
-    items.push(item);
-  };
-
-  if (layout.showWealth) {
-    if (input.openPnl != null && Number.isFinite(input.openPnl)) {
-      push({
-        label: labels.unrealized,
-        value: formatSnapshotEur(
-          input.openPnl,
-          locale,
-          false,
-          input.baseCurrency,
-        ),
-        hint:
-          input.openPnlPct != null
-            ? formatSnapshotPct(input.openPnlPct, locale)
-            : null,
-        signed: input.openPnl,
-      });
-    }
-    if (input.realizedYtdPnl != null && Number.isFinite(input.realizedYtdPnl)) {
-      push({
-        label: labels.realizedYtd,
-        value: formatSnapshotEur(
-          input.realizedYtdPnl,
-          locale,
-          false,
-          input.baseCurrency,
-        ),
-        hint:
-          input.realizedYtdPct != null
-            ? formatSnapshotPct(input.realizedYtdPct, locale)
-            : null,
-        signed: input.realizedYtdPnl,
-      });
-    }
-    if (hasPositiveMoney(input.cashOnHand)) {
-      push({
-        label: formatSnapshotCashOnHandLabel(input.cashCurrencies, labels),
-        value: formatSnapshotEur(
-          input.cashOnHand,
-          locale,
-          false,
-          input.baseCurrency,
-        ),
-        hint: formatSnapshotAsOf(input.cashAsOfDate, locale, labels),
-      });
-    }
-    if (
-      input.positionCount != null &&
-      Number.isFinite(input.positionCount) &&
-      input.positionCount > 0
-    ) {
-      push({
-        label: labels.positions,
-        value: String(Math.round(input.positionCount)),
-        hint: null,
-      });
-    }
-    return items.slice(0, max);
-  }
-
-  return buildSnapshotKpiStrip(input, layout, labels, { dualColumns: false });
 }

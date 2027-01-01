@@ -8,6 +8,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   ArrowDownToLine,
   ArrowLeftRight,
+  Banknote,
   Briefcase,
   Car,
   ChartLine,
@@ -25,6 +26,7 @@ import {
   PartyPopper,
   PiggyBank,
   Plane,
+  Scissors,
   Shield,
   Shirt,
   ShoppingCart,
@@ -52,6 +54,7 @@ export const BUDGET_CATEGORY_LUCIDE_ICONS: Record<
   transport: Car,
   insurance: Shield,
   healthMedical: HeartPulse,
+  personalCare: Scissors,
   donations: Heart,
   entertainment: Clapperboard,
   restaurants: UtensilsCrossed,
@@ -76,6 +79,7 @@ export const BUDGET_CATEGORY_LUCIDE_ICONS: Record<
   transfersIn: ArrowDownToLine,
   assetSaleProceeds: Coins,
   refunds: Undo2,
+  cashSpent: Banknote,
   fallback: Tag,
 };
 
@@ -91,6 +95,7 @@ export const BUDGET_CATEGORY_LUCIDE_NAMES: Record<
   transport: "Car",
   insurance: "Shield",
   healthMedical: "HeartPulse",
+  personalCare: "Scissors",
   donations: "Heart",
   entertainment: "Clapperboard",
   restaurants: "UtensilsCrossed",
@@ -115,5 +120,6 @@ export const BUDGET_CATEGORY_LUCIDE_NAMES: Record<
   transfersIn: "ArrowDownToLine",
   assetSaleProceeds: "Coins",
   refunds: "Undo2",
+  cashSpent: "Banknote",
   fallback: "Tag",
 };

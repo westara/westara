@@ -80,6 +80,7 @@ export async function loadCashArrivalTape(
           transactionDate: transactions.transactionDate,
           createdAt: transactions.createdAt,
           externalRef: transactions.externalRef,
+          importHash: transactions.importHash,
         })
         .from(transactions)
         .where(
@@ -132,6 +133,7 @@ export async function loadCashArrivalTape(
       // Same reading as loadCashWalletBalances (opening signed by quantity).
       quantity: num(row.quantity),
       externalRef: row.externalRef,
+      importHash: row.importHash,
     }));
 
     const budget: CashArrivalBudgetRow[] = walletBookings.map((row) => ({

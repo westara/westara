@@ -3,6 +3,10 @@ import { eq } from "drizzle-orm";
 import { resolveRequestId } from "@/lib/api/request-id-shared";
 import { jsonError, jsonOk } from "@/lib/auth/api-response";
 import { parseAuthDomainBody } from "@/lib/auth/auth-request-body-shared";
+import {
+  BREACHED_PASSWORD_CODE,
+  BREACHED_PASSWORD_MESSAGE,
+} from "@/lib/auth/breached-password";
 import { registerCaptainAccount } from "@/lib/auth/credentials";
 import {
   createEmailVerificationToken,
@@ -160,6 +164,7 @@ export async function POST(request: Request) {
       captainFocus: body.captainFocus,
       markEmailVerified: !requiresVerification,
       locale,
+      householdInviteToken: inviteToken || undefined,
     });
 
     if (body.attribution) {
@@ -349,6 +354,12 @@ export async function POST(request: Request) {
         },
         requestId,
       );
+    }
+    if (code === BREACHED_PASSWORD_CODE) {
+      return jsonError(BREACHED_PASSWORD_MESSAGE, 400, {
+        requestId,
+        code: BREACHED_PASSWORD_CODE,
+      });
     }
     if (code === "WEAK_PASSWORD") {
       return jsonError(

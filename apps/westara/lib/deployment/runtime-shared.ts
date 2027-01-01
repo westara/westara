@@ -12,6 +12,10 @@ export type DeploymentRuntime = {
   googleLoginEnabled: boolean;
   /** SaaS Apple button — Ops Apple flag + secrets + not Vercel preview. */
   appleLoginEnabled: boolean;
+  /** Ops passkey switch. Whether the browser can is checked there. */
+  passkeysEnabled: boolean;
+  /** Ops switch for the calm sign-up card and first screens. Absent means off. */
+  calmOnboardingEnabled?: boolean;
   /** Effective Turnstile enforcement (keys + env + Ops kill). */
   turnstileEnforced: boolean;
   donationsEnabled: boolean;

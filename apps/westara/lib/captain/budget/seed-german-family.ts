@@ -378,17 +378,32 @@ const CATEGORY_PROFILES: CategoryProfile[] = [
   },
   {
     flow: "expense",
-    category: "Miscellaneous",
+    category: "Personal Care",
     entryKind: "variable",
     recurrence: "monthly",
-    basePlanned2025: 145,
+    basePlanned2025: 75,
     actualJitter: 0.14,
     seasonal: () => 1,
     note: ({ locale }) =>
       noteCopy(
         locale,
-        "Haircut, post, small repairs",
-        "Friseur, Post, kleine Reparaturen",
+        "Drugstore, haircuts, skincare",
+        "Drogerie, Friseur, Hautpflege",
+      ),
+  },
+  {
+    flow: "expense",
+    category: "Miscellaneous",
+    entryKind: "variable",
+    recurrence: "monthly",
+    basePlanned2025: 70,
+    actualJitter: 0.14,
+    seasonal: () => 1,
+    note: ({ locale }) =>
+      noteCopy(
+        locale,
+        "Pets, post, small repairs",
+        "Haustier, Post, kleine Reparaturen",
       ),
   },
   {

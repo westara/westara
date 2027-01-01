@@ -1,9 +1,22 @@
 import "server-only";
 
+import { resolvePublicPriceLabel } from "@captain/billing-shared/gtm-shared";
 import { and, count, eq, gte, inArray, like, lt, min, sql } from "drizzle-orm";
 import { loadProductFunnelWeeks } from "@/lib/analytics/funnel-query";
+import { loadUmamiAttribution } from "@/lib/analytics/umami-funnel-query";
+import {
+  getSaasTrialDays,
+  isBtcpayConfigured,
+  isSubscriptionBillingEnabled,
+} from "@/lib/billing/config";
+import {
+  type GtmPublicTruth,
+  loadGtmPublicTruth,
+} from "@/lib/billing/gtm-service";
 import { stripeIdMode } from "@/lib/billing/stripe-client";
 import { resolveStripeAccountMode } from "@/lib/billing/stripe-mode";
+import { finapiAccessHostIsSandbox } from "@/lib/captain/account-aggregation/finapi-env-shared";
+import { liveConnectSecretsPresent } from "@/lib/captain/live-connect/live-connect-ready";
 import { withOwnerDb, withServiceDb } from "@/lib/db";
 import { auditLog } from "@/lib/db/domain-schema";
 import { householdBilling, userFeedback } from "@/lib/db/schema";
@@ -15,9 +28,12 @@ import {
   type BotDigestV1,
   mapBotDigest,
 } from "@/lib/ops/bot-digest-shared";
+import { loadOpsContractDigestCounts } from "@/lib/ops/contract-requests-ops";
 import { buildOpsCockpitReport } from "@/lib/ops/ops-cockpit";
 import { loadOpsSupportDigestCounts } from "@/lib/ops/ops-support";
 import { buildOpsPlatformHealthReport } from "@/lib/ops/platform-health";
+import { policyLiveConnectNewConnects } from "@/lib/ops/platform-policy";
+import { ensurePlatformRuntimeSettingsLoaded } from "@/lib/ops/platform-runtime-settings";
 import type { OpsPermission } from "@/lib/ops/staff-permissions-shared";
 
 /** Fixed read-only permission set for the bot (no tenant/staff/write scopes). */
@@ -60,8 +76,40 @@ function settled<T>(p: Promise<T>): Promise<T | null> {
   });
 }
 
+/**
+ * What the public can use right now. Null when the platform settings could not
+ * be read, so a bot never repeats a default as a fact.
+ */
+function readMarketingTruth(
+  settingsLoaded: boolean,
+  gtm: GtmPublicTruth | null,
+) {
+  if (!settingsLoaded) return null;
+  const subscriptionsEnabled = isSubscriptionBillingEnabled();
+  const price = (planId: "saas_pro" | "saas_family", locale: "en" | "de") =>
+    gtm
+      ? resolvePublicPriceLabel({ planId, locale, liveOffers: gtm.liveOffers })
+      : null;
+  return {
+    subscriptionsEnabled,
+    trialDays: getSaasTrialDays(),
+    liveBankSyncPublic:
+      liveConnectSecretsPresent("finapi") &&
+      policyLiveConnectNewConnects("finapi") &&
+      !finapiAccessHostIsSandbox(),
+    // The soft flag alone defaults to on. Checkout also needs credentials.
+    btcPayPublic: subscriptionsEnabled && isBtcpayConfigured(),
+    soloDisplayEn: price("saas_pro", "en"),
+    soloDisplayDe: price("saas_pro", "de"),
+    familyDisplayEn: price("saas_family", "en"),
+    familyDisplayDe: price("saas_family", "de"),
+    activeCampaignSlugs: gtm?.activeCampaignSlugs ?? null,
+  };
+}
+
 export async function buildBotDigest(now = new Date()): Promise<BotDigestV1> {
   await resolveStripeAccountMode();
+  const settings = await settled(ensurePlatformRuntimeSettingsLoaded());
   const [
     cockpit,
     platform,
@@ -70,7 +118,10 @@ export async function buildBotDigest(now = new Date()): Promise<BotDigestV1> {
     oldestOpenAt,
     activeSubs,
     tickets,
+    contracts,
     funnelWeeks,
+    gtmTruth,
+    umamiAttribution,
   ] = await Promise.all([
     settled(buildOpsCockpitReport(BOT_DIGEST_PERMISSIONS)),
     settled(buildOpsPlatformHealthReport()),
@@ -79,7 +130,10 @@ export async function buildBotDigest(now = new Date()): Promise<BotDigestV1> {
     settled(loadOldestOpenFeedback()),
     settled(loadActiveSubs()),
     settled(loadOpsSupportDigestCounts(now)),
+    settled(loadOpsContractDigestCounts(now)),
     settled(loadProductFunnelWeeks(now)),
+    settled(loadGtmPublicTruth()),
+    settled(loadUmamiAttribution(28, now)),
   ]);
 
   return mapBotDigest({
@@ -119,6 +173,9 @@ export async function buildBotDigest(now = new Date()): Promise<BotDigestV1> {
       ticketsOldestAt: tickets?.oldestUnansweredAt
         ? new Date(tickets.oldestUnansweredAt)
         : null,
+      contractsPendingReview: contracts?.pendingReview ?? null,
+      contractsSlaOverdue: contracts?.slaOverdue ?? null,
+      contractsRefundDue: contracts?.refundDue ?? null,
     },
     // Credits are not EUR; cost stays null until a EUR source exists.
     ai: platform
@@ -127,6 +184,11 @@ export async function buildBotDigest(now = new Date()): Promise<BotDigestV1> {
     billing: {
       stripeKey: stripeIdMode() === "sandbox" ? "sk_test_" : "sk_live_",
       activeSubs: activeSubs ?? 0,
+    },
+    marketing: {
+      truth: readMarketingTruth(settings != null, gtmTruth),
+      attribution28d: funnelWeeks?.attribution28d ?? null,
+      topHelpPages28d: umamiAttribution?.topHelpPages ?? null,
     },
   });
 }

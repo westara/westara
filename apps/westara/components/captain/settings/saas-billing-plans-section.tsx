@@ -25,6 +25,7 @@ import {
   inAppPlanDisplayedPrice,
   inAppPlanYearlyLines,
 } from "@/lib/billing/in-app-plans-interval-shared";
+import { SIGNUP_TRIAL_PLAN_ID } from "@/lib/billing/signup-trial-shared";
 import type {
   SaasBillingPanelSnapshot,
   SaasSubscriptionPlan,
@@ -248,7 +249,13 @@ export function SaasBillingPlansSection({
                 showBrokerMarks={false}
                 featured={model.featured}
                 current={planCard.isCurrent}
-                currentLabel={billingCopy.current}
+                currentLabel={
+                  panel.isSignupTrial &&
+                  planCard.planId === SIGNUP_TRIAL_PLAN_ID &&
+                  panel.signupTrialDaysRemaining !== null
+                    ? billingCopy.trialDaysLeft(panel.signupTrialDaysRemaining)
+                    : billingCopy.current
+                }
                 subgrid
                 className={cn(
                   "min-w-0",

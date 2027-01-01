@@ -316,6 +316,9 @@ export function FormattedDate({
   );
 }
 
+/** "−€" before the digits (English): the sign stands apart from the unit. */
+const SIGN_THEN_SYMBOL_RE = /^([+\-\u2212])\u2060?(\p{Sc})$/u;
+
 function NumericPartsVisual({
   parts,
   surface,
@@ -357,6 +360,20 @@ function NumericPartsVisual({
             <span key={`chr-${index}`}>
               <AmountChromeMark glyph={part.text} empty={parts.length === 1} />
               {spacer}
+            </span>
+          );
+        }
+        const signed =
+          parts[index + 1]?.kind === "amount"
+            ? SIGN_THEN_SYMBOL_RE.exec(part.text)
+            : null;
+        if (signed) {
+          return (
+            <span key={`sgn-${index}`}>
+              <span className="captain-amount-sign">
+                {opticalSignGlyph(signed[1] ?? "")}
+              </span>
+              <span className="captain-amount-copy">{signed[2]}</span>
             </span>
           );
         }

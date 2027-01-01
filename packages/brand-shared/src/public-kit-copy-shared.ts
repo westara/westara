@@ -91,8 +91,8 @@ const DOWNLOADS_EN: readonly WestaraPublicKitDownload[] = [
 
 const COLORS_EN = [
   {
-    name: "Deep Navy",
-    hex: WESTARA_BRAND.navy,
+    name: "Chocolate Dark",
+    hex: WESTARA_BRAND.cacao,
     role: "Primary · wordmark · body on light",
   },
   {
@@ -179,8 +179,8 @@ const DE: WestaraPublicKitCopy = {
   ],
   colors: [
     {
-      name: "Tiefes Navy",
-      hex: WESTARA_BRAND.navy,
+      name: "Chocolate Dunkel",
+      hex: WESTARA_BRAND.cacao,
       role: "Primär · Wordmark · Fließtext hell",
     },
     {
@@ -198,7 +198,7 @@ const DE: WestaraPublicKitCopy = {
   doItems: [
     "Transparentes Metall-Kranich-Logo auf hellen und dunklen Flächen",
     "Freiraum ≥ ¼ der Mark-Höhe auf allen Seiten",
-    "Wordmark „Westara“ in Inter / System-Sans wenn Platz",
+    "Wordmark „Westara“ in Source Serif 4 (halbfett), wenn Platz",
     "In Presse/SEO „Westara Software“ zur Abgrenzung nutzen",
   ],
   dontItems: [
@@ -259,8 +259,8 @@ const ES: WestaraPublicKitCopy = {
   ],
   colors: [
     {
-      name: "Azul marino profundo",
-      hex: WESTARA_BRAND.navy,
+      name: "Chocolate oscuro",
+      hex: WESTARA_BRAND.cacao,
       role: "Principal · nombre · texto sobre claro",
     },
     {
@@ -277,7 +277,7 @@ const ES: WestaraPublicKitCopy = {
   doItems: [
     "Logo de grulla metálica transparente sobre fondos claros y oscuros",
     "Espacio libre ≥ ¼ de la altura de la marca en todos los lados",
-    "Wordmark «Westara» en Inter / sans del sistema si hay espacio",
+    "Wordmark «Westara» en Source Serif 4 (seminegrita) si hay espacio",
     "En prensa y SEO, «Westara Software» para distinguir la categoría",
   ],
   dontItems: [
@@ -338,8 +338,8 @@ const IT: WestaraPublicKitCopy = {
   ],
   colors: [
     {
-      name: "Blu navy profondo",
-      hex: WESTARA_BRAND.navy,
+      name: "Chocolate scuro",
+      hex: WESTARA_BRAND.cacao,
       role: "Principale · wordmark · testo su chiaro",
     },
     {
@@ -356,7 +356,7 @@ const IT: WestaraPublicKitCopy = {
   doItems: [
     "Logo della gru metallica trasparente su superfici chiare e scure",
     "Spazio libero ≥ ¼ dell’altezza del marchio su tutti i lati",
-    "Wordmark «Westara» in Inter / sans di sistema se c’è spazio",
+    "Wordmark «Westara» in Source Serif 4 (semibold) se c’è spazio",
     "In stampa e SEO, «Westara Software» per distinguere la categoria",
   ],
   dontItems: [
@@ -417,8 +417,8 @@ const RU: WestaraPublicKitCopy = {
   ],
   colors: [
     {
-      name: "Глубокий navy",
-      hex: WESTARA_BRAND.navy,
+      name: "Chocolate тёмный",
+      hex: WESTARA_BRAND.cacao,
       role: "Основной · название · текст на светлом",
     },
     {
@@ -435,7 +435,7 @@ const RU: WestaraPublicKitCopy = {
   doItems: [
     "Прозрачный металлический журавль на светлом и тёмном фоне",
     "Свободное поле ≥ ¼ высоты знака со всех сторон",
-    "Надпись «Westara» шрифтом Inter / системным гротеском, если есть место",
+    "Надпись «Westara» шрифтом Source Serif 4 (полужирный), если есть место",
     "В прессе и SEO — «Westara Software», чтобы отделить категорию",
   ],
   dontItems: [
@@ -496,8 +496,8 @@ const FR: WestaraPublicKitCopy = {
   ],
   colors: [
     {
-      name: "Bleu marine profond",
-      hex: WESTARA_BRAND.navy,
+      name: "Chocolate foncé",
+      hex: WESTARA_BRAND.cacao,
       role: "Principal · nom · texte sur fond clair",
     },
     {
@@ -514,7 +514,7 @@ const FR: WestaraPublicKitCopy = {
   doItems: [
     "Grue métallique transparente sur fond clair ou sombre",
     "Marge libre ≥ ¼ de la hauteur du signe, de tous les côtés",
-    "Nom « Westara » en Inter / police système s’il y a la place",
+    "Nom « Westara » en Source Serif 4 (demi-gras) s’il y a la place",
     "Dans la presse et le SEO, « Westara Software » pour distinguer la catégorie",
   ],
   dontItems: [
@@ -575,8 +575,8 @@ const NL: WestaraPublicKitCopy = {
   ],
   colors: [
     {
-      name: "Diep marineblauw",
-      hex: WESTARA_BRAND.navy,
+      name: "Chocolate donker",
+      hex: WESTARA_BRAND.cacao,
       role: "Primair · naam · tekst op licht",
     },
     {
@@ -593,7 +593,7 @@ const NL: WestaraPublicKitCopy = {
   doItems: [
     "Transparante metalen kraanvogel op lichte en donkere achtergrond",
     "Vrije ruimte ≥ ¼ van de tekenhoogte aan alle kanten",
-    "Wordmark «Westara» in Inter / systeemschreefloos als er ruimte is",
+    "Wordmark «Westara» in Source Serif 4 (halfvet) als er ruimte is",
     "In pers en SEO «Westara Software» om de categorie te onderscheiden",
   ],
   dontItems: [
@@ -654,8 +654,8 @@ const DA: WestaraPublicKitCopy = {
   ],
   colors: [
     {
-      name: "Dyb marineblå",
-      hex: WESTARA_BRAND.navy,
+      name: "Chocolate mørk",
+      hex: WESTARA_BRAND.cacao,
       role: "Primær · navn · tekst på lyst",
     },
     {
@@ -672,7 +672,7 @@ const DA: WestaraPublicKitCopy = {
   doItems: [
     "Gennemsigtig metaltrane på lys og mørk baggrund",
     "Fri plads ≥ ¼ af mærkehøjden på alle sider",
-    "Wordmark «Westara» i Inter / systemsans, hvis der er plads",
+    "Wordmark «Westara» i Source Serif 4 (halvfed), hvis der er plads",
     "I presse og SEO «Westara Software» for at skelne kategorien",
   ],
   dontItems: [
@@ -733,8 +733,8 @@ const PL: WestaraPublicKitCopy = {
   ],
   colors: [
     {
-      name: "Głęboki granat",
-      hex: WESTARA_BRAND.navy,
+      name: "Chocolate ciemny",
+      hex: WESTARA_BRAND.cacao,
       role: "Główny · nazwa · tekst na jasnym",
     },
     {
@@ -751,7 +751,7 @@ const PL: WestaraPublicKitCopy = {
   doItems: [
     "Przezroczysty metalowy żuraw na jasnym i ciemnym tle",
     "Wolne pole ≥ ¼ wysokości znaku ze wszystkich stron",
-    "Wordmark «Westara» w Inter / systemowym sans, jeśli jest miejsce",
+    "Wordmark «Westara» w kroju Source Serif 4 (półgruby), jeśli jest miejsce",
     "W prasie i SEO «Westara Software», żeby odróżnić kategorię",
   ],
   dontItems: [
@@ -812,8 +812,8 @@ const PT: WestaraPublicKitCopy = {
   ],
   colors: [
     {
-      name: "Azul-marinho profundo",
-      hex: WESTARA_BRAND.navy,
+      name: "Chocolate escuro",
+      hex: WESTARA_BRAND.cacao,
       role: "Principal · nome · texto sobre claro",
     },
     {
@@ -830,7 +830,7 @@ const PT: WestaraPublicKitCopy = {
   doItems: [
     "Grou metálico transparente sobre fundos claros e escuros",
     "Espaço livre ≥ ¼ da altura da marca em todos os lados",
-    "Wordmark «Westara» em Inter / sans do sistema se houver espaço",
+    "Wordmark «Westara» em Source Serif 4 (seminegrito) se houver espaço",
     "Na imprensa e no SEO, «Westara Software» para distinguir a categoria",
   ],
   dontItems: [
@@ -891,8 +891,8 @@ const EL: WestaraPublicKitCopy = {
   ],
   colors: [
     {
-      name: "Βαθύ ναυτικό μπλε",
-      hex: WESTARA_BRAND.navy,
+      name: "Chocolate σκούρο",
+      hex: WESTARA_BRAND.cacao,
       role: "Κύριο · όνομα · κείμενο σε ανοιχτό φόντο",
     },
     {
@@ -909,7 +909,7 @@ const EL: WestaraPublicKitCopy = {
   doItems: [
     "Διάφανο μεταλλικό σήμα γερανού σε ανοιχτό και σκούρο φόντο",
     "Ελεύθερο περιθώριο ≥ ¼ του ύψους του σήματος από όλες τις πλευρές",
-    "Λεκτικό σήμα «Westara» σε Inter / συστημικό sans αν υπάρχει χώρος",
+    "Λεκτικό σήμα «Westara» σε Source Serif 4 (ημιέντονα) αν υπάρχει χώρος",
     "Στον Τύπο και το SEO, «Westara Software» για να ξεχωρίζει η κατηγορία",
   ],
   dontItems: [

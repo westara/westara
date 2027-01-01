@@ -204,6 +204,7 @@ export async function loadOverviewInsightsPayload(
       fingerprint,
       freshness: formatOverviewDayMonth(
         newestOverviewDate(input.activityDates),
+        input.formatLocale,
       ),
       anchorOrder: [...input.availableAnchors],
       timeZone: input.period.timeZone,

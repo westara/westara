@@ -13,8 +13,8 @@ import Link from "next/link";
 import { useLocale } from "next-intl";
 import type { ReactNode } from "react";
 
+import { AuthFooterSocials } from "@/components/auth/auth-footer-socials";
 import { AuthLegalLink } from "@/components/auth/auth-legal-link";
-import { ProductCookieSettingsButton } from "@/components/captain/cookie-consent-bar";
 import { useAuthCopy } from "@/hooks/use-auth-copy";
 import { useShowsWestaraLegal } from "@/hooks/use-deployment";
 import { useMarketingLegalHrefs } from "@/hooks/use-marketing-legal-hrefs";
@@ -152,13 +152,17 @@ export function AuthMarketingSiteFooter({
                     unoptimized
                   />
                 </span>
-                <span className="marketing-site-footer-name" translate="no">
+                <span
+                  className="marketing-site-footer-name captain-wordmark"
+                  translate="no"
+                >
                   {auth.site.brandName}
                 </span>
               </SiteHomeLink>
               <p className="marketing-site-footer-tagline">
                 {auth.site.footerTagline}
               </p>
+              <AuthFooterSocials />
             </div>
 
             <nav
@@ -250,12 +254,6 @@ export function AuthMarketingSiteFooter({
                       >
                         {contractLabels.withdraw}
                       </Link>
-                    </li>
-                    <li>
-                      <ProductCookieSettingsButton
-                        label={auth.site.cookieSettings}
-                        className={linkClass}
-                      />
                     </li>
                   </ul>
                 </div>

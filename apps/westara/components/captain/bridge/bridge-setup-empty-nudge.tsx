@@ -205,7 +205,7 @@ export function BridgeSetupEmptyNudge({
         })}
       </ul>
 
-      <div className="mt-2">
+      <div className="mt-2 flex flex-wrap items-center gap-x-4">
         <button
           type="button"
           className="captain-focus-ring captain-touch captain-type-meta inline-flex h-9 min-h-9 items-center text-muted-foreground underline-offset-4 transition-colors duration-captain-whisper ease-captain-calm hover:text-foreground hover:underline"

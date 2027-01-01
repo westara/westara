@@ -492,6 +492,26 @@ export async function patchBudgetTransactionWithOutbox(
   return applyPatchToRow(options.prior, patch);
 }
 
+/**
+ * Undo a saved patch by writing the old values back. A patch that still waits
+ * is changed in place, so its other edits stay and it cannot sync the undone
+ * value later.
+ */
+export async function revertBudgetTransactionPatchWithOutbox(
+  id: string,
+  patch: BudgetTransactionPatchInput,
+  options: { useOutbox: boolean; prior: BudgetTransactionRow },
+): Promise<BudgetTransactionRow> {
+  if (
+    options.useOutbox &&
+    !isBudgetTransactionTempId(id) &&
+    (await coalescePatchIntoPendingPatch(id, patch))
+  ) {
+    return applyPatchToRow(options.prior, patch);
+  }
+  return patchBudgetTransactionWithOutbox(id, patch, options);
+}
+
 export async function deleteBudgetTransactionWithOutbox(
   id: string,
   options: { useOutbox: boolean; prior: BudgetTransactionRow },

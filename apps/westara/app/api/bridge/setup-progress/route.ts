@@ -7,6 +7,7 @@ import { resolveRequestId } from "@/lib/api/request-id-shared";
 import { jsonOk, unauthorizedJson } from "@/lib/auth/api-response";
 import { getApiUserId } from "@/lib/auth/session";
 import {
+  ACTIVATION_STEP_IDS,
   type ActivationFeatureAccess,
   buildActivationChecklist,
   DEFAULT_ACTIVATION_FEATURE_ACCESS,
@@ -145,9 +146,20 @@ const postSchema = z.discriminatedUnion("action", [
       "btc-watch",
     ]),
   }),
+  z.object({
+    action: z.enum(["skip", "unskip"]),
+    stepId: z.enum(ACTIVATION_STEP_IDS),
+  }),
+  z.object({
+    action: z.literal("adopt-skips"),
+    stepIds: z
+      .array(z.enum(ACTIVATION_STEP_IDS))
+      .min(1)
+      .max(ACTIVATION_STEP_IDS.length),
+  }),
 ]);
 
-/** Store Einrichten dismiss, finish, and which step the captain opened. */
+/** Store Einrichten dismiss, finish, and which steps were opened or put off. */
 export async function POST(request: Request) {
   const requestId = resolveRequestId(request);
   const userId = await getApiUserId();

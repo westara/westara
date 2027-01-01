@@ -82,6 +82,9 @@ vi.mock("@/lib/logger", () => ({
 vi.mock("@/lib/captain/ai/ai-key-scope", () => ({
   aiScopeIncludesOtherPeople: vi.fn(async () => false),
 }));
+vi.mock("@/lib/captain/ai/skip-automatic-grok", () => ({
+  skipAutomaticGrok: vi.fn(async () => false),
+}));
 vi.mock("@/lib/captain/ai/household-ai-auto", () => ({
   skipHouseholdAutomaticAi: vi.fn(async () => false),
 }));

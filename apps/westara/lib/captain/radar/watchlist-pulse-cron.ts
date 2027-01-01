@@ -2,13 +2,15 @@ import "server-only";
 
 import { isXaiConfiguredForUser } from "@/lib/captain/ai/ai-assistant";
 import { generateStockIntelligence } from "@/lib/captain/ai/ai-intelligence-stock";
-import { skipHouseholdAutomaticAi } from "@/lib/captain/ai/household-ai-auto";
+import { skipAutomaticGrok } from "@/lib/captain/ai/skip-automatic-grok";
 import { getUserLocale } from "@/lib/captain/profile/user-settings";
+import { canAccessRadarPreviewServer } from "@/lib/captain/radar/radar-preview-access";
 import {
   planWatchlistPulseCronBatches,
   type WatchlistPulseBatch,
 } from "@/lib/captain/radar/watchlist-pulse-cron-shared";
 import { listWatchlistPulseCandidates } from "@/lib/db/cron-queries";
+import { isSovereign } from "@/lib/deployment/mode";
 import { EntitlementError } from "@/lib/entitlements/access";
 import { logger } from "@/lib/logger";
 
@@ -20,6 +22,8 @@ export type WatchlistPulseCronSummary = {
   skippedNoXai: number;
   skippedBudget: number;
   skippedAiAutoDisabled: number;
+  /** Users outside the Radar staff preview (temporary, see pulseBatch). */
+  skippedNotStaff: number;
   failed: number;
 };
 
@@ -28,6 +32,19 @@ export type WatchlistPulseCronSummary = {
  * Caps per user / run; skips tenants without xAI or AI budget (no local noise).
  */
 export async function runWatchlistPulseCron(): Promise<WatchlistPulseCronSummary> {
+  if (isSovereign()) {
+    return {
+      dueUsers: 0,
+      dueSymbols: 0,
+      pulsedUsers: 0,
+      symbolsPulsed: 0,
+      skippedNoXai: 0,
+      skippedBudget: 0,
+      skippedAiAutoDisabled: 0,
+      skippedNotStaff: 0,
+      failed: 0,
+    };
+  }
   const candidates = await listWatchlistPulseCandidates();
   const batches = planWatchlistPulseCronBatches(candidates);
   const plannedSymbols = batches.reduce((n, b) => n + b.symbols.length, 0);
@@ -40,6 +57,7 @@ export async function runWatchlistPulseCron(): Promise<WatchlistPulseCronSummary
     skippedNoXai: 0,
     skippedBudget: 0,
     skippedAiAutoDisabled: 0,
+    skippedNotStaff: 0,
     failed: 0,
   };
 
@@ -55,6 +73,7 @@ export async function runWatchlistPulseCron(): Promise<WatchlistPulseCronSummary
     skippedNoXai: summary.skippedNoXai,
     skippedBudget: summary.skippedBudget,
     skippedAiAutoDisabled: summary.skippedAiAutoDisabled,
+    skippedNotStaff: summary.skippedNotStaff,
     failed: summary.failed,
   });
 
@@ -66,7 +85,20 @@ async function pulseBatch(
   summary: WatchlistPulseCronSummary,
 ): Promise<void> {
   try {
-    if (await skipHouseholdAutomaticAi(batch.userId)) {
+    // TEMPORARY: Radar is staff-only until it launches. Same check that
+    // blocks normal captains from Radar; a lookup error counts as not staff.
+    // Runs before any xAI work. Remove this block when Radar launches.
+    if (!(await canAccessRadarPreviewServer(batch.userId))) {
+      summary.skippedNotStaff += 1;
+      return;
+    }
+    // Pulse reads the user's own watchlist and portfolio only (actor scope).
+    if (
+      await skipAutomaticGrok({
+        actorUserId: batch.userId,
+        includesOtherMembers: false,
+      })
+    ) {
       summary.skippedAiAutoDisabled += 1;
       return;
     }

@@ -8,12 +8,14 @@ import {
   eq,
   gt,
   gte,
+  inArray,
   isNull,
   lte,
   max,
   min,
 } from "drizzle-orm";
 
+import { budgetTxNum } from "@/lib/captain/budget/budget-transactions-map-shared";
 import { evidenceBookingsByContractIds } from "@/lib/captain/contracts/contracts-bookings";
 import {
   assertContractsBookEnabled,
@@ -21,9 +23,11 @@ import {
   ContractsGateError,
 } from "@/lib/captain/contracts/contracts-gate";
 import { mapContractRows } from "@/lib/captain/contracts/contracts-map";
+import { readContractPriceChanges } from "@/lib/captain/contracts/contracts-price-change";
 import {
   type ContractScanHistory,
   type ContractScanSummary,
+  chargesLookRecurring,
   contractScanHistory,
   contractScanHistoryTooShort,
 } from "@/lib/captain/contracts/contracts-scan-shared";
@@ -105,21 +109,53 @@ async function readTooShortHistory(
   return history && contractScanHistoryTooShort(history) ? history : null;
 }
 
+/** Suggestions whose charges recur: the ones the captain is asked about. */
+async function recurringSuggestionIds(
+  db: CaptainDb,
+  writeUserId: string,
+): Promise<string[]> {
+  const rows = await db
+    .select({
+      contractId: householdContracts.id,
+      date: budgetTransactions.date,
+      amount: budgetTransactions.amount,
+    })
+    .from(householdContracts)
+    .innerJoin(
+      budgetTransactions,
+      eq(budgetTransactions.contractId, householdContracts.id),
+    )
+    .where(
+      and(
+        eq(householdContracts.userId, writeUserId),
+        eq(householdContracts.status, "suggested"),
+        eq(budgetTransactions.flow, "expense"),
+      ),
+    );
+  const charges = new Map<string, { date: string; amount: number }[]>();
+  for (const row of rows) {
+    const list = charges.get(row.contractId) ?? [];
+    list.push({ date: String(row.date), amount: budgetTxNum(row.amount) ?? 0 });
+    charges.set(row.contractId, list);
+  }
+  const recurring = [...charges]
+    .filter(([, list]) => chargesLookRecurring(list))
+    .map(([id]) => id);
+  if (recurring.length === 0) return recurring;
+  // A new price of a contract is asked about on that contract, not here.
+  const { priceSuggestionIds } = await readContractPriceChanges(
+    db,
+    writeUserId,
+  );
+  return recurring.filter((id) => !priceSuggestionIds.has(id));
+}
+
 /** For the scan's own transaction: what waits now, or why nothing can. */
 export async function readContractScanSummary(
   db: CaptainDb,
   writeUserId: string,
 ): Promise<ContractScanSummary> {
-  const [row] = await db
-    .select({ waiting: count() })
-    .from(householdContracts)
-    .where(
-      and(
-        eq(householdContracts.userId, writeUserId),
-        eq(householdContracts.status, "suggested"),
-      ),
-    );
-  const waiting = row?.waiting ?? 0;
+  const waiting = (await recurringSuggestionIds(db, writeUserId)).length;
   return {
     waiting,
     tooShort: waiting > 0 ? null : await readTooShortHistory(db, writeUserId),
@@ -134,8 +170,9 @@ export type ContractSuggestions = {
 };
 
 /**
- * Suggestions this viewer can answer: the book new rows would go to, never a
- * partner's shown alongside (C3). Null with the module off or read-only.
+ * Recurring suggestions this viewer can answer: the book new rows would go
+ * to, never a partner's shown alongside (C3). Null with the module off or
+ * read-only.
  */
 export async function loadContractSuggestions(
   actorUserId: string,
@@ -152,6 +189,14 @@ export async function loadContractSuggestions(
     throw error;
   }
   return withHouseholdLedgerDb(scope, async (db) => {
+    const ids = await recurringSuggestionIds(db, ownerId);
+    if (ids.length === 0) {
+      return {
+        ownerId,
+        rows: [],
+        tooShort: await readTooShortHistory(db, ownerId),
+      };
+    }
     const stored = await db
       .select()
       .from(householdContracts)
@@ -159,17 +204,11 @@ export async function loadContractSuggestions(
         and(
           eq(householdContracts.userId, ownerId),
           eq(householdContracts.status, "suggested"),
+          inArray(householdContracts.id, ids),
         ),
       )
       .orderBy(desc(householdContracts.lastAmount), asc(householdContracts.id))
       .limit(CONTRACT_CONFIRM_MAX);
-    if (stored.length === 0) {
-      return {
-        ownerId,
-        rows: [],
-        tooShort: await readTooShortHistory(db, ownerId),
-      };
-    }
     const evidence = await evidenceBookingsByContractIds(
       db,
       stored.map((row) => row.id),

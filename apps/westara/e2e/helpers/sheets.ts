@@ -7,7 +7,6 @@ export function captainSheet(page: Page): Locator {
 
 /** @deprecated Prefer `captainSheet` — same node also exposes `role="dialog"`. */
 export function captainDialog(page: Page): Locator {
-  // Cookie consent also uses role="dialog" — sheet content is the product dialog.
   return page.locator('[data-slot="sheet-content"]').last();
 }
 
@@ -28,8 +27,8 @@ export async function clickSheetButton(
     try {
       await button.click({ timeout: 5_000 });
     } catch {
-      // Sonner toasts (PWA update / success) sit bottom-right and intercept
-      // Playwright actionability — DOM click still submits the sheet form.
+      // Sonner toasts (PWA update / success) sit at the top and may intercept
+      // Playwright actionability; DOM click still submits the sheet form.
       await button.evaluate((el) => {
         if (el instanceof HTMLElement) el.click();
       });

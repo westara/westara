@@ -315,6 +315,8 @@ export function useBankAisCopy() {
       mapHolderCreateFor: (name: string) =>
         formatMessage(t.raw("mapHolderCreateFor"), { name }),
       mapGrokHint: t("mapGrokHint"),
+      mapTypedLinked: t("mapTypedLinked"),
+      mapTypedAsk: t("mapTypedAsk"),
       lookbackLine: t("lookbackLine"),
       lookbackImport: t("lookbackImport"),
       returnSyncTitle: t("returnSyncTitle"),

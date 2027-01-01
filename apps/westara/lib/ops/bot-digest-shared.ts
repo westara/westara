@@ -4,6 +4,7 @@
  */
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { isUsablePublicDisplayPrice } from "@captain/billing-shared/gtm-shared";
 
 export const BOT_DIGEST_TOKEN_ENV = "OPS_BOT_DIGEST_TOKEN_SHA256";
 export const BOT_DIGEST_AUDIT_ACTION = "ops.bot_digest_read";
@@ -46,6 +47,32 @@ export type SuppressedCount = number | "<5";
 export type BotDigestStatus = "ok" | "warn" | "error" | "unknown";
 export type BotDigestSeverity = "ok" | "warn" | "error";
 
+export type BotDigestMarketingAttributionRow = {
+  slug: string;
+  signUps: SuppressedCount;
+  firstImportRate: number | null;
+};
+
+export type BotDigestMarketing = {
+  /** Null: the platform settings could not be read. Never a default. */
+  truth: {
+    subscriptionsEnabled: boolean;
+    trialDays: number | null;
+    liveBankSyncPublic: boolean;
+    btcPayPublic: boolean;
+    soloDisplayEn: string | null;
+    soloDisplayDe: string | null;
+    familyDisplayEn: string | null;
+    familyDisplayDe: string | null;
+    activeCampaignSlugs: string[] | null;
+  } | null;
+  attribution28d: {
+    bySource: BotDigestMarketingAttributionRow[];
+    byCampaign: BotDigestMarketingAttributionRow[];
+  };
+  topHelpSlugs28d: string[];
+};
+
 export type BotDigestV1 = {
   version: 1;
   generatedAt: string;
@@ -85,9 +112,15 @@ export type BotDigestV1 = {
     ticketsUrgent: SuppressedCount;
     ticketsPrivacy: SuppressedCount;
     ticketsOldest: BotDigestOldestOpen | null;
+    /** § 312k / § 356a contract declarations. Same suppression. No PII.
+     * Null: the count could not be read. Never 0, these have legal deadlines. */
+    contractsPendingReview: SuppressedCount | null;
+    contractsSlaOverdue: SuppressedCount | null;
+    contractsRefundDue: SuppressedCount | null;
   };
   ai: { requests7d: SuppressedCount; costEur7d: number | null };
   billing: { mode: "test" | "live"; activeSubs: SuppressedCount };
+  marketing: BotDigestMarketing;
 };
 
 export function suppressCount(n: number | null | undefined): SuppressedCount {
@@ -206,10 +239,160 @@ export type BotDigestRawInput = {
     ticketsUrgent?: number;
     ticketsPrivacy?: number;
     ticketsOldestAt?: Date | null;
+    contractsPendingReview?: number | null;
+    contractsSlaOverdue?: number | null;
+    contractsRefundDue?: number | null;
   } | null;
   ai: { messages: number; costEur: number | null } | null;
   billing: { stripeKey: string | undefined; activeSubs: number };
+  marketing?: {
+    truth?: {
+      subscriptionsEnabled?: boolean;
+      trialDays?: number;
+      liveBankSyncPublic?: boolean;
+      btcPayPublic?: boolean;
+      soloDisplayEn?: string | null;
+      soloDisplayDe?: string | null;
+      familyDisplayEn?: string | null;
+      familyDisplayDe?: string | null;
+      activeCampaignSlugs?: readonly string[] | null;
+    } | null;
+    attribution28d?: {
+      bySource?: readonly {
+        key: string;
+        signUps: number;
+        firstImports: number;
+      }[];
+      byCampaign?: readonly {
+        key: string;
+        signUps: number;
+        firstImports: number;
+      }[];
+    } | null;
+    topHelpPages28d?: readonly { value: string; count: number }[] | null;
+  } | null;
 };
+
+/** Like suppressCount, but a count that could not be read stays null. */
+function knownCount(n: number | null | undefined): SuppressedCount | null {
+  return n == null ? null : suppressCount(n);
+}
+
+const SAFE_DIGEST_SLUG = /^[a-z0-9][a-z0-9_.-]{0,63}$/;
+const SAFE_DIGEST_HELP_PATH = /^\/help\/[a-z0-9][a-z0-9-]{0,79}$/;
+
+function safeDigestSlug(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const cleaned = raw.trim().toLowerCase();
+  if (!cleaned || cleaned.includes("@")) return null;
+  return SAFE_DIGEST_SLUG.test(cleaned) ? cleaned : null;
+}
+
+function safePublicPrice(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 64 || trimmed.includes("@")) return null;
+  return isUsablePublicDisplayPrice(trimmed) ? trimmed : null;
+}
+
+function mapMarketingAttributionRows(
+  rows:
+    | readonly { key: string; signUps: number; firstImports: number }[]
+    | undefined,
+): BotDigestMarketingAttributionRow[] {
+  if (!rows) return [];
+  const merged = new Map<string, { signUps: number; firstImports: number }>();
+  for (const row of rows) {
+    const slug = safeDigestSlug(row.key);
+    if (!slug) continue;
+    const prev = merged.get(slug) ?? { signUps: 0, firstImports: 0 };
+    const signUps = Number.isFinite(row.signUps)
+      ? Math.max(0, Math.floor(row.signUps))
+      : 0;
+    const firstImports = Number.isFinite(row.firstImports)
+      ? Math.max(0, Math.floor(row.firstImports))
+      : 0;
+    merged.set(slug, {
+      signUps: prev.signUps + signUps,
+      firstImports: prev.firstImports + firstImports,
+    });
+  }
+  return [...merged.entries()]
+    .filter(([, counts]) => counts.signUps > 0)
+    .sort(
+      (a, b) =>
+        b[1].signUps - a[1].signUps ||
+        b[1].firstImports - a[1].firstImports ||
+        a[0].localeCompare(b[0]),
+    )
+    .slice(0, 10)
+    .map(([slug, counts]) => ({
+      slug,
+      signUps: suppressCount(counts.signUps),
+      firstImportRate: suppressedRate(counts.firstImports, counts.signUps),
+    }));
+}
+
+function mapTopHelpSlugs(
+  rows: readonly { value: string; count: number }[] | null | undefined,
+): string[] {
+  if (!rows) return [];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const row of rows) {
+    if (!Number.isFinite(row.count) || row.count < 5) continue;
+    const cleaned = row.value.trim().toLowerCase();
+    if (!SAFE_DIGEST_HELP_PATH.test(cleaned) || seen.has(cleaned)) continue;
+    seen.add(cleaned);
+    out.push(cleaned);
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+function mapActiveCampaignSlugs(
+  raw: readonly string[] | null | undefined,
+): string[] | null {
+  if (!raw) return null;
+  const slugs = raw
+    .map(safeDigestSlug)
+    .filter((slug): slug is string => slug !== null);
+  return [...new Set(slugs)].slice(0, 10);
+}
+
+function mapBotDigestMarketing(
+  raw: BotDigestRawInput["marketing"],
+): BotDigestMarketing {
+  const truth = raw?.truth;
+  const trialRaw = truth?.trialDays;
+  const trialDays =
+    typeof trialRaw === "number" && Number.isFinite(trialRaw) && trialRaw >= 0
+      ? Math.min(365, Math.floor(trialRaw))
+      : null;
+
+  return {
+    truth: truth
+      ? {
+          subscriptionsEnabled: truth.subscriptionsEnabled === true,
+          trialDays,
+          liveBankSyncPublic: truth.liveBankSyncPublic === true,
+          btcPayPublic: truth.btcPayPublic === true,
+          soloDisplayEn: safePublicPrice(truth.soloDisplayEn),
+          soloDisplayDe: safePublicPrice(truth.soloDisplayDe),
+          familyDisplayEn: safePublicPrice(truth.familyDisplayEn),
+          familyDisplayDe: safePublicPrice(truth.familyDisplayDe),
+          activeCampaignSlugs: mapActiveCampaignSlugs(
+            truth.activeCampaignSlugs,
+          ),
+        }
+      : null,
+    attribution28d: {
+      bySource: mapMarketingAttributionRows(raw?.attribution28d?.bySource),
+      byCampaign: mapMarketingAttributionRows(raw?.attribution28d?.byCampaign),
+    },
+    topHelpSlugs28d: mapTopHelpSlugs(raw?.topHelpPages28d),
+  };
+}
 
 export function mapBotDigest(input: BotDigestRawInput): BotDigestV1 {
   const attentionMap = new Map<
@@ -310,6 +493,9 @@ export function mapBotDigest(input: BotDigestRawInput): BotDigestV1 {
         input.support?.ticketsOldestAt ?? null,
         input.support?.ticketsOpen ?? 0,
       ),
+      contractsPendingReview: knownCount(input.support?.contractsPendingReview),
+      contractsSlaOverdue: knownCount(input.support?.contractsSlaOverdue),
+      contractsRefundDue: knownCount(input.support?.contractsRefundDue),
     },
     ai: {
       requests7d: suppressCount(input.ai?.messages),
@@ -322,6 +508,7 @@ export function mapBotDigest(input: BotDigestRawInput): BotDigestV1 {
       mode: billingModeFromKey(input.billing.stripeKey),
       activeSubs: suppressCount(input.billing.activeSubs),
     },
+    marketing: mapBotDigestMarketing(input.marketing),
   };
 }
 

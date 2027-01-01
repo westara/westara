@@ -227,10 +227,12 @@ describe("seat checks run under a per-household lock inside the transaction", ()
       "tx:select",
       "tx:insert",
     ]);
-    // Outside the transaction: only the two read lookups, no seat count.
+    // Outside the transaction: the two read lookups before the lock, plus the
+    // non-fatal onboarding completion stamp after commit; no seat count.
     expect(ops.filter((op) => op.startsWith("db:"))).toEqual([
       "db:select",
       "db:select",
+      "db:execute",
     ]);
     // 4 members + 1 other pending invite (inv-1 itself excluded).
     expect(assertHouseholdQuota).toHaveBeenCalledWith(
@@ -302,6 +304,99 @@ describe("acceptHouseholdInvite is conditional on acceptedAt IS NULL", () => {
     expect(inserts).toEqual([
       { householdId: "hh-1", userId: "user-b", role: "member" },
     ]);
+  });
+
+  it("succeeds idempotently without duplicating membership when already a member", async () => {
+    results.push(
+      [
+        {
+          id: "inv-1",
+          email: "b@example.com",
+          householdId: "hh-1",
+          invitedBy: "owner",
+          role: "member",
+          acceptedAt: new Date(),
+        },
+      ],
+      [{ role: "member" }], // existing membership found
+      [{ name: "Family" }], // household name lookup
+    );
+    await expect(
+      acceptHouseholdInvite({
+        userId: "user-b",
+        userEmail: "b@example.com",
+        token: "tok",
+      }),
+    ).resolves.toEqual({ householdId: "hh-1", householdName: "Family" });
+    expect(inserts).toHaveLength(0);
+    expect(assertHouseholdQuota).not.toHaveBeenCalled();
+  });
+
+  it("succeeds idempotently when a concurrent tab wins the claim under the lock", async () => {
+    vi.mocked(assertHouseholdQuota).mockResolvedValueOnce(undefined);
+    results.push(
+      [
+        {
+          id: "inv-1",
+          email: "b@example.com",
+          householdId: "hh-1",
+          invitedBy: "owner",
+          role: "member",
+        },
+      ],
+      [], // pre-tx: not a member yet
+      [{ count: 1 }], // tx: members
+      [], // tx: pending invites
+      [], // tx: conditional claim returns 0 rows (concurrent tab won)
+      [{ role: "member" }], // tx: now a member
+      [{ name: "Family" }], // tx: household name
+    );
+    await expect(
+      acceptHouseholdInvite({
+        userId: "user-b",
+        userEmail: "b@example.com",
+        token: "tok",
+      }),
+    ).resolves.toEqual({ householdId: "hh-1", householdName: "Family" });
+    expect(inserts).toHaveLength(0);
+  });
+
+  it("returns INVALID (not EMAIL_MISMATCH) for a wrong-email caller on an expired or accepted invite", async () => {
+    results.push([
+      {
+        id: "inv-expired",
+        email: "b@example.com",
+        householdId: "hh-1",
+        invitedBy: "owner",
+        role: "member",
+        expiresAt: new Date(Date.now() - DAY),
+      },
+    ]);
+    const expiredErr = await acceptHouseholdInvite({
+      userId: "user-other",
+      userEmail: "other@example.com",
+      token: "tok",
+    }).catch((e: unknown) => e);
+    expect(expiredErr).toBeInstanceOf(HouseholdInviteError);
+    expect((expiredErr as HouseholdInviteError).code).toBe("INVALID");
+
+    results.push([
+      {
+        id: "inv-used",
+        email: "b@example.com",
+        householdId: "hh-1",
+        invitedBy: "owner",
+        role: "member",
+        acceptedAt: new Date(),
+      },
+    ]);
+    const usedErr = await acceptHouseholdInvite({
+      userId: "user-other",
+      userEmail: "other@example.com",
+      token: "tok",
+    }).catch((e: unknown) => e);
+    expect(usedErr).toBeInstanceOf(HouseholdInviteError);
+    expect((usedErr as HouseholdInviteError).code).toBe("INVALID");
   });
 });
 

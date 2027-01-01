@@ -33,6 +33,7 @@ import {
   LOGBOOK_FORM_INPUT_CLS,
   LOGBOOK_FORM_SELECT_CLS,
 } from "@/lib/captain/reports/logbook-form-ui-shared";
+import { cn } from "@/lib/utils";
 
 const FIELD = "space-y-2";
 const FIELD_HINT = "captain-type-meta leading-snug text-muted-foreground";
@@ -195,42 +196,78 @@ export function AccountFormIlliquidFields({
     <div className="space-y-5">
       {showCore ? (
         <>
-          <div>
-            <MoneyAmountField
-              id={`${formId}-your-value`}
-              label={copy.form.fields.yourValue}
-              currencyCode={currencyCode}
-              currencySymbol={currencySymbol}
-              labelClassName="captain-field-label"
-              value={values.yourValue}
-              onChange={(value) => onChange({ yourValue: value })}
-              placeholder=""
-              disabled={saving}
-              aria-describedby={`${formId}-your-value-hint`}
-            />
+          <div className="flex flex-col items-center gap-2 pt-1 pb-1">
+            <label
+              htmlFor={`${formId}-your-value`}
+              className="inline-flex cursor-text items-baseline justify-center gap-1.5 border-b border-transparent pb-0.5 transition-colors focus-within:border-[var(--captain-gold)]/55"
+            >
+              <input
+                id={`${formId}-your-value`}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                aria-label={`${copy.form.fields.yourValue} · ${currencyCode}`}
+                aria-describedby={`${formId}-your-value-hint`}
+                value={values.yourValue}
+                placeholder="0,00"
+                disabled={saving}
+                onChange={(event) =>
+                  onChange({ yourValue: event.target.value })
+                }
+                className="w-48 bg-transparent text-center font-mono text-3xl font-semibold tracking-tight text-foreground placeholder:text-placeholder outline-none disabled:opacity-50 sm:text-4xl"
+              />
+              <span
+                aria-hidden
+                className="font-mono text-xl font-medium text-muted-foreground/70 sm:text-2xl"
+              >
+                {currencySymbol}
+              </span>
+            </label>
             <p
               id={`${formId}-your-value-hint`}
-              className="captain-type-meta mt-1.5 leading-snug text-muted-foreground/70"
+              className="rounded-full bg-muted/45 px-3 py-1 text-center text-xs font-medium text-muted-foreground"
             >
+              {copy.form.fields.yourValue} · {currencyCode}
+              {" — "}
               {copy.form.fields.illiquidTypeHint}
             </p>
           </div>
           <label
             htmlFor={`${formId}-include`}
-            className="captain-touch captain-focus-ring flex min-h-11 cursor-pointer items-center gap-3 rounded-md py-2"
+            className="captain-touch flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-xl border border-border/60 bg-card/60 px-3.5 py-2.5 md:rounded-none md:border-x-0 md:border-y md:bg-transparent md:px-0"
           >
-            <input
-              id={`${formId}-include`}
-              type="checkbox"
-              checked={values.includeInTotal}
-              onChange={(event) =>
-                onChange({ includeInTotal: event.target.checked })
-              }
-              disabled={saving}
-              className="size-4 shrink-0 rounded border-border accent-[var(--captain-gold)]"
-            />
-            <span className="text-sm font-medium leading-snug">
+            <span className="text-sm font-medium leading-snug text-foreground">
               {copy.form.fields.includeInTotal}
+            </span>
+            <span className="relative inline-flex shrink-0 items-center">
+              <input
+                id={`${formId}-include`}
+                type="checkbox"
+                role="switch"
+                aria-checked={values.includeInTotal}
+                checked={values.includeInTotal}
+                onChange={(event) =>
+                  onChange({ includeInTotal: event.target.checked })
+                }
+                disabled={saving}
+                className="peer sr-only"
+              />
+              <span
+                aria-hidden
+                className={cn(
+                  "h-6 w-10 rounded-full p-0.5 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--captain-gold)]/50",
+                  values.includeInTotal
+                    ? "bg-[var(--captain-gold)]"
+                    : "bg-muted-foreground/25",
+                )}
+              >
+                <span
+                  className={cn(
+                    "block size-5 rounded-full bg-white shadow-xs transition-transform",
+                    values.includeInTotal ? "translate-x-4" : "translate-x-0",
+                  )}
+                />
+              </span>
             </span>
           </label>
         </>

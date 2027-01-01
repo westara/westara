@@ -155,14 +155,15 @@ describe("account form type picker", () => {
     expect(next.nativeCurrency).toBe("EUR");
   });
 
-  it("applies the Sachwert include default only on the first pick", () => {
+  it("defaults Sachwert include to false on the first pick and preserves user toggle thereafter", () => {
     const born = emptyAccountForm("EUR", "home");
     expect(born.includeInTotal).toBe(false);
     const picked = withAccountFormType(born, "valuable", "EUR", {
       firstIlliquidPick: true,
     });
-    expect(picked.includeInTotal).toBe(true);
-    const changed = withAccountFormType(picked, "home", "EUR");
+    expect(picked.includeInTotal).toBe(false);
+    const userOn = { ...picked, includeInTotal: true };
+    const changed = withAccountFormType(userOn, "home", "EUR");
     expect(changed.includeInTotal).toBe(true);
     const hiddenHome = withAccountFormType(born, "valuable", "EUR");
     expect(hiddenHome.includeInTotal).toBe(false);
@@ -222,12 +223,12 @@ describe("account form type picker", () => {
     expect(changed.valueAsOf).toBe("2019-03-01");
   });
 
-  it("stores land as home and turns include on only for the first land pick", () => {
+  it("stores land as home and defaults include to false on first pick", () => {
     const born = emptyAccountForm("EUR", "home");
     const land = withIlliquidFormPick(born, "land", "EUR", { firstPick: true });
     expect(land.accountType).toBe("home");
     expect(land.siteKind).toBe("land");
-    expect(land.includeInTotal).toBe(true);
+    expect(land.includeInTotal).toBe(false);
     const house = withIlliquidFormPick(born, "home", "EUR", {
       firstPick: true,
     });
@@ -236,7 +237,11 @@ describe("account form type picker", () => {
     const kept = withIlliquidFormPick(house, "land", "EUR");
     expect(kept.includeInTotal).toBe(false);
     expect(kept.siteKind).toBe("land");
-    const back = withIlliquidFormPick(land, "home", "EUR");
+    const back = withIlliquidFormPick(
+      { ...land, includeInTotal: true },
+      "home",
+      "EUR",
+    );
     expect(back.includeInTotal).toBe(true);
     expect(back.siteKind).toBe("");
     expect(back.valueAsOf).toBe(land.valueAsOf);
@@ -288,14 +293,18 @@ describe("account form type picker", () => {
     const misc = withIlliquidFormPick(born, "misc", "EUR", { firstPick: true });
     expect(misc.accountType).toBe("valuable");
     expect(misc.itemKind).toBe("misc");
-    expect(misc.includeInTotal).toBe(true);
+    expect(misc.includeInTotal).toBe(false);
     const metal = withIlliquidFormPick(born, "valuable", "EUR", {
       firstPick: true,
     });
     expect(metal.accountType).toBe("valuable");
     expect(metal.itemKind).toBe("");
-    expect(metal.includeInTotal).toBe(true);
-    const kept = withIlliquidFormPick(metal, "misc", "EUR");
+    expect(metal.includeInTotal).toBe(false);
+    const kept = withIlliquidFormPick(
+      { ...metal, includeInTotal: true },
+      "misc",
+      "EUR",
+    );
     expect(kept.includeInTotal).toBe(true);
     expect(kept.itemKind).toBe("misc");
     expect(kept.valueAsOf).toBe(metal.valueAsOf);

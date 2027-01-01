@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -18,33 +18,29 @@ import {
   BudgetSheetFooter,
   BudgetSheetFooterSplit,
   BudgetSheetHeader,
-  BudgetSheetSecondaryRow,
 } from "@/components/captain/budget/budget-sheet-shell";
 import { BudgetWritableCategoryField } from "@/components/captain/budget/budget-writable-category-field";
 import { CaptainConfirmDialog } from "@/components/captain/captain-confirm-dialog";
+import { CaptainDeleteButton } from "@/components/captain/captain-delete-button";
 import { ContractEvidenceList } from "@/components/captain/contracts/contract-evidence-list";
+import { ContractPaymentAccountMenu } from "@/components/captain/contracts/contract-payment-account-menu";
+import { ContractPriceNote } from "@/components/captain/contracts/contract-price-change";
+import { ContractRhythmNote } from "@/components/captain/contracts/contract-rhythm-note";
 import { LoanObligationLinks } from "@/components/captain/contracts/loan-obligation-links";
 import { moneyCurrencySymbol } from "@/components/captain/money-amount-field";
 import { AmountDisplay } from "@/components/ui/amount-display";
-import { Button } from "@/components/ui/button";
 import { FormattedDate } from "@/components/ui/formatted-amount";
 import { LocaleDateInput } from "@/components/ui/german-date-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { useBudgetCategoryOptions } from "@/hooks/use-budget-category-options";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
 import { useBudgetCustomCategories } from "@/hooks/use-budget-custom-categories";
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
 import { useFormatLocale } from "@/hooks/use-format-locale";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { fetchAccountsSettingsClient } from "@/lib/captain/accounts/accounts-client-shared";
-import { accountOptionLabel } from "@/lib/captain/accounts/accounts-picker-client-shared";
-import type { AccountSettingsRow } from "@/lib/captain/accounts/accounts-settings-shared";
 import { accountsForActualsPicker } from "@/lib/captain/budget/budget-import-label-shared";
 import {
   formatBudgetMoneyInput,
@@ -52,6 +48,11 @@ import {
 } from "@/lib/captain/budget/budget-money-input-shared";
 import { splitContractAmountClient } from "@/lib/captain/contracts/contracts-api-client";
 import { contractBookingAmountGroups } from "@/lib/captain/contracts/contracts-evidence-shared";
+import type {
+  ContractFormerPrice,
+  ContractPriceChange,
+} from "@/lib/captain/contracts/contracts-price-change-shared";
+import type { ContractRhythmFlag } from "@/lib/captain/contracts/contracts-rhythm-shared";
 import {
   accountsForContractLoanPicker,
   CONTRACT_CADENCES,
@@ -89,6 +90,10 @@ type ContractFormDraft = {
 
 type FormProps = {
   row: HouseholdContractRow | null;
+  priceChange?: ContractPriceChange;
+  formerPrice?: ContractFormerPrice;
+  onSeparatePrice?: (change: ContractPriceChange) => Promise<void>;
+  rhythm?: ContractRhythmFlag;
   draft?: ContractFormDraft | null;
   onCancel: () => void;
   onSaved: (
@@ -105,111 +110,6 @@ function statusChoices(current: ContractStatus | null): ContractStatus[] {
     (status) =>
       status === current ||
       canTransitionContractStatus(current, status, "captain"),
-  );
-}
-
-function ContractPaymentAccountMenu({
-  id,
-  label,
-  noneLabel,
-  value,
-  options,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  noneLabel: string;
-  value: string;
-  options: readonly AccountSettingsRow[];
-  onChange: (accountId: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const selected = options.find((account) => account.id === value);
-  const closed = selected ? accountOptionLabel(selected) : noneLabel;
-
-  function choose(accountId: string) {
-    onChange(accountId);
-    setOpen(false);
-  }
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        id={id}
-        type="button"
-        aria-label={label}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        className={cn(
-          SELECT_CLS,
-          "inline-flex items-center justify-between gap-2 text-left",
-        )}
-      >
-        <span className="min-w-0 flex-1 truncate font-medium text-foreground">
-          {closed}
-        </span>
-        <ChevronDown
-          className="size-4 shrink-0 text-muted-foreground/45"
-          aria-hidden
-        />
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        side="bottom"
-        sideOffset={4}
-        className="z-[60] max-h-60 w-[var(--anchor-width)] overflow-y-auto overscroll-y-contain p-1"
-      >
-        <div role="listbox" aria-label={label} className="space-y-0.5">
-          <ContractPaymentAccountOption
-            selected={!value}
-            onSelect={() => choose("")}
-          >
-            {noneLabel}
-          </ContractPaymentAccountOption>
-          {options.map((account) => (
-            <ContractPaymentAccountOption
-              key={account.id}
-              selected={value === account.id}
-              onSelect={() => choose(account.id)}
-            >
-              {accountOptionLabel(account)}
-            </ContractPaymentAccountOption>
-          ))}
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-function ContractPaymentAccountOption({
-  selected,
-  onSelect,
-  children,
-}: {
-  selected: boolean;
-  onSelect: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      role="option"
-      aria-selected={selected}
-      className={cn(
-        "flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground transition-colors",
-        "hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/35",
-        selected && "bg-[var(--captain-gold)]/[0.06]",
-      )}
-      onClick={onSelect}
-    >
-      <span className="min-w-0 flex-1 truncate">{children}</span>
-      {selected ? (
-        <Check
-          className="size-3.5 shrink-0 text-[var(--captain-gold)]"
-          aria-hidden
-        />
-      ) : null}
-    </button>
   );
 }
 
@@ -244,6 +144,10 @@ function ContractFormField({
 
 function BudgetContractsFormFields({
   row,
+  priceChange,
+  formerPrice,
+  onSeparatePrice,
+  rhythm,
   draft = null,
   onCancel,
   onSaved,
@@ -347,6 +251,7 @@ function BudgetContractsFormFields({
   });
   const statuses = statusChoices(row?.status ?? null);
   const formatLocale = useFormatLocale();
+  const isMobile = useIsMobile();
   const newestBooking = useMemo(
     () => newestEvidenceBooking(row?.evidenceBookings ?? []),
     [row?.evidenceBookings],
@@ -494,10 +399,13 @@ function BudgetContractsFormFields({
 
   async function saveContract(options?: {
     keepOpen?: boolean;
+    /** One field set by a note, on top of what the form holds. */
+    patch?: HouseholdContractPatchInput;
   }): Promise<string | null> {
     if (busy) return null;
-    const input = readInput();
-    if (!input) return null;
+    const read = readInput();
+    if (!read) return null;
+    const input = { ...read, ...options?.patch, displayName: read.displayName };
     setBusy(true);
     try {
       if (input.category) {
@@ -513,6 +421,16 @@ function BudgetContractsFormFields({
     try {
       const saved = await onSaved(input, options);
       return saved?.id ?? row?.id ?? null;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function separatePrice(change: ContractPriceChange) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await onSeparatePrice?.(change);
     } finally {
       setBusy(false);
     }
@@ -588,168 +506,223 @@ function BudgetContractsFormFields({
       <form
         id={formId}
         autoComplete="off"
-        className="budget-sheet-form budget-form-body flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain px-6 py-4 md:px-7 md:py-5"
+        className="budget-sheet-form budget-form-body flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain px-4 py-4 md:px-6 md:py-5"
         onSubmit={handleSubmit}
       >
-        {/* What you decide, in order: who, how much, where it belongs, then how it runs. */}
-        <div className="budget-form-stack space-y-5">
-          <ContractFormField
-            id={nameId}
-            label={t("nameLabel")}
-            hint={t("nameHint")}
-          >
-            <Input
-              id={nameId}
-              name="displayName"
-              data-testid="contract-name"
-              className="budget-form-input h-12 w-full px-3 py-0 text-base"
-              value={displayName}
-              onChange={(event) => setDisplayName(event.target.value)}
-              placeholder={t("namePlaceholder")}
-              autoFocus={row == null}
-              autoComplete="off"
-              spellCheck={false}
-              enterKeyHint="next"
-            />
-          </ContractFormField>
-
-          <div
-            className={
-              cadence === "irregular" ? "grid gap-3 sm:grid-cols-2" : undefined
-            }
-          >
-            <div className="grid gap-1.5">
-              <BudgetMoneyAmountField
+        {/* North Star: Hero Amount at top + Grouped Hairline Card (Phone) / Edge-to-Edge Hairline Rows (Desktop). */}
+        <div className="budget-form-stack space-y-4">
+          <div className="flex flex-col items-center gap-1.5 pt-1 pb-0.5">
+            <span className="rounded-full bg-muted/60 px-3 py-0.5 text-xs font-medium text-muted-foreground">
+              {t(`cadences.${cadence}`)}
+              {row ? ` · ${t(`statuses.${status}`)}` : ""}
+            </span>
+            <label
+              htmlFor={`${formId}-amount`}
+              className="inline-flex cursor-text items-baseline justify-center gap-1.5 border-b border-transparent pb-0.5 transition-colors focus-within:border-[var(--captain-gold)]/55"
+            >
+              <input
                 id={`${formId}-amount`}
                 name="lastAmount"
-                label={t("lastAmount")}
-                currencyCode={currencyCode}
-                currencySymbol={currencySymbol}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                aria-label={t("lastAmount")}
                 value={lastAmount}
-                onChange={setLastAmount}
-                format="money"
+                placeholder="0,00"
+                onChange={(event) => setLastAmount(event.target.value)}
+                className="w-44 bg-transparent text-center font-mono text-3xl font-semibold tracking-tight text-foreground placeholder:text-placeholder outline-none sm:text-4xl"
               />
-              {newestBooking ? (
-                <p className="budget-form-field__meta flex flex-wrap items-baseline gap-x-1.5">
-                  <span>{t("newestBooking")}</span>
-                  <FormattedDate
-                    text={formatDate(newestBooking.date, formatLocale)}
-                  />
-                  <AmountDisplay
-                    value={Math.abs(newestBooking.amount)}
-                    currency={currencyCode}
-                    size="md"
-                    signed={false}
-                  />
-                </p>
-              ) : null}
-            </div>
-            {cadence === "irregular" ? (
-              <BudgetMoneyAmountField
-                id={`${formId}-equiv`}
-                name="monthlyEquivalent"
-                label={t("monthlyEquivalent")}
-                currencyCode={currencyCode}
-                currencySymbol={currencySymbol}
-                value={monthlyEquivalent}
-                onChange={setMonthlyEquivalent}
-                format="money"
-              />
+              <span
+                aria-hidden
+                className="font-mono text-xl font-medium text-muted-foreground/70 sm:text-2xl"
+              >
+                {currencySymbol}
+              </span>
+            </label>
+            {newestBooking ? (
+              <p className="budget-form-field__meta flex flex-wrap items-baseline justify-center gap-x-1.5">
+                <span>{t("newestBooking")}</span>
+                <FormattedDate
+                  text={formatDate(newestBooking.date, formatLocale)}
+                />
+                <AmountDisplay
+                  value={Math.abs(newestBooking.amount)}
+                  currency={currencyCode}
+                  size="md"
+                  signed={false}
+                />
+              </p>
             ) : null}
+            <ContractPriceNote
+              change={priceChange}
+              former={formerPrice}
+              currency={currencyCode}
+              busy={busy}
+              onUpdate={(newPrice) =>
+                void saveContract({ patch: { lastAmount: newPrice } })
+              }
+              onSeparate={
+                priceChange && onSeparatePrice
+                  ? () => void separatePrice(priceChange)
+                  : undefined
+              }
+            />
           </div>
 
-          <ContractFormField id={categoryId} label={t("category")}>
-            <BudgetWritableCategoryField
-              id={categoryId}
-              ariaLabel={t("category")}
-              className={SELECT_CLS}
-              category={category}
-              onCategoryChange={(next) => {
-                dropLinkedLoanIfLeaving(next);
-                setCategory(next);
-              }}
-              options={contractCategoryOptions}
-              copy={budgetCopy}
-              flow="expense"
-              emptyOption={{ value: "", label: t("categoryNone") }}
-            />
-          </ContractFormField>
-
-          {showLinkedLoan ? (
-            <LoanObligationLinks
-              anchor={{
-                kind: "contract",
-                id: row?.id ?? null,
-                name: displayName,
-                loanAccountId: resolvedLoanId || null,
-                amount: parseBudgetMoneyInput(lastAmount),
-              }}
-              onLoanAccountIdChange={(id) => {
-                setLinkedLoanAccountId(id ?? "");
-                if (
-                  paymentAccountId &&
-                  cashAccounts.length > 0 &&
-                  !cashIdSet.has(paymentAccountId)
-                ) {
-                  setPaymentAccountId("");
-                }
-              }}
-              onPersistContract={() => saveContract({ keepOpen: true })}
-            />
-          ) : null}
-
-          <div className={row ? "grid gap-3 sm:grid-cols-2" : undefined}>
-            <ContractFormField id={cadenceId} label={t("cadence")}>
-              <select
-                id={cadenceId}
-                name="cadence"
-                className={SELECT_CLS}
-                value={cadence}
-                onChange={(event) =>
-                  setCadence(
-                    event.target.value as (typeof CONTRACT_CADENCES)[number],
-                  )
-                }
+          <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/70 md:rounded-none md:border-x-0 md:border-t md:border-b-0 md:bg-transparent">
+            <div className="px-4 py-2.5 md:px-0 md:py-3">
+              <ContractFormField
+                id={nameId}
+                label={t("nameLabel")}
+                hint={t("nameHint")}
               >
-                {CONTRACT_CADENCES.map((item) => (
-                  <option key={item} value={item}>
-                    {t(`cadences.${item}`)}
-                  </option>
-                ))}
-              </select>
-            </ContractFormField>
+                <Input
+                  id={nameId}
+                  name="displayName"
+                  data-testid="contract-name"
+                  className="budget-form-input h-11 w-full px-3 py-0 text-base"
+                  value={displayName}
+                  onChange={(event) => setDisplayName(event.target.value)}
+                  placeholder={t("namePlaceholder")}
+                  autoFocus={!isMobile && row == null}
+                  autoComplete="off"
+                  spellCheck={false}
+                  enterKeyHint="next"
+                />
+              </ContractFormField>
+            </div>
 
-            {row ? (
-              <ContractFormField id={statusId} label={t("status")}>
-                <select
-                  id={statusId}
-                  name="status"
+            {cadence === "irregular" ? (
+              <div className="px-4 py-2.5 md:px-0 md:py-3">
+                <BudgetMoneyAmountField
+                  id={`${formId}-equiv`}
+                  name="monthlyEquivalent"
+                  label={t("monthlyEquivalent")}
+                  currencyCode={currencyCode}
+                  currencySymbol={currencySymbol}
+                  value={monthlyEquivalent}
+                  onChange={setMonthlyEquivalent}
+                  format="money"
+                />
+              </div>
+            ) : null}
+
+            <div className="px-4 py-2.5 md:px-0 md:py-3">
+              <ContractFormField id={categoryId} label={t("category")}>
+                <BudgetWritableCategoryField
+                  id={categoryId}
+                  ariaLabel={t("category")}
                   className={SELECT_CLS}
-                  value={status}
+                  category={category}
+                  onCategoryChange={(next) => {
+                    dropLinkedLoanIfLeaving(next);
+                    setCategory(next);
+                  }}
+                  options={contractCategoryOptions}
+                  copy={budgetCopy}
+                  flow="expense"
+                  emptyOption={{ value: "", label: t("categoryNone") }}
+                />
+              </ContractFormField>
+            </div>
+
+            {showLinkedLoan ? (
+              <div className="px-4 py-2.5 md:px-0 md:py-3">
+                <LoanObligationLinks
+                  anchor={{
+                    kind: "contract",
+                    id: row?.id ?? null,
+                    name: displayName,
+                    loanAccountId: resolvedLoanId || null,
+                    amount: parseBudgetMoneyInput(lastAmount),
+                  }}
+                  onLoanAccountIdChange={(id) => {
+                    setLinkedLoanAccountId(id ?? "");
+                    if (
+                      paymentAccountId &&
+                      cashAccounts.length > 0 &&
+                      !cashIdSet.has(paymentAccountId)
+                    ) {
+                      setPaymentAccountId("");
+                    }
+                  }}
+                  onPersistContract={() => saveContract({ keepOpen: true })}
+                />
+              </div>
+            ) : null}
+
+            <div
+              className={cn(
+                "px-4 py-2.5 md:px-0 md:py-3",
+                row && "grid gap-3 sm:grid-cols-2",
+              )}
+            >
+              <ContractFormField id={cadenceId} label={t("cadence")}>
+                <select
+                  id={cadenceId}
+                  name="cadence"
+                  className={SELECT_CLS}
+                  value={cadence}
                   onChange={(event) =>
-                    setStatus(event.target.value as ContractStatus)
+                    setCadence(
+                      event.target.value as (typeof CONTRACT_CADENCES)[number],
+                    )
                   }
                 >
-                  {statuses.map((item) => (
+                  {CONTRACT_CADENCES.map((item) => (
                     <option key={item} value={item}>
-                      {t(`statuses.${item}`)}
+                      {t(`cadences.${item}`)}
                     </option>
                   ))}
                 </select>
               </ContractFormField>
-            ) : null}
-          </div>
 
-          <ContractFormField id={accountId} label={t("paymentAccount")}>
-            <ContractPaymentAccountMenu
-              id={accountId}
-              label={t("paymentAccount")}
-              noneLabel={t("paymentAccountNone")}
-              value={paymentForSave}
-              options={paymentChoices}
-              onChange={setPaymentAccountId}
-            />
-          </ContractFormField>
+              {row ? (
+                <ContractFormField id={statusId} label={t("status")}>
+                  <select
+                    id={statusId}
+                    name="status"
+                    className={SELECT_CLS}
+                    value={status}
+                    onChange={(event) =>
+                      setStatus(event.target.value as ContractStatus)
+                    }
+                  >
+                    {statuses.map((item) => (
+                      <option key={item} value={item}>
+                        {t(`statuses.${item}`)}
+                      </option>
+                    ))}
+                  </select>
+                </ContractFormField>
+              ) : null}
+            </div>
+
+            {row && rhythm ? (
+              <div className="px-4 py-2.5 md:px-0 md:py-3">
+                <ContractRhythmNote
+                  flag={rhythm}
+                  cadence={row.cadence}
+                  busy={busy}
+                  onSet={(patch) => void saveContract({ patch })}
+                />
+              </div>
+            ) : null}
+
+            <div className="px-4 py-2.5 md:px-0 md:py-3">
+              <ContractFormField id={accountId} label={t("paymentAccount")}>
+                <ContractPaymentAccountMenu
+                  id={accountId}
+                  className={SELECT_CLS}
+                  label={t("paymentAccount")}
+                  noneLabel={t("paymentAccountNone")}
+                  value={paymentForSave}
+                  options={paymentChoices}
+                  onChange={setPaymentAccountId}
+                />
+              </ContractFormField>
+            </div>
+          </div>
 
           <details
             className="budget-form-advanced captain-disclosure group"
@@ -895,18 +868,12 @@ function BudgetContractsFormFields({
 
       <BudgetSheetFooter>
         {onDeleted ? (
-          <BudgetSheetSecondaryRow className="grid-cols-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="captain-touch h-11 justify-start px-0 text-[var(--captain-crimson)] hover:bg-transparent hover:text-[var(--captain-crimson)] sm:h-9"
-              disabled={busy}
-              onClick={() => setDeleteOpen(true)}
-            >
-              {t("deleteContract")}
-            </Button>
-          </BudgetSheetSecondaryRow>
+          <CaptainDeleteButton
+            disabled={busy}
+            onClick={() => setDeleteOpen(true)}
+          >
+            {t("deleteContract")}
+          </CaptainDeleteButton>
         ) : null}
         <BudgetSheetFooterSplit
           cancelLabel={t("cancel")}
@@ -938,21 +905,13 @@ function BudgetContractsFormFields({
 
 export function BudgetContractsFormSheet({
   open,
-  row,
-  draft = null,
   onOpenChange,
-  onSaved,
-  onDeleted,
-  onSplitAmount,
-}: {
+  ...fields
+}: Omit<FormProps, "onCancel"> & {
   open: boolean;
-  row: HouseholdContractRow | null;
-  draft?: ContractFormDraft | null;
   onOpenChange: (open: boolean) => void;
-  onSaved: FormProps["onSaved"];
-  onDeleted?: FormProps["onDeleted"];
-  onSplitAmount?: FormProps["onSplitAmount"];
 }) {
+  const { row, draft } = fields;
   return (
     <BudgetSheet open={open} onOpenChange={onOpenChange} dismiss="drag">
       {open ? (
@@ -960,12 +919,8 @@ export function BudgetContractsFormSheet({
           key={
             row?.id ?? draft?.linkedLoanAccountId ?? draft?.displayName ?? "new"
           }
-          row={row}
-          draft={draft}
+          {...fields}
           onCancel={() => onOpenChange(false)}
-          onSaved={onSaved}
-          onDeleted={onDeleted}
-          onSplitAmount={onSplitAmount}
         />
       ) : null}
     </BudgetSheet>

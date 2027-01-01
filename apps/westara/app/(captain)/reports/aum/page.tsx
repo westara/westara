@@ -9,7 +9,6 @@ import {
   getCaptainPlanEyebrowLabel,
 } from "@/lib/captain/core/page-plan-eyebrow";
 import { getCaptainProfile } from "@/lib/captain/profile";
-import { resolveCaptainDisplayName } from "@/lib/captain/profile/user-display";
 import {
   getLivePortfolioSnapshot,
   getYearEndAumReport,
@@ -56,11 +55,6 @@ export default async function YearEndAumReportPage({
     getCaptainPlanEyebrowLabel(userId),
   ]);
 
-  const captainName = resolveCaptainDisplayName({
-    displayName: session.user?.name,
-    email: session.user?.email ?? "",
-  });
-
   return (
     <ReportsExportHost
       eyebrow={applyPlanLabelToFamilyEyebrow(t("eyebrow"), planLabel)}
@@ -77,7 +71,6 @@ export default async function YearEndAumReportPage({
         chartSeries={chartSeries}
         liveSnapshot={liveSnapshot}
         snapshotYear={snapshotYear}
-        captainName={captainName}
         baseCurrency={profile.baseCurrency}
       />
     </ReportsExportHost>

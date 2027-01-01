@@ -14,7 +14,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-
+import { CaptainNavGlyph } from "@/components/captain/captain-nav-glyph";
 import { useBridgeHomeHref } from "@/hooks/use-bridge-home-href";
 import { useCaptainNav } from "@/hooks/use-captain-nav";
 import { captainHapticTap } from "@/lib/captain/core/haptic-shared";
@@ -48,7 +48,6 @@ export function CaptainMobileNav() {
       >
         {captainMobileNav.map((item) => {
           const active = isCaptainNavActive(pathname, item);
-          const Icon = item.icon;
           return (
             <li key={item.href} className="min-h-0">
               <Link
@@ -64,13 +63,14 @@ export function CaptainMobileNav() {
                   active && "captain-mobile-nav__item--active",
                 )}
               >
-                <Icon
+                <CaptainNavGlyph
+                  icon={item.icon}
+                  active={active}
                   className={cn(
                     "captain-mobile-nav__icon size-6 shrink-0",
                     // Gold on the glyph — WebKit currentColor from <a> can paint black.
                     active && "text-[var(--captain-gold)]",
                   )}
-                  aria-hidden
                 />
                 <span className="captain-mobile-nav__label max-w-full truncate px-0.5">
                   {item.label}

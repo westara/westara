@@ -2,7 +2,13 @@
 
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { type CSSProperties, type ReactNode, useState } from "react";
+import { useTranslations } from "next-intl";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { AccountTypeMark } from "@/components/captain/accounts/account-type-mark";
 import {
@@ -15,6 +21,7 @@ import { useBridgeDisplayedWealth } from "@/components/captain/bridge/bridge-dis
 import { FinancingLoanSheet } from "@/components/captain/bridge/bridge-financing-loan-sheet";
 import { IlliquidLoanSheet } from "@/components/captain/bridge/bridge-illiquid-loan-sheet";
 import { BridgePrivacyDots } from "@/components/captain/bridge/bridge-privacy-figure";
+import { CaptainInfoTip } from "@/components/captain/captain-info-tip";
 import { FormattedAmount } from "@/components/ui/formatted-amount";
 import {
   Popover,
@@ -30,6 +37,7 @@ import { useBridgeCopy } from "@/hooks/use-bridge-copy";
 import { useBridgeWealthAmountsHidden } from "@/hooks/use-bridge-wealth-privacy";
 import { useCanHover } from "@/hooks/use-can-hover";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
+import { useAmountHiddenLabel } from "@/hooks/use-uebersicht-copy";
 import { accountSaldoToneClass } from "@/lib/captain/accounts/account-saldo-tone-shared";
 import { accountsSliceHref } from "@/lib/captain/accounts/accounts-slice-shared";
 import {
@@ -40,6 +48,13 @@ import {
   bridgeAccountCardNeedsDenseRows,
   shiftBridgeAccountCardToTotal,
 } from "@/lib/captain/bridge/bridge-account-card-shared";
+import {
+  accountRowMatchesHighlight,
+  highlightTargetForAccountRow,
+  readBridgeHighlightTarget,
+  subscribeBridgeHighlightTarget,
+  writeBridgeHighlightTarget,
+} from "@/lib/captain/bridge/bridge-highlight-shared";
 import type { IlliquidLoanTip } from "@/lib/captain/bridge/bridge-illiquid-loan-tip-shared";
 import type { StandaloneLoanTip } from "@/lib/captain/bridge/bridge-standalone-loan-tip-shared";
 import { formatPercentPoints } from "@/lib/captain/core/formatters";
@@ -48,15 +63,15 @@ import { withHouseholdPersonQuery } from "@/lib/household/ledger-scope-shared";
 import { cn } from "@/lib/utils";
 
 /**
- * One tint per card section. Washed into the card so the bar stays quiet
- * in light and dark; gold and crimson stay scarce.
+ * One tint per card section. Investments anchors warm gold; cash stays
+ * calm slate-teal so the bar reads clearly in both light and dark modes.
  */
 const SECTION_MIX_COLOR: Record<BridgeAccountCardGroupId, string> = {
-  cash: "color-mix(in srgb, var(--captain-gold) 34%, var(--card))",
-  investments: "color-mix(in srgb, var(--muted-foreground) 32%, var(--card))",
-  illiquid: "color-mix(in srgb, var(--muted-foreground) 22%, var(--card))",
-  receivables: "color-mix(in srgb, #a8a29e 28%, var(--card))",
-  obligations: "color-mix(in srgb, var(--captain-crimson) 24%, var(--card))",
+  cash: "color-mix(in srgb, var(--captain-alloc-cash) 38%, var(--muted-foreground))",
+  investments: "color-mix(in srgb, var(--captain-gold) 72%, var(--card))",
+  illiquid: "color-mix(in srgb, var(--muted-foreground) 34%, var(--card))",
+  receivables: "color-mix(in srgb, #a8a29e 34%, var(--card))",
+  obligations: "color-mix(in srgb, var(--captain-crimson) 32%, var(--card))",
 };
 
 type BridgeAccountCardProps = {
@@ -76,6 +91,8 @@ type BridgeAccountCardProps = {
     walletsOnly: boolean;
     comingEnabled: boolean;
   } | null;
+  /** A watch-only wallet is in the Bitcoin row: its ⓘ says where it comes from. */
+  bitcoinWatchOnly?: boolean;
 };
 
 function AccountCardRowBody({
@@ -88,6 +105,7 @@ function AccountCardRowBody({
   loanAria,
   amountsHidden,
   announcedByHitLink = false,
+  help = null,
 }: {
   row: BridgeAccountCardRow;
   /** Null on Sachwerte, which are type totals without an account count. */
@@ -101,8 +119,48 @@ function AccountCardRowBody({
   amountsHidden: boolean;
   /** The row link already names the amount. Hide the visible duplicate. */
   announcedByHitLink?: boolean;
+  /** An ⓘ after the name. Only on a row whose link lies beside the body. */
+  help?: ReactNode;
 }) {
   const countMark = count != null && count > 1 ? count : null;
+  const name = (
+    <span
+      className={cn(
+        "bridge-account-card__name",
+        disclose && "bridge-account-card__loan-mark",
+      )}
+      aria-hidden={announcedByHitLink || undefined}
+    >
+      {disclose ? (
+        <>
+          <span>
+            {row.label}
+            {loanAria ? <span className="sr-only">, {loanAria}</span> : null}
+          </span>
+          <ChevronRight
+            className="bridge-account-card__loan-chevron"
+            aria-hidden
+          />
+        </>
+      ) : (
+        <span className="bridge-account-card__name-text">{row.label}</span>
+      )}
+      {countMark != null && countLabel ? (
+        <Tooltip>
+          <TooltipTrigger
+            render={<span />}
+            className="bridge-account-card__count"
+            aria-hidden
+          >
+            {countMark}
+          </TooltipTrigger>
+          <TooltipContent variant="label" side="top" sideOffset={6}>
+            {countLabel}
+          </TooltipContent>
+        </Tooltip>
+      ) : null}
+    </span>
+  );
   return (
     <>
       <AccountTypeMark
@@ -112,44 +170,14 @@ function AccountCardRowBody({
         card={row.id === "card"}
       />
       <span className="bridge-account-card__identity">
-        <span
-          className={cn(
-            "bridge-account-card__name",
-            disclose && "bridge-account-card__loan-mark",
-          )}
-          aria-hidden={announcedByHitLink || undefined}
-        >
-          {disclose ? (
-            <>
-              <span>
-                {row.label}
-                {loanAria ? (
-                  <span className="sr-only">, {loanAria}</span>
-                ) : null}
-              </span>
-              <ChevronRight
-                className="bridge-account-card__loan-chevron"
-                aria-hidden
-              />
-            </>
-          ) : (
-            <span className="bridge-account-card__name-text">{row.label}</span>
-          )}
-          {countMark != null && countLabel ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={<span />}
-                className="bridge-account-card__count"
-                aria-hidden
-              >
-                {countMark}
-              </TooltipTrigger>
-              <TooltipContent variant="label" side="top" sideOffset={6}>
-                {countLabel}
-              </TooltipContent>
-            </Tooltip>
-          ) : null}
-        </span>
+        {help ? (
+          <span className="bridge-account-card__name-line">
+            {name}
+            {help}
+          </span>
+        ) : (
+          name
+        )}
         {sub ??
           (countLabel ? (
             <span className="bridge-account-card__sub">{countLabel}</span>
@@ -266,8 +294,11 @@ export function BridgeAccountCard({
   financingTip = null,
   person = null,
   cashRow = null,
+  bitcoinWatchOnly = false,
 }: BridgeAccountCardProps) {
   const copy = useBridgeCopy();
+  const tNotices = useTranslations("notices");
+  const amountHiddenLabel = useAmountHiddenLabel();
   const [amountsHidden] = useBridgeWealthAmountsHidden();
   const canHover = useCanHover();
   const { money, formatLocale } = useFormatBaseMoney();
@@ -276,6 +307,11 @@ export function BridgeAccountCard({
     null,
   );
   const [financingOpen, setFinancingOpen] = useState(false);
+  const highlightTarget = useSyncExternalStore(
+    subscribeBridgeHighlightTarget,
+    readBridgeHighlightTarget,
+    () => null,
+  );
   const shown =
     displayed == null ? model : shiftBridgeAccountCardToTotal(model, displayed);
   const countLabel = (count: number) =>
@@ -471,6 +507,33 @@ export function BridgeAccountCard({
                 const cashLine = row.id === "cashOnHand" && cashRow != null;
                 const opensAccounts =
                   !cashLine && tip == null && !financing && !row.remainder;
+                const helped =
+                  opensAccounts && bitcoinWatchOnly && row.id === "bitcoin";
+                const rowTarget = highlightTargetForAccountRow(row.id);
+                const rowCrossActive = accountRowMatchesHighlight(
+                  row.id,
+                  highlightTarget,
+                );
+                const rowMinor =
+                  Math.abs(shown.net) > 0 &&
+                  Math.abs(row.value) / Math.abs(shown.net) < 0.01;
+                const hoverHandlers = rowTarget
+                  ? {
+                      onPointerEnter: () =>
+                        writeBridgeHighlightTarget(rowTarget),
+                      onPointerLeave: () => {
+                        if (readBridgeHighlightTarget() === rowTarget) {
+                          writeBridgeHighlightTarget(null);
+                        }
+                      },
+                      onFocus: () => writeBridgeHighlightTarget(rowTarget),
+                      onBlur: () => {
+                        if (readBridgeHighlightTarget() === rowTarget) {
+                          writeBridgeHighlightTarget(null);
+                        }
+                      },
+                    }
+                  : undefined;
                 const body = (
                   <AccountCardRowBody
                     row={row}
@@ -497,14 +560,55 @@ export function BridgeAccountCard({
                           : null
                     }
                     amountsHidden={amountsHidden}
-                    announcedByHitLink={cashLine}
+                    announcedByHitLink={cashLine || helped}
+                    help={
+                      helped ? (
+                        <CaptainInfoTip
+                          text={tNotices("btc.sentence")}
+                          ariaLabel={tNotices("btc.title")}
+                          className="bridge-account-card__help"
+                        />
+                      ) : null
+                    }
                   />
                 );
                 if (cashLine) {
                   return (
-                    <BridgeCashKontoRow key={row.id} rowValue={row.value}>
+                    <BridgeCashKontoRow
+                      key={row.id}
+                      rowValue={row.value}
+                      minor={rowMinor}
+                      crossActive={rowCrossActive}
+                      onPointerEnter={hoverHandlers?.onPointerEnter}
+                      onPointerLeave={hoverHandlers?.onPointerLeave}
+                      onFocus={hoverHandlers?.onFocus}
+                      onBlur={hoverHandlers?.onBlur}
+                    >
                       {body}
                     </BridgeCashKontoRow>
+                  );
+                }
+                if (helped) {
+                  return (
+                    <li
+                      key={row.id}
+                      className="bridge-account-card__row bridge-account-card__row--help"
+                      data-minor={rowMinor ? "1" : undefined}
+                      data-cross-active={rowCrossActive ? "1" : undefined}
+                      {...hoverHandlers}
+                    >
+                      <Link
+                        href={accountsSliceHref(row.id, person)}
+                        className="bridge-account-card__help-hit captain-focus-ring"
+                        aria-label={`${row.label}, ${countLabel(row.count)}, ${
+                          amountsHidden ? amountHiddenLabel : money(row.value)
+                        }`}
+                        data-account-slice={row.id}
+                      />
+                      <div className="bridge-account-card__help-grid">
+                        {body}
+                      </div>
+                    </li>
                   );
                 }
                 if (opensAccounts) {
@@ -512,6 +616,9 @@ export function BridgeAccountCard({
                     <li
                       key={row.id}
                       className="bridge-account-card__row bridge-account-card__row--link"
+                      data-minor={rowMinor ? "1" : undefined}
+                      data-cross-active={rowCrossActive ? "1" : undefined}
+                      {...hoverHandlers}
                     >
                       <Link
                         href={accountsSliceHref(row.id, person)}

@@ -62,6 +62,13 @@ async function signInCaptainViaUi(page: Page): Promise<void> {
 
   const email = page.locator("#signin-email");
   const password = page.locator("#signin-password");
+  await page
+    .locator('#signin-email, [data-testid="login-use-password"]')
+    .first()
+    .waitFor({ state: "visible", timeout: 10_000 });
+  if (!(await email.isVisible())) {
+    await page.getByTestId("login-use-password").click();
+  }
   await email.waitFor({ state: "visible", timeout: 10_000 });
   await fillControlledInput(email, E2E_CAPTAIN_EMAIL);
   await fillControlledInput(password, E2E_CAPTAIN_PASSWORD);

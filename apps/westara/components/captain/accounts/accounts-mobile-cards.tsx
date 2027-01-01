@@ -16,6 +16,7 @@ import { FormattedNumericText } from "@/components/ui/formatted-amount";
 import { useAccountDisplayName } from "@/hooks/use-account-display-name";
 import { useAccountsCopy } from "@/hooks/use-accounts-copy";
 import { useFormatLocale } from "@/hooks/use-format-locale";
+import { useStatementGapCopy } from "@/hooks/use-statement-gap-copy";
 import { accountListNativeCurrencyCue } from "@/lib/captain/accounts/account-currency-shared";
 import {
   accountListTitleName,
@@ -88,6 +89,7 @@ export function AccountsMobileCards({
   onOpenLinkedLoan,
 }: AccountsMobileCardsProps) {
   const copy = useAccountsCopy();
+  const gapCopy = useStatementGapCopy();
   const formatLocale = useFormatLocale();
   const mixedSources = accountsListHasMixedSources(rows);
   const loans = useMemo(
@@ -132,16 +134,10 @@ export function AccountsMobileCards({
   function statementGapLine(row: AccountSettingsRow): string | null {
     const statement = statementByAccountId[row.id];
     if (!statement) return null;
-    return buildAccountStatementGapLine(
-      statement,
-      formatLocale,
-      copy.table.statementGapLine,
-      undefined,
-      {
-        asOfDate: row.cashOpeningAsOf,
-        updatedAt: row.cashOpeningUpdatedAt,
-      },
-    );
+    return buildAccountStatementGapLine(statement, formatLocale, gapCopy, {
+      asOfDate: row.cashOpeningAsOf,
+      updatedAt: row.cashOpeningUpdatedAt,
+    });
   }
 
   if (ownerGroups) {
@@ -416,6 +412,7 @@ function AccountMobileCard({
   drag,
 }: AccountMobileCardProps) {
   const copy = useAccountsCopy();
+  const gapCopy = useStatementGapCopy();
   const accountDisplayName = useAccountDisplayName();
   const land = row.illiquidMeta?.siteKind === "land";
   const misc = row.illiquidMeta?.itemKind === "misc";
@@ -569,8 +566,8 @@ function AccountMobileCard({
           ) : null}
           {illiquidLayout || !gapLine ? null : (
             <p
-              className="col-span-2 col-start-2 captain-type-meta mt-1 text-amber-700/90 dark:text-amber-400/90"
-              title={copy.table.statementGapHint}
+              className="col-span-2 col-start-2 captain-type-meta mt-1 text-amber-700 dark:text-amber-400"
+              title={gapCopy.hint}
             >
               {gapLine}
             </p>

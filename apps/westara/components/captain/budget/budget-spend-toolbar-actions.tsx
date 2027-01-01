@@ -11,6 +11,10 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { CaptainGhostOverflowButton } from "@/components/captain/captain-ghost-overflow-button";
+import {
+  PdfMenuItem,
+  useRestoreFocusAfterBusy,
+} from "@/components/captain/reports/pdf-menu-item";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -98,6 +102,8 @@ export function BudgetSpendToolbarActions({
   onBankAisSynced,
   openBankingConfigured = false,
 }: BudgetSpendToolbarActionsProps) {
+  const pdfTriggerRef =
+    useRestoreFocusAfterBusy<HTMLButtonElement>(exportingPdf);
   const budgetCopy = useBudgetCopy();
   const bankCopy = useBankAisCopy();
   const { toastCaptainError } = useCaptainErrorToast();
@@ -220,6 +226,7 @@ export function BudgetSpendToolbarActions({
           type="button"
           aria-label={spend.actionsMenuAria}
           data-testid="budget-spend-options-menu"
+          ref={pdfTriggerRef}
           disabled={exportingPdf}
           render={
             <CaptainGhostOverflowButton
@@ -307,17 +314,13 @@ export function BudgetSpendToolbarActions({
             <span className="min-w-0 flex-1 text-left">{spend.exportCsv}</span>
           </DropdownMenuItem>
           {onExportPdf ? (
-            <DropdownMenuItem
-              disabled={!exportPdfEnabled || exportingPdf}
-              onClick={onExportPdf}
-              data-testid="budget-spend-export-pdf"
-              className="gap-2"
-            >
-              <FileText className="size-3.5 shrink-0 opacity-70" aria-hidden />
-              <span className="min-w-0 flex-1 text-left">
-                {exportingPdf ? spend.exportPdfPreparing : spend.exportPdf}
-              </span>
-            </DropdownMenuItem>
+            <PdfMenuItem
+              onExport={onExportPdf}
+              busy={exportingPdf}
+              disabled={!exportPdfEnabled}
+              label={spend.exportPdf}
+              testId="budget-spend-export-pdf"
+            />
           ) : null}
           {showBank ? (
             <>

@@ -1,14 +1,18 @@
 import "server-only";
 
 import { eq, sql } from "drizzle-orm";
-
+import { assertPasswordNotBreached } from "@/lib/auth/breached-password";
+import type { RecentPersonProof } from "@/lib/auth/passkey-step-up";
 import {
   hashPassword,
   isPasswordStrongEnough,
   verifyPasswordSafe,
 } from "@/lib/auth/password";
 import { invalidateUserTokenVersionCache } from "@/lib/auth/token-version";
-import { deleteOutstandingVerificationTokens } from "@/lib/auth/verification-token-cleanup";
+import {
+  deleteOpenEmailChange,
+  deleteOutstandingVerificationTokens,
+} from "@/lib/auth/verification-token-cleanup";
 import { withServiceDb, withServiceDbTransaction } from "@/lib/db";
 import { users } from "@/lib/db/auth-schema";
 
@@ -52,29 +56,34 @@ export async function changeCaptainPassword(
     throw new Error("INVALID_CURRENT_PASSWORD");
   }
 
+  await assertPasswordNotBreached(newPassword);
+
   const passwordHash = await hashPassword(newPassword);
   await commitPasswordHash(userId, user.email, passwordHash);
 }
 
 /**
- * First-time set, or replace when the caller already proved a fresh magic-link
- * session. A password that is already set is left unchanged unless that proof
- * is true — the route must not trust a missing `currentPassword` field alone.
+ * First-time set by a person who is here now, or replace when the caller already
+ * proved a fresh magic-link session. "Confirm with passkey" never replaces one. A password that is already set is left
+ * unchanged unless that proof is true — the route must not trust a missing
+ * `currentPassword` field alone.
  */
 export async function setOrReplaceCaptainPasswordWithoutCurrent(
   userId: string,
   newPassword: string,
-  allowReplaceWithoutCurrent: boolean,
+  proof: { person: RecentPersonProof; allowReplace: boolean },
 ): Promise<void> {
   const user = await getUserAuthRow(userId);
   if (!user) throw new Error("USER_NOT_FOUND");
 
   if (!user.passwordHash) {
-    await setCaptainPasswordForUser(userId, newPassword);
+    // Otherwise an old open session could add a lasting way in.
+    await proof.person.require();
+    await setCaptainPasswordForUser(userId, newPassword, proof.person);
     return;
   }
 
-  if (!allowReplaceWithoutCurrent) {
+  if (!proof.allowReplace) {
     throw new Error("CURRENT_PASSWORD_REQUIRED");
   }
 
@@ -85,6 +94,8 @@ export async function setOrReplaceCaptainPasswordWithoutCurrent(
   const same = await verifyPasswordSafe(newPassword, user.passwordHash);
   if (same) throw new Error("PASSWORD_UNCHANGED");
 
+  await assertPasswordNotBreached(newPassword);
+
   const passwordHash = await hashPassword(newPassword);
   await commitPasswordHash(userId, user.email, passwordHash);
 }
@@ -94,8 +105,8 @@ async function commitPasswordHash(
   email: string,
   passwordHash: string,
 ): Promise<void> {
-  // One transaction: hash, outstanding magic links, and session revoke.
-  // A failure rolls back all three. No post-commit window.
+  // One transaction: hash, outstanding magic links, an open email change, and
+  // session revoke. A failure rolls back all of it. No post-commit window.
   await withServiceDbTransaction(async (db) => {
     await db
       .update(users)
@@ -105,6 +116,7 @@ async function commitPasswordHash(
       })
       .where(eq(users.id, userId));
     await deleteOutstandingVerificationTokens(db, email);
+    await deleteOpenEmailChange(db, userId);
     const { revokeActiveCaptainSessions } = await import(
       "@/lib/auth/captain-sessions"
     );
@@ -116,6 +128,7 @@ async function commitPasswordHash(
 export async function setCaptainPasswordForUser(
   userId: string,
   newPassword: string,
+  person: RecentPersonProof,
 ): Promise<void> {
   const user = await getUserAuthRow(userId);
   if (!user) throw new Error("USER_NOT_FOUND");
@@ -125,10 +138,19 @@ export async function setCaptainPasswordForUser(
     throw new Error("WEAK_PASSWORD");
   }
 
+  await assertPasswordNotBreached(newPassword);
+
   const passwordHash = await hashPassword(newPassword);
+  // After the checks: a refused password does not cost the confirmation.
+  await person.spend();
   await commitPasswordHash(userId, user.email, passwordHash);
 }
 
+/**
+ * Self-hosted only: that server sends no email, so there is no link to wait
+ * for. The hosted service confirms the new address first, see
+ * `requestEmailChange`.
+ */
 export async function changeCaptainEmail(
   userId: string,
   currentPassword: string,

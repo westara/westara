@@ -12,6 +12,7 @@ import {
   autoInsightsOffFromResponse,
   toggleAutoInsightsOptimistic,
 } from "@/lib/captain/ai/ai-auto-insights-toggle-shared";
+import { useSetAiAutoInsightsOffOptional } from "@/providers/ai-auto-insights-provider";
 
 type AiAutoInsightsSwitchProps = {
   /** Stored objection flag; the switch shows the inverse (on = AI allowed). */
@@ -30,6 +31,9 @@ export function AiAutoInsightsSwitch({
   const [off, setOff] = useState(initialOff);
   const [saving, setSaving] = useState(false);
   const baseId = useId();
+  // Mirror the optimistic value (and rollback) into the shared provider so
+  // inline NoBuiltInAiHint spots update without a reload (card 364692990).
+  const setSharedOff = useSetAiAutoInsightsOffOptional();
   const labelId = `${baseId}-label`;
   const helpId = `${baseId}-help`;
 
@@ -39,7 +43,10 @@ export function AiAutoInsightsSwitch({
     await toggleAutoInsightsOptimistic({
       previousOff: off,
       nextOff: !checked,
-      apply: setOff,
+      apply: (next: boolean) => {
+        setOff(next);
+        setSharedOff(next);
+      },
       persist: async (next) => {
         const body = await captainFetchJson<unknown>(
           AI_AUTO_INSIGHTS_SETTINGS_PATH,

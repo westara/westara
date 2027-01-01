@@ -1,0 +1,37 @@
+/*
+ * Button and field colours for the account screens and the first steps: one
+ * champagne action per screen, in light and dark (approved 2026-12-30). Kept
+ * apart from the palette, so the website's own `--site-cta` stays as it is.
+ * The table of tiers and states is in docs/ui-guidelines.md (Buttons).
+ */
+body:has(:is(.auth-stage, .calm)) {
+  --site-action: #e0c04a;
+  --site-action-hover: #d4b13a;
+  --site-action-ink: #2b1b10;
+  --site-action-line: #8a6914;
+  --site-action-weight: 600;
+  /* Outline buttons and fields: at least 3:1 against the page. */
+  --site-outline: #8c7765;
+  --site-outline-hover: #5a4636;
+  --site-outline-tint: rgb(43 27 16 / 0.04);
+  --site-outline-weight: 500;
+  /* Same height for a field and the button below it. */
+  --site-control-height: 2.75rem;
+}
+
+html.dark body:has(:is(.auth-stage, .calm)) {
+  --site-action-hover: #e8cb5c;
+  --site-action-ink: #1a120d;
+  --site-action-line: transparent;
+  --site-action-weight: 550;
+  --site-outline: #7b6959;
+  --site-outline-hover: #a89481;
+  --site-outline-tint: rgb(246 238 227 / 0.05);
+  --site-outline-weight: 450;
+}
+
+@media (min-width: 600px) {
+  body:has(:is(.auth-stage, .calm)) {
+    --site-control-height: 2.5rem;
+  }
+}

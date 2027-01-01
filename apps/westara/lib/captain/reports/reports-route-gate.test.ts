@@ -17,11 +17,14 @@ function expectBefore(source: string, earlier: string, later: string) {
 }
 
 describe("reports routes stay behind the plan gate", () => {
-  it("sends /reports to the first report tab without loading a report", () => {
-    const source = read("app/(captain)/reports/page.tsx");
-    expect(source).toContain("REPORTS_NAV_ITEMS[0].href");
-    expect(source).toContain("redirect(");
-    expect(source).not.toContain("getRealizedReportData(");
+  it("opens /reports on Free, but loads no choices and no report", () => {
+    const source = read("app/(captain)/reports/(overview)/page.tsx");
+    expectBefore(
+      source,
+      "(await canViewReports(userId))\n    ? await loadReportChoices(",
+      "loadReportDownload({",
+    );
+    expectBefore(source, "canViewReports(userId)", ": NO_CHOICES");
   });
 
   it("shows the no-reports picture when a report tab is empty", () => {

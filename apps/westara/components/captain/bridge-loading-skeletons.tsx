@@ -46,6 +46,11 @@ function DashCardBone({
   );
 }
 
+/** Phone: the Vermögen | Haushalt switch above both dashboards. */
+function DashSwitchBone() {
+  return <Skeleton className="h-[2.875rem] w-full rounded-full md:hidden" />;
+}
+
 /** List rows: a name, a quiet line, an amount. */
 function DashRowBones({ count }: { count: number }) {
   return (
@@ -70,17 +75,27 @@ function DashRowBones({ count }: { count: number }) {
  * Vermögen dashboard (2026-12-21): the hero with its chart beside Konten,
  * then Allokation beside Letzte Transaktionen, in the page's own grid.
  */
-export function BridgeWealthDashboardSkeleton() {
+export function BridgeWealthDashboardSkeleton({
+  showSwitch = true,
+}: {
+  /** Off in a focus with one dashboard. */
+  showSwitch?: boolean;
+} = {}) {
   const t = useTranslations("common.loading");
   const label = t("bridge");
   return (
-    <LoadingRegion label={label} className="flex flex-col gap-4">
+    <LoadingRegion label={label} className="flex min-h-dvh flex-col gap-4">
+      {showSwitch ? <DashSwitchBone /> : null}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <DashCardBone className="min-h-[22rem]">
+        {/* Phone: the wealth chapter is open, without a card. */}
+        <DashCardBone className="min-h-[22rem] max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:shadow-none">
           <Skeleton className="h-3 w-20" />
-          <Skeleton className="h-11 w-64 max-w-[80%]" />
+          <Skeleton className="my-2 h-7 w-44 max-w-[65%]" />
           <Skeleton className="h-3 w-44 max-w-[60%]" />
-          <Skeleton className="min-h-[8rem] w-full flex-1 rounded-lg" />
+          {/* The chart: its line, not a slab. */}
+          <div className="flex min-h-[8rem] flex-1 items-center">
+            <Skeleton className="h-1.5 w-full rounded-full" />
+          </div>
           <div className="grid grid-cols-2 gap-4 border-t border-border/30 pt-3">
             <Skeleton className="h-4 w-28 justify-self-center" />
             <Skeleton className="h-4 w-28 justify-self-center" />
@@ -97,7 +112,7 @@ export function BridgeWealthDashboardSkeleton() {
         <DashCardBone>
           <Skeleton className="h-3.5 w-24" />
           <div className="flex items-center gap-6">
-            <Skeleton className="size-36 shrink-0 rounded-full" />
+            <Skeleton className="captain-skeleton-ring size-36 shrink-0" />
             <div className="flex-1 space-y-3">
               {DASH_WORKLIST_IDS.slice(0, 4).map((id) => (
                 <Skeleton key={id} className="h-3.5 w-full" />
@@ -114,107 +129,67 @@ export function BridgeWealthDashboardSkeleton() {
   );
 }
 
+/** List rows that fade out: how long the list is, nobody knows yet. */
+function DashFadingRowBones() {
+  return (
+    <div className="flex flex-col">
+      {["opacity-100", "opacity-75", "opacity-50"].map((opacity) => (
+        <div
+          key={opacity}
+          className={cn(
+            "flex h-[3.25rem] items-center justify-between gap-4 border-t border-border/30 first:border-t-0",
+            opacity,
+          )}
+        >
+          <Skeleton className="h-3 w-28 max-w-[60%]" />
+          <Skeleton className="h-3 w-14" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
- * Haushalt dashboard, mockup E (2026-12-21): month row, the answer card
- * (Saldo, two flow bars | plan gauge), Kategorien beside „Monat im Blick“,
- * the Saldo chart beside Sparziele (ring rows), bookings beside the
- * Portemonnaie.
+ * Haushalt dashboard: the month, the answer card (Saldo and its bar beside
+ * the plan gauge), then Kategorien beside „Monat im Blick“. Only the first
+ * screen is drawn (2026-12-25): the chart, Sparziele and bookings below
+ * depend on the captain, and drawing them all made a long, restless page.
+ * As tall as the screen, so the scrollbar is there before the page is.
  */
-export function BridgeHouseholdDashboardSkeleton() {
+export function BridgeHouseholdDashboardSkeleton({
+  showSwitch = true,
+}: {
+  /** Off in a focus with one dashboard. */
+  showSwitch?: boolean;
+} = {}) {
   const t = useTranslations("common.loading");
   const label = t("bridge");
   return (
-    <LoadingRegion label={label} className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <Skeleton className="h-5 w-32" />
-        <Skeleton className="h-9 w-48 rounded-full" />
+    <LoadingRegion label={label} className="flex min-h-dvh flex-col gap-4">
+      {showSwitch ? <DashSwitchBone /> : null}
+      <div className="flex h-9 items-center justify-between gap-4">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-7 w-32 rounded-full" />
       </div>
-      <DashCardBone className="md:grid md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:items-center md:gap-8">
-        <div className="flex flex-col gap-3">
-          <Skeleton className="h-3 w-40" />
-          <Skeleton className="h-11 w-64 max-w-[80%]" />
-          <Skeleton className="h-3 w-72 max-w-[90%]" />
-          <div className="mt-2 flex max-w-[34rem] flex-col gap-3">
-            <Skeleton className="h-2 w-full rounded-full" />
-            <Skeleton className="h-2 w-4/5 rounded-full" />
-          </div>
+      <DashCardBone className="md:grid md:min-h-[12.5rem] md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:items-center md:gap-8">
+        <div className="flex flex-col gap-3.5">
+          <Skeleton className="h-3 w-28" />
+          <Skeleton className="my-1 h-7 w-44 max-w-[65%]" />
+          <Skeleton className="mt-2 h-1.5 w-full max-w-[26rem] rounded-full" />
         </div>
         <div className="mt-4 flex items-center gap-5 md:mt-0">
-          <Skeleton className="h-[5.5rem] w-44 shrink-0 rounded-t-full" />
-          <div className="flex flex-1 flex-col gap-2.5">
-            <Skeleton className="h-3 w-32" />
-            <Skeleton className="h-4 w-40 max-w-full" />
-            <Skeleton className="h-5 w-28 rounded-full" />
-          </div>
+          <div className="h-[4.5rem] w-36 min-w-0 shrink rounded-t-full border-[0.625rem] border-b-0 border-[var(--captain-skeleton)]" />
+          <Skeleton className="h-3 w-24" />
         </div>
       </DashCardBone>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <DashCardBone>
           <Skeleton className="h-3.5 w-24" />
-          <Skeleton className="h-11 w-full rounded-xl" />
-          {DASH_WORKLIST_IDS.slice(0, 5).map((id) => (
-            <div
-              key={id}
-              className="flex items-center justify-between gap-4 border-t border-border/30 py-3"
-            >
-              <Skeleton className="h-3.5 w-32" />
-              <div className="flex items-center gap-6">
-                <Skeleton className="h-3.5 w-16" />
-                <Skeleton className="h-3.5 w-16 max-sm:hidden" />
-                <Skeleton className="h-5 w-16 rounded-full" />
-              </div>
-            </div>
-          ))}
+          <DashFadingRowBones />
         </DashCardBone>
-        <DashCardBone>
+        <DashCardBone className="max-lg:hidden">
           <Skeleton className="h-3.5 w-28" />
-          {DASH_WORKLIST_IDS.slice(0, 4).map((id) => (
-            <div
-              key={id}
-              className="space-y-1.5 border-t border-border/30 pt-3 first-of-type:border-t-0"
-            >
-              <Skeleton className="h-3 w-24" />
-              <Skeleton className="h-5 w-28" />
-            </div>
-          ))}
-        </DashCardBone>
-      </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <DashCardBone>
-          <Skeleton className="h-3.5 w-16" />
-          <div className="flex min-h-[11rem] flex-1 items-start gap-6 px-2">
-            {["h-2/3", "h-1/2", "h-3/4", "h-1/3", "h-3/5", "h-4/5"].map(
-              (height) => (
-                <Skeleton
-                  key={height}
-                  className={cn("w-4 flex-1 rounded-md", height)}
-                />
-              ),
-            )}
-          </div>
-        </DashCardBone>
-        <DashCardBone>
-          <Skeleton className="h-3.5 w-20" />
-          {DASH_WORKLIST_IDS.slice(0, 3).map((id) => (
-            <div key={id} className="flex items-center gap-3.5 py-1">
-              <Skeleton className="size-16 shrink-0 rounded-full" />
-              <div className="flex flex-1 flex-col gap-1.5">
-                <Skeleton className="h-3.5 w-28" />
-                <Skeleton className="h-2.5 w-36 max-w-full" />
-                <Skeleton className="h-4 w-20 rounded-full" />
-              </div>
-            </div>
-          ))}
-        </DashCardBone>
-      </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <DashCardBone>
-          <Skeleton className="h-3.5 w-32" />
-          <DashRowBones count={5} />
-        </DashCardBone>
-        <DashCardBone>
-          <Skeleton className="h-3.5 w-28" />
-          <Skeleton className="h-14 w-32 rounded-xl" />
+          <DashFadingRowBones />
         </DashCardBone>
       </div>
     </LoadingRegion>

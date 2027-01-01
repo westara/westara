@@ -39,7 +39,7 @@ const goal: SavingsGoalCard = {
   lump: null,
   accountIds: ["a"],
   accountLabels: ["Sparkonto"],
-  sharedCount: null,
+  sharing: null,
   balanceIncomplete: false,
 };
 
@@ -88,6 +88,16 @@ function renderEmpty(canWrite = true): string {
 }
 
 describe("SavingsGoalsClient copy", () => {
+  it("says which other goal counts the same money", () => {
+    const sharing = { count: 1, goal: "uk", whole: true };
+    expect(render({ ...goal, sharing })).toContain(
+      "Dieses Geld zählt auch für das Ziel „uk“",
+    );
+    expect(
+      render({ ...goal, sharing: { ...sharing, count: 3, whole: false } }),
+    ).toContain("Ein Teil davon zählt auch für 3 andere Ziele");
+  });
+
   it("keeps the amount templates instead of printing the key path", () => {
     const html = render();
     expect(html).toContain("von");

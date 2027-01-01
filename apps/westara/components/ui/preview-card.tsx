@@ -48,7 +48,7 @@ function PreviewRow({
   return (
     <div className="flex items-baseline justify-between gap-2 text-xs">
       <dt
-        className="min-w-0 shrink truncate text-muted-foreground"
+        className="min-w-0 shrink leading-snug text-pretty text-muted-foreground"
         title={row.label}
       >
         {row.label}
@@ -80,7 +80,10 @@ function PreviewGridRow({
 
   return (
     <>
-      <dt className="captain-preview-grid-label truncate" title={row.label}>
+      <dt
+        className="captain-preview-grid-label leading-snug text-pretty"
+        title={row.label}
+      >
         {row.label}
       </dt>
       <dd

@@ -4,6 +4,7 @@ import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import { DomainError } from "@/lib/api/domain-error-shared";
 import {
+  accountBookedUntilByContractIds,
   evidenceBookingsByContractIds,
   findLiveContractForRevealedBooking,
   headlineFromRevealedPayee,
@@ -19,6 +20,7 @@ import {
   assertContractsBookEnabled,
   assertContractsModule,
 } from "@/lib/captain/contracts/contracts-gate";
+import { withLaterPayeeDebits } from "@/lib/captain/contracts/contracts-later-debits";
 import {
   contractNum,
   mapContractRows,
@@ -60,6 +62,8 @@ export {
   splitHouseholdContract,
 } from "@/lib/captain/contracts/contracts-persist";
 
+export { separateContractPrice } from "@/lib/captain/contracts/contracts-price-change";
+
 export async function listHouseholdContracts(
   actorUserId: string,
   personFilter: HouseholdPersonFilter = { kind: "me" },
@@ -74,11 +78,19 @@ export async function listHouseholdContracts(
         ledgerUserIdPredicate(householdContracts.userId, scope.filterUserIds),
       )
       .orderBy(desc(householdContracts.updatedAt));
-    const evidence = await evidenceBookingsByContractIds(
+    const ids = rows.map((row) => row.id);
+    const [evidence, bookedUntil] = await Promise.all([
+      evidenceBookingsByContractIds(db, ids),
+      accountBookedUntilByContractIds(db, ids),
+    ]);
+    const mapped = await mapContractRows(rows, evidence);
+    return withLaterPayeeDebits(
       db,
-      rows.map((row) => row.id),
+      mapped.map((row) => ({
+        ...row,
+        accountBookedUntil: bookedUntil.get(row.id) ?? null,
+      })),
     );
-    return mapContractRows(rows, evidence);
   });
 }
 

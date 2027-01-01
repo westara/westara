@@ -225,7 +225,6 @@ export function CashSnapshot({
           allowNegative
           currencyCode="EUR"
           currencySymbol="€"
-          placeholder={copy.cash.balancePlaceholder}
           value={balance}
           onChange={(next) => {
             setBalance(next);

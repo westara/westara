@@ -22,6 +22,7 @@ import { shouldRunSignInSideEffects } from "@/lib/auth/auth-signin-side-effects-
 import { bootstrapNewCaptainAccount } from "@/lib/auth/bootstrap-new-captain-account";
 import { CAPTAIN_SESSION_JWT_MAX_AGE_SEC } from "@/lib/auth/captain-session-shared";
 import { verifyCaptainCredentials } from "@/lib/auth/credentials";
+import { emailCodeForLetter } from "@/lib/auth/email-code-letter";
 import {
   dropUnprovenPassword,
   invitationCodeFromEmailLink,
@@ -42,6 +43,7 @@ import {
   shouldBypassOutboundEmailForE2e,
 } from "@/lib/auth/email-provider-shared";
 import { fireWelcomeE0AfterVerify } from "@/lib/auth/email-verification";
+import { normalizeSignInEmail } from "@/lib/auth/email-verification-shared";
 import { EMAIL_LINK_SENT_REDIRECT } from "@/lib/auth/forgot-password-shared";
 import { touchUserLastSeen } from "@/lib/auth/last-seen";
 import { buildMagicLinkConfirmUrl } from "@/lib/auth/magic-link";
@@ -58,11 +60,14 @@ import {
   linkOauthAccountToUser,
   wrapAuthAdapterLinkAccount,
 } from "@/lib/auth/oauth-link-account";
+import { keepNameFromLinkedProvider } from "@/lib/auth/oauth-linked-name";
 import { buildSocialAuthProviders } from "@/lib/auth/oauth-providers";
 import {
   evaluateOauthSignIn,
   OAUTH_LINK_INTENT_COOKIE,
 } from "@/lib/auth/oauth-sign-in-policy";
+import { buildPasskeyProvider } from "@/lib/auth/passkey-provider";
+import { PASSKEY_PROVIDER_ID } from "@/lib/auth/passkey-shared";
 import {
   sessionSignInClaimsFromToken,
   signInClaimsFromAccount,
@@ -73,10 +78,9 @@ import {
 } from "@/lib/auth/sovereign-account-gate";
 import {
   AuthRateLimitError,
-  assertWithinAuthRateLimit,
   clearAuthAttempts,
   consumeAuthAttemptBudget,
-  recordAuthAttempt,
+  consumeAuthRateLimit,
 } from "@/lib/auth/throttle";
 import {
   getLiveUserTokenVersion,
@@ -89,6 +93,7 @@ import {
   TurnstileError,
 } from "@/lib/auth/turnstile";
 import { TURNSTILE_ACTIONS } from "@/lib/auth/turnstile-shared";
+import { deleteOutstandingEmailCodes } from "@/lib/auth/verification-token-cleanup";
 import { displayNameFromSessionUpdate } from "@/lib/captain/profile/display-name-chrome-shared";
 import { ensureCaptainProfileShellSafe } from "@/lib/captain/profile/ensure-captain-profile";
 import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
@@ -238,24 +243,6 @@ function buildAuthOptions(): NextAuthOptions {
           const throttleKey = `${normalizedEmail}|${ip}`;
 
           try {
-            await Promise.all([
-              assertWithinAuthRateLimit("login", throttleKey),
-              assertWithinAuthRateLimit("login_account", normalizedEmail),
-            ]);
-          } catch (error) {
-            if (error instanceof AuthRateLimitError) {
-              logger.warn("auth.login.throttled", {
-                email: normalizedEmail,
-                ip,
-              });
-              // Surfaced to the client as a distinct, friendlier message than
-              // "invalid credentials" (see login-screen error map).
-              throw new Error("RATE_LIMITED");
-            }
-            throw error;
-          }
-
-          try {
             await assertTurnstileToken({
               token: credentials?.turnstileToken,
               action: TURNSTILE_ACTIONS.login,
@@ -272,15 +259,30 @@ function buildAuthOptions(): NextAuthOptions {
             throw error;
           }
 
+          // Counted before the try: many at once must not pass. One after the
+          // other, so a refused address adds nothing to the account's counter
+          // and cannot lock its owner out.
+          try {
+            await consumeAuthRateLimit("login", throttleKey);
+            await consumeAuthRateLimit("login_account", normalizedEmail);
+          } catch (error) {
+            if (error instanceof AuthRateLimitError) {
+              logger.warn("auth.login.throttled", {
+                email: normalizedEmail,
+                ip,
+              });
+              // Surfaced to the client as a distinct, friendlier message than
+              // "invalid credentials" (see login-screen error map).
+              throw new Error("RATE_LIMITED");
+            }
+            throw error;
+          }
+
           const user = await verifyCaptainCredentials(
             normalizedEmail,
             password,
           );
           if (!user) {
-            await Promise.all([
-              recordAuthAttempt("login", throttleKey),
-              recordAuthAttempt("login_account", normalizedEmail),
-            ]);
             logger.info("auth.login.failed", { email: normalizedEmail, ip });
             // Bad password only — not rate-limit / Turnstile / unverified.
             const { recordAuthFunnelOutcomeFireAndForget } = await import(
@@ -290,6 +292,12 @@ function buildAuthOptions(): NextAuthOptions {
             return null;
           }
 
+          // The password is right, also where the address is not confirmed yet.
+          await Promise.all([
+            clearAuthAttempts("login", throttleKey),
+            clearAuthAttempts("login_account", normalizedEmail),
+          ]);
+
           if (isSaaS() && !user.emailVerified) {
             logger.info("auth.login.unverified", {
               email: normalizedEmail,
@@ -298,10 +306,6 @@ function buildAuthOptions(): NextAuthOptions {
             throw new Error("EMAIL_NOT_VERIFIED");
           }
 
-          await Promise.all([
-            clearAuthAttempts("login", throttleKey),
-            clearAuthAttempts("login_account", normalizedEmail),
-          ]);
           logger.info("auth.login.success", {
             userId: user.id,
             email: normalizedEmail,
@@ -318,6 +322,7 @@ function buildAuthOptions(): NextAuthOptions {
       // maxAge stays the NextAuth Email default: 24 hours. Do not shorten it.
       EmailProvider({
         from: process.env.EMAIL_FROM ?? "Westara <onboarding@resend.dev>",
+        normalizeIdentifier: normalizeSignInEmail,
         async sendVerificationRequest({ identifier, url }) {
           // Self-hosted: no outbound email and no magic links. The signIn
           // callback already refuses; this is the last line before a send.
@@ -382,6 +387,7 @@ function buildAuthOptions(): NextAuthOptions {
               nextAuthUrl: process.env.NEXTAUTH_URL,
               authUrl: process.env.AUTH_URL,
             });
+            const code = await emailCodeForLetter(identifier, locale);
             const result = await sendCaptainEmail({
               from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
               to: identifier,
@@ -392,6 +398,7 @@ function buildAuthOptions(): NextAuthOptions {
                 verifyUrl: confirmUrl,
                 ctaLabel: copy.ctaLabel,
                 expires: copy.expiresHtml,
+                code,
                 ignore: copy.ignoreHtml,
                 legalFooterText: footer.text,
               }),
@@ -403,6 +410,7 @@ function buildAuthOptions(): NextAuthOptions {
                 ctaHtml: buildAuthCtaButtonHtml(confirmUrl, copy.ctaLabel),
                 expiresHtml: copy.expiresHtml,
                 ignoreHtml: copy.ignoreHtml,
+                code,
                 legalFooterHtml: footer.html,
               }),
             });
@@ -435,19 +443,33 @@ function buildAuthOptions(): NextAuthOptions {
           }
         },
       }),
+      buildPasskeyProvider(),
       ...buildSocialAuthProviders(),
     ],
     events: {
+      async linkAccount({ user, profile }) {
+        // Also runs for a new account, which has its name already.
+        if (user.id) await keepNameFromLinkedProvider(user.id, profile.name);
+      },
       async createUser({ user }) {
         if (!user.id) return;
         const emailLink = peekAuthEmailLink();
         const locale = toCaptainUiLocale(await resolveAuthEmailLocale());
         try {
+          const { hasLivePendingHouseholdInviteForEmail } = await import(
+            "@/lib/household/invites"
+          );
+          const skipSignupTrial = user.email
+            ? await hasLivePendingHouseholdInviteForEmail(user.email).catch(
+                () => false,
+              )
+            : false;
           await bootstrapNewCaptainAccount(user.id, {
             email: user.email,
             displayName: user.name ?? "",
             locale,
             markEmailVerified: true,
+            skipSignupTrial,
           });
         } catch (error) {
           logger.error("auth.create_user.bootstrap_failed", {
@@ -548,7 +570,7 @@ function buildAuthOptions(): NextAuthOptions {
     callbacks: {
       async signIn({ user, account, profile, email }) {
         const provider = account?.provider;
-        // Self-hosted: password sign-in only. A magic link could create a
+        // Self-hosted: password or passkey only. A magic link could create a
         // user (and would need email), so refuse it before any lookup.
         if (account && sovereignBlocksAuthProvider(provider)) {
           logger.warn("auth.sign_in.sovereign_provider_blocked", { provider });
@@ -580,6 +602,10 @@ function buildAuthOptions(): NextAuthOptions {
                 providerAccountId: account.providerAccountId,
                 type: account.type,
               });
+              await keepNameFromLinkedProvider(
+                decision.attachUserId,
+                user?.name,
+              );
             } catch {
               const params = new URLSearchParams({
                 error: "OAUTH_ACCOUNT_NOT_LINKED",
@@ -710,6 +736,9 @@ function buildAuthOptions(): NextAuthOptions {
               }
               // The token was just consumed: this is the mailbox owner.
               await dropUnprovenPassword(normalized);
+              await withServiceDb((db) =>
+                deleteOutstandingEmailCodes(db, normalized),
+              );
             }
           }
         }
@@ -767,7 +796,10 @@ function buildAuthOptions(): NextAuthOptions {
           const { captainTwoFactorJwtClaimsFromStatus } = await import(
             "@/lib/auth/two-factor-shared"
           );
-          const claims = captainTwoFactorJwtClaimsFromStatus(twoFactorResult);
+          const claims = captainTwoFactorJwtClaimsFromStatus(
+            twoFactorResult,
+            account?.provider === PASSKEY_PROVIDER_ID,
+          );
           token.twoFactorEnabled = claims.twoFactorEnabled;
           token.twoFactorSatisfied = claims.twoFactorSatisfied;
           // New sid on sign-in only. 2FA `session.update` does not set user.id,

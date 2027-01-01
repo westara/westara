@@ -33,3 +33,19 @@ export function takeInviteAccept(token: string): boolean {
     return false;
   }
 }
+
+/** Non-destructive check for a pending accept mark in this browser. */
+export function hasPendingInviteAccept(token: string): boolean {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const mark = JSON.parse(raw) as { token?: unknown; at?: unknown };
+    return (
+      mark.token === token &&
+      typeof mark.at === "number" &&
+      Date.now() - mark.at < MAX_AGE_MS
+    );
+  } catch {
+    return false;
+  }
+}

@@ -21,10 +21,7 @@ import { type ReactNode, useState } from "react";
 
 import { Illustration } from "@/components/captain/illustration";
 import { captainFetchResult } from "@/lib/api/captain-fetch-shared";
-import {
-  type HelpContentResource,
-  isHelpResourceExternal,
-} from "@/lib/captain/core/help-faq-loader";
+import { isHelpResourceExternal } from "@/lib/captain/core/help-faq-loader";
 import type { HelpFaqItem } from "@/lib/captain/core/help-shared";
 import { HELP_COLLECTION_ICONS } from "@/lib/captain/help/help-collection-icons-shared";
 import {
@@ -88,9 +85,9 @@ export function HelpSearchEmpty({
   title: string;
   hint: string;
   clearLabel: string;
-  browseLabel: string;
+  browseLabel?: string;
   onClear: () => void;
-  onBrowse: () => void;
+  onBrowse?: () => void;
   contactLabel?: string;
   onContact?: () => void;
   contactHref?: string;
@@ -103,13 +100,16 @@ export function HelpSearchEmpty({
         {hint}
       </p>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-        <button
-          type="button"
-          onClick={onBrowse}
-          className="captain-focus-ring captain-touch inline-flex h-11 items-center captain-type-meta font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-[var(--captain-gold)] hover:underline"
-        >
-          {browseLabel}
-        </button>
+        {onBrowse && browseLabel ? (
+          <button
+            type="button"
+            data-testid="help-search-empty-ask"
+            onClick={onBrowse}
+            className="captain-focus-ring captain-touch inline-flex h-11 items-center captain-type-meta font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-[var(--captain-gold)] hover:underline"
+          >
+            {browseLabel}
+          </button>
+        ) : null}
         {onContact ? (
           <button
             type="button"
@@ -308,63 +308,6 @@ export function softPinHelpIfScrolledPast() {
   if (top >= stickyFloor - 4) return;
   const y = window.scrollY + top - stickyFloor;
   window.scrollTo({ top: Math.max(0, y), behavior: "auto" });
-}
-
-export function HelpResourceLink({
-  resource,
-}: {
-  resource: HelpContentResource;
-}) {
-  const className =
-    "captain-focus-ring flex min-h-11 items-start gap-3 rounded-[inherit] px-4 py-3 transition-colors duration-[var(--duration-captain-whisper)] hover:bg-muted/20";
-  const label = (
-    <span className="min-w-0 flex-1">
-      <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium leading-snug text-foreground">
-        {resource.label}
-        {isHelpResourceExternal(resource) ? (
-          <ExternalLink
-            className="size-3.5 shrink-0 text-muted-foreground/80"
-            aria-hidden
-          />
-        ) : (
-          <ArrowRight
-            className="size-3.5 shrink-0 text-muted-foreground/80"
-            aria-hidden
-          />
-        )}
-      </span>
-      <span className="mt-0.5 block captain-type-meta leading-snug text-muted-foreground text-pretty">
-        {resource.description}
-      </span>
-    </span>
-  );
-
-  if (isHelpResourceExternal(resource)) {
-    return (
-      <a
-        href={resource.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={className}
-      >
-        {label}
-      </a>
-    );
-  }
-
-  if (resource.href.startsWith("mailto:")) {
-    return (
-      <a href={resource.href} className={className}>
-        {label}
-      </a>
-    );
-  }
-
-  return (
-    <Link href={resource.href} className={className}>
-      {label}
-    </Link>
-  );
 }
 
 export function FaqAnswerLinks({

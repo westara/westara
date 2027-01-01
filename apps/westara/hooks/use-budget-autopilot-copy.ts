@@ -436,7 +436,6 @@ export function useBudgetAutopilotCopy() {
         exactAmount: t("form.exactAmount"),
         minAmount: t("form.minAmount"),
         maxAmount: t("form.maxAmount"),
-        anyPlaceholder: t("form.anyPlaceholder"),
         suggestionsAria: t("form.suggestionsAria"),
         matchPreview: (count: number) =>
           formatMessage(t.raw("form.matchPreview"), {

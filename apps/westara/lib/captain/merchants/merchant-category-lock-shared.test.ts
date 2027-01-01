@@ -9,6 +9,7 @@ describe("merchant category lock", () => {
   it("accepts a spending category and refuses a non-product label", () => {
     expect(isMerchantCategoryLock("Clothing")).toBe(true);
     expect(isMerchantCategoryLock("Health & Medical")).toBe(true);
+    expect(isMerchantCategoryLock("Personal Care")).toBe(true);
     expect(isMerchantCategoryLock("Account transfer")).toBe(false);
     expect(isMerchantCategoryLock("Miscellaneous")).toBe(false);
     expect(isMerchantCategoryLock("Other")).toBe(false);

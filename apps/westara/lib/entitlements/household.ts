@@ -140,6 +140,14 @@ export async function getHouseholdForDataScope(
 export async function ensureHouseholdBillingRow(
   db: CaptainDb,
   householdId: string,
+  options?: {
+    /**
+     * True when the user signed up through a valid household invite: keep the
+     * personal shell on Free with `signupTrialUsedAt = null` so their personal
+     * 34-day Solo trial stays intact if they later start their own household.
+     */
+    skipSignupTrial?: boolean;
+  },
 ): Promise<void> {
   const mode = getDeploymentMode();
   if (mode === "sovereign") {
@@ -149,6 +157,22 @@ export async function ensureHouseholdBillingRow(
         householdId,
         planId: defaultPlanForDeploymentMode(mode),
         billingMode: "none",
+      })
+      .onConflictDoNothing();
+    return;
+  }
+
+  if (options?.skipSignupTrial) {
+    await db
+      .insert(householdBilling)
+      .values({
+        householdId,
+        planId: "saas_free",
+        billingMode: "none",
+        subscriptionStatus: null,
+        compedUntil: null,
+        compedNote: null,
+        signupTrialUsedAt: null,
       })
       .onConflictDoNothing();
     return;
@@ -229,6 +253,7 @@ async function findOwnedHouseholdForUser(
 async function createOwnedHousehold(
   userId: string,
   name: string,
+  options?: { skipSignupTrial?: boolean },
 ): Promise<PrimaryHousehold> {
   return withServiceDb(async (db) =>
     db.transaction(async (tx) => {
@@ -245,7 +270,7 @@ async function createOwnedHousehold(
         });
 
       await ensureOwnerMembershipRow(tx, created.id, userId);
-      await ensureHouseholdBillingRow(tx, created.id);
+      await ensureHouseholdBillingRow(tx, created.id, options);
 
       return {
         id: created.id,
@@ -274,6 +299,7 @@ export async function ensureOwnedHousehold(
 export async function ensurePersonalHousehold(
   userId: string,
   displayName?: string | null,
+  options?: { skipSignupTrial?: boolean },
 ): Promise<PrimaryHousehold> {
   const owned = await findOwnedHouseholdForUser(userId);
   if (owned) return owned;
@@ -284,7 +310,7 @@ export async function ensurePersonalHousehold(
       if (existing.role === "owner") {
         await ensureOwnerMembershipRow(db, existing.id, userId);
       }
-      await ensureHouseholdBillingRow(db, existing.id);
+      await ensureHouseholdBillingRow(db, existing.id, options);
     });
     return existing;
   }
@@ -292,6 +318,7 @@ export async function ensurePersonalHousehold(
   return createOwnedHousehold(
     userId,
     displayName?.trim() || "Personal Household",
+    options,
   );
 }
 

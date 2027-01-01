@@ -4,6 +4,7 @@ import {
   amountsWithinBand,
   buildContractRejectKey,
   type ContractScanBooking,
+  chargesLookRecurring,
   collapseSuggestionsByRejectKey,
   contractDisplayNameFromPayee,
   contractMerchantKey,
@@ -466,5 +467,45 @@ describe("days a contract can be found in", () => {
       });
     expect(found(short.to)).toHaveLength(0);
     expect(found(enough.to)).toHaveLength(1);
+  });
+});
+
+describe("chargesLookRecurring", () => {
+  const charges = (...rows: [date: string, amount: number][]) =>
+    chargesLookRecurring(rows.map(([date, amount]) => ({ date, amount })));
+
+  it("takes three charges in three different months, whatever the amount", () => {
+    expect(
+      charges(["2026-01-05", 9.99], ["2026-02-07", 9.99], ["2026-03-04", 12]),
+    ).toBe(true);
+    // Billed every 30 days: twice in January, still three months.
+    expect(
+      charges(
+        ["2026-01-01", 9.99],
+        ["2026-01-31", 9.99],
+        ["2026-03-02", 9.99],
+        ["2026-04-01", 9.99],
+      ),
+    ).toBe(true);
+  });
+
+  it("leaves out three charges that share a month", () => {
+    expect(
+      charges(["2026-01-05", 5], ["2026-02-05", 5], ["2026-02-19", 5]),
+    ).toBe(false);
+  });
+
+  it("takes two only with the same amount on the same day", () => {
+    expect(charges(["2026-02-05", 9.99], ["2026-01-05", 9.99])).toBe(true);
+    // A yearly bill: same month, another year.
+    expect(charges(["2025-12-20", 120], ["2026-12-20", 120])).toBe(true);
+    expect(charges(["2026-01-05", 9.99], ["2026-02-05", 10])).toBe(false);
+    expect(charges(["2026-01-05", 9.99], ["2026-02-06", 9.99])).toBe(false);
+    expect(charges(["2026-01-05", 9.99], ["2026-01-05", 9.99])).toBe(false);
+  });
+
+  it("asks nothing about one charge or none", () => {
+    expect(charges(["2026-01-05", 9.99])).toBe(false);
+    expect(charges()).toBe(false);
   });
 });

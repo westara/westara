@@ -73,7 +73,7 @@ describe("budget off-plan toggle", () => {
 });
 
 describe("budget inbox category tile", () => {
-  it("leaves room for the 32px wash tile beside the label", () => {
+  it("leaves room for the 32px tile beside the label", () => {
     expect(BUDGET_INBOX_ROW_CATEGORY_CLASS).toContain("min-h-8");
     expect(BUDGET_INBOX_ROW_CATEGORY_CLASS).not.toContain("h-5");
     expect(BUDGET_INBOX_MOBILE_SECONDARY_INDENT_CLASS).toBe("pl-11");
@@ -151,14 +151,7 @@ describe("budget year switch", () => {
 });
 
 describe("income and expenses period chrome", () => {
-  it("uses one chip style for year and month and a quiet Booking button", () => {
-    const filters = readFileSync(
-      path.join(
-        process.cwd(),
-        "components/captain/budget/budget-filters-panel.tsx",
-      ),
-      "utf8",
-    );
+  it("uses a quiet Booking button", () => {
     const booking = readFileSync(
       path.join(
         process.cwd(),
@@ -171,12 +164,6 @@ describe("income and expenses period chrome", () => {
       "utf8",
     );
 
-    // Year and month share the gold filter chip (no grey segmented pill).
-    expect(filters).not.toContain("SegmentedControl");
-    expect(filters).toContain("data-budget-period-year={String(optionYear)}");
-    expect(filters).toMatch(
-      /optionYear === year\s*\?\s*BUDGET_FILTER_CHIP_ACTIVE_CLASS/,
-    );
     // Booking uses the shared quiet page-header pill (one class for every page).
     expect(booking).toContain("className={CAPTAIN_HEADER_ACTION_CLASS}");
     expect(CAPTAIN_HEADER_ACTION_CLASS).toContain("captain-quiet-outline");

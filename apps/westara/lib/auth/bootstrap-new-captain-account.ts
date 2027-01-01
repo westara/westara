@@ -3,7 +3,6 @@ import "server-only";
 import { eq } from "drizzle-orm";
 
 import type { CaptainFocus } from "@/lib/captain/core/captain-focus-shared";
-import { shouldEnableIlliquidOnFocusChange } from "@/lib/captain/core/illiquid-preference-shared";
 import { ensureCaptainProfileShell } from "@/lib/captain/profile/ensure-captain-profile";
 import { withServiceDb } from "@/lib/db";
 import { userSettings, users } from "@/lib/db/auth-schema";
@@ -24,6 +23,8 @@ export async function bootstrapNewCaptainAccount(
     captainFocus?: CaptainFocus;
     /** Stamp users.emailVerified when the IdP / magic-link already proved the mailbox. */
     markEmailVerified?: boolean;
+    /** Valid household invite signup: leave personal signupTrialUsedAt null. */
+    skipSignupTrial?: boolean;
   } = {},
 ): Promise<void> {
   const displayName = options.displayName?.trim() ?? "";
@@ -40,28 +41,17 @@ export async function bootstrapNewCaptainAccount(
 
   if (options.locale || options.captainFocus) {
     await withServiceDb(async (db) => {
-      const [existing] = await db
-        .select({ captainFocus: userSettings.captainFocus })
-        .from(userSettings)
-        .where(eq(userSettings.userId, userId))
-        .limit(1);
-      // Service connection: registration cannot rely on the tenant pooler yet.
-      const enableIlliquid = options.captainFocus
-        ? shouldEnableIlliquidOnFocusChange({
-            nextFocus: options.captainFocus,
-            previousFocus: existing?.captainFocus,
-          })
-        : false;
+      // Paid plans (including the signup trial) start with Sachwerte on by
+      // default; Free and self-host are gated at read time.
       const settingsInsert = {
         userId,
+        illiquidEnabled: true,
         ...(options.locale ? { locale: options.locale } : {}),
         ...(options.captainFocus ? { captainFocus: options.captainFocus } : {}),
-        ...(enableIlliquid ? { illiquidEnabled: true } : {}),
       };
       const settingsUpdate = {
         ...(options.locale ? { locale: options.locale } : {}),
         ...(options.captainFocus ? { captainFocus: options.captainFocus } : {}),
-        ...(enableIlliquid ? { illiquidEnabled: true } : {}),
         updatedAt: new Date(),
       };
       await db.insert(userSettings).values(settingsInsert).onConflictDoUpdate({
@@ -78,6 +68,7 @@ export async function bootstrapNewCaptainAccount(
     await ensureCaptainDay0Ready(userId, {
       email: options.email ?? null,
       displayName,
+      skipSignupTrial: options.skipSignupTrial,
     });
   } catch (error) {
     logger.error("auth.bootstrap.day0_failed", {

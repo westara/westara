@@ -14,8 +14,7 @@ import {
 import { sendExistingAccountSignupNotice } from "@/lib/auth/existing-account-signup-email";
 import {
   AuthRateLimitError,
-  assertWithinAuthRateLimit,
-  recordAuthAttempt,
+  consumeAuthRateLimit,
   retryAfterMinutes,
 } from "@/lib/auth/throttle";
 import { withServiceDb } from "@/lib/db";
@@ -43,8 +42,10 @@ export async function POST(request: Request) {
   const ip = getClientIp(request.headers) ?? "unknown";
 
   try {
-    await assertWithinAuthRateLimit("verify_email", `${email}|${ip}`);
-    await assertWithinAuthRateLimit("verification_email_send", email);
+    // Counted before the letter: many requests at once must not pass. The
+    // address comes second, so a refused place adds nothing to its counter.
+    await consumeAuthRateLimit("verify_email", `${email}|${ip}`);
+    await consumeAuthRateLimit("verification_email_send", email);
   } catch (error) {
     if (error instanceof AuthRateLimitError) {
       return jsonError(
@@ -55,9 +56,6 @@ export async function POST(request: Request) {
     }
     throw error;
   }
-
-  await recordAuthAttempt("verify_email", `${email}|${ip}`);
-  await recordAuthAttempt("verification_email_send", email);
 
   const [user] = await withServiceDb((db) =>
     db

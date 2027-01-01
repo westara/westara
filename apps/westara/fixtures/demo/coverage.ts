@@ -23,6 +23,7 @@ export const FEATURE_SCENARIO = {
   household_contracts: "contracts",
   two_factor: "two-factor",
   receivables: "accounts",
+  illiquid_assets: "illiquid",
 } as const satisfies Record<FeatureKey, DemoScenarioId>;
 
 /** Every `account_type` enum value must point at a scenario. */

@@ -69,6 +69,7 @@ const PUBLIC_PAGE_PATHS = new Set([
   "/kuendigen/bestaetigen",
   "/register",
   "/verify-email",
+  "/confirm-email",
   // /onboarding requires a live session + tokenVersion check in proxy.
   // Keeping it public allowed zombie JWTs after tenant wipe to hit the page
   // without revocation and crash on profile/settings FK writes.

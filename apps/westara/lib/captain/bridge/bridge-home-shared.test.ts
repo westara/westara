@@ -5,6 +5,7 @@ import {
   bridgeHomeHref,
   bridgeHomeLinkHref,
   bridgeLoadingDashboard,
+  hasBothBridgeDashboards,
   parseBridgeHomeChoice,
   readBridgeHomeChoiceFromCookie,
   readBridgeHomeCookies,
@@ -36,12 +37,17 @@ describe("resolveBridgeHome", () => {
     ).toBe("wealth");
   });
 
-  it("Haushalt is not a dashboard in portfolio focus", () => {
+  it("a single focus has its own dashboard only", () => {
     expect(bridgeDashboardsForFocus("portfolio")).toEqual(["wealth"]);
+    expect(bridgeDashboardsForFocus("household")).toEqual(["household"]);
     expect(bridgeDashboardsForFocus("unified")).toEqual([
       "wealth",
       "household",
     ]);
+    // Startseite and the phone switch have something to choose in „Alles“.
+    expect(hasBothBridgeDashboards("unified")).toBe(true);
+    expect(hasBothBridgeDashboards("household")).toBe(false);
+    expect(hasBothBridgeDashboards("portfolio")).toBe(false);
   });
 });
 
@@ -160,7 +166,7 @@ describe("bridgeLoadingDashboard", () => {
         focus: "household",
         cookie: null,
       }),
-    ).toBe("wealth");
+    ).toBe("household");
   });
 
   it("on /bridge, draws the one it is about to open", () => {

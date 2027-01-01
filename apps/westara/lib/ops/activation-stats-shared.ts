@@ -153,7 +153,7 @@ export function isActivationCoreComplete(
     return flags.hasAccounts && flags.hasBank && budget;
   }
   if (flags.focus === "portfolio") {
-    return flags.hasAccounts && flags.hasBroker && flags.hasBank;
+    return flags.hasAccounts && flags.hasBroker;
   }
   return flags.hasAccounts && flags.hasBank && flags.hasBroker && budget;
 }

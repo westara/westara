@@ -6,6 +6,7 @@ import {
   isSessionSid,
   SESSION_LAST_SEEN_MIN_INTERVAL_MS,
 } from "@/lib/auth/captain-session-shared";
+import { recordHouseholdActiveDay } from "@/lib/auth/last-seen";
 import { withServiceDb } from "@/lib/db";
 import { captainSessions } from "@/lib/db/captain-sessions-schema";
 import { logger } from "@/lib/logger";
@@ -61,6 +62,9 @@ export async function readCaptainSessionSidStatus(
 /**
  * At most one write per 5 minutes. The JWT `sidSeenAt` gate is the first
  * filter; this predicate is the second, so a reset claim cannot stamp every request.
+ * When activity advances, also records the Europe/Berlin active day in
+ * `household_login_days` (idempotent, failure-tolerant) so staying signed in
+ * counts toward Day-7 returns.
  */
 export async function touchCaptainSessionLastSeen(
   sid: string,
@@ -69,7 +73,7 @@ export async function touchCaptainSessionLastSeen(
 ): Promise<void> {
   if (!isSessionSid(sid) || !isSessionSid(userId)) return;
   const cutoff = new Date(now.getTime() - SESSION_LAST_SEEN_MIN_INTERVAL_MS);
-  await withServiceDb((db) =>
+  const updated = await withServiceDb((db) =>
     db
       .update(captainSessions)
       .set({ lastSeenAt: now })
@@ -80,6 +84,10 @@ export async function touchCaptainSessionLastSeen(
           isNull(captainSessions.revokedAt),
           lt(captainSessions.lastSeenAt, cutoff),
         ),
-      ),
+      )
+      .returning({ id: captainSessions.id }),
   );
+  if (updated.length > 0) {
+    await recordHouseholdActiveDay(userId, now);
+  }
 }

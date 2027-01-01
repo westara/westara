@@ -43,7 +43,7 @@ const grantBodySchema = z.object({
  */
 export async function POST(request: Request): Promise<Response> {
   const requestId = resolveRequestId(request);
-  if (!isMcpConnectorEnabled()) {
+  if (!(await isMcpConnectorEnabled())) {
     return jsonApiError(
       { error: "Not found.", code: "NOT_FOUND", requestId },
       404,

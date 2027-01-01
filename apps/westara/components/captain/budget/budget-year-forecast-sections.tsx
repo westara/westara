@@ -144,14 +144,26 @@ export function ForecastSection({
         return (
           <TableRow
             key={line.key}
-            className={cn(BUDGET_ROW_BASE_CLASS, "group")}
+            className={cn(
+              BUDGET_ROW_BASE_CLASS,
+              "group transition-colors hover:bg-[color-mix(in_srgb,var(--muted)_28%,var(--background))]",
+            )}
           >
-            <TableCell className="sticky left-0 z-[1] min-w-[12rem] bg-background py-1.5 shadow-[8px_0_0_var(--background)]">
-              <div className="flex items-start gap-0.5">
+            <TableCell
+              className={cn(
+                "sticky left-0 z-[1] bg-background py-1.5 shadow-[8px_0_0_var(--background)] transition-colors group-hover:bg-[color-mix(in_srgb,var(--muted)_28%,var(--background))] group-hover:shadow-[8px_0_0_color-mix(in_srgb,var(--muted)_28%,var(--background))]",
+                isFocusView ? "min-w-[12rem]" : "min-w-[10.5rem] max-w-[12rem]",
+              )}
+            >
+              <div className="relative flex items-center">
                 <div className="min-w-0 flex-1">
                   <BudgetForecastCategoryCell
                     line={line}
-                    sparkValues={budgetForecastSparkValues(line.byMonth)}
+                    sparkValues={
+                      isFocusView
+                        ? budgetForecastSparkValues(line.byMonth)
+                        : undefined
+                    }
                     personLabel={
                       showPersonLabels && line.userId
                         ? personNames?.[line.userId]
@@ -164,12 +176,28 @@ export function ForecastSection({
                   />
                 </div>
                 {onRemoveLine || onReclassifyLine ? (
-                  <BudgetForecastLineMenu
-                    year={year}
-                    line={line}
-                    onRemoved={(deleted) => onRemoveLine?.(flow, line, deleted)}
-                    onReclassify={onReclassifyLine}
-                  />
+                  <div
+                    className={cn(
+                      "transition-opacity duration-captain-whisper motion-reduce:transition-none",
+                      isFocusView
+                        ? "ml-1 shrink-0"
+                        : "pointer-events-none absolute right-0 top-1/2 z-[2] -translate-y-1/2 pl-3 opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 has-[[data-popup-open]]:pointer-events-auto has-[[data-popup-open]]:opacity-100 motion-reduce:pointer-events-auto motion-reduce:opacity-100",
+                    )}
+                  >
+                    <BudgetForecastLineMenu
+                      year={year}
+                      line={line}
+                      onRemoved={(deleted) =>
+                        onRemoveLine?.(flow, line, deleted)
+                      }
+                      onReclassify={onReclassifyLine}
+                      triggerClassName={
+                        isFocusView
+                          ? undefined
+                          : "size-7 rounded-md bg-background/95 shadow-xs ring-1 ring-border/40 hover:bg-muted/80"
+                      }
+                    />
+                  </div>
                 ) : null}
               </div>
             </TableCell>

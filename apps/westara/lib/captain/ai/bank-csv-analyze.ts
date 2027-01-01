@@ -47,7 +47,7 @@ import {
   parseBankTransactionPeriod,
   summarizeBankCsvRows,
 } from "@/lib/captain/ai/bank-csv-shared";
-import { skipHouseholdAutomaticAi } from "@/lib/captain/ai/household-ai-auto";
+import { skipAutomaticGrok } from "@/lib/captain/ai/skip-automatic-grok";
 import { createCaptainXaiProvider } from "@/lib/captain/ai/xai-client";
 import { loadTransferMatchAccountsForActor } from "@/lib/captain/budget/budget-internal-transfer";
 import { applyBudgetRulesToBankCsvRows } from "@/lib/captain/budget/budget-rules";
@@ -122,7 +122,7 @@ function buildAnalyzePrompt(
     isDe
       ? `Nutze NUR diese Kategorien wenn möglich: ${categories.join(", ")}. Behalte vorhandene Kategorienamen exakt bei.`
       : `Use ONLY these categories when possible: ${categories.join(", ")}. Keep existing category names exactly as given.`,
-    "Mapping hints, only when the shop name itself is clear: Rossmann, tegut, and Alnatura → Groceries; a bistro or a named restaurant → Restaurants; toom, Bauhaus, and OBI → Home & Repairs; Shell, Aral, Tamoil, Hessol, and Esso → Transport. Never return Account transfer. SecureGo, SEPA-Überweisung, and the word Kreditkarte are not internal moves. Give every row with the same merchant name the same category. If the line is unclear or the description is (redacted), use Other.",
+    "Mapping hints, only when the shop name itself is clear: tegut and Alnatura → Groceries; dm, Rossmann, Douglas, and a hairdresser → Personal Care; a bistro or a named restaurant → Restaurants; toom, Bauhaus, and OBI → Home & Repairs; Shell, Aral, Tamoil, Hessol, and Esso → Transport. Never return Account transfer. SecureGo, SEPA-Überweisung, and the word Kreditkarte are not internal moves. Give every row with the same merchant name the same category. If the line is unclear or the description is (redacted), use Other.",
     "Flag duplicates (same date+amount+merchant), unusual_amount (>€500 expense), missing_date.",
     "For each row return id, category, and flags. Optional suggestedCategory when the local category looks wrong.",
     isDe
@@ -248,7 +248,13 @@ export async function categorizeBankStatement(
     return { result: localBase };
   }
 
-  if (await skipHouseholdAutomaticAi(userId)) {
+  // Household switch, own opt-out, and any member in view (shared guard).
+  if (
+    await skipAutomaticGrok({
+      actorUserId: userId,
+      includesOtherMembers: options?.includesOtherMembers !== false,
+    })
+  ) {
     return { result: localBase };
   }
 

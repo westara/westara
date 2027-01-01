@@ -3,12 +3,14 @@
  * "Statement check" — opening + txs = closing (not duplicate reconcile).
  */
 
-import type {
-  StatementIntegrityStatus,
-  StatementIntegrityUnknownReason,
+import {
+  roundStatementMoney,
+  STATEMENT_INTEGRITY_TOLERANCE,
+  type StatementIntegrityStatus,
 } from "@/lib/captain/budget/budget-statement-integrity-shared";
 import {
   DEFAULT_FORMAT_LOCALE,
+  formatDateDayLongMonth,
   formatMoney,
 } from "@/lib/captain/core/formatters";
 import { DEFAULT_PORTFOLIO_BASE } from "@/lib/captain/fx/fx-shared";
@@ -37,6 +39,11 @@ export type AccountStatementRow = {
   multiStatement: boolean;
   fileLabel: string | null;
   createdAt: string;
+  /**
+   * What a gap means. `file`: the file does not add up by itself.
+   * `balance`: it does, but Westara shows another balance on its last day.
+   */
+  gapKind?: "file" | "balance";
 };
 
 export type AccountStatementCreateInput = {
@@ -76,19 +83,6 @@ export type BankImportStatementEnvelope = {
   accountId?: string | null;
 };
 
-export type StatementCheckCopy = {
-  label: string;
-  balanced: string;
-  gap: (delta: string) => string;
-  unknownNoBalances: string;
-  unknownPartial: string;
-  unknownMulti: string;
-  unknownCurrency: string;
-  unknownEmpty: string;
-  periodLine: (period: string, status: string) => string;
-  lastImport: string;
-};
-
 export function isAccountStatementSource(
   raw: string | null | undefined,
 ): raw is AccountStatementSource {
@@ -105,45 +99,6 @@ export function isStatementIntegrityStatus(
   raw: string | null | undefined,
 ): raw is StatementIntegrityStatus {
   return raw === "balanced" || raw === "gap" || raw === "unknown";
-}
-
-export function statementStatusLabel(
-  status: StatementIntegrityStatus,
-  delta: number,
-  copy: Pick<StatementCheckCopy, "balanced" | "gap" | "unknownNoBalances">,
-  formatLocale: string = DEFAULT_FORMAT_LOCALE,
-  currency?: string,
-): string {
-  if (status === "balanced") return copy.balanced;
-  if (status === "gap") {
-    return copy.gap(
-      formatMoney(
-        Math.abs(delta),
-        currency?.trim() || DEFAULT_PORTFOLIO_BASE,
-        true,
-        formatLocale,
-      ),
-    );
-  }
-  return copy.unknownNoBalances;
-}
-
-export function statementUnknownReasonLabel(
-  reason: StatementIntegrityUnknownReason | undefined,
-  copy: StatementCheckCopy,
-): string {
-  switch (reason) {
-    case "multi_statement":
-      return copy.unknownMulti;
-    case "partial_balances":
-      return copy.unknownPartial;
-    case "currency_mismatch":
-      return copy.unknownCurrency;
-    case "empty_input":
-      return copy.unknownEmpty;
-    default:
-      return copy.unknownNoBalances;
-  }
 }
 
 /** Prefer statement FrToDt; fall back to created month. */
@@ -176,27 +131,6 @@ export function formatAccountStatementPeriodLabel(
     });
   }
   return created;
-}
-
-/**
- * Calm one-line trust chip: "Mar 2026 · Stimmt" / "Mar 2026 · Off by €12.00"
- * Prefer import/Actuals surfaces — not page-level Accounts chrome.
- */
-export function buildAccountStatementTrustLine(
-  row: AccountStatementRow,
-  copy: StatementCheckCopy,
-  formatLocale: string = DEFAULT_FORMAT_LOCALE,
-  currency?: string,
-): string {
-  const period = formatAccountStatementPeriodLabel(row, formatLocale);
-  const status = statementStatusLabel(
-    row.integrityStatus,
-    row.integrityDelta,
-    copy,
-    formatLocale,
-    currency?.trim() || row.currency,
-  );
-  return copy.periodLine(period, status);
 }
 
 export type StatementCashOpeningSupersededInput = {
@@ -232,61 +166,147 @@ export function isStatementGapSupersededByCashSnapshot(
   return updatedMs > createdMs;
 }
 
+/** Balance the account shows on the statement's last day, read after the save. */
+export type StatementLiveBalance = {
+  /** False: the bank or another source owns the balance now. */
+  manualCash: boolean;
+  /** Null: the account has bookings but no balance. */
+  balance: number | null;
+  cashOpening: StatementCashOpeningSupersededInput | null;
+};
+
+/** closing − (opening + Σ rows) of the file alone. Null: cannot be told. */
+export function statementFileGap(
+  row: Pick<
+    AccountStatementRow,
+    "openingBalance" | "closingBalance" | "signedTxSum"
+  >,
+): number | null {
+  if (
+    row.openingBalance == null ||
+    row.closingBalance == null ||
+    row.signedTxSum == null
+  ) {
+    return null;
+  }
+  return roundStatementMoney(
+    row.closingBalance - row.openingBalance - row.signedTxSum,
+  );
+}
+
+/** A statement in EUR (blank counts as EUR, the import default). */
+export function isEurStatementCurrency(
+  currency: string | null | undefined,
+): boolean {
+  return (currency?.trim().toUpperCase() || "EUR") === "EUR";
+}
+
 /**
- * Plain-language gap line for account rows (Accounts hub).
+ * A stored gap is what the import saw. Read it against the balance of today:
+ * a balance set since then, or bookings added since then, may have closed it.
+ * Convention as stored: closing − what Westara shows.
+ */
+export function recheckStatementGap(
+  row: AccountStatementRow,
+  live: StatementLiveBalance | null,
+): AccountStatementRow {
+  if (row.integrityStatus !== "gap") return row;
+  const closed: AccountStatementRow = {
+    ...row,
+    integrityStatus: "balanced",
+    integrityDelta: 0,
+  };
+  if (isStatementGapSupersededByCashSnapshot(row, live?.cashOpening)) {
+    return closed;
+  }
+  const fileGap = statementFileGap(row);
+  if (fileGap == null || Math.abs(fileGap) > STATEMENT_INTEGRITY_TOLERANCE) {
+    return {
+      ...row,
+      gapKind: "file",
+      integrityDelta: fileGap ?? row.integrityDelta,
+    };
+  }
+  if (!row.accountId || !row.periodEnd || row.closingBalance == null) {
+    return { ...row, gapKind: "balance" };
+  }
+  if (!live?.manualCash || live.balance == null) return closed;
+  const opening = live.cashOpening?.asOfDate?.slice(0, 10);
+  // The shown balance starts after this statement ended.
+  if (opening && opening > row.periodEnd) return closed;
+  // The shown balance is EUR and the file adds up by itself: another currency
+  // cannot be read against it. Unknown, not a gap: no line, no claim, no
+  // balance to take. The stored delta is kept as the import saw it.
+  if (!isEurStatementCurrency(row.currency)) {
+    return { ...row, integrityStatus: "unknown", gapKind: undefined };
+  }
+  const delta = roundStatementMoney(row.closingBalance - live.balance);
+  return Math.abs(delta) <= STATEMENT_INTEGRITY_TOLERANCE
+    ? closed
+    : { ...row, gapKind: "balance", integrityDelta: delta };
+}
+
+export type StatementGapCopy = {
+  /** Westara shows more than the bank. */
+  more: (delta: string, date: string) => string;
+  /** Westara shows less than the bank. */
+  less: (delta: string, date: string) => string;
+  /** The file does not add up by itself. */
+  file: (period: string, delta: string) => string;
+};
+
+/**
+ * Plain-language gap line for one account (Konten and Einnahmen & Ausgaben).
  * Null when balanced/unknown or superseded by a newer cash balance snapshot.
  */
 export function buildAccountStatementGapLine(
   row: AccountStatementRow,
   formatLocale: string,
-  formatLine: (period: string, delta: string) => string,
-  currency?: string,
+  copy: StatementGapCopy,
   cashOpening?: StatementCashOpeningSupersededInput | null,
 ): string | null {
   if (row.integrityStatus !== "gap") return null;
   if (isStatementGapSupersededByCashSnapshot(row, cashOpening)) return null;
-  const period = formatAccountStatementPeriodLabel(row, formatLocale);
+  // Another currency is never compared with the EUR balance, and a file that
+  // adds up by itself is never called wrong: only its own sum can show.
+  if (!isEurStatementCurrency(row.currency)) {
+    if (row.gapKind === "balance") return null;
+    if (row.gapKind !== "file") {
+      const fileGap = statementFileGap(row);
+      if (fileGap != null && Math.abs(fileGap) <= STATEMENT_INTEGRITY_TOLERANCE)
+        return null;
+    }
+  }
   const delta = formatMoney(
     Math.abs(row.integrityDelta),
-    currency?.trim() || row.currency || DEFAULT_PORTFOLIO_BASE,
+    row.currency || DEFAULT_PORTFOLIO_BASE,
     true,
     formatLocale,
   );
-  return formatLine(period, delta);
+  if (row.gapKind === "balance" && row.periodEnd) {
+    const day = formatDateDayLongMonth(row.periodEnd, formatLocale);
+    return row.integrityDelta < 0
+      ? copy.more(delta, day)
+      : copy.less(delta, day);
+  }
+  return copy.file(formatAccountStatementPeriodLabel(row, formatLocale), delta);
 }
 
-/**
- * Pick the best statement for a viewed year/month (or year-all).
- * Prefers period overlap, then most recent created_at.
- */
-export function selectStatementForPeriod(
+/** Open gaps in the viewed month (null: the year), newest per account. */
+export function selectStatementGapsForPeriod(
   statements: readonly AccountStatementRow[],
   year: number,
   month: number | null | undefined,
-): AccountStatementRow | null {
-  if (statements.length === 0) return null;
-
-  const inPeriod = statements.filter((s) => {
-    const start = s.periodStart ?? s.createdAt.slice(0, 10);
-    const end = s.periodEnd ?? s.periodStart ?? start;
-    const startY = Number(start.slice(0, 4));
-    const endY = Number(end.slice(0, 4));
-    if (startY > year || endY < year) return false;
-    if (month == null) return true;
-    const startM = Number(start.slice(5, 7));
-    const endM = Number(end.slice(5, 7));
-    // Inclusive month overlap within year (simple; multi-year spans rare)
-    if (startY === year && endY === year) {
-      return startM <= month && endM >= month;
-    }
-    if (startY === year) return startM <= month;
-    if (endY === year) return endM >= month;
-    return true;
+): AccountStatementRow[] {
+  const from = `${year}-${String(month ?? 1).padStart(2, "0")}`;
+  const to = `${year}-${String(month ?? 12).padStart(2, "0")}`;
+  const inPeriod = statements.filter((row) => {
+    const start = row.periodStart ?? row.createdAt;
+    const end = row.periodEnd ?? start;
+    return start.slice(0, 7) <= to && end.slice(0, 7) >= from;
   });
-
-  const pool = inPeriod.length > 0 ? inPeriod : [...statements];
-  return (
-    [...pool].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null
+  return [...latestStatementByAccountId(inPeriod).values()].filter(
+    (row) => row.integrityStatus === "gap",
   );
 }
 

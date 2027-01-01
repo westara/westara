@@ -23,6 +23,8 @@ export type BridgePlanGaugePart = {
   length: number;
   /** 0 = chart gold … `BRIDGE_PLAN_GAUGE_TAIL_TONE` = the tail tint. */
   tone: number;
+  /** Exact category spend in base currency when available (cent-exact hover). */
+  amount?: number;
 };
 
 export type BridgePlanGauge = {
@@ -41,6 +43,8 @@ export type BuildBridgePlanGaugeInput = {
   expensePlanned: number;
   /** Category mix of the month's spending, largest first (`weightPct` of all spend). */
   spendGravity: ReadonlyArray<{ category: string; weightPct: number }>;
+  /** Exact per-category spend amounts (from `categoryPlan`) for cent-exact hover. */
+  categoryActuals?: ReadonlyArray<{ category: string; actual: number }>;
 };
 
 /** Below this a segment is not drawn (float noise, 0 % categories). */
@@ -64,33 +68,68 @@ export function buildBridgePlanGauge(
   /** Ring covered by spending: the share, or the whole ring once over plan. */
   const filled = Math.min(share, 1);
 
-  const weights = input.spendGravity
-    .map((row) => ({
-      key: row.category,
-      weight: Number.isFinite(row.weightPct)
-        ? Math.max(row.weightPct, 0) / 100
-        : 0,
-    }))
-    .filter((row) => row.weight > 0)
-    .sort((a, b) => b.weight - a.weight);
+  const weightByKey = new Map<string, { key: string; weight: number }>();
+  for (const row of input.spendGravity) {
+    const cleanKey = row.category.trim();
+    const normKey = cleanKey.toLowerCase();
+    const weight = Number.isFinite(row.weightPct)
+      ? Math.max(row.weightPct, 0) / 100
+      : 0;
+    if (!normKey || weight <= 0) continue;
+    const prev = weightByKey.get(normKey);
+    if (prev) {
+      prev.weight += weight;
+    } else {
+      weightByKey.set(normKey, { key: cleanKey, weight });
+    }
+  }
+  const weights = [...weightByKey.values()].sort((a, b) => b.weight - a.weight);
   const weightSum = weights.reduce((sum, row) => sum + row.weight, 0);
 
-  const slices: { key: string; weight: number; tone: number }[] = [];
+  const signedActualByKey = new Map<string, number>();
+  for (const row of input.categoryActuals ?? []) {
+    const key = row.category.trim().toLowerCase();
+    if (!key || !Number.isFinite(row.actual)) continue;
+    signedActualByKey.set(key, (signedActualByKey.get(key) ?? 0) + row.actual);
+  }
+  const actualByKey = new Map<string, number>();
+  for (const [key, value] of signedActualByKey) {
+    if (value > 0) actualByKey.set(key, value);
+  }
+
+  const slices: {
+    key: string;
+    weight: number;
+    tone: number;
+    amount?: number;
+  }[] = [];
+  let hasTail = false;
+  let allNamedKnown = actualByKey.size > 0;
   if (weightSum <= 0) {
     // Spending without a category mix: one gold segment.
-    if (filled > 0) slices.push({ key: "__spend", weight: 1, tone: 0 });
+    if (filled > 0) {
+      slices.push({ key: "__spend", weight: 1, tone: 0 });
+    }
   } else {
     // Rounded weights can add up past 100 %; the top list can stop short of it.
     const norm = Math.max(weightSum, 1);
     let tail = Math.max(1 - weightSum, 0);
     weights.forEach((row, index) => {
       if (index < BRIDGE_PLAN_GAUGE_NAMED_TONES) {
-        slices.push({ key: row.key, weight: row.weight / norm, tone: index });
+        const exact = actualByKey.get(row.key.trim().toLowerCase());
+        if (exact === undefined) allNamedKnown = false;
+        slices.push({
+          key: row.key,
+          weight: row.weight / norm,
+          tone: index,
+          ...(exact !== undefined ? { amount: exact } : {}),
+        });
       } else {
         tail += row.weight / norm;
       }
     });
     if (tail > 0) {
+      hasTail = true;
       slices.push({
         key: BRIDGE_PLAN_GAUGE_TAIL_KEY,
         weight: tail,
@@ -101,11 +140,32 @@ export function buildBridgePlanGauge(
 
   const parts: BridgePlanGaugePart[] = [];
   let at = 0;
+  let renderedNamedSum = 0;
   for (const slice of slices) {
     const length = slice.weight * filled;
     if (length < MIN_SEGMENT) continue;
-    parts.push({ key: slice.key, start: at, length, tone: slice.tone });
+    if (
+      slice.key !== BRIDGE_PLAN_GAUGE_TAIL_KEY &&
+      slice.key !== "__spend" &&
+      slice.amount !== undefined
+    ) {
+      renderedNamedSum += slice.amount;
+    }
+    parts.push({
+      key: slice.key,
+      start: at,
+      length,
+      tone: slice.tone,
+      ...(slice.amount !== undefined ? { amount: slice.amount } : {}),
+    });
     at += length;
+  }
+  if (hasTail && allNamedKnown) {
+    const tailPart = parts.find((p) => p.key === BRIDGE_PLAN_GAUGE_TAIL_KEY);
+    const remainder = Math.round((spent - renderedNamedSum) * 100) / 100;
+    if (tailPart && remainder > 0) {
+      tailPart.amount = remainder;
+    }
   }
   // Close float drift so the categories end exactly at the spent share.
   const end = parts.length > 0 ? filled : 0;

@@ -9,6 +9,7 @@ import {
   isArt9ExcludedCategory,
   matchesArt9CustomLabel,
 } from "@/lib/captain/ai/art9-exclusions-shared";
+import { categorySearchSynonyms } from "@/lib/captain/budget/budget-category-picker-shared";
 import {
   BUDGET_CATEGORY_SLUGS,
   budgetCategoryMessageKey,
@@ -148,6 +149,8 @@ function categoryRevealStems(
       if (first && first.length >= 4) stems.add(first);
     }
   }
+  // Words people use for it, whatever the label says today ("Gesundheit").
+  for (const word of categorySearchSynonyms(category)) stems.add(word);
   return [...stems];
 }
 

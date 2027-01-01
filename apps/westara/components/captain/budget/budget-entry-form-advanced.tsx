@@ -6,13 +6,11 @@ import type {
   BudgetEntryFormSheetProps,
   BudgetEntryFormValues,
 } from "@/components/captain/budget/budget-entry-form-values";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { BudgetCopy } from "@/hooks/use-budget-copy";
 import { usesRecurrenceSchedule } from "@/lib/captain/budget/budget-categories-shared";
-import type { BudgetEntryRow } from "@/lib/captain/budget/budget-shared";
 
 export function BudgetEntryFormAdvanced({
   showAdvanced,
@@ -33,8 +31,6 @@ export function BudgetEntryFormAdvanced({
   values,
   setValues,
   monthOptions,
-  entry,
-  setDeleteDialogOpen,
 }: {
   showAdvanced: boolean;
   setShowAdvanced: (open: boolean) => void;
@@ -54,8 +50,6 @@ export function BudgetEntryFormAdvanced({
   values: BudgetEntryFormValues;
   setValues: Dispatch<SetStateAction<BudgetEntryFormValues>>;
   monthOptions: { value: string; label: string }[];
-  entry: BudgetEntryRow | null;
-  setDeleteDialogOpen: (open: boolean) => void;
 }) {
   return (
     <details
@@ -192,18 +186,6 @@ export function BudgetEntryFormAdvanced({
               enterKeyHint="done"
             />
           </div>
-
-          {mode === "edit" && entry && focus !== "forecast" ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="captain-touch h-11 w-full justify-start px-0 text-[var(--captain-crimson)] hover:bg-transparent hover:text-[var(--captain-crimson)] sm:h-9"
-              onClick={() => setDeleteDialogOpen(true)}
-            >
-              {copy.form.deleteLine}
-            </Button>
-          ) : null}
         </div>
       </div>
     </details>

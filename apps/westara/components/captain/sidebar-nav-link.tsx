@@ -3,6 +3,7 @@
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 
+import { CaptainNavGlyph } from "@/components/captain/captain-nav-glyph";
 import {
   Tooltip,
   TooltipContent,
@@ -29,7 +30,6 @@ function SidebarNavLinkContent({
   isCollapsed,
   navHint,
 }: SidebarNavLinkProps) {
-  const Icon = item.icon;
   const showMeta = !isCollapsed && Boolean(navHint);
 
   return (
@@ -43,7 +43,7 @@ function SidebarNavLinkContent({
           active && "text-[var(--captain-gold)]",
         )}
       >
-        <Icon className="size-4" aria-hidden="true" />
+        <CaptainNavGlyph icon={item.icon} active={active} />
       </span>
       {/*
         Collapsed: omit label from flex layout (gap + max-w-0 still offsets

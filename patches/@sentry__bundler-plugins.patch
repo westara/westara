@@ -1,0 +1,32 @@
+diff --git a/build/cjs/core/upload-filter.js b/build/cjs/core/upload-filter.js
+index 8759e7f9bbe396dca159e7bfb2aec9b6a1faad7f..322532be8dd7e3bae17cb2b55eff9ae8f5fa25bb 100644
+--- a/build/cjs/core/upload-filter.js
++++ b/build/cjs/core/upload-filter.js
+@@ -29,10 +29,7 @@ function createMatcher(patterns, { cwd, dot }) {
+ 	return (filePath) => {
+ 		const fullpath = path.resolve(cwd, filePath);
+ 		const relative = toGlobRelativePath(cwd, fullpath);
+-		return matcher.ignored({
+-			fullpath: () => fullpath,
+-			relative: () => relative
+-		});
++		return matcher.ignoredPath(relative, fullpath, false);
+ 	};
+ }
+ function toAbsolutePattern(cwd, pattern) {
+diff --git a/build/esm/core/upload-filter.js b/build/esm/core/upload-filter.js
+index 200dd5e9df2559238bd2ea651072c3dd48f26a02..09304c2387625ac5eba2441500ed6e30248a87b6 100644
+--- a/build/esm/core/upload-filter.js
++++ b/build/esm/core/upload-filter.js
+@@ -27,10 +27,7 @@ function createMatcher(patterns, { cwd, dot }) {
+ 	return (filePath) => {
+ 		const fullpath = path.resolve(cwd, filePath);
+ 		const relative = toGlobRelativePath(cwd, fullpath);
+-		return matcher.ignored({
+-			fullpath: () => fullpath,
+-			relative: () => relative
+-		});
++		return matcher.ignoredPath(relative, fullpath, false);
+ 	};
+ }
+ function toAbsolutePattern(cwd, pattern) {

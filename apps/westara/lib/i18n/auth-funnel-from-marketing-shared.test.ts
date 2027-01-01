@@ -23,7 +23,6 @@ describe("buildMarketingAuthChromeOverlay", () => {
     );
     expect(site.footerContact.length).toBeGreaterThan(0);
     expect(site.footerSecurity.length).toBeGreaterThan(0);
-    expect(site.cookieSettings.length).toBeGreaterThan(0);
     expect(site.footerCopyright).toMatch(/\{year\}/);
     expect(site.footerTagline).not.toMatch(/Start9|self-?host|selbst\s*host/i);
     expect(site.footerTagline).toMatch(/SaaS|Software/i);

@@ -1,12 +1,20 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type FormEvent, useEffect, useState } from "react";
+import {
+  type FormEvent,
+  type ReactNode,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { z } from "zod";
 
 import {
+  AuthInboxOnCard,
   AuthInboxStep,
   EmailLinkCheck,
 } from "@/components/auth/auth-inbox-step";
@@ -17,9 +25,9 @@ import {
   AuthStageNote,
   stageEmphasis,
 } from "@/components/auth/auth-stage";
-import { StageButton } from "@/components/auth/auth-stage-controls";
+import { StageSecondary } from "@/components/auth/auth-stage-controls";
 import { LoginMagicLinkForm } from "@/components/auth/login-magic-link-form";
-import { LoginRegisterForm } from "@/components/auth/login-register-form";
+import { LoginPasskeyButton } from "@/components/auth/login-passkey-button";
 import { LoginSignInForm } from "@/components/auth/login-sign-in-form";
 import { LoginTwoFactorForm } from "@/components/auth/login-two-factor-form";
 import { OauthButtons } from "@/components/auth/oauth-buttons";
@@ -27,11 +35,8 @@ import { useTurnstile } from "@/components/auth/turnstile-field";
 import { useAuthCopy } from "@/hooks/use-auth-copy";
 import { useDeployment } from "@/hooks/use-deployment";
 import { useEmailLink } from "@/hooks/use-email-link";
+import { usePasskeySignIn } from "@/hooks/use-passkey-sign-in";
 import { trackAuthConversionEvent } from "@/lib/analytics/auth-conversion-funnel-client";
-import {
-  CaptainFetchError,
-  captainFetchJson,
-} from "@/lib/api/captain-fetch-shared";
 import {
   appendCallbackQuery,
   safeAuthCallbackPath,
@@ -41,6 +46,7 @@ import {
   signInWithCredentials,
   warmCredentialsCsrf,
 } from "@/lib/auth/auth-credentials-signin-client";
+import type { AuthPanelVariant } from "@/lib/auth/auth-panel-variant-shared";
 import {
   buildVerifyEmailPath,
   clearEmailVerifiedAck,
@@ -51,13 +57,18 @@ import {
   isSetPasswordCallback,
   withForgotPasswordCallback,
 } from "@/lib/auth/forgot-password-shared";
-import { firstUnmetPasswordRequirement } from "@/lib/auth/password-policy-shared";
+import {
+  clearPasswordLoginPreference,
+  readPasswordLoginPreference,
+  readPasswordLoginPreferenceServerSnapshot,
+  rememberPasswordLoginPreference,
+  subscribePasswordLoginPreference,
+} from "@/lib/auth/login-view-preference-client";
 import { TURNSTILE_ACTIONS } from "@/lib/auth/turnstile-shared";
 import {
   parseSignupAttribution,
   signupAttributionToPayload,
 } from "@/lib/captain/auth/signup-attribution-shared";
-import { NOTES_CHECKBOX_TEXT_KEY } from "@/lib/captain/comms/email-notes-checkbox-shared";
 import {
   householdInviteCallbackPath,
   householdInviteSignUpHref,
@@ -67,17 +78,18 @@ import {
 import { withBusy } from "@/lib/react/with-busy-shared";
 
 /**
- * `link`: sign in with an emailed link. `forgot`: the same mail, but the
- * person wants to set a password afterwards.
+ * `link`: sign in with an emailed link (SaaS default when email is available).
+ * `signin`: password sign-in (self-hosted default, email-unavailable fallback,
+ * or chosen deliberately on this browser).
+ * `forgot`: emailed link that sets a new password afterwards.
  */
-type AuthView = "signin" | "link" | "forgot" | "register";
+type AuthView = "signin" | "link" | "forgot";
 
 function fieldError(result: z.ZodSafeParseError<unknown>, field: string) {
   return result.error.issues.find((i) => i.path[0] === field)?.message;
 }
 
 type LoginScreenProps = {
-  allowRegistration?: boolean;
   showSignUpLink?: boolean;
   /** SaaS with registration closed — show request-access path. */
   inviteOnly?: boolean;
@@ -91,13 +103,14 @@ type LoginScreenProps = {
   twoFactorPending?: boolean;
   /**
    * Self-hosted (sovereign): no sign-up, invites or email flows. Shows the
-   * "the server admin creates accounts" note instead.
+   * "the server admin creates accounts" note instead and stays password-first.
    */
   sovereignAdminAccounts?: boolean;
+  panelVariant?: AuthPanelVariant;
+  trialDays?: number;
 };
 
 export function LoginScreen({
-  allowRegistration = true,
   showSignUpLink = false,
   inviteOnly = false,
   liveInviteJoin = false,
@@ -105,6 +118,8 @@ export function LoginScreen({
   siteHomeHref,
   twoFactorPending = false,
   sovereignAdminAccounts = false,
+  panelVariant,
+  trialDays = 0,
 }: LoginScreenProps) {
   const auth = useAuthCopy();
   const t = useTranslations("auth.stage.login");
@@ -130,22 +145,31 @@ export function LoginScreen({
   const showRegisteredBanner = searchParams.get("registered") === "1";
   const showSetupBanner = searchParams.get("setup") === "1";
   const emailAvailable =
-    !selfHosted &&
-    (runtime.mode !== "sovereign" || runtime.emailDeliveryConfigured !== false);
+    !selfHosted && runtime.emailDeliveryConfigured !== false;
   const registrationClosed =
     !selfHosted && searchParams.get("registration") === "closed" && !inviteJoin;
   const mailSent =
     searchParams.get("verify") === "1" || searchParams.get("sent") === "1";
+  const explicitLinkQuery =
+    mailSent || linkExpired || searchParams.get("magic") === "1";
 
-  const [view, setView] = useState<AuthView>(() => {
-    if (
-      emailAvailable &&
-      (mailSent || linkExpired || searchParams.get("magic") === "1")
-    ) {
-      return isSetPasswordCallback(callbackUrl) ? "forgot" : "link";
-    }
-    return "signin";
-  });
+  const prefersPasswordOnBrowser = useSyncExternalStore(
+    subscribePasswordLoginPreference,
+    readPasswordLoginPreference,
+    readPasswordLoginPreferenceServerSnapshot,
+  );
+  const [manualView, setManualView] = useState<AuthView | null>(null);
+  const passwordlessDefault =
+    runtime.mode !== "sovereign" && emailAvailable && !prefersPasswordOnBrowser;
+  const defaultView: AuthView =
+    emailAvailable && explicitLinkQuery
+      ? isSetPasswordCallback(callbackUrl)
+        ? "forgot"
+        : "link"
+      : passwordlessDefault
+        ? "link"
+        : "signin";
+  const view = manualView ?? defaultView;
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -160,19 +184,21 @@ export function LoginScreen({
   // One address for every view, so nobody types it twice.
   const [email, setEmail] = useState(emailFromQuery);
   const [signInPassword, setSignInPassword] = useState("");
-  const [registerName, setRegisterName] = useState("");
-  const [registerPassword, setRegisterPassword] = useState("");
-  const [registerNotesConsent, setRegisterNotesConsent] = useState(false);
 
   // Eager interaction-only: challenge starts on page load so a token is ready
   // before submit (Cloudflare-recommended). Deferred execute raced cold first clicks.
   const loginTurnstile = useTurnstile(TURNSTILE_ACTIONS.login);
-  const registerTurnstile = useTurnstile(TURNSTILE_ACTIONS.register);
   const link = useEmailLink({
     surface: "login",
     initialSent: mailSent
       ? { email: emailFromQuery || null, callbackUrl }
       : null,
+  });
+
+  const passkey = usePasskeySignIn({
+    enabled: runtime.passkeysEnabled,
+    autofill: view !== "forgot" && !link.sent && !twoFactorPending,
+    callbackUrl,
   });
 
   useEffect(() => {
@@ -182,17 +208,23 @@ export function LoginScreen({
   }, []);
 
   const effectiveShowSignUpLink = !selfHosted && (showSignUpLink || inviteJoin);
-  const showInlineRegister =
-    !selfHosted && allowRegistration && !showSignUpLink && !inviteJoin;
   const bannerError =
     formError ??
     link.error ??
+    (passkey.errorCode
+      ? passkey.errorCode === "RATE_LIMITED"
+        ? auth.authError(passkey.errorCode)
+        : passkey.errorCode === "INVALID_PASSKEY"
+          ? t("passkeyFailed")
+          : t("passkeyUnchecked")
+      : null) ??
     (!dismissedUrlError && authErrorCode
       ? auth.authError(authErrorCode)
       : null);
 
   function dismissUrlError() {
     setDismissedUrlError(true);
+    passkey.clearError();
     if (!authErrorCode) return;
     const params = new URLSearchParams(searchParams.toString());
     params.delete("error");
@@ -201,7 +233,7 @@ export function LoginScreen({
   }
 
   function switchView(next: AuthView) {
-    setView(next);
+    setManualView(next);
     setFormError(null);
     setFieldErrors({});
     setUnverifiedEmail(null);
@@ -265,6 +297,9 @@ export function LoginScreen({
         return;
       }
 
+      // Only once it worked: many accounts have no password, and a look at this
+      // form must not make it their first screen next time.
+      rememberPasswordLoginPreference();
       trackAuthConversionEvent("auth.login.submit_success", {
         surface: "login",
       });
@@ -291,105 +326,40 @@ export function LoginScreen({
           ? withForgotPasswordCallback(callbackUrl)
           : callbackUrl,
     });
-    if (ok) setView(next);
+    if (ok) {
+      if (next === "link") clearPasswordLoginPreference();
+      setManualView(next);
+    }
   }
 
-  async function onRegister(e: FormEvent) {
-    e.preventDefault();
-    setFormError(null);
-    setFieldErrors({});
-
-    const parsed = auth.registerSchema.safeParse({
-      email: email.trim(),
-      password: registerPassword,
-      displayName: registerName || undefined,
-    });
-
-    if (!parsed.success) {
-      const errors: Record<string, string> = {};
-      for (const issue of parsed.error.issues) {
-        const key = String(issue.path[0] ?? "");
-        if (key && !errors[key]) errors[key] = issue.message;
-      }
-      setFieldErrors(errors);
-      return;
-    }
-
-    const unmet = firstUnmetPasswordRequirement(parsed.data.password, {
-      email: parsed.data.email,
-    });
-    if (unmet) {
-      setFieldErrors({ password: auth.form.passwordReqs[unmet] });
-      return;
-    }
-
-    const registerToken = registerTurnstile.getToken();
-    if (registerTurnstile.enabled && !registerToken) {
-      setFormError(auth.errors.turnstileRequired);
-      registerTurnstile.reset();
-      return;
-    }
-
-    await withBusy(setSubmitting, async () => {
-      try {
-        await captainFetchJson("/api/auth/register", {
-          method: "POST",
-          body: JSON.stringify({
-            email: parsed.data.email.trim().toLowerCase(),
-            password: parsed.data.password,
-            displayName: parsed.data.displayName?.trim() || undefined,
-            turnstileToken: registerToken || undefined,
-            productNotesConsent: registerNotesConsent || undefined,
-            ...(registerNotesConsent
-              ? { notesConsentTextKey: NOTES_CHECKBOX_TEXT_KEY }
-              : {}),
-            attribution: signupAttributionToPayload(
-              parseSignupAttribution(searchParams),
-            ),
-          }),
-        });
-
-        // Register siteverify already consumed the token (single-use). When
-        // Turnstile is on, land on sign-in with the success banner instead of
-        // replaying the same token into credentials.
-        if (registerTurnstile.enabled) {
-          router.push(appendCallbackQuery("/login?registered=1", callbackUrl));
-          return;
-        }
-
-        const outcome = await signInWithCredentials({
-          email: parsed.data.email.trim().toLowerCase(),
-          password: parsed.data.password,
-          callbackUrl,
-          surface: "login",
-        });
-
-        if (!outcome.ok) {
-          switchView("signin");
-          setEmail(parsed.data.email);
-          setFormError(auth.authError(outcome.errorCode));
-          trackAuthConversionEvent("auth.login.submit_error", {
-            surface: "login",
-            errorCode: outcome.errorCode,
-          });
-          return;
-        }
-
-        navigateAfterCredentialsSignIn(callbackUrl);
-      } catch (err) {
-        setFormError(
-          err instanceof CaptainFetchError && err.message.trim()
-            ? err.message
-            : auth.errors.couldNotCreateAccount,
-        );
-        registerTurnstile.reset();
-      }
-    });
+  /** Sends at once when the address is there, else opens the form that asks. */
+  function linkInstead() {
+    if (auth.magicLinkSchema.safeParse({ email: email.trim() }).success)
+      void requestLink("link");
+    else switchView("link");
   }
 
-  if (link.sent) {
+  // Calm sign-in (Ops switch): the code field opens on the card with the address.
+  const waitingOnCard =
+    runtime.calmOnboardingEnabled === true &&
+    view === "link" &&
+    Boolean(link.sent?.email);
+
+  const tInbox = useTranslations("auth.stage.inbox");
+  const tTwoFactor = useTranslations("auth.stage.twoFactor");
+
+  const resolvedPanelVariant: AuthPanelVariant =
+    panelVariant ?? (selfHosted ? "selfHosted" : "brand");
+
+  if (link.sent && !waitingOnCard) {
     return (
-      <AuthStage siteHomeHref={siteHomeHref} privacyHref={privacyHref}>
+      <AuthStage
+        panelVariant={resolvedPanelVariant}
+        trialDays={trialDays}
+        siteHomeHref={siteHomeHref}
+        privacyHref={privacyHref}
+        phoneTitle={tInbox.rich("title", stageEmphasis)}
+      >
         <AuthInboxStep link={link} setsPassword={view === "forgot"} />
       </AuthStage>
     );
@@ -397,29 +367,84 @@ export function LoginScreen({
 
   if (twoFactorPending) {
     return (
-      <AuthStage siteHomeHref={siteHomeHref} privacyHref={privacyHref}>
+      <AuthStage
+        panelVariant={resolvedPanelVariant}
+        trialDays={trialDays}
+        siteHomeHref={siteHomeHref}
+        privacyHref={privacyHref}
+        phoneTitle={tTwoFactor.rich("title", stageEmphasis)}
+      >
         <LoginTwoFactorForm />
       </AuthStage>
     );
   }
 
+  const passkeyButton = passkey.offered ? (
+    <LoginPasskeyButton
+      label={t("passkey")}
+      hint={t("passkeyHint")}
+      cancelled={passkey.cancelled}
+      busy={passkey.busy}
+      onClick={() => {
+        // This way in needs no address: an earlier hint about it is stale.
+        setFormError(null);
+        setFieldErrors({});
+        dismissUrlError();
+        void passkey.start();
+      }}
+    />
+  ) : null;
+
   const header = {
     signin: { title: t.rich("title", stageEmphasis), sub: null },
-    link: { title: t.rich("linkTitle", stageEmphasis), sub: t("linkSub") },
+    link: {
+      title: explicitLinkQuery
+        ? t.rich("linkTitle", stageEmphasis)
+        : t.rich("title", stageEmphasis),
+      sub: t("linkSub"),
+    },
     forgot: {
       title: t.rich("forgotTitle", stageEmphasis),
       sub: t("forgotSub"),
     },
-    register: {
-      title: auth.login.views.register,
-      sub: auth.login.cardSubtitles.register,
-    },
   }[view];
 
+  const oauthCallbackUrl = inviteToken
+    ? householdInviteCallbackPath(inviteToken)
+    : callbackUrl;
+  const oauthAttribution = signupAttributionToPayload(
+    parseSignupAttribution(searchParams),
+  );
+
+  const secondaryGroup = (passkeyNode: ReactNode) =>
+    runtime.googleLoginEnabled ||
+    (runtime.appleLoginEnabled && !inviteToken) ||
+    passkeyNode ? (
+      <StageSecondary divider={auth.oauth.divider} compactRow>
+        <OauthButtons
+          googleEnabled={runtime.googleLoginEnabled}
+          appleEnabled={runtime.appleLoginEnabled && !inviteToken}
+          callbackUrl={oauthCallbackUrl}
+          attribution={oauthAttribution}
+          labels={auth.oauth}
+          onError={(code) => setFormError(auth.authError(code))}
+        />
+        {passkeyNode}
+      </StageSecondary>
+    ) : null;
+
   return (
-    <AuthStage siteHomeHref={siteHomeHref} privacyHref={privacyHref}>
+    <AuthStage
+      panelVariant={resolvedPanelVariant}
+      trialDays={trialDays}
+      siteHomeHref={siteHomeHref}
+      privacyHref={privacyHref}
+      phoneTitle={header.title}
+    >
       <AuthStageHeader
         key={view}
+        // The button that switched the view is gone, and the focus with it.
+        focusOnMount={manualView !== null}
         title={header.title}
         sub={bannerError && linkExpired ? null : header.sub}
       />
@@ -456,20 +481,6 @@ export function LoginScreen({
 
         {view === "signin" ? (
           <>
-            <OauthButtons
-              googleEnabled={runtime.googleLoginEnabled}
-              appleEnabled={runtime.appleLoginEnabled && !inviteToken}
-              callbackUrl={
-                inviteToken
-                  ? householdInviteCallbackPath(inviteToken)
-                  : callbackUrl
-              }
-              attribution={signupAttributionToPayload(
-                parseSignupAttribution(searchParams),
-              )}
-              labels={auth.oauth}
-              onError={(code) => setFormError(auth.authError(code))}
-            />
             <LoginSignInForm
               email={email}
               password={signInPassword}
@@ -491,18 +502,26 @@ export function LoginScreen({
               }}
               showForgotPassword={emailAvailable}
               turnstile={loginTurnstile}
+              passkeys={passkey.offered}
             />
+            {secondaryGroup(passkeyButton)}
             {emailAvailable ? (
-              <div className="auth-stage__next">
-                <StageButton
-                  tone="plain"
-                  busy={link.sending}
-                  onClick={() => void requestLink("link")}
-                >
-                  {t("linkInstead")}
-                </StageButton>
+              <>
                 {linkAsked ? <EmailLinkCheck link={link} /> : null}
-              </div>
+                <button
+                  type="button"
+                  data-testid="login-use-link"
+                  disabled={link.sending}
+                  aria-busy={link.sending || undefined}
+                  onClick={linkInstead}
+                  className="auth-link auth-link--quiet auth-stage__next"
+                >
+                  {link.sending ? (
+                    <Loader2 className="me-2 size-4 animate-spin" aria-hidden />
+                  ) : null}
+                  {t("linkInstead")}
+                </button>
+              </>
             ) : (
               <p className="auth-stage__fine">{t("noEmailRecoveryHint")}</p>
             )}
@@ -521,38 +540,26 @@ export function LoginScreen({
               }}
               link={link}
               submitLabel={t("sendLink")}
+              passkeys={view === "link" && passkey.offered}
+              onCard={waitingOnCard}
             />
+            {waitingOnCard ? <AuthInboxOnCard link={link} /> : null}
+            {/* One thing to do while the code is on its way. */}
+            {view === "link"
+              ? secondaryGroup(waitingOnCard ? null : passkeyButton)
+              : null}
             <button
               type="button"
+              data-testid="login-use-password"
               onClick={() => switchView("signin")}
-              className="auth-link auth-stage__next"
+              className="auth-link auth-link--quiet auth-stage__next"
             >
               {t("usePassword")}
             </button>
           </>
         ) : null}
 
-        {view === "register" ? (
-          <LoginRegisterForm
-            name={registerName}
-            email={email}
-            password={registerPassword}
-            onNameChange={setRegisterName}
-            onEmailChange={setEmail}
-            onPasswordChange={setRegisterPassword}
-            showPassword={showPassword}
-            onToggleShowPassword={() => setShowPassword((v) => !v)}
-            fieldErrors={fieldErrors}
-            submitting={submitting}
-            onSubmit={(event) => void onRegister(event)}
-            onSwitchToSignIn={() => switchView("signin")}
-            turnstile={registerTurnstile}
-            notesConsent={registerNotesConsent}
-            onNotesConsentChange={setRegisterNotesConsent}
-          />
-        ) : null}
-
-        {view === "signin" && effectiveShowSignUpLink ? (
+        {(view === "signin" || view === "link") && effectiveShowSignUpLink ? (
           <p className="auth-stage__switch">
             {auth.login.newHere}{" "}
             <Link href={signUpHref} className="auth-link">
@@ -566,18 +573,6 @@ export function LoginScreen({
             data-testid="sovereign-admin-accounts-note"
           >
             {t("adminCreatesAccounts")}
-          </p>
-        ) : null}
-        {view === "signin" && showInlineRegister ? (
-          <p className="auth-stage__switch">
-            {auth.login.needAccount}{" "}
-            <button
-              type="button"
-              onClick={() => switchView("register")}
-              className="auth-link"
-            >
-              {auth.login.createOne}
-            </button>
           </p>
         ) : null}
       </div>

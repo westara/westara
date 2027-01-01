@@ -1,11 +1,17 @@
 import {
   Archive,
   ChartColumnIncreasing,
+  LayoutGrid,
   type LucideIcon,
   Percent,
   Scale,
   TrendingUp,
 } from "lucide-react";
+
+import {
+  type CaptainFocus,
+  shouldHideInvestmentNav,
+} from "@/lib/captain/core/captain-focus-shared";
 
 export const REPORTS_NAV_TAB_IDS = [
   "realized",
@@ -59,12 +65,30 @@ export const REPORTS_NAV_ITEMS = [
   },
 ] as const satisfies ReadonlyArray<ReportsNavItemDef>;
 
-/** Tab metadata — labels resolved via `useReportsCopy().nav`. */
-export const REPORTS_NAV_TABS = REPORTS_NAV_ITEMS.map(({ id, href, icon }) => ({
-  id,
-  href,
-  icon,
-}));
+export type ReportsTabId = "all" | ReportsNavTabId;
+
+type ReportsNavTab = { id: ReportsTabId; href: string; icon: LucideIcon };
+
+/** `/reports` with every PDF, then one tab per report page. */
+export const REPORTS_NAV_TABS: readonly ReportsNavTab[] = [
+  { id: "all", href: "/reports", icon: LayoutGrid },
+  ...REPORTS_NAV_ITEMS.map(({ id, href, icon }) => ({ id, href, icon })),
+];
+
+/** Report pages about investments. Haushalt focus leaves them out. */
+const INVESTMENT_TABS = new Set<ReportsTabId>([
+  "realized",
+  "closed",
+  "dividends",
+  "benchmarks",
+]);
+
+export function reportsTabShownInFocus(
+  id: ReportsTabId,
+  focus: CaptainFocus,
+): boolean {
+  return !shouldHideInvestmentNav(focus) || !INVESTMENT_TABS.has(id);
+}
 
 export function reportsNavIcon(tabId: ReportsNavTabId): LucideIcon {
   const item = REPORTS_NAV_ITEMS.find((entry) => entry.id === tabId);
@@ -73,5 +97,6 @@ export function reportsNavIcon(tabId: ReportsNavTabId): LucideIcon {
 }
 
 export function reportsNavTabIsActive(pathname: string, href: string) {
+  if (href === "/reports") return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }

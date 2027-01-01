@@ -13,6 +13,10 @@ type AuthRequestContext = {
   flowError: string | undefined;
   turnstilePassConsumed: boolean;
   emailLink: EmailLinkRequest | undefined;
+  /** Browser an emailed sign-in code will work in. */
+  emailCodeBrowserKey: string | undefined;
+  /** Name Apple sent along with the first sign-in. */
+  appleName: string | undefined;
 };
 
 const authRequestContext = new AsyncLocalStorage<AuthRequestContext>();
@@ -21,6 +25,8 @@ export function runAuthRequestContext<T>(
   turnstilePass: string | undefined,
   fn: () => T,
   emailLink?: EmailLinkRequest,
+  emailCodeBrowserKey?: string,
+  appleName?: string,
 ): T {
   return authRequestContext.run(
     {
@@ -28,6 +34,8 @@ export function runAuthRequestContext<T>(
       flowError: undefined,
       turnstilePassConsumed: false,
       emailLink,
+      emailCodeBrowserKey,
+      appleName,
     },
     fn,
   );
@@ -36,6 +44,15 @@ export function runAuthRequestContext<T>(
 /** Set only while an emailed link is being requested or opened. */
 export function peekAuthEmailLink(): EmailLinkRequest | undefined {
   return authRequestContext.getStore()?.emailLink;
+}
+
+export function peekEmailCodeBrowserKey(): string | undefined {
+  return authRequestContext.getStore()?.emailCodeBrowserKey;
+}
+
+/** Set only while Apple returns someone for the first time. */
+export function peekAppleName(): string | undefined {
+  return authRequestContext.getStore()?.appleName;
 }
 
 export function peekAuthTurnstilePass(): string | undefined {

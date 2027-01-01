@@ -3,10 +3,6 @@
 import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  BudgetActualsTransferListRow,
-  BudgetActualsTransferTableRow,
-} from "@/components/captain/budget/budget-actuals-transfer-row";
 import { BudgetCategoryFlowToolbar } from "@/components/captain/budget/budget-category-flow-toolbar";
 import { BudgetCategoryRowBar } from "@/components/captain/budget/budget-category-row-bar";
 import { BudgetCategorySummaryMobileList } from "@/components/captain/budget/budget-category-summary-mobile";
@@ -50,7 +46,6 @@ import {
   filterCategorySummaryRows,
   isActualsCategoryRowSelected,
   sectionTotals,
-  shouldShowActualsTransferRow,
   sortCategorySummaryRows,
   splitCategorySummaryRowsByBooking,
 } from "@/lib/captain/budget/budget-category-summary-shared";
@@ -59,7 +54,6 @@ import {
   BUDGET_ACTUALS_CARD_HEADLINE_CLASS,
   BUDGET_CATEGORY_FILTER_MUTED_CLASS,
   BUDGET_CATEGORY_FILTER_SELECTED_ROW_CLASS,
-  BUDGET_CATEGORY_INDEX_LIST_CLASS,
   BUDGET_FOCUS_COLUMN_CLASS,
   BUDGET_FOCUS_COLUMN_HEADER_CLASS,
   BUDGET_PANEL_CLASS,
@@ -199,13 +193,6 @@ export function BudgetCategorySummaryTable({
   const flowFilter = controlledFlow ? flowFilterProp : flowFilterInternal;
   const offPlanOnly =
     offPlanOnlyProp !== undefined ? offPlanOnlyProp : offPlanOnlyInternal;
-  const showTransferRow =
-    Boolean(onToggleTransfer) &&
-    shouldShowActualsTransferRow({
-      flowFilter,
-      offPlanOnly,
-      count: transferBookingCount,
-    });
   const setFlowFilter = onFlowFilterChange ?? setFlowFilterInternal;
   const applyFlowFilter = (next: CategorySummaryFlowFilter) => {
     if (next !== flowFilter && !controlledFlow) onClearCategory?.();
@@ -478,7 +465,7 @@ export function BudgetCategorySummaryTable({
         >
           <TableCell className="min-w-[16rem] py-2 pr-6">
             <div className="flex min-w-0 items-center gap-2">
-              <BudgetCategoryTile category={row.category} />
+              <BudgetCategoryTile category={row.category} flow={row.flow} />
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span
                   className={cn(
@@ -749,6 +736,8 @@ export function BudgetCategorySummaryTable({
           countTitle={summary.subtitle(monthLabel, categoryCount)}
           selectedCategory={selectedCategory}
           onClearCategory={handleClearCategory}
+          transferBookingCount={transferBookingCount}
+          onToggleTransfer={onToggleTransfer}
           trailing={
             <>
               {headerActions}
@@ -813,17 +802,7 @@ export function BudgetCategorySummaryTable({
                   /* Spending → income chapter gap (same as Jahresprognose). */
                   flowFilter === "all" && expenseRows.length > 0,
                 )}
-              {showTransferRow && onToggleTransfer ? (
-                <BudgetActualsTransferTableRow
-                  count={transferBookingCount}
-                  flowFilter={flowFilter}
-                  offPlanOnly={offPlanOnly}
-                  selectedCategory={selectedCategory}
-                  separated={sorted.length > 0}
-                  onToggle={onToggleTransfer}
-                />
-              ) : null}
-              {sorted.length === 0 && !showTransferRow ? (
+              {sorted.length === 0 ? (
                 <TableRow>
                   <TableCell
                     colSpan={4}
@@ -921,25 +900,7 @@ export function BudgetCategorySummaryTable({
               {incomeOpen ? renderMobileList(incomeRows, "income") : null}
             </div>
           ) : null}
-          {showTransferRow && onToggleTransfer ? (
-            <div
-              className={cn(
-                sorted.length > 0 &&
-                  "mt-3 border-t border-border/20 pt-6 sm:pt-7",
-              )}
-            >
-              <ul className={BUDGET_CATEGORY_INDEX_LIST_CLASS}>
-                <BudgetActualsTransferListRow
-                  count={transferBookingCount}
-                  flowFilter={flowFilter}
-                  offPlanOnly={offPlanOnly}
-                  selectedCategory={selectedCategory}
-                  onToggle={onToggleTransfer}
-                />
-              </ul>
-            </div>
-          ) : null}
-          {sorted.length === 0 && !showTransferRow ? (
+          {sorted.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
               {summary.noMatches}
             </p>

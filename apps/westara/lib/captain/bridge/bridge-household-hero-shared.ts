@@ -68,6 +68,8 @@ export type BridgeHouseholdHeroArc = {
   start: number;
   /** Length on the ring (0–1). */
   length: number;
+  /** Exact category spend in base currency when available. */
+  amount?: number;
 };
 
 export type BridgeHouseholdHeroArcs = {
@@ -95,6 +97,7 @@ export function bridgeHouseholdHeroArcs(
       start: number;
       length: number;
       tone: number;
+      amount?: number;
     }>;
   },
   cap = BRIDGE_HOUSEHOLD_GAUGE_CAP,
@@ -109,6 +112,7 @@ export function bridgeHouseholdHeroArcs(
       tone: part.tone,
       start: part.start * scale,
       length: part.length * scale,
+      ...(part.amount !== undefined ? { amount: part.amount } : {}),
     }))
     .filter((part) => part.length > 0);
   return {

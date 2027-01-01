@@ -98,7 +98,7 @@
       "/budget/rules": "Kategorisér tilbagevendende forbrug automatisk",
       "/ops": "Operatørkonsol til personale",
       "/accounts?view=illiquid": "Ejendomme, guld og andre værdier",
-      "/reports": "Realiseret, lukkede positioner, udbytte, årsslut"
+      "/reports": "Alle rapporter som PDF samt gevinster, udbytte og årsslut"
     },
     "userMenu": {
       "accountMenuAria": "Kontomenu for {name}",
@@ -107,9 +107,10 @@
       "settings": "Indstillinger",
       "signOut": "Log ud",
       "language": "Sprog",
-      "sovereignDeployment": "Sovereign",
+      "sovereignDeployment": "Din egen server",
       "appFocus": "App-fokus",
-      "helpSupport": "Hjælp og støtte",
+      "helpSupport": "Hjælp",
+      "support": "Support",
       "helpCenter": "Hjælpecenter",
       "sendFeedback": "Giv feedback",
       "aboutWestara": "Om Westara",
@@ -145,7 +146,7 @@
       "reportIssue": "Rapportér et problem",
       "sovereignBanner": {
         "title": "Selvhostet tilstand",
-        "body": "Kører på din egen server. Dine regnskaber bliver i din egen database.",
+        "body": "Dine regnskaber bliver i din egen database.",
         "supportLink": "Støt Westara GbR",
         "dismissAria": "Luk banner for selvhostet tilstand"
       }
@@ -224,7 +225,12 @@
       "needPassword": "Angiv først en adgangskode, før du skifter e-mail",
       "descriptionAria": "Om login-e-mail",
       "newPlaceholder": "Indtast din nye e-mail…",
-      "changeOnSecurity": "Din loginadresse. Skift den under Sikkerhed"
+      "changeOnSecurity": "Din loginadresse. Skift den under Sikkerhed",
+      "linkDescription": "Vi sender et link til den nye adresse. Din nuværende e-mail virker, indtil du åbner det.",
+      "sendLink": "Send link",
+      "pending": "Ikke bekræftet endnu: {email}. Åbn linket, vi har sendt dertil.",
+      "resend": "Send igen",
+      "cancelChange": "Annuller ændringen"
     },
     "password": {
       "changeTitle": "Adgangskode",
@@ -257,7 +263,9 @@
       "confirmPlaceholder": "Bekræft din nye adgangskode…",
       "magicLinkDescription": "Du loggede ind med et link. Vælg en ny adgangskode",
       "stepUpHint": "Dette login er for gammelt til at springe den nuværende adgangskode over.",
-      "stepUpLink": "Anmod om et login-link"
+      "stepUpLink": "Anmod om et login-link",
+      "optional": "Du behøver ikke en. Tilføj en adgangskode eller adgangsnøgle her, når du vil.",
+      "optionalNoPasskey": "Du behøver ikke en. Tilføj en adgangskode her, når du vil."
     },
     "offlineEdits": {
       "title": "Offline-redigering",
@@ -265,11 +273,9 @@
       "descriptionAria": "Om offline-budgetredigering"
     },
     "security": {
-      "title": "Login",
-      "description": "E-mail, adgangskode og Google eller Apple",
-      "checklistAria": "Sikkerhedstjekliste",
-      "passwordSet": "Adgangskode angivet",
-      "emailVerified": "E-mail bekræftet",
+      "title": "Måder at logge ind på",
+      "description": "Hver måde, du sætter op, åbner din konto.",
+      "passwordSet": "Angivet",
       "alertEmailsOn": "Varselsmails slået til",
       "alertEmailsTitle": "Varselsmails fra Overvågning",
       "alertEmailsDesc": "Modtag udløste varsler på {email}",
@@ -284,9 +290,7 @@
       "notesEmailsPending": "Tjek din indbakke for at bekræfte adressen",
       "notesEmailsDescAria": "Om beskeder fra Westara",
       "notesEmailsToggle": "Slå beskeder fra Westara til eller fra",
-      "passwordMissing": "Endnu ingen adgangskode",
-      "authenticatorOn": "Authenticator til",
-      "authenticatorOff": "Authenticator fra"
+      "passwordMissing": "Endnu ingen adgangskode"
     },
     "timezone": {
       "hint": "IANA-tidszone til din profil. Markedstider og rapporter bruger stadig Europe/Berlin, indtil det er fuldt tilkoblet.",
@@ -346,7 +350,9 @@
       "notesOn": "Beskeder slået til",
       "notesPending": "Bekræft linket, vi har sendt",
       "notesOff": "Beskeder slået fra",
-      "notesUpdateFailed": "Kunne ikke opdatere beskeder"
+      "notesUpdateFailed": "Kunne ikke opdatere beskeder",
+      "emailLinkSent": "Link sendt",
+      "emailChangeCancelled": "Ændringen er annulleret. Din e-mail er den samme."
     },
     "defaultCategories": {
       "title": "Egne kategorier",
@@ -403,10 +409,11 @@
       "paletteDefault": "Standard",
       "paletteNames": {
         "espresso": "Espresso",
-        "kakaobohne": "Kakaobønne",
+        "chocolate": "Chocolate",
         "rose": "Rosé",
-        "blau": "Blå",
-        "graphit": "Grafit"
+        "deep-ocean": "Deep Ocean",
+        "graphit": "Grafit",
+        "salbei": "Salbei"
       }
     },
     "advanced": {
@@ -560,7 +567,7 @@
       "descriptionAria": "Om login med Google og Apple",
       "google": "Google",
       "apple": "Apple",
-      "connected": "Aktiv",
+      "connected": "Forbundet",
       "connect": "Tilføj",
       "disconnect": "Fjern",
       "connecting": "Tilføjer…",
@@ -574,7 +581,8 @@
       "confirmUnlinkTitle": "Fjern {provider}-login?",
       "confirmUnlinkDesc": "Du kan stadig logge ind med dine andre metoder.",
       "confirmUnlink": "Fjern",
-      "googleHint": "Kun hvis denne e-mail er en Google-konto"
+      "googleHint": "Kun hvis denne e-mail er en Google-konto",
+      "notConnected": "Ikke forbundet"
     },
     "sessions": {
       "title": "Aktive sessioner",
@@ -592,13 +600,12 @@
       "revokeCancel": "Annuller",
       "empty": "Nye logins vises her. Sessioner fra før denne opdatering forbliver gyldige, indtil de udløber.",
       "loading": "Indlæser sessioner…",
-      "loadFailed": "Sessionerne kunne ikke indlæses.",
+      "loadFailed": "Sessionerne kunne ikke indlæses. Genindlæs siden for at prøve igen.",
       "revoked": "Session logget ud.",
       "revokeFailed": "Kunne ikke logge sessionen ud.",
       "othersRevoked": "Alle andre enheder er logget ud.",
       "revokeOthers": "Log alle andre enheder ud",
       "rateLimited": "For mange forsøg. Vent et øjeblik, og prøv igen.",
-      "revokeOthersLabel": "Andre enheder",
       "revokeOthersTitle": "Log alle andre enheder ud?",
       "revokeOthersDesc": "Alle andre enheder skal logge ind igen. Denne enhed forbliver logget ind.",
       "revokeOthersConfirm": "Log de andre ud",
@@ -606,9 +613,9 @@
     },
     "twoFactor": {
       "title": "Totrinsgodkendelse",
-      "hint": "Ekstra bevis ved login",
+      "hint": "En ekstra kode efter adgangskode, e-maillink eller Google/Apple. Med en adgangsnøgle er den ikke nødvendig",
       "hintAria": "Om totrinsgodkendelse",
-      "description": "Efter adgangskode, e-maillink eller Google/Apple beder Westara om en kode fra en authenticator-app",
+      "description": "Kode efter e-mail, Google, Apple eller adgangskode. Ikke nødvendig med adgangsnøgle.",
       "enable": "Aktivér",
       "enableDesc": "Google Authenticator, Microsoft Authenticator eller 1Password",
       "enabled": "Til",
@@ -643,7 +650,60 @@
       "useTotp": "Brug kode fra authenticator-app",
       "sessionRefreshHint": "Koderne er gemt. Log ind igen med din authenticator-app",
       "totpStepUp": "Kode fra authenticator-app",
-      "authenticator": "Authenticator-app"
+      "authenticator": "Authenticator-app",
+      "off": "Fra. Valgfri ekstra kode efter e-mail, Google, Apple eller adgangskode. Ikke nødvendig med adgangsnøgle.",
+      "newCodes": "Nye koder"
+    },
+    "passkeys": {
+      "title": "Adgangsnøgler",
+      "hint": "En måde at logge ind på uden adgangskode eller e-maillink: med ansigt, fingeraftryk eller enhedens pinkode. Enheden tjekker, at det er dig, så vi beder ikke om en kode fra din authenticator-app. Du kan altid logge ind med e-mail.",
+      "hintAria": "Om adgangsnøgler",
+      "neverUsed": "Ikke brugt endnu",
+      "addedAt": "Tilføjet {when}",
+      "lastUsed": "Sidst brugt {when}",
+      "add": "Tilføj adgangsnøgle",
+      "unsupported": "Denne browser kan ikke oprette adgangsnøgler. Åbn Westara i Safari eller Chrome, eller log fortsat ind med din e-mail.",
+      "edit": "Rediger",
+      "addTitle": "Tilføj en adgangsnøgle",
+      "addDesc": "Din enhed beder om dit ansigt, fingeraftryk eller din pinkode. Med et navn kan du genkende adgangsnøglen senere.",
+      "name": "Navn",
+      "namePlaceholder": "f.eks. Min telefon",
+      "continue": "Fortsæt",
+      "save": "Gem",
+      "editTitle": "Rediger adgangsnøgle",
+      "delete": "Slet adgangsnøgle",
+      "deleteTitle": "Slet denne adgangsnøgle?",
+      "deleteDesc": "Den kan ikke længere logge ind på din konto. Den kan stadig stå på din enhed, indtil du også sletter den der.",
+      "deleteConfirm": "Slet",
+      "reauthTitle": "Log ind igen",
+      "reauthDesc": "Det kræver, at du har logget ind inden for de sidste 15 minutter. Vi logger dig ud her, og når du har logget ind, er du tilbage på denne side.",
+      "reauthConfirm": "Log ind igen",
+      "toasts": {
+        "added": "Adgangsnøgle tilføjet",
+        "saved": "Navn gemt",
+        "deleted": "Adgangsnøgle slettet",
+        "addFailed": "Adgangsnøglen kunne ikke tilføjes. Prøv igen.",
+        "saveFailed": "Navnet kunne ikke gemmes. Prøv igen.",
+        "deleteFailed": "Adgangsnøglen kunne ikke slettes. Prøv igen.",
+        "exists": "Denne enhed har allerede en adgangsnøgle til din konto.",
+        "wrongCode": "Koden er ikke rigtig. Prøv igen.",
+        "rateLimited": "For mange forsøg. Vent et øjeblik, og prøv igen.",
+        "limit": "Du har nået grænsen på 20 adgangsnøgler. Slet en først."
+      },
+      "nameOptional": "Navn (valgfrit)",
+      "paused": "Adgangsnøgler er slået fra indtil videre. Dine er stadig gemt, og du kan logge ind med e-mail.",
+      "cancelled": "Der blev ikke tilføjet en adgangsnøgle. Du kan prøve igen.",
+      "count": "{count, plural, one {# adgangsnøgle} other {# adgangsnøgler}}",
+      "none": "Dit ansigt, fingeraftryk eller enhedens pinkode",
+      "manage": "Administrer",
+      "close": "Luk",
+      "confirmTitle": "Er det dig?",
+      "confirmDesc": "Det er mere end 15 minutter siden, du loggede ind. Bekræft med din adgangsnøgle for at fortsætte her. Hvis du logger ind igen i stedet, logger vi dig ud og fører dig tilbage til denne side.",
+      "confirmAction": "Bekræft med adgangsnøgle",
+      "confirmRefused": "Adgangsnøglen kunne ikke bekræftes. Prøv igen med en adgangsnøgle til denne konto, eller log ind igen.",
+      "confirmRateLimited": "For mange forsøg. Vent 15 minutter, eller log ind igen.",
+      "confirmNoAnswer": "Adgangsnøglen kunne ikke kontrolleres lige nu. Tjek din forbindelse, og prøv igen, eller log ind igen.",
+      "confirmUnavailable": "Det er ikke muligt at bekræfte med en adgangsnøgle lige nu."
     }
   },
   "planUpgradeRescue": {
@@ -658,13 +718,11 @@
     "maybeLater": "Måske senere",
     "maybeLaterAria": "Skjul opgraderingsforslag",
     "trialLine": "Gratis prøve — intet kort",
-    "benefitOpenBanking": "Solo og Familie inkluderer en live bankforbindelse — filimport er stadig tilgængelig"
+    "benefitOpenBanking": "Bankforbindelse (kun læseadgang) – begrænset tilgængelighed på Solo og Familie. Filimport er stadig tilgængelig"
   },
   "familyWealth": {
     "bridgeEmptyTitle": "Ingen investeringer endnu",
     "bridgeEmptyDescription": "Registrér en handel, eller importér en depotfil",
-    "bridgeEmptyTitleHousehold": "Husstandsvisning",
-    "bridgeEmptyDescriptionHousehold": "Registrér en første udgift, eller forbind likvider",
     "envelopeReadyLabel": "Penge klar til tildeling",
     "envelopeHintLink": "Forbind likvider under Positioner → Likvider for at se, hvad familien stadig kan budgettere denne måned",
     "envelopeExplainer": "Klar til tildeling kommer fra dine forbundne likvidkonti under Positioner → Likvider minus det, familien allerede har tildelt denne måned",
@@ -672,7 +730,7 @@
     "reconcileAllClear": "Alle posteringer afstemt",
     "reconcileReviewCta": "Gennemgå dubletter",
     "forecastDriftLabel": "Denne måned",
-    "householdSnapshotExport": "Hent PDF",
+    "householdSnapshotExport": "Hent PDF-rapport",
     "householdSnapshotExportSubtle": "Hent familieoverblik",
     "householdSnapshotExporting": "Forbereder PDF…",
     "householdSnapshotExportDone": "Familieoverblik downloadet — klar til at dele med din partner",
@@ -718,8 +776,6 @@
     "snapshotPdfPageFooter": "Side {page} af {total}",
     "budgetPageDescription": "Årsplan — indtægter, regninger og forbrug pr. måned",
     "actualsPageDescription": "Faktisk forbrug og indtægter denne måned",
-    "budgetWelcomeTitle": "Forbrug, gjort enkelt",
-    "budgetWelcomeBody": "Hvad der kom ind, hvad der gik ud, og hvad der er tilbage",
     "actualsOnboarding": "Registrér forbrug med +, eller importér bankdata",
     "budgetEmptyTitle": "Ingen plan endnu",
     "budgetEmptyDescription": "Registrér forbrug under Indtægter og udgifter, eller byg en årsplan",
@@ -734,7 +790,6 @@
     "rulesEmptyDescription": "Husk en betalingsmodtager, når du har kategoriseret en banklinje",
     "rulesToastRemoved": "Regel fjernet",
     "rulesToastPriority": "Rækkefølge opdateret",
-    "rulesToastNoMatch": "Intet nyligt familieforbrug matcher denne post endnu",
     "ruleSavedToast": "Gemt til husstanden",
     "ruleSavedToastDescription": "Vi kategoriserer matchende betalingsmodtagere automatisk ved import og hurtige poster",
     "savingsVsInvestingPrompt": "Hvordan går det med opsparing vs. investering denne måned?",
@@ -845,7 +900,6 @@
     "reconcileUnclearedSingular": "{count} mulig dublet",
     "reconcileUnclearedPlural": "{count} mulige dubletter",
     "bridgeLoadingPhase": "Indlæser…",
-    "budgetWelcomeForMonth": "For {monthLabel}:",
     "householdSnapshotExportError": "Overblikket kunne ikke forberedes — prøv igen om et øjeblik.",
     "explainMyNumbersLabel": "Forklar",
     "explainMyNumbersInstructions": "Brug almindeligt, klart sprog i 3–4 korte punkter: hvad tallet betyder, hvordan Westara beregner det ud fra mine data, og ét konkret næste skridt hvis det hjælper. Ikke finansiel rådgivning — hjælp mig med at stole på regnestykket.",
@@ -962,7 +1016,7 @@
     "activationPlanBadgeFamily": "Familie",
     "activationUpgradeCta": "Se priser",
     "activationStepInviteFamilyPlanDesc": "Invitér andre med eget login — på Familie",
-    "activationStepOpenBankingPlanDesc": "Live bankforbindelse — på Solo og Familie",
+    "activationStepOpenBankingPlanDesc": "Bankforbindelse (kun læseadgang) – begrænset tilgængelighed på Solo og Familie",
     "activationNavTooltip": "Opsætning {completed} af {total} færdig",
     "activationStepHouseholdNameTitle": "Sæt husstandsnavn",
     "activationStepHouseholdNameDesc": "Vises på invitationer og delte visninger — standard er navnet fra din e-mail",
@@ -980,7 +1034,7 @@
     "activationUpgradeCtaFamily": "Opgrader til Familie",
     "activationStepAccountsTitle": "Opsæt konti",
     "activationStepAccountsDesc": "Lønkonto, opsparing og kontant. Overblikket lægger dem sammen til én sum.",
-    "activationStepAccountsCta": "Åbn konti",
+    "activationStepAccountsCta": "Opret konto",
     "activationStepAccountsDoneTitle": "Konti oprettet",
     "activationStepAccountsDoneDesc": "Oprettet ved starten. Du kan omdøbe dem når som helst.",
     "activationStepAccountsReviewCta": "Se konti",
@@ -1086,7 +1140,7 @@
     "snapshotPdfMomBetterTemplate": "{amount} bedre end sidste måned",
     "snapshotPdfHoldingsOther": "Øvrige",
     "snapshotPdfOfPlan": "{pct} af plan",
-    "snapshotPdfCashflowTrend": "Pengestrøm 6 måneder",
+    "snapshotPdfCashflowTrend": "Nettopengestrøm pr. måned",
     "snapshotPdfColActivity": "Post",
     "explainSheetAskCta": "Spørg Westara om dette",
     "explainAskPrefillSavingsRate": "Forklar mig min opsparingsrate på {rate} (sidste {days} dage).",
@@ -1099,8 +1153,7 @@
     "explainMonthWealthChangePeriodLabel": "Formueændring {period}",
     "activationHouseholdNameDefault": "Husstand for {name}",
     "activationHouseholdNameUnnamed": "Husstand",
-    "activationGoal": "Endnu {k} trin, så viser Overblik dine rigtige tal.",
-    "activationGoalOne": "Endnu 1 trin, så viser Overblik dine rigtige tal.",
+    "activationGoal": "Én saldo er nok til dit første tal",
     "activationLater": "Senere",
     "activationOptionalGroup": "Valgfrit",
     "activationOptionalCount": "Valgfrit · {count}",
@@ -1135,13 +1188,9 @@
     "firstNetWorthStepOpen": "åbent",
     "firstNetWorthCelebrateTitle": "Din nettoformue",
     "firstNetWorthCelebrateBody": "Dette total er dit",
-    "firstNetWorthCelebrateClose": "Videre",
-    "firstNetWorthDismiss": "Skjul fremdriften",
     "firstNetWorthSubtitle": "Én konto er nok. Din total vises her.",
-    "activationFetchHandCta": "Tilføj én saldo i hånden",
+    "activationFetchHandCta": "Registrer en postering i hånden",
     "activationBankHintUpgrade": "Bankforbindelse er med i Solo.",
-    "activationGoalLater": "{k} trin tilbage.",
-    "activationGoalLaterOne": "1 trin tilbage.",
     "bridgeNetWorthBaselineStart": "Start · {date}",
     "bridgeNetWorthBaselineTitle": "Første milepæl registreret",
     "bridgeNetWorthBaselineBody": "Hver dag bygger din udvikling — importer historik for at se kurven i dag",
@@ -1149,8 +1198,14 @@
     "bridgeNetWorthBaselineAccountsCta": "Tilføj konto",
     "bridgeEmptyTitleWealthHousehold": "Ingen formue registreret endnu",
     "bridgeEmptyDescriptionWealthHousehold": "Opret lønkonto, opsparing, kontanter eller en bolig. Så ser du det hele samlet her.",
-    "bridgeEmptyWealthAccountsCta": "Opret konti",
-    "bridgeEmptyWealthHouseholdLink": "Til Husstand"
+    "bridgeEmptyWealthHouseholdLink": "Til Husstand",
+    "activationGoalBooking": "Én postering er nok til din første måned",
+    "activationGoalCount": "{done} af {total} færdige",
+    "activationThen": "Derefter",
+    "activationFirstBalanceTitle": "Hvor meget står der på din lønkonto i dag?",
+    "activationFirstBalanceDesc": "Så står din formue her. Du kan altid ændre beløbet",
+    "activationFirstBalanceName": "Lønkonto",
+    "activationFirstBalanceOther": "En anden konto"
   },
   "common": {
     "error": {
@@ -1384,7 +1439,17 @@
         "accountCurrencyMismatch": "Målkontoen har en anden valuta. Intet blev flyttet.",
         "inviteEmailOff": "Invitationer sendes via e-mail, og e-mail er endnu ikke sat op på denne installation.",
         "inviteEmailFailed": "Invitationsmailen kunne ikke sendes, så ingen invitation blev gemt. Prøv igen om lidt.",
-        "inviteEmailFailedPending": "Invitationsmailen kunne ikke sendes. Tilbagekald den ventende invitation under Indstillinger → Husstand, og prøv så igen."
+        "inviteEmailFailedPending": "Invitationsmailen kunne ikke sendes. Tilbagekald den ventende invitation under Indstillinger → Husstand, og prøv så igen.",
+        "bankAccountCurrency": "Kontoen i banken er i en anden valuta. Vælg en anden konto, eller opret en ny.",
+        "categorizeRowsNotWritable": "Nogle valgte posteringer kan ikke ændres (de tilhører et andet medlem eller findes ikke længere). Intet blev ændret.",
+        "categorizeTooMany": "Angiv kategorien for højst 500 posteringer ad gangen.",
+        "walletUsePage": "Du redigerer pungens poster på siden Pung.",
+        "walletOpeningExists": "Pungen har allerede en startsaldo. Rediger den.",
+        "walletEntryLocked": "Posten kommer fra en hævning eller en import.",
+        "walletDateFuture": "Vælg i dag eller en tidligere dag.",
+        "walletOpeningAfterEntry": "Startsaldoen skal ligge før den første postering i denne pung.",
+        "walletNoRate": "Der er endnu ingen valutakurs for denne dag. Prøv igen om lidt.",
+        "breachedPassword": "Denne adgangskode findes i et kendt datalæk. Vælg en anden adgangskode."
       },
       "support": {
         "addressCopied": "{label}-adresse kopieret.",
@@ -1608,7 +1673,7 @@
         },
         "portfolio": {
           "title": "Formue",
-          "description": "Porteføljer, likvider og Bitcoin"
+          "description": "Depoter, ETF’er, fonde og kontanter"
         }
       }
     },
@@ -2022,7 +2087,7 @@
       "disabledNote": "Dette link er slået fra. Slå det til igen, så virker det delte link igen.",
       "error": "Det lykkedes ikke. Prøv igen.",
       "inviteLabel": "Inviterkode",
-      "inviteHint": "Med inviterkoden får den person, der har inviteret Dem, kun at vide, at nogen har tilmeldt sig via linket, ikke hvem. De kan tømme feltet.",
+      "inviteHint": "Den, der inviterer, ser en tilmelding, ikke hvem.",
       "benefits": {
         "title": "Det får I begge",
         "youTitle": "Du får",
@@ -2357,7 +2422,6 @@
       "addShort": "Kontrakt",
       "actionsAria": "Flere kontrakthandlinger",
       "found": {
-        "title": "{count, plural, one {# fast betaling fundet} other {# faste betalinger fundet}}",
         "perMonth": "om måneden",
         "rowPerMonth": "{amount} om måneden",
         "hint": "Åbn en linje, hvis noget ikke passer",
@@ -2379,8 +2443,26 @@
         "evidence": "{cadence, select, weekly {Westara har fundet {count} hævninger med en uges mellemrum.} monthly {Westara har fundet {count} hævninger med en måneds mellemrum.} quarterly {Westara har fundet {count} hævninger med tre måneders mellemrum.} yearly {Westara har fundet {count} hævninger med et års mellemrum.} other {Westara har fundet {count} hævninger, der passer sammen.}}",
         "rejectHint": "„Ikke en kontrakt“ fjerner {name} fra listen. Posteringerne bliver.",
         "reject": "Ikke en kontrakt",
-        "edit": "Ret navn eller beløb"
-      }
+        "edit": "Ret navn eller beløb",
+        "ask": "{count, plural, one {Er det en kontrakt?} other {Er det # kontrakter?}}",
+        "review": "Gennemse"
+      },
+      "priceDecreaseBadge": "Billigere",
+      "priceChanged": "Prisen er ændret",
+      "priceChangedSince": "{to} i stedet for {from} siden {date}",
+      "priceUpdate": "Opdater pris",
+      "priceSeparate": "Egen kontrakt",
+      "priceFormer": "Før: {amount} indtil {date}",
+      "looksCadence": {
+        "monthly": "Ser månedlig ud",
+        "quarterly": "Ser kvartalsvis ud",
+        "yearly": "Ser årlig ud"
+      },
+      "looksCadenceDetail": "Valgt her: {cadence}. Træk: {dates}",
+      "noDebitSince": "Intet træk siden {date}",
+      "noDebitDetail": "Det næste var ventet omkring {date}. Er kontrakten afsluttet?",
+      "setTo": "Sæt til “{value}”",
+      "sortByAmount": "Sortér efter beløb"
     },
     "savingsGoals": {
       "title": "Opsparingsmål",
@@ -2398,10 +2480,10 @@
       "amount": "Målbeløb",
       "date": "Måldato",
       "dateOptional": "Valgfri. Heraf kommer månedsbeløbet.",
-      "accounts": "Opsparingskonti",
-      "accountsHint": "Ringen bruger den aktuelle saldo. En konto kan tælle i flere mål.",
-      "noAccounts": "Markér først en opsparingskonto under Konti.",
-      "accountsLink": "Åbn konti",
+      "accounts": "Vælg en konto",
+      "accountsHint": "Vælg en eller flere konti. Deres saldo tæller med i målet.",
+      "noAccounts": "Du har endnu ingen løn- eller opsparingskonto.",
+      "accountsLink": "Opret konto",
       "ofTarget": "af {amount}",
       "currentOfTarget": "{current} af {target}",
       "perMonth": "Stadig {amount} om måneden indtil {month}",
@@ -2409,7 +2491,7 @@
       "remaining": "Stadig {amount}",
       "reached": "Mål nået",
       "datePassed": "Datoen er passeret",
-      "shared": "En konto tæller i {count} mål",
+      "shared": "{count, plural, =1 {Pengene tæller også med i målet „{goal}“} other {Pengene tæller også med i # andre mål}}",
       "incomplete": "En saldo mangler i summen",
       "doesNotMove": "Westara flytter ingen penge.",
       "empty": "Intet opsparingsmål endnu",
@@ -2422,10 +2504,12 @@
       "cap": "20 opsparingsmål er grænsen.",
       "budgetLink": "Saldo mod et beløb",
       "close": "Luk",
-      "invalid": "Navn, beløb og en opsparingskonto mangler.",
+      "invalid": "Navn eller beløb mangler.",
       "ringLabel": "{name}, {percent} procent",
-      "emptyBody": "Angiv et beløb og en opsparingskonto. Ringen viser, hvor meget der allerede er.",
-      "addShort": "Mål"
+      "emptyBody": "Angiv et beløb og en konto. Ringen viser, hvor meget der allerede er.",
+      "addShort": "Mål",
+      "sharedPart": "{count, plural, =1 {En del af dem tæller også med i målet „{goal}“} other {En del af dem tæller også med i # andre mål}}",
+      "accountsRequired": "Vælg mindst én konto."
     },
     "settingsSecurity": {
       "title": "Sikkerhed",
@@ -2508,7 +2592,9 @@
       "topicsSummary": "{answers} guides · {topics} samlinger",
       "noMatchesTitle": "Ingen guide fundet",
       "noMatchesHint": "Prøv ord fra en guide, eller skriv til support",
-      "resourcesHeading": "Mere hjælp og kontakt",
+      "starterHeading": "Gode steder at starte",
+      "contactHeading": "Fandt du ikke svaret?",
+      "contactCta": "Skriv til os",
       "header": {
         "eyebrow": "Lær",
         "title": "Hjælp",
@@ -2517,7 +2603,6 @@
       "allTopicsLabel": "Alle samlinger",
       "topicsNavAria": "Læringssamlinger",
       "emptyOpenHome": "Åbn Overblik",
-      "resourcesLead": "Dybdegående artikler, privatliv, import — og en kort besked, hvis du har brug for et menneske",
       "depthNavAria": "Guidedybde",
       "depthEveryday": "Hverdag",
       "depthAdvanced": "Avanceret",
@@ -2534,7 +2619,7 @@
       "openInApp": "Åbn i appen",
       "searchResultsHeading": "Søgeresultater",
       "browseCollections": "Gennemse emner",
-      "homeLead": "Guides og korte forklaringer — sådan arbejder Westara med dine penge. Kopiér en guide som Markdown, og indsæt den i din egen AI-chat.",
+      "homeLead": "Bruger du din egen AI-chat? Kopiér én guide eller dem alle, og indsæt dem der.",
       "articleMinRead": "{minutes} min. læsning",
       "usefulPrompt": "Var det nyttigt?",
       "usefulYes": "Ja",
@@ -2753,16 +2838,16 @@
       "spendRate": "Andel af forbrugsplanen brugt"
     },
     "categories": {
-      "rent": "Husleje",
+      "rent": "Husleje & bolig",
       "groceries": "Dagligvarer",
       "utilities": "El og varme",
       "childcareSchool": "Pasning & skole",
       "transport": "Transport",
       "insurance": "Forsikring",
-      "healthMedical": "Helbred & læge",
+      "healthMedical": "Læge & apotek",
       "donations": "Donationer",
       "entertainment": "Fritid & sport",
-      "restaurants": "Restauranter",
+      "restaurants": "Restauranter & caféer",
       "subscriptions": "Abonnementer",
       "traveling": "Rejser",
       "clothing": "Tøj",
@@ -2783,7 +2868,8 @@
       "transfersIn": "Overførsler ind",
       "assetSaleProceeds": "Salgsprovenu",
       "refunds": "Refusioner",
-      "capitalReturns": "Kapitalafkast"
+      "capitalReturns": "Kapitalafkast",
+      "personalCare": "Personlig pleje"
     },
     "categoryHints": {
       "rent": "Din husleje — som regel det samme hver måned",
@@ -2792,7 +2878,7 @@
       "childcareSchool": "Vuggestue, børnehave, SFO eller skole — ofte en fast aftale",
       "transport": "Brændstof, parkering og kollektiv trafik — fleksibelt fra måned til måned",
       "insurance": "Bil, indbo eller ansvar — planlæg et fast månedligt beløb; vælg årligt, hvis du betaler én gang om året",
-      "healthMedical": "Læge, apotek og egenbetaling — fleksibelt fra måned til måned",
+      "healthMedical": "Læge, tandlæge, apotek, hjælpemidler og tillægsforsikring",
       "donations": "Gaver, du selv vælger hver måned — kirke, velgørenhed, sponsorat",
       "entertainment": "Biograf, sport, hobbyer — fleksibelt",
       "restaurants": "Spisning ude og caféer — adskilt fra dagligvarer",
@@ -2806,7 +2892,7 @@
       "projects": "Større engangsindsatser — renovering, udstyr, håndværker",
       "fees": "Bankgebyrer og kontoafgifter — ikke indfrielse af kortregninger",
       "accountTransfer": "Kreditkortafregning, interne flytninger og familie-SEPA — ikke rigtigt forbrug eller indtægt",
-      "miscellaneous": "Småting — frisør, porto og lignende",
+      "miscellaneous": "Småting: kæledyr, porto og andet småt",
       "other": "Ikke kategoriseret endnu — sidste udvej når intet andet passer",
       "salaryFullTime": "Netto fra hovedjobbet — som regel det samme hver måned",
       "salaryPartTime": "Netto fra job med nedsat tid",
@@ -2816,7 +2902,8 @@
       "assetSaleProceeds": "Provenu fra salg af aktier, fonde eller aktiver",
       "refunds": "Refusioner fra forhandlere, skattepenge eller tilbageførsler",
       "capitalReturns": "Ujævn investeringsindtægt — handelsgevinster, uregelmæssige udbetalinger",
-      "governmentBenefits": "Børnepenge, pension, dagpenge, boligstøtte og andre offentlige ydelser"
+      "governmentBenefits": "Børnepenge, pension, dagpenge, boligstøtte og andre offentlige ydelser",
+      "personalCare": "Materialist, hudpleje, kosmetik, frisør og spa"
     },
     "recentActivity": "Seneste aktivitet",
     "toast": {
@@ -2875,7 +2962,7 @@
         "hintAria": "Om regelsanalyse",
         "hitRateLabel": "Træfferprocent",
         "hitRateHint": "{matched} af {total} auto-kategoriseret",
-        "hitRateEmpty": "Registrer eller importér forbrug",
+        "hitRateEmpty": "Registrer eller importér posteringer",
         "topPayees": "Top auto-sorterede modtagere",
         "noMatches": "Ingen træffere denne måned endnu",
         "encouragingStrongLead": "Regler kører —",
@@ -2885,7 +2972,7 @@
         "autoSortedLabel": "Auto-sorteret",
         "autoSortedHelp": "Andel af linjer med en matchende regel",
         "autoSortedHint": "af linjerne denne måned",
-        "autoSortedEmpty": "Registrer eller importér forbrug",
+        "autoSortedEmpty": "Registrer eller importér posteringer",
         "linesHandledLabel": "Håndteret",
         "linesHandledHelp": "Linjer regler har kategoriseret",
         "linesHandledHint": "af {total} denne måned",
@@ -2926,7 +3013,6 @@
         "amountRangeToggle": "Match kun et bestemt beløbsinterval (valgfrit)",
         "minAmount": "Min. beløb",
         "maxAmount": "Maks. beløb",
-        "anyPlaceholder": "0",
         "priorityHint": "Højere poster i listen vinder, når to matcher samme modtager. Træk i håndtaget for at omrokkere",
         "priorityHintAria": "Om regelprioritet",
         "saveCreate": "Opret regel",
@@ -2945,12 +3031,12 @@
         "matchPreviewEmpty": "Ingen tidligere træffere endnu — stadig nyttigt til kommende importer",
         "matchPreviewLoading": "Tjekker tidligere posteringer…",
         "applyPastLabel": "Anvend også på {count} matchende tidligere posteringer",
-        "applyPastHint": "Slået fra som standard. Når det er slået til, opdateres matchende Forbrug",
+        "applyPastHint": "Slået fra som standard. Når det er slået til, opdateres matchende posteringer",
         "displayPayeeLabel": "Omdøb posteringen",
         "displayPayeePlaceholder": "f.eks. Apple",
-        "displayPayeeHint": "Sådan hedder den i Forbrug. Reglen leder stadig efter teksten i bankposteringen.",
+        "displayPayeeHint": "Sådan hedder den i dine posteringer. Reglen leder stadig efter teksten i bankposteringen.",
         "displayPayeePreview": "{before} → {after}",
-        "displayPayeeHintPayee": "Sådan hedder den i Forbrug. Reglen leder stadig efter teksten „{payee}“ i bankposteringen.",
+        "displayPayeeHintPayee": "Sådan hedder den i dine posteringer. Reglen leder stadig efter teksten „{payee}“ i bankposteringen.",
         "sourceUser": "Oprettet af dig",
         "sourceStarter": "Oprettet automatisk",
         "sourceAiAsk": "Foreslået af AI",
@@ -2983,16 +3069,16 @@
         "existingRule": "Denne regel: {pattern} → {category}",
         "similarNew": "Ny til {category} · ligner «{pattern}»",
         "applyScopeLegend": "Anvend på",
-        "applyAlsoLegend": "Tilordne også matchende forbrug",
-        "applyExistingLegend": "Tilordne matchende forbrug",
+        "applyAlsoLegend": "Tilordne også matchende posteringer",
+        "applyExistingLegend": "Tilordne matchende posteringer",
         "applyThisMonth": "Denne måned",
         "applyThisYear": "Dette år",
         "applyThisBooking": "Denne postering",
         "applyThisBookingAria": "Gem kun denne postering",
-        "applyThisMonthAria": "Anvend på matchende forbrug denne måned",
-        "applyThisYearAria": "Anvend på matchende forbrug dette år",
-        "rememberApplyThisMonthAria": "Husk og anvend på matchende forbrug denne måned",
-        "rememberApplyThisYearAria": "Husk og anvend på matchende forbrug dette år"
+        "applyThisMonthAria": "Anvend på matchende posteringer denne måned",
+        "applyThisYearAria": "Anvend på matchende posteringer dette år",
+        "rememberApplyThisMonthAria": "Husk og anvend på matchende posteringer denne måned",
+        "rememberApplyThisYearAria": "Husk og anvend på matchende posteringer dette år"
       },
       "toast": {
         "refreshFailed": "Kunne ikke opdatere regler",
@@ -3149,7 +3235,7 @@
         "needleLabel": "Modtager indeholder",
         "categoryLabel": "Kategori",
         "applyPastLabel": "Anvend også på tidligere umatchede posteringer",
-        "applyPastHint": "Opdaterer Forbrug, der matcher de nye regler",
+        "applyPastHint": "Opdaterer posteringer, der matcher de nye regler",
         "cancel": "Ikke nu",
         "accept": "Accepter {count}",
         "acceptZero": "Vælg regler at acceptere",
@@ -3406,7 +3492,7 @@
     "forecastGrid": {
       "nearTermPlan": "Nærplan · {period}",
       "yearForecast": "Årsprognose {year}",
-      "emptyBuildPlan": "{count, plural, one {# registreret måned} other {# registrerede måneder}} på Faktisk — lav en {year}-prognose",
+      "emptyBuildPlan": "Dine posteringer kan blive til en plan for {year}.",
       "emptyNoLines": "Ingen linjer for {year} — registrer forbrug, eller tilføj en linje",
       "buildYearPlan": "Byg årsplan",
       "category": "Kategori",
@@ -3434,7 +3520,10 @@
         "showFullYear": "Vis hele året",
         "showNext3Months": "Vis næste 3 måneder",
         "ariaFullYear": "Skift til årsprognose",
-        "ariaNext3Months": "Skift til næste 3 måneder"
+        "ariaNext3Months": "Skift til næste 3 måneder",
+        "focusOption": "3 måneder",
+        "yearOption": "Hele året",
+        "ariaGroup": "Vælg periode"
       },
       "now": "Nu",
       "monthlyPlanAria": "{category} månedsplan",
@@ -3485,13 +3574,20 @@
         "hideAria": "Skjul summer",
         "showAria": "Vis summer",
         "hideTitle": "Skjul summer",
-        "showTitle": "Vis summer"
+        "showTitle": "Vis summer",
+        "label": "Summer"
       },
-      "steadyPerMonth": "{amount} pr. måned"
+      "steadyPerMonth": "{amount} pr. måned",
+      "fullscreen": {
+        "open": "Fuld skærm",
+        "close": "Luk",
+        "allMonths": "Alle 12"
+      },
+      "perMonthAvg": "Ø {amount}/md."
     },
     "draftFromActuals": {
       "title": "Plan for {year}",
-      "sheetDescription": "Kopiér registrerede måneder, og estimér resten af året",
+      "sheetDescription": "Behold registrerede måneder, og estimér resten ud fra de seneste 12 måneder",
       "scopeLabel": "Omfang",
       "scopeAria": "Kladdeomfang",
       "scopeFullYearHint": "Udfylder jan–dec. Tomme måneder bruger fremskrivningsmetoden nedenfor.",
@@ -3552,7 +3648,6 @@
         "plannedIncome": "Planlagt indtægt",
         "plannedSpending": "Planlagt forbrug",
         "linesToWrite": "Linjer der skrives",
-        "sparseBasis": "De fleste kategorier bygger på kun én registreret måned — tjek fremskrivningerne, før du anvender",
         "coverage": "Dækning: {coverage}",
         "byCategory": "Efter kategori",
         "linesBadge": "{count} linjer",
@@ -3562,16 +3657,23 @@
         "chipActual": "Fra registreret faktisk — {amount}",
         "chipEstimated": "Estimeret — {amount}"
       },
-      "sheetDescriptionNextYear": "Overfør registrerede måneder i år til planen for næste år",
+      "sheetDescriptionNextYear": "Ud fra dine seneste 12 måneder",
       "yearLabel": "År",
       "yearAria": "Planår",
       "yearThisYear": "Dette år",
       "yearNextYear": "Næste år",
-      "nextYearScopeHint": "Næste år har endnu ingen registrerede måneder — hele året fra dette års Faktisk",
+      "nextYearScopeHint": "Hele året bygger på dine seneste 12 måneder.",
       "clearYear": "Tøm {year}-Plan…",
       "clearYearTitle": "Tøm {year}-Plan?",
       "clearYearDescription": "Sletter alle planlagte beløb for {year} (hver kategori, hver måned). Registrerede posteringer i Faktisk bliver. Dette kan ikke fortrydes.",
-      "clearYearConfirm": "Tøm {year}-Plan"
+      "clearYearConfirm": "Tøm {year}-Plan",
+      "basis": {
+        "some": "Grundlag: {count} af 12 måneder",
+        "full": "Grundlag: et helt år",
+        "none": "Grundlag: kun denne måned",
+        "hint": "Årlige udgifter som forsikring eller ferie kan stadig mangle.",
+        "importOlder": "Importér ældre kontoudtog"
+      }
     },
     "recentActivityHint": "Overblik over budgetlinjer (planlagt + faktisk). «Auto»-mærker betyder, at det faktiske beløb kommer fra posteringer i indbakken (auto-opdateret). Tryk på en række for at redigere.",
     "recentActivityHintAria": "Om budgetoverblikket",
@@ -3584,7 +3686,7 @@
       "kpiPlanUsedLabel": "Af plan",
       "kpiPlannedHint": "Du planlagde {amount}",
       "kpiCategoryLinesHint": "{count} linjer denne måned",
-      "exportCsv": "Eksportér CSV",
+      "exportCsv": "Hent CSV",
       "importBankCsv": "Importér kontoudtog",
       "clearFilter": "Ryd filter",
       "transactionsTitle": "Posteringer i {month}",
@@ -3594,8 +3696,6 @@
       "transactionsAddFirst": "Tilføj første postering",
       "quickBarAdd": "Tilføj postering",
       "quickBarAddAria": "Tilføj postering",
-      "welcomeDismissAria": "Luk velkomsttip",
-      "welcomeAria": "Velkomsttip til Faktisk",
       "tableDate": "Dag",
       "tablePayee": "Modtager",
       "tablePayer": "Fra",
@@ -3640,7 +3740,7 @@
       "noMatchFilter": "Intet matcher dette filter",
       "noMatchClear": "Ryd filtre",
       "tableImportNoteHint": "Kontoen posteringen ligger på · hold musen for Bank/CSV og importkørsel",
-      "exportPdf": "PDF-rapport",
+      "exportPdf": "Hent PDF-rapport",
       "exportPdfAria": "Download Faktisk som PDF",
       "exportPdfPreparing": "Forbereder PDF…",
       "transactionsProvenanceBank": "{count} Bank",
@@ -3782,7 +3882,8 @@
       "listAria": "Posteringer",
       "swipeMarkContract": "Kontrakt",
       "swipeOpenContract": "Åbn",
-      "partsWhisper": "{count} parts"
+      "partsWhisper": "{count} parts",
+      "bankDetailsAria": "Bankoplysninger for {name}"
     },
     "miniSheet": {
       "createTitle": "Registrer postering",
@@ -3796,7 +3897,7 @@
       "dateLabel": "Dato",
       "save": "Gem",
       "update": "Gem ændringer",
-      "undoCreateLabel": "{flow} {name}",
+      "undoCreateLabel": "{flow} · {name}",
       "undoEditLabel": "Rediger {name}",
       "toastInvalidAmount": "Angiv et beløb større end nul",
       "toastQueued": "Postering i kø",
@@ -3824,7 +3925,7 @@
       "unlinkedHint": "Ikke på en pengekonto — kategorien gemmes alligevel. Vælg én, hvis linjen hører til en kasse",
       "connectedAccountHint": "Tilknyttet konto",
       "bankMemoLabel": "Banktekst",
-      "originalPayeeLabel": "Bankmodtager",
+      "originalPayeeLabel": "Navn ifølge banken",
       "splitAction": "Fordel",
       "splitAddPart": "Add part",
       "splitRemovePart": "Fjern del",
@@ -3947,7 +4048,7 @@
       "addLine": "Tilføj linje",
       "addLineShort": "+",
       "addLineAria": "Tilføj en ny planlinje for året",
-      "exportPdf": "PDF-rapport",
+      "exportPdf": "Hent PDF-rapport",
       "exportPdfAria": "Download {year}-budgetplan som PDF",
       "exportPdfPreparing": "Forbereder PDF…",
       "sharePdf": "Del PDF",
@@ -3988,12 +4089,6 @@
       "legend": "Penge ind eller ud",
       "incomeHint": "Løn, ydelser",
       "expenseHint": "Husleje, mad, regninger"
-    },
-    "offlineExplainer": {
-      "title": "Offline-tilstand er slået til (Sovereign)",
-      "body": "Budgetændringer gemmes først på denne enhed. Når du er online igen, synkroniseres de automatisk — intet ekstra at gøre. Tjek Hjælp når som helst for køstatus.",
-      "helpLink": "Sådan virker offline-tilstand",
-      "dismissAria": "Luk offline-forklaring"
     },
     "deleteMonth": {
       "title": "Fjerne plan for {period}?",
@@ -4126,7 +4221,7 @@
       "colFlow": "Strøm",
       "colPlanned": "Planlagt",
       "colActual": "Faktisk",
-      "colVariance": "Δ",
+      "colVariance": "Afvigelse",
       "colShare": "Andel",
       "flowIncome": "Indtægt",
       "flowExpense": "Udgift",
@@ -4248,7 +4343,6 @@
       "feesFines": "Bøder",
       "groceriesSupermarket": "Supermarked",
       "groceriesMarket": "Bager og marked",
-      "groceriesDrugstore": "Drogeri",
       "restaurantsDining": "Restaurant",
       "restaurantsCafe": "Café og bar",
       "restaurantsDelivery": "Levering",
@@ -4286,7 +4380,6 @@
       "debtCard": "Kreditkort",
       "debtPrivate": "Privat lån",
       "miscPets": "Kæledyr",
-      "miscGrooming": "Frisør og pleje",
       "miscPostage": "Porto og småting",
       "salaryPay": "Løn",
       "salaryBonus": "Bonus og ekstra løn",
@@ -4308,12 +4401,15 @@
       "refundTax": "Skatterefusion",
       "refundMerchant": "Forhandler",
       "refundInsurance": "Forsikring",
-      "refundHealth": "Sygesikring"
+      "refundHealth": "Sygesikring",
+      "personalCareDrugstore": "Materialist og kosmetik",
+      "personalCareGrooming": "Frisør og kropspleje",
+      "personalCareWellness": "Spa, massage og wellness"
     },
     "bulkDelete": {
       "selectToggle": "Vælg",
-      "barRegionAria": "Markering til samlet sletning",
-      "nothingSelected": "Markér posteringer for at slette dem samlet.",
+      "barRegionAria": "Handlinger for de valgte posteringer",
+      "nothingSelected": "Markér posteringer for at angive kategori, skifte konto eller slette dem.",
       "selectedSummary": "{count, plural, one {# postering valgt} other {# posteringer valgt}} · {sum}",
       "clearSelection": "Ryd markering",
       "deleteSelected": "Slet valgte",
@@ -4374,6 +4470,41 @@
       "moveDefaultError": "Flytningen lykkedes ikke. Prøv igen.",
       "moveNoAccounts": "Ingen anden konto kan tage disse posteringer. Opret først en konto.",
       "moveBack": "Vælg en anden konto"
+    },
+    "review": {
+      "viewAria": "Kategorier eller posteringer",
+      "listAria": "Hvilke posteringer der vises",
+      "toReview": "Uden kategori",
+      "toReviewCount": "{count} uden kategori",
+      "all": "Alle",
+      "choose": "Vælg kategori",
+      "rowAria": "Kategori for {label}: {category}",
+      "doneTitle": "Alt er klaret",
+      "doneBody": "Hver postering her har en kategori.",
+      "showAll": "Vis alle posteringer",
+      "bulkSet": "Angiv kategori",
+      "bulkMixed": "Vælg kun indtægter eller kun udgifter for at angive én kategori.",
+      "bulkTooMany": "Vælg højst 500 posteringer for at angive deres kategori.",
+      "bulkDone": "{count, plural, one {# postering} other {# posteringer}} · {category}",
+      "bulkSyncing": "Nogle af de valgte posteringer synkroniseres stadig. Prøv igen om et øjeblik.",
+      "summary": "{count, plural, one {# postering mangler en kategori} other {# posteringer mangler en kategori}}",
+      "undo": "Fortryd",
+      "undoAria": "Fortryd kategori for {label}",
+      "always": "Altid",
+      "alwaysAria": "Bogfør altid {label} som {category}",
+      "alwaysOn": "Regel sat",
+      "alwaysLoading": "Et øjeblik …",
+      "alwaysFailed": "Reglen kunne ikke hentes. Prøv igen om lidt.",
+      "alwaysExists": "Der er allerede en regel for dette navn.",
+      "alwaysOpen": "Åbn reglen",
+      "alwaysTitle": "Bogfør altid som {category} fra nu af?",
+      "alwaysName": "For hver ny postering med dette navn:",
+      "alwaysSave": "Gem regel",
+      "alwaysSaved": "Regel gemt",
+      "alwaysOlder": "{count, plural, one {Skal # ældre postering også ændres til {category}?} other {Skal # ældre posteringer også ændres til {category}?}}",
+      "alwaysKeep": "Lad dem være",
+      "alwaysChange": "Ændr",
+      "alwaysOther": "En regel bogfører dette navn som {current}. Skift til {category}?"
     }
   },
   "bridge": {
@@ -4567,7 +4698,7 @@
       "needsFeedBadge": "{count} mangler kurs",
       "reviewNeedsFeed": "Gennemgå i Positioner",
       "showUnpricedOnly": "Vis kun disse",
-      "allocationLine": "{equities} Investeringer · {cash} {cashLabel} · {btc} Bitcoin BTC",
+      "allocationLine": "{equities} Investeringer · {cash} {cashLabel} · {btc} Bitcoin",
       "noFleetDataDetail": "Ingen positionsdata"
     },
     "charts": {
@@ -4625,7 +4756,7 @@
       "cashflowPaceClosedUnderPlan": "Under planen",
       "cashflowPaceClosedOnPlan": "På planen",
       "cashflowPaceClosedOverPlan": "Over planen",
-      "cashflowEmptyWithLast": "Intet denne måned — skift periode, eller se posteringer",
+      "cashflowEmptyWithLast": "Ingen posteringer endnu i denne måned",
       "cashflowEmptyLast": "Intet registreret sidste måned",
       "cashflowPlanUsed": "Af planen",
       "cashflowTrendLabel": "Netto {count} mdr.",
@@ -4751,7 +4882,14 @@
       "goalsEmptyCta": "Tilføj et sparemål",
       "cashflowLoanPromptText": "Angiv lånebeløbet, så ser du her, hvor meget der allerede er afdraget.",
       "cashflowLoanPromptCta": "Angiv lånebeløb",
-      "cashflowLoanMoreCta": "Angiv lånebeløb for flere lån"
+      "cashflowLoanMoreCta": "Angiv lånebeløb for flere lån",
+      "change7dAria": "7-dages ændring {pct}",
+      "change90dAria": "90-dages ændring {pct}",
+      "change7dShort": "7 d",
+      "change90dShort": "90 d",
+      "changeWindowSwitchAria": "Periode {current}, klik for at skifte mellem 7, 30 og 90 dage",
+      "recentTradesFilterAria": "Filtrer seneste transaktioner: handler eller alle",
+      "recentTradesFilterTrades": "Handler"
     },
     "householdOverview": {
       "readyToAssign": "Klar til tildeling",
@@ -4783,6 +4921,21 @@
       "hints": {
         "open": "{n, plural, one {# åben note} other {# åbne noter}}"
       }
+    },
+    "preview": {
+      "heading": "Det kommer til at stå her",
+      "householdTitle": "Ingen posteringer endnu",
+      "householdText": "Importér et kontoudtog, eller registrér én udgift. Så ser du, hvad der kom ind, hvad der gik ud, og hvad der er tilbage.",
+      "accounts": "Hver konto med sin saldo",
+      "allocation": "Hvordan dine penge er fordelt",
+      "trades": "Køb, salg og udbytte",
+      "categories": "Hvad du bruger dem på",
+      "bookings": "Hvad der kom ind og gik ud, nyeste først",
+      "cash": "Sedler og mønter i lommen",
+      "month": "Hvad der er tilbage af din indkomst",
+      "spending": "Hvad du bruger hver dag",
+      "monthEmpty": "Med den første postering ser du her, hvad der er tilbage",
+      "example": "Eksempel"
     }
   },
   "radar": {
@@ -5376,8 +5529,8 @@
     "export": {
       "export": "Eksportér",
       "exportAria": "Eksportér positioner som CSV eller PDF-rapport",
-      "csv": "Tabel som CSV",
-      "pdfReport": "Positioner som PDF",
+      "csv": "Hent CSV",
+      "pdfReport": "Hent PDF-rapport",
       "pdfPreparing": "Forbereder PDF…"
     },
     "pdf": {
@@ -5624,8 +5777,6 @@
       "connectionDisconnectedAria": "Open Banking afbrudt",
       "statementClosing": "Slutsaldo {amount} · pr. {date}",
       "statementClosingAmount": "Slutsaldo {amount}",
-      "statementGapLine": "Kontoudtog {period}: afvigelse {delta} — åbning + transaktioner ≠ slutsaldo",
-      "statementGapHint": "Åbningssaldo plus importerede linjer matcher ikke kontoudtogets slutsaldo. Manglende linjer, et delvist udtræk eller forkert periode kan give det. Tjek bankfilen under Faktisk, hvis du skal importere igen",
       "connectionErrorBtc": "Tjek kædeforbindelse",
       "connectionConnectedAriaBtc": "Forbundet konto · watch-only",
       "connectionErrorAriaBtc": "Kædeforbindelse kræver opmærksomhed",
@@ -5662,8 +5813,8 @@
       "import": "Importér",
       "viewAria": "Kontovisning",
       "viewList": "Liste",
-      "viewByOwner": "Efter ejer",
-      "viewByBank": "Efter bank"
+      "viewByOwner": "Ejer",
+      "viewByBank": "Bank"
     },
     "empty": {
       "title": "Ingen konti endnu",
@@ -5967,8 +6118,8 @@
     "export": {
       "export": "Eksportér",
       "exportAria": "Eksportér konti som CSV eller PDF-rapport",
-      "csv": "CSV",
-      "pdfReport": "PDF-rapport",
+      "csv": "Hent CSV",
+      "pdfReport": "Hent PDF-rapport",
       "pdfPreparing": "Forbereder PDF…",
       "menuAria": "Konti-indstillinger",
       "actionsSection": "Tilføj",
@@ -6106,6 +6257,11 @@
         "jewelry": "Smykke",
         "machinery": "Maskine",
         "other": "Øvrigt"
+      },
+      "planGate": {
+        "title": "Bolig, bil og værdigenstande følger med {solo} og {family}",
+        "body": "Bolig, bil og værdigenstande er en del af {solo} og {family}. Skifter du til Gratis, bliver bolig, bil og værdigenstande skjult og tæller ikke længere med i din formue; dine poster bliver gemt og er tilbage, når du opgraderer. Eksport virker stadig.",
+        "selfHostBody": "På din egen server er bolig, bil og værdigenstande i øjeblikket skjult og tæller ikke med i din formue; eksisterende poster bliver gemt. Eksport virker stadig. På din egen server i øjeblikket ikke tilgængelig."
       }
     },
     "netWorthBand": {
@@ -6239,7 +6395,7 @@
       "currency": "Valuta",
       "editTitle": "Tilgodehavende",
       "addTitle": "Penge udlånt",
-      "deleteConfirm": "Fjern dette tilgodehavende?",
+      "deleteConfirm": "Slet dette tilgodehavende?",
       "menu": "Flere handlinger",
       "timeline": "Betalinger",
       "eventPayout": "Udbetalt",
@@ -6329,7 +6485,30 @@
       "wealthUnknownBody": "{count, plural, one {Én postering er på plads, saldoen mangler} other {# posteringer er på plads, saldoen mangler}}",
       "wealthWithout": "{count, plural, one {Uden {name}, saldoen mangler} other {Uden # konti, saldoen mangler}}",
       "rowMeta": "{count, plural, one {# postering, {date}} other {# posteringer til og med {date}}}",
-      "asOf": "{count, plural, one {# konto, pr. {date}} other {# konti, pr. {date}}}"
+      "asOf": "{count, plural, one {# konto, pr. {date}} other {# konti, pr. {date}}}",
+      "checkTitle": "{count, plural, one {Passer din saldo stadig?} other {Passer dine saldi stadig?}}",
+      "checkOne": "{name}: {amount}, pr. {date}",
+      "checkOneHidden": "{name}, pr. {date}",
+      "checkMany": "{count, plural, one {# konto, pr. {date}} other {# konti, den ældste pr. {date}}}",
+      "checkYes": "Passer stadig",
+      "checkChange": "Ret",
+      "checkReview": "{count, plural, one {Tjek saldo} other {Tjek saldi}}",
+      "checkLater": "Spring over",
+      "checkSame": "Bekræftet pr. i dag",
+      "checkDelta": "{delta} siden {date}",
+      "checkSheetTitle": "{count, plural, one {Hvad står der på kontoen i dag?} other {Hvad står der på dine konti i dag?}}",
+      "checkSheetHint": "Lad det stå, der stadig passer",
+      "checkRowAsOf": "Senest {date}",
+      "checkSave": "{count, plural, one {Gem saldo} other {Gem saldi}}",
+      "checkLaterHint": "Spørger igen om en måned"
+    },
+    "statementGap": {
+      "more": "Westara viser {delta} mere end din bank den {date}",
+      "less": "Westara viser {delta} mindre end din bank den {date}",
+      "file": "Kontoudtoget {period} stemmer ikke, {delta} mangler en forklaring",
+      "hint": "Sammenligner dit seneste kontoudtog med denne konto. Hvis saldoen afviger, så brug bankens saldo. Hvis selve kontoudtoget ikke stemmer, mangler der måske posteringer i filen: Eksportér hele perioden igen, og importér den.",
+      "useBank": "Brug bankens saldo",
+      "useBankFor": "Brug bankens saldo: {name}"
     }
   },
   "logbook": {
@@ -6489,8 +6668,6 @@
         "fiatPriceHint": "Samlet beløb i {code} for denne post",
         "btcAmount": "Bitcoin BTC-beløb",
         "amountUnit": "Beløb ({unit})",
-        "totalPaidPlaceholder": "Samlet betalt, f.eks. 27.500,00",
-        "zeroPlaceholder": "0,00",
         "pricePerBtc": "Kurs pr. Bitcoin BTC ({code})",
         "pricePerXbt": "Kurs pr. Bitcoin XBT ({code})",
         "totalPaid": "Samlet betalt ({code})",
@@ -6508,9 +6685,7 @@
       },
       "split": {
         "intro": "Angiv antal aktier før og efter splittet. Positioner opdaterer din beholdning ud fra forholdet — ingen likvidændring",
-        "previewFooter": "Positioner genopbygger antal ud fra splitforholdet ved gem",
-        "placeholderBefore": "f.eks. 5",
-        "placeholderAfter": "f.eks. 125"
+        "previewFooter": "Positioner genopbygger antal ud fra splitforholdet ved gem"
       },
       "preview": {
         "summary": "Oversigt",
@@ -6875,7 +7050,7 @@
     "lockedDemoLink": "Se priser",
     "lockedExamplesLabel": "Eksempler du kan spørge om på Solo",
     "firstUseTitle": "Hvad Spørg Westara kan se",
-    "firstUseBody": "Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik. Intet skrives uden din Bekræft.",
+    "firstUseBody": "Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik. Intet skrives uden din Bekræft.",
     "firstUseAdvice": "Ikke finansiel rådgivning",
     "firstUseAck": "Forstået",
     "firstUseLearnMore": "Læs mere",
@@ -7080,6 +7255,11 @@
           "q": "Hvilke kontrakter har en slutdato inden for de næste 90 dage?"
         }
       ]
+    },
+    "setupStarters": {
+      "account": "Hvordan tilføjer jeg min første konto?",
+      "import": "Hvordan importerer jeg et kontoudtog som CSV eller CAMT?",
+      "order": "Hvad skal jeg sætte op først?"
     }
   },
   "grokHub": {
@@ -7241,7 +7421,7 @@
     },
     "autoInsights": {
       "label": "Automatiske AI-indsigter",
-      "help": "Westara formulerer noterne „Nyt for dig“ i Overblik automatisk med AI (udbyder: xAI, USA). Slået fra viser vi stadig noterne, men kun som fast tekst, og sender intet til AI'en for dem. Det gælder også dine tal i visningen „Alle“ hos andre husstandsmedlemmer. Denne kontakt gælder kun disse noter. Andre automatiske AI-funktioner, f.eks. sortering af nye banktransaktioner eller watchlist-opsummeringen, er én indstilling for hele husstanden: Skriv til legal@westara.io, så slår vi dem fra for din husstand.",
+      "help": "Når dette er slået fra, bruger Westara ikke AI til automatisk behandling. Det omfatter formuleringen af noterne „Nyt for dig“ i Overblik, kategorisering af resterende banktransaktioner efter en CSV-import, resterende titler fra Amazon-kvitteringer og forslaget ved matchning af forbundne bankkonti. Noterne „Nyt for dig“ vises stadig, som fast tekst. Det gælder også dine tal i visningen „Alle“ hos andre husstandsmedlemmer. AI-funktioner, som du selv starter, f.eks. Spørg Westara, sender stadig de data, opgaven kræver, til AI-udbyderen (xAI, USA), når du bruger dem.",
       "learnMore": "Læs mere",
       "saveFailed": "Indstillingen blev ikke gemt"
     }
@@ -7253,6 +7433,12 @@
       "primaryLabel": "Grok-status"
     },
     "noKey": {
+      "selfHosted": {
+        "title": "Ingen xAI API-nøgle konfigureret",
+        "message": "{captainName}, din egen server har ingen indbygget AI.",
+        "steps": [],
+        "primaryLabel": "Tjek AI-status"
+      },
       "included": {
         "title": "Følger med dit abonnement",
         "message": "{captainName}, chathjælp følger med Solo og Familie — du behøver ikke en personlig API-nøgle. Når du bruger chathjælp på et betalt abonnement, sender Westara afgrænset kontekst til vores AI-partner på dine vegne under vores databehandleraftale.",
@@ -7557,7 +7743,7 @@
     "reviewStepLabel": "Gennemgå",
     "saveStepLabel": "Gem",
     "emptyWaiting": "Slip din bankeksport her, eller vælg en fil",
-    "supportedFormatsLink": "Understøttede formater",
+    "supportedFormatsLink": "Hvilken fil skal jeg bruge?",
     "supportedFormatsAria": "Understøttede kontoudtogsformater",
     "uploadAria": "Upload kontoudtog",
     "dragDropHint": "Træk og slip en bankeksport her",
@@ -7874,7 +8060,6 @@
       "openingLabel": "Startsaldo",
       "closingLabel": "Slutsaldo",
       "manualBalancesHint": "Valgfrit — indtast begge for at køre samme udtogstjek, når saldi mangler i filen. Blokerer aldrig gem.",
-      "gapPlainLine": "Kontoudtog {period}: afvigelse {delta} — start + transaktioner ≠ slut",
       "printedLabel": "Saldo ifølge banken",
       "printedOn": "den {date}"
     },
@@ -8005,7 +8190,8 @@
       "recurringFound": "{count} fundet",
       "recurringNone": "Ingen endnu",
       "recurringNeeds": "Det kræver posteringer fra mindst 3 måneder"
-    }
+    },
+    "historyTip": "Tip: Hent 12 måneder fra din bank på én gang. Så passer budgetudkastet også."
   },
   "aiCopy": {
     "defaultSuccess": "Kopieret",
@@ -8176,7 +8362,6 @@
       "footerContact": "Kontakt",
       "footerSecurity": "Sikkerhed",
       "footerAria": "Sidefod",
-      "cookieSettings": "Cookieindstillinger",
       "footerHome": "Overblik",
       "legalLinksNewTabHint": "Åbner i et nyt faneblad"
     },
@@ -8304,7 +8489,7 @@
         "signOut": "Brug en anden konto",
         "rateLimited": "For mange forsøg. Vent et par minutter"
       },
-      "forgotPassword": "Glemt din adgangskode?",
+      "forgotPassword": "Glemt eller ingen endnu?",
       "forgotSent": "Vi har sendt et link til {maskedEmail}. Et klik logger dig ind, uden adgangskode. Bagefter kan du vælge en ny adgangskode.",
       "forgotSentGeneric": "Vi har sendt dig et loginlink. Et klik logger dig ind, uden adgangskode. Bagefter kan du vælge en ny adgangskode.",
       "forgotSpamHint": "Intet ankommet? Se i mappen med spam.",
@@ -8312,7 +8497,15 @@
       "resendSignInLinkIn": "Send igen om {seconds}s",
       "setPasswordBanner": "Vælg en ny adgangskode?",
       "setPasswordAction": "Vælg adgangskode",
-      "dismissSetPassword": "Luk"
+      "dismissSetPassword": "Luk",
+      "passkeyOffer": {
+        "text": "Log ind næste gang med ansigt, fingeraftryk eller enhedens pinkode.",
+        "action": "Tilføj adgangsnøgle",
+        "decline": "Nej, spørg ikke igen",
+        "password": "eller angiv en adgangskode",
+        "cancelled": "Der blev ikke tilføjet en adgangsnøgle. Du kan altid prøve igen.",
+        "anotherDevice": "Vil du også tilføje en adgangsnøgle til denne enhed?"
+      }
     },
     "signUp": {
       "title": "Opret din konto",
@@ -8351,8 +8544,7 @@
       "resendFailed": "Kunne ikke sende lige nu. Vent et øjeblik, og prøv igen.",
       "missingEmail": "Linket er ufuldstændigt. Åbn det igen fra e-mailen.",
       "missingEmailHint": "Intet link ved hånden? Gå tilbage til log ind, eller opret en konto, hvis du ikke er tilmeldt endnu",
-      "goSignUp": "Opret en konto",
-      "confirmCta": "Bekræft e-mail"
+      "goSignUp": "Opret en konto"
     },
     "inviteOnly": {
       "line": "Nye konti er her kun på invitation. Har du allerede adgang? Log ind nedenfor.",
@@ -8361,7 +8553,7 @@
     "pricing": {
       "title": "Priser på et øjeblik",
       "subtitle": "Start gratis. Solo: gratis prøve — intet kort.",
-      "footnote": "Hjemmeserverudgaver inkluderer alle funktioner med valgfrie donationer. Betalte abonnementer administrerer du på din konto.",
+      "footnote": "Versioner til din egen server kører uden abonnement, med valgfrie donationer. Betalte abonnementer administrerer du på din konto.",
       "plans": {
         "free": {
           "label": "Gratis",
@@ -8452,15 +8644,15 @@
       "trialLine": "",
       "sovereignLine": "Samme fulde app derhjemme — uden abonnement.",
       "sovereignBlockTitle": "Din egen server",
-      "sovereignBlockBody": "Selvhosting fra kildekoden (teknisk opsætning); et klar-til-brug Docker-image og Start9 er under udvikling. Samme fulde app, uden betalingsmur. Ikke air-gap: standardkurser kalder stadig Yahoo og CoinGecko, når boksen har clearnet; live AIS deler stadig rå linjer med AISP. Valgfrie donationer støtter projektet. Hjælp har den ærlige installationsvej.",
+      "sovereignBlockBody": "Selvhosting fra kildekoden (teknisk opsætning). Det klar-til-brug Docker-image er tilgængeligt. Samme fulde app, uden betalingsmur. Ikke air-gap: standardkurser kalder stadig Yahoo og CoinGecko, når boksen har clearnet; bankforbindelsen (AIS) er endnu ikke generelt tilgængelig og ville dele rå linjer med AISP. Valgfrie donationer støtter projektet. Hjælp har den ærlige installationsvej.",
       "comparisonAiMessages": "{count} / måned",
       "trustLine": "Bag dit login",
       "comparisonLimited": "Begrænset tilgængelighed"
     },
     "grokPrivacy": {
       "title": "Hvad Spørg Westara sender",
-      "summary": "Chathjælp (AI) er inkluderet i Solo og Familie, ikke i Gratis. Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik.",
-      "dpaLine": "Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik.",
+      "summary": "Chathjælp (AI) er inkluderet i Solo og Familie, ikke i Gratis. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik.",
+      "dpaLine": "Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik.",
       "bullets": {
         "equities": "Spørg Westara bruger tal, der allerede er på skærmen — positioner, forbrug, likvider efter kontonavn. Westara lægger aldrig nøgler eller et udtræk af boksen i indholdet af en AI-forespørgsel. Det, du selv skriver eller indsætter, går uændret til AI-udbyderen. IBAN'er, vi genkender, fjerner vi først; det lykkes ikke i alle tilfælde",
         "budget": "Samme Mig / person / Alle-filter som på dine pengesider. Intet skrives til dit regnskab uden Bekræft",
@@ -8616,7 +8808,7 @@
           },
           "2": {
             "title": "Du vælger, hvad AI ser",
-            "description": "Chathjælp er valgfri; indbyggede tips virker uden den. Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
+            "description": "Chathjælp er valgfri; indbyggede tips virker uden den. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
           }
         },
         "helpLink": "Sådan beskytter vi dine data",
@@ -8667,7 +8859,7 @@
         },
         "privacy": {
           "q": "Hvem kan se mine økonomiske data?",
-          "a": "Vi sælger ikke dine data. Vi bruger ikke dine økonomiske data til reklame – hverken vores egen eller andres. Produktnyheder på e-mail får du kun, hvis du siger ja til det. Andre husstande ser aldrig dine tal. Personer, du inviterer på Familie, ser kun det, du deler med dem. Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
+          "a": "Vi sælger ikke dine data. Vi bruger ikke dine økonomiske data til reklame – hverken vores egen eller andres. Produktnyheder på e-mail får du kun, hvis du siger ja til det. Andre husstande ser aldrig dine tal. Personer, du inviterer på Familie, ser kun det, du deler med dem. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
         }
       },
       "helpLink": "Flere svar under Hjælp"
@@ -8777,55 +8969,122 @@
     },
     "stage": {
       "offer": {
-        "aria": "Det får du",
-        "headline": "{days} dage <em>gratis.</em>",
-        "lead": "Uden betalingsoplysninger. Stopper af sig selv.",
-        "todayTitle": "I dag",
-        "todayBody": "Solo er åbent: formue, husholdningsbudget, kontrakter og AI.",
-        "endTitle": "Efter {days} dage",
-        "endBody": "Du fortsætter automatisk med Gratis: 0 €, uden abonnement.",
-        "anytimeTitle": "Når som helst",
-        "anytimeBody": "Eksportér dine data, eller slet kontoen."
+        "aria": "What you get with your account",
+        "headline": "Your wealth. <em>Under control.</em>",
+        "lead": "Your household’s accounts and portfolio in one number.",
+        "todayTitle": "{days} days of Solo free",
+        "todayBody": "No card, no payment details.",
+        "endTitle": "Automatically on the Free plan",
+        "endBody": "€0, no subscription.",
+        "anytimeTitle": "Export your data or delete your account yourself",
+        "anytimeBody": "Under your control.",
+        "leadPhone": "Your household’s accounts and portfolio in one number.",
+        "todayLabel": "Today",
+        "endLabel": "After {days} days",
+        "anytimeLabel": "Any time",
+        "trustLine": "Læse, ikke overføre. · Finansieret udelukkende af abonnementer – ingen reklamer, ingen produktprovisioner, intet salg af dine data."
       },
       "brand": {
         "aria": "Om Westara",
-        "headline": "Vid, hvor du <em>står.</em>",
-        "lead": "Formue og husholdningsbudget ét sted.",
+        "headline": "Når din økonomi er klar, får hovedet <em>ro.</em>",
+        "lead": "Vid, hvor du står – selvbestemt, privat og lige til sagen. Din formue, din husholdning, dit overblik.",
         "netWorth": "Nettoformue",
         "sample": "Eksempeldata"
       },
       "signUp": {
         "sub": "Kun din e-mail. Ingen adgangskode nødvendig.",
-        "terms": "Når du opretter en konto, accepterer du vores <terms>vilkår</terms>. Hvordan vi behandler data, står i <privacy>privatlivspolitikken</privacy>.",
-        "inviteCode": "Indtast invitationskode"
+        "terms": "Når du opretter en konto, accepterer du vores <terms>vilkår</terms>. <privacyRow>Hvordan vi behandler data, står i <privacy>privatlivspolitikken</privacy>.</privacyRow>",
+        "inviteCode": "Indtast invitationskode",
+        "familyNote": "Den gratis prøveperiode gælder Solo. Du kan vælge Familie senere under fakturering."
       },
       "inbox": {
         "title": "Tjek din <em>indbakke.</em>",
-        "sent": "Vi har sendt dig et link. Ét klik, og du er inde.",
+        "sent": "Vi har sendt dig et link og en kode. Brug det, der er lettest.",
         "setPassword": "Derefter kan du vælge en ny adgangskode.",
         "spam": "Ikke modtaget noget? Kig i spammappen.",
         "openProvider": "Åbn {provider}",
         "changeEmail": "Brug en anden e-mail",
         "resend": "Send igen",
-        "resendIn": "Send igen om {seconds} s"
+        "resendIn": "Send igen om {seconds} s",
+        "codeLabel": "Kode fra mailen",
+        "codeInvalid": "Koden er forkert eller udløbet. Brug den fra den nyeste mail.",
+        "codeBlocked": "For mange forsøg. Brug linket i mailen.",
+        "codeFailed": "Det virkede ikke. Prøv igen.",
+        "codeChecking": "Koden tjekkes …",
+        "noPassword": "Du behøver ingen adgangskode. Du kan senere tilføje en adgangsnøgle eller adgangskode under Sikkerhed.",
+        "noPasswordNoPasskey": "Du behøver ingen adgangskode. Du kan tilføje en senere under Sikkerhed.",
+        "codeContinue": "Fortsæt"
       },
       "login": {
         "title": "Velkommen <em>tilbage.</em>",
         "linkInstead": "Få et link på e-mail i stedet",
         "linkTitle": "Log ind med et <em>link.</em>",
         "linkSub": "Vi sender dig et link. Ét klik, og du er inde.",
-        "forgotTitle": "Glemt din <em>adgangskode?</em>",
-        "forgotSub": "Vi sender dig et link. Derefter kan du vælge en ny adgangskode.",
+        "forgotTitle": "Vælg din <em>adgangskode</em>",
+        "forgotSub": "Vi sender dig et link. Derefter kan du vælge din adgangskode.",
         "sendLink": "Send link",
         "usePassword": "Log ind med adgangskode",
         "noEmailRecoveryHint": "E-mail er ikke konfigureret på denne server. Kontakt serveradministratoren eller brug gendannelseshandlingen for at nulstille en adgangskode.",
-        "adminCreatesAccounts": "Ingen konto endnu? Serveradministratoren opretter konti på denne server."
+        "adminCreatesAccounts": "Ingen konto endnu? Serveradministratoren opretter konti på denne server.",
+        "passkey": "Log ind med adgangsnøgle",
+        "passkeyFailed": "Vi kunne ikke bekræfte denne adgangsnøgle. Prøv igen, eller log ind med din e-mail og tilføj en ny under Indstillinger.",
+        "passkeyHint": "Med ansigt, fingeraftryk eller enhedens pinkode.",
+        "passkeyCancelled": "Ingen adgangsnøgle brugt. Du kan stadig logge ind med din e-mail.",
+        "passkeyUnchecked": "Vi kan ikke kontrollere adgangsnøgler lige nu. Log ind med din e-mail."
       },
       "confirm": {
         "newTitle": "Næsten <em>i mål.</em>",
         "newCta": "Åbn min konto",
         "invalidTitle": "Linket <em>virker ikke længere.</em>",
         "newLink": "Send et nyt link"
+      },
+      "confirmEmail": {
+        "passwordMissing": "Indtast din adgangskode.",
+        "wrongPassword": "Adgangskoden er ikke rigtig. Prøv igen.",
+        "confirmAndSignIn": "Bekræft og log ind",
+        "signupSub": "Indtast adgangskoden til denne konto. Den viser, at kontoen er din.",
+        "noPassword": "Jeg kender ikke adgangskoden",
+        "noPasswordHint": "Så fjerner vi adgangskoden, og du logger ind med en kode via e-mail.",
+        "changeTitle": "Bekræft din <em>nye e-mail.</em>",
+        "changeSub": "Derefter logger du ind med denne adresse. På dine andre enheder skal du logge ind igen.",
+        "changePasswordSub": "Indtast adgangskoden til din konto. Den viser, at kontoen er din.",
+        "changeCta": "Brug denne adresse",
+        "doneTitle": "Din nye e-mail <em>gælder nu.</em>",
+        "doneSub": "Fra nu af logger du ind med denne adresse.",
+        "invalidSub": "Det er over 24 timer gammelt eller allerede brugt. Du kan starte ændringen igen under Sikkerhed.",
+        "taken": "Adressen hører allerede til en anden Westara-konto. Vælg en anden under Sikkerhed.",
+        "toSecurity": "Gå til Sikkerhed",
+        "signInFirstSub": "Log først ind med din nuværende e-mail. Derefter bekræfter du den nye her.",
+        "otherWay": "Log ind på en anden måde"
+      },
+      "aiClient": {
+        "aria": "AI client connection",
+        "headline": "Your AI client. <em>Connected read-only.</em>",
+        "lead": "Connect your AI tool via MCP to the Westara data you grant.",
+        "step1Label": "Connect",
+        "step1Title": "Read-only access (MCP)",
+        "step1Body": "Reads what you grant – cannot move money, trade, or edit bookings.",
+        "step2Label": "Scope",
+        "step2Title": "{days} days of Solo free, then Free",
+        "step2Body": "No card. Readable on the Free plan: net worth, budget, and savings goals.",
+        "step3Label": "Any time",
+        "step3Title": "Revoke access or export your data",
+        "step3Body": "End signed-in sessions, export your data, or delete your account yourself."
+      },
+      "selfHosted": {
+        "aria": "Self-hosted Westara",
+        "headline": "Westara on <em>your own server.</em>",
+        "lead": "The same open-source app (AGPL-3.0) – no subscription on this install.",
+        "step1Label": "Your server",
+        "step1Title": "Your own keys, no subscription",
+        "step1Body": "Market data and broker connections run on your own keys.",
+        "step2Label": "AI clients (MCP)",
+        "step2Title": "No built-in AI",
+        "step2Body": "Connect your own AI client via MCP (read-only) to this install.",
+        "step2BodyMcpOff": "For AI help, you can connect your own AI client via MCP (read-only) if the operator turns on the MCP connector.",
+        "step3Label": "Any time",
+        "step3Title": "Export your data or delete your account yourself",
+        "step3Body": "Ready-to-run Docker image and published source code (AGPL-3.0)."
       }
     }
   },
@@ -9219,8 +9478,8 @@
         "ambiguousDetail": "Kunne ikke genkende {fileName} automatisk. Vælg hvordan den skal åbnes:",
         "openAsBroker": "Mægleraktivitet",
         "openAsBank": "Kontoudtog",
-        "unsupportedPdfTitle": "PDF-filer kan ikke importeres direkte",
-        "unsupportedPdfDetail": "Eksportér transaktioner som CSV eller CAMT (XML) fra din bank eller mægler i stedet.",
+        "unsupportedPdfTitle": "PDF-filer understøttes ikke",
+        "unsupportedPdfDetail": "Eksportér dine transaktioner som CSV eller CAMT (XML) i stedet. Du kan også indtaste en saldo manuelt under Konti.",
         "unsupportedSheetTitle": "Gem regneark som CSV først",
         "unsupportedSheetDetail": "Åbn {fileName} i Excel eller Numbers, eksportér som CSV, og slip filen her.",
         "unsupportedOtherTitle": "Denne filtype understøttes ikke",
@@ -9261,7 +9520,6 @@
       "description": "Kun likvidtotal — ingen forbrugshistorik",
       "accountLabel": "Konto",
       "balanceLabel": "Saldo (€)",
-      "balancePlaceholder": "12.450,00",
       "dateLabel": "Pr.",
       "saving": "Gemmer…",
       "saveBalance": "Gem saldo",
@@ -9593,6 +9851,10 @@
     "nav": {
       "ariaLabel": "Rapportafsnit",
       "tabs": {
+        "all": {
+          "label": "Alle",
+          "ariaLabel": "Alle rapporter"
+        },
         "aum": {
           "label": "Årsskiftet",
           "ariaLabel": "AUM ved årsskiftet"
@@ -9610,14 +9872,14 @@
           "ariaLabel": "Udbytte"
         },
         "benchmarks": {
-          "label": "Indeks",
+          "label": "Indekssammenligning",
           "ariaLabel": "Indekssammenligning: din formue ved siden af en indeks-ETF"
         }
       }
     },
     "common": {
       "export": "Eksportér",
-      "csv": "CSV",
+      "csv": "Hent CSV",
       "columns": "Kolonner",
       "optional": "Valgfri",
       "delete": "Slet",
@@ -9647,7 +9909,7 @@
       "withholding": "Kildeskat",
       "searchPlaceholder": "Søg position eller symbol…",
       "columnPresetAria": "Kolonneforudindstilling",
-      "pdfReport": "PDF-rapport",
+      "pdfReport": "Hent PDF-rapport",
       "registry": "Arkiv",
       "import": "Import",
       "yearTotal": "{year} i alt",
@@ -9769,7 +10031,6 @@
         "cashEur": "Likvider (EUR)",
         "taxRefundEur": "Skatterefusion (EUR)",
         "btcWeightPct": "BTC-andel %",
-        "btcWeightPlaceholder": "fx 12,5",
         "notes": "Noter",
         "notesPlaceholder": "Kilde, antagelser eller påmindelser…",
         "cancel": "Annuller",
@@ -9851,6 +10112,69 @@
         "exactDec31": "31. dec. {year}"
       },
       "emptyDescription": "Tilføj en årstotal, eller upload historik for flere år"
+    },
+    "hub": {
+      "title": "Rapporter",
+      "description": "Alle rapporter som PDF",
+      "planNote": "PDF'er til dine egne papirer, din partner eller din skatterådgiver.",
+      "pdf": "PDF",
+      "downloadPdf": "Download PDF",
+      "preparing": "PDF forberedes…",
+      "done": "PDF downloadet",
+      "empty": "Der er intet at vise for dette valg.",
+      "failed": "PDF'en lykkedes ikke. Prøv igen.",
+      "year": "År",
+      "account": "Konto",
+      "period": "Periode",
+      "budgetPlan": "Plan",
+      "budgetActuals": "Faktisk",
+      "startAnalysis": "Start en analyse",
+      "sections": {
+        "household": "Husstand",
+        "portfolio": "Investeringer og skat"
+      },
+      "cards": {
+        "snapshot": {
+          "title": "Husstandsoverblik",
+          "description": "Formue, penge og denne måned med ét blik"
+        },
+        "yearEnd": {
+          "title": "Formue ved årsslut",
+          "description": "Dine totaler den 31. december, år for år"
+        },
+        "accounts": {
+          "title": "Kontooversigt",
+          "description": "Alle konti med saldo og andel"
+        },
+        "statement": {
+          "title": "Kontoudtog",
+          "description": "Posteringer og saldo på én konto"
+        },
+        "budget": {
+          "title": "Budget",
+          "description": "Årsplanen, eller hvad der faktisk blev brugt"
+        },
+        "holdings": {
+          "title": "Positioner",
+          "description": "Værdi, gevinst og vægt for hver position"
+        },
+        "closed": {
+          "title": "Lukkede positioner",
+          "description": "Alt, hvad du har solgt helt på et år"
+        },
+        "dividends": {
+          "title": "Udbytte",
+          "description": "Udbetalinger og indeholdt skat for et år"
+        },
+        "realized": {
+          "title": "Realiserede gevinster",
+          "description": "Gevinster og tab ved salg, år for år"
+        },
+        "ai": {
+          "title": "AI-analyse",
+          "description": "Dine senest gemte aktieanalyser"
+        }
+      }
     },
     "closed": {
       "kpiAria": "Oversigt over lukkede positioner. Fold ud for fuld fordeling.",
@@ -10084,19 +10408,19 @@
       "cta": "Se priser"
     },
     "benchmarks": {
-      "intro": "Din formue nat for nat, ved siden af de samme penge i en indeks-ETF. På periodens første dag går dine positioner ind i ETF’en. Derefter går hver krone, du satte i dine positioner eller tog ud, ind i eller ud af ETF’en samme dag.",
       "controls": {
         "indexAria": "Sammenlign med",
         "scopeAria": "Linje",
         "windowAria": "Periode"
       },
       "indexes": {
-        "msciWorld": "MSCI World",
-        "sp500": "S&P 500",
-        "dax": "DAX"
+        "msciWorld": "MSCI World-ETF",
+        "sp500": "S&P 500-ETF",
+        "dax": "DAX-ETF"
       },
       "scopes": {
-        "wealth": "Formue",
+        "wealth": "Formue uden fysiske aktiver",
+        "wealthHint": "Uden boliger, køretøjer og værdigenstande.",
         "invested": "Positioner"
       },
       "windows": {
@@ -10107,35 +10431,37 @@
       "chart": {
         "aria": "{yours} den {to}: {yoursEnd}. {index}: {indexEnd}. Periode fra {from}.",
         "yours": {
-          "wealth": "Din formue",
+          "wealth": "Din formue uden fysiske aktiver",
           "invested": "Dine positioner"
         },
-        "index": "Med {index}",
+        "index": "Med en {index}",
         "difference": "Forskel"
       },
-      "source": "Indekssiden: ETF’en {ticker} på Xetra, lukkekurser {from} – {to}",
+      "source": "ETF {ticker} på Xetra, lukkekurser {from} – {to}. Den følger indekset, men er ikke indekset.",
       "kpis": {
         "yours": "Dine positioner",
-        "yoursHint": "Markedsændring siden {date}. Penge ind og ud er regnet fra.",
-        "index": "Samme penge i {index}",
+        "yoursHint": "Markedsændring siden {date}",
+        "index": "Samme penge i en {index}",
         "indexHint": "Starter med dine {amount} den {date}",
         "difference": "Forskel",
-        "ahead": "Dine positioner ligger foran {index}.",
-        "behind": "{index} ligger foran dine positioner.",
-        "level": "Lige med {index}."
+        "ahead": "Dine positioner ligger foran en {index}.",
+        "behind": "En {index} ligger foran dine positioner.",
+        "level": "Lige med en {index}."
       },
-      "flows": "I denne periode satte du {in} i dine positioner og tog {out} ud. ETF-siden flyttede de samme euro på de samme dage. Udbetalt udbytte tæller som penge ud, fordi ETF’en geninvesterer sit eget. Overførsler mellem dine egne konti tæller ikke med.",
+      "flows": "I denne periode satte du {in} i dine positioner og tog {out} ud.",
+      "flowsHint": "Udbetalt udbytte tæller som penge ud, fordi ETF’en geninvesterer sit eget. Overførsler mellem dine egne konti tæller ikke med.",
+      "flowsHintAria": "Hvad der tæller som penge ind og ud",
       "notes": {
         "shortfall": "Nogle dage gik der mere ud, end ETF-siden havde: {amount} kunne ikke komme ud af den.",
-        "unvalued": "Overførsler uden værdi i Aktivitet, ikke overført til ETF-siden: {count}",
-        "indexBehind": "Indekskurserne slutter den {date}. Senere dage bruger den sidste kurs, så indekslinjen er flad derefter."
+        "unvalued": "Overførsler uden værdi i Bevægelser, ikke overført til ETF-siden: {count}",
+        "indexBehind": "ETF-kurserne slutter den {date}. Senere dage bruger den sidste kurs, så ETF-linjen er flad derefter."
       },
       "states": {
         "noWealth": "Ingen formuehistorik endnu. Westara gemmer din formue hver nat; grafen starter efter anden nat.",
-        "noIndex": "Indekskurserne indlæses stadig. Kig forbi igen om et par minutter.",
-        "currency": "Sammenligningen virker indtil videre kun i EUR-bøger, fordi indeks-ETF’erne handles i EUR. Din rapporteringsvaluta er {currency}."
+        "noIndex": "ETF-kurserne indlæses stadig. Kig forbi igen om et par minutter.",
+        "currency": "Sammenligningen virker indtil videre kun i EUR-bøger, fordi indeks-ETF’erne handles i EUR. Din basisvaluta er {currency}."
       },
-      "disclaimer": "Et blik tilbage: hvad de samme penge var blevet til i ETF’en. Ikke en forudsigelse og ikke investeringsrådgivning. Gebyrer og skat på dine handler tæller med; ETF’ens løbende omkostninger ligger allerede i kursen. Kontanter, bolig og lån er de samme på begge linjer."
+      "disclaimer": "Et blik tilbage: hvad de samme penge var blevet til i ETF’en. Ikke en forudsigelse og ikke investerings-, skatte- eller juridisk rådgivning. Historiske afkast er ikke en pålidelig indikator for fremtidige afkast. Gebyrer og skat på dine køb og salg tæller med; ETF’ens løbende omkostninger ligger allerede i kursen. ETF-siden flytter de samme euro på de samme dage uden egne købs- og salgsomkostninger eller skat. Kontanter, bolig og lån er de samme på begge linjer. MSCI World, S&P 500 og DAX er varemærker tilhørende deres respektive ejere. Westara har ingen tilknytning til dem og er hverken sponsoreret eller støttet af dem."
     }
   },
   "calculators": {
@@ -10484,7 +10810,7 @@
     },
     "overview": {
       "title": "Husstandsoverblik",
-      "sovereignDesc": "Sovereign-tilstand — alle funktioner er slået til på din private server",
+      "sovereignDesc": "Selvhostet – kører på din egen server",
       "planDesc": "{plan}-abonnement — styr medlemmer og invitationer til din husstand",
       "nameLabel": "Husstandsnavn",
       "saveName": "Gem navn",
@@ -10541,10 +10867,12 @@
       "linkOnceHint": "Vises én gang. Del det privat: Modtageren kan vælge en adgangskode og deltage direkte.",
       "copyLink": "Kopiér link",
       "linkCopied": "Kopieret",
-      "selfHostedHint": "På denne selvhostede server er der ingen e-mailinvitationer. Bed serveradministratoren om at tilføje et medlem (add-household-member)."
+      "selfHostedHint": "På denne selvhostede server er der ingen e-mailinvitationer. Bed serveradministratoren om at tilføje et medlem (add-household-member).",
+      "yourName": "Hvad må vi kalde dig?",
+      "yourNameHint": "Dit navn står i invitationen. Valgfrit."
     },
     "usage": {
-      "sovereign": "Alle funktioner er slået til i Sovereign-tilstand"
+      "sovereign": "Denne installation kører på din egen server."
     },
     "danger": {
       "title": "Farezone",
@@ -10700,9 +11028,7 @@
       "downgradeConfirmBody": "Solo er kun én person — fjern ekstra medlemmer, før du skifter. Ubrugt Familie-tid bliver kredit på næste faktura — dit kort refunderes ikke",
       "downgradeConfirmCancel": "Behold Familie",
       "payWithCard": "Kort (Stripe)",
-      "payWithCardHint": "Kredit- eller debetkort — Stripe Checkout",
       "payWithBitcoin": "Bitcoin / Lightning",
-      "payWithBitcoinHint": "Betal med Lightning eller on-chain Bitcoin",
       "waitingForBitcoin": "Venter på Bitcoin-betaling…",
       "waitingForBitcoinBody": "Gennemfør betalingen med din wallet. Denne side opdateres, når fakturaen er afregnet.",
       "bitcoinPaymentFailed": "Bitcoin-fakturaen udløb eller var ugyldig. Du kan prøve igen.",
@@ -10725,12 +11051,11 @@
       "metricsRetry": "Prøv igen",
       "withdrawalConsentCombined": "Jeg anmoder udtrykkeligt om, at Westara begynder den digitale ydelse, før 14-dages fortrydelsesfristen udløber, og jeg anerkender, at jeg mister min fortrydelsesret, når ydelsen er påbegyndt (§ 356, stk. 5, BGB) — {terms} · {privacy}",
       "reviewTitle": "Gennemgå og betal",
-      "reviewBody": "Bekræft {plan}, og fortsæt til betaling. Dit abonnement aktiveres, når betalingen er bekræftet.",
+      "reviewBody": "Dit abonnement aktiveres, når betalingen er bekræftet.",
       "continueToPayment": "Fortsæt til betaling",
       "continueInApp": "Bekræft abonnementsskift",
       "reviewBodyInApp": "{plan} starter nu. Ubrugt tid på dit nuværende abonnement trækkes fra den resterende betaling for denne periode",
       "reviewBodyInAppEndsTrial": "{plan} starter nu, og din gratis prøveperiode slutter i dag — {plan} har ingen prøveperiode. Du betaler den fulde {plan}-pris fra i dag; intet modregnes, fordi prøven var gratis",
-      "reviewPlanMeta": "{plan} · {price}",
       "legalLinksNewTabHint": "Åbner i ny fane",
       "paymentRail": "Betaling:",
       "policy": {
@@ -10759,6 +11084,7 @@
       "payBitcoinLightning": "Lightning",
       "payBitcoinOnchain": "On-chain",
       "payBitcoinPayInWallet": "Betal i wallet",
+      "payBitcoinNoWallet": "Ingen wallet åbnede. Scan QR-koden med telefonen, eller kopiér oplysningerne ovenfor til din wallet.",
       "payBitcoinCopyAddress": "Kopiér adresse",
       "payBitcoinCopyInvoice": "Kopiér faktura",
       "payBitcoinCopied": "Kopieret",
@@ -10835,11 +11161,12 @@
         ]
       },
       "signupTrialPayNow": "Betaling nu afslutter resten af din prøveperiode. Den fulde pris for det valgte abonnement forfalder i dag.",
-      "reviewBodySignupTrial": "Betaling for {plan} afslutter straks resten af din gratis prøveperiode. Den fulde viste pris forfalder i dag. Uden betaling fortsætter din prøveperiode.",
+      "reviewBodySignupTrial": "Den fulde pris forfalder i dag. Din gratis prøveperiode slutter, når du betaler.",
       "checkoutConnectionError": "Forbindelsen til betalingen blev afbrudt.",
       "checkoutRedirectHelp": "Hvis viderestillingen mislykkedes, kan du åbne samme betaling her. Der oprettes ikke en ny betaling.",
       "checkoutStatusUnknown": "Vi kunne ikke bekræfte, om betalingen blev åbnet. Tjek dit abonnement og eventuelle åbne betalingsfaner, før du starter igen.",
-      "checkoutCheckStatus": "Tjek abonnement"
+      "checkoutCheckStatus": "Tjek abonnement",
+      "trialDaysLeft": "Solo-test · {days, plural, =0 {sidste dag} one {# dag tilbage} other {# dage tilbage}}"
     },
     "links": {
       "profile": "Profil",
@@ -11087,7 +11414,7 @@
     "refresh": "Opdater",
     "loading": "Henter bankkobling…",
     "notConfigured": "Live banksync er endnu ikke tilgængelig. Filimport er stadig tilgængelig",
-    "notEntitled": "Live banksync er med på Solo og Familie. Filimport bliver på Gratis-abonnementet",
+    "notEntitled": "Bankforbindelse (kun læseadgang) – begrænset tilgængelighed på Solo og Familie. Filimport bliver på Gratis-abonnementet",
     "country": "Land",
     "loadBanks": "Hent banker",
     "sandboxHint": "Sandbox-bank",
@@ -11404,7 +11731,9 @@
     "toastEarlierNone": "Banken sendte ingen posteringer ældre end 90 dage. Importér en fil for en længere historik.",
     "banksapiDirectHint": "Du vælger banken på næste side.",
     "progressReopen": "Vis forløbet",
-    "continueWithBroker": "Fortsæt med {broker}"
+    "continueWithBroker": "Fortsæt med {broker}",
+    "mapTypedLinked": "Oprettet af dig. Saldoen kommer nu fra banken",
+    "mapTypedAsk": "Findes kontoen allerede i Westara? Vælg den, eller opret en ny"
   },
   "instrumentSetup": {
     "sheetTitle": "Find notering",
@@ -11740,14 +12069,10 @@
       "title": "Bitcoinpris er aktuel",
       "sentence": "Saldoen kommer fra observationsadressen, og prisen er dagens kurs."
     },
-    "etoro": {
-      "title": "eToro læser kun",
-      "sentence": "Nøglen har læserettigheder, og Westara afviser skriverettigheder."
-    },
     "family": {
       "title": "Familie deler overblikket",
       "sentence": "Op til seks egne logins deler morgenoverblikket, og Solo forbliver én person.",
-      "link": "Åbn tarifferne"
+      "link": "Se planer"
     },
     "file": {
       "title": "Filen er læst",
@@ -11761,7 +12086,7 @@
     "uncategorizedBacklog": {
       "title": "Kategoriser posteringer",
       "sentence": "{count} udgiftslinjer er stadig Andet eller uden kategori.",
-      "link": "Gennemse i udgifter"
+      "link": "Se posteringer"
     },
     "staleBookings": {
       "title": "Opdater udgifter",
@@ -11772,6 +12097,17 @@
       "title": "Ny gentagen modpart",
       "sentence": "{payee} dukker op flere gange i dette kvartal.",
       "link": "Se posteringer"
+    },
+    "trialEnding": {
+      "title": "Din Solo-test slutter den {date}",
+      "sentence": "Derefter fortsætter din husstand automatisk på Gratis.",
+      "link": "Se planer"
+    },
+    "namePrompt": {
+      "label": "Hvad må vi kalde dig?",
+      "save": "Gem",
+      "decline": "Spørg ikke igen",
+      "failed": "Dit navn kunne ikke gemmes. Prøv igen."
     }
   },
   "overviewInsights": {
@@ -11903,7 +12239,12 @@
       "depositOpen": "Indbetaling {amount} · fra hvilken pung?",
       "fxOnlyEur": "Kun punge i EUR tæller i formuen.",
       "fxBadge": "Ikke i formuen",
-      "yourStand": "Din saldo"
+      "yourStand": "Din saldo",
+      "addExpense": "Tilføj kontantudgift",
+      "recentAria": "Seneste kontantudgifter",
+      "menuAria": "Indstillinger for pungen",
+      "hide": "Skjul indtil videre",
+      "hiddenToast": "Pungen er skjult. Du kan slå den til igen under Pung."
     },
     "empty": {
       "foundOne": "{count} hævning fundet. Opret en pung?",
@@ -11992,6 +12333,10 @@
       "texts": {
         "idle": "Tæller som en udgift.",
         "armed": "Går i pungen."
+      },
+      "home": {
+        "title": "Vis på overblikket",
+        "body": "Pungen på dit overblik, på denne enhed. Dine posteringer bliver, som de er."
       }
     },
     "page": {
@@ -12153,6 +12498,21 @@
     },
     "partner": {
       "ownOnly": "Her lander kun hævninger fra dine egne konti."
+    },
+    "opening": {
+      "add": "Angiv startsaldo",
+      "hint": "Så meget var der i pungen ved dagens slutning. Udgifter fra dagen efter trækkes fra.",
+      "standAfter": "Saldo derefter: {amount}",
+      "future": "Vælg i dag eller en tidligere dag.",
+      "deleted": "Posten er slettet."
+    },
+    "created": {
+      "hintEmpty": "Angiv, hvor mange kontanter der er i den nu, så saldoen passer.",
+      "hintReady": "Din pung er klar. Den tæller nu med i din formue.",
+      "name": "Navn",
+      "stand": "Saldo",
+      "firstExpense": "Tilføj første udgift",
+      "open": "Åbn pungen"
     }
   },
   "cashLegacy": {
@@ -12468,7 +12828,7 @@
   },
   "mcp": {
     "title": "Tilsluttede apps",
-    "description": "Forbind din foretrukne AI-chatapp — som ChatGPT, Claude eller Grok — for at stille spørgsmål om dine Westara-data. Kun læsning; du vælger, hvad du deler.",
+    "description": "Forbind din foretrukne AI-chatapp – som ChatGPT, Claude eller Grok – for at stille spørgsmål om dine Westara-data. Kun læsning; du vælger, hvad du deler.",
     "connected": "Aktiv",
     "revoke": "Fjern",
     "never": "aldrig",
@@ -12642,5 +13002,110 @@
   },
   "demo": {
     "bannerLabel": "Demo · Fiktive data"
+  },
+  "calmOnboarding": {
+    "back": "Tilbage",
+    "continue": "Fortsæt",
+    "skip": "Spring over",
+    "retry": "Prøv igen",
+    "progress": "Trin {current} af {total}",
+    "saving": "Vi gør klar",
+    "savingSub": "Det tager et øjeblik.",
+    "failed": "Det lykkedes ikke. Dine svar er her stadig. Prøv igen.",
+    "name": {
+      "title": "Hvad skal vi <em>kalde dig?</em>",
+      "sub": "Dit fornavn er nok. Du kan ændre det senere.",
+      "label": "Fornavn",
+      "placeholder": "f.eks. Alex"
+    },
+    "assistant": {
+      "title": "Bruger du en <em>AI-assistent?</em>",
+      "sub": "Din egen AI-klient, som du forbinder via MCP, læser kun de data, du giver adgang til.",
+      "none": "Jeg bruger ikke AI til økonomi",
+      "noneHint": "Dette stopper den automatiske AI-behandling. AI-funktioner, som du selv starter, f.eks. Spørg Westara, sender stadig de data, opgaven kræver, til AI-udbyderen, når du bruger dem.",
+      "builtin": "Indbygget AI-assistent",
+      "mcp": "Forbind din egen AI-klient via MCP",
+      "builtinHint": "Stil spørgsmål om din økonomi direkte i appen.",
+      "mcpHint": "Forbind din egen AI kun med læseadgang – opsætningsvejledning følger lige efter."
+    },
+    "data": {
+      "title": "Hvor vil du <em>begynde?</em>",
+      "sub": "Du er i gode hænder og har altid kontrollen.",
+      "import": "Upload en bankfil",
+      "importHint": "CSV eller CAMT fra din bank.",
+      "account": "Tilføj en konto",
+      "accountHint": "Skriv et navn og dagens saldo.",
+      "sample": "Se et eksempel",
+      "sampleHint": "Opdigtede tal, bare til at se sig omkring.",
+      "later": "Sæt op senere",
+      "openBanking": "Forbind Open Banking",
+      "openBankingSoonBadge": "Kommer snart",
+      "openBankingSoonHint": "Synkronisér dine bankkonti automatisk.",
+      "openBankingCloudBadge": "Westara Cloud",
+      "openBankingCloudHint": "Direkte bankforbindelse fås kun i Westara Cloud."
+    },
+    "sample": {
+      "title": "Dette er et eksempel",
+      "sub": "Tallene er opdigtede. Ingen af dem ligger på din konto.",
+      "badge": "Eksempel",
+      "exit": "Begynd med mine egne data"
+    },
+    "assistantCard": {
+      "title": "Forbind din AI-klient",
+      "body": "Den kan læse det, du giver adgang til. Den kan ikke flytte penge eller ændre posteringer.",
+      "cta": "Forbind",
+      "dismiss": "Skjul"
+    },
+    "menu": {
+      "upgrade": "Skift abonnement",
+      "invite": "Inviter partner",
+      "members": "{count, plural, one {# medlem} other {# medlemmer}}"
+    },
+    "focus": {
+      "sub": "Vi anbefaler »Alt«. Du kan ændre det senere.",
+      "title": "Hvad vil du bruge <em>Westara til?</em>"
+    }
+  },
+  "noBuiltInAi": {
+    "notice": {
+      "self_hosted": {
+        "title": "Ingen indbygget AI på denne server",
+        "body": "Denne installation på din egen server har ingen indbygget AI, så Westara sender ikke dine data til nogen AI-tjeneste."
+      },
+      "free": {
+        "title": "Ingen indbygget AI i Gratis-planen",
+        "body": "Gratis-planen har ingen indbygget AI, så Westara sender ikke dine data til nogen AI-tjeneste. På Gratis for nettoformue, budget og opsparingsmål.",
+        "scope": "På Gratis for nettoformue, budget og opsparingsmål."
+      },
+      "no_ai": {
+        "title": "Automatisk AI-behandling er slået fra",
+        "body": "Westara springer automatisk AI-behandling over for dig. AI-funktioner, du selv starter – som Spørg Westara – sender stadig de data, der er nødvendige for opgaven, til AI-udbyderen, når du bruger dem. Du kan også forbinde din egen AI-klient via Westaras MCP-connector."
+      },
+      "benefit": "Med MCP vælger du selv AI-klienten og vælger, hvilke læseadgange du giver (kun læsning, kun egne og fælles konti).",
+      "howToConnect": "Sådan forbinder du",
+      "mcpCaveat": "Hvis du forbinder din egen AI-klient via Westaras MCP-connector (kun læsning), modtager den klient de data, du giver den lov til at læse.",
+      "freeUpgrade": "Eller skift til Solo eller Familie for indbygget AI"
+    },
+    "hints": {
+      "self_hosted": {
+        "import_rows": "Nogle rækker mangler stadig en kategori – Indbygget AI er ikke tilgængelig her.",
+        "receipt_leftovers": "Nogle kvitteringslinjer blev ikke matchet automatisk – Indbygget AI er ikke tilgængelig her.",
+        "account_mapping": "Kontoforslag er kun lokale – Indbygget AI er ikke tilgængelig her.",
+        "new_for_you": "Vist i almindelig tekst – Indbygget AI er ikke tilgængelig her."
+      },
+      "free": {
+        "import_rows": "Nogle rækker mangler stadig en kategori – Indbygget AI er ikke tilgængelig her.",
+        "receipt_leftovers": "Nogle kvitteringslinjer blev ikke matchet automatisk – Indbygget AI er ikke tilgængelig her.",
+        "account_mapping": "Kontoforslag er kun lokale – Indbygget AI er ikke tilgængelig her.",
+        "new_for_you": "Vist i almindelig tekst – Indbygget AI er ikke tilgængelig her."
+      },
+      "no_ai": {
+        "import_rows": "Nogle rækker mangler stadig en kategori – Automatisk AI-behandling er slået fra.",
+        "receipt_leftovers": "Nogle kvitteringslinjer blev ikke matchet automatisk – Automatisk AI-behandling er slået fra.",
+        "account_mapping": "Kontoforslag er kun lokale – Automatisk AI-behandling er slået fra.",
+        "new_for_you": "Vist i almindelig tekst – Automatisk AI-behandling er slået fra."
+      },
+      "learnMore": "Hvorfor?"
+    }
   }
 }

@@ -1,15 +1,15 @@
 {
   "tradingview": {
     "title": "TradingView-Alarme",
-    "description": "Westara speichert den Alarm, den Sie senden. Es erteilt keine Order und ändert keine Position.",
+    "description": "Westara speichert den Alarm, den du sendest. Es erteilt keine Order und ändert keine Position.",
     "howtoTitle": "In TradingView",
-    "howto": "Öffnen Sie den Alarm, dann Benachrichtigungen, dann Webhook-URL. Fügen Sie die Adresse ein, die Westara anzeigt.",
+    "howto": "Öffne den Alarm, dann Benachrichtigungen, dann Webhook-URL. Füge die Adresse ein, die Westara anzeigt.",
     "generate": "Webhook-URL erstellen",
     "regenerate": "Neue URL",
     "revoke": "Widerrufen",
     "copy": "URL kopieren",
     "copied": "Kopiert",
-    "shownOnce": "Diese Adresse wird einmal angezeigt. Fügen Sie sie in TradingView ein, bevor Sie die Seite verlassen.",
+    "shownOnce": "Diese Adresse wird einmal angezeigt. Füge sie in TradingView ein, bevor du die Seite verlässt.",
     "active": "Aktiv",
     "inactive": "Noch kein Webhook",
     "hint": "Endet auf {hint}",

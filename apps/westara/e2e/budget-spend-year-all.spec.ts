@@ -11,7 +11,7 @@ import {
 import { expect, test } from "./test";
 
 test.describe("Actuals year-All period", () => {
-  test("All month chip sets month=all and keeps year KPIs", async ({
+  test("All months in the picker sets month=all and keeps year KPIs", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -22,10 +22,11 @@ test.describe("Actuals year-All period", () => {
     await waitForSpendReady(page);
 
     const main = captainMain(page);
-    const allChip = main.locator('[data-budget-period-month="all"]');
     await selectBudgetSpendMonth(page, "all", year);
 
-    await expect(allChip).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      main.locator(`[data-budget-period="${year}-all"]`).first(),
+    ).toBeVisible();
     const hero = main.getByTestId("spend-answer-hero");
     await expect(hero).toBeVisible({ timeout: 10_000 });
     await expect(main.getByTestId("page-period-scope")).toContainText(

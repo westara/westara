@@ -311,7 +311,7 @@ describe("priceChangePctOverDays (30 T = calendar days)", () => {
     ).toBeNull();
   });
 
-  it("asks FX only for foreign endpoint dates", () => {
+  it("asks FX only for foreign endpoint dates across 7d, 30d, and 90d windows", () => {
     const dates = calendarDays("2026-09-09", 31);
     const closes = dates.map(() => 10);
     const needs = allocationDeltaFxNeeds(
@@ -344,8 +344,9 @@ describe("priceChangePctOverDays (30 T = calendar days)", () => {
       "EUR",
     );
     expect(needs).toEqual([
-      { currency: "USD", date: dates[0] },
+      { currency: "USD", date: dates[23] },
       { currency: "USD", date: dates[30] },
+      { currency: "USD", date: dates[0] },
     ]);
   });
 });

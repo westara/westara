@@ -56,7 +56,7 @@ describe("umami funnel mapping", () => {
     expect(umamiBucketDay("2026-03-17T23:00:00.000Z")).toBe("2026-03-18");
   });
 
-  it("fills visits and sign-up clicks on the Berlin ISO week", () => {
+  it("fills visits and counts one sign-up click once on the Berlin ISO week", () => {
     const filled = applyUmamiMeasurement(weeks(), {
       visitDays: [
         { day: "2026-03-18", count: 4 },
@@ -64,7 +64,10 @@ describe("umami funnel mapping", () => {
         { day: "2025-01-01", count: 99 },
       ],
       events: [
+        // Each signup CTA click fires both signup_click and marketing_cta_click;
+        // signupClicks must count signup_click once (not sum both).
         { name: "signup_click", day: "2026-03-18", count: 2 },
+        { name: "marketing_cta_click", day: "2026-03-18", count: 2 },
         { name: "marketing_cta_click", day: "2026-03-16", count: 1 },
         { name: "ais_holen_success", day: "2026-03-18", count: 5 },
       ],
@@ -72,10 +75,27 @@ describe("umami funnel mapping", () => {
     const current = filled.find((week) => week.weekStart === "2026-03-16");
     const previous = filled.find((week) => week.weekStart === "2026-03-09");
     expect(current?.visits).toBe(4);
-    expect(current?.signupClicks).toBe(3);
+    expect(current?.signupClicks).toBe(2);
     expect(previous?.visits).toBe(7);
     expect(previous?.signupClicks).toBe(0);
     expect(filled.every((week) => week.visits != null)).toBe(true);
+
+    // Other marketing CTA reporting stays intact in the event rows table.
+    expect(
+      umamiEventRows(
+        [
+          { name: "signup_click", day: "2026-03-18", count: 2 },
+          { name: "marketing_cta_click", day: "2026-03-18", count: 2 },
+          { name: "marketing_cta_click", day: "2026-03-16", count: 1 },
+        ],
+        true,
+      ),
+    ).toEqual(
+      expect.arrayContaining([
+        { name: "signup_click", count: 2 },
+        { name: "marketing_cta_click", count: 3 },
+      ]),
+    );
   });
 
   it("drops denied event names and sums the rest", () => {

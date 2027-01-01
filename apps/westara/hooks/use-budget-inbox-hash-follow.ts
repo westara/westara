@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 
 import {
   BUDGET_TRANSACTIONS_INBOX_ID,
-  revealActualsBookings,
+  jumpToActualsBookings,
 } from "@/lib/captain/budget/budget-category-summary-shared";
 
 /**
@@ -12,7 +12,8 @@ import {
  * recurring" hint) lands on the bookings, and stays on them while the cards
  * above still grow.
  */
-export function useBudgetInboxHashFollow(): void {
+export function useBudgetInboxHashFollow(showBookings: () => void): void {
+  const show = useEffectEvent(showBookings);
   useEffect(() => {
     // Links that end in #budget-transactions-inbox (the Verträge "new
     // recurring" hint) land on the bookings. Next's own hash scroll runs
@@ -20,14 +21,15 @@ export function useBudgetInboxHashFollow(): void {
     // above still grow after mount: follow them briefly, until the captain
     // scrolls or a short settle window ends.
     if (window.location.hash !== `#${BUDGET_TRANSACTIONS_INBOX_ID}`) return;
+    show();
     const main = document.getElementById("main-content");
     const content = main?.firstElementChild;
-    let frame = requestAnimationFrame(() => revealActualsBookings());
+    let frame = requestAnimationFrame(() => jumpToActualsBookings());
     const observer =
       content && typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(() => {
             cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => revealActualsBookings());
+            frame = requestAnimationFrame(() => jumpToActualsBookings());
           })
         : null;
     if (content) observer?.observe(content);

@@ -256,7 +256,10 @@ function BudgetRulesApplySheetBody({
                         )
                       }
                     />
-                    <BudgetCategoryTile category={rule.category} />
+                    <BudgetCategoryTile
+                      category={rule.category}
+                      flow={rule.flow}
+                    />
                     <span className="min-w-0 flex-1">
                       <span
                         className="block truncate text-sm font-medium text-foreground sm:text-[15px]"
@@ -370,7 +373,10 @@ function BudgetRulesApplySheetBody({
                             )
                           }
                         />
-                        <BudgetCategoryTile category={item.toCategory} />
+                        <BudgetCategoryTile
+                          category={item.toCategory}
+                          flow={item.toFlow}
+                        />
                         <span className="min-w-0 flex-1 space-y-0.5">
                           <span className="flex min-w-0 items-start justify-between gap-2">
                             <span

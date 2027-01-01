@@ -100,7 +100,10 @@ export function AuthSiteHeader({
             title={auth.site.brandName}
             priority
           />
-          <span className="marketing-header-brand-name" translate="no">
+          <span
+            className="marketing-header-brand-name captain-wordmark"
+            translate="no"
+          >
             {auth.site.brandName}
           </span>
         </Link>

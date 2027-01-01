@@ -321,7 +321,7 @@ export function starterCategoryRuleCandidates(): StarterBudgetRuleCandidate[] {
     expense("lidl", "Groceries"),
     expense("kaufland", "Groceries"),
     expense("penny", "Groceries"),
-    expense("rossmann", "Groceries"),
+    expense("rossmann", "Personal Care"),
     expense("aral", "Transport"),
     expense("shell", "Transport"),
     expense("tankstelle", "Transport"),

@@ -1,0 +1,65 @@
+{
+  "calmOnboarding": {
+    "back": "Voltar",
+    "continue": "Continuar",
+    "skip": "Ignorar",
+    "retry": "Tentar novamente",
+    "progress": "Passo {current} de {total}",
+    "saving": "A preparar a sua conta",
+    "savingSub": "Demora só um momento.",
+    "failed": "Não funcionou. As suas respostas continuam aqui. Tente novamente.",
+    "name": {
+      "title": "Como lhe devemos <em>chamar?</em>",
+      "sub": "Basta o primeiro nome. Pode alterá-lo mais tarde.",
+      "label": "Nome próprio",
+      "placeholder": "p. ex., Alex"
+    },
+    "focus": {
+      "title": "Para que quer <em>usar a Westara?</em>",
+      "sub": "Recomendamos «Tudo». Pode alterar mais tarde."
+    },
+    "assistant": {
+      "title": "Usa um <em>assistente de IA?</em>",
+      "sub": "O seu próprio cliente de IA ligado via MCP só lê os dados que autorizar.",
+      "none": "Não uso IA para finanças",
+      "noneHint": "Isto interrompe o processamento automático com IA. As funções de IA que inicia, como Perguntar à Westara, continuam a enviar ao fornecedor de IA os dados necessários para essa tarefa quando as usa.",
+      "builtin": "Assistente de IA integrado",
+      "mcp": "Ligar o seu próprio cliente de IA via MCP",
+      "builtinHint": "Faça perguntas sobre as suas finanças diretamente na app.",
+      "mcpHint": "Ligue a sua própria IA só de leitura – as instruções seguem logo a seguir."
+    },
+    "data": {
+      "title": "Por onde quer <em>começar?</em>",
+      "sub": "Está em boas mãos e mantém sempre o controlo.",
+      "import": "Carregar um ficheiro do banco",
+      "importHint": "CSV ou CAMT do seu banco.",
+      "account": "Adicionar uma conta",
+      "accountHint": "Introduza um nome e o saldo de hoje.",
+      "sample": "Ver um exemplo",
+      "sampleHint": "Valores inventados, só para dar uma vista de olhos.",
+      "later": "Configurar mais tarde",
+      "openBanking": "Ligar Open Banking",
+      "openBankingSoonBadge": "Em breve",
+      "openBankingSoonHint": "Sincronize as suas contas bancárias automaticamente.",
+      "openBankingCloudBadge": "Westara Cloud",
+      "openBankingCloudHint": "A ligação bancária direta só está disponível na Westara Cloud."
+    },
+    "sample": {
+      "title": "Isto é um exemplo",
+      "sub": "Os valores são inventados. Nenhum está na sua conta.",
+      "badge": "Exemplo",
+      "exit": "Começar com os meus dados"
+    },
+    "assistantCard": {
+      "title": "Ligar o seu cliente de IA",
+      "body": "Pode ler o que autorizar. Não pode movimentar dinheiro nem alterar movimentos.",
+      "cta": "Ligar",
+      "dismiss": "Ocultar"
+    },
+    "menu": {
+      "upgrade": "Mudar de tarifa",
+      "invite": "Convidar parceiro",
+      "members": "{count, plural, one {# membro} other {# membros}}"
+    }
+  }
+}

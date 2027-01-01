@@ -2,45 +2,61 @@ import { WESTARA_BRAND } from "@captain/brand-shared";
 import { describe, expect, it } from "vitest";
 
 import {
+  APP_THEME_PALETTE_IDS,
+  APP_THEME_PALETTE_SWATCHES,
+} from "./app-palette-shared";
+import {
   buildCaptainViewportThemeColor,
-  CAPTAIN_THEME_COLOR_DARK,
-  CAPTAIN_THEME_COLOR_LIGHT,
+  CAPTAIN_THEME_COLORS,
   resolveCaptainThemeColor,
 } from "./theme-color-shared";
+import { themeTokens } from "./theme-tokens-test-helpers";
 
 describe("theme-color-shared", () => {
-  it("maps resolved themes to the warm app room tokens, never marketing navy", () => {
-    expect(resolveCaptainThemeColor("dark")).toBe("#10100e");
-    expect(resolveCaptainThemeColor("light")).toBe("#faf9f6");
-    expect(CAPTAIN_THEME_COLOR_DARK).not.toBe(WESTARA_BRAND.navy);
-    expect(CAPTAIN_THEME_COLOR_LIGHT).not.toBe(WESTARA_BRAND.navy);
-  });
-
-  it("emits an unconditional single themeColor when preference is explicit", () => {
-    expect(buildCaptainViewportThemeColor("dark")).toEqual([
-      { color: CAPTAIN_THEME_COLOR_DARK },
-    ]);
-    expect(buildCaptainViewportThemeColor("light")).toEqual([
-      { color: CAPTAIN_THEME_COLOR_LIGHT },
-    ]);
-  });
-
-  it("emits paired light/dark media themeColors when preference is system", () => {
-    const entries = buildCaptainViewportThemeColor("system");
-    expect(entries).toEqual([
-      {
-        media: "(prefers-color-scheme: light)",
-        color: CAPTAIN_THEME_COLOR_LIGHT,
-      },
-      {
-        media: "(prefers-color-scheme: dark)",
-        color: CAPTAIN_THEME_COLOR_DARK,
-      },
-    ]);
-    for (const entry of entries) {
-      expect(entry.color.toLowerCase()).not.toBe(
-        WESTARA_BRAND.navy.toLowerCase(),
-      );
+  it("paints the browser chrome in each theme's page colour, never navy", () => {
+    expect(resolveCaptainThemeColor("dark", "espresso")).toBe("#10100e");
+    expect(resolveCaptainThemeColor("light", "espresso")).toBe("#f8f4eb");
+    for (const id of APP_THEME_PALETTE_IDS) {
+      for (const mode of ["light", "dark"] as const) {
+        const color = resolveCaptainThemeColor(mode, id);
+        expect(color, `${id} ${mode}`).toBe(
+          themeTokens(id, mode)("--background"),
+        );
+        expect(color).not.toBe(WESTARA_BRAND.navy.toLowerCase());
+      }
     }
+  });
+
+  it("shows the rendered page, card, ink and gold in the picker", () => {
+    for (const id of APP_THEME_PALETTE_IDS) {
+      for (const mode of ["light", "dark"] as const) {
+        const token = themeTokens(id, mode);
+        expect(
+          APP_THEME_PALETTE_SWATCHES[id][mode].map((hex) => hex.toLowerCase()),
+          `${id} ${mode}`,
+        ).toEqual([
+          token("--background"),
+          token("--captain-product-card-bg"),
+          token("--foreground"),
+          token("--captain-gold"),
+        ]);
+      }
+    }
+  });
+
+  it("emits one unconditional colour when the preference is explicit", () => {
+    expect(buildCaptainViewportThemeColor("dark", "rose")).toEqual([
+      { color: CAPTAIN_THEME_COLORS.rose.dark },
+    ]);
+    expect(buildCaptainViewportThemeColor("light", "rose")).toEqual([
+      { color: CAPTAIN_THEME_COLORS.rose.light },
+    ]);
+  });
+
+  it("emits paired light/dark media colours when the preference is system", () => {
+    expect(buildCaptainViewportThemeColor("system", "deep-ocean")).toEqual([
+      { media: "(prefers-color-scheme: light)", color: "#e8eff7" },
+      { media: "(prefers-color-scheme: dark)", color: "#0b1522" },
+    ]);
   });
 });

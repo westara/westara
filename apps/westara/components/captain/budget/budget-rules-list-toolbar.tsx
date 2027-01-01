@@ -15,6 +15,7 @@ import {
   CaptainActiveFilterChips,
   CaptainFilterBar,
   CaptainFilterSearch,
+  CaptainFiltersSplitPill,
   CaptainFiltersTriggerLabel,
   captainFiltersTriggerClass,
   useCaptainFiltersTriggerAria,
@@ -44,6 +45,10 @@ import {
 import type { CaptainSearchCompositionProps } from "@/hooks/use-captain-search-query";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { BUDGET_ACTUALS_CATEGORY_ICON_STYLE } from "@/lib/captain/budget/budget-category-icons-shared";
+import {
+  categorySearchSynonyms,
+  rankCategorySearch,
+} from "@/lib/captain/budget/budget-category-picker-shared";
 import {
   type BudgetRulesListFilter,
   type BudgetRulesListSort,
@@ -200,7 +205,9 @@ export function BudgetRulesListToolbar({
   }
 
   const filtersTriggerAria = useCaptainFiltersTriggerAria(activeChips.length);
-  const triggerClass = captainFiltersTriggerClass(activeChips.length);
+  const triggerClass = captainFiltersTriggerClass(activeChips.length, {
+    split: true,
+  });
   const triggerLabel = (
     <CaptainFiltersTriggerLabel activeCount={activeChips.length} />
   );
@@ -307,16 +314,21 @@ export function BudgetRulesListToolbar({
 
             {isMobile ? (
               <>
-                <button
-                  type="button"
-                  className={triggerClass}
-                  aria-label={filtersTriggerAria}
-                  aria-haspopup="dialog"
-                  data-testid="budget-rules-filters-open"
-                  onClick={() => setOpen(true)}
+                <CaptainFiltersSplitPill
+                  activeCount={activeChips.length}
+                  onClear={clearFilters}
                 >
-                  {triggerLabel}
-                </button>
+                  <button
+                    type="button"
+                    className={triggerClass}
+                    aria-label={filtersTriggerAria}
+                    aria-haspopup="dialog"
+                    data-testid="budget-rules-filters-open"
+                    onClick={() => setOpen(true)}
+                  >
+                    {triggerLabel}
+                  </button>
+                </CaptainFiltersSplitPill>
                 <Sheet open={open} onOpenChange={setOpen}>
                   <SheetContent
                     side="bottom"
@@ -331,22 +343,27 @@ export function BudgetRulesListToolbar({
                 </Sheet>
               </>
             ) : (
-              <Popover open={open} onOpenChange={setOpen}>
-                <PopoverTrigger
-                  className={triggerClass}
-                  aria-label={filtersTriggerAria}
-                  data-testid="budget-rules-filters-open"
-                >
-                  {triggerLabel}
-                </PopoverTrigger>
-                <PopoverContent
-                  align="end"
-                  sideOffset={8}
-                  className="w-[min(22rem,calc(100vw-2rem))] gap-0 rounded-xl border-border/70 bg-popover p-0 shadow-lg"
-                >
-                  {panel}
-                </PopoverContent>
-              </Popover>
+              <CaptainFiltersSplitPill
+                activeCount={activeChips.length}
+                onClear={clearFilters}
+              >
+                <Popover open={open} onOpenChange={setOpen}>
+                  <PopoverTrigger
+                    className={triggerClass}
+                    aria-label={filtersTriggerAria}
+                    data-testid="budget-rules-filters-open"
+                  >
+                    {triggerLabel}
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="end"
+                    sideOffset={8}
+                    className="w-[min(22rem,calc(100vw-2rem))] gap-0 rounded-xl border-border/70 bg-popover p-0 shadow-lg"
+                  >
+                    {panel}
+                  </PopoverContent>
+                </Popover>
+              </CaptainFiltersSplitPill>
             )}
           </>
         }
@@ -396,10 +413,12 @@ function BudgetRulesFiltersPanel({
   const [categoryQuery, setCategoryQuery] = useState("");
 
   if (view === "category") {
-    const q = categoryQuery.trim().toLowerCase();
-    const shown = categoryOptions.filter(
-      (category) => !q || categoryLabel(category).toLowerCase().includes(q),
-    );
+    const q = categoryQuery.trim();
+    const shown = rankCategorySearch(q, categoryOptions, (category) => ({
+      name: categoryLabel(category),
+      synonyms: categorySearchSynonyms(category),
+      group: "",
+    }));
     const pick = (category: string | null) => {
       setListFilter((prev) => ({ ...prev, category }));
       setCategoryQuery("");

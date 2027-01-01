@@ -4,6 +4,9 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SortColumn } from "@/components/captain/budget/budget-inbox-sort-indicator";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
+import { useBudgetInboxAccountNames } from "@/hooks/use-budget-inbox-account-names";
+import { useBudgetInboxReview } from "@/hooks/use-budget-inbox-review";
+import { useBudgetInboxTotals } from "@/hooks/use-budget-inbox-totals";
 import { useBudgetInboxYearSearch } from "@/hooks/use-budget-inbox-year-search";
 import { useBudgetOutboxEnabled } from "@/hooks/use-budget-outbox";
 import {
@@ -15,7 +18,6 @@ import { useCaptainSearchQuery } from "@/hooks/use-captain-search-query";
 import { useFamilyWealthCopy } from "@/hooks/use-family-wealth-copy";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useUndoStack } from "@/hooks/use-undo-stack";
-import { fetchAccountsSettingsClient } from "@/lib/captain/accounts/accounts-client-shared";
 import {
   type BudgetBulkDateRange,
   budgetBulkDateRangeIsActive,
@@ -23,18 +25,14 @@ import {
   filterBudgetRowsByDateRange,
 } from "@/lib/captain/budget/budget-bulk-delete-shared";
 import { isBudgetAccountTransferCategory } from "@/lib/captain/budget/budget-categories-shared";
-import {
-  buildAccountNameByIdMap,
-  buildAccountOwnerByIdMap,
-  buildBudgetImportSourceDisplay,
-} from "@/lib/captain/budget/budget-import-source-display-shared";
+import { buildBudgetImportSourceDisplay } from "@/lib/captain/budget/budget-import-source-display-shared";
 import {
   applyBudgetInboxRowSeed,
   applyBudgetInboxScopedSeed,
   type BudgetInboxScopedList,
   budgetInboxCategoryScopedMatchesSeed,
+  budgetInboxReviewRows,
   budgetInboxScopedCacheKey,
-  budgetInboxSignedTotal,
   filterBudgetInboxByCategory,
   filterBudgetTransactionsByView,
   groupBudgetInboxRowsByDay,
@@ -46,6 +44,7 @@ import {
   resolveBudgetInboxScopedList,
   resolveBudgetInboxTitleKind,
   seedScopedCacheIfAbsent,
+  sortBudgetInboxRows,
 } from "@/lib/captain/budget/budget-inbox-list-shared";
 import {
   BUDGET_INBOX_PAGE_SIZE_OPTIONS,
@@ -112,11 +111,30 @@ export function useBudgetTransactionInbox({
   const summaryCopy = budgetCopy.categorySummary;
   const { signed, formatLocale } = useFormatBaseMoney();
   const yearAll = isBudgetSpendMonthAll(month);
+  const searchParams = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(() =>
+    normalizeBudgetInboxSearchQuery(
+      searchParams.get(BUDGET_INBOX_SEARCH_QUERY),
+    ),
+  );
+  const hasActiveSearch = Boolean(normalizeBudgetInboxSearchQuery(searchQuery));
+  const [periodRows, setPeriodRows] = useState(initialRows);
+  const [periodHasMore, setPeriodHasMore] = useState(initialHasMore);
+  const review = useBudgetInboxReview({
+    rows: periodRows,
+    // A long year is not loaded whole: no count, and nothing opens by itself.
+    partial: periodHasMore,
+    accountId,
+    filtered: Boolean(categoryFilter) || flowFilter !== "all" || offPlanOnly,
+    searching: hasActiveSearch,
+  });
+  const { listCategory = categoryFilter } = review;
   const categoryScoped = needsServerCategoryScopedTransactions({
     yearAll,
-    category: categoryFilter,
+    // A year that is loaded whole already holds every booking to review.
+    category: review.active && !periodHasMore ? null : listCategory,
   });
-  const scopedCategory = categoryScoped ? (categoryFilter ?? null) : null;
+  const scopedCategory = categoryScoped ? (listCategory ?? null) : null;
   const sheetMonth = yearAll
     ? defaultMonthForSpendCreate({ year, month })
     : month;
@@ -154,8 +172,6 @@ export function useBudgetTransactionInbox({
     ? initialCategoryScoped
     : null;
 
-  const [periodRows, setPeriodRows] = useState(initialRows);
-  const [periodHasMore, setPeriodHasMore] = useState(initialHasMore);
   const [periodCursor, setPeriodCursor] = useState<string | null>(
     initialCursor,
   );
@@ -176,6 +192,7 @@ export function useBudgetTransactionInbox({
     return map;
   });
   const [saveGen, setSaveGen] = useState(0);
+  const [scopedReload, setScopedReload] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const justSavedRef = useRef(new Map<string, BudgetTransactionRow>());
   const discardedServerRef = useRef(
@@ -210,11 +227,6 @@ export function useBudgetTransactionInbox({
     useState<BudgetTransactionRow | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(DEFAULT_BUDGET_INBOX_PAGE_SIZE);
-  const searchParams = useSearchParams();
-  const initialSearch = normalizeBudgetInboxSearchQuery(
-    searchParams.get(BUDGET_INBOX_SEARCH_QUERY),
-  );
-  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const inboxSearch = useCaptainSearchQuery(searchQuery, {
     onDraft: setSearchQuery,
     remoteDelayMs: CAPTAIN_SEARCH_REMOTE_DELAY_MS,
@@ -226,28 +238,7 @@ export function useBudgetTransactionInbox({
   );
   const hasDateRange = budgetBulkDateRangeIsActive(dateRange);
 
-  const [accountNameById, setAccountNameById] = useState<Map<string, string>>(
-    () => new Map(),
-  );
-  const [accountOwnerById, setAccountOwnerById] = useState<Map<string, string>>(
-    () => new Map(),
-  );
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetchAccountsSettingsClient()
-      .then((accounts) => {
-        if (cancelled) return;
-        setAccountNameById(buildAccountNameByIdMap(accounts));
-        setAccountOwnerById(buildAccountOwnerByIdMap(accounts));
-      })
-      .catch(() => {
-        // optional — Account column still shows notes without names
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { accountNameById, accountOwnerById } = useBudgetInboxAccountNames();
 
   const personKey = searchParams.get("person") ?? "me";
   const periodKey = `${year}-${month}`;
@@ -285,7 +276,7 @@ export function useBudgetTransactionInbox({
     enabled: yearAll,
     year,
     accountId,
-    category: categoryScoped ? categoryFilter : null,
+    category: categoryScoped ? listCategory : null,
     personKey,
     remoteQuery: inboxSearch.remoteQuery,
     reloadToken: searchReload,
@@ -303,7 +294,7 @@ export function useBudgetTransactionInbox({
     draftNorm === remoteNorm &&
     !yearSearch.blocking;
 
-  const filterKey = `${categoryFilter ?? ""}::${accountId ?? ""}::${flowFilter}::${offPlanOnly ? "1" : "0"}::${inboxSearch.deferredQuery}::${dateRange.from}::${dateRange.to}`;
+  const filterKey = `${listCategory ?? ""}::${accountId ?? ""}::${flowFilter}::${offPlanOnly ? "1" : "0"}::${inboxSearch.deferredQuery}::${dateRange.from}::${dateRange.to}`;
   const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
   if (prevFilterKey !== filterKey) {
     setPrevFilterKey(filterKey);
@@ -341,8 +332,11 @@ export function useBudgetTransactionInbox({
   );
 
   const categoryFiltered = useMemo(
-    () => filterBudgetInboxByCategory(listSource, categoryFilter),
-    [listSource, categoryFilter],
+    () =>
+      review.active
+        ? budgetInboxReviewRows(listSource, review.kept)
+        : filterBudgetInboxByCategory(listSource, listCategory),
+    [listSource, listCategory, review.active, review.kept],
   );
 
   const accountFiltered = useMemo(() => {
@@ -393,46 +387,35 @@ export function useBudgetTransactionInbox({
     [accountNameById, accountOwnerById],
   );
 
-  const sortedRows = useMemo(() => {
-    const list = [...filtered];
-    list.sort((a, b) => {
-      let cmp = 0;
-      if (sortColumn === "date") {
-        cmp = a.date.localeCompare(b.date);
-        if (cmp === 0) cmp = a.createdAt.localeCompare(b.createdAt);
-        if (cmp === 0) cmp = a.id.localeCompare(b.id);
-      } else if (sortColumn === "payee") {
-        const payeeKey = (row: BudgetTransactionRow) =>
+  const sortedRows = useMemo(
+    () =>
+      sortBudgetInboxRows(filtered, {
+        // One category while sorting: a pick must not move its row.
+        column:
+          review.active && sortColumn === "category" ? "date" : sortColumn,
+        desc: sortDesc,
+        locale: formatLocale,
+        categoryLabel,
+        payeeLabel: (row) =>
           budgetInboxPayeeDisplay(row.payee, {
             imported: Boolean(row.importHash?.trim()),
             bankPayee: row.bankPayee,
           }).title ||
           row.payee ||
-          "";
-        cmp = payeeKey(a).localeCompare(payeeKey(b), formatLocale);
-      } else if (sortColumn === "category") {
-        cmp = categoryLabel(a.category).localeCompare(
-          categoryLabel(b.category),
-          formatLocale,
-        );
-      } else if (sortColumn === "importNote") {
-        const key = (r: BudgetTransactionRow) =>
-          importSourceForRow(r).title ?? r.importNote ?? "";
-        cmp = key(a).localeCompare(key(b), formatLocale);
-      } else if (sortColumn === "amount") {
-        cmp = a.amount - b.amount;
-      }
-      return sortDesc ? -cmp : cmp;
-    });
-    return list;
-  }, [
-    filtered,
-    sortColumn,
-    sortDesc,
-    categoryLabel,
-    formatLocale,
-    importSourceForRow,
-  ]);
+          "",
+        accountLabel: (row) =>
+          importSourceForRow(row).title ?? row.importNote ?? "",
+      }),
+    [
+      filtered,
+      review.active,
+      sortColumn,
+      sortDesc,
+      categoryLabel,
+      formatLocale,
+      importSourceForRow,
+    ],
+  );
 
   const pageCount = buildBudgetInboxPageCount(sortedRows.length, pageSize);
   const safePageIndex = Math.min(pageIndex, Math.max(0, pageCount - 1));
@@ -462,38 +445,20 @@ export function useBudgetTransactionInbox({
         : null,
     [categoryFilter, pageRows, sortColumn],
   );
-  const hasActiveSearch = Boolean(normalizeBudgetInboxSearchQuery(searchQuery));
 
-  const { total: filteredSignedTotal, excludedTransferCount } = useMemo(
-    () =>
-      budgetInboxSignedTotal(filtered, {
-        includeTransfers: isBudgetAccountTransferCategory(categoryFilter ?? ""),
-      }),
-    [categoryFilter, filtered],
-  );
-  const sumTransferNote =
-    excludedTransferCount > 0
-      ? spend.tableSumExclTransfers(excludedTransferCount)
-      : null;
-
-  const liveSummary = sumTransferNote
-    ? `${spend.transactionsLiveSummary(filtered.length, signed(filteredSignedTotal))} · ${sumTransferNote}`
-    : spend.transactionsLiveSummary(
-        filtered.length,
-        signed(filteredSignedTotal),
-      );
-  const sumFormatted = signed(filteredSignedTotal);
-  const sumAmountClass =
-    filteredSignedTotal === 0
-      ? "text-muted-foreground"
-      : filteredSignedTotal > 0
-        ? "text-[var(--captain-gold)]/85"
-        : "text-[var(--captain-crimson)]/85";
   const listHasMore = showRemote
     ? yearSearch.hasMore
     : searchLoading
       ? false
       : hasMore;
+  const totals = useBudgetInboxTotals({
+    rows: filtered,
+    category: categoryFilter,
+    spend,
+    signed,
+    review,
+    partial: listHasMore,
+  });
   const listCursor = showRemote
     ? yearSearch.nextCursor
     : searchLoading
@@ -555,7 +520,8 @@ export function useBudgetTransactionInbox({
         );
         setScopedByCategory((prev) => {
           const key = budgetInboxScopedCacheKey(year, category);
-          const local = prev.get(key)?.rows ?? [];
+          // After a rule changed older bookings the server list is the truth.
+          const local = scopedReload > 0 ? [] : (prev.get(key)?.rows ?? []);
           const next = new Map(prev);
           next.set(key, {
             category,
@@ -588,6 +554,7 @@ export function useBudgetTransactionInbox({
     accountId,
     month,
     scopedCategory,
+    scopedReload,
     year,
     personKey,
     spend.transactionsLoadMoreError,
@@ -756,6 +723,14 @@ export function useBudgetTransactionInbox({
       enforceCategory: null as string | null,
       enforceAccountId: accountId,
     };
+    // The edit can also move it out of this period or account.
+    if (mergeBudgetInboxRow([], saved, mergeScope).length === 0)
+      review.forget(new Set([saved.id]));
+    else if (review.active && !group)
+      review.note(
+        saved,
+        listSource.some((row) => row.id === saved.id),
+      );
     setPeriodRows((prev) =>
       group
         ? mergeBudgetInboxSplitGroup(
@@ -782,23 +757,17 @@ export function useBudgetTransactionInbox({
           const key = budgetInboxScopedCacheKey(year, scopedCategory);
           if (!next.has(key)) {
             next = new Map(next);
+            const seedScope = {
+              ...mergeScope,
+              enforceCategory: scopedCategory,
+            };
             const seedRows = group
               ? mergeBudgetInboxSplitGroup(
                   rows,
                   { identity: saved, legs: group.legs },
-                  {
-                    year,
-                    month,
-                    enforceCategory: scopedCategory,
-                    enforceAccountId: accountId,
-                  },
+                  seedScope,
                 )
-              : mergeBudgetInboxRow(rows, saved, {
-                  year,
-                  month,
-                  enforceCategory: scopedCategory,
-                  enforceAccountId: accountId,
-                });
+              : mergeBudgetInboxRow(rows, saved, seedScope);
             next.set(key, {
               category: scopedCategory,
               year,
@@ -815,11 +784,40 @@ export function useBudgetTransactionInbox({
     setTimeout(() => refreshBudgetEntries(), 0);
   }
 
+  /** Show rows a bulk change just saved: one state pass, one refresh. */
+  function mergeRows(saved: readonly BudgetTransactionRow[]) {
+    if (saved.length === 0) return;
+    for (const row of saved) {
+      justSavedRef.current.set(row.id, row);
+      review.note(row, false);
+    }
+    setSaveGen((n) => n + 1);
+    setSearchReload((n) => n + 1);
+    const scope = { year, month, enforceAccountId: accountId };
+    setPeriodRows((prev) =>
+      saved.reduce((rows, row) => mergeBudgetInboxRow(rows, row, scope), prev),
+    );
+    setScopedByCategory((prev) =>
+      saved.reduce(
+        (cache, row) => mergeSavedRowIntoScopedCache(cache, row, scope),
+        prev,
+      ),
+    );
+    setTimeout(() => refreshBudgetEntries(), 0);
+  }
+
+  /** Load again after something changed many bookings on the server. */
+  function reloadRows() {
+    setScopedReload((n) => n + 1);
+    refreshBudgetEntries();
+  }
+
   /** Drop rows after a delete (one or a bulk): one state pass, one refresh. */
   function removeRows(ids: readonly string[]) {
     if (ids.length === 0) return;
     const gone = new Set(ids);
     for (const id of gone) justSavedRef.current.delete(id);
+    review.forget(gone);
     setSaveGen((n) => n + 1);
     setSearchReload((n) => n + 1);
     setPeriodRows((prev) => prev.filter((r) => !gone.has(r.id)));
@@ -908,8 +906,9 @@ export function useBudgetTransactionInbox({
     offPlanOnly ||
     hasDateRange ||
     Boolean(accountId);
-  const isBaseEmpty =
+  const isListEmpty =
     viewFiltered.length === 0 && !scopedLoading && !searchLoading;
+  const isBaseEmpty = isListEmpty && !review.active;
   const isSearchEmpty =
     !scopedLoading &&
     !searchLoading &&
@@ -971,16 +970,16 @@ export function useBudgetTransactionInbox({
     safePageIndex,
     showPagination,
     hasActiveSearch,
-    liveSummary,
-    sumFormatted,
-    sumAmountClass,
+    ...totals,
     sumIsPartial,
-    sumTransferNote,
     loadMoreYearTransactions,
     openEdit,
     mergeRow,
+    mergeRows,
+    reloadRows,
     removeRow,
     removeRows,
+    review: { ...review, done: review.active && isListEmpty && !hasDateRange },
     dateRange,
     setDateRange,
     hasDateRange,

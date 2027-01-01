@@ -7,7 +7,7 @@
       "google": "Google",
       "apple": "Apple",
       "googleHint": "Kun hvis denne e-mail er en Google-konto",
-      "connected": "Aktiv",
+      "connected": "Forbundet",
       "connect": "Tilføj",
       "disconnect": "Fjern",
       "connecting": "Tilføjer…",
@@ -20,13 +20,14 @@
       },
       "confirmUnlinkTitle": "Fjern {provider}-login?",
       "confirmUnlinkDesc": "Du kan stadig logge ind med dine andre metoder.",
-      "confirmUnlink": "Fjern"
+      "confirmUnlink": "Fjern",
+      "notConnected": "Ikke forbundet"
     },
     "twoFactor": {
       "title": "Totrinsgodkendelse",
-      "hint": "Ekstra bevis ved login",
+      "hint": "En ekstra kode efter adgangskode, e-maillink eller Google/Apple. Med en adgangsnøgle er den ikke nødvendig",
       "hintAria": "Om totrinsgodkendelse",
-      "description": "Efter adgangskode, e-maillink eller Google/Apple beder Westara om en kode fra en authenticator-app",
+      "description": "Kode efter e-mail, Google, Apple eller adgangskode. Ikke nødvendig med adgangsnøgle.",
       "enable": "Aktivér",
       "enableDesc": "Google Authenticator, Microsoft Authenticator eller 1Password",
       "enabled": "Til",
@@ -61,7 +62,9 @@
         "regenerated": "Nye gendannelseskoder er klar",
         "regenerateFailed": "Kunne ikke oprette nye gendannelseskoder"
       },
-      "authenticator": "Authenticator-app"
+      "authenticator": "Authenticator-app",
+      "off": "Fra. Valgfri ekstra kode efter e-mail, Google, Apple eller adgangskode. Ikke nødvendig med adgangsnøgle.",
+      "newCodes": "Nye koder"
     },
     "defaultCategories": {
       "help": "Sådan fungerer egne kategorier",
@@ -95,11 +98,11 @@
       "removeConfirm": "Fjern kategori"
     },
     "sessions": {
-      "revokeOthersLabel": "Andre enheder",
       "revokeOthersTitle": "Log alle andre enheder ud?",
       "revokeOthersDesc": "Alle andre enheder skal logge ind igen. Denne enhed forbliver logget ind.",
       "revokeOthersConfirm": "Log de andre ud",
-      "revokeOthersFailed": "Kunne ikke logge de andre enheder ud."
+      "revokeOthersFailed": "Kunne ikke logge de andre enheder ud.",
+      "loadFailed": "Sessionerne kunne ikke indlæses. Genindlæs siden for at prøve igen."
     },
     "yourData": {
       "title": "Dine data",
@@ -158,10 +161,11 @@
       "paletteDefault": "Standard",
       "paletteNames": {
         "espresso": "Espresso",
-        "kakaobohne": "Kakaobønne",
+        "chocolate": "Chocolate",
         "rose": "Rosé",
-        "blau": "Blå",
-        "graphit": "Grafit"
+        "deep-ocean": "Deep Ocean",
+        "graphit": "Grafit",
+        "salbei": "Salbei"
       }
     },
     "preferences": {
@@ -240,7 +244,12 @@
       "newPlaceholder": "Indtast din nye e-mail…",
       "currentPassword": "Nuværende adgangskode",
       "update": "Skift e-mail",
-      "needPassword": "Angiv først en adgangskode, før du skifter e-mail"
+      "needPassword": "Angiv først en adgangskode, før du skifter e-mail",
+      "linkDescription": "Vi sender et link til den nye adresse. Din nuværende e-mail virker, indtil du åbner det.",
+      "sendLink": "Send link",
+      "pending": "Ikke bekræftet endnu: {email}. Åbn linket, vi har sendt dertil.",
+      "resend": "Send igen",
+      "cancelChange": "Annuller ændringen"
     },
     "password": {
       "changeTitle": "Adgangskode",
@@ -273,7 +282,9 @@
       "set": "Angiv adgangskode",
       "magicLinkDescription": "Du loggede ind med et link. Vælg en ny adgangskode",
       "stepUpHint": "Dette login er for gammelt til at springe den nuværende adgangskode over.",
-      "stepUpLink": "Anmod om et login-link"
+      "stepUpLink": "Anmod om et login-link",
+      "optional": "Du behøver ikke en. Tilføj en adgangskode eller adgangsnøgle her, når du vil.",
+      "optionalNoPasskey": "Du behøver ikke en. Tilføj en adgangskode her, når du vil."
     },
     "advanced": {
       "title": "Avanceret",
@@ -287,15 +298,11 @@
       "descriptionAria": "Om offline-budgetredigering"
     },
     "security": {
-      "title": "Login",
-      "description": "E-mail, adgangskode og Google eller Apple",
+      "title": "Måder at logge ind på",
+      "description": "Hver måde, du sætter op, åbner din konto.",
       "descriptionAria": "Om login",
-      "checklistAria": "Sikkerhedstjekliste",
-      "passwordSet": "Adgangskode angivet",
-      "emailVerified": "E-mail bekræftet",
+      "passwordSet": "Angivet",
       "passwordMissing": "Endnu ingen adgangskode",
-      "authenticatorOn": "Authenticator til",
-      "authenticatorOff": "Authenticator fra",
       "alertEmailsOn": "Varselsmails slået til",
       "alertEmailsTitle": "Varselsmails fra Overvågning",
       "alertEmailsDesc": "Modtag udløste varsler på {email}",
@@ -400,6 +407,8 @@
       "emailUpdated": "Login-e-mail opdateret",
       "emailUpdatedDesc": "Brug den nye adresse ved næste login",
       "emailUpdateFailed": "Kunne ikke opdatere e-mail",
+      "emailLinkSent": "Link sendt",
+      "emailChangeCancelled": "Ændringen er annulleret. Din e-mail er den samme.",
       "passwordChanged": "Adgangskode skiftet",
       "passwordSet": "Adgangskode angivet",
       "passwordUpdateFailed": "Kunne ikke opdatere adgangskode",
@@ -435,6 +444,56 @@
       "english": "English",
       "german": "Deutsch",
       "saveFailed": "Kunne ikke gemme sprog — prøv igen"
+    },
+    "passkeys": {
+      "title": "Adgangsnøgler",
+      "hint": "En måde at logge ind på uden adgangskode eller e-maillink: med ansigt, fingeraftryk eller enhedens pinkode. Enheden tjekker, at det er dig, så vi beder ikke om en kode fra din authenticator-app. Du kan altid logge ind med e-mail.",
+      "hintAria": "Om adgangsnøgler",
+      "neverUsed": "Ikke brugt endnu",
+      "addedAt": "Tilføjet {when}",
+      "lastUsed": "Sidst brugt {when}",
+      "add": "Tilføj adgangsnøgle",
+      "unsupported": "Denne browser kan ikke oprette adgangsnøgler. Åbn Westara i Safari eller Chrome, eller log fortsat ind med din e-mail.",
+      "paused": "Adgangsnøgler er slået fra indtil videre. Dine er stadig gemt, og du kan logge ind med e-mail.",
+      "edit": "Rediger",
+      "addTitle": "Tilføj en adgangsnøgle",
+      "addDesc": "Din enhed beder om dit ansigt, fingeraftryk eller din pinkode. Med et navn kan du genkende adgangsnøglen senere.",
+      "nameOptional": "Navn (valgfrit)",
+      "name": "Navn",
+      "namePlaceholder": "f.eks. Min telefon",
+      "save": "Gem",
+      "editTitle": "Rediger adgangsnøgle",
+      "delete": "Slet adgangsnøgle",
+      "deleteTitle": "Slet denne adgangsnøgle?",
+      "deleteDesc": "Den kan ikke længere logge ind på din konto. Den kan stadig stå på din enhed, indtil du også sletter den der.",
+      "deleteConfirm": "Slet",
+      "reauthTitle": "Log ind igen",
+      "reauthDesc": "Det kræver, at du har logget ind inden for de sidste 15 minutter. Vi logger dig ud her, og når du har logget ind, er du tilbage på denne side.",
+      "reauthConfirm": "Log ind igen",
+      "confirmTitle": "Er det dig?",
+      "confirmDesc": "Det er mere end 15 minutter siden, du loggede ind. Bekræft med din adgangsnøgle for at fortsætte her. Hvis du logger ind igen i stedet, logger vi dig ud og fører dig tilbage til denne side.",
+      "confirmAction": "Bekræft med adgangsnøgle",
+      "confirmRefused": "Adgangsnøglen kunne ikke bekræftes. Prøv igen med en adgangsnøgle til denne konto, eller log ind igen.",
+      "confirmRateLimited": "For mange forsøg. Vent 15 minutter, eller log ind igen.",
+      "confirmNoAnswer": "Adgangsnøglen kunne ikke kontrolleres lige nu. Tjek din forbindelse, og prøv igen, eller log ind igen.",
+      "confirmUnavailable": "Det er ikke muligt at bekræfte med en adgangsnøgle lige nu.",
+      "toasts": {
+        "added": "Adgangsnøgle tilføjet",
+        "saved": "Navn gemt",
+        "deleted": "Adgangsnøgle slettet",
+        "addFailed": "Adgangsnøglen kunne ikke tilføjes. Prøv igen.",
+        "saveFailed": "Navnet kunne ikke gemmes. Prøv igen.",
+        "deleteFailed": "Adgangsnøglen kunne ikke slettes. Prøv igen.",
+        "exists": "Denne enhed har allerede en adgangsnøgle til din konto.",
+        "wrongCode": "Koden er ikke rigtig. Prøv igen.",
+        "rateLimited": "For mange forsøg. Vent et øjeblik, og prøv igen.",
+        "limit": "Du har nået grænsen på 20 adgangsnøgler. Slet en først."
+      },
+      "cancelled": "Der blev ikke tilføjet en adgangsnøgle. Du kan prøve igen.",
+      "count": "{count, plural, one {# adgangsnøgle} other {# adgangsnøgler}}",
+      "none": "Dit ansigt, fingeraftryk eller enhedens pinkode",
+      "manage": "Administrer",
+      "close": "Luk"
     }
   }
 }

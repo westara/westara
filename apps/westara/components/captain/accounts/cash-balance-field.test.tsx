@@ -173,16 +173,13 @@ describe("bank balance field after a failed save", () => {
   });
 });
 
-describe.each(["de", "en"] as const)(
-  "bank balance placeholder (%s)",
-  (locale) => {
-    it("uses the same decimal comma as the value shown after leaving the field", () => {
-      show(locale);
-      expect(field().value).toBe("");
-      expect(field().placeholder).toBe("0,00");
-      typeKeys("0");
-      act(() => field().blur());
-      expect(field().value).toBe("0,00");
-    });
-  },
-);
+describe.each(["de", "en"] as const)("bank balance field (%s)", (locale) => {
+  it("starts empty, with no example number", () => {
+    show(locale);
+    expect(field().value).toBe("");
+    expect(field().placeholder).toBe("");
+    typeKeys("0");
+    act(() => field().blur());
+    expect(field().value).toBe("0,00");
+  });
+});

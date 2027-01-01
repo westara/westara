@@ -1,4 +1,4 @@
-import { Inter } from "next/font/google";
+import { Inter, Source_Serif_4 } from "next/font/google";
 
 /**
  * Signed-in app and auth sans — Inter.
@@ -12,6 +12,18 @@ const inter = Inter({
   preload: true,
   adjustFontFallback: true,
   fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],
+});
+
+/**
+ * The name "Westara" beside the crane, nothing else (`.captain-wordmark`).
+ * Same face as on westara.io; one weight, Latin only.
+ */
+export const fontWordmark = Source_Serif_4({
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600"],
+  variable: "--font-wordmark",
+  display: "swap",
+  fallback: ["Iowan Old Style", "Georgia", "serif"],
 });
 
 /** Signed-in app UI body, nav, prose */

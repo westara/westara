@@ -6,6 +6,7 @@ import {
   openAccountHubByName,
   openAccountLogbookFromHub,
 } from "./helpers/accounts";
+import { fetchDeploymentRuntime } from "./helpers/deployment";
 import { ensureFleetAccount } from "./helpers/fleet";
 import {
   dismissCreateTradeSheet,
@@ -143,7 +144,10 @@ test.describe("Captain core flow", () => {
 
     // Phase 6 — Integrations (category sections render in one scrollable page)
     await gotoCaptain(page, "/settings/integrations");
-    await waitForIntegrationsReady(page);
+    const runtime = await fetchDeploymentRuntime(page.request);
+    await waitForIntegrationsReady(page, {
+      aiCard: runtime.mode !== "sovereign",
+    });
     const integrationsMain = captainMain(page);
     await expect(
       integrationsMain.getByRole("heading", { name: "Live market data" }),

@@ -75,3 +75,7 @@ export const CAPTAIN_CONNECTION_SHEET_HEADER =
  */
 export const CAPTAIN_HEADER_ACTION_CLASS =
   "captain-quiet-outline captain-touch h-11 min-h-11 gap-1.5 px-3 sm:h-10 sm:min-h-10";
+
+/** A choice that can wait: plain meta text with a full touch height. */
+export const CAPTAIN_QUIET_LINK =
+  "captain-focus-ring captain-touch inline-flex min-h-11 items-center captain-type-meta text-muted-foreground underline-offset-4 hover:text-foreground hover:underline";

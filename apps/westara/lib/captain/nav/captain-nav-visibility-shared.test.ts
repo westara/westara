@@ -55,22 +55,38 @@ describe("resolveCaptainSidebarNavGroups", () => {
     expect(sidebarDividerIndexes(groups)).toEqual([1]);
   });
 
-  it("keeps Anlagen and the illiquid item when that module is on", () => {
-    const groups = resolveCaptainSidebarNavGroups(built, {
-      ...householdIlliquidOff,
-      illiquidEnabled: true,
-    });
-    const portfolio = groups.find((group) => group.id === "portfolio");
-    expect(portfolio?.label).toBe("groups.portfolio");
-    expect(portfolio?.items.map((item) => item.href)).toEqual([
-      "/accounts?view=illiquid",
-    ]);
-    expect(groups.map((group) => group.id)).toEqual([
+  it("shows Sachwerte in household focus when on, and hides it when off", () => {
+    const moduleOn = { ...householdIlliquidOff, illiquidEnabled: true };
+    const householdOn = resolveCaptainSidebarNavGroups(built, moduleOn);
+    expect(householdOn.map((group) => group.id)).toEqual([
       "command",
-      "portfolio",
       "household",
     ]);
-    expectSingleDividers(groups);
+    expect(
+      householdOn
+        .find((group) => group.id === "household")
+        ?.items.map((item) => item.href),
+    ).toContain("/accounts?view=illiquid");
+    expectSingleDividers(householdOn);
+
+    const householdOff = resolveCaptainSidebarNavGroups(
+      built,
+      householdIlliquidOff,
+    );
+    expect(
+      householdOff.flatMap((group) => group.items.map((item) => item.href)),
+    ).not.toContain("/accounts?view=illiquid");
+
+    const all = resolveCaptainSidebarNavGroups(built, {
+      ...moduleOn,
+      focus: "unified",
+    });
+    expect(
+      all
+        .find((group) => group.id === "portfolio")
+        ?.items.map((item) => item.href),
+    ).toContain("/accounts?view=illiquid");
+    expectSingleDividers(all);
   });
 
   it("keeps household when contracts are off and does not drop command", () => {
@@ -85,6 +101,7 @@ describe("resolveCaptainSidebarNavGroups", () => {
       "/budget/goals",
       "/budget/intelligence",
       "/budget/rules",
+      "/reports",
     ]);
     expect(groups[0]?.id).toBe("command");
     expectSingleDividers(groups);
@@ -104,6 +121,7 @@ describe("resolveCaptainSidebarNavGroups", () => {
       "/budget/goals",
       "/budget/intelligence",
       "/budget/rules",
+      "/reports",
     ]);
   });
 });
@@ -121,28 +139,44 @@ describe("resolveCaptainMobileMoreNavGroups", () => {
       groups
         .find((group) => group.id === "command")
         ?.items.map((item) => item.href),
-    ).toEqual(["/bridge/wealth", "/bridge/household", "/accounts"]);
+    ).toEqual(["/bridge/household", "/accounts"]);
     expect(groups.some((group) => group.id === "portfolio")).toBe(false);
     expectSingleDividers(groups);
     expect(sidebarDividerIndexes(groups)).toEqual([1]);
   });
 
-  it("keeps Anlagen › illiquid on mobile more when the module is on", () => {
-    const groups = resolveCaptainMobileMoreNavGroups(built, {
-      ...householdIlliquidOff,
-      illiquidEnabled: true,
-    });
-    expect(groups.map((group) => group.id)).toEqual([
+  it("shows Sachwerte on mobile more in household focus when on, and hides it when off", () => {
+    const moduleOn = { ...householdIlliquidOff, illiquidEnabled: true };
+    const householdOn = resolveCaptainMobileMoreNavGroups(built, moduleOn);
+    expect(householdOn.map((group) => group.id)).toEqual([
       "command",
       "household",
-      "portfolio",
     ]);
     expect(
-      groups
+      householdOn
+        .find((group) => group.id === "household")
+        ?.items.map((item) => item.href),
+    ).toContain("/accounts?view=illiquid");
+    expectSingleDividers(householdOn);
+
+    const householdOff = resolveCaptainMobileMoreNavGroups(
+      built,
+      householdIlliquidOff,
+    );
+    expect(
+      householdOff.flatMap((group) => group.items.map((item) => item.href)),
+    ).not.toContain("/accounts?view=illiquid");
+
+    const all = resolveCaptainMobileMoreNavGroups(built, {
+      ...moduleOn,
+      focus: "unified",
+    });
+    expect(
+      all
         .find((group) => group.id === "portfolio")
         ?.items.map((item) => item.href),
-    ).toEqual(["/accounts?view=illiquid"]);
-    expectSingleDividers(groups);
+    ).toContain("/accounts?view=illiquid");
+    expectSingleDividers(all);
   });
 });
 

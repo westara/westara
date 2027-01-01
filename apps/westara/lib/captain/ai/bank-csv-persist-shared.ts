@@ -161,7 +161,7 @@ function bankCsvRowToTransaction(
     legacyImportHash: keys.legacyClaim,
     importNote: meta.importNote,
     cleared: false,
-    // C-1 card window match text only (server never stores it).
+    // Full booking text: card window match (C-1), and what the row stores.
     ...(row.slotMatchText?.trim()
       ? {
           slotMatchText: row.slotMatchText

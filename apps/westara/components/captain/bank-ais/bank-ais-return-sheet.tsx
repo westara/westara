@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { getSession, useSession } from "next-auth/react";
 import { useLocale } from "next-intl";
 import {
   useCallback,
@@ -68,6 +68,7 @@ import {
   listBankAisReturnSyncBanks,
   mergeBankAisConnectionRows,
 } from "@/lib/captain/bank-ais/bank-ais-shared";
+import type { BankAisTypedAccountRow } from "@/lib/captain/bank-ais/bank-ais-typed-account-shared";
 import {
   accountCanAppearInBankAisMap,
   type BankAisMapDraft,
@@ -93,14 +94,9 @@ type BankAisReturnSheetProps = {
   preferredAccountId?: string | null;
 };
 
-type CashAccountOption = {
-  id: string;
+type CashAccountOption = BankAisTypedAccountRow & {
   name: string;
   accountType: string;
-  ownerLabel?: string | null;
-  ibanLast4?: string | null;
-  iban?: string | null;
-  isPortemonnaie?: boolean | null;
 };
 
 const FLOW_STEP_IDS = ["connect", "map", "sync"] as const;
@@ -162,6 +158,20 @@ export function BankAisReturnSheet({
   const router = useRouter();
   const isMobile = useIsMobile();
   const { data: session } = useSession();
+  const viewerUserId = session?.user?.id ?? null;
+  const viewerUserIdRef = useRef(viewerUserId);
+  useEffect(() => {
+    viewerUserIdRef.current = viewerUserId;
+  }, [viewerUserId]);
+  /**
+   * Back from the bank the page loads fresh and the session may still be on
+   * its way. Without the viewer a partner's typed account could be offered.
+   */
+  const loadViewerUserId = useCallback(
+    async () =>
+      viewerUserIdRef.current ?? (await getSession())?.user?.id ?? null,
+    [],
+  );
   const { toastCaptainError } = useCaptainErrorToast();
   const [retryOpen, setRetryOpen] = useState(false);
   const [connections, setConnections] = useState<BankAisConnectionRow[]>([]);
@@ -250,15 +260,17 @@ export function BankAisReturnSheet({
     setMapLoadFailed(false);
     void (async () => {
       try {
-        const [status, accountsRes, profileRes] = await Promise.all([
-          captainFetchJson<BankAisPlatformStatus>("/api/bank-ais/status"),
-          captainFetchJson<{ accounts?: CashAccountOption[] }>(
-            withHouseholdPersonQuery("/api/settings/accounts"),
-          ),
-          captainFetchJson<{ profile?: { displayName?: string | null } }>(
-            "/api/settings/profile",
-          ).catch(() => ({ profile: null })),
-        ]);
+        const [status, accountsRes, profileRes, actorUserId] =
+          await Promise.all([
+            captainFetchJson<BankAisPlatformStatus>("/api/bank-ais/status"),
+            captainFetchJson<{ accounts?: CashAccountOption[] }>(
+              withHouseholdPersonQuery("/api/settings/accounts"),
+            ),
+            captainFetchJson<{ profile?: { displayName?: string | null } }>(
+              "/api/settings/profile",
+            ).catch(() => ({ profile: null })),
+            loadViewerUserId(),
+          ]);
         if (cancelled) return;
         const origin =
           status.connections.find((row) => row.id === connectionId) ?? null;
@@ -288,6 +300,7 @@ export function BankAisReturnSheet({
           revoked,
           actorHolders: actorName ? [actorName] : [],
           preferredAccountId,
+          actorUserId,
         });
         setDraft(initialDraft);
         draftRef.current = initialDraft;
@@ -346,6 +359,7 @@ export function BankAisReturnSheet({
     connectionId,
     mapReload,
     copy.toastMapLoadFailed,
+    loadViewerUserId,
     toastCaptainError,
     resetMapState,
     locale,
@@ -668,10 +682,13 @@ export function BankAisReturnSheet({
         return mergeBankAisConnectionRows(prior, rows);
       });
       if (bankAisGroupNeedsAccountMap(rows)) {
+        const actorUserId = await loadViewerUserId();
+        if (completeGenRef.current !== gen) return;
         setDraft(
           buildBankAisMapDraftWithCash(rows, cash, {
             actorHolders,
             preferredAccountId,
+            actorUserId,
           }),
         );
       }
@@ -690,6 +707,7 @@ export function BankAisReturnSheet({
     connectionId,
     copy.toastConnectFailed,
     initialStatus,
+    loadViewerUserId,
     preferredAccountId,
     rematch,
     toastCaptainError,
@@ -749,6 +767,7 @@ export function BankAisReturnSheet({
           buildBankAisMapDraftWithCash(group, cashAccounts, {
             actorHolders,
             preferredAccountId,
+            actorUserId: viewerUserId,
           }),
         );
       } catch {

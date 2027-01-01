@@ -25,7 +25,7 @@ export function SceneConsent({ copy }: { copy: IntroSceneCopy }) {
         </SceneMark>
         <SceneArrow />
         <SceneMark bare label={copy.newBooking}>
-          <BudgetCategoryTile category="Groceries" tone="wash" />
+          <BudgetCategoryTile category="Groceries" />
         </SceneMark>
       </span>
       <SceneAmount amount={INTRO_SCENE_DEMO.bookings[0].amount} signed />

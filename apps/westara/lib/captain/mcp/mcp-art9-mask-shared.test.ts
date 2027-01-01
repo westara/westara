@@ -378,6 +378,20 @@ describe("list_transactions", () => {
     expect(dumped).not.toMatch(/"count"/);
   });
 
+  it("keeps a drugstore under Personal Care, not a pharmacy", () => {
+    const page = projectMcpTransactions([
+      { ...rewe, payee: "Rossmann", category: "Personal Care", notes: null },
+      {
+        ...rewe,
+        payee: "Shop Apotheke",
+        category: "Personal Care",
+        notes: null,
+      },
+    ]);
+    expect(page.rows.map((row) => row.category)).toEqual(["Personal Care"]);
+    expect(page.rows[0]?.payee).toContain("Rossmann");
+  });
+
   it("drops a memo hit when the category is ordinary", () => {
     const page = projectMcpTransactions([
       {

@@ -25,10 +25,7 @@ export default async function OpsLayout({
     <OpsShell userEmail={userEmail} permissions={permissions}>
       {children}
       {isSovereign() ? null : (
-        <StandaloneLegalLinks
-          locale={locale}
-          className="standalone-legal-links--consent-clear mt-8"
-        />
+        <StandaloneLegalLinks locale={locale} className="mt-8" />
       )}
     </OpsShell>
   );

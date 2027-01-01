@@ -76,7 +76,7 @@ export function holdingFill(
 /** Vermögen dashboard: the household ring's gold shades by rank, the rest grey. */
 export function allocationGoldFill(index: number, isRest: boolean): string {
   if (isRest) return "var(--alloc-tone-rest)";
-  return `var(--alloc-tone-${Math.min(index, 4)})`;
+  return `var(--alloc-tone-${Math.min(index, 7)})`;
 }
 
 /** Resolve pie slice fill: theme CSS var when configured, else static fallback. */
@@ -121,6 +121,10 @@ export type PieSlice = {
   href?: string | null;
   /** Mono treatment in legend (codes + tickers). */
   monoLabel?: boolean;
+  /** Quiet ~7-calendar-day price change (%). Holdings only when sparkline exists. */
+  change7dPct?: number | null;
   /** Quiet ~30-session price change (%). Holdings only when sparkline exists. */
   change30dPct?: number | null;
+  /** Quiet ~90-calendar-day price change (%). Holdings only when sparkline exists. */
+  change90dPct?: number | null;
 };

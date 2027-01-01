@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ACTIVATION_FETCH_HAND_HREF,
   activationBankHintFor,
+  activationCoreStepIdsForFocus,
   activationCurrentPlanBadge,
   activationDismissHref,
   activationProgressPercent,
@@ -95,9 +96,26 @@ describe("bridge-activation-checklist-shared", () => {
     expect(activationStepIdsForFocus("portfolio")).toEqual([
       "setup-accounts",
       "broker-holdings",
-      "fetch-activity",
       "btc-watch",
       "invite-family",
+    ]);
+    expect(activationCoreStepIdsForFocus("portfolio")).toEqual([
+      "setup-accounts",
+      "broker-holdings",
+    ]);
+    expect(activationCoreStepIdsForFocus("portfolio")).not.toContain(
+      "fetch-activity",
+    );
+    expect(activationCoreStepIdsForFocus("household")).toEqual([
+      "setup-accounts",
+      "fetch-activity",
+      "plan-budget",
+    ]);
+    expect(activationCoreStepIdsForFocus("unified")).toEqual([
+      "setup-accounts",
+      "fetch-activity",
+      "broker-holdings",
+      "plan-budget",
     ]);
     expect(activationStepIdsForFocus("unified")).toEqual([
       "setup-accounts",
@@ -363,7 +381,7 @@ describe("bridge-activation-checklist-shared", () => {
     expect(hidden?.activityBankHidden).toBe(true);
 
     const done = buildActivationChecklist({
-      snapshot: { ...emptySnapshot, hasImportedSpending: true },
+      snapshot: { ...emptySnapshot, hasRealBooking: true },
       focus: "household",
       features: openFeatures,
     });
@@ -433,12 +451,14 @@ describe("bridge-activation-checklist-shared", () => {
     ).toBe("done");
   });
 
-  it("marks broker done when portfolio has fleet data", () => {
+  it("marks broker done and completes the portfolio setup ring without fetch-activity", () => {
     const model = buildActivationChecklist({
       snapshot: {
         ...emptySnapshot,
+        hasAnyAccount: true,
         hasPortfolio: true,
         hasPortfolioAccount: true,
+        hasInvestmentAccount: true,
       },
       focus: "portfolio",
       features: openFeatures,
@@ -446,6 +466,10 @@ describe("bridge-activation-checklist-shared", () => {
     expect(model.steps.find((s) => s.id === "broker-holdings")?.status).toBe(
       "done",
     );
+    expect(model.steps.find((s) => s.id === "fetch-activity")).toBeUndefined();
+    expect(model.goalCompleted).toBe(2);
+    expect(model.goalTotal).toBe(2);
+    expect(model.allResolved).toBe(true);
   });
 
   it("does not mark broker done from Activity alone (needs hasPortfolio)", () => {
@@ -549,7 +573,7 @@ describe("bridge-activation-checklist-shared", () => {
         snapshot: {
           ...emptySnapshot,
           hasAnyAccount: true,
-          hasImportedSpending: true,
+          hasRealBooking: true,
           hasBudgetPlan: true,
           hasPortfolio: true,
           hasPortfolioAccount: true,
@@ -595,7 +619,7 @@ describe("bridge-activation-checklist-shared", () => {
           hasOpenBankingConnected: true,
           hasOpenBankingMapped: true,
           hasOpenBankingSynced: true,
-          hasImportedSpending: true,
+          hasRealBooking: true,
           hasBudgetPlan: true,
           hasFamilyMember: true,
           householdName: "Done Household",
@@ -630,7 +654,7 @@ describe("bridge-activation-checklist-shared", () => {
         snapshot: {
           ...emptySnapshot,
           hasAnyAccount: true,
-          hasImportedSpending: true,
+          hasRealBooking: true,
           hasBudgetPlan: true,
           hasPortfolio: true,
           hasPortfolioAccount: true,
@@ -743,7 +767,7 @@ describe("bridge-activation-checklist-shared", () => {
         ...emptySnapshot,
         hasAnyAccount: true,
         hasHousehold: true,
-        hasImportedSpending: true,
+        hasRealBooking: true,
       },
       focus: "unified",
       householdNameConfirmed: true,
@@ -755,40 +779,39 @@ describe("bridge-activation-checklist-shared", () => {
     expect(model.bankHint).toBe("connect");
   });
 
-  it("hides depot and budget until a real book exists", () => {
-    const waiting = buildActivationChecklist({
-      snapshot: { ...emptySnapshot, hasAnyAccount: true },
-      focus: "unified",
-      features: openFeatures,
-    });
-    expect(waiting.goalPromisesNumber).toBe(true);
-    expect(waiting.goalRemaining).toBe(1);
-    expect(waiting.listedSteps.map((step) => step.id)).not.toContain(
-      "broker-holdings",
-    );
-    expect(waiting.listedSteps.map((step) => step.id)).not.toContain(
-      "plan-budget",
-    );
-
-    const booked = buildActivationChecklist({
-      snapshot: {
-        ...emptySnapshot,
-        hasAnyAccount: true,
-        hasImportedSpending: true,
-      },
-      focus: "unified",
-      features: openFeatures,
-    });
-    expect(booked.goalPromisesNumber).toBe(false);
-    expect(booked.listedSteps.map((step) => step.id)).toContain(
-      "broker-holdings",
-    );
+  it("counts every core step from the first visit, so the total never grows", () => {
+    const at = (
+      patch: Partial<typeof emptySnapshot>,
+      skipped?: Record<string, true>,
+    ) => {
+      const model = buildActivationChecklist({
+        snapshot: { ...emptySnapshot, ...patch },
+        focus: "unified",
+        skipped,
+        skipEnabled: true,
+        features: openFeatures,
+      });
+      return [
+        model.goalCompleted,
+        model.goalTotal,
+        model.goalRemaining,
+        model.goalPromisesNumber,
+      ];
+    };
+    // Was „Noch 2 Schritte“, then „3 Schritte offen“ after the first one.
+    expect(at({})).toEqual([0, 4, 4, true]);
+    expect(at({ hasAnyAccount: true, hasCashLinked: true })).toEqual([
+      1,
+      4,
+      3,
+      false,
+    ]);
+    // „Später“ leaves less to do, but nothing more is done.
+    expect(at({}, { "setup-accounts": true })).toEqual([0, 4, 3, true]);
   });
 
-  it("lists Depot and Budget again once the number steps are put off (no dead end)", () => {
-    // Audit (2026-12-21): an account, then „Später“ on the
-    // statement step, and the card said „Fertig eingerichtet“ with Depot
-    // and Budget still open but hidden, and no way to close it.
+  it("keeps Depot and Budget open when the number steps are put off (no dead end)", () => {
+    // Audit (2026-12-21): the card once said „Fertig eingerichtet“ here.
     const putOff = buildActivationChecklist({
       snapshot: { ...emptySnapshot, hasAnyAccount: true },
       focus: "unified",
@@ -796,18 +819,11 @@ describe("bridge-activation-checklist-shared", () => {
       skipEnabled: true,
       features: openFeatures,
     });
-    const listed = putOff.listedSteps.map((step) => step.id);
-    expect(listed).toContain("broker-holdings");
-    expect(listed).toContain("plan-budget");
-    expect(putOff.goalRemaining).toBeGreaterThan(0);
-    // The promise of real numbers is not next any more…
-    expect(putOff.goalPromisesNumber).toBe(false);
-    // …but with no real book the card stays the page (2026-12-22): closing
-    // it left Vermögen empty below the greeting.
-    expect(putOff.holdsPage).toBe(true);
+    expect(firstOpenActivationStepId(putOff.steps)).toBe("broker-holdings");
+    expect(putOff.hasOpenSteps).toBe(true);
   });
 
-  it("lets the card close once nothing is open or a real book exists (2026-12-22)", () => {
+  it("nothing is open once every step is put off; a real book keeps the rest open", () => {
     const allPutOff = buildActivationChecklist({
       snapshot: { ...emptySnapshot, hasAnyAccount: true },
       focus: "unified",
@@ -820,19 +836,17 @@ describe("bridge-activation-checklist-shared", () => {
       features: openFeatures,
     });
     expect(allPutOff.hasOpenSteps).toBe(false);
-    expect(allPutOff.holdsPage).toBe(false);
 
     const booked = buildActivationChecklist({
       snapshot: {
         ...emptySnapshot,
         hasAnyAccount: true,
-        hasImportedSpending: true,
+        hasRealBooking: true,
       },
       focus: "unified",
       features: openFeatures,
     });
     expect(booked.hasOpenSteps).toBe(true);
-    expect(booked.holdsPage).toBe(false);
   });
 
   it("offers bank only after a real book, and not for an empty account", () => {
@@ -843,7 +857,7 @@ describe("bridge-activation-checklist-shared", () => {
     expect(activationBankHintFor(emptyAccount, openFeatures)).toBeNull();
     expect(
       activationBankHintFor(
-        { ...emptySnapshot, hasImportedSpending: true },
+        { ...emptySnapshot, hasRealBooking: true },
         DEFAULT_ACTIVATION_FEATURE_ACCESS,
       ),
     ).toBe("upgrade");
@@ -857,7 +871,7 @@ describe("bridge-activation-checklist-shared", () => {
       activationBankHintFor(
         {
           ...emptySnapshot,
-          hasImportedSpending: true,
+          hasRealBooking: true,
           hasOpenBankingConnected: true,
         },
         openFeatures,
@@ -903,7 +917,7 @@ describe("bridge-activation-checklist-shared", () => {
         hasAnyAccount: true,
         hasPortfolio: true,
         hasPortfolioAccount: true,
-        hasImportedSpending: true,
+        hasRealBooking: true,
         hasBudgetPlan: true,
       },
       focus: "unified",
@@ -932,7 +946,7 @@ describe("bridge-activation-checklist-shared", () => {
         snapshot: {
           ...emptySnapshot,
           hasAnyAccount: true,
-          hasImportedSpending: true,
+          hasRealBooking: true,
           hasBudgetPlan: true,
           hasPortfolio: true,
           hasPortfolioAccount: true,
@@ -957,7 +971,7 @@ describe("bridge-activation-checklist-shared", () => {
           hasOpenBankingConnected: true,
           hasOpenBankingMapped: true,
           hasOpenBankingSynced: true,
-          hasImportedSpending: true,
+          hasRealBooking: true,
           hasBudgetPlan: true,
           hasFamilyMember: true,
           householdName: "Done Household",
@@ -1089,7 +1103,7 @@ describe("bridge-activation-checklist-shared", () => {
       snapshot: {
         ...emptySnapshot,
         hasAnyAccount: true,
-        hasImportedSpending: true,
+        hasRealBooking: true,
         hasPortfolio: true,
         hasInvestmentAccount: true,
         hasBtcWatchConnected: true,
@@ -1129,7 +1143,7 @@ describe("bridge-activation-checklist-shared", () => {
         snapshot: {
           ...emptySnapshot,
           hasAnyAccount: true,
-          hasImportedSpending: true,
+          hasRealBooking: true,
           hasPortfolio: true,
           hasInvestmentAccount: true,
           hasBudgetPlan: true,
@@ -1152,7 +1166,7 @@ describe("bridge-activation-checklist-shared", () => {
         ...emptySnapshot,
         hasHousehold: true,
         hasBudgetPlan: true,
-        hasImportedSpending: false,
+        hasRealBooking: false,
       },
       focus: "household",
       features: openFeatures,
@@ -1227,7 +1241,7 @@ describe("bridge-activation-checklist-shared", () => {
           hasOpenBankingConnected: true,
           hasOpenBankingMapped: true,
           hasOpenBankingSynced: true,
-          hasImportedSpending: true,
+          hasRealBooking: true,
           hasBudgetPlan: true,
           hasFamilyMember: true,
           householdName: "Done Household",

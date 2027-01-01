@@ -26,7 +26,7 @@ describe("Konto hub Aktionen paint", () => {
     expect(aktionen).not.toContain('actionVariant="primary"');
     expect(aktionen).not.toContain('actionVariant="tertiary"');
     expect(aktionen).toContain('data-testid="account-hub-add-booking"');
-    expect(aktionen).toContain('data-testid="account-hub-statement"');
+    expect(aktionen).toContain('testId="account-hub-statement"');
     const gates = readFileSync(
       path.join(
         process.cwd(),
@@ -98,7 +98,8 @@ describe("Konto hub Aktionen paint", () => {
     expect(manual.showEmptyHint).toBe(false);
     expect(manual.showBooking).toBe(true);
     expect(manual.showStatement).toBe(true);
-    expect(manual.showOpeningBalance).toBe(true);
+    // The opening is edited on the Bargeld page, not in Activity.
+    expect(manual.showOpeningBalance).toBe(false);
     expect(manual.showEdit).toBe(true);
     expect(manual.showCashChart).toBe(false);
     expect(manual.showWithdrawal).toBe(false);
@@ -190,7 +191,15 @@ describe("Konto hub Aktionen paint", () => {
       "utf8",
     );
     expect(form).toContain("accountListIsPortemonnaie(account)");
-    expect(form).toContain("copy.form.fields.portemonnaieLocked");
+    const typeField = readFileSync(
+      path.join(
+        process.cwd(),
+        "components/captain/accounts/account-form-type-field.tsx",
+      ),
+      "utf8",
+    );
+    expect(typeField).toContain("if (flaggedTin) {");
+    expect(typeField).toContain("copy.form.fields.portemonnaieLocked");
     expect(form).toContain("flaggedTin={flaggedTin}");
     expect(bookFields).toContain("isBtcAccount || isIlliquid || flaggedTin");
     expect(form).toContain("showIdentitySection && !isIlliquid && !flaggedTin");

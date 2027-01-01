@@ -98,7 +98,9 @@ async function run(): Promise<void> {
       }
 
       await client.query(
-        `DELETE FROM verification_tokens WHERE lower(identifier) = $1`,
+        `DELETE FROM verification_tokens
+            WHERE lower(identifier) = $1
+               OR starts_with(lower(identifier), 'code:' || $1 || ':')`,
         [command.email],
       );
       await client.query(
@@ -115,6 +117,10 @@ async function run(): Promise<void> {
           `DELETE FROM captain_totp_recovery_codes WHERE user_id = $1`,
           [userId],
         );
+        // A passkey stands in for the authenticator code, so it goes too.
+        await client.query(`DELETE FROM captain_passkeys WHERE user_id = $1`, [
+          userId,
+        ]);
       }
       await client.query("COMMIT");
     } catch (error) {
@@ -137,7 +143,9 @@ async function run(): Promise<void> {
         `Password updated for ${command.email}. Active sessions revoked.`,
       );
       if (command.clearTwoFactor) {
-        console.log("Two-factor authentication cleared for this account.");
+        console.log(
+          "Two-factor authentication and passkeys cleared for this account.",
+        );
       }
       if (command.generated) {
         console.log(`New password: ${command.password}`);

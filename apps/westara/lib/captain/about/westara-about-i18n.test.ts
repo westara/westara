@@ -78,7 +78,7 @@ describe("Über Westara copy", () => {
   it("keeps the German and English source strings", () => {
     const de = userMenu("de");
     const en = userMenu("en");
-    expect(de.helpSupport).toBe("Hilfe & Support");
+    expect(de.helpSupport).toBe("Hilfe");
     expect(de.helpCenter).toBe("Hilfecenter");
     expect(de.sendFeedback).toBe("Feedback senden");
     expect(de.aboutWestara).toBe("Über Westara");
@@ -95,7 +95,7 @@ describe("Über Westara copy", () => {
     expect(de.about?.phone).toBe("Telefon");
     expect(de.about?.language).toBe("Sprache");
 
-    expect(en.helpSupport).toBe("Help & Support");
+    expect(en.helpSupport).toBe("Help");
     expect(en.helpCenter).toBe("Help Center");
     expect(en.sendFeedback).toBe("Send Feedback");
     expect(en.aboutWestara).toBe("About Westara");

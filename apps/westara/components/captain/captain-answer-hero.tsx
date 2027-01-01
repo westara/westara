@@ -100,6 +100,8 @@ type CaptainAnswerHeroProps = {
   onLegendToggle?: () => void;
   /** Full-width band at the bottom of the answer card. */
   footer?: ReactNode;
+  /** A phone shows the figure and the bar without the line above the bar. */
+  calmOnPhone?: boolean;
   testId?: string;
 };
 
@@ -173,6 +175,7 @@ export function CaptainAnswerHero({
   legendExpanded = true,
   onLegendToggle,
   footer = null,
+  calmOnPhone = false,
   testId,
 }: CaptainAnswerHeroProps) {
   const labelId = useId();
@@ -182,7 +185,13 @@ export function CaptainAnswerHero({
   const legendOpen = onLegendToggle == null || legendExpanded;
 
   return (
-    <div className="captain-answer-hero" data-testid={testId}>
+    <div
+      className={cn(
+        "captain-answer-hero",
+        calmOnPhone && "captain-answer-hero--calm",
+      )}
+      data-testid={testId}
+    >
       <section className="captain-answer-hero__card" aria-labelledby={labelId}>
         <div
           className={cn(
@@ -235,7 +244,7 @@ export function CaptainAnswerHero({
           ) : null}
           {meter ? (
             <div className="captain-answer-hero__meter">
-              <div className="captain-answer-hero__meter-row">
+              <div className="captain-answer-hero__meter-row captain-answer-hero__meter-head">
                 <span>{meter.label}</span>
                 <span className="captain-answer-hero__meter-pct">
                   {meter.percentLabel}

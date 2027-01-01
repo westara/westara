@@ -165,7 +165,8 @@ export const passwordSetSchema = z
 export const emailChangeSchema = z
   .object({
     newEmail: z.string().trim().email().max(254),
-    currentPassword: z.string().min(1),
+    /** An account without one needs a recent sign-in instead. */
+    currentPassword: z.string().min(1).max(200).optional(),
     totpCode: z.string().min(6).max(40).optional(),
     totpRecovery: z.boolean().optional(),
   })
@@ -620,8 +621,8 @@ export const budgetReconcileRestoreSchema = z
   .strict();
 
 /**
- * Bulk bank import line. `slotMatchText`: full parsed booking text, used only
- * as the C-1 card slip window match text; never stored.
+ * Bulk bank import line. `slotMatchText`: full parsed booking text. The
+ * C-1 card slip window matches on it, and the row stores it as its payee.
  */
 export const budgetTransactionBulkCreateItemSchema =
   budgetTransactionCreateSchema
@@ -863,6 +864,22 @@ export const budgetTransactionMoveSchema = z
   .object({
     ids: z.array(z.string().uuid()).min(1).max(500),
     accountId: z.string().uuid(),
+  })
+  .strict();
+
+export const budgetTransactionCategorizeSchema = z
+  .object({
+    items: z
+      .array(
+        z
+          .object({
+            id: z.string().uuid(),
+            category: art9GuardedCategorySchema(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(500),
   })
   .strict();
 

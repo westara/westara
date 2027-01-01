@@ -1,6 +1,11 @@
 {
   "cash": {
     "card": {
+      "addExpense": "Contante uitgave toevoegen",
+      "recentAria": "Laatste contante uitgaven",
+      "menuAria": "Opties voor de portemonnee",
+      "hide": "Voorlopig verbergen",
+      "hiddenToast": "Portemonnee verborgen. U kunt deze onder Portemonnee weer inschakelen.",
       "title": "Contant",
       "openOther": "{count} opnames open · {amount}",
       "split": "Verdelen",
@@ -73,6 +78,10 @@
     },
     "categoryName": "Contant uitgegeven",
     "settings": {
+      "home": {
+        "title": "Tonen in het overzicht",
+        "body": "De portemonneekaart in uw overzicht, op dit apparaat. Uw boekingen blijven zoals ze zijn."
+      },
       "autoCategory": {
         "label": "Opnames automatisch boeken als ‘{category}’",
         "helper": "Alleen voor open opnames die nog niet verdeeld zijn. Het bedrag gaat van de portemonnee af en telt niet dubbel.",
@@ -273,6 +282,21 @@
     },
     "partner": {
       "ownOnly": "Hier komen alleen opnames van uw eigen rekeningen."
+    },
+    "opening": {
+      "add": "Beginsaldo invoeren",
+      "hint": "Zoveel zat er aan het einde van die dag in. Uitgaven vanaf de dag erna gaan eraf.",
+      "standAfter": "Saldo daarna: {amount}",
+      "future": "Kies vandaag of een eerdere dag.",
+      "deleted": "Boeking verwijderd."
+    },
+    "created": {
+      "hintEmpty": "Vul in hoeveel contant geld er nu in zit, dan klopt het saldo.",
+      "hintReady": "Uw portemonnee is klaar. Hij telt nu mee in uw vermogen.",
+      "name": "Naam",
+      "stand": "Saldo",
+      "firstExpense": "Eerste uitgave toevoegen",
+      "open": "Portemonnee openen"
     }
   }
 }

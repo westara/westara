@@ -99,7 +99,7 @@ export const MARKETING_PLANS_PAGE = {
   sovereignLine: "Same full app at home — no subscription.",
   sovereignBlockTitle: "Your own server",
   sovereignBlockBody:
-    "Self-host from source (technical setup); ready-to-run Docker image and Start9 in progress. The same full app, without a subscription gate. Not air-gap: default marks still call Yahoo and CoinGecko when the box has clearnet; live AIS still shares raw lines with the AISP. Optional donations support the project. Help has the honest install path.",
+    "Self-host from source (technical setup). The ready-to-run Docker image is available. The same full app, without a subscription gate. Not air-gap: default marks still call Yahoo and CoinGecko when the box has clearnet; a bank connection (AIS) is not yet generally available and would share raw lines with the AISP. Optional donations support the project. Help has the honest install path.",
   sovereignLink: "How to self-host",
   /** Kept for structured data / tests; not rendered on /plans (Help owns Q&A). */
   faqTitle: "Common questions",
@@ -230,7 +230,7 @@ export const MARKETING_PLANS_PAGE = {
       id: "privacy",
       question: "Who can see my financial data?",
       answer:
-        "Only you, with your sign-in. We don't sell your data. We don't use your financial data for advertising, ours or anyone else's. Product news by email only if you opt in. Live Open Banking is not Westara-blind: the BaFin-supervised account-information provider (finAPI) sees raw bank lines. Other households never see your numbers. People you invite on a Family plan only see what you share with them. Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
+        "Only you, with your sign-in. We don't sell your data. We don't use your financial data for advertising, ours or anyone else's. Product news by email only if you opt in. Bank connection (read-only) – not yet generally available on the Solo and Family plans. It will not be Westara-blind: the BaFin-supervised account-information provider (finAPI) will see raw bank lines. Other households never see your numbers. People you invite on a Family plan only see what you share with them. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
     },
     {
       id: "proOrFamily",
@@ -260,7 +260,7 @@ export const MARKETING_PLANS_PAGE = {
       id: "sovereign",
       question: "Can I self-host Westara?",
       answer:
-        "Yes — self-host from source (technical setup); a ready-to-run Docker image and Start9 are in progress. The same full app, no subscription or feature limits; optional donations support the project. Optional outbound (prices, AIS, AI) is your choice; live AIS on a home server still shares raw lines with the AISP. Cloud SaaS stays the simplest path for most people.",
+        "Yes, self-host from source (technical setup). The ready-to-run Docker image is available. The same full app, no subscription or feature limits; optional donations support the project. Optional outbound (prices, AIS, AI) is your choice; a bank connection (AIS) is not yet generally available and would share raw lines with the AISP, also on a home server. Cloud SaaS stays the simplest path for most people.",
     },
   ],
 } as const;
@@ -270,7 +270,7 @@ export const MARKETING_GROK_PRIVACY = {
   summary: "Ask Westara is AI chat included on Solo and Family (not on Free).",
   dpaLine:
     // Legal-approved AI data line (Legal correction 1 Oct, supersedes canon v1.6 text) — quote exactly.
-    "Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
+    "When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
   bullets: [
     "Ask Westara uses figures already on screen — holdings, spending, cash by account name. Westara never puts keys or a vault export into the content of an AI request. Anything you type or paste yourself goes to the AI provider as written. IBANs we detect are removed first; this doesn't work in every case",
     "Same Me / person / All filter as your money pages. Nothing is written to your books without Confirm",

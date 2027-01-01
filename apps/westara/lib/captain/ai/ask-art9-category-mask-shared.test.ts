@@ -60,7 +60,7 @@ describe("ask Art. 9 category mask for model", () => {
       explainContext: {
         topic: "category-gravity",
         category: "Health & Medical",
-        categoryLabel: "Gesundheit & Medizin",
+        categoryLabel: "Arzt & Apotheke",
         weightPct: 12,
         variance: 40,
       },
@@ -72,7 +72,7 @@ describe("ask Art. 9 category mask for model", () => {
   it("reveals when the user names the localized category in the question", () => {
     const ctx = buildAskArt9ModelMaskContext({
       locale: "de",
-      latestUserMessage: "Was steckt hinter Gesundheit & Medizin diesen Monat?",
+      latestUserMessage: "Was steckt hinter Arzt & Apotheke diesen Monat?",
     });
     expect(
       userMessageNamesCategory(ctx.latestUserMessage, "Health & Medical", "de"),
@@ -196,18 +196,23 @@ describe("ask Art. 9 category mask for model", () => {
     expect(sale?.categoryLabel).toBe("Verkaufserlöse");
     // Art. 9 label is masked like the key, never leaked in German.
     expect(health?.categoryLabel).toBe(health?.category);
-    expect(JSON.stringify(forModel)).not.toMatch(/Gesundheit|Health/);
+    expect(JSON.stringify(forModel)).not.toMatch(/Arzt|Apotheke|Health/);
     // Custom categories are already the captain's own words.
     expect(custom?.categoryLabel).toBeUndefined();
     // The client copy stays untouched.
     expect(toolResult.output.rows[0]).not.toHaveProperty("categoryLabel");
-    // English needs no extra label when it equals the key.
+    // English needs no extra label when it equals the key. Medical has one
+    // of its own, and that is masked as well.
     const en = maskAiReadToolResultForModel(
       toolResult,
       buildAskArt9ModelMaskContext({ locale: "en", latestUserMessage: "x" }),
       createAskArt9ModelMaskState(),
     );
-    expect(JSON.stringify(en)).not.toContain("categoryLabel");
+    if (!en.ok || en.tool !== "query_budget_variance") {
+      throw new Error("expected query_budget_variance result");
+    }
+    expect(en.output.rows[0]).not.toHaveProperty("categoryLabel");
+    expect(JSON.stringify(en)).not.toMatch(/Medical/);
   });
 
   it("keeps ordinary payees and categories untouched", () => {
@@ -350,7 +355,7 @@ describe("ask Art. 9 category mask for model", () => {
       {
         rows: [
           { category: "Health & Medical", amount: 1 },
-          { category: "Gesundheit & Medizin", amount: 2 },
+          { category: "Arzt & Apotheke", amount: 2 },
         ],
       },
       ctx,

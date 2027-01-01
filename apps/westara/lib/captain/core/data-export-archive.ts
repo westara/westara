@@ -157,6 +157,10 @@ const SECTION_LABELS: Record<string, { de: string; en: string }> = {
     de: "Zwei-Faktor an oder aus, ohne Geheimnis",
     en: "Two-factor on or off, without the secret",
   },
+  passkeys: {
+    de: "Passkeys: Name und Daten, ohne Schlüssel",
+    en: "Passkeys: name and dates, without the keys",
+  },
 };
 
 const CSV_LABELS: Record<

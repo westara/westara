@@ -36,7 +36,7 @@ type CaptainMarkProps = {
 /**
  * In-app Westara mark.
  * Production uses the solid metal crane/W PNG on a transparent field
- * (navy plate reserved for PWA / apple-touch tiles). Lab variants keep the SVG owl.
+ * (cacao plate reserved for PWA / apple-touch tiles). Lab variants keep the SVG owl.
  */
 export function CaptainMark({
   className,

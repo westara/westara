@@ -35,6 +35,7 @@ import { formatNumberForGermanInput } from "@/lib/captain/core/number-input-shar
 import { toast } from "@/lib/captain/toast/captain-toast";
 import { CAPTAIN_TOAST_ID } from "@/lib/captain/toast/captain-toast-shared";
 import { withHouseholdPersonQuery } from "@/lib/household/ledger-scope-shared";
+import { numberFormatLocale } from "@/lib/i18n/config";
 import { withBusy } from "@/lib/react/with-busy-shared";
 import { cn } from "@/lib/utils";
 
@@ -423,7 +424,9 @@ function SavedFacts({
   const money = (value: number) =>
     formatBankImportStatementAmount(value, formatLocale);
   const counted = (count: number, label: string) =>
-    count > 0 ? [`${count.toLocaleString(formatLocale)} ${label}`] : [];
+    count > 0
+      ? [`${count.toLocaleString(numberFormatLocale(formatLocale))} ${label}`]
+      : [];
   const { created, totals, integrity, contracts } = saved;
 
   const problems = [

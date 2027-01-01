@@ -70,7 +70,6 @@ export function buildMarketingAuthChromeOverlay(
         footerContact: nav.footerContact,
         footerSecurity: nav.footerSecurity,
         footerAria: nav.footerAria,
-        cookieSettings: nav.cookieSettings,
         footerPrivacy: nav.privacy,
         footerImprint: nav.imprint,
         footerTerms: nav.terms,

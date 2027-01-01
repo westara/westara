@@ -1,11 +1,10 @@
 "use client";
 
-import { X } from "lucide-react";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useSyncExternalStore } from "react";
 
+import { CaptainNoticeLine } from "@/components/captain/captain-notice-line";
 import {
   bindForgotPasswordBannerUserIdSilent,
   readForgotPasswordBannerVisible,
@@ -51,29 +50,12 @@ export function ForgotPasswordBanner({ userId }: { userId?: string | null }) {
   if (!visible) return null;
 
   return (
-    <div
-      className="border-b border-border/80 bg-background px-4 py-2.5"
-      role="status"
-    >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="min-w-0 flex-1 text-sm leading-snug text-foreground">
-          {t("setPasswordBanner")}
-        </p>
-        <Link
-          href={profilePasswordSettingsHref()}
-          className="captain-touch inline-flex items-center text-sm font-medium text-foreground underline-offset-2 hover:underline"
-        >
-          {t("setPasswordAction")}
-        </Link>
-        <button
-          type="button"
-          className="captain-touch inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
-          aria-label={t("dismissSetPassword")}
-          onClick={() => writeForgotPasswordBanner("dismiss")}
-        >
-          <X className="size-4" aria-hidden />
-        </button>
-      </div>
-    </div>
+    <CaptainNoticeLine
+      text={t("setPasswordBanner")}
+      action={t("setPasswordAction")}
+      href={profilePasswordSettingsHref()}
+      closeLabel={t("dismissSetPassword")}
+      onClose={() => writeForgotPasswordBanner("dismiss")}
+    />
   );
 }

@@ -25,7 +25,6 @@ import {
   HelpArticleArt,
   HelpBlatternNav,
   HelpCollectionMark,
-  HelpResourceLink,
   HelpTopicArt,
   helpReadingLabel,
   neighborsAt,
@@ -34,6 +33,7 @@ import {
   UsefulFeedback,
 } from "@/components/captain/help/help-faq-parts";
 import { HelpGuideAsk } from "@/components/captain/help/help-guide-ask";
+import { HelpHomeContact } from "@/components/captain/help/help-home-contact";
 import { useCaptainSearchQuery } from "@/hooks/use-captain-search-query";
 import { useHelpFaq } from "@/hooks/use-help-faq";
 import type {
@@ -41,6 +41,7 @@ import type {
   HelpFaqSection,
 } from "@/lib/captain/core/help-shared";
 import { commitShallowSearch } from "@/lib/captain/core/search-draft-shared";
+import { pickHelpStarterGuides } from "@/lib/captain/help/help-starter-guides-shared";
 import { formatMessage } from "@/lib/i18n/message-format";
 
 type HelpMode = "home" | "topic" | "article" | "search" | "missing";
@@ -103,7 +104,10 @@ export function HelpFaqPanel() {
   /** Full library — no everyday/advanced depth filter. */
   const sections = allSections;
   const mapSections = allSections;
-  const resources = allResources;
+  const starterGuides = useMemo(
+    () => pickHelpStarterGuides(sections),
+    [sections],
+  );
 
   const totalAnswers = useMemo(
     () => sections.reduce((n, section) => n + section.items.length, 0),
@@ -541,6 +545,39 @@ export function HelpFaqPanel() {
                   />
                 </div>
 
+                {starterGuides.length > 0 ? (
+                  <section
+                    aria-labelledby="help-starter-heading"
+                    className="space-y-3"
+                  >
+                    <h2
+                      id="help-starter-heading"
+                      className="px-0.5 text-sm font-semibold tracking-tight text-foreground"
+                    >
+                      {t("starterHeading")}
+                    </h2>
+                    <ul className="help-faq-panel divide-y divide-border/40">
+                      {starterGuides.map((item) => (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            onClick={() => openArticle(item.id)}
+                            className="help-guide-row captain-touch captain-focus-ring"
+                          >
+                            <span className="min-w-0 flex-1 text-left text-[0.9375rem] font-medium leading-snug text-foreground sm:text-sm">
+                              {item.question}
+                            </span>
+                            <ChevronRight
+                              className="size-4 shrink-0 text-muted-foreground/70"
+                              aria-hidden
+                            />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
+
                 <section
                   aria-labelledby="help-collections-heading"
                   className="space-y-3"
@@ -828,37 +865,14 @@ export function HelpFaqPanel() {
                 ) : null}
               </article>
             ) : null}
-
-            {/* Resources — home only */}
-            {mode === "home" && resources.length > 0 ? (
-              <section
-                aria-labelledby="help-resources-heading"
-                className="space-y-2 border-t border-border/40 pt-7 sm:pt-8"
-              >
-                <div className="space-y-0.5 px-0.5">
-                  <h2
-                    id="help-resources-heading"
-                    className="text-sm font-semibold tracking-tight text-foreground"
-                  >
-                    {t("resourcesHeading")}
-                  </h2>
-                  <p className="captain-type-meta text-muted-foreground text-pretty">
-                    {t("resourcesLead")}
-                  </p>
-                </div>
-                <ul className="help-resource-list divide-y divide-border/40">
-                  {resources.map((resource) => (
-                    <li key={`${resource.href}-${resource.label}`}>
-                      <HelpResourceLink resource={resource} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
           </div>
 
           <div className="border-t border-border/40 px-0.5 pt-5">
-            <EarlyAccessFeedbackLine compact />
+            {mode === "home" ? (
+              <HelpHomeContact resources={allResources} />
+            ) : (
+              <EarlyAccessFeedbackLine compact />
+            )}
           </div>
         </div>
       </div>

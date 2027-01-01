@@ -1,7 +1,11 @@
 "use client";
 
 import { BridgeActivationChecklist } from "@/components/captain/bridge/bridge-activation-checklist";
-import type { ActivationFeatureAccess } from "@/lib/captain/bridge/bridge-activation-checklist-shared";
+import type {
+  ActivationFeatureAccess,
+  ActivationStepId,
+} from "@/lib/captain/bridge/bridge-activation-checklist-shared";
+import type { SetupCardStatus } from "@/lib/captain/bridge/bridge-preview-cards-shared";
 import type { FamilyWealthOnboardingSnapshot } from "@/lib/captain/core/family-wealth-onboarding-shared";
 import { useBridgeMorningStory } from "@/providers/bridge-morning-story-provider";
 
@@ -11,6 +15,11 @@ type BridgeActivationChecklistGateProps = {
   features?: ActivationFeatureAccess;
   /** Another card on the page asks first. */
   quietCta?: boolean;
+  /** The dashboard has no cards yet: open steps take its first slot. */
+  emptyDashboard?: boolean;
+  /** The step that fills this dashboard; it opens first. */
+  leadStep?: ActivationStepId;
+  onStatus?: (status: SetupCardStatus) => void;
 };
 
 /**
@@ -22,6 +31,9 @@ export function BridgeActivationChecklistGate({
   snapshot,
   features,
   quietCta,
+  emptyDashboard,
+  leadStep,
+  onStatus,
 }: BridgeActivationChecklistGateProps) {
   const { signals } = useBridgeMorningStory();
   return (
@@ -30,6 +42,9 @@ export function BridgeActivationChecklistGate({
       features={features}
       visible={signals.activationChecklist}
       quietCta={quietCta}
+      emptyDashboard={emptyDashboard}
+      leadStep={leadStep}
+      onStatus={onStatus}
     />
   );
 }

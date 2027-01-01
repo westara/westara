@@ -9,7 +9,7 @@ import { RadarPageClient } from "@/components/captain/radar-page-client";
 import { getSession } from "@/lib/auth/session";
 import { parseWarRoomSymbolsParam } from "@/lib/captain/ai/stock-intelligence-client-shared";
 import { getXaiIntegrationStatus } from "@/lib/captain/integrations/xai-integration";
-import { captainDisplayNameFromEmail } from "@/lib/captain/profile/user-display";
+import { storedCaptainDisplayName } from "@/lib/captain/profile/user-display";
 import { getRadarFleetScan } from "@/lib/captain/radar";
 import { canAccessRadarPreviewServer } from "@/lib/captain/radar/radar-preview-access";
 import { parseRadarTab } from "@/lib/captain/radar/radar-tab-shared";
@@ -56,9 +56,7 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
     getTranslations("pages.radar"),
   ]);
 
-  const captainName =
-    session?.user?.name?.trim() ||
-    captainDisplayNameFromEmail(session?.user?.email ?? "captain@example.com");
+  const captainName = storedCaptainDisplayName({ name: session?.user?.name });
 
   return (
     <CaptainPageShell

@@ -18,7 +18,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import { patchOpsAuthFlags } from "@/lib/ops/ops-auth-flags-client";
-import { buildOpsAuthGateRows } from "@/lib/ops/ops-auth-ops-shared";
+import {
+  buildOpsAuthGateRows,
+  type OpsAuthGateId,
+} from "@/lib/ops/ops-auth-ops-shared";
 import { OPS_COCKPIT_QUERY_KEY } from "@/lib/ops/ops-cockpit-query-shared";
 import type { OpsCockpitAuthControls } from "@/lib/ops/ops-cockpit-shared";
 import { OPS_PLATFORM_RUNTIME_QUERY_KEY } from "@/lib/ops/platform-runtime-settings-query-shared";
@@ -28,7 +31,9 @@ type PendingAction =
   | "kill-challenge"
   | "open-registration"
   | "enable-google"
-  | "enable-apple";
+  | "enable-apple"
+  | "kill-passkeys"
+  | "disable-calm-onboarding";
 
 const PENDING_COPY: Record<
   PendingAction,
@@ -61,6 +66,20 @@ const PENDING_COPY: Record<
       "Shows Continue with Apple on /login and /sign-up. Does not turn on Google. Apple will see that this person uses Westara.",
     confirm: "Enable Apple",
     destructive: false,
+  },
+  "kill-passkeys": {
+    title: "Turn off passkeys",
+    description:
+      "Nobody can sign in with a passkey or add one. Saved passkeys stay and work again when you turn this back on. People with two-factor need their authenticator or a recovery code until then.",
+    confirm: "Turn off passkeys",
+    destructive: true,
+  },
+  "disable-calm-onboarding": {
+    title: "Turn off new sign-up",
+    description:
+      "New people get the earlier sign-up without the four questions, and the help and account menus return to their longer form. Accounts and answers stay. Turn it back on here at any time.",
+    confirm: "Turn off new sign-up",
+    destructive: true,
   },
 };
 
@@ -162,9 +181,7 @@ export function OpsAuthTileSwitches({
 
   const copy = pending ? PENDING_COPY[pending] : null;
 
-  function requestToggle(
-    id: "turnstile" | "registration" | "google" | "apple",
-  ) {
+  function requestToggle(id: OpsAuthGateId) {
     if (id === "turnstile") {
       if (controls.turnstile.enforced) {
         setPending("kill-challenge");
@@ -187,6 +204,22 @@ export function OpsAuthTileSwitches({
         return;
       }
       save.mutate({ googleLoginEnabled: false });
+      return;
+    }
+    if (id === "passkeys") {
+      if (controls.passkeys.enabled) {
+        setPending("kill-passkeys");
+        return;
+      }
+      save.mutate({ passkeysEnabled: true });
+      return;
+    }
+    if (id === "calmOnboarding") {
+      if (controls.calmOnboarding.enabled) {
+        setPending("disable-calm-onboarding");
+        return;
+      }
+      save.mutate({ calmOnboardingEnabled: true });
       return;
     }
     if (!controls.social.appleEnabled) {
@@ -250,6 +283,18 @@ export function OpsAuthTileSwitches({
             hint={appleHint}
             onToggle={() => requestToggle("apple")}
           />
+          <MiniSwitch
+            label="Passkeys"
+            checked={controls.passkeys.enabled}
+            disabled={save.isPending}
+            onToggle={() => requestToggle("passkeys")}
+          />
+          <MiniSwitch
+            label="New sign-up"
+            checked={controls.calmOnboarding.enabled}
+            disabled={save.isPending}
+            onToggle={() => requestToggle("calmOnboarding")}
+          />
         </div>
       )}
 
@@ -287,6 +332,14 @@ export function OpsAuthTileSwitches({
                 }
                 if (pending === "enable-apple") {
                   save.mutate({ appleLoginEnabled: true });
+                  return;
+                }
+                if (pending === "kill-passkeys") {
+                  save.mutate({ passkeysEnabled: false });
+                  return;
+                }
+                if (pending === "disable-calm-onboarding") {
+                  save.mutate({ calmOnboardingEnabled: false });
                 }
               }}
             >

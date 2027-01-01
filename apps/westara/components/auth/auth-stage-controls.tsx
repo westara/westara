@@ -1,7 +1,8 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import type { ComponentProps } from "react";
+import { useTranslations } from "next-intl";
+import type { ComponentProps, ReactNode } from "react";
 
 import { AuthFieldError } from "@/components/auth/auth-field-error";
 import { Input } from "@/components/ui/input";
@@ -41,20 +42,50 @@ export function StageButton({
   );
 }
 
+/** Tier 2 group below the email form: divider, then outline buttons. */
+export function StageSecondary({
+  divider,
+  compactRow = false,
+  children,
+}: {
+  divider: string;
+  /** On phones (<900px), arrange secondary auth buttons in a single 2/3-up row. */
+  compactRow?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="auth-stage__secondary">
+      <p className="auth-stage__or">{divider}</p>
+      {compactRow ? (
+        <div className="auth-stage__secondary-grid">{children}</div>
+      ) : (
+        children
+      )}
+    </div>
+  );
+}
+
 export function StageEmailField({
   id,
   value,
   onChange,
   error,
   readOnly = false,
+  passkeys = false,
+  onChangeAddress,
 }: {
   id: string;
   value: string;
   onChange: (value: string) => void;
   error?: string;
   readOnly?: boolean;
+  /** Sign-in only: the browser may list passkeys under this field. */
+  passkeys?: boolean;
+  /** The letter is on its way: offer another address beside the label. */
+  onChangeAddress?: () => void;
 }) {
   const auth = useAuthCopy();
+  const inbox = useTranslations("auth.stage.inbox");
   const errorId = error ? `${id}-error` : undefined;
   return (
     <div className="auth-field">
@@ -64,7 +95,7 @@ export function StageEmailField({
         name="email"
         type="email"
         inputMode="email"
-        autoComplete="email"
+        autoComplete={passkeys ? "email webauthn" : "email"}
         autoCapitalize="none"
         spellCheck={false}
         placeholder={EMAIL_EXAMPLE}
@@ -77,6 +108,15 @@ export function StageEmailField({
         aria-invalid={error ? true : undefined}
         aria-describedby={errorId}
       />
+      {onChangeAddress ? (
+        <button
+          type="button"
+          className="auth-link auth-field__aside"
+          onClick={onChangeAddress}
+        >
+          {inbox("changeEmail")}
+        </button>
+      ) : null}
       <AuthFieldError id={errorId}>{error}</AuthFieldError>
     </div>
   );

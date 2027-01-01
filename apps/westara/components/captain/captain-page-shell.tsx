@@ -23,10 +23,10 @@ type CaptainPageShellProps = {
   /** Optional chip next to H1 (e.g. household person). */
   titleBadge?: ReactNode;
   /**
-   * Period under the H1 (`Oktober 2026`). Product band only.
-   * The H1 stays the page name.
+   * Period under the H1 (`Oktober 2026`), as text or as its own control.
+   * Product band only. The H1 stays the page name.
    */
-  scope?: string;
+  scope?: ReactNode;
   description?: string;
   /**
    * ⓘ beside the title. When set, it stays even if the subline is visible.
@@ -93,7 +93,8 @@ export function CaptainPageShell({
   const showEyebrow = !product && Boolean(eyebrow?.trim());
   const descriptionVisible =
     Boolean(description) && (!compact || showDescription);
-  const scopeText = product ? (scope?.trim() ?? "") : "";
+  const scopeText = product && typeof scope === "string" ? scope.trim() : "";
+  const scopeControl = product && typeof scope !== "string" ? scope : null;
   const explicitTip = infoTip?.trim() ?? "";
   const descriptionAsTip = Boolean(
     !explicitTip && compact && description && !showDescription,
@@ -149,10 +150,10 @@ export function CaptainPageShell({
               >
                 <h1
                   className={cn(
-                    "captain-heading font-[family-name:var(--font-captain-display)] font-semibold tracking-tight text-foreground",
+                    "captain-heading text-foreground",
                     product
-                      ? "captain-page-header__heading"
-                      : "text-[1.375rem] sm:text-2xl",
+                      ? "captain-page-header__heading font-[family-name:var(--font-captain-display)] font-semibold tracking-tight"
+                      : "captain-page-header__heading--bridge text-[1.5rem] sm:text-[1.75rem]",
                     titleClassName,
                   )}
                   aria-label={title}
@@ -190,6 +191,11 @@ export function CaptainPageShell({
                 >
                   {scopeText}
                 </p>
+              ) : null}
+              {scopeControl ? (
+                <div className="min-w-0" data-testid="page-period-scope">
+                  {scopeControl}
+                </div>
               ) : null}
               {descriptionVisible && !product ? (
                 <p
@@ -238,7 +244,7 @@ export function CaptainPageShell({
 
       <div className="captain-page-body fleet-stagger space-y-3 md:space-y-4">
         {children ?? (
-          <Card className="fleet-command-panel border-border/70 bg-card shadow-sm">
+          <Card className="fleet-command-panel border-card-line/70 bg-card shadow-sm">
             <CardHeader>
               <CardTitle className="font-[family-name:var(--font-captain-display)] text-lg">
                 Coming aboard soon

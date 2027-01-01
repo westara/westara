@@ -33,7 +33,8 @@ export function CaptainLegalNav({
   linkClassName,
 }: CaptainLegalNavProps) {
   const t = useTranslations("nav.legalFooter");
-  const { privacyHref, imprintHref } = useAppLegalPageHrefs();
+  const tAbout = useTranslations("nav.userMenu.about");
+  const { privacyHref, imprintHref, termsHref } = useAppLegalPageHrefs();
   const showsLegal = useShowsWestaraLegal();
   if (!showsLegal) return null;
 
@@ -47,6 +48,11 @@ export function CaptainLegalNav({
       href: imprintHref,
       label: t("imprint"),
       testId: "captain-legal-imprint",
+    },
+    {
+      href: termsHref,
+      label: tAbout("terms"),
+      testId: "captain-legal-terms",
     },
     ...(isOssSourceLinkEnabled()
       ? [

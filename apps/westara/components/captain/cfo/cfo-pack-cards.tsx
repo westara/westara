@@ -405,6 +405,9 @@ export function CfoPackTopSpendCard({
   );
 }
 
+/** A runway from a few days of spending is a guess, so it waits a month. */
+const RUNWAY_GLANCE_MIN_DAYS = 30;
+
 /**
  * The 90-day savings and the runway as plain text, for one quiet line (the
  * Haushalt dashboard's Sparquote card, 2026-12-21). Same rules as the
@@ -434,7 +437,8 @@ export function cfoPackGlanceTexts(
           ? `≈ ${multiple}×`
           : null;
   const runwayText =
-    pack.runwayMonths != null
+    pack.runwayMonths != null &&
+    (pack.spendingDays ?? RUNWAY_GLANCE_MIN_DAYS) >= RUNWAY_GLANCE_MIN_DAYS
       ? copy.runwayUnit
         ? runwayMonthsValueLine(
             pack.runwayMonths,

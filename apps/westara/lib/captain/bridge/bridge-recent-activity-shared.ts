@@ -13,8 +13,11 @@ import {
   BUDGET_ACCOUNT_TRANSFER_CATEGORY,
   isBudgetAccountTransferCategory,
 } from "@/lib/captain/budget/budget-categories-shared";
+import { BUDGET_TRANSACTIONS_INBOX_ID } from "@/lib/captain/budget/budget-category-summary-shared";
 import { budgetInboxPayeeDisplay } from "@/lib/captain/budget/budget-inbox-payee-display-shared";
 import { budgetSpendBookingHref } from "@/lib/captain/budget/budget-period-shared";
+import { withBudgetSpendView } from "@/lib/captain/budget/budget-spend-view-shared";
+import { isXbtForkSymbol } from "@/lib/captain/pricing/xbt-live-shared";
 import {
   logbookRowIsBtcWatchReconcile,
   logbookRowIsDepotSnapshot,
@@ -31,8 +34,8 @@ export const BRIDGE_RECENT_ACTIVITY_LIMIT = 5;
 /** Desktop Letzte Transaktionen fills the card with one more row than bookings. */
 export const BRIDGE_RECENT_TRADES_LIMIT = 6;
 
-/** Newest source rows considered before the mix (logbook pageSize floor is 10). */
-export const BRIDGE_RECENT_ACTIVITY_SOURCE_LIMIT = 10;
+/** Newest source rows considered before the mix (enough to fill 5–6 trades even past transfer dust). */
+export const BRIDGE_RECENT_ACTIVITY_SOURCE_LIMIT = 25;
 
 export const BRIDGE_RECENT_ACTIVITY_LOGBOOK_TYPES = [
   "buy",
@@ -85,13 +88,88 @@ export type BridgeRecentActivityRow = {
   href: string;
 };
 
+export const BRIDGE_RECENT_TRADE_EXECUTION_TYPES = [
+  "buy",
+  "sell",
+  "dividend",
+] as const;
+
+const TRADE_EXECUTION_TYPE_SET = new Set<string>(
+  BRIDGE_RECENT_TRADE_EXECUTION_TYPES,
+);
+
+/** True for capital executions (buy, sell, dividend) — excludes transfer dust and fees. */
+export function isBridgeTradeExecutionType(type: string): boolean {
+  return TRADE_EXECUTION_TYPE_SET.has(type);
+}
+
+export type BridgeRecentTradesFilter = "trades" | "all";
+
+export const BRIDGE_RECENT_TRADES_FILTER_DEFAULT: BridgeRecentTradesFilter =
+  "trades";
+
+const BRIDGE_RECENT_TRADES_FILTER_STORAGE_KEY =
+  "captain.bridge.recentTrades.filter";
+const BRIDGE_RECENT_TRADES_FILTER_CHANGE_EVENT =
+  "captain-bridge-recent-trades-filter-change";
+
+export function parseBridgeRecentTradesFilter(
+  value: string | null | undefined,
+): BridgeRecentTradesFilter | null {
+  if (value === "trades" || value === "all") return value;
+  return null;
+}
+
+export function readBridgeRecentTradesFilter(): BridgeRecentTradesFilter {
+  if (typeof window === "undefined") return BRIDGE_RECENT_TRADES_FILTER_DEFAULT;
+  try {
+    return (
+      parseBridgeRecentTradesFilter(
+        window.localStorage.getItem(BRIDGE_RECENT_TRADES_FILTER_STORAGE_KEY),
+      ) ?? BRIDGE_RECENT_TRADES_FILTER_DEFAULT
+    );
+  } catch {
+    return BRIDGE_RECENT_TRADES_FILTER_DEFAULT;
+  }
+}
+
+export function subscribeBridgeRecentTradesFilter(
+  onStoreChange: () => void,
+): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => onStoreChange();
+  window.addEventListener(BRIDGE_RECENT_TRADES_FILTER_CHANGE_EVENT, handler);
+  window.addEventListener("storage", handler);
+  return () => {
+    window.removeEventListener(
+      BRIDGE_RECENT_TRADES_FILTER_CHANGE_EVENT,
+      handler,
+    );
+    window.removeEventListener("storage", handler);
+  };
+}
+
+export function writeBridgeRecentTradesFilter(
+  next: BridgeRecentTradesFilter,
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(BRIDGE_RECENT_TRADES_FILTER_STORAGE_KEY, next);
+    window.dispatchEvent(new Event(BRIDGE_RECENT_TRADES_FILTER_CHANGE_EVENT));
+  } catch {
+    /* private mode / quota */
+  }
+}
+
 export type BridgeRecentActivitySnapshot = {
   /** Mixed glance kept for the household snapshot. The page uses the two lists. */
   rows: BridgeRecentActivityRow[];
   /** Newest Ist bookings — income, spending, and ATM withdrawals. Not mixed with trades. */
   bookings: BridgeRecentActivityRow[];
-  /** Newest logbook trades. Not mixed with bookings. */
+  /** Newest logbook rows (trades + transfers + fees). Not mixed with bookings. */
   trades: BridgeRecentActivityRow[];
+  /** Newest capital executions (buy, sell, dividend) without transfer dust. */
+  tradeExecutions?: BridgeRecentActivityRow[];
   hasActuals: boolean;
   hasLogbook: boolean;
   actualsHref: string;
@@ -231,15 +309,15 @@ export const BRIDGE_RECENT_ACTIVITY_LOGBOOK_TILE_CATEGORY = {
 const BRIDGE_TRADE_MARK_TINTS = [
   "var(--captain-tile-daily)",
   "var(--captain-tile-leisure)",
-  "var(--captain-tile-shop)",
+  "var(--captain-tile-move)",
   "var(--captain-navy)",
   "var(--captain-tile-services)",
   "var(--captain-tile-food)",
 ] as const;
 
 export type BridgeTradeMark = {
-  /** Bitcoin uses the mark. Equities use two ticker letters. */
-  tone: "btc" | "equity";
+  /** Bitcoin BTC uses orange ₿; Bitcoin XBT uses BLAKE2b navy XBT; equities use two ticker letters. */
+  tone: "btc" | "xbt" | "equity";
   letters: string;
   tint: string;
 };
@@ -260,6 +338,9 @@ export function bridgeTradeMark(symbol: string): BridgeTradeMark {
   const core = displayCfdBookSymbol(symbol)
     .replace(/[^A-Za-z0-9]/g, "")
     .toUpperCase();
+  if (isXbtForkSymbol(symbol) || core === "XBT") {
+    return { tone: "xbt", letters: "XBT", tint: "var(--captain-alloc-xbt)" };
+  }
   if (isBtcSymbol(symbol)) {
     return { tone: "btc", letters: "BTC", tint: "var(--captain-btc)" };
   }
@@ -513,15 +594,29 @@ export function buildBridgeRecentActivitySnapshot(input: {
     person,
     input.personByUserId,
   );
+  const tradeExecutions = mixBridgeRecentActivityRows(
+    [],
+    input.logbook.filter((row) =>
+      isBridgeTradeExecutionType(row.transactionType),
+    ),
+    input.limit ?? BRIDGE_RECENT_TRADES_LIMIT,
+    input.accountNameById,
+    person,
+    input.personByUserId,
+  );
   const hasActuals = rows.some((row) => row.kind === "actuals");
   const hasLogbook = rows.some((row) => row.kind === "logbook");
   return {
     rows,
     bookings,
     trades,
+    tradeExecutions,
     hasActuals,
     hasLogbook,
-    actualsHref: withHouseholdPersonQuery("/budget/spend", person),
+    actualsHref: `${withHouseholdPersonQuery(
+      withBudgetSpendView("/budget/spend", "bookings"),
+      person,
+    )}#${BUDGET_TRANSACTIONS_INBOX_ID}`,
     logbookHref: withHouseholdPersonQuery("/log", person),
     showPersonPills: bridgeRecentActivityShowPersonPills({
       personFilter: input.personFilter,

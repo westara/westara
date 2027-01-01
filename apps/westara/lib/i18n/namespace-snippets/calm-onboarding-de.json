@@ -1,0 +1,65 @@
+{
+  "calmOnboarding": {
+    "back": "Zurück",
+    "continue": "Weiter",
+    "skip": "Überspringen",
+    "retry": "Noch einmal versuchen",
+    "progress": "Schritt {current} von {total}",
+    "saving": "Wird eingerichtet",
+    "savingSub": "Das dauert einen Moment.",
+    "failed": "Das hat nicht geklappt. Deine Antworten sind noch da. Bitte versuch es noch einmal.",
+    "name": {
+      "title": "Wie dürfen wir <em>dich nennen?</em>",
+      "sub": "Dein Vorname reicht. Du kannst ihn später ändern.",
+      "label": "Vorname",
+      "placeholder": "z. B. Alex"
+    },
+    "focus": {
+      "title": "Wofür möchtest du <em>Westara nutzen?</em>",
+      "sub": "Wir empfehlen „Alles“. Du kannst es später ändern."
+    },
+    "assistant": {
+      "title": "Nutzt du einen <em>KI-Assistenten?</em>",
+      "sub": "Dein eigener KI-Client, den du über MCP verbindest, liest nur die Daten, die du freigibst.",
+      "none": "Ich nutze keine KI für Finanzen",
+      "noneHint": "Das stoppt die automatische KI-Verarbeitung. KI-Funktionen, die du selbst startest, etwa Westara fragen, senden weiterhin die dafür nötigen Daten an den KI-Anbieter, wenn du sie nutzt.",
+      "builtin": "Integrierter KI-Assistent",
+      "mcp": "Eigenen KI-Client über MCP verbinden",
+      "builtinHint": "Fragen zu deinen Finanzen direkt in der App stellen.",
+      "mcpHint": "Deine eigene KI nur lesend anbinden – Anleitung folgt direkt nach dem Start."
+    },
+    "data": {
+      "title": "Womit möchtest du <em>anfangen?</em>",
+      "sub": "Du bist in guten Händen und behältst die Kontrolle.",
+      "import": "Bankdatei hochladen",
+      "importHint": "CSV oder CAMT von deiner Bank.",
+      "account": "Ein Konto anlegen",
+      "accountHint": "Name und heutigen Kontostand eingeben.",
+      "sample": "Beispiel ansehen",
+      "sampleHint": "Erfundene Zahlen, nur zum Umsehen.",
+      "later": "Später einrichten",
+      "openBanking": "Open Banking verbinden",
+      "openBankingSoonBadge": "Kommt bald",
+      "openBankingSoonHint": "Konten automatisch synchronisieren.",
+      "openBankingCloudBadge": "Westara Cloud",
+      "openBankingCloudHint": "Direkte Bankanbindung ist nur in Westara Cloud verfügbar."
+    },
+    "sample": {
+      "title": "Das ist ein Beispiel",
+      "sub": "Die Zahlen sind erfunden. Nichts davon liegt in deinem Konto.",
+      "badge": "Beispiel",
+      "exit": "Mit eigenen Daten starten"
+    },
+    "assistantCard": {
+      "title": "KI-Client verbinden",
+      "body": "Er liest, was du freigibst. Er kann kein Geld bewegen und keine Buchungen ändern.",
+      "cta": "Verbinden",
+      "dismiss": "Ausblenden"
+    },
+    "menu": {
+      "upgrade": "Tarif wechseln",
+      "invite": "Partner einladen",
+      "members": "{count, plural, one {# Mitglied} other {# Mitglieder}}"
+    }
+  }
+}

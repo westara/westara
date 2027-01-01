@@ -16,7 +16,7 @@ import {
   type DividendColumnPreset,
   type DividendTableColumnId,
 } from "@/lib/captain/reports/dividends-table-shared";
-import type { ReportsNavTabId } from "@/lib/captain/reports/reports-nav-shared";
+import type { ReportsTabId } from "@/lib/captain/reports/reports-nav-shared";
 import { REPORTS_NAV_TABS } from "@/lib/captain/reports/reports-nav-shared";
 import type { YearEndImportStatusKey } from "@/lib/captain/reports/year-end-aum-import-shared";
 import { formatYearEndDateLabel } from "@/lib/captain/reports/year-end-date-format-shared";
@@ -27,12 +27,12 @@ export function useReportsCopy() {
   const formatLocale = useFormatLocale();
 
   const navTabLabel = useCallback(
-    (tabId: ReportsNavTabId) => t(`nav.tabs.${tabId}.label`),
+    (tabId: ReportsTabId) => t(`nav.tabs.${tabId}.label`),
     [t],
   );
 
   const navTabAriaLabel = useCallback(
-    (tabId: ReportsNavTabId) => t(`nav.tabs.${tabId}.ariaLabel`),
+    (tabId: ReportsTabId) => t(`nav.tabs.${tabId}.ariaLabel`),
     [t],
   );
 
@@ -560,7 +560,6 @@ export function useReportsCopy() {
           cashEur: t("aum.sheet.cashEur"),
           taxRefundEur: t("aum.sheet.taxRefundEur"),
           btcWeightPct: t("aum.sheet.btcWeightPct"),
-          btcWeightPlaceholder: t("aum.sheet.btcWeightPlaceholder"),
           notes: t("aum.sheet.notes"),
           notesPlaceholder: t("aum.sheet.notesPlaceholder"),
           cancel: t("aum.sheet.cancel"),

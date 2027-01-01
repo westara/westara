@@ -13,10 +13,11 @@
       "paletteDefault": "Standard",
       "paletteNames": {
         "espresso": "Espresso",
-        "kakaobohne": "Cocoa bean",
+        "chocolate": "Chocolate",
         "rose": "Rosé",
-        "blau": "Blue",
-        "graphit": "Graphite"
+        "deep-ocean": "Deep Ocean",
+        "graphit": "Graphite",
+        "salbei": "Salbei"
       }
     },
     "preferences": {
@@ -95,7 +96,12 @@
       "newPlaceholder": "Enter your new email…",
       "currentPassword": "Current password",
       "update": "Change email",
-      "needPassword": "Set a password first before changing your email"
+      "needPassword": "Set a password first before changing your email",
+      "linkDescription": "We send a link to the new address. Your current email keeps working until you open it.",
+      "sendLink": "Send link",
+      "pending": "Not confirmed yet: {email}. Open the link we sent there.",
+      "resend": "Send again",
+      "cancelChange": "Cancel change"
     },
     "password": {
       "changeTitle": "Password",
@@ -128,7 +134,9 @@
       "set": "Set password",
       "magicLinkDescription": "You signed in with a link. Choose a new password",
       "stepUpHint": "This sign-in is too old to skip your current password.",
-      "stepUpLink": "Request a sign-in link"
+      "stepUpLink": "Request a sign-in link",
+      "optional": "You don’t need one. Add a password or a passkey here whenever you like.",
+      "optionalNoPasskey": "You don’t need one. Add a password here whenever you like."
     },
     "advanced": {
       "title": "Advanced",
@@ -148,7 +156,7 @@
       "google": "Google",
       "apple": "Apple",
       "googleHint": "Only if this email is a Google account",
-      "connected": "Active",
+      "connected": "Connected",
       "connect": "Add",
       "disconnect": "Remove",
       "connecting": "Adding…",
@@ -161,18 +169,15 @@
       },
       "confirmUnlinkTitle": "Remove {provider} sign-in?",
       "confirmUnlinkDesc": "You can still sign in with your other methods.",
-      "confirmUnlink": "Remove"
+      "confirmUnlink": "Remove",
+      "notConnected": "Not connected"
     },
     "security": {
-      "title": "Sign-in",
-      "description": "Email, password, and Google or Apple",
+      "title": "Ways to sign in",
+      "description": "Each one you set up opens your account.",
       "descriptionAria": "About sign-in",
-      "checklistAria": "Security checklist",
-      "passwordSet": "Password set",
-      "emailVerified": "Email verified",
+      "passwordSet": "Set",
       "passwordMissing": "No password yet",
-      "authenticatorOn": "Authenticator on",
-      "authenticatorOff": "Authenticator off",
       "alertEmailsOn": "Alert emails on",
       "alertEmailsTitle": "Radar alert emails",
       "alertEmailsDesc": "Receive triggered alerts at {email}",
@@ -189,10 +194,10 @@
     },
     "twoFactor": {
       "title": "Two-factor authentication",
-      "hint": "Extra proof at sign-in",
+      "hint": "An extra code after your password, email link or Google/Apple. With a passkey it is not asked for",
       "hintAria": "About two-factor authentication",
-      "description": "After your password, email link, or Google/Apple, Westara asks for a code from an authenticator app",
-      "authenticator": "Authenticator",
+      "description": "Code asked after email, Google, Apple or password. Not asked with a passkey.",
+      "authenticator": "Authenticator app",
       "enable": "Enable",
       "enableDesc": "Google Authenticator, Microsoft Authenticator, or 1Password",
       "enabled": "On",
@@ -226,7 +231,9 @@
         "disableFailed": "Could not disable authenticator",
         "regenerated": "New recovery codes ready",
         "regenerateFailed": "Could not create new recovery codes"
-      }
+      },
+      "off": "Off. Optional extra code after email, Google, Apple or password. Not asked with a passkey.",
+      "newCodes": "New codes"
     },
     "yourData": {
       "title": "Your data",
@@ -393,6 +400,8 @@
       "emailUpdated": "Sign-in email updated",
       "emailUpdatedDesc": "Use the new address on your next login",
       "emailUpdateFailed": "Could not update email",
+      "emailLinkSent": "Link sent",
+      "emailChangeCancelled": "Change cancelled. Your email stays the same.",
       "passwordChanged": "Password changed",
       "passwordSet": "Password set",
       "passwordUpdateFailed": "Could not update password",
@@ -430,11 +439,61 @@
       "saveFailed": "Could not save language — try again"
     },
     "sessions": {
-      "revokeOthersLabel": "Other devices",
       "revokeOthersTitle": "Sign out of all other devices?",
       "revokeOthersDesc": "Every other device will need to sign in again. This device stays signed in.",
       "revokeOthersConfirm": "Sign out others",
-      "revokeOthersFailed": "Could not sign out the other devices."
+      "revokeOthersFailed": "Could not sign out the other devices.",
+      "loadFailed": "Sessions could not be loaded. Reload the page to try again."
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "hint": "A way to sign in instead of a password or email link: with your face, fingerprint or device PIN. The device checks that it is you, so no authenticator code is asked. Email always stays as a way in.",
+      "hintAria": "About passkeys",
+      "neverUsed": "Not used yet",
+      "addedAt": "Added {when}",
+      "lastUsed": "Last used {when}",
+      "add": "Add passkey",
+      "unsupported": "This browser cannot create passkeys. Open Westara in Safari or Chrome, or keep signing in with your email.",
+      "paused": "Passkeys are switched off for now. Yours stay saved, and you can sign in with your email.",
+      "edit": "Edit",
+      "addTitle": "Add a passkey",
+      "addDesc": "Your device will ask for your face, fingerprint or PIN. You can name the passkey so you recognise it later.",
+      "nameOptional": "Name (optional)",
+      "name": "Name",
+      "namePlaceholder": "e.g. My phone",
+      "save": "Save",
+      "editTitle": "Edit passkey",
+      "delete": "Delete passkey",
+      "deleteTitle": "Delete this passkey?",
+      "deleteDesc": "It can no longer sign in to your account. It may still be listed on your device until you delete it there too.",
+      "deleteConfirm": "Delete",
+      "reauthTitle": "Please sign in again",
+      "reauthDesc": "This takes a sign-in from the last 15 minutes. We sign you out here, and after signing in you are back on this page.",
+      "reauthConfirm": "Sign in again",
+      "confirmTitle": "Is it you?",
+      "confirmDesc": "Your sign-in is more than 15 minutes old. Confirm with your passkey to go on here. If you sign in again instead, we sign you out and bring you back to this page.",
+      "confirmAction": "Confirm with passkey",
+      "confirmRefused": "This passkey could not be confirmed. Try again with a passkey of this account, or sign in again.",
+      "confirmRateLimited": "Too many attempts. Wait 15 minutes, or sign in again.",
+      "confirmNoAnswer": "The passkey could not be checked right now. Check your connection and try again, or sign in again.",
+      "confirmUnavailable": "Confirming with a passkey is not possible right now.",
+      "toasts": {
+        "added": "Passkey added",
+        "saved": "Name saved",
+        "deleted": "Passkey deleted",
+        "addFailed": "The passkey could not be added. Please try again.",
+        "saveFailed": "The name could not be saved. Please try again.",
+        "deleteFailed": "The passkey could not be deleted. Please try again.",
+        "exists": "This device already has a passkey for your account.",
+        "wrongCode": "The code is not right. Please try again.",
+        "rateLimited": "Too many attempts. Wait a moment and try again.",
+        "limit": "You have reached the limit of 20 passkeys. Delete one first."
+      },
+      "cancelled": "No passkey was added. You can try again.",
+      "count": "{count, plural, one {# passkey} other {# passkeys}}",
+      "none": "Your face, fingerprint or device PIN",
+      "manage": "Manage",
+      "close": "Close"
     }
   }
 }

@@ -10,7 +10,6 @@
       "footerContact": "Kontakt",
       "footerSecurity": "Sicherheit",
       "footerAria": "Fußzeile",
-      "cookieSettings": "Cookie-Einstellungen",
       "footerPrivacy": "Datenschutz",
       "footerImprint": "Impressum",
       "footerTerms": "AGB",
@@ -176,7 +175,7 @@
       "sendAnotherLink": "Weiteren Link senden",
       "usePasswordInstead": "Stattdessen Passwort nutzen",
       "sendMagicLink": "Anmeldelink senden",
-      "forgotPassword": "Passwort vergessen?",
+      "forgotPassword": "Vergessen oder noch keins?",
       "forgotSent": "Wir haben dir einen Link an {maskedEmail} geschickt. Ein Klick darauf meldet dich an, ganz ohne Passwort. Danach kannst du ein neues Passwort festlegen.",
       "forgotSentGeneric": "Wir haben dir einen Anmeldelink geschickt. Ein Klick darauf meldet dich an, ganz ohne Passwort. Danach kannst du ein neues Passwort festlegen.",
       "forgotSpamHint": "Nichts angekommen? Schau im Spam-Ordner nach.",
@@ -207,6 +206,14 @@
         "invalid": "Dieser Code stimmt nicht",
         "signOut": "Anderes Konto verwenden",
         "rateLimited": "Zu viele Versuche. Einige Minuten warten"
+      },
+      "passkeyOffer": {
+        "text": "Melde dich nächstes Mal mit Gesicht, Fingerabdruck oder Geräte-PIN an.",
+        "action": "Passkey hinzufügen",
+        "decline": "Nein, nicht mehr fragen",
+        "password": "oder Passwort festlegen",
+        "cancelled": "Es wurde kein Passkey hinzugefügt. Du kannst es jederzeit noch einmal versuchen.",
+        "anotherDevice": "Auch für dieses Gerät einen Passkey hinzufügen?"
       }
     },
     "signUp": {
@@ -241,7 +248,6 @@
       "missingEmail": "Dieser Link ist unvollständig. Öffne ihn noch einmal aus der E-Mail.",
       "missingEmailHint": "Kein Link zur Hand? Zur Anmeldung zurück, oder Konto erstellen, falls du noch nicht registriert bist",
       "goSignUp": "Konto erstellen",
-      "confirmCta": "E-Mail bestätigen",
       "steps": {
         "confirmLink": "Die Nachricht an diese Adresse öffnen",
         "signIn": "Bei deinem Konto anmelden",
@@ -294,7 +300,7 @@
           },
           "2": {
             "title": "Du entscheidest, was die KI sieht",
-            "description": "KI-Chat-Hilfe ist optional; eingebaute Tipps funktionieren auch ohne. Deine Bücher speichern wir in der EU. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung."
+            "description": "KI-Chat-Hilfe ist optional; eingebaute Tipps funktionieren auch ohne. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung."
           }
         },
         "helpLink": "So schützen wir deine Daten",
@@ -420,7 +426,7 @@
         },
         "privacy": {
           "q": "Wer kann meine Finanzdaten sehen?",
-          "a": "Wir verkaufen deine Daten nicht. Deine Finanzdaten nutzen wir nicht für Werbung – auch nicht für Werbung Dritter. Produkt-News per E-Mail bekommst du nur, wenn du zustimmst. Live-Open-Banking ist nicht Westara-blind: der von der BaFin beaufsichtigte Kontoinformationsdienst sieht die Rohbuchungen. Andere Haushalte sehen deine Zahlen nie. Eingeladene Personen im Familien-Tarif sehen nur, was du freigibst. Deine Bücher speichern wir in der EU. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung."
+          "a": "Wir verkaufen deine Daten nicht. Deine Finanzdaten nutzen wir nicht für Werbung – auch nicht für Werbung Dritter. Produkt-News per E-Mail bekommst du nur, wenn du zustimmst. Bankabruf (nur lesend) – eingeschränkt verfügbar in Solo und Familie. Wenn du eine Bank verbindest, wird das nicht Westara-blind sein: der von der BaFin beaufsichtigte Kontoinformationsdienst wird die Rohbuchungen sehen. Andere Haushalte sehen deine Zahlen nie. Eingeladene Personen im Familien-Tarif sehen nur, was du freigibst. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung."
         },
         "proOrFamily": {
           "q": "Solo oder Familie — was passt zu mir?",
@@ -456,7 +462,7 @@
       "trustLine": "Hinter deinem Login",
       "sovereignLine": "Dieselbe volle App zu Hause — ohne Abo.",
       "sovereignBlockTitle": "Eigener Server",
-      "sovereignBlockBody": "Selbst hosten aus dem Quellcode (technische Einrichtung); einsatzbereites Docker-Image und Start9 in Arbeit. Dieselbe volle App, ohne Abo-Schranke. Kein Air-Gap: Standard-Kurse rufen weiter Yahoo und CoinGecko, wenn die Box Clearnet hat; Live-AIS teilt Rohbuchungen weiterhin mit dem AISP. Optionale Spenden unterstützen das Projekt. Die Hilfe hat den ehrlichen Installationsweg.",
+      "sovereignBlockBody": "Selbst hosten aus dem Quellcode (technische Einrichtung). Das einsatzbereite Docker-Image ist verfügbar. Dieselbe volle App, ohne Abo-Schranke. Kein Air-Gap: Standard-Kurse rufen weiter Yahoo und CoinGecko, wenn die Box Clearnet hat; der Bankabruf (AIS) ist noch nicht allgemein verfügbar und würde Rohbuchungen mit dem AISP teilen. Optionale Spenden unterstützen das Projekt. Die Hilfe hat den ehrlichen Installationsweg.",
       "brokerLine": "eToro und Broker-CSV-Import",
       "comparisonTitle": "Tarifvergleich",
       "comparisonIncluded": "Ja",
@@ -467,7 +473,7 @@
       "comparisonSolo": "Eine Person",
       "comparisonMembers": "Bis zu {count} Personen",
       "comparisonAiMessages": "{count} / Monat",
-      "footnote": "Endpreise. Gemäß § 19 UStG (Kleinunternehmerregelung) wird keine Umsatzsteuer berechnet. Versionen für den Heimserver enthalten alle Funktionen mit optionalen Spenden. Bezahlte Tarife verwalte im Konto.",
+      "footnote": "Endpreise. Gemäß § 19 UStG (Kleinunternehmerregelung) wird keine Umsatzsteuer berechnet. Versionen für den eigenen Server laufen ohne Abo, mit optionalen Spenden. Bezahlte Tarife verwalte im Konto.",
       "plans": {
         "free": {
           "label": "Kostenlos",
@@ -544,8 +550,8 @@
     },
     "grokPrivacy": {
       "title": "Was Westara fragen sendet",
-      "summary": "Westara fragen ist ein KI-Chat, enthalten in Solo und Familie (nicht im Kostenlos-Tarif). Deine Bücher speichern wir in der EU. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung.",
-      "dpaLine": "Deine Bücher speichern wir in der EU. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung.",
+      "summary": "Westara fragen ist ein KI-Chat, enthalten in Solo und Familie (nicht im Kostenlos-Tarif). Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung.",
+      "dpaLine": "Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung.",
       "bullets": {
         "equities": "Westara fragen nutzt Zahlen, die du schon siehst — Positionen, Ausgaben, Bargeld nach Kontoname. Schlüssel oder einen Tresor-Export gibt Westara nie in den Inhalt einer KI-Anfrage. Was du selbst eintippst oder einfügst, geht so an den KI-Anbieter, wie du es schreibst. Erkannte IBANs entfernen wir vorher; das gelingt nicht in jedem Fall",
         "budget": "Derselbe Filter Ich / Person / Alle wie auf deinen Geldseiten. Nichts wird ohne Bestätigung in deine Bücher geschrieben",
@@ -623,55 +629,122 @@
     },
     "stage": {
       "offer": {
-        "aria": "Das bekommst du",
-        "headline": "{days} Tage <em>gratis.</em>",
-        "lead": "Ohne Zahlungsdaten. Endet von selbst.",
-        "todayTitle": "Heute",
-        "todayBody": "Solo ist offen: Vermögen, Haushaltsbuch, Verträge und KI.",
-        "endTitle": "Nach {days} Tagen",
-        "endBody": "Du machst automatisch im Tarif Kostenlos weiter: 0 €, ohne Abo.",
-        "anytimeTitle": "Jederzeit",
-        "anytimeBody": "Deine Daten exportieren oder das Konto löschen."
+        "aria": "Was du mit deinem Konto bekommst",
+        "headline": "Dein Vermögen. <em>Unter Kontrolle.</em>",
+        "lead": "Konten und Depot deines Haushalts in einer Zahl.",
+        "leadPhone": "Konten und Depot deines Haushalts in einer Zahl.",
+        "todayLabel": "Heute",
+        "todayTitle": "{days} Tage Solo gratis",
+        "todayBody": "Ohne Karte, ohne Zahlungsdaten.",
+        "endLabel": "Nach {days} Tagen",
+        "endTitle": "Automatisch weiter im Tarif Kostenlos",
+        "endBody": "0 €, ohne Abo.",
+        "anytimeLabel": "Jederzeit",
+        "anytimeTitle": "Daten exportieren oder Konto selbst löschen",
+        "anytimeBody": "Unter deiner Kontrolle.",
+        "trustLine": "Lesen, nicht überweisen. · Finanziert allein durch Abos – keine Werbung, keine Produktprovisionen, kein Datenverkauf."
       },
       "brand": {
         "aria": "Über Westara",
-        "headline": "Wissen, wo du <em>stehst.</em>",
-        "lead": "Vermögen und Haushaltsbuch an einem Ort.",
+        "headline": "Wenn deine Finanzen klar sind, wird der Kopf <em>frei.</em>",
+        "lead": "Wissen, wo du stehst – selbstbestimmt, privat und auf den Punkt. Dein Vermögen, dein Haushalt, dein Überblick.",
         "netWorth": "Nettovermögen",
         "sample": "Beispieldaten"
       },
       "signUp": {
         "sub": "Nur deine E-Mail. Kein Passwort nötig.",
-        "terms": "Wenn du ein Konto erstellst, akzeptierst du unsere <terms>AGB</terms>. Wie wir Daten verarbeiten, steht im <privacy>Datenschutz</privacy>.",
+        "familyNote": "Der kostenlose Test gilt für Solo. Den Tarif Familie kannst du später in der Abrechnung wählen.",
+        "terms": "Wenn du ein Konto erstellst, akzeptierst du unsere <terms>AGB</terms>. <privacyRow>Wie wir Daten verarbeiten, steht im <privacy>Datenschutz</privacy>.</privacyRow>",
         "inviteCode": "Einladungscode eingeben"
       },
       "inbox": {
         "title": "Schau in dein <em>Postfach.</em>",
-        "sent": "Wir haben dir einen Link geschickt. Ein Klick, und du bist drin.",
+        "sent": "Wir haben dir einen Link und einen Code geschickt. Nimm, was für dich einfacher ist.",
         "setPassword": "Danach kannst du ein neues Passwort festlegen.",
         "spam": "Nichts da? Schau im Spam-Ordner nach.",
         "openProvider": "{provider} öffnen",
         "changeEmail": "Andere E-Mail-Adresse",
         "resend": "Erneut senden",
-        "resendIn": "Erneut senden in {seconds} s"
+        "resendIn": "Erneut senden in {seconds} s",
+        "codeLabel": "Code aus der E-Mail",
+        "codeInvalid": "Der Code stimmt nicht oder ist abgelaufen. Nimm den aus der neuesten E-Mail.",
+        "codeBlocked": "Zu viele Versuche. Bitte nutze den Link in der E-Mail.",
+        "codeFailed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+        "codeContinue": "Weiter",
+        "codeChecking": "Code wird geprüft …",
+        "noPassword": "Du brauchst kein Passwort. Passkey oder Passwort kannst du später unter Sicherheit hinzufügen.",
+        "noPasswordNoPasskey": "Du brauchst kein Passwort. Wenn du magst, legst du später unter Sicherheit eins fest."
       },
       "login": {
         "title": "Willkommen <em>zurück.</em>",
         "linkInstead": "Link per E-Mail statt Passwort",
         "linkTitle": "Anmelden per <em>Link.</em>",
         "linkSub": "Wir schicken dir einen Link. Ein Klick, und du bist drin.",
-        "forgotTitle": "Passwort <em>vergessen?</em>",
-        "forgotSub": "Wir schicken dir einen Link. Danach kannst du ein neues Passwort festlegen.",
+        "forgotTitle": "Passwort <em>festlegen</em>",
+        "forgotSub": "Wir schicken dir einen Link. Danach kannst du dein Passwort festlegen.",
         "sendLink": "Link schicken",
         "usePassword": "Mit Passwort anmelden",
         "noEmailRecoveryHint": "Auf diesem Server ist kein E-Mail-Versand eingerichtet. Zum Zurücksetzen eines Passworts wende dich an den Server-Admin oder nutze die Passwort-Wiederherstellung.",
-        "adminCreatesAccounts": "Noch kein Konto? Konten auf diesem Server legt der Server-Admin an."
+        "adminCreatesAccounts": "Noch kein Konto? Konten auf diesem Server legt der Server-Admin an.",
+        "passkey": "Mit Passkey anmelden",
+        "passkeyFailed": "Wir konnten diesen Passkey nicht bestätigen. Versuche es noch einmal, oder melde dich per E-Mail an und lege in den Einstellungen einen neuen an.",
+        "passkeyUnchecked": "Wir können Passkeys gerade nicht prüfen. Bitte melde dich per E-Mail an.",
+        "passkeyHint": "Mit Gesicht, Fingerabdruck oder Geräte-PIN.",
+        "passkeyCancelled": "Kein Passkey benutzt. Du kannst dich weiter per E-Mail anmelden."
       },
       "confirm": {
         "newTitle": "Fast <em>geschafft.</em>",
         "newCta": "Konto öffnen",
         "invalidTitle": "Dieser Link gilt <em>nicht mehr.</em>",
         "newLink": "Neuen Link schicken"
+      },
+      "confirmEmail": {
+        "passwordMissing": "Bitte gib dein Passwort ein.",
+        "wrongPassword": "Das Passwort stimmt nicht. Bitte versuche es noch einmal.",
+        "confirmAndSignIn": "Bestätigen und anmelden",
+        "signupSub": "Gib das Passwort dieses Kontos ein. Es zeigt, dass das Konto dir gehört.",
+        "noPassword": "Ich kenne das Passwort nicht",
+        "noPasswordHint": "Dann entfernen wir das Passwort, und du meldest dich mit einem Code per E-Mail an.",
+        "changeTitle": "Bestätige deine <em>neue E-Mail.</em>",
+        "changeSub": "Danach meldest du dich mit dieser Adresse an. Auf deinen anderen Geräten ist eine neue Anmeldung nötig.",
+        "changePasswordSub": "Gib das Passwort deines Kontos ein. Es zeigt, dass das Konto dir gehört.",
+        "changeCta": "Diese Adresse verwenden",
+        "doneTitle": "Deine neue E-Mail <em>gilt jetzt.</em>",
+        "doneSub": "Ab jetzt meldest du dich mit dieser Adresse an.",
+        "invalidSub": "Er ist älter als 24 Stunden oder wurde schon benutzt. Unter Sicherheit kannst du die Änderung neu starten.",
+        "taken": "Diese Adresse gehört schon zu einem anderen Westara-Konto. Bitte wähle unter Sicherheit eine andere.",
+        "toSecurity": "Zu Sicherheit",
+        "signInFirstSub": "Melde dich zuerst mit deiner bisherigen E-Mail an. Danach bestätigst du hier die neue.",
+        "otherWay": "Anders anmelden"
+      },
+      "aiClient": {
+        "aria": "KI-Client-Verbindung",
+        "headline": "Dein KI-Client. <em>Nur lesend verbunden.</em>",
+        "lead": "Verbinde dein KI-Werkzeug per MCP mit deinen freigegebenen Westara-Daten.",
+        "step1Label": "Verbinden",
+        "step1Title": "Freigabe nur lesend (MCP)",
+        "step1Body": "Liest, was du freigibst – bewegt kein Geld, handelt nicht und ändert keine Buchungen.",
+        "step2Label": "Umfang",
+        "step2Title": "{days} Tage Solo gratis, danach Kostenlos",
+        "step2Body": "Ohne Karte. Im Tarif Kostenlos lesbar: Nettovermögen, Budget und Sparziele.",
+        "step3Label": "Jederzeit",
+        "step3Title": "Zugriff widerrufen oder Daten exportieren",
+        "step3Body": "Sitzungen beenden, Daten exportieren oder Konto selbst löschen."
+      },
+      "selfHosted": {
+        "aria": "Selbst gehostetes Westara",
+        "headline": "Westara auf <em>deinem Server.</em>",
+        "lead": "Dieselbe Open-Source-App (AGPL-3.0) – kein Abo auf dieser Installation.",
+        "step1Label": "Dein Server",
+        "step1Title": "Eigene Schlüssel, kein Abo",
+        "step1Body": "Marktdaten und Broker-Verbindung laufen über deine eigenen Schlüssel.",
+        "step2Label": "KI-Clients (MCP)",
+        "step2Title": "Kein eingebautes KI-Modell",
+        "step2Body": "Verbinde deinen eigenen KI-Client per MCP (nur lesend) mit dieser Installation.",
+        "step2BodyMcpOff": "Für KI-Hilfe kannst du deinen eigenen KI-Client über MCP verbinden (nur lesend), wenn der Betreiber den MCP-Connector einschaltet.",
+        "step3Label": "Jederzeit",
+        "step3Title": "Daten exportieren oder Konto selbst löschen",
+        "step3Body": "Fertiges Docker-Image und veröffentlichter Quellcode (AGPL-3.0)."
       }
     }
   }

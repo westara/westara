@@ -48,8 +48,8 @@ describe("budget subcategory catalogue", () => {
   it("keeps unique keys, parent glyphs, and the proposal shape", () => {
     const keys = BUDGET_SUBCATEGORIES.map((row) => row.key);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(BUDGET_SUBCATEGORIES).toHaveLength(94);
-    expect(budgetSubcategoryGroups()).toHaveLength(27);
+    expect(BUDGET_SUBCATEGORIES).toHaveLength(95);
+    expect(budgetSubcategoryGroups()).toHaveLength(28);
     expect(budgetSubcategoriesForParent("Transport")).toHaveLength(6);
     expect(budgetSubcategoryGroups()[0]?.parent).toBe("Rent");
     expect(budgetSubcategoryGroups().at(-1)?.parent).toBe("Refunds");
@@ -78,6 +78,39 @@ describe("budget subcategory catalogue", () => {
       "benefitsSick",
       "refundHealth",
     ]);
+  });
+
+  it("keeps Personal Care open and every medical sub protected", () => {
+    expect(
+      budgetSubcategoriesForParent("Personal Care").map((row) => [
+        row.key,
+        row.art9,
+      ]),
+    ).toEqual([
+      ["personalCareDrugstore", false],
+      ["personalCareGrooming", false],
+      ["personalCareWellness", false],
+    ]);
+    expect(
+      budgetSubcategoriesForParent("Health & Medical").every((row) => row.art9),
+    ).toBe(true);
+  });
+
+  it("still resolves the two keys that moved to Personal Care", () => {
+    for (const [older, current] of [
+      ["miscGrooming", "personalCareGrooming"],
+      ["groceriesDrugstore", "personalCareDrugstore"],
+    ] as const) {
+      expect(findBudgetSubcategory(older)?.key).toBe(current);
+      for (const locale of CAPTAIN_LOCALES) {
+        expect(opsSubcategoryLabel(older, locale)).toBe(
+          opsSubcategoryLabel(current, locale),
+        );
+      }
+    }
+    expect(opsSubcategoryLabel("miscGrooming", "de")).toBe(
+      "Friseur & Körperpflege",
+    );
   });
 
   it("stores only off, household opt-in, or all", () => {

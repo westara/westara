@@ -1,6 +1,7 @@
 import "server-only";
 
 import { policyMcpConnectorEnabled } from "@/lib/ops/platform-policy";
+import { withPlatformPolicy } from "@/lib/ops/platform-runtime-settings";
 
 /**
  * MCP connector feature flags.
@@ -29,10 +30,12 @@ export function parseMcpEnabled(raw: string | null | undefined): boolean {
  * True when the MCP connector is switched on for this deployment.
  *
  * Env hard-off wins over the Ops soft pause, so a bad deploy can always be
- * stopped without a database round trip.
+ * stopped without a database round trip. With the env on, this loads the
+ * pause first: a fresh server has not read it yet.
  */
-export function isMcpConnectorEnabled(): boolean {
-  return policyMcpConnectorEnabled();
+export async function isMcpConnectorEnabled(): Promise<boolean> {
+  if (!parseMcpEnabled(process.env.MCP_CONNECTOR_ENABLED)) return false;
+  return withPlatformPolicy(() => policyMcpConnectorEnabled());
 }
 
 /**

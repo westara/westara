@@ -1,15 +1,20 @@
+import { CalmOnboardingSkeleton } from "@/components/onboarding/calm-onboarding-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   ONBOARDING_ATMOSPHERE_CLASS,
   ONBOARDING_PANEL_CLASS,
 } from "@/lib/captain/theme/quiet-surface-shared";
+import { isPreferenceWizardEnabled } from "@/lib/onboarding/preference-wizard-shared";
 import { cn } from "@/lib/utils";
 
 /**
  * Sync leaf loading — never await i18n/DB (avoids parent blank + double flicker).
- * Mirrors Clean Light onboarding chrome shape for calm first paint.
+ * Mirrors Clean Light onboarding chrome shape for calm first paint. With the
+ * wizard parked, only the calm screens (Ops switch) stay on this route.
  */
 export default function OnboardingLoading() {
+  if (!isPreferenceWizardEnabled()) return <CalmOnboardingSkeleton />;
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-background">
       <div className={ONBOARDING_ATMOSPHERE_CLASS} aria-hidden />

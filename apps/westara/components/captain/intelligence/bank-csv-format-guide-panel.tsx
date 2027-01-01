@@ -25,20 +25,20 @@ export function BankCsvFormatGuidePanel({
   const [showGuide, setShowGuide] = useState(false);
 
   return (
-    <div className={cn("space-y-2", className)}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+    <div className={cn("space-y-2.5", className)}>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
         <button
           type="button"
           onClick={() => downloadSampleBankCsv()}
-          className="captain-type-meta captain-focus-ring captain-touch inline-flex items-center gap-1.5 rounded-sm font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+          className="captain-focus-ring captain-touch inline-flex items-center gap-2 rounded-sm text-sm font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
         >
-          <Download className="size-3.5" aria-hidden />
+          <Download className="size-4" aria-hidden />
           {sampleCsvLabel}
         </button>
         <button
           type="button"
           onClick={() => setShowGuide((v) => !v)}
-          className="captain-type-meta captain-focus-ring captain-touch rounded-sm font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+          className="captain-focus-ring captain-touch rounded-sm text-sm font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
           aria-expanded={showGuide}
         >
           {supportedFormatsLinkLabel}

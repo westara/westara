@@ -18,6 +18,7 @@ import { parseActualsSplitEnabled } from "@/lib/captain/budget/budget-split-shar
 import { actorHasPortemonnaieAccount } from "@/lib/captain/budget/portemonnaie-account";
 import { normalizeCaptainFocus } from "@/lib/captain/core/captain-focus-shared";
 import { resolveContractsModuleEnabled } from "@/lib/captain/core/contracts-preference-shared";
+import { resolveIlliquidModuleEnabled } from "@/lib/captain/core/illiquid-preference-shared";
 import { resolveIbkrConnectOfferedForShell } from "@/lib/captain/ibkr-connect/ibkr-connect-shell";
 import { getCaptainDisplayIdentity } from "@/lib/captain/profile";
 import { ensureCaptainProfileShellSafe } from "@/lib/captain/profile/ensure-captain-profile";
@@ -36,18 +37,17 @@ import { getEntitlementsForUser } from "@/lib/entitlements/resolve";
 import { getHouseholdChrome } from "@/lib/household/household-chrome";
 import { DEFAULT_CAPTAIN_LOCALE } from "@/lib/i18n/config";
 import { readCaptainLocaleFromRequestCookies } from "@/lib/i18n/locale-preference";
+import { opensOnboardingPage } from "@/lib/onboarding/calm-onboarding-switch";
 import { CAPTAIN_REQUEST_PATH_HEADER } from "@/lib/onboarding/captain-request-path-shared";
 import {
   ensureCaptainDay0Ready,
   getOnboardingStatus,
   unknownOnboardingStatus,
 } from "@/lib/onboarding/onboarding-service";
-import {
-  isPreferenceWizardEnabled,
-  resolveParkedCaptainEntry,
-} from "@/lib/onboarding/preference-wizard-shared";
+import { resolveParkedCaptainEntry } from "@/lib/onboarding/preference-wizard-shared";
 import { isOpsEnabled } from "@/lib/ops/ops-exposure-shared";
 import { isStaffUser } from "@/lib/ops/staff-roles";
+import { AiAutoInsightsProvider } from "@/providers/ai-auto-insights-provider";
 import { CaptainEntitlementsBridge } from "@/providers/captain-entitlements-bridge";
 import { CaptainRadarAccessProvider } from "@/providers/captain-radar-access";
 import { CaptainReportsAccessProvider } from "@/providers/captain-reports-access";
@@ -119,7 +119,7 @@ async function CaptainLayoutContent({
       })
     : null;
   if (onboarding?.requiresOnboarding) {
-    if (isPreferenceWizardEnabled()) {
+    if (await opensOnboardingPage()) {
       redirect("/onboarding");
     }
     if (userId) {
@@ -239,9 +239,8 @@ async function CaptainLayoutContent({
   return (
     <>
       <SplashShellMilestone />
-      {onboarding?.requiresOnboarding &&
-      !isPreferenceWizardEnabled() &&
-      userId ? (
+      {/* Reached only on the parked flow: the question page redirected above. */}
+      {onboarding?.requiresOnboarding && userId ? (
         <ParkedPreferenceFinish
           userId={userId}
           displayName={identity?.displayName ?? session?.user?.name ?? null}
@@ -250,44 +249,54 @@ async function CaptainLayoutContent({
       ) : null}
       <CaptainEntitlementsBridge entitlements={entitlements} />
       <CaptainRadarAccessProvider allowed={showRadarNav}>
-        <CaptainReportsAccessProvider allowed={reportsAllowed}>
-          <CaptainShell
-            userEmail={shellEmail}
-            userDisplayName={identity?.displayName}
-            baseCurrency={identity?.baseCurrency}
-            userId={userId ?? null}
-            initialSidebarCollapsed={initialSidebarCollapsed}
-            hasUserSession={Boolean(userId)}
-            onboardingCompletedAt={onboarding?.completedAt ?? null}
-            demoHousehold={demoHousehold}
-            captainFocus={shellSettings?.captainFocus ?? null}
-            illiquidEnabled={shellSettings?.illiquidEnabled ?? false}
-            contractsEnabled={resolveContractsModuleEnabled({
-              focus: normalizeCaptainFocus(shellSettings?.captainFocus),
-              entitled: entitlements
-                ? hasFeatureAccess(entitlements, "household_contracts")
-                : !isSaaS(),
-            })}
-            portemonnaieNavEnabled={portemonnaieNavEnabled}
-            actualsSplitEnabled={parseActualsSplitEnabled(
-              process.env.ACTUALS_SPLIT_ENABLED,
-            )}
-            hasOpsAccess={hasOpsAccess}
-            householdChrome={householdChrome}
-            ibkrConnectOffered={ibkrConnectOffered}
-          >
-            <WhatsNewReleaseHost release={whatsNewRelease} />
-            <BudgetPlatformOverridesHydrator
-              overrides={budgetPlatformOverrides}
+        <AiAutoInsightsProvider
+          autoInsightsOff={shellSettings?.aiAutoInsightsOff ?? false}
+        >
+          <CaptainReportsAccessProvider allowed={reportsAllowed}>
+            <CaptainShell
+              userEmail={shellEmail}
+              userDisplayName={identity?.displayName}
+              baseCurrency={identity?.baseCurrency}
+              userId={userId ?? null}
+              initialSidebarCollapsed={initialSidebarCollapsed}
+              hasUserSession={Boolean(userId)}
+              onboardingCompletedAt={onboarding?.completedAt ?? null}
+              demoHousehold={demoHousehold}
+              captainFocus={shellSettings?.captainFocus ?? null}
+              illiquidEnabled={resolveIlliquidModuleEnabled({
+                entitled: entitlements
+                  ? hasFeatureAccess(entitlements, "illiquid_assets")
+                  : false,
+                preference: shellSettings?.illiquidEnabled,
+              })}
+              contractsEnabled={resolveContractsModuleEnabled({
+                focus: normalizeCaptainFocus(shellSettings?.captainFocus),
+                entitled: entitlements
+                  ? hasFeatureAccess(entitlements, "household_contracts")
+                  : !isSaaS(),
+              })}
+              portemonnaieNavEnabled={portemonnaieNavEnabled}
+              actualsSplitEnabled={parseActualsSplitEnabled(
+                process.env.ACTUALS_SPLIT_ENABLED,
+              )}
+              hasOpsAccess={hasOpsAccess}
+              householdChrome={householdChrome}
+              ibkrConnectOffered={ibkrConnectOffered}
+              sovereign={!isSaaS()}
             >
-              <BudgetCustomCategoriesHydrator
-                categories={budgetCustomCategories}
+              <WhatsNewReleaseHost release={whatsNewRelease} />
+              <BudgetPlatformOverridesHydrator
+                overrides={budgetPlatformOverrides}
               >
-                <LoanObligationHost>{children}</LoanObligationHost>
-              </BudgetCustomCategoriesHydrator>
-            </BudgetPlatformOverridesHydrator>
-          </CaptainShell>
-        </CaptainReportsAccessProvider>
+                <BudgetCustomCategoriesHydrator
+                  categories={budgetCustomCategories}
+                >
+                  <LoanObligationHost>{children}</LoanObligationHost>
+                </BudgetCustomCategoriesHydrator>
+              </BudgetPlatformOverridesHydrator>
+            </CaptainShell>
+          </CaptainReportsAccessProvider>
+        </AiAutoInsightsProvider>
       </CaptainRadarAccessProvider>
     </>
   );

@@ -3,6 +3,7 @@ import "server-only";
 import { and, eq, isNull, like, ne, not, or, sql } from "drizzle-orm";
 
 import { taxDocumentForExport } from "@/lib/billing/tax-document-shared";
+import { revealBudgetEntryNotes } from "@/lib/captain/budget/budget-entry-notes-crypto";
 import { toExportedAuditRows } from "@/lib/captain/core/data-export-audit-shared";
 import { toExportedImportJob } from "@/lib/captain/core/data-export-import-job-shared";
 import {
@@ -92,12 +93,13 @@ import {
   householdBilling,
   householdEntitlementOverrides,
 } from "@/lib/db/entitlements-schema";
+import { captainPasskeys } from "@/lib/db/passkey-schema";
 import { tradingviewSignals } from "@/lib/db/tradingview-schema";
 import { captainTotp } from "@/lib/db/two-factor-schema";
 
 /** Full GDPR-style JSON dump for the signed-in captain. */
 export async function exportCaptainData(userId: string) {
-  const [payload, totpRows] = await Promise.all([
+  const [payload, totpRows, passkeyRows] = await Promise.all([
     withUserDb(userId, async (db) => {
       const [
         profileRows,
@@ -629,7 +631,7 @@ export async function exportCaptainData(userId: string) {
         transactions: transactionRows,
         closedPositionsLegacy: closedRows,
         dividendsLegacy: dividendRows,
-        budgetEntries: budgetRows,
+        budgetEntries: await revealBudgetEntryNotes(budgetRows),
         savingsGoals: savingsGoalRows,
         savingsGoalAccounts: savingsGoalLinksForExport(
           savingsGoalAccountRows,
@@ -747,10 +749,22 @@ export async function exportCaptainData(userId: string) {
         .where(eq(captainTotp.userId, userId))
         .limit(1),
     ),
+    // Label and dates only. The keys mean nothing outside this server.
+    withServiceDb((db) =>
+      db
+        .select({
+          name: captainPasskeys.name,
+          createdAt: captainPasskeys.createdAt,
+          lastUsedAt: captainPasskeys.lastUsedAt,
+        })
+        .from(captainPasskeys)
+        .where(eq(captainPasskeys.userId, userId)),
+    ),
   ]);
 
   return omitExportSecrets({
     ...payload,
     twoFactor: toExportedTwoFactor(totpRows[0] ?? null),
+    passkeys: passkeyRows,
   });
 }

@@ -7,7 +7,7 @@
  * slots (text must match), never a text-blind visible slot. Preview and
  * persist share this helper. The UI bank CSV path clamps the row
  * description to its headline (holder); it carries the full parsed text on
- * `slotMatchText`, used only for this window (never stored).
+ * `slotMatchText`. Of the duplicate checks only this window reads it.
  */
 
 import { extractBookingHeadline } from "@/lib/captain/budget/bank-booking-identity-shared";

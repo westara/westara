@@ -11,7 +11,6 @@
       "footerContact": "Contact",
       "footerSecurity": "Sécurité",
       "footerAria": "Pied de page",
-      "cookieSettings": "Paramètres des cookies",
       "footerPrivacy": "Confidentialité",
       "footerImprint": "Mentions légales",
       "footerTerms": "Conditions",
@@ -59,7 +58,7 @@
       "turnstileFailed": "Cela n’a pas fonctionné. Veuillez réessayer."
     },
     "login": {
-      "forgotPassword": "Mot de passe oublié ?",
+      "forgotPassword": "Oublié ou pas créé ?",
       "magicIntro": "Nous vous envoyons un lien de connexion. Un clic vous connecte, sans mot de passe.",
       "sendMagicLink": "Envoyer le lien de connexion",
       "forgotSent": "Nous avons envoyé un lien à {maskedEmail}. Un clic vous connecte, sans mot de passe. Vous pourrez ensuite définir un nouveau mot de passe.",
@@ -108,7 +107,15 @@
       "newHere": "Nouveau ici ?",
       "createAnAccount": "Créer un compte",
       "needAccount": "Besoin d’un compte ?",
-      "createOne": "En créer un"
+      "createOne": "En créer un",
+      "passkeyOffer": {
+        "text": "La prochaine fois, connectez-vous avec votre visage, votre empreinte ou le code de l’appareil.",
+        "action": "Ajouter une passkey",
+        "decline": "Non, ne plus demander",
+        "password": "ou définir un mot de passe",
+        "cancelled": "Aucune passkey n’a été ajoutée. Vous pouvez réessayer à tout moment.",
+        "anotherDevice": "Ajouter aussi une passkey pour cet appareil ?"
+      }
     },
     "marketing": {
       "brand": {
@@ -268,7 +275,6 @@
       "missingEmail": "Ce lien est incomplet. Ouvrez-le à nouveau depuis l’e-mail.",
       "missingEmailHint": "Pas de lien sous la main ? Revenez à la connexion, ou créez un compte si vous n’êtes pas encore inscrit",
       "goSignUp": "Créer un compte",
-      "confirmCta": "Confirmer l'e-mail",
       "steps": {
         "confirmLink": "Ouvrez le message envoyé à cette adresse",
         "signIn": "Connectez-vous à votre compte",
@@ -321,7 +327,7 @@
           },
           "2": {
             "title": "Vous choisissez ce que voit l’IA",
-            "description": "L’aide par chat est facultative ; les conseils intégrés fonctionnent sans elle. Vos données sont stockées dans l’UE. Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité."
+            "description": "L’aide par chat est facultative ; les conseils intégrés fonctionnent sans elle. Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité."
           }
         },
         "helpLink": "Comment nous protégeons vos données",
@@ -447,7 +453,7 @@
         },
         "privacy": {
           "q": "Qui peut voir mes données financières ?",
-          "a": "Nous ne vendons pas vos données. Nous n’utilisons pas vos données financières à des fins publicitaires, ni pour nous ni pour des tiers. Vous recevez nos actualités produit par e-mail uniquement si vous y consentez. Les autres foyers ne voient jamais vos chiffres. Les personnes invitées sur l’offre Famille ne voient que ce que vous partagez. Vos données sont stockées dans l’UE. Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité."
+          "a": "Nous ne vendons pas vos données. Nous n’utilisons pas vos données financières à des fins publicitaires, ni pour nous ni pour des tiers. Vous recevez nos actualités produit par e-mail uniquement si vous y consentez. Les autres foyers ne voient jamais vos chiffres. Les personnes invitées sur l’offre Famille ne voient que ce que vous partagez. Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité."
         },
         "proOrFamily": {
           "q": "Solo ou Famille — laquelle me convient ?",
@@ -483,7 +489,7 @@
       "trustLine": "Derrière votre connexion",
       "sovereignLine": "La même application complète chez vous — sans abonnement.",
       "sovereignBlockTitle": "Votre propre serveur",
-      "sovereignBlockBody": "Auto-hébergement depuis les sources (installation technique) ; image Docker prête à l’emploi et Start9 en préparation. La même application, sans barrière payante. Pas d’air-gap : les marques par défaut appellent encore Yahoo et CoinGecko quand le boîtier a du clearnet ; l’AIS en direct partage toujours les écritures brutes avec l’AISP. Les dons sont facultatifs. L’Aide a le chemin d’installation honnête.",
+      "sovereignBlockBody": "Auto-hébergement depuis les sources (installation technique). L’image Docker prête à l’emploi est disponible. La même application, sans barrière payante. Pas d’air-gap : les marques par défaut appellent encore Yahoo et CoinGecko quand le boîtier a du clearnet ; la connexion bancaire (AIS) n’est pas encore disponible de manière générale et partagerait les écritures brutes avec l’AISP. Les dons sont facultatifs. L’Aide a le chemin d’installation honnête.",
       "brokerLine": "eToro et import CSV de courtier",
       "comparisonTitle": "Comparer les offres",
       "comparisonIncluded": "Oui",
@@ -494,7 +500,7 @@
       "comparisonSolo": "Une personne",
       "comparisonMembers": "Jusqu’à {count} personnes",
       "comparisonAiMessages": "{count} / mois",
-      "footnote": "Les versions pour serveur personnel incluent toutes les fonctions ; les dons sont facultatifs. Les offres payantes se gèrent dans votre compte.",
+      "footnote": "Les versions pour votre propre serveur fonctionnent sans abonnement, avec des dons facultatifs. Les offres payantes se gèrent dans votre compte.",
       "plans": {
         "free": {
           "label": "Gratuit",
@@ -571,8 +577,8 @@
     },
     "grokPrivacy": {
       "title": "Ce qu’envoie Demander à Westara",
-      "summary": "L’aide par chat (IA) est incluse dans Solo et Famille, pas dans l’offre Gratuit. Vos données sont stockées dans l’UE. Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité.",
-      "dpaLine": "Vos données sont stockées dans l’UE. Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité.",
+      "summary": "L’aide par chat (IA) est incluse dans Solo et Famille, pas dans l’offre Gratuit. Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité.",
+      "dpaLine": "Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité.",
       "bullets": {
         "equities": "Demander à Westara s’appuie sur les chiffres déjà à l’écran — positions, dépenses, espèces par nom de compte. Westara n’intègre jamais de clés ni d’export du coffre dans le contenu d’une requête d’IA. Ce que vous saisissez ou collez vous-même est transmis tel quel au fournisseur d’IA. Les IBAN que nous reconnaissons sont retirés au préalable ; cela ne fonctionne pas dans tous les cas",
         "budget": "Le même filtre Moi / personne / Tous que sur vos pages d’argent. Rien n’est écrit dans vos livres sans Confirmer",
@@ -623,55 +629,122 @@
     },
     "stage": {
       "offer": {
-        "aria": "Ce que vous obtenez",
-        "headline": "{days} jours <em>gratuits.</em>",
-        "lead": "Sans données de paiement. S’arrête tout seul.",
-        "todayTitle": "Aujourd’hui",
-        "todayBody": "Solo est ouvert : patrimoine, budget du foyer, contrats et IA.",
-        "endTitle": "Après {days} jours",
-        "endBody": "Vous continuez automatiquement avec le tarif Gratuit : 0 €, sans abonnement.",
-        "anytimeTitle": "À tout moment",
-        "anytimeBody": "Exportez vos données ou supprimez votre compte."
+        "aria": "What you get with your account",
+        "headline": "Your wealth. <em>Under control.</em>",
+        "lead": "Your household’s accounts and portfolio in one number.",
+        "leadPhone": "Your household’s accounts and portfolio in one number.",
+        "todayLabel": "Today",
+        "todayTitle": "{days} days of Solo free",
+        "todayBody": "No card, no payment details.",
+        "endLabel": "After {days} days",
+        "endTitle": "Automatically on the Free plan",
+        "endBody": "€0, no subscription.",
+        "anytimeLabel": "Any time",
+        "anytimeTitle": "Export your data or delete your account yourself",
+        "anytimeBody": "Under your control.",
+        "trustLine": "Lire, ne pas transférer. · Financé uniquement par les abonnements – pas de publicité, pas de commissions sur des produits, aucune vente de vos données."
       },
       "brand": {
         "aria": "À propos de Westara",
-        "headline": "Savoir où <em>vous en êtes.</em>",
-        "lead": "Patrimoine et budget du foyer au même endroit.",
+        "headline": "Quand vos finances sont claires, l’esprit est <em>libre.</em>",
+        "lead": "Savoir où vous en êtes : sereinement, en privé et à l’essentiel. Votre patrimoine, votre foyer, votre clarté.",
         "netWorth": "Patrimoine net",
         "sample": "Données d’exemple"
       },
       "signUp": {
         "sub": "Juste votre e-mail. Sans mot de passe.",
-        "terms": "En créant un compte, vous acceptez nos <terms>conditions générales</terms>. Le traitement des données est expliqué dans la <privacy>politique de confidentialité</privacy>.",
+        "familyNote": "L’essai gratuit porte sur Solo. Vous pourrez choisir Famille plus tard dans la facturation.",
+        "terms": "En créant un compte, vous acceptez nos <terms>conditions générales</terms>. <privacyRow>Le traitement des données est expliqué dans la <privacy>politique de confidentialité</privacy>.</privacyRow>",
         "inviteCode": "Saisir un code d’invitation"
       },
       "inbox": {
         "title": "Consultez votre <em>boîte mail.</em>",
-        "sent": "Nous vous avons envoyé un lien. Un clic, et vous y êtes.",
+        "sent": "Nous vous avons envoyé un lien et un code. Utilisez le plus simple pour vous.",
         "setPassword": "Vous pourrez ensuite choisir un nouveau mot de passe.",
         "spam": "Rien reçu ? Regardez dans les spams.",
         "openProvider": "Ouvrir {provider}",
         "changeEmail": "Autre adresse e-mail",
         "resend": "Renvoyer",
-        "resendIn": "Renvoyer dans {seconds} s"
+        "resendIn": "Renvoyer dans {seconds} s",
+        "codeLabel": "Code reçu par e-mail",
+        "codeInvalid": "Ce code est incorrect ou a expiré. Utilisez celui du dernier e-mail.",
+        "codeBlocked": "Trop d’essais. Utilisez le lien dans l’e-mail.",
+        "codeFailed": "Cela n’a pas fonctionné. Veuillez réessayer.",
+        "codeContinue": "Continuer",
+        "codeChecking": "Vérification du code…",
+        "noPassword": "Vous n’avez pas besoin de mot de passe. Vous pourrez ajouter une passkey ou un mot de passe plus tard dans Sécurité.",
+        "noPasswordNoPasskey": "Vous n’avez pas besoin de mot de passe. Vous pourrez en ajouter un plus tard dans Sécurité."
       },
       "login": {
         "title": "Bon <em>retour.</em>",
         "linkInstead": "Recevoir un lien par e-mail",
         "linkTitle": "Se connecter par <em>lien.</em>",
         "linkSub": "Nous vous envoyons un lien. Un clic, et vous y êtes.",
-        "forgotTitle": "Mot de passe <em>oublié ?</em>",
-        "forgotSub": "Nous vous envoyons un lien. Vous pourrez ensuite choisir un nouveau mot de passe.",
+        "forgotTitle": "Définissez votre <em>mot de passe</em>",
+        "forgotSub": "Nous vous envoyons un lien. Vous pourrez ensuite choisir votre mot de passe.",
         "sendLink": "Envoyer le lien",
         "usePassword": "Se connecter par mot de passe",
         "noEmailRecoveryHint": "L’envoi d’e-mails n’est pas configuré sur ce serveur. Pour réinitialiser un mot de passe, contactez l’administrateur ou utilisez l’action de récupération.",
-        "adminCreatesAccounts": "Pas encore de compte ? L’administrateur du serveur crée les comptes sur ce serveur."
+        "adminCreatesAccounts": "Pas encore de compte ? L’administrateur du serveur crée les comptes sur ce serveur.",
+        "passkey": "Se connecter avec une passkey",
+        "passkeyFailed": "Nous n’avons pas pu confirmer cette passkey. Réessayez, ou connectez-vous avec votre e-mail et ajoutez-en une nouvelle dans les Paramètres.",
+        "passkeyUnchecked": "Nous ne pouvons pas vérifier les passkeys pour le moment. Connectez-vous avec votre e-mail.",
+        "passkeyHint": "Avec votre visage, votre empreinte ou le code de l’appareil.",
+        "passkeyCancelled": "Aucune passkey utilisée. Vous pouvez toujours vous connecter avec votre e-mail."
       },
       "confirm": {
         "newTitle": "Vous y êtes <em>presque.</em>",
         "newCta": "Ouvrir mon compte",
         "invalidTitle": "Ce lien <em>n’est plus valable.</em>",
         "newLink": "Envoyer un nouveau lien"
+      },
+      "confirmEmail": {
+        "passwordMissing": "Saisissez votre mot de passe.",
+        "wrongPassword": "Ce mot de passe n’est pas le bon. Veuillez réessayer.",
+        "confirmAndSignIn": "Confirmer et se connecter",
+        "signupSub": "Saisissez le mot de passe de ce compte. Il montre que le compte est à vous.",
+        "noPassword": "Je ne connais pas le mot de passe",
+        "noPasswordHint": "Le mot de passe est alors supprimé et vous vous connectez avec un code par e-mail.",
+        "changeTitle": "Confirmez votre <em>nouvel e-mail.</em>",
+        "changeSub": "Vous vous connecterez ensuite avec cette adresse. Vos autres appareils devront se reconnecter.",
+        "changePasswordSub": "Saisissez le mot de passe de votre compte. Il montre que le compte est à vous.",
+        "changeCta": "Utiliser cette adresse",
+        "doneTitle": "Votre nouvel e-mail <em>est actif.</em>",
+        "doneSub": "Connectez-vous désormais avec cette adresse.",
+        "invalidSub": "Il date de plus de 24 heures ou a déjà été utilisé. Vous pouvez relancer le changement dans Sécurité.",
+        "taken": "Cette adresse appartient déjà à un autre compte Westara. Choisissez-en une autre dans Sécurité.",
+        "toSecurity": "Aller à Sécurité",
+        "signInFirstSub": "Connectez-vous d’abord avec votre e-mail actuel. Vous confirmerez ensuite le nouveau ici.",
+        "otherWay": "Se connecter autrement"
+      },
+      "aiClient": {
+        "aria": "AI client connection",
+        "headline": "Your AI client. <em>Connected read-only.</em>",
+        "lead": "Connect your AI tool via MCP to the Westara data you grant.",
+        "step1Label": "Connect",
+        "step1Title": "Read-only access (MCP)",
+        "step1Body": "Reads what you grant – cannot move money, trade, or edit bookings.",
+        "step2Label": "Scope",
+        "step2Title": "{days} days of Solo free, then Free",
+        "step2Body": "No card. Readable on the Free plan: net worth, budget, and savings goals.",
+        "step3Label": "Any time",
+        "step3Title": "Revoke access or export your data",
+        "step3Body": "End signed-in sessions, export your data, or delete your account yourself."
+      },
+      "selfHosted": {
+        "aria": "Self-hosted Westara",
+        "headline": "Westara on <em>your own server.</em>",
+        "lead": "The same open-source app (AGPL-3.0) – no subscription on this install.",
+        "step1Label": "Your server",
+        "step1Title": "Your own keys, no subscription",
+        "step1Body": "Market data and broker connections run on your own keys.",
+        "step2Label": "AI clients (MCP)",
+        "step2Title": "No built-in AI",
+        "step2Body": "Connect your own AI client via MCP (read-only) to this install.",
+        "step2BodyMcpOff": "For AI help, you can connect your own AI client via MCP (read-only) if the operator turns on the MCP connector.",
+        "step3Label": "Any time",
+        "step3Title": "Export your data or delete your account yourself",
+        "step3Body": "Ready-to-run Docker image and published source code (AGPL-3.0)."
       }
     }
   }

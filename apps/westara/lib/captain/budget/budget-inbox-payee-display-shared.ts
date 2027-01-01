@@ -9,7 +9,11 @@ import {
 } from "@/lib/captain/budget/bank-booking-identity-shared";
 import { repairHandEnteredPayee } from "@/lib/captain/budget/budget-booking-edit-shared";
 import { cleanPayeeCore } from "@/lib/captain/budget/budget-rules-shared";
-import { cleanPayeeDisplayName } from "@/lib/captain/budget/derive-card-merchant-shared";
+import {
+  cleanPayeeDisplayName,
+  isLegalFormOnly,
+} from "@/lib/captain/budget/derive-card-merchant-shared";
+import { formatDateDayShortMonth } from "@/lib/captain/core/formatters";
 
 export type BudgetInboxPayeeDisplay = {
   title: string;
@@ -110,13 +114,21 @@ export function budgetInboxPayeeDisplay(
   const title = titleFor(extractBookingHeadline(core) || raw);
   if (!title) return { title: raw, memo: null };
   if (title === raw) return { title, memo: null };
-  return { title, memo: remainderAfterHeadline(raw, title) };
+  // The title drops "GmbH". What it dropped is not a booking detail.
+  const memo = remainderAfterHeadline(raw, title);
+  return { title, memo: memo && isLegalFormOnly(memo) ? null : memo };
 }
 
-/** Booking day as `23.10.` — month included in a single month and in the year. */
-export function formatBudgetInboxDayMeta(isoDate: string): string {
+/** Booking day as `23.10.` (EN `23 Oct`) — month included in a single month and in the year. */
+export function formatBudgetInboxDayMeta(
+  isoDate: string,
+  formatLocale: string,
+): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate.trim());
   if (!match) return "";
+  if (formatLocale.toLowerCase().startsWith("en")) {
+    return formatDateDayShortMonth(match[0], formatLocale);
+  }
   const day = String(Number(match[3]));
   return `${day}.${match[2]}.`;
 }

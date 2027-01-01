@@ -40,7 +40,7 @@ export function MobileListCard({
           }
         : {})}
       className={cn(
-        "fleet-command-panel rounded-xl border border-border/70 bg-card p-4 shadow-sm sm:p-3.5",
+        "fleet-command-panel rounded-xl border border-card-line/70 bg-card p-4 shadow-sm sm:p-3.5",
         "transition-[border-color,box-shadow,background-color] duration-200",
         interactive &&
           "captain-touch cursor-pointer hover:border-[var(--captain-gold)]/30 hover:bg-card active:scale-[0.99] motion-reduce:active:scale-100",

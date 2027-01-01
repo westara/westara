@@ -149,7 +149,12 @@ test.describe("household collaboration Phase 1b", () => {
         ).toBeVisible({ timeout: 15_000 });
 
         // Soft client navigations can abort full page loads — use resilient goto.
-        await gotoCaptain(partnerPage, "/budget/spend?year=2026&month=7");
+        // The page rewrites `search` in lower case; ask for that form, so the
+        // URL check does not race the rewrite.
+        await gotoCaptain(
+          partnerPage,
+          `/budget/spend?year=2026&month=7&search=${encodeURIComponent(payee.toLowerCase())}`,
+        );
         // Inbox clips trailing digit stamps from the row name; full payee stays on title.
         await expect(partnerPage.getByTitle(payee).first()).toBeVisible({
           timeout: 15_000,

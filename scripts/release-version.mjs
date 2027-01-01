@@ -8,7 +8,7 @@
  *   resolve  version this commit ships as (no "v"); empty + exit 1 if unknown.
  *            Logs "[release-version] <v> (source: ...)" to stderr.
  *   tagged   exit 0 when HEAD already carries a release tag
- * Scheme: patch runs 0-50, then x.y.50 -> x.(y+1).0. Floor is 1.1.0 (Start9
+ * Scheme: patch runs 0-150, then x.y.150 -> x.(y+1).0. Floor is 1.1.0 (Start9
  * already runs it), so v1.0.0 is never a base. Start9 package version: <resolve>:0.
  */
 import { execFileSync } from "node:child_process";
@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 const TAG_RE = /^v(\d+)\.(\d+)\.(\d+)$/;
 const VERSION_RE = /^\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+)?$/;
 const FLOOR = [1, 1, 0];
-export const MAX_PATCH = 50;
+export const MAX_PATCH = 150;
 
 /** @returns {number[] | null} [major, minor, patch] for a vX.Y.Z tag >= 1.1.0. */
 export function parseReleaseTag(tag) {

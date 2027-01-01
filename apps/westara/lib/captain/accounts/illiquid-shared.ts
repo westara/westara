@@ -73,12 +73,11 @@ export function illiquidFormAccountType<T extends string>(
   return accountType === "property" ? "home" : accountType;
 }
 
-/** I4 — home off; property / vehicle / valuable on. Insert of illiquid only. */
+/** I4: all illiquid types off by default. Insert of illiquid only. */
 export function illiquidIncludeInTotalDefault(
-  accountType: string | null | undefined,
+  _accountType: string | null | undefined,
 ): boolean {
-  if (accountType === "home") return false;
-  return isIlliquidAccountType(accountType);
+  return false;
 }
 
 /**
@@ -105,7 +104,7 @@ export function illiquidIncludeForFormPick(input: {
   current: boolean;
 }): boolean {
   if (!input.firstPick) return input.current;
-  return input.toPick !== "home" && input.toPick != null && input.toPick !== "";
+  return false;
 }
 
 /**
@@ -154,6 +153,20 @@ export function illiquidWriteBlocked(
     isIlliquidAccountType(accountType) &&
     !illiquidModuleAllowsContribution(illiquidEnabled)
   );
+}
+
+/** Effective illiquid type touched by an account PATCH (stored or next). */
+export function illiquidTypeForAccountPatch(input: {
+  storedAccountType: string | null | undefined;
+  patchAccountType?: string | null | undefined;
+}): string | null {
+  if (isIlliquidAccountType(input.patchAccountType)) {
+    return input.patchAccountType ?? null;
+  }
+  if (isIlliquidAccountType(input.storedAccountType)) {
+    return input.storedAccountType ?? null;
+  }
+  return null;
 }
 
 /**

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  filterCaptainMobileMoreGroups,
   filterCaptainMobileNav,
   filterCaptainNavGroups,
   normalizeCaptainFocus,
@@ -94,15 +93,14 @@ describe("captain-focus-shared", () => {
     ).toBe("netWorth");
   });
 
-  it("filters portfolio investment items for household focus but keeps overview + accounts", () => {
+  it("household focus keeps Haushalt, Konten and Berichte and drops every wealth view", () => {
     const groups = filterCaptainNavGroups(
       buildCaptainNavGroups(t),
       "household",
     );
     const command = groups.find((group) => group.id === "command");
-    // Übersicht's two dashboards stay in household focus (2026-12-20).
+    // No Vermögen dashboard in household focus; Sachwerte moves into household when on.
     expect(command?.items.map((item) => item.href)).toEqual([
-      "/bridge/wealth",
       "/bridge/household",
       "/accounts",
     ]);
@@ -110,17 +108,11 @@ describe("captain-focus-shared", () => {
       groups
         .find((group) => group.id === "household")
         ?.items.map((item) => item.href),
-    ).not.toContain("/accounts?view=illiquid");
+    ).toContain("/accounts?view=illiquid");
+    expect(groups.some((group) => group.id === "portfolio")).toBe(false);
     expect(
-      groups
-        .find((group) => group.id === "portfolio")
-        ?.items.map((item) => item.href),
-    ).toEqual(["/accounts?view=illiquid"]);
-    expect(
-      groups
-        .flatMap((group) => group.items)
-        .some((item) => item.href === "/reports"),
-    ).toBe(false);
+      groups.find((group) => group.id === "household")?.items.at(-1)?.href,
+    ).toBe("/reports");
     expect(groups.some((group) => group.id === "household")).toBe(true);
   });
 
@@ -153,7 +145,7 @@ describe("captain-focus-shared", () => {
   });
 
   it("drops the Haushalt dashboard from the phone menu in portfolio focus", () => {
-    const groups = filterCaptainMobileMoreGroups(
+    const groups = filterCaptainNavGroups(
       buildCaptainMobileMoreGroupsTranslated(t),
       "portfolio",
     );
@@ -165,7 +157,7 @@ describe("captain-focus-shared", () => {
   });
 
   it("keeps household destinations in mobile more for household focus", () => {
-    const groups = filterCaptainMobileMoreGroups(
+    const groups = filterCaptainNavGroups(
       buildCaptainMobileMoreGroupsTranslated(t),
       "household",
     );
@@ -174,28 +166,22 @@ describe("captain-focus-shared", () => {
     expect(household?.items.map((item) => item.href)).toContain(
       "/budget/spend",
     );
-    expect(household?.items.map((item) => item.href)).not.toContain(
+    expect(household?.items.map((item) => item.href)).toContain(
       "/accounts?view=illiquid",
     );
-    expect(
-      groups
-        .find((group) => group.id === "portfolio")
-        ?.items.map((item) => item.href),
-    ).toEqual(["/accounts?view=illiquid"]);
+    expect(groups.some((group) => group.id === "portfolio")).toBe(false);
     expect(
       groups
         .find((group) => group.id === "command")
         ?.items.map((item) => item.href),
-    ).toEqual(["/bridge/wealth", "/bridge/household", "/accounts"]);
+    ).toEqual(["/bridge/household", "/accounts"]);
     expect(
-      groups
-        .flatMap((group) => group.items)
-        .some((item) => item.href === "/reports"),
-    ).toBe(false);
+      groups.find((group) => group.id === "household")?.items.at(-1)?.href,
+    ).toBe("/reports");
   });
 
   it("hides household group in mobile more for portfolio focus", () => {
-    const groups = filterCaptainMobileMoreGroups(
+    const groups = filterCaptainNavGroups(
       buildCaptainMobileMoreGroupsTranslated(t),
       "portfolio",
     );

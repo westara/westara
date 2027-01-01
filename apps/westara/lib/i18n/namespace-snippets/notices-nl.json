@@ -54,14 +54,15 @@
       "title": "Bitcoinprijs is actueel",
       "sentence": "Het saldo komt van het volgadres en de prijs is de koers van vandaag."
     },
-    "etoro": {
-      "title": "eToro leest alleen",
-      "sentence": "De sleutel heeft leesrechten en Westara weigert schrijfrechten."
+    "trialEnding": {
+      "title": "Uw Solo-test eindigt op {date}",
+      "sentence": "Daarna gaat uw huishouden automatisch verder met Gratis.",
+      "link": "Bekijk abonnementen"
     },
     "family": {
       "title": "Familie deelt het overzicht",
       "sentence": "Tot zes eigen logins delen het ochtendoverzicht, en Solo blijft één persoon.",
-      "link": "Open de tarieven"
+      "link": "Bekijk abonnementen"
     },
     "file": {
       "title": "Bestand is gelezen",
@@ -75,7 +76,7 @@
     "uncategorizedBacklog": {
       "title": "Boekingen categoriseren",
       "sentence": "{count} uitgavenregels zijn nog Overig of zonder categorie.",
-      "link": "Controleren in uitgaven"
+      "link": "Boekingen bekijken"
     },
     "staleBookings": {
       "title": "Uitgaven vernieuwen",
@@ -86,6 +87,12 @@
       "title": "Nieuwe terugkerende tegenpartij",
       "sentence": "{payee} komt dit kwartaal meerdere keren voor.",
       "link": "Boekingen bekijken"
+    },
+    "namePrompt": {
+      "label": "Hoe mogen we u noemen?",
+      "save": "Opslaan",
+      "decline": "Niet meer vragen",
+      "failed": "Uw naam kon niet worden opgeslagen. Probeer het opnieuw."
     }
   }
 }

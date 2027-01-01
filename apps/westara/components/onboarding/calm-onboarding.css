@@ -1,0 +1,1144 @@
+/*
+ * Calm first screens in the brand's own colours: `calm-brand.tsx` writes the
+ * website palette (`--site-*`) on the body, as sign-up does. No hex value
+ * belongs in this file. Icons and tiles use the brand's category colours
+ * (`--captain-tile-*`), which have a value for day and for night.
+ *
+ * Unlayered on purpose: these rules have to win over Tailwind utilities.
+ */
+body:has(.calm) {
+  --background: var(--site-canvas);
+  --foreground: var(--site-ink);
+  --card: var(--site-card);
+  --card-foreground: var(--site-ink);
+  --popover: var(--site-card);
+  --popover-foreground: var(--site-ink);
+  --muted: var(--site-canvas-alt);
+  --muted-foreground: var(--site-ink-soft);
+  --accent: var(--site-canvas-alt);
+  --accent-foreground: var(--site-ink);
+  --border: var(--site-line);
+  --ring: var(--site-focus);
+  --captain-gold: var(--site-gold);
+  --captain-gold-dim: var(--site-gold-ink);
+  background: var(--site-canvas);
+}
+
+.calm {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  overflow-x: clip;
+  background: var(--site-canvas);
+  color: var(--site-ink);
+  padding: max(0.75rem, env(safe-area-inset-top, 0px))
+    max(1.25rem, env(safe-area-inset-right, 0px))
+    max(0.75rem, env(safe-area-inset-bottom, 0px))
+    max(1.25rem, env(safe-area-inset-left, 0px));
+}
+
+/* Warm light from above, the ground a shade deeper. */
+.calm::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      min(52rem, 120vw) 30rem at 50% 4rem,
+      color-mix(in srgb, var(--site-on-brand-emphasis) 17%, transparent),
+      transparent
+    ),
+    linear-gradient(transparent 55%, var(--site-canvas-alt));
+  pointer-events: none;
+}
+
+.calm__bar,
+.calm__main,
+.calm__foot {
+  position: relative;
+  z-index: 1;
+}
+
+.calm__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calm__bar .auth-conversion-chrome-name {
+  color: var(--foreground);
+}
+
+.calm__main {
+  display: flex;
+  width: 100%;
+  max-width: 42rem;
+  flex: 1;
+  flex-direction: column;
+  margin-inline: auto;
+  padding-top: clamp(1rem, 9dvh, 6rem);
+}
+
+.calm__main[data-wide] {
+  max-width: 60rem;
+  padding-top: clamp(0.5rem, 3dvh, 2rem);
+}
+
+/* Progress stays in the middle whether or not there is a way back. */
+.calm__top {
+  position: relative;
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.calm__back {
+  position: absolute;
+  left: 0;
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  transition: color var(--duration-captain-whisper) var(--ease-captain-calm);
+}
+
+.calm__back:hover {
+  color: var(--foreground);
+}
+
+.calm__progress {
+  display: flex;
+  width: 9rem;
+  gap: 0.375rem;
+}
+
+.calm__progress > span {
+  height: 0.1875rem;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--site-ink) 14%, transparent);
+}
+
+/* Each part fills from the left as its question opens. */
+.calm__progress > span::after {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--site-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 420ms var(--ease-captain-out);
+}
+
+.calm__progress > span[data-done]::after {
+  transform: none;
+}
+
+/* The screen fills the height, so Continue sits low. */
+.calm__main > [data-onboarding-step] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.calm__form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.calm__heading {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+.calm__heading h1 {
+  color: var(--site-ink);
+  font-family: var(--auth-font-display), "Auth Display Fallback", Georgia, serif;
+  font-optical-sizing: auto;
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  outline: none;
+  text-wrap: balance;
+}
+
+.calm__heading h1 em {
+  color: var(--site-emphasis);
+  font-style: italic;
+  font-weight: 450;
+}
+
+.calm__heading p {
+  margin-top: 0.625rem;
+  color: var(--site-ink-soft);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.calm__answers {
+  display: grid;
+  gap: 0.625rem;
+  align-content: start;
+  margin-top: 2rem;
+}
+
+/* One field takes the whole row, where answers stand side by side. */
+.calm__field {
+  display: grid;
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 25rem;
+  gap: 0.5rem;
+  margin-inline: auto;
+}
+
+.calm .auth-conversion-input {
+  height: var(--site-control-height);
+  padding-inline: 1rem;
+  border: 1px solid var(--site-outline);
+  border-radius: 0.75rem;
+  background: var(--site-card);
+  color: var(--site-ink);
+  /* 16px: iPhones zoom into smaller fields. */
+  font-size: 1rem;
+  text-align: center;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.calm .auth-conversion-input::placeholder {
+  color: var(--site-ink-soft);
+}
+
+.calm .auth-conversion-input:focus-visible {
+  border-color: var(--site-focus);
+  outline: 2px solid var(--site-focus);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* The person's disc, with the gold hairline of the brand. */
+.calm-avatar {
+  display: flex;
+  width: 6rem;
+  height: 6rem;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 50% 20%,
+    color-mix(in srgb, var(--site-champagne) 22%, var(--site-card)),
+    var(--site-card)
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--site-gold) 55%, transparent),
+    0 0 0 7px color-mix(in srgb, var(--site-gold) 9%, transparent);
+}
+
+.calm-avatar__face {
+  display: flex;
+  color: var(--site-emphasis);
+  font-family: var(--auth-font-display), "Auth Display Fallback", Georgia, serif;
+  font-size: 2.75rem;
+  font-weight: 500;
+  line-height: 1;
+  animation: calm-avatar-in 420ms var(--ease-captain-out);
+}
+
+@keyframes calm-avatar-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem) scale(0.9);
+  }
+}
+
+.calm__note {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.calm__error {
+  color: var(--destructive);
+}
+
+.calm__actions {
+  display: grid;
+  width: 100%;
+  max-width: 25rem;
+  gap: 0.5rem;
+  margin: auto auto 0;
+  padding-top: 1.5rem;
+}
+
+/* The button of the sign-up page. */
+.calm .onboarding-primary-cta {
+  height: auto;
+  min-height: var(--site-control-height);
+  padding: 0.25rem 1.5rem;
+  border-color: var(--site-action-line);
+  background: var(--site-action);
+  color: var(--site-action-ink);
+  font-size: 0.9375rem;
+  font-weight: var(--site-action-weight);
+}
+
+.calm .onboarding-primary-cta:hover:not(:disabled) {
+  background: var(--site-action-hover);
+}
+
+.calm .onboarding-primary-cta:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.calm .onboarding-primary-cta:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+  pointer-events: auto;
+}
+
+.calm .onboarding-primary-cta:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 3px;
+}
+
+.calm__quiet {
+  min-height: 2.75rem;
+  justify-self: center;
+  padding-inline: 0.5rem;
+  border-radius: 0.375rem;
+  color: var(--site-ink-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color var(--duration-captain-whisper) var(--ease-captain-calm);
+}
+
+.calm__quiet:hover:not(:disabled) {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.calm__quiet:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 2px;
+}
+
+.calm__quiet:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+@media (min-width: 600px) {
+  .calm .onboarding-primary-cta {
+    font-size: 0.90625rem;
+  }
+
+  .calm__quiet {
+    min-height: 2rem;
+  }
+}
+
+/* Tablets keep 16px: they zoom into smaller fields as phones do. */
+@media (min-width: 600px) and (pointer: fine) {
+  .calm .auth-conversion-input {
+    font-size: 0.90625rem;
+  }
+}
+
+.calm__foot {
+  display: flex;
+  justify-content: center;
+  padding-top: 1.25rem;
+}
+
+.calm .calm__language {
+  width: auto;
+}
+
+.calm .calm__language button {
+  width: auto;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted-foreground);
+}
+
+.calm .calm__language button:hover {
+  color: var(--foreground);
+}
+
+/* —— One answer ———————————————————————————————————————————————————————— */
+
+.calm-choice {
+  --tint: var(--site-ink-soft);
+  --edge-light: 0 0 transparent;
+  position: relative;
+  display: flex;
+  min-height: 4.5rem;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--site-line);
+  border-radius: 0.75rem;
+  background: var(--site-card);
+  box-shadow:
+    var(--edge-light),
+    0 18px 40px -28px color-mix(in srgb, var(--site-brand-deep) 45%, transparent);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color var(--duration-captain-whisper) var(--ease-captain-calm),
+    background-color var(--duration-captain-whisper) var(--ease-captain-calm),
+    box-shadow var(--duration-captain-whisper) var(--ease-captain-calm),
+    transform var(--duration-captain-whisper) var(--ease-captain-out);
+}
+
+/* By night a card shows its upper edge. */
+html.dark .calm-choice {
+  --edge-light: inset 0 1px 0 color-mix(in srgb, var(--site-ink) 8%, transparent);
+}
+
+.calm-choice:has(:is([value="unified"], [value="import"])) {
+  --tint: var(--captain-tile-daily);
+}
+
+.calm-choice:has(:is([value="household"], [value="account"])) {
+  --tint: var(--captain-tile-food);
+}
+
+.calm-choice:has(:is([value="portfolio"], [value="openBanking"])) {
+  --tint: var(--captain-tile-leisure);
+}
+
+.calm-choice:has([value="builtin"]) {
+  --tint: var(--site-champagne);
+}
+
+.calm-choice:has([value="mcp"]) {
+  --tint: var(--captain-tile-daily);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .calm-choice:hover {
+    border-color: color-mix(in srgb, var(--site-ink) 28%, transparent);
+    box-shadow:
+      var(--edge-light),
+      0 22px 44px -24px
+        color-mix(in srgb, var(--site-brand-deep) 60%, transparent);
+    transform: translateY(-3px);
+  }
+}
+
+.calm-choice:active {
+  transform: scale(0.985);
+}
+
+.calm-choice:has(input:checked) {
+  border-color: var(--site-gold-ink);
+  background: color-mix(in srgb, var(--site-champagne) 9%, var(--site-card));
+  box-shadow:
+    var(--edge-light),
+    0 22px 44px -24px color-mix(in srgb, var(--site-brand-deep) 60%, transparent);
+}
+
+.calm-choice:has(input:focus-visible) {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 3px;
+}
+
+/* The tick on the chosen card. */
+.calm-choice__tick {
+  display: flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  border-radius: 999px;
+  background: var(--site-cta);
+  color: var(--site-cta-ink);
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 160ms var(--ease-captain-out),
+    transform 240ms var(--ease-captain-out);
+}
+
+.calm-choice__tick > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.calm-choice__badge {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5625rem;
+  border: 1px solid color-mix(in srgb, var(--site-gold-ink) 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--site-champagne) 14%, transparent);
+  color: var(--site-gold-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.calm-choice--disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.calm-choice--disabled:hover,
+.calm-choice--disabled:active {
+  border-color: var(--site-line);
+  box-shadow:
+    var(--edge-light),
+    0 18px 40px -28px color-mix(in srgb, var(--site-brand-deep) 45%, transparent);
+  transform: none;
+}
+
+.calm-choice__badge--muted {
+  border-color: var(--site-line);
+  background: color-mix(in srgb, var(--site-ink) 7%, transparent);
+  color: var(--site-ink-soft);
+}
+
+.calm-choice:has(input:checked) .calm-choice__badge {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.calm-choice:has(input:checked) .calm-choice__tick {
+  opacity: 1;
+  transform: none;
+}
+
+.calm-choice__mark {
+  display: flex;
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.875rem;
+  background: var(--tint);
+  color: var(--site-canvas);
+  box-shadow: 0 8px 18px -10px rgb(0 0 0 / 0.45);
+}
+
+.calm-choice:has([value="builtin"]) .calm-choice__mark {
+  color: var(--site-on-champagne);
+}
+
+.calm-choice__mark > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* A logo keeps its own colours, chosen or not. */
+.calm-choice:has([data-assistant]) .calm-choice__mark,
+.calm-choice:has([data-assistant]):has(input:checked) .calm-choice__mark {
+  background: transparent;
+  color: var(--foreground);
+}
+
+.calm-choice__mark > svg[data-assistant] {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.calm-choice__text {
+  display: grid;
+  min-width: 0;
+  gap: 0.125rem;
+}
+
+.calm-choice__title {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.calm-choice__hint {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (min-width: 640px) {
+  /*
+   * Puts the questions in the middle between the top and the foot of the page.
+   * One fixed start for all of them, so nothing jumps from screen to screen.
+   */
+  .calm__main:not([data-wide]) {
+    padding-top: clamp(0.5rem, calc(50dvh - 24rem), 12rem);
+  }
+
+  .calm__heading h1 {
+    font-size: 2.5rem;
+  }
+
+  .calm__heading p {
+    font-size: 1.0625rem;
+  }
+
+  .calm__answers {
+    margin-top: clamp(2rem, 11dvh, 6.5rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(11.25rem, auto);
+  }
+
+  /* Two choices sit centered at a balanced card width; one choice centers alone. */
+  .calm__answers:has(> .calm-choice:nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 15.5rem));
+    justify-content: center;
+  }
+
+  .calm__answers:has(> .calm-choice:only-child) {
+    grid-template-columns: minmax(0, 17rem);
+    justify-content: center;
+  }
+
+  .calm-choice {
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem 1rem 1.25rem;
+    text-align: center;
+  }
+
+  /* Keep sibling icons on the same horizontal line when one card shows a badge. */
+  .calm__answers:has(.calm-choice__badge) .calm-choice {
+    padding-top: 2.5rem;
+  }
+
+  .calm-choice__badge {
+    top: 0.75rem;
+    right: auto;
+    left: 0.75rem;
+  }
+
+  .calm-choice--disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.calm-choice--disabled:hover,
+.calm-choice--disabled:active {
+  border-color: var(--site-line);
+  box-shadow:
+    var(--edge-light),
+    0 18px 40px -28px color-mix(in srgb, var(--site-brand-deep) 45%, transparent);
+  transform: none;
+}
+
+.calm-choice__badge--muted {
+  border-color: var(--site-line);
+  background: color-mix(in srgb, var(--site-ink) 7%, transparent);
+  color: var(--site-ink-soft);
+}
+
+.calm-choice:has(input:checked) .calm-choice__badge {
+    opacity: 1;
+  }
+
+  .calm-choice__mark {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+  }
+
+  .calm-choice__mark > svg {
+    width: 1.625rem;
+    height: 1.625rem;
+  }
+
+  .calm-choice__tick {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+
+  /* Icons and titles line up across the row, however long a hint is. */
+  .calm-choice:has(.calm-choice__hint) {
+    justify-content: flex-start;
+  }
+
+  .calm-choice__title,
+  .calm-choice__hint {
+    text-wrap: balance;
+  }
+}
+
+/*
+ * The button sits low on the page, at the same height for every question, with
+ * clear space above it. On a tall window it stops following the lower edge.
+ */
+@media (min-width: 640px) and (min-height: 1000px) {
+  .calm__main:not([data-wide]) > [data-onboarding-step] {
+    max-height: 46rem;
+  }
+}
+
+/* —— Entrance: question, then its answers, one after the other —————————— */
+
+.calm [data-onboarding-step] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .calm__heading,
+  .calm-choice,
+  .calm__field {
+    animation: calm-rise var(--duration-captain-enter, 320ms)
+      var(--ease-captain-out) backwards;
+  }
+
+  .calm__field,
+  .calm-choice:nth-child(1) {
+    animation-delay: 60ms;
+  }
+
+  .calm-choice:nth-child(2) {
+    animation-delay: 108ms;
+  }
+
+  .calm-choice:nth-child(3) {
+    animation-delay: 156ms;
+  }
+}
+
+@keyframes calm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* —— Where the money comes from ————————————————————————————————————————— */
+
+/*
+ * One scene with real depth: the tiles ride on a tilted wheel, pass behind the
+ * crane and in front of it, and turn back towards the reader at every moment.
+ * Wheel and tile must keep the same duration, delay and curve for that.
+ */
+.calm-sources {
+  --unit: 0.66;
+  --tilt: 72deg;
+  --turn: cubic-bezier(0.33, 1, 0.68, 1);
+  position: relative;
+  /* Tiles pass in front of the cards, never behind them. */
+  z-index: 1;
+  width: 100%;
+  height: calc(168px * var(--unit));
+  margin-top: 0.75rem;
+  perspective: calc(900px * var(--unit));
+  pointer-events: none;
+}
+
+.calm-sources__scene,
+.calm-sources__orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.calm-sources__orbit {
+  top: 0;
+  left: 0;
+  transform: rotateX(var(--tilt)) rotateZ(0deg);
+  animation: calm-orbit 3s var(--turn) backwards;
+  /* The one in front starts first, so they never bunch up. */
+  animation-delay: calc(300ms + (7 - var(--order)) * 35ms);
+}
+
+.calm-sources__tile {
+  --edge: calc(46px * var(--unit));
+  position: absolute;
+  top: calc(var(--edge) / -2);
+  left: calc(var(--edge) / -2);
+  width: var(--edge);
+  height: var(--edge);
+  transform: translate(
+      calc(var(--x) * 1px * var(--unit)),
+      calc(var(--y) * 1px * var(--unit))
+    )
+    rotateZ(0deg) rotateX(calc(-1 * var(--tilt)));
+  animation: calm-tile 3s var(--turn) backwards;
+  animation-delay: inherit;
+}
+
+.calm-sources__face {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 28%;
+  box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.5);
+  /* Ivory by day, cacao night on the lighter tiles by night. */
+  color: var(--site-canvas);
+  transition:
+    transform 260ms var(--ease-captain-out),
+    opacity 260ms var(--ease-captain-out);
+  animation: calm-face 700ms var(--ease-captain-out) backwards;
+  animation-delay: calc(300ms + (7 - var(--order)) * 35ms);
+}
+
+.calm-sources__face > svg {
+  width: 52%;
+  height: 52%;
+}
+
+.calm-sources__ring,
+.calm-sources__glow,
+.calm-sources__crane {
+  position: absolute;
+  top: calc(var(--box) / -2);
+  left: calc(var(--box) / -2);
+  width: var(--box);
+  height: var(--box);
+}
+
+.calm-sources__ring {
+  --box: calc(132px * var(--unit));
+}
+
+.calm-sources__ring circle {
+  fill: none;
+  stroke-width: 7;
+  animation: calm-ring-in 600ms var(--ease-captain-out) backwards;
+  animation-delay: calc(2100ms + var(--order) * 130ms);
+}
+
+/* The light when the ring is whole. */
+.calm-sources__glow {
+  --box: calc(260px * var(--unit));
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--site-on-brand-emphasis) 34%, transparent),
+    transparent
+  );
+  animation: calm-glow 1400ms var(--ease-captain-out) 3400ms backwards;
+}
+
+.calm-sources__crane {
+  --box: calc(96px * var(--unit));
+  animation: calm-crane-in 1300ms var(--ease-captain-out) backwards;
+}
+
+.calm-sources__crane > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.calm-sources__body {
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    41.8% 53.3%,
+    54.7% 45.7%,
+    88.3% 27.3%,
+    70.3% 60.2%,
+    41.8% 54.1%,
+    41.8% 53.3%
+  );
+}
+
+.calm-sources__wing {
+  clip-path: polygon(
+    41.8% 53.3%,
+    54.7% 45.7%,
+    88.3% 27.3%,
+    70.3% 60.2%,
+    41.8% 54.1%
+  );
+  transform-origin: 42.2% 53.7%;
+  animation:
+    calm-wing 420ms var(--ease-captain-calm) 3,
+    calm-wing 420ms var(--ease-captain-calm) 3500ms 2;
+}
+
+@keyframes calm-orbit {
+  from {
+    transform: rotateX(var(--tilt)) rotateZ(-430deg);
+  }
+}
+
+@keyframes calm-tile {
+  from {
+    transform: translate(
+        calc(var(--x) * 1.35px * var(--unit)),
+        calc(var(--y) * 1.35px * var(--unit))
+      )
+      rotateZ(430deg) rotateX(calc(-1 * var(--tilt)));
+  }
+}
+
+@keyframes calm-face {
+  from {
+    opacity: 0;
+    transform: rotate(-24deg) scale(0.6);
+  }
+}
+
+@keyframes calm-ring-in {
+  from {
+    opacity: 0;
+    stroke-dasharray: 0 100;
+  }
+}
+
+@keyframes calm-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  45% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* It looks to the left, so it comes from the right. */
+@keyframes calm-crane-in {
+  from {
+    opacity: 0;
+    transform: translate(calc(250px * var(--unit)), calc(-46px * var(--unit)))
+      rotate(-10deg) scale(0.6);
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes calm-wing {
+  50% {
+    transform: rotate(-24deg) scaleY(0.82);
+  }
+}
+
+/* —— The picture answers the cards: what belongs to a choice steps forward —— */
+
+.calm__main:has(input[value="import"]:checked)
+  .calm-sources__face:not([data-answers~="import"]),
+.calm__main:has(input[value="account"]:checked)
+  .calm-sources__face:not([data-answers~="account"]) {
+  opacity: 0.26;
+  transform: scale(0.84);
+}
+
+.calm__main:has(input[value="import"]:checked)
+  .calm-sources__face[data-answers~="import"],
+.calm__main:has(input[value="account"]:checked)
+  .calm-sources__face[data-answers~="account"] {
+  transform: scale(1.2);
+}
+
+/* "See a sample": once around, to look at everything. */
+@media (prefers-reduced-motion: no-preference) {
+  .calm-sources :is(.calm-sources__orbit, .calm-sources__tile) {
+    transition: transform 1600ms var(--turn);
+  }
+
+  .calm__main:has(input[value="sample"]:checked) .calm-sources__orbit {
+    transform: rotateX(var(--tilt)) rotateZ(360deg);
+  }
+
+  .calm__main:has(input[value="sample"]:checked) .calm-sources__tile {
+    transform: translate(
+        calc(var(--x) * 1px * var(--unit)),
+        calc(var(--y) * 1px * var(--unit))
+      )
+      rotateZ(-360deg) rotateX(calc(-1 * var(--tilt)));
+  }
+}
+
+/* Phone: a disabled card's badge (Open Banking "coming soon") sits in normal
+   flow under the text, so it never covers the title. Desktop is unchanged. */
+@media (max-width: 639px) {
+  .calm-choice--disabled:has(> .calm-choice__badge) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "mark text"
+      "mark badge";
+    align-items: center;
+  }
+
+  .calm-choice--disabled:has(> .calm-choice__badge) > .calm-choice__mark {
+    grid-area: mark;
+  }
+
+  .calm-choice--disabled:has(> .calm-choice__badge) > .calm-choice__text {
+    grid-area: text;
+  }
+
+  .calm-choice--disabled > .calm-choice__badge {
+    position: static;
+    grid-area: badge;
+    justify-self: start;
+    margin-top: 0.375rem;
+  }
+}
+
+/* On a phone the picture takes the free space above the question. */
+@media (max-width: 639px) {
+  .calm__main:has(.calm-sources) {
+    padding-top: 1rem;
+  }
+}
+
+/* A small phone: question, three answers and the button without scrolling. */
+@media (max-width: 639px) and (max-height: 759px) {
+  .calm__main:not([data-wide]) {
+    padding-top: 0;
+  }
+
+  .calm__heading {
+    margin-top: 0;
+  }
+
+  .calm__heading h1 {
+    font-size: 1.625rem;
+  }
+
+  .calm__answers {
+    margin-top: 1.25rem;
+  }
+
+  .calm__actions {
+    padding-top: 1rem;
+  }
+
+  .calm__foot {
+    padding-top: 0;
+  }
+}
+
+.calm-sources + .calm__answers {
+  margin-top: 1rem;
+}
+
+@media (min-width: 640px) {
+  .calm-sources {
+    --unit: 0.84;
+    margin-top: 1.25rem;
+  }
+
+  .calm-sources + .calm__answers {
+    margin-top: 1.25rem;
+    grid-auto-rows: minmax(10.5rem, auto);
+  }
+}
+
+@media (min-width: 640px) and (min-height: 860px) {
+  .calm-sources {
+    --unit: 1;
+    margin-top: 1.5rem;
+  }
+
+  .calm-sources + .calm__answers {
+    margin-top: 1.5rem;
+  }
+}
+
+/* The answers and the button matter more than the picture on a short screen. */
+@media (max-height: 759px), (max-width: 639px) and (max-height: 839px) {
+  .calm-sources {
+    display: none;
+  }
+
+  .calm-sources + .calm__answers {
+    margin-top: clamp(1.25rem, 5dvh, 2rem);
+  }
+}
+
+/* —— Sample overview ———————————————————————————————————————————————————— */
+
+/* Its own layer, so no figure shows through the bar below. */
+.calm__sample {
+  isolation: isolate;
+  margin-top: 1.5rem;
+}
+
+/* The page header above it already sets the distance. */
+.calm__sample--embedded {
+  margin-top: 0;
+}
+
+.calm__sample-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calm-choice,
+  .calm-choice__tick,
+  .calm__back,
+  .calm__quiet,
+  .calm__progress > span::after {
+    transition: none;
+  }
+
+  .calm-choice:is(:hover, :active) {
+    transform: none;
+  }
+
+  .calm-avatar__face,
+  .calm-sources *,
+  .calm-sources__ring circle {
+    animation: none;
+  }
+
+  .calm-sources__face {
+    transition: opacity 260ms linear;
+  }
+}

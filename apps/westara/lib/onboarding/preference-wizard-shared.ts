@@ -22,6 +22,10 @@ export const PREFERENCE_WIZARD_ENABLED = false;
 /** Survives the Einrichten query strip so the focus line stays after refresh. */
 export const PARKED_FOCUS_HINT_STORAGE_KEY = "westara.activation-focus-hint";
 
+/** Fired when parked first-run stamps baseCurrency & timezone so UI settles cleanly. */
+export const PARKED_PREFERENCE_SETTLED_EVENT =
+  "westara:parked-preference-settled";
+
 /** Same destination as `ONBOARDING_HANDOFF_PATH`. Kept here so proxy stays light. */
 export const PARKED_CAPTAIN_ENTRY = "/bridge?setup=1&from=onboarding";
 
@@ -64,15 +68,63 @@ export function isParkedOnboardingHandoff(
   return params.get("setup") === "1" && params.get("from") === "onboarding";
 }
 
+/** Build `/bridge/<dashboard>?setup=1&from=onboarding` preserving existing query params. */
+export function buildParkedDashboardEntry(
+  dashboardPath: string,
+  currentSearch = "",
+): string {
+  const cleanSearch = currentSearch.startsWith("?")
+    ? currentSearch.slice(1)
+    : currentSearch;
+  const params = new URLSearchParams(cleanSearch);
+  params.set("setup", "1");
+  params.set("from", "onboarding");
+  return `${dashboardPath}?${params.toString()}`;
+}
+
+/** Drop `from=onboarding` in place while keeping `?setup=1`, other params, and hash. */
+export function stripOnboardingFromQuery(
+  pathname: string,
+  search: string,
+  hash = "",
+): string {
+  const cleanSearch = search.startsWith("?") ? search.slice(1) : search;
+  const params = new URLSearchParams(cleanSearch);
+  params.delete("from");
+  const nextSearch = params.toString();
+  return `${pathname}${nextSearch ? `?${nextSearch}` : ""}${hash}`;
+}
+
 /**
  * Where an incomplete captain goes while the wizard is parked.
  * `null` means stay (already on Einrichten, or the path header is missing
  * and the browser finish will move them).
+ *
+ * When `dashboardPath` (e.g. `/bridge/wealth`) is provided, resolves directly
+ * to that dashboard with `setup=1&from=onboarding` in one redirect hop,
+ * preserving existing query parameters.
  */
 export function resolveParkedCaptainEntry(
   requestPath: string | null | undefined,
+  dashboardPath?: string,
 ): string | null {
   if (!requestPath) return null;
+  if (dashboardPath) {
+    const hash = requestPath.indexOf("#");
+    const withoutHash = hash >= 0 ? requestPath.slice(0, hash) : requestPath;
+    const q = withoutHash.indexOf("?");
+    const path = q >= 0 ? withoutHash.slice(0, q) : withoutHash;
+    const search = q >= 0 ? withoutHash.slice(q + 1) : "";
+    const params = new URLSearchParams(search);
+    if (
+      path === dashboardPath &&
+      params.get("setup") === "1" &&
+      params.get("from") === "onboarding"
+    ) {
+      return null;
+    }
+    return buildParkedDashboardEntry(dashboardPath, search);
+  }
   if (isParkedOnboardingHandoff(requestPath)) return null;
   return PARKED_CAPTAIN_ENTRY;
 }

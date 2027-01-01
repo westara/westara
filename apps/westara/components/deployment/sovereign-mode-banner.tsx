@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 
+import { Button } from "@/components/ui/button";
 import { useDeployment } from "@/hooks/use-deployment";
 import { SOVEREIGN_BANNER_DISMISSED_KEY } from "@/lib/onboarding/setup-shared";
 
@@ -41,41 +42,40 @@ export function SovereignModeBanner() {
 
   return (
     <div
-      className="border-b border-amber-600/25 bg-amber-500/8 px-4 py-2 text-sm text-amber-950 dark:border-amber-500/20 dark:bg-amber-500/8 dark:text-amber-100/90"
+      className="flex items-center gap-2 border-b border-border/60 px-4 py-1 text-sm text-muted-foreground"
       role="status"
+      data-captain-toast-banner=""
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1">
-        <Shield
-          className="size-4 shrink-0 text-amber-700 dark:text-amber-400"
-          aria-hidden
-        />
-        <span className="flex-1">
-          <strong className="font-medium text-amber-950 dark:text-amber-50">
-            {t("title")}
-          </strong>
-          {" — "}
-          {t("body")}
-        </span>
+      <Shield className="size-4 shrink-0" aria-hidden />
+      <p className="min-w-0 flex-1">
+        <span className="font-medium text-foreground">{t("title")}</span>
+        {" · "}
+        {t("body")}
         {runtime.donationsEnabled ? (
-          <Link
-            href="/settings/support"
-            className="text-amber-900 underline-offset-2 hover:text-amber-950 hover:underline dark:text-amber-300 dark:hover:text-amber-200"
-          >
-            {t("supportLink")}
-          </Link>
+          <>
+            {" "}
+            <Link
+              href="/settings/support"
+              className="text-foreground underline underline-offset-2"
+            >
+              {t("supportLink")}
+            </Link>
+          </>
         ) : null}
-        <button
-          type="button"
-          className="captain-touch rounded-md p-1 text-amber-800/80 hover:text-amber-950 dark:text-amber-300/80 dark:hover:text-amber-100"
-          aria-label={t("dismissAria")}
-          onClick={() => {
-            window.localStorage.setItem(SOVEREIGN_BANNER_DISMISSED_KEY, "1");
-            window.dispatchEvent(new Event(SOVEREIGN_BANNER_CHANGE));
-          }}
-        >
-          <X className="size-4" />
-        </button>
-      </div>
+      </p>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="captain-touch shrink-0"
+        aria-label={t("dismissAria")}
+        onClick={() => {
+          window.localStorage.setItem(SOVEREIGN_BANNER_DISMISSED_KEY, "1");
+          window.dispatchEvent(new Event(SOVEREIGN_BANNER_CHANGE));
+        }}
+      >
+        <X className="size-4" aria-hidden />
+      </Button>
     </div>
   );
 }

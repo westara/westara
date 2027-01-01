@@ -1,10 +1,16 @@
 "use client";
 
 import { Check, Loader2, Minus, Plus } from "lucide-react";
+import { Fragment, useState } from "react";
+import {
+  BookingBankDetails,
+  BookingBankDetailsToggle,
+} from "@/components/captain/budget/booking-bank-details";
 import { BudgetSaveAsRuleButton } from "@/components/captain/budget/budget-save-as-rule-button";
 import { BudgetWritableCategoryField } from "@/components/captain/budget/budget-writable-category-field";
 import { ExplainNumberLink } from "@/components/captain/explain-number-link";
 import { BankImportRowMobile } from "@/components/captain/intelligence/bank-import-row-mobile";
+import { NoBuiltInAiHint } from "@/components/captain/intelligence/no-built-in-ai-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormattedAmount } from "@/components/ui/formatted-amount";
@@ -12,6 +18,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { BankCsvImportView } from "@/hooks/use-bank-csv-import";
 import { useBudgetCategoryOptions } from "@/hooks/use-budget-category-options";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
+import { useNoBuiltInAiSource } from "@/hooks/use-no-built-in-ai-source";
 import {
   type BankCsvTableFilter,
   formatBankCsvFlagLabels,
@@ -21,8 +28,8 @@ import type {
   BankCsvImportRowSkipMatch,
 } from "@/lib/captain/ai/bank-csv-shared";
 import { BANK_CSV_REVIEW_PAGE_SIZE } from "@/lib/captain/ai/bank-csv-shared";
+import { bankCsvReviewDisplay } from "@/lib/captain/ai/bank-csv-stored-text-shared";
 import { budgetCategoryOptionsForPickerValues } from "@/lib/captain/budget/budget-category-picker-shared";
-import { budgetInboxPayeeDisplay } from "@/lib/captain/budget/budget-inbox-payee-display-shared";
 import { payeeMatchesAnyRuleNeedle } from "@/lib/captain/budget/budget-rules-shared";
 import { parseGermanDateInput } from "@/lib/captain/core/date-input-shared";
 import {
@@ -66,9 +73,19 @@ function bankCsvRowSkipLabel(
 
 export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
   const { copy, result } = imp;
+  const noAiSource = useNoBuiltInAiSource();
   const budgetCopy = useBudgetCopy();
   const expenseCatalog = useBudgetCategoryOptions("expense");
   const incomeCatalog = useBudgetCategoryOptions("income");
+  const [openDetails, setOpenDetails] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const toggleDetails = (id: string) =>
+    setOpenDetails((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   if (!result) return null;
 
   const optionsFor = (flow: "income" | "expense") =>
@@ -84,6 +101,9 @@ export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
         ? copy.table.emptyFlagged
         : copy.table.emptyFiltered(imp.tableFilter);
   const flaggedFilterOn = imp.tableFilter === "flagged";
+  const hasUncategorizedRows = imp.visibleRows.some(
+    (row) => !row.category || row.category === "other",
+  );
 
   return (
     <>
@@ -121,7 +141,10 @@ export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
                 className="size-3.5 animate-spin text-[var(--captain-gold)]"
                 aria-hidden
               />
-              {imp.loadingMessage || copy.loading.refiningGrok}
+              {imp.loadingMessage ||
+                (noAiSource === "self_hosted"
+                  ? copy.loading.openingPreview
+                  : copy.loading.refiningGrok)}
             </span>
           ) : null}
           {result.duplicateCount > 0 ? (
@@ -150,6 +173,14 @@ export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
           ) : null}
         </div>
       </div>
+
+      {noAiSource ? (
+        <NoBuiltInAiHint
+          source={noAiSource}
+          spot="import_rows"
+          show={hasUncategorizedRows}
+        />
+      ) : null}
 
       {imp.ruleAppliedRowIds.size > 0 && (
         <div className="flex flex-wrap items-center gap-2 captain-type-meta text-muted-foreground">
@@ -237,6 +268,7 @@ export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
               <col className="w-[1%]" />
               <col className="w-[1%]" />
               <col className="w-[1%]" />
+              <col className="w-[1%]" />
             </colgroup>
             <thead className="border-b border-border/50 bg-muted/20 text-muted-foreground">
               <tr>
@@ -260,13 +292,14 @@ export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
                 <th className="whitespace-nowrap px-2 py-2 text-right captain-type-label font-medium">
                   {copy.table.amount}
                 </th>
+                <td className="p-0" />
               </tr>
             </thead>
             <tbody>
               {imp.visibleRows.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={7}
                     className="px-3 py-6 text-center captain-type-meta text-muted-foreground"
                   >
                     {emptyMessage}
@@ -278,7 +311,10 @@ export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
                   row.flags,
                   copy.table.flagLabel,
                 );
-                const payeeDisplay = budgetInboxPayeeDisplay(row.description);
+                const { fullText, details, ...payeeDisplay } =
+                  bankCsvReviewDisplay(row);
+                const detailsOpen = details != null && openDetails.has(row.id);
+                const detailsId = `bank-import-details-${row.id}`;
                 const suggestTitle =
                   row.suggestedCategory && !row.applied
                     ? copy.table.doubleClickApply(
@@ -295,9 +331,8 @@ export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
                 const rowTitle = [suggestTitle, flagsText, skipLabel]
                   .filter(Boolean)
                   .join(" · ");
-                return (
+                const rowElement = (
                   <tr
-                    key={row.id}
                     data-import-mark={skipLabel ? "skip" : "save"}
                     className="border-b border-border/30 last:border-0"
                     onDoubleClick={() => {
@@ -325,7 +360,7 @@ export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
                         skipLabel && "text-muted-foreground",
                       )}
                     >
-                      {row.date}
+                      {formatDate(row.date, imp.formatLocale)}
                     </td>
                     <td className="whitespace-nowrap px-2 py-1.5">
                       <Badge
@@ -346,9 +381,7 @@ export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
                     <td
                       className="min-w-0 max-w-0 px-2 py-1.5"
                       title={
-                        flagsText
-                          ? `${row.description} · ${flagsText}`
-                          : row.description
+                        flagsText ? `${fullText} · ${flagsText}` : fullText
                       }
                     >
                       <span className="flex min-w-0 items-start gap-1.5">
@@ -477,7 +510,35 @@ export function BankCsvReviewTable({ imp }: BankCsvReviewTableProps) {
                         </span>
                       </span>
                     </td>
+                    <td className="py-1.5 pr-1 text-right">
+                      {details ? (
+                        <BookingBankDetailsToggle
+                          open={detailsOpen}
+                          controls={detailsId}
+                          label={budgetCopy.inbox.bankDetailsAria(
+                            payeeDisplay.title || row.description,
+                          )}
+                          onToggle={() => toggleDetails(row.id)}
+                        />
+                      ) : null}
+                    </td>
                   </tr>
+                );
+                return (
+                  <Fragment key={row.id}>
+                    {rowElement}
+                    {details && detailsOpen ? (
+                      <tr className="border-b border-border/30 bg-muted/[0.04] last:border-0">
+                        <td colSpan={7} className="px-4 pb-3 pt-2">
+                          <BookingBankDetails
+                            id={detailsId}
+                            details={details}
+                            labels={budgetCopy.miniSheet}
+                          />
+                        </td>
+                      </tr>
+                    ) : null}
+                  </Fragment>
                 );
               })}
             </tbody>

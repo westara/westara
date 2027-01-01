@@ -32,7 +32,7 @@ export const AUTH_MARKETING_BRAND = {
   bullets: [
     "Morning briefing — net worth, equities, and cash at a glance",
     "Year plan and real spending — income, expenses, and month-to-date in plain language",
-    "Private by design — books stored in the EU, only with your sign-in",
+    "Private by design, only with your sign-in",
   ],
   trustStrip: "Behind your sign-in",
   trustFootnote: "Secure storage · not financial advice",
@@ -48,7 +48,7 @@ export const AUTH_MARKETING_SIGN_UP = {
   subtitle: "Create your account in minutes — private by design.",
   bullets: [
     AUTH_FREE_PLAN_LINE,
-    "Books stored in the EU — only with your sign-in; household data stays yours",
+    "Only with your sign-in; household data stays yours",
     "Family plan when you want to share access with others",
   ],
   trustStrip: AUTH_MARKETING_BRAND.trustStrip,

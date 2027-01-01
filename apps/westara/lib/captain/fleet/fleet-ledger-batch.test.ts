@@ -25,7 +25,7 @@ describe("fleet All holdings batch", () => {
       "utf8",
     );
     expect(fleet).toContain("buildFleetDayChangeBySymbol(priceChangeRows)");
-    expect(fleet).toContain("fleetHoldingDayChangePct(");
+    expect(fleet).toContain("fleetHoldingDayMark(");
     expect(fleet).not.toContain("resolvePriceFeedMapValue(");
   });
 });

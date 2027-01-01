@@ -184,15 +184,48 @@ export function standaloneLoanRows<T extends StandaloneLoanObligationRow>(
 }
 
 /**
+ * Active Sachwerte with includeInTotal === true and a linked loan that are
+ * hidden because the illiquid module is off or plan-gated (Free / self-host).
+ * Absorbing their linked loans prevents those loans from counting as standalone
+ * debt when their paired asset is hidden.
+ */
+export function hiddenIlliquidIdsForLoanAbsorption(
+  rows: readonly {
+    id: string;
+    accountType?: string | null;
+    isActive?: boolean;
+    includeInTotal?: boolean | null;
+    linkedLoanAccountId?: string | null;
+  }[],
+  moduleEnabled: boolean,
+): string[] {
+  if (moduleEnabled) return [];
+  const ids: string[] = [];
+  for (const row of rows) {
+    if (row.isActive === false) continue;
+    if (!isIlliquidAccountType(row.accountType)) continue;
+    if (row.includeInTotal !== true) continue;
+    if (!row.linkedLoanAccountId?.trim()) continue;
+    ids.push(row.id);
+  }
+  return ids;
+}
+
+/**
  * Homes whose linked loan is already inside equity, plus homes left out only
- * because an FX rate is missing. The second set keeps that loan out of the
- * standalone Restschuld without adding the home.
+ * because an FX rate is missing, plus hidden Sachwerte whose module is off /
+ * plan-gated. The extra sets keep those loans out of standalone Restschuld.
  */
 export function illiquidIdsForLoanAbsorption(
   contributingIds: Iterable<string>,
   fxExcludedHomeIds: Iterable<string>,
+  hiddenIlliquidIds: Iterable<string> = [],
 ): Set<string> {
-  return new Set([...contributingIds, ...fxExcludedHomeIds]);
+  return new Set([
+    ...contributingIds,
+    ...fxExcludedHomeIds,
+    ...hiddenIlliquidIds,
+  ]);
 }
 
 export type BridgeFxMissingAccount = {
@@ -211,18 +244,22 @@ export function countBridgeFxMissingItems(input: {
   holdingFxMissingCount: number;
   fxExcludedHomeIds: readonly string[];
   contributingHomeIds: readonly string[];
+  hiddenIlliquidIds?: readonly string[];
   accounts: readonly BridgeFxMissingAccount[];
 }): number {
+  const hidden = input.hiddenIlliquidIds ?? [];
   const absorbed = loanIdsInsideContributingIlliquid(
     input.accounts,
     illiquidIdsForLoanAbsorption(
       input.contributingHomeIds,
       input.fxExcludedHomeIds,
+      hidden,
     ),
   );
   const homeIds = new Set([
     ...input.contributingHomeIds,
     ...input.fxExcludedHomeIds,
+    ...hidden,
   ]);
   let loans = 0;
   for (const row of input.accounts) {
@@ -341,8 +378,8 @@ const SUMMARY_ORDER: readonly {
   { id: "loan", group: "obligations", accountType: "loan" },
   { id: "other", group: "obligations", accountType: "other" },
   { id: "depot", group: "investments", accountType: "bank_portfolio" },
-  { id: "membership", group: "investments", accountType: "membership" },
   { id: "bitcoin", group: "investments", accountType: "btc_wallet" },
+  { id: "membership", group: "investments", accountType: "membership" },
   { id: "illiquidHome", group: "illiquid", accountType: "home" },
   { id: "illiquidVehicle", group: "illiquid", accountType: "vehicle" },
   { id: "illiquidValuable", group: "illiquid", accountType: "valuable" },
@@ -497,6 +534,12 @@ function emitAccountCard(
       ...(remainderIds?.has(id) ? { remainder: true } : {}),
     });
     net += bucket.value;
+  }
+  // Order investments by descending financial weight so small memberships sit below larger holdings.
+  for (const group of groups) {
+    if (group.id === "investments" && group.rows.length > 1) {
+      group.rows.sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+    }
   }
   if (groups.length === 0) return null;
   return { groups, net };
@@ -820,6 +863,12 @@ export function projectBridgeAccountCard(
       label: labelFor({ id: spec.id, count: bucket.count }),
     });
     net += bucket.value;
+  }
+  // Order investments by descending financial weight so small memberships sit below larger holdings.
+  for (const group of groups) {
+    if (group.id === "investments" && group.rows.length > 1) {
+      group.rows.sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+    }
   }
   if (groups.length === 0) return null;
   return { groups, net };

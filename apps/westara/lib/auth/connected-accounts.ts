@@ -6,6 +6,7 @@ import {
   OAUTH_LINK_INTENT_MAX_AGE_SEC,
   signOauthLinkIntent,
 } from "@/lib/auth/oauth-link-intent-shared";
+import { storeOauthLinkIntent } from "@/lib/auth/oauth-link-once";
 import {
   shouldRegisterAppleProvider,
   shouldRegisterGoogleProvider,
@@ -15,6 +16,7 @@ import {
   type OauthUnlinkProvider,
   oauthUnlinkAllowed,
 } from "@/lib/auth/oauth-unlink-policy-shared";
+import { getLiveUserTokenVersion } from "@/lib/auth/token-version";
 import { withServiceDb } from "@/lib/db";
 import { accountsAuth, users } from "@/lib/db/auth-schema";
 import { authSecret, secureAuthCookiesEnabled } from "@/lib/env";
@@ -69,12 +71,26 @@ export async function listConnectedAccounts(userId: string): Promise<{
   };
 }
 
-export async function setOauthLinkIntentCookie(userId: string): Promise<void> {
+/** Lets this browser connect one account of this provider. */
+export async function setOauthLinkIntentCookie(input: {
+  userId: string;
+  sid: string | undefined;
+  provider: OauthUnlinkProvider;
+}): Promise<void> {
+  const { userId, sid, provider } = input;
   const secure = secureAuthCookiesEnabled();
+  const tokenVersion = await getLiveUserTokenVersion(userId);
+  const intent = signOauthLinkIntent({
+    userId,
+    tokenVersion,
+    provider,
+    secret: authSecret(),
+  });
+  await storeOauthLinkIntent({ userId, sid, intent });
   const store = await cookies();
   store.set({
     name: OAUTH_LINK_INTENT_COOKIE,
-    value: signOauthLinkIntent({ userId, secret: authSecret() }),
+    value: intent,
     path: "/",
     maxAge: OAUTH_LINK_INTENT_MAX_AGE_SEC,
     sameSite: secure ? "none" : "lax",

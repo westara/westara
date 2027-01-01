@@ -57,8 +57,30 @@ export function signupTrialEndsAt(startedAt: Date, trialDays: number): Date {
   return addUtcCalendarDays(startedAt, trialDays);
 }
 
+/** Trial days and dates follow this calendar, whatever the server runs in. */
+export const SIGNUP_TRIAL_TIME_ZONE = "Europe/Berlin";
+
+/** Days before the end from which the in-app reminder shows (Day 27 of 34). */
+export const SIGNUP_TRIAL_REMINDER_DAYS = 7;
+
+const trialDayFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: SIGNUP_TRIAL_TIME_ZONE,
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+});
+
+/** Berlin calendar day as a day count, so a DST change never shifts it. */
+function berlinDayNumber(at: Date): number {
+  const parts = trialDayFormatter.formatToParts(at);
+  const read = (type: "year" | "month" | "day") =>
+    Number(parts.find((part) => part.type === type)?.value);
+  return Date.UTC(read("year"), read("month") - 1, read("day")) / 86_400_000;
+}
+
 /**
- * Remaining whole days until `endsAt` (ceil). 0 when elapsed. Null when missing.
+ * Berlin calendar days until `endsAt`: 34 on the signup day, 0 on the last
+ * day and after it. Null when missing.
  */
 export function signupTrialDaysRemaining(
   endsAt: Date | string | null | undefined,
@@ -67,9 +89,26 @@ export function signupTrialDaysRemaining(
   if (!endsAt) return null;
   const end = endsAt instanceof Date ? endsAt : new Date(endsAt);
   if (Number.isNaN(end.getTime())) return null;
-  const ms = end.getTime() - now.getTime();
-  if (ms <= 0) return 0;
-  return Math.ceil(ms / 86_400_000);
+  return Math.max(0, berlinDayNumber(end) - berlinDayNumber(now));
+}
+
+/** True in the last days of a running signup trial. Never paid or comped. */
+export function isSignupTrialReminderDue(input: {
+  billingMode: string | null | undefined;
+  endsAt: Date | string | null | undefined;
+  now?: Date;
+}): boolean {
+  const now = input.now ?? new Date();
+  const days = signupTrialDaysRemaining(input.endsAt, now);
+  return (
+    days !== null &&
+    days <= SIGNUP_TRIAL_REMINDER_DAYS &&
+    isSignupTrialActive({
+      billingMode: input.billingMode,
+      until: input.endsAt,
+      now,
+    })
+  );
 }
 
 export function formatSignupTrialUntilLabel(
@@ -79,9 +118,10 @@ export function formatSignupTrialUntilLabel(
   if (!endsAt) return null;
   const date = endsAt instanceof Date ? endsAt : new Date(endsAt);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(formatLocale, { dateStyle: "medium" }).format(
-    date,
-  );
+  return new Intl.DateTimeFormat(formatLocale, {
+    dateStyle: "medium",
+    timeZone: SIGNUP_TRIAL_TIME_ZONE,
+  }).format(date);
 }
 
 /**

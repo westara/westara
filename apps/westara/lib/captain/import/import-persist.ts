@@ -9,6 +9,7 @@ import { and, eq, notInArray, sql } from "drizzle-orm";
 import { recordStaffDomainMutation } from "@/lib/captain/audit/domain-mutation-audit";
 import { fxCashWalletAccountIdsForUser } from "@/lib/captain/budget/budget-cash-fx-snapshot";
 import { resolveBudgetLineDbIdentity } from "@/lib/captain/budget/budget-categories-shared";
+import { loadBudgetEntryNotesSealer } from "@/lib/captain/budget/budget-entry-notes-crypto";
 import type {
   ImportPersistResult,
   ImportProgress,
@@ -791,8 +792,15 @@ async function persistWorkbookImportWithDb(
     await tick("dividend");
   }
 
+  const sealPlanNotes =
+    parsed.budgetEntries.length > 0
+      ? await loadBudgetEntryNotesSealer(userId)
+      : null;
   for (const b of parsed.budgetEntries) {
     const identity = resolveBudgetLineDbIdentity(b.category);
+    // Missing note stays undefined so a re-import keeps the stored note.
+    const notes =
+      b.notes !== undefined && sealPlanNotes ? sealPlanNotes(b.notes) : b.notes;
     await db
       .insert(budgetEntries)
       .values({
@@ -805,7 +813,7 @@ async function persistWorkbookImportWithDb(
         recurrence: identity.recurrence,
         planned: toRequiredDecimal(b.planned),
         actual: toRequiredDecimal(b.actual),
-        notes: b.notes,
+        notes,
       })
       .onConflictDoUpdate({
         target: [
@@ -820,7 +828,7 @@ async function persistWorkbookImportWithDb(
         set: {
           planned: toRequiredDecimal(b.planned),
           actual: toRequiredDecimal(b.actual),
-          notes: b.notes,
+          notes,
           updatedAt: new Date(),
         },
       });

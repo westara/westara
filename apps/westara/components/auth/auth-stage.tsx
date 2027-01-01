@@ -1,12 +1,15 @@
 "use client";
 
 import { sitePaletteCss, WEBSITE_PALETTE } from "@captain/brand-shared";
-import { ArrowRight, Check, Lock } from "lucide-react";
+import { ArrowRight, Check, KeyRound, Lock, Plug, Shield } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef } from "react";
+import { AuthEarlyInput } from "@/components/auth/auth-early-input";
 import { AuthFlowUtilities } from "@/components/auth/auth-flow-shell";
 import { AuthLegalLink } from "@/components/auth/auth-legal-link";
+import { stageEmphasis } from "@/components/auth/auth-stage-emphasis";
 import { authStageDisplayFont } from "@/components/auth/auth-stage-font";
 import { CaptainMark } from "@/components/captain/captain-mark";
 import { ContractActionInlineLinks } from "@/components/legal/contract-action-links";
@@ -15,16 +18,21 @@ import { useAuthCopy } from "@/hooks/use-auth-copy";
 import { useCaptainStandaloneDisplay } from "@/hooks/use-captain-standalone-display";
 import { useShowsWestaraLegal } from "@/hooks/use-deployment";
 import { useMarketingLegalHrefs } from "@/hooks/use-marketing-legal-hrefs";
+import type { AuthPanelVariant } from "@/lib/auth/auth-panel-variant-shared";
 import { resolveAuthConversionBrandHref } from "@/lib/captain/core/pwa-display-shared";
 import {
   isOssSourceLinkEnabled,
   LEGAL_FOOTER_LABELS,
   WESTARA_SOURCE_CODE_URL,
 } from "@/lib/captain/legal/legal-footer-labels-shared";
+import { SPLASH_MARK_SRC } from "@/lib/captain/splash/splash-mark-shared";
 import { normalizeCaptainLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
+import { useOptionalDeploymentRuntime } from "@/providers/deployment-provider";
 
+import "./site-action.css";
 import "./auth-stage.css";
+import "./auth-stage-calm.css";
 
 /** Website palette on the page's body, so the cookie choice inherits it too. */
 const STAGE_PALETTE_CSS = sitePaletteCss(WEBSITE_PALETTE, {
@@ -33,12 +41,7 @@ const STAGE_PALETTE_CSS = sitePaletteCss(WEBSITE_PALETTE, {
   followSystem: false,
 });
 
-/** Same figure as the website's sample screens. */
-const SAMPLE_NET_WORTH = "107.257\u00a0€";
-
-export const stageEmphasis = {
-  em: (chunks: ReactNode) => <em>{chunks}</em>,
-};
+export { stageEmphasis };
 
 type AuthStageProps = {
   children: ReactNode;
@@ -47,10 +50,22 @@ type AuthStageProps = {
    * Omit it (login, invites, trial switched off) for the plain brand panel.
    */
   trialDays?: number;
+  /**
+   * Explicit left-panel variant resolved server-side from deployment mode and
+   * entry context (`signupOffer` | `aiClient` | `selfHosted` | `brand`).
+   */
+  panelVariant?: AuthPanelVariant;
   siteHomeHref?: string;
   privacyHref?: string;
   /** The form already links terms and privacy in a sentence. */
   termsInForm?: boolean;
+  /**
+   * Compact phone cap heading (<900px): shows this single title inside the
+   * dark cacao cap instead of the desktop marketing hero + duplicate card H1.
+   */
+  phoneTitle?: ReactNode;
+  /** Optional quiet supporting line under `phoneTitle` inside the phone cap. */
+  phoneSub?: ReactNode;
 };
 
 /**
@@ -60,32 +75,64 @@ type AuthStageProps = {
 export function AuthStage({
   children,
   trialDays = 0,
+  panelVariant,
   siteHomeHref,
   privacyHref,
   termsInForm = false,
+  phoneTitle,
+  phoneSub,
 }: AuthStageProps) {
   const auth = useAuthCopy();
+  const calm = useOptionalDeploymentRuntime()?.calmOnboardingEnabled === true;
   const brandHref = resolveAuthConversionBrandHref({
     standalone: useCaptainStandaloneDisplay(),
     siteHomeHref,
   });
+  const resolvedVariant: AuthPanelVariant =
+    panelVariant ?? (trialDays > 0 ? "signupOffer" : "brand");
+
+  // The app opens with its splash. Have the crane here before it is needed.
+  useEffect(() => {
+    const mark = new window.Image();
+    mark.fetchPriority = "low";
+    mark.src = SPLASH_MARK_SRC;
+  }, []);
+
+  const usesCap = phoneTitle != null && resolvedVariant === "brand";
 
   return (
-    <div className={cn("auth-stage", authStageDisplayFont.variable)}>
+    <div
+      className={cn(
+        "auth-stage",
+        usesCap && "auth-stage--phone-cap",
+        authStageDisplayFont.variable,
+      )}
+      data-calm={calm || undefined}
+      data-panel-variant={resolvedVariant}
+    >
       <style>{STAGE_PALETTE_CSS}</style>
+      <AuthEarlyInput />
       <header className="auth-stage__bar">
         <Link href={brandHref} className="auth-stage__brand" translate="no">
-          <span aria-hidden>
+          <span aria-hidden className="flex">
             <CaptainMark size={40} title="" priority />
           </span>
-          {auth.site.brandName}
+          <span className="captain-wordmark">{auth.site.brandName}</span>
         </Link>
-        <AuthFlowUtilities compact className="auth-stage__tools" />
+        <AuthFlowUtilities compact globe={calm} className="auth-stage__tools" />
       </header>
-      {trialDays > 0 ? <OfferPanel days={trialDays} /> : <BrandPanel />}
+      {resolvedVariant === "signupOffer" ? (
+        <OfferPanel days={trialDays > 0 ? trialDays : 34} />
+      ) : resolvedVariant === "aiClient" ? (
+        <AiClientPanel days={trialDays > 0 ? trialDays : 34} />
+      ) : resolvedVariant === "selfHosted" ? (
+        <SelfHostedPanel />
+      ) : (
+        <BrandPanel phoneTitle={phoneTitle} phoneSub={phoneSub} />
+      )}
       <main id="main-content" className="auth-stage__form">
-        <div className="auth-stage__inner">
-          {children}
+        <div className="auth-stage__inner">{children}</div>
+        <div className="auth-stage__foot">
           <StageLegal privacyHref={privacyHref} termsInForm={termsInForm} />
         </div>
       </main>
@@ -93,12 +140,53 @@ export function AuthStage({
   );
 }
 
+type TimelineStep = {
+  icon: typeof Check;
+  label: string;
+  title: string;
+  body: string;
+};
+
+function AuthStageTimeline({ steps }: { steps: readonly TimelineStep[] }) {
+  return (
+    <ol className="auth-stage__timeline">
+      {steps.map(({ icon: Icon, label, title, body }) => (
+        <li key={title}>
+          <span className="auth-stage__dot" aria-hidden="true">
+            <Icon className="size-3.5" strokeWidth={2.25} />
+          </span>
+          <div>
+            <span className="auth-stage__step-label">{label}</span>
+            <strong className="auth-stage__step-title">{title}</strong>
+            <span className="auth-stage__step">{body}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function OfferPanel({ days }: { days: number }) {
   const t = useTranslations("auth.stage.offer");
-  const steps = [
-    { icon: Check, title: t("todayTitle"), body: t("todayBody") },
-    { icon: ArrowRight, title: t("endTitle", { days }), body: t("endBody") },
-    { icon: Lock, title: t("anytimeTitle"), body: t("anytimeBody") },
+  const steps: TimelineStep[] = [
+    {
+      icon: Check,
+      label: t("todayLabel"),
+      title: t("todayTitle", { days }),
+      body: t("todayBody"),
+    },
+    {
+      icon: ArrowRight,
+      label: t("endLabel", { days }),
+      title: t("endTitle"),
+      body: t("endBody"),
+    },
+    {
+      icon: Lock,
+      label: t("anytimeLabel"),
+      title: t("anytimeTitle"),
+      body: t("anytimeBody"),
+    },
   ];
   return (
     <aside className="auth-stage__panel" aria-label={t("aria")}>
@@ -106,27 +194,43 @@ function OfferPanel({ days }: { days: number }) {
         <p className="auth-stage__headline">
           {t.rich("headline", { ...stageEmphasis, days })}
         </p>
-        <p className="auth-stage__lead">{t("lead")}</p>
-        <ul className="auth-stage__timeline">
-          {steps.map(({ icon: Icon, title, body }) => (
-            <li key={title}>
-              <span className="auth-stage__dot" aria-hidden>
-                <Icon className="size-3.5" strokeWidth={2.5} />
-              </span>
-              <div>
-                <strong>{title}</strong>
-                <span className="auth-stage__step">{body}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <p className="auth-stage__lead auth-stage__lead--phone">
+          {t("leadPhone")}
+        </p>
+        <p className="auth-stage__lead auth-stage__lead--wide">{t("lead")}</p>
+        <AuthStageTimeline steps={steps} />
+        <div className="auth-stage__trust">
+          <Shield className="auth-stage__trust-icon" aria-hidden="true" />
+          <span>{t("trustLine")}</span>
+        </div>
       </div>
     </aside>
   );
 }
 
-function BrandPanel() {
-  const t = useTranslations("auth.stage.brand");
+function AiClientPanel({ days }: { days: number }) {
+  const t = useTranslations("auth.stage.aiClient");
+  const tOffer = useTranslations("auth.stage.offer");
+  const steps: TimelineStep[] = [
+    {
+      icon: Plug,
+      label: t("step1Label"),
+      title: t("step1Title"),
+      body: t("step1Body"),
+    },
+    {
+      icon: ArrowRight,
+      label: t("step2Label"),
+      title: t("step2Title", { days }),
+      body: t("step2Body"),
+    },
+    {
+      icon: Lock,
+      label: t("step3Label"),
+      title: t("step3Title"),
+      body: t("step3Body"),
+    },
+  ];
   return (
     <aside className="auth-stage__panel" aria-label={t("aria")}>
       <div className="auth-stage__panel-inner">
@@ -134,25 +238,120 @@ function BrandPanel() {
           {t.rich("headline", stageEmphasis)}
         </p>
         <p className="auth-stage__lead">{t("lead")}</p>
-        <div className="auth-stage__worth">
-          <p className="auth-stage__worth-meta">
-            <span>{t("netWorth")}</span>
-            <span>{t("sample")}</span>
-          </p>
-          <span className="auth-stage__worth-value">{SAMPLE_NET_WORTH}</span>
-          <svg viewBox="0 0 300 74" preserveAspectRatio="none" aria-hidden>
-            <path
-              vectorEffect="non-scaling-stroke"
-              d="M0 64C24 60 34 62 54 54S92 58 112 46s34 2 56-10 36 0 56-12 30-2 44-12 20-6 32-10"
-            />
-          </svg>
+        <AuthStageTimeline steps={steps} />
+        <div className="auth-stage__trust">
+          <Shield className="auth-stage__trust-icon" aria-hidden="true" />
+          <span>{tOffer("trustLine")}</span>
         </div>
       </div>
     </aside>
   );
 }
 
-/** § 312k and § 356a links stay on every account screen of the hosted app. */
+function SelfHostedPanel() {
+  const t = useTranslations("auth.stage.selfHosted");
+  // Invite an MCP connection only where the connector is on.
+  const mcpEnabled =
+    useOptionalDeploymentRuntime()?.mcpConnectorEnabled === true;
+  const steps: TimelineStep[] = [
+    {
+      icon: KeyRound,
+      label: t("step1Label"),
+      title: t("step1Title"),
+      body: t("step1Body"),
+    },
+    {
+      icon: Plug,
+      label: t("step2Label"),
+      title: t("step2Title"),
+      body: mcpEnabled ? t("step2Body") : t("step2BodyMcpOff"),
+    },
+    {
+      icon: Lock,
+      label: t("step3Label"),
+      title: t("step3Title"),
+      body: t("step3Body"),
+    },
+  ];
+  return (
+    <aside className="auth-stage__panel" aria-label={t("aria")}>
+      <div className="auth-stage__panel-inner">
+        <p className="auth-stage__headline">
+          {t.rich("headline", stageEmphasis)}
+        </p>
+        <p className="auth-stage__lead">{t("lead")}</p>
+        <AuthStageTimeline steps={steps} />
+      </div>
+    </aside>
+  );
+}
+
+function BrandPanel({
+  phoneTitle,
+  phoneSub,
+}: {
+  phoneTitle?: ReactNode;
+  phoneSub?: ReactNode;
+}) {
+  const t = useTranslations("auth.stage.brand");
+  return (
+    <aside
+      className="auth-stage__panel auth-stage__panel--brand"
+      aria-label={t("aria")}
+    >
+      <div className="auth-stage__sanctuary-art" aria-hidden="true">
+        <svg
+          className="auth-stage__sanctuary-arcs"
+          viewBox="0 0 640 640"
+          fill="none"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <path
+            d="M-40 486C140 392 310 510 680 296"
+            stroke="currentColor"
+            strokeOpacity="0.16"
+            strokeWidth="1"
+          />
+          <path
+            d="M-40 524C160 430 330 548 680 334"
+            stroke="currentColor"
+            strokeOpacity="0.09"
+            strokeWidth="0.9"
+          />
+        </svg>
+        <Image
+          src={SPLASH_MARK_SRC}
+          alt=""
+          width={360}
+          height={360}
+          unoptimized
+          draggable={false}
+          className="auth-stage__sanctuary-mark"
+        />
+      </div>
+      {phoneTitle != null ? (
+        <div className="auth-stage__phone-cap" aria-hidden="true">
+          <p className="auth-stage__phone-title">{phoneTitle}</p>
+          {phoneSub ? (
+            <p className="auth-stage__phone-sub">{phoneSub}</p>
+          ) : null}
+        </div>
+      ) : null}
+      <div className="auth-stage__panel-inner">
+        <p className="auth-stage__headline">
+          {t.rich("headline", stageEmphasis)}
+        </p>
+        <p className="auth-stage__lead">{t("lead")}</p>
+      </div>
+    </aside>
+  );
+}
+
+/**
+ * § 312k and § 356a links stay on every account screen of the hosted app, in
+ * plain sight at the foot of the page, away from the form.
+ */
 function StageLegal({
   privacyHref,
   termsInForm,

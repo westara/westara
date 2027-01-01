@@ -1,5 +1,6 @@
 "use client";
 
+import { ListChecks, ShieldCheck } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
 import { useRef, useState } from "react";
@@ -12,10 +13,11 @@ import {
 } from "@/components/captain/budget/budget-sheet-shell";
 import { CaptainConfirmDialog } from "@/components/captain/captain-confirm-dialog";
 import { CaptainDecisionRow } from "@/components/captain/captain-decision-row";
+import { ProfileSettingsGroup } from "@/components/captain/profile-section-card";
 import {
-  ProfileSettingsGroup,
-  ProfileSettingsRow,
-} from "@/components/captain/profile-section-card";
+  SecurityAction,
+  SecurityRow,
+} from "@/components/captain/settings/security-row";
 import { CaptainStatusPill } from "@/components/captain/status-pill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -207,58 +209,53 @@ export function TwoFactorSettings({ initial }: TwoFactorSettingsProps) {
         hint={copy.hint}
         hintAria={copy.hintAria}
       >
-        <p className="captain-type-meta px-4 py-2 text-muted-foreground">
-          {copy.description}
-        </p>
-        {!entitled && !enabled ? (
-          <ProfileSettingsRow label={copy.authenticator}>
-            <p className="captain-type-meta text-muted-foreground">
-              {copy.unavailable}
-            </p>
-          </ProfileSettingsRow>
-        ) : (
-          <ProfileSettingsRow label={copy.authenticator}>
-            <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1.5">
-              {enabled ? (
-                <CaptainStatusPill tone="ok" label={copy.enabled} />
-              ) : null}
-              {enabled ? (
-                <button
-                  type="button"
-                  onClick={() => setDisableOpen(true)}
-                  className="profile-settings-link captain-touch captain-focus-ring captain-type-meta rounded-sm font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-foreground hover:underline"
-                >
-                  {copy.disable}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => void startSetup()}
-                  disabled={busy}
-                  className="profile-settings-link captain-touch captain-focus-ring captain-type-meta rounded-sm font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-foreground hover:underline"
-                >
-                  {copy.enable}
-                </button>
-              )}
-            </div>
-          </ProfileSettingsRow>
-        )}
+        <SecurityRow
+          icon={<ShieldCheck />}
+          title={copy.authenticator}
+          badge={
+            enabled ? (
+              <CaptainStatusPill tone="ok" label={copy.enabled} compact />
+            ) : null
+          }
+          detail={
+            enabled ? copy.description : entitled ? copy.off : copy.unavailable
+          }
+          long
+          action={
+            enabled ? (
+              <SecurityAction
+                aria-label={`${copy.disable}: ${copy.authenticator}`}
+                onClick={() => setDisableOpen(true)}
+              >
+                {copy.disable}
+              </SecurityAction>
+            ) : entitled ? (
+              <SecurityAction
+                aria-label={`${copy.enable}: ${copy.authenticator}`}
+                disabled={busy}
+                onClick={() => void startSetup()}
+              >
+                {copy.enable}
+              </SecurityAction>
+            ) : null
+          }
+        />
         {enabled ? (
-          <ProfileSettingsRow
-            label={copy.recoveryCodes}
-            tip={copy.recoveryCodesLeft(snapshot.unusedRecoveryCodes)}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setRegenerateCode("");
-                setRegenerateOpen(true);
-              }}
-              className="profile-settings-link captain-touch captain-focus-ring captain-type-meta rounded-sm font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-foreground hover:underline"
-            >
-              {copy.regenerate}
-            </button>
-          </ProfileSettingsRow>
+          <SecurityRow
+            icon={<ListChecks />}
+            title={copy.recoveryCodes}
+            detail={copy.recoveryCodesLeft(snapshot.unusedRecoveryCodes)}
+            action={
+              <SecurityAction
+                onClick={() => {
+                  setRegenerateCode("");
+                  setRegenerateOpen(true);
+                }}
+              >
+                {copy.newCodes}
+              </SecurityAction>
+            }
+          />
         ) : null}
       </ProfileSettingsGroup>
 

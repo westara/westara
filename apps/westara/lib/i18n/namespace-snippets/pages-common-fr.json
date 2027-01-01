@@ -39,7 +39,7 @@
     },
     "autoInsights": {
       "label": "Aperçus IA automatiques",
-      "help": "Westara formule automatiquement avec l'IA les remarques « Nouveau pour vous » de l'Aperçu (fournisseur : xAI, États-Unis). Désactivé, nous affichons toujours les remarques, mais uniquement sous forme de texte fixe, sans rien envoyer à l'IA pour cela. Cela vaut aussi pour vos chiffres dans la vue « Tous » des autres membres du foyer. Cet interrupteur ne concerne que ces remarques. Les autres fonctions d'IA automatiques, comme le classement des nouvelles opérations bancaires ou le résumé de la liste de suivi, sont un réglage pour tout le foyer : écrivez à legal@westara.io et nous les désactiverons pour votre foyer.",
+      "help": "Lorsque ce réglage est désactivé, Westara n’utilise pas l’IA pour le traitement automatique. Cela comprend la formulation des remarques « Nouveau pour vous » dans l’Aperçu, le classement des opérations bancaires restantes après un import CSV, les titres restants des reçus Amazon et la suggestion lors de l’association des comptes bancaires connectés. Les remarques « Nouveau pour vous » restent affichées, sous forme de texte fixe. Cela vaut aussi pour vos chiffres dans la vue « Tous » des autres membres du foyer. Les fonctions d’IA que vous lancez vous-même, comme Demander à Westara, envoient toujours au fournisseur d’IA (xAI, États-Unis) les données nécessaires à cette tâche lorsque vous les utilisez.",
       "learnMore": "En savoir plus",
       "saveFailed": "Réglage non enregistré"
     },
@@ -172,6 +172,7 @@
         "accessRefused": "La banque a refusé cet accès. Renouvelez l’accès bancaire et réessayez.",
         "accountName": "Le nom du compte doit inclure des lettres ou des chiffres.",
         "accountNotFound": "Ce compte est introuvable.",
+        "bankAccountCurrency": "Le compte à la banque est dans une autre devise. Choisissez un autre compte ou créez-en un nouveau.",
         "aiCreditsUsed": "Les crédits d’IA de ce mois sont épuisés.",
         "alreadyImported": "Cette transaction a déjà été importée.",
         "alreadyMember": "Cette personne fait déjà partie de votre foyer.",
@@ -369,6 +370,7 @@
         "vendorRejected": "La banque n’a pas accepté cette demande. Essayez un autre type de produit ou renouvelez l’accès.",
         "vendorUnavailable": "La banque n’a pas répondu. Réessayez ou renouvelez l’accès.",
         "warRoomOff": "War Room n’est pas disponible.",
+        "breachedPassword": "Ce mot de passe figure dans une fuite de données connue. Veuillez choisir un autre mot de passe.",
         "weakPassword": "Le mot de passe doit contenir au moins 10 caractères et être difficile à deviner.",
         "wipeConfirm": "Saisissez le nom de la banque pour confirmer.",
         "wipeExpired": "Ces lignes importées ne peuvent plus être restaurées.",
@@ -384,11 +386,19 @@
         "walletExists": "Cette personne a déjà un portefeuille.",
         "walletNotCash": "Choisis un compte d’espèces qui n’est pas un livre bancaire et qui n’est pas relié à l’open banking.",
         "walletKeep": "Ce portefeuille reste. Tu le changes dans les réglages d’espèces.",
+        "walletUsePage": "Les entrées du porte-monnaie se modifient sur la page Porte-monnaie.",
+        "walletOpeningExists": "Ce porte-monnaie a déjà un solde initial. Modifiez celui-ci.",
+        "walletOpeningAfterEntry": "Le solde initial doit précéder la première écriture de ce portefeuille.",
+        "walletNoRate": "Aucun taux de change n'est encore disponible pour ce jour. Réessayez dans un instant.",
+        "walletEntryLocked": "Cette entrée provient d’un retrait ou d’un import.",
+        "walletDateFuture": "Choisissez aujourd’hui ou un jour antérieur.",
         "searchCursorMismatch": "That search page is out of date. Search again.",
         "cashRuleLocked": "Cette règle d’espèces reste. Tu peux encore modifier le texte.",
         "inviteEmailOff": "Les invitations sont envoyées par e-mail, et l’e-mail n’est pas encore configuré sur cette installation.",
         "inviteEmailFailed": "L’e-mail d’invitation n’a pas pu être envoyé, aucune invitation n’a donc été enregistrée. Réessayez dans un instant.",
-        "inviteEmailFailedPending": "L’e-mail d’invitation n’a pas pu être envoyé. Révoquez l’invitation en attente dans Paramètres → Foyer, puis réessayez."
+        "inviteEmailFailedPending": "L’e-mail d’invitation n’a pas pu être envoyé. Révoquez l’invitation en attente dans Paramètres → Foyer, puis réessayez.",
+        "categorizeRowsNotWritable": "Certaines opérations sélectionnées ne peuvent pas être modifiées (elles appartiennent à un autre membre ou n’existent plus). Rien n’a été modifié.",
+        "categorizeTooMany": "Définissez la catégorie de 500 opérations au maximum à la fois."
       },
       "support": {
         "addressCopied": "Adresse {label} copiée.",
@@ -582,10 +592,11 @@
       "amount": "Montant cible",
       "date": "Date cible",
       "dateOptional": "Facultatif. Sert au montant mensuel.",
-      "accounts": "Comptes d'épargne",
-      "accountsHint": "L'anneau utilise le solde actuel. Un compte peut compter dans plusieurs objectifs.",
-      "noAccounts": "Marquez d'abord un compte d'épargne dans Comptes.",
-      "accountsLink": "Ouvrir les comptes",
+      "accounts": "Choisissez un compte",
+      "accountsHint": "Choisissez un ou plusieurs comptes. Leur solde compte pour l’objectif.",
+      "accountsRequired": "Choisissez au moins un compte.",
+      "noAccounts": "Vous n’avez pas encore de compte d’espèces.",
+      "accountsLink": "Créer un compte",
       "ofTarget": "sur {amount}",
       "currentOfTarget": "{current} sur {target}",
       "perMonth": "Encore {amount} par mois jusqu'en {month}",
@@ -593,11 +604,12 @@
       "remaining": "Encore {amount}",
       "reached": "Objectif atteint",
       "datePassed": "Date passée",
-      "shared": "Un compte compte dans {count} objectifs",
+      "shared": "{count, plural, =1 {Cet argent compte aussi pour l’objectif « {goal} »} other {Cet argent compte aussi pour # autres objectifs}}",
+      "sharedPart": "{count, plural, =1 {Une partie compte aussi pour l’objectif « {goal} »} other {Une partie compte aussi pour # autres objectifs}}",
       "incomplete": "Un solde manque dans la somme",
       "doesNotMove": "Westara ne déplace pas d'argent.",
       "empty": "Pas encore d'objectif",
-      "emptyBody": "Indiquez un montant et un compte d'épargne. L'anneau montre ce qui est déjà là.",
+      "emptyBody": "Indiquez un montant et un compte. L’anneau montre ce qui est déjà là.",
       "saved": "Objectif enregistré",
       "deleted": "Objectif supprimé",
       "saveError": "L'objectif n'a pas pu être enregistré",
@@ -607,7 +619,7 @@
       "cap": "20 objectifs d'épargne, c'est la limite.",
       "budgetLink": "Solde face à un montant",
       "close": "Fermer",
-      "invalid": "Il manque un nom, un montant et un compte d'épargne.",
+      "invalid": "Il manque un nom ou un montant.",
       "ringLabel": "{name}, {percent} pour cent"
     },
     "budgetContracts": {
@@ -620,6 +632,22 @@
       "evidenceCount": "{count, plural, one {# écriture} other {# écritures}}",
       "perYearSuffix": "/an",
       "priceIncreaseBadge": "Plus cher",
+      "priceDecreaseBadge": "Moins cher",
+      "priceChanged": "Prix modifié",
+      "priceChangedSince": "{to} au lieu de {from} depuis le {date}",
+      "priceUpdate": "Mettre à jour le prix",
+      "priceSeparate": "Contrat à part",
+      "priceFormer": "Avant : {amount} jusqu’au {date}",
+      "sortByAmount": "Trier par montant",
+      "looksCadence": {
+        "monthly": "Semble mensuel",
+        "quarterly": "Semble trimestriel",
+        "yearly": "Semble annuel"
+      },
+      "looksCadenceDetail": "Réglé ici : {cadence}. Prélèvements : {dates}",
+      "noDebitSince": "Aucun prélèvement depuis le {date}",
+      "noDebitDetail": "Le suivant était attendu vers le {date}. Le contrat est-il terminé ?",
+      "setTo": "Passer à « {value} »",
       "lastAmount": "Montant",
       "amountStays": "Les écritures ne changent pas ce montant",
       "newestBooking": "Écriture la plus récente",
@@ -765,7 +793,8 @@
       "customerNumberHint": "Enregistré — saisissez un nouveau numéro pour le remplacer",
       "invalidAmount": "Saisissez un montant valide.",
       "found": {
-        "title": "{count, plural, one {# paiement régulier trouvé} other {# paiements réguliers trouvés}}",
+        "ask": "{count, plural, one {Est-ce un contrat ?} other {S’agit-il de # contrats ?}}",
+        "review": "Vérifier",
         "perMonth": "par mois",
         "rowPerMonth": "{amount} par mois",
         "hint": "Ouvrez une ligne si quelque chose ne va pas",
@@ -1129,7 +1158,7 @@
       "disabledNote": "Ce lien est désactivé. Réactivez-le et le lien déjà partagé fonctionnera à nouveau.",
       "error": "Cela n'a pas fonctionné. Réessayez.",
       "inviteLabel": "Code d'invitation",
-      "inviteHint": "Avec le code d'invitation, la personne qui vous a invité sait seulement que quelqu'un s'est inscrit via son lien, pas qui. Vous pouvez vider le champ.",
+      "inviteHint": "L'invitant voit une inscription, sans savoir qui.",
       "dealLine": "Vous recevez tous les deux un mois de crédit quand le premier paiement arrive.",
       "linkRow": "Lien de recommandation",
       "copyCode": "Copier le code",
@@ -1313,11 +1342,12 @@
       "/budget/spend": "Dépenses réelles — enregistrez-les ici",
       "/budget/intelligence": "Grok analyse le plan face au réel — avec scénarios",
       "/budget/rules": "Catégoriser automatiquement les dépenses récurrentes",
-      "/reports": "Plus-values, positions clôturées, dividendes, fin d'année",
+      "/reports": "Tous les rapports en PDF, avec plus-values, dividendes et fin d'année",
       "/ops": "Console opérateur"
     },
     "userMenu": {
-      "helpSupport": "Aide et assistance",
+      "helpSupport": "Aide",
+      "support": "Assistance",
       "helpCenter": "Centre d'aide",
       "sendFeedback": "Envoyer un commentaire",
       "aboutWestara": "À propos de Westara",
@@ -1357,11 +1387,11 @@
       "settings": "Paramètres",
       "signOut": "Se déconnecter",
       "language": "Langue",
-      "sovereignDeployment": "Sovereign",
+      "sovereignDeployment": "Votre propre serveur",
       "reportIssue": "Signaler un problème",
       "sovereignBanner": {
         "title": "Mode auto-hébergé",
-        "body": "Fonctionne sur votre propre serveur. Vos comptes restent dans votre propre base de données.",
+        "body": "Vos comptes restent dans votre propre base de données.",
         "supportLink": "Soutenir Westara GbR",
         "dismissAria": "Fermer la bannière du mode auto-hébergé"
       }
@@ -1531,6 +1561,11 @@
     "errorTitle": "Cela n'a pas fonctionné.",
     "errorBody": "Westara n'a pas pu lire les données de cette vue. Réessayez dans un instant.",
     "retry": "Réessayer",
+    "setupStarters": {
+      "account": "Comment ajouter mon premier compte ?",
+      "import": "Comment importer un relevé CSV ou CAMT ?",
+      "order": "Que configurer en premier ?"
+    },
     "starters": {
       "bridge": [
         {
@@ -1625,7 +1660,7 @@
     },
     "title": "Demander à Westara",
     "firstUseTitle": "Ce que Demander à Westara peut voir",
-    "firstUseBody": "Vos données sont stockées dans l’UE. Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité. Rien n’est écrit sans votre confirmation.",
+    "firstUseBody": "Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité. Rien n’est écrit sans votre confirmation.",
     "firstUseAdvice": "Ceci n’est pas un conseil en investissement",
     "firstUseAck": "Compris",
     "firstUseLearnMore": "En savoir plus",
@@ -2130,7 +2165,9 @@
       "topicsSummary": "{answers} guides · {topics} thèmes",
       "noMatchesTitle": "Aucun guide trouvé",
       "noMatchesHint": "Essayez les mots d'un guide, ou écrivez au support",
-      "resourcesHeading": "Plus d’aide et contact",
+      "starterHeading": "Par où commencer",
+      "contactHeading": "Vous n’avez pas trouvé la réponse ?",
+      "contactCta": "Écrivez-nous",
       "header": {
         "eyebrow": "Apprendre",
         "title": "Aide et apprentissage",
@@ -2139,7 +2176,6 @@
       "allTopicsLabel": "Tous les thèmes",
       "topicsNavAria": "Thèmes d’apprentissage",
       "emptyOpenHome": "Ouvrir l’Aperçu",
-      "resourcesLead": "Analyses, confidentialité, imports — et un mot si vous avez besoin d’une personne",
       "collectionsHeading": "Parcourir par thème",
       "collectionsNavAria": "Parcourir les thèmes",
       "guidesCount": "{count, plural, one {# guide} other {# guides}}",
@@ -2149,7 +2185,7 @@
       "openInApp": "Ouvrir dans l’app",
       "searchResultsHeading": "Résultats de recherche",
       "browseCollections": "Parcourir les thèmes",
-      "homeLead": "Guides pratiques et courtes explications — comment Westara travaille avec votre argent. Copiez un guide en Markdown pour le coller dans votre propre chat IA.",
+      "homeLead": "Vous utilisez votre propre chat IA ? Copiez un guide ou tous les guides et collez-les dans la conversation.",
       "copyAsMarkdownAria": "Copier en Markdown",
       "copyAsMarkdown": "Copier en Markdown",
       "copyCopied": "Copié — collez dans votre chat IA",
@@ -2217,6 +2253,15 @@
       "primaryLabel": "Statut Grok"
     },
     "noKey": {
+      "selfHosted": {
+        "title": "Aucune clé API xAI configurée",
+        "message": "{captainName}, cette installation auto-hébergée utilise la clé API xAI issue de la configuration du serveur. Définissez XAI_API_KEY dans le fichier .env de l’installation et redémarrez l’application.",
+        "steps": [
+          "Définissez XAI_API_KEY dans le fichier .env sur le serveur",
+          "Redémarrez l’application pour qu’elle charge la nouvelle clé"
+        ],
+        "primaryLabel": "Vérifier l’état de l’IA"
+      },
       "included": {
         "title": "Inclus dans votre offre",
         "message": "{captainName}, l’aide par chat est incluse avec Solo et Famille — vous n’avez pas besoin d’une clé API personnelle. Lorsque vous utilisez l’aide par chat sur une offre payante, Westara envoie en votre nom un contexte limité à notre partenaire d’IA, dans le cadre de notre accord de traitement des données.",

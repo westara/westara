@@ -1,7 +1,17 @@
 "use client";
 
 import { Loader2, X } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import {
+  type ComponentProps,
+  type CSSProperties,
+  createContext,
+  type ReactNode,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
 
 import { CaptainDecisionRow } from "@/components/captain/captain-decision-row";
 import { Button } from "@/components/ui/button";
@@ -19,6 +29,22 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useMobileFormSheetKeyboardLayout } from "@/hooks/use-mobile-form-sheet-keyboard-layout";
 import { cn } from "@/lib/utils";
 
+const DRAG_BLUR_THRESHOLD_PX = 14;
+
+type BudgetSheetChromeContextValue = {
+  isMobileBottom: boolean;
+  keyboardOpen: boolean;
+  headerActionSlot: HTMLDivElement | null;
+  setHeaderActionSlot: (node: HTMLDivElement | null) => void;
+};
+
+const BudgetSheetChromeContext = createContext<BudgetSheetChromeContextValue>({
+  isMobileBottom: false,
+  keyboardOpen: false,
+  headerActionSlot: null,
+  setHeaderActionSlot: () => {},
+});
+
 type BudgetSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -32,6 +58,8 @@ type BudgetSheetProps = {
   dismiss?: "overlay" | "drag";
   /** Short form. The sheet hugs its fields instead of filling the viewport. */
   fit?: boolean;
+  /** Where the focus goes on close, when the opener is not the place. */
+  finalFocus?: ComponentProps<typeof SheetContent>["finalFocus"];
 };
 
 export function BudgetSheet({
@@ -44,51 +72,66 @@ export function BudgetSheet({
   disablePointerDismissal = false,
   dismiss = "overlay",
   fit = false,
+  finalFocus,
 }: BudgetSheetProps) {
   const isMobile = useIsMobile();
   const side = sideProp ?? (isMobile ? "bottom" : "right");
   const isBottom = side === "bottom";
-  const keyboard = useMobileFormSheetKeyboardLayout(
-    open && isBottom && isMobile,
+  const isMobileBottom = isBottom && isMobile;
+  const keyboard = useMobileFormSheetKeyboardLayout(open && isMobileBottom);
+  const keyboardOpen = keyboard.maxHeightPx != null;
+  const [headerActionSlot, setHeaderActionSlot] =
+    useState<HTMLDivElement | null>(null);
+
+  const keyboardStyle: CSSProperties | undefined = keyboardOpen
+    ? {
+        maxHeight: `${keyboard.maxHeightPx}px`,
+        ...(keyboard.bottomPx > 0 ? { bottom: `${keyboard.bottomPx}px` } : {}),
+      }
+    : undefined;
+
+  const chrome = useMemo<BudgetSheetChromeContextValue>(
+    () => ({
+      isMobileBottom,
+      keyboardOpen,
+      headerActionSlot,
+      setHeaderActionSlot,
+    }),
+    [isMobileBottom, keyboardOpen, headerActionSlot],
   );
-  const keyboardStyle: CSSProperties | undefined =
-    keyboard.maxHeightPx != null
-      ? {
-          maxHeight: `${keyboard.maxHeightPx}px`,
-          ...(keyboard.bottomPx > 0
-            ? { bottom: `${keyboard.bottomPx}px` }
-            : {}),
-        }
-      : undefined;
 
   return (
-    <Sheet
-      open={open}
-      onOpenChange={onOpenChange}
-      disablePointerDismissal={disablePointerDismissal}
-    >
-      <SheetContent
-        side={side}
-        dismiss={dismiss}
-        showCloseButton={false}
-        style={keyboardStyle}
-        className={cn(
-          "captain-sheet captain-trade-sheet flex min-h-0 flex-col gap-0 overflow-hidden overscroll-y-contain p-0",
-          // SheetContent sets data-[side=bottom]:h-auto (0,2,0). A plain
-          // h-[…] loses that fight, so flex-1 + overflow-y-auto never
-          // activate and the list clips. Match the data-side variant.
-          isBottom && "data-[side=bottom]:max-h-[92dvh] rounded-t-2xl",
-          isBottom && !fit && "data-[side=bottom]:h-[min(92dvh,max-content)]",
-          isBottom && fit && "data-[side=bottom]:h-auto",
-          fit && "captain-sheet-fit",
-          wide && "captain-position-sheet",
-          !wide && "budget-form-sheet",
-          className,
-        )}
+    <BudgetSheetChromeContext.Provider value={chrome}>
+      <Sheet
+        open={open}
+        onOpenChange={onOpenChange}
+        disablePointerDismissal={disablePointerDismissal}
       >
-        {children}
-      </SheetContent>
-    </Sheet>
+        <SheetContent
+          side={side}
+          dismiss={dismiss}
+          finalFocus={finalFocus}
+          showCloseButton={false}
+          data-keyboard-open={keyboardOpen ? "true" : undefined}
+          style={keyboardStyle}
+          className={cn(
+            "captain-sheet captain-trade-sheet flex min-h-0 flex-col gap-0 overflow-hidden overscroll-y-contain p-0",
+            // SheetContent sets data-[side=bottom]:h-auto (0,2,0). A plain
+            // h-[…] loses that fight, so flex-1 + overflow-y-auto never
+            // activate and the list clips. Match the data-side variant.
+            isBottom && "data-[side=bottom]:max-h-[95dvh] rounded-t-2xl",
+            isBottom && !fit && "data-[side=bottom]:h-[min(95dvh,max-content)]",
+            isBottom && fit && "data-[side=bottom]:h-auto",
+            fit && "captain-sheet-fit",
+            wide && "captain-position-sheet",
+            !wide && "budget-form-sheet",
+            className,
+          )}
+        >
+          {children}
+        </SheetContent>
+      </Sheet>
+    </BudgetSheetChromeContext.Provider>
   );
 }
 
@@ -104,20 +147,25 @@ export function BudgetSheetHeader({
   className,
 }: BudgetSheetHeaderProps) {
   const closeAria = useBudgetCopy().form.closeAria;
+  const { isMobileBottom, keyboardOpen, setHeaderActionSlot } = useContext(
+    BudgetSheetChromeContext,
+  );
+
   return (
     <SheetHeader
       className={cn(
-        "budget-sheet-header shrink-0 space-y-0 border-b border-border/30 px-6 pt-7 pb-5 md:px-7 md:py-5",
+        "budget-sheet-header shrink-0 space-y-0 border-b border-border/30 px-5 pt-5 pb-3 md:px-7 md:py-5",
+        isMobileBottom && keyboardOpen && "px-4 py-2",
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-1">
+      <div className="budget-sheet-header-row flex items-center justify-between gap-2.5">
+        <div className="budget-sheet-header-copy order-1 min-w-0 flex-1 space-y-0.5">
           <SheetTitle className="truncate font-[family-name:var(--font-captain-display)] text-base font-semibold tracking-tight text-foreground sm:text-lg">
             {title}
           </SheetTitle>
-          {subtitle ? (
-            <SheetDescription className="budget-sheet-subtitle m-0">
+          {subtitle && !(isMobileBottom && keyboardOpen) ? (
+            <SheetDescription className="budget-sheet-subtitle m-0 truncate">
               {subtitle}
             </SheetDescription>
           ) : null}
@@ -127,13 +175,19 @@ export function BudgetSheetHeader({
             <Button
               variant="ghost"
               type="button"
-              className="captain-sheet-header-close captain-touch inline-flex size-11 shrink-0 items-center justify-center rounded-md md:size-10"
+              className="budget-sheet-header-close captain-sheet-header-close captain-touch order-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full md:size-10 md:rounded-md"
             />
           }
         >
           <X className="size-4" aria-hidden />
           <span className="sr-only">{closeAria}</span>
         </SheetClose>
+        {isMobileBottom ? (
+          <div
+            ref={setHeaderActionSlot}
+            className="budget-sheet-header-action order-3 shrink-0 empty:hidden"
+          />
+        ) : null}
       </div>
     </SheetHeader>
   );
@@ -142,14 +196,54 @@ export function BudgetSheetHeader({
 export function BudgetSheetBody({
   children,
   className,
+  onTouchStart,
+  onTouchMove,
+  onTouchEnd,
   ...props
 }: React.ComponentProps<"div">) {
+  const { isMobileBottom, keyboardOpen } = useContext(BudgetSheetChromeContext);
+  const touchStartYRef = useRef<number | null>(null);
+
   return (
     <div
       className={cn(
-        "budget-form-body flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-y-contain px-6 py-5 md:px-7 [-webkit-overflow-scrolling:touch]",
+        "budget-form-body flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-y-contain px-5 py-4 md:px-7 md:py-5 [-webkit-overflow-scrolling:touch]",
+        isMobileBottom && keyboardOpen && "px-4 py-3",
         className,
       )}
+      onTouchStart={(event) => {
+        onTouchStart?.(event);
+        if (
+          isMobileBottom &&
+          keyboardOpen &&
+          event.touches.length === 1 &&
+          event.target !== document.activeElement
+        ) {
+          touchStartYRef.current = event.touches[0]?.clientY ?? null;
+        } else {
+          touchStartYRef.current = null;
+        }
+      }}
+      onTouchMove={(event) => {
+        onTouchMove?.(event);
+        if (!isMobileBottom || !keyboardOpen) return;
+        const startY = touchStartYRef.current;
+        const currentY = event.touches[0]?.clientY;
+        if (startY == null || currentY == null) return;
+        if (Math.abs(currentY - startY) < DRAG_BLUR_THRESHOLD_PX) return;
+        touchStartYRef.current = null;
+        const active = document.activeElement;
+        if (
+          active instanceof HTMLInputElement ||
+          active instanceof HTMLTextAreaElement
+        ) {
+          active.blur();
+        }
+      }}
+      onTouchEnd={(event) => {
+        onTouchEnd?.(event);
+        touchStartYRef.current = null;
+      }}
       {...props}
     >
       {children}
@@ -167,7 +261,7 @@ export function BudgetSheetFooter({
   return (
     <SheetFooter
       className={cn(
-        "budget-sheet-footer shrink-0 flex-col gap-2 border-t border-border/30 px-6 py-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-7 sm:flex-col",
+        "budget-sheet-footer shrink-0 flex-col gap-2 border-t border-border/30 px-5 py-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-7 md:py-4 sm:flex-col",
         className,
       )}
     >
@@ -188,6 +282,8 @@ type BudgetSheetFooterSplitProps = {
   /** Save off, Cancel stays — for example nothing changed yet. */
   submitDisabled?: boolean;
   submitTestId?: string;
+  /** Keep Cancel/Back + Save in the bottom footer on mobile (e.g. sub-step back flow). */
+  keepFooterOnMobile?: boolean;
 };
 
 export function BudgetSheetFooterSplit({
@@ -200,7 +296,43 @@ export function BudgetSheetFooterSplit({
   disabled = false,
   submitDisabled = false,
   submitTestId,
+  keepFooterOnMobile = false,
 }: BudgetSheetFooterSplitProps) {
+  const { isMobileBottom, headerActionSlot } = useContext(
+    BudgetSheetChromeContext,
+  );
+
+  // On phone bottom sheets, portal Save into the compact top header (iOS modal bar)
+  // so Cancel does not duplicate X and the form keeps maximum vertical viewport.
+  if (
+    isMobileBottom &&
+    !keepFooterOnMobile &&
+    formId != null &&
+    headerActionSlot
+  ) {
+    return createPortal(
+      <Button
+        variant="gold"
+        type="submit"
+        form={formId}
+        className="captain-touch h-11 min-h-11 rounded-full px-4 text-sm font-semibold captain-bg-gold captain-bg-gold-hover captain-text-on-gold"
+        disabled={saving || disabled || submitDisabled}
+        aria-busy={saving}
+        data-testid={submitTestId}
+      >
+        {saving ? (
+          <>
+            <Loader2 className="size-3.5 animate-spin" aria-hidden />
+            {savingLabel ?? submitLabel}
+          </>
+        ) : (
+          submitLabel
+        )}
+      </Button>,
+      headerActionSlot,
+    );
+  }
+
   return (
     <CaptainDecisionRow>
       <Button
@@ -240,13 +372,47 @@ export function BudgetSheetFooterPrimary({
   saving = false,
   formId,
   disabled = false,
+  keepFooterOnMobile = false,
 }: {
   submitLabel: string;
   savingLabel?: string;
   saving?: boolean;
   formId?: string;
   disabled?: boolean;
+  keepFooterOnMobile?: boolean;
 }) {
+  const { isMobileBottom, headerActionSlot } = useContext(
+    BudgetSheetChromeContext,
+  );
+
+  if (
+    isMobileBottom &&
+    !keepFooterOnMobile &&
+    formId != null &&
+    headerActionSlot
+  ) {
+    return createPortal(
+      <Button
+        variant="gold"
+        type="submit"
+        form={formId}
+        className="captain-touch h-11 min-h-11 rounded-full px-4 text-sm font-semibold captain-bg-gold captain-bg-gold-hover captain-text-on-gold"
+        disabled={saving || disabled}
+        aria-busy={saving}
+      >
+        {saving ? (
+          <>
+            <Loader2 className="size-3.5 animate-spin" aria-hidden />
+            {savingLabel ?? submitLabel}
+          </>
+        ) : (
+          submitLabel
+        )}
+      </Button>,
+      headerActionSlot,
+    );
+  }
+
   return (
     <Button
       variant="gold"

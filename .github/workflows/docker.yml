@@ -73,3 +73,23 @@ jobs:
           sbom: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Record digest in job summary
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+          IMAGE: ghcr.io/${{ github.repository }}
+        run: |
+          {
+            echo "## Published image"
+            echo
+            echo "Multi-arch index digest: \`${DIGEST}\`"
+            echo
+            echo "Platforms: \`linux/amd64\`, \`linux/arm64\`"
+            echo
+            echo "Tags:"
+            echo
+            while read -r tag; do [ -n "$tag" ] && echo "- \`${tag}\`"; done <<< "$TAGS"
+            echo
+            echo "Pin it in \`.env\`: \`WESTARA_IMAGE=${IMAGE}@${DIGEST}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

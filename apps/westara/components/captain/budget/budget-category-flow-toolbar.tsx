@@ -1,13 +1,17 @@
 "use client";
 
-import { X } from "lucide-react";
+import { ArrowLeftRight, X } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { BudgetCategoryIcon } from "@/components/captain/budget/budget-category-icon";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
+import { BUDGET_ACCOUNT_TRANSFER_CATEGORY } from "@/lib/captain/budget/budget-categories-shared";
 import { BUDGET_ACTUALS_CATEGORY_ICON_STYLE } from "@/lib/captain/budget/budget-category-icons-shared";
-import type { CategorySummaryFlowFilter } from "@/lib/captain/budget/budget-category-summary-shared";
+import {
+  type CategorySummaryFlowFilter,
+  isActualsTransferRowSelected,
+} from "@/lib/captain/budget/budget-category-summary-shared";
 import {
   BUDGET_OFF_PLAN_TOGGLE_ACTIVE_CLASS,
   BUDGET_OFF_PLAN_TOGGLE_CLASS,
@@ -26,6 +30,9 @@ type BudgetCategoryFlowToolbarProps = {
   /** Active category filter (table selection + inbox). */
   selectedCategory?: string | null;
   onClearCategory?: () => void;
+  /** Number of account-transfer bookings in the period (0 hides the pill). */
+  transferBookingCount?: number;
+  onToggleTransfer?: () => void;
   /** Trend / table↔cards (and optional sort-reset). */
   trailing?: ReactNode;
   /** Desktop category layout segment. Hidden by the caller on a phone. */
@@ -46,12 +53,18 @@ export function BudgetCategoryFlowToolbar({
   countTitle: _countTitle,
   selectedCategory = null,
   onClearCategory,
+  transferBookingCount = 0,
+  onToggleTransfer,
   trailing,
   layout = null,
   className,
 }: BudgetCategoryFlowToolbarProps) {
   const copy = useBudgetCopy();
   const summary = copy.categorySummary;
+  const transferSelected = isActualsTransferRowSelected(selectedCategory);
+  const transferLabel = copy.categoryLabel(BUDGET_ACCOUNT_TRANSFER_CATEGORY);
+  const showTransferPill =
+    transferBookingCount > 0 && Boolean(onToggleTransfer);
 
   return (
     <div className={cn("mb-0 space-y-2 px-0 py-2", className)}>
@@ -68,27 +81,62 @@ export function BudgetCategoryFlowToolbar({
             value={flowFilter}
             onChange={onFlowFilterChange}
           />
-          <div className="flex min-w-0 items-center justify-between gap-2 md:contents">
-            <button
-              type="button"
-              aria-pressed={offPlanOnly}
-              onClick={() => {
-                if (selectedCategory) onClearCategory?.();
-                onOffPlanOnlyChange(!offPlanOnly);
-              }}
-              className={cn(
-                BUDGET_OFF_PLAN_TOGGLE_CLASS,
-                offPlanOnly && BUDGET_OFF_PLAN_TOGGLE_ACTIVE_CLASS,
-              )}
-            >
-              {offPlanOnly ? (
-                <span
-                  className="size-1.5 shrink-0 rounded-full bg-[var(--captain-gold)]"
-                  aria-hidden
-                />
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 md:contents">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <button
+                type="button"
+                aria-pressed={offPlanOnly}
+                onClick={() => {
+                  if (selectedCategory) onClearCategory?.();
+                  onOffPlanOnlyChange(!offPlanOnly);
+                }}
+                className={cn(
+                  BUDGET_OFF_PLAN_TOGGLE_CLASS,
+                  offPlanOnly && BUDGET_OFF_PLAN_TOGGLE_ACTIVE_CLASS,
+                )}
+              >
+                {offPlanOnly ? (
+                  <span
+                    className="size-1.5 shrink-0 rounded-full bg-[var(--captain-gold)]"
+                    aria-hidden
+                  />
+                ) : null}
+                {summary.filterOffPlanOnly}
+              </button>
+              {showTransferPill ? (
+                <button
+                  type="button"
+                  aria-pressed={transferSelected}
+                  aria-label={
+                    transferSelected
+                      ? copy.categoryBreakdown.clearCategoryAria(transferLabel)
+                      : copy.categoryBreakdown.showCategoryAria(transferLabel)
+                  }
+                  onClick={() => {
+                    if (offPlanOnly) onOffPlanOnlyChange(false);
+                    onToggleTransfer?.();
+                  }}
+                  className={cn(
+                    BUDGET_OFF_PLAN_TOGGLE_CLASS,
+                    transferSelected && BUDGET_OFF_PLAN_TOGGLE_ACTIVE_CLASS,
+                  )}
+                >
+                  <ArrowLeftRight
+                    className={cn(
+                      "size-3.5 shrink-0",
+                      transferSelected
+                        ? "text-[var(--captain-gold)]"
+                        : "opacity-65",
+                    )}
+                    aria-hidden
+                  />
+                  <span>{transferLabel}</span>
+                  <span className="text-xs tabular-nums text-muted-foreground">
+                    {transferBookingCount}
+                  </span>
+                </button>
               ) : null}
-              {summary.filterOffPlanOnly}
-            </button>
+            </div>
             {layout}
           </div>
         </div>

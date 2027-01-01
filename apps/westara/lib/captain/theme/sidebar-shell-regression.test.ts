@@ -53,11 +53,6 @@ const appViewportSource = readFileSync(
   "utf8",
 );
 
-const cookieBarSource = readFileSync(
-  path.join(process.cwd(), "components/captain/cookie-consent-bar.tsx"),
-  "utf8",
-);
-
 const opsShellSource = readFileSync(
   path.join(process.cwd(), "components/ops/ops-shell.tsx"),
   "utf8",
@@ -243,16 +238,15 @@ describe("captain shell sidebar regressions", () => {
 
   it("keeps installed iPhone PWA viewport-edge chrome opaque (no stacked frost)", () => {
     expect(globalsCssSource).toMatch(
-      /@media \(display-mode: standalone\) and \(max-width: 767px\)[\s\S]*?\.captain-bar--calm,\s*\.captain-bar--calm::before,\s*\.marketing-site-header,\s*\.captain-cookie-consent\s*\{[\s\S]*?backdrop-filter:\s*none/,
+      /@media \(display-mode: standalone\) and \(max-width: 767px\)[\s\S]*?\.captain-bar--calm,\s*\.captain-bar--calm::before,\s*\.marketing-site-header\s*\{[\s\S]*?backdrop-filter:\s*none/,
     );
     expect(globalsCssSource).toMatch(
       /@media \(display-mode: standalone\) and \(max-width: 767px\)[\s\S]*?\.ops-mobile-header\s*\{[\s\S]*?backdrop-filter:\s*none/,
     );
     expect(globalsCssSource).toMatch(
-      /html\[data-captain-ios-home-overlay\] \.captain-bar--calm,\s*html\[data-captain-ios-home-overlay\] \.captain-bar--calm::before,\s*html\[data-captain-ios-home-overlay\] \.marketing-site-header,\s*html\[data-captain-ios-home-overlay\] \.captain-cookie-consent\s*\{[\s\S]*?backdrop-filter:\s*none/,
+      /html\[data-captain-ios-home-overlay\] \.captain-bar--calm,\s*html\[data-captain-ios-home-overlay\] \.captain-bar--calm::before,\s*html\[data-captain-ios-home-overlay\] \.marketing-site-header\s*\{[\s\S]*?backdrop-filter:\s*none/,
     );
     expect(captainsBarSource).toContain("captain-bar--calm");
-    expect(cookieBarSource).toContain("captain-cookie-consent");
     expect(opsShellSource).toContain("ops-mobile-header");
   });
 
@@ -527,13 +521,13 @@ describe("captain shell sidebar regressions", () => {
       /\.billing-panel\s*\{[^}]*background:\s*var\(--captain-product-card-bg\)/,
     );
     expect(globalsCssSource).toContain(
-      "--captain-product-card-bg: hsl(var(--ink-h) var(--ink-s) 14%)",
+      "--captain-product-card-bg: hsl(var(--ink-h) var(--ink-s) 11.5%)",
     );
     expect(globalsCssSource).toMatch(
       /\.plan-tier-card\s*\{[^}]*background:\s*var\(--captain-product-card-bg\)/,
     );
     expect(globalsCssSource).toContain(
-      "--captain-skeleton: color-mix(in srgb, var(--foreground) 7%, transparent)",
+      "--captain-skeleton: color-mix(in srgb, var(--foreground) 3.25%, transparent)",
     );
     expect(skeletonSource).toContain("bg-[var(--captain-skeleton)]");
     expect(skeletonSource).not.toContain("bg-muted");
@@ -541,7 +535,7 @@ describe("captain shell sidebar regressions", () => {
 
   it("paints the active sidebar link as a warm pill", () => {
     expect(globalsCssSource).toMatch(
-      /\.captain-sidebar-nav-item\[aria-current="page"\] \{[^}]*--captain-gold\) 12%/,
+      /\.captain-sidebar-nav-item\[aria-current="page"\] \{[^}]*background:\s*var\(--sidebar-active-bg\)/,
     );
     expect(globalsCssSource).toMatch(
       /\.captain-sidebar-nav-item\[aria-current="page"\]::before \{[^}]*content:\s*none/,

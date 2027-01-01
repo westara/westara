@@ -25,8 +25,12 @@ export const PWA_INSTALL_SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 /** After this many dismisses, only Profile recovery may open the prompt. */
 export const PWA_INSTALL_MAX_DISMISSES = 3;
 
-/** Wait after first shell paint before auto-showing. */
-export const PWA_INSTALL_ENGAGEMENT_DELAY_MS = 20_000;
+/**
+ * Days of use on this device before the card shows by itself (2026-12-25).
+ * Day one belongs to setup and the first total; it used to come up there
+ * after 20 seconds.
+ */
+export const PWA_INSTALL_MIN_SESSION_DAYS = 2;
 
 /** In-memory BIP availability — Profile CTA switches Install vs How to. */
 export const PWA_BIP_AVAILABLE_CHANGE = "captain:pwa:bip-available";
@@ -69,7 +73,6 @@ export type PwaInstallEngagementState = {
 export type PwaInstallHideReason =
   | "standalone"
   | "unsupported"
-  | "cookie_pending"
   | "not_engaged"
   | "wrong_path"
   | "snoozed"
@@ -209,33 +212,14 @@ export function isPwaInstallMaxDismissed(
 }
 
 export function isPwaInstallEngaged(args: {
-  nowMs: number;
-  firstSeenAt: number;
   onboardingComplete: boolean;
   sessionDays: number;
   bridgeVisits: number;
-  delayMs?: number;
 }): boolean {
-  const delay = args.delayMs ?? PWA_INSTALL_ENGAGEMENT_DELAY_MS;
-  const waited = args.nowMs - args.firstSeenAt >= delay;
-  const hasSignal =
-    args.onboardingComplete || args.sessionDays >= 2 || args.bridgeVisits >= 1;
-  // Returning visitors (day 2+) can see sooner; first day needs the delay.
-  if (args.sessionDays >= 2 && hasSignal) return true;
-  return waited && hasSignal;
-}
-
-/**
- * ms until engagement delay elapses from firstSeenAt (0 if already elapsed).
- * Used for a one-shot timer instead of a perpetual interval.
- */
-export function pwaInstallEngagementDelayRemainingMs(
-  firstSeenAt: number,
-  nowMs: number,
-  delayMs: number = PWA_INSTALL_ENGAGEMENT_DELAY_MS,
-): number {
-  if (!(firstSeenAt > 0)) return delayMs;
-  return Math.max(0, delayMs - (nowMs - firstSeenAt));
+  return (
+    args.sessionDays >= PWA_INSTALL_MIN_SESSION_DAYS &&
+    (args.onboardingComplete || args.bridgeVisits >= 1)
+  );
 }
 
 /**
@@ -249,7 +233,6 @@ export function pwaInstallEngagementDelayRemainingMs(
 export function decidePwaInstallPrompt(args: {
   nowMs: number;
   standalone: boolean;
-  cookieConsentResolved: boolean;
   onboardingComplete: boolean;
   pathname: string;
   dismiss: PwaInstallDismissState;
@@ -257,7 +240,6 @@ export function decidePwaInstallPrompt(args: {
   surface: PwaInstallSurface;
   sessionAlreadyShown: boolean;
   forceOpen: boolean;
-  delayMs?: number;
   snoozeMs?: number;
 }): PwaInstallDecision {
   const surface = args.surface;
@@ -274,10 +256,6 @@ export function decidePwaInstallPrompt(args: {
     return { show: true, reason: "ready", surface };
   }
 
-  if (!args.cookieConsentResolved) {
-    return { show: false, reason: "cookie_pending", surface };
-  }
-
   if (isPwaInstallMaxDismissed(args.dismiss)) {
     return { show: false, reason: "max_dismissed", surface };
   }
@@ -292,12 +270,9 @@ export function decidePwaInstallPrompt(args: {
 
   if (
     !isPwaInstallEngaged({
-      nowMs: args.nowMs,
-      firstSeenAt: args.engagement.firstSeenAt,
       onboardingComplete: args.onboardingComplete,
       sessionDays: args.engagement.sessionDays,
       bridgeVisits: args.engagement.bridgeVisits,
-      delayMs: args.delayMs,
     })
   ) {
     return { show: false, reason: "not_engaged", surface };

@@ -510,61 +510,29 @@ export function jumpToActualsBookings(): void {
   jumpToActualsTarget(BUDGET_TRANSACTIONS_INBOX_ID);
 }
 
-/** Wide screens show categories beside bookings (see .budget-spend-split). */
-export const BUDGET_SPEND_SPLIT_MEDIA = "(min-width: 1280px)";
-
-export function budgetSpendSplitActive(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia(BUDGET_SPEND_SPLIT_MEDIA).matches
-  );
-}
-
 /**
- * Whether a category pick should move the page to the bookings.
- * Stacked: always, the list is far below. Side by side: only when the
- * reader has scrolled past the top of the bookings, so the filtered list
- * starts in view; otherwise nothing moves.
+ * Whether opening the bookings should move the page. They take the place of
+ * the category list, so nothing moves while their top is in view. It does when
+ * the reader is further down, or when the list starts near the bottom edge.
  */
 export function shouldRevealActualsBookings(
-  split: boolean,
   bookingsTop: number | null,
-  pinnedTop: number,
+  view: { top: number; bottom: number },
 ): boolean {
-  if (!split) return true;
   if (bookingsTop == null) return false;
-  return bookingsTop < pinnedTop;
+  if (bookingsTop < view.top) return true;
+  return bookingsTop > view.top + (view.bottom - view.top) * 0.6;
 }
 
-/** Category pick → bookings, without a jump when they sit side by side. */
+/** Category pick or link → bookings, moving the page only when needed. */
 export function revealActualsBookings(): void {
   if (typeof document === "undefined") return;
-  const split = budgetSpendSplitActive();
   const el = document.getElementById(BUDGET_TRANSACTIONS_INBOX_ID);
   const main = document.getElementById("main-content");
-  // Side by side the category column is pinned. Line the bookings up with
-  // it, so the list starts in view and nothing above peeks between them.
-  const pinned = split
-    ? el?.parentElement?.querySelector<HTMLElement>(
-        ".budget-spend-split__categories",
-      )
-    : null;
-  // Stacked, or one account (no category column): the list is below.
-  if (!pinned) {
+  if (!el || !main || el.getClientRects().length === 0) return;
+  const box = main.getBoundingClientRect();
+  if (shouldRevealActualsBookings(el.getBoundingClientRect().top, box)) {
     jumpToActualsTarget(BUDGET_TRANSACTIONS_INBOX_ID);
-    return;
-  }
-  if (!el || !main) return;
-  // Where the column sticks, from its CSS: its own box may have been carried
-  // away when a shorter list let the browser clamp the scroll.
-  const top = el.getBoundingClientRect().top;
-  const pinnedTop =
-    main.getBoundingClientRect().top +
-    (Number.parseFloat(getComputedStyle(main).paddingTop) || 0) +
-    (Number.parseFloat(getComputedStyle(pinned).top) || 0);
-  if (shouldRevealActualsBookings(split, top, pinnedTop)) {
-    main.scrollTo({ top: main.scrollTop + (top - pinnedTop) });
   }
 }
 

@@ -7,6 +7,7 @@ import {
   getAiMonthlyUsageStatus,
   getEffectiveDeploymentXaiModelId,
   isXaiEnvConfigured,
+  noXaiKeyMessage,
   requireXaiApiKey,
   resolveXaiKeySource,
   resolveXaiModelId,
@@ -21,6 +22,7 @@ import {
   maskXaiApiKey,
   supportsXaiReasoningEffort,
   XAI_DAILY_MESSAGE_LIMIT,
+  XAI_DEFAULT_MODEL_ID,
   type XaiConnectionTestResult,
   type XaiErrorKind,
 } from "@/lib/captain/integrations/xai-integration-shared";
@@ -28,7 +30,7 @@ import {
   getAiAutoInsightsOff,
   getXaiIntegrationSettings,
 } from "@/lib/captain/profile/user-settings";
-import { isSaaS } from "@/lib/deployment/mode";
+import { isSaaS, isSovereign } from "@/lib/deployment/mode";
 import { getEntitlementsForUser } from "@/lib/entitlements/resolve";
 import { policyPlatformGrokEnabled } from "@/lib/ops/platform-policy";
 import { withPlatformPolicy } from "@/lib/ops/platform-runtime-settings";
@@ -129,6 +131,17 @@ export async function testXaiConnection(
   userId: string,
   draftApiKey?: string | null,
 ): Promise<XaiConnectionTestResult> {
+  if (isSovereign()) {
+    return {
+      ok: false,
+      testedAt: new Date().toISOString(),
+      modelId: XAI_DEFAULT_MODEL_ID,
+      latencyMs: 0,
+      replyPreview: null,
+      errorKind: "no_key",
+      error: noXaiKeyMessage(),
+    };
+  }
   const started = Date.now();
   const modelId = await resolveXaiModelId(userId);
 

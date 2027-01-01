@@ -4,7 +4,7 @@ import { Gauge } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-
+import { CaptainNavGlyph } from "@/components/captain/captain-nav-glyph";
 import {
   Tooltip,
   TooltipContent,
@@ -44,7 +44,7 @@ export function SidebarOpsLink({ isCollapsed }: SidebarOpsLinkProps) {
   const content = (
     <>
       <span className={iconClassName}>
-        <Gauge className="size-4" aria-hidden />
+        <CaptainNavGlyph icon={Gauge} />
       </span>
       {isCollapsed ? (
         <span className="sr-only">{label}</span>

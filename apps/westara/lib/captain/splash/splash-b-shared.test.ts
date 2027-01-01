@@ -5,9 +5,13 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   buildSplashGateScript,
-  SPLASH_BAR_MS,
+  SPLASH_BEAT_MS,
   SPLASH_CSS,
-  SPLASH_HOLD_MS,
+  SPLASH_FIRST_LAND_MS,
+  SPLASH_FIRST_MIN_MS,
+  SPLASH_LAND_MS,
+  SPLASH_LOGO_SHARE,
+  SPLASH_MARK_SHARE,
   SPLASH_MARKUP,
   SPLASH_TIMELINE_SCRIPT,
   shouldShowSplash,
@@ -28,11 +32,11 @@ describe("shouldShowSplash", () => {
 });
 
 describe("buildSplashGateScript", () => {
-  function runGate(pathname = "/bridge") {
+  function runGate(pathname = "/bridge", search = "") {
     const setAttribute = vi.fn();
     const document = { documentElement: { setAttribute } };
     const run = new Function("document", "location", buildSplashGateScript());
-    expect(() => run(document, { pathname })).not.toThrow();
+    expect(() => run(document, { pathname, search })).not.toThrow();
     return setAttribute.mock.calls;
   }
 
@@ -60,6 +64,17 @@ describe("buildSplashGateScript", () => {
     },
   );
 
+  it("knows the first opening after sign-up by the address, and only that one", () => {
+    const first = ["data-wst-splash-first", "1"];
+    expect(
+      runGate("/bridge/wealth", "?setup=1&from=onboarding"),
+    ).toContainEqual(first);
+    // The app drops `from` once it has settled; a reload is an everyday one.
+    expect(runGate("/bridge/wealth", "?setup=1")).not.toContainEqual(first);
+    expect(runGate("/bridge", "?from=onboardingx")).not.toContainEqual(first);
+    expect(runGate("/login", "?from=onboarding")).toEqual([]);
+  });
+
   it("shows on /bridge and on a nested captain path", () => {
     expect(runGate("/login")).toEqual([]);
     expect(runGate("/bridge/x")[0]).toEqual(["data-wst-splash", "on"]);
@@ -74,6 +89,15 @@ describe("timeline listeners", () => {
     expect(SPLASH_TIMELINE_SCRIPT).toContain(
       'removeEventListener("wst:ready",R)',
     );
+  });
+});
+
+describe("first frame", () => {
+  it("shows the mark at once instead of an empty page", () => {
+    expect(SPLASH_CSS).toMatch(
+      /#w-mark\{width:100%;height:100%;object-fit:contain;background:url\(data:image\/webp;base64,[A-Za-z0-9+/=]+\) center\/contain no-repeat\}/,
+    );
+    expect(SPLASH_CSS).not.toMatch(/(^|\})#w-mark\{[^}]*(opacity|animation)/);
   });
 });
 
@@ -115,97 +139,210 @@ describe("splash payload", () => {
 });
 
 describe("timeline stages", () => {
-  type L = () => void;
-  function setup(wait: boolean, reduce = true) {
+  type Rect = Record<"left" | "top" | "width" | "height" | "bottom", number>;
+  const rect = (
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+  ): Rect => ({ left, top, width, height, bottom: top + height });
+
+  function setup({
+    wait = false,
+    reduce = false,
+    first = false,
+    logos = [rect(16, 12, 44, 44)],
+  } = {}) {
     const attrs: Record<string, string> = { "data-wst-splash": "on" };
     if (wait) attrs["data-wst-splash-wait"] = "data";
+    if (first) attrs["data-wst-splash-first"] = "1";
     const nAttrs: Record<string, string> = {};
-    const bar = { style: { width: "", transition: "" } };
+    const fly = {
+      style: {} as Record<string, string>,
+      getBoundingClientRect: () => rect(400, 300, 200, 200),
+    };
+    const cam = { style: {} as Record<string, string>, offsetWidth: 0 };
     const node = {
       style: {} as Record<string, string>,
-      querySelector: () => bar,
+      querySelector: (q: string) => (q === "#w-fly" ? fly : cam),
       setAttribute: (k: string, v: string) => {
         nAttrs[k] = v;
       },
     };
-    const listeners = new Map<string, L>();
-    const frames: Array<(t: number) => void> = [];
-    const timers: Array<{ cb: L; ms: number }> = [];
-    const win = {
+    const listeners = new Map<string, () => void>();
+    const timers: Array<{ cb: () => void; ms: number }> = [];
+    const root = {
+      getAttribute: (k: string) => attrs[k] ?? null,
+      setAttribute: (k: string, v: string) => {
+        attrs[k] = v;
+      },
+    };
+    let now = 1000;
+    const scope: Record<string, unknown> = {
+      window: {},
       document: {
-        documentElement: {
-          getAttribute: (k: string) => attrs[k] ?? null,
-          setAttribute: (k: string, v: string) => {
-            attrs[k] = v;
-          },
-        },
+        documentElement: root,
         getElementById: () => node,
+        querySelectorAll: () =>
+          logos.map((r) => ({ getBoundingClientRect: () => r })),
       },
       matchMedia: () => ({ matches: reduce }),
-      requestAnimationFrame: (cb: (t: number) => void) => {
-        if (reduce) {
-          cb(0);
-          return 0;
-        }
-        frames.push(cb);
-        return frames.length;
-      },
-      addEventListener: (k: string, cb: L) => void listeners.set(k, cb),
+      innerHeight: 800,
+      getComputedStyle: () => ({ transform: "matrix(1.5,0,0,1.5,0,0)" }),
+      addEventListener: (k: string, cb: () => void) =>
+        void listeners.set(k, cb),
       removeEventListener: (k: string) => void listeners.delete(k),
       dispatchEvent: () => {},
-      setTimeout: (cb: L, ms?: number) => {
-        timers.push({ cb, ms: ms ?? 0 });
-        return timers.length;
-      },
+      setTimeout: (cb: () => void, ms: number) => void timers.push({ cb, ms }),
+      Date: { now: () => now },
+      Event: class {},
     };
-    new Function(
-      "window",
-      "document",
-      "matchMedia",
-      "requestAnimationFrame",
-      "addEventListener",
-      "removeEventListener",
-      "dispatchEvent",
-      "setTimeout",
-      "Event",
-      SPLASH_TIMELINE_SCRIPT,
-    )(
-      win,
-      win.document,
-      win.matchMedia,
-      win.requestAnimationFrame,
-      win.addEventListener,
-      win.removeEventListener,
-      win.dispatchEvent,
-      win.setTimeout,
-      class {},
+    new Function(...Object.keys(scope), SPLASH_TIMELINE_SCRIPT)(
+      ...Object.values(scope),
     );
-    const fire = (k: string) => listeners.get(k)?.();
-    const flush = (time: number) => {
-      const batch = frames.splice(0, frames.length);
-      for (const cb of batch) cb(time);
+    return {
+      attrs,
+      nAttrs,
+      node,
+      fly,
+      cam,
+      listeners,
+      timers,
+      pass: (ms: number) => {
+        now += ms;
+      },
+      fire: (k: string) => listeners.get(k)?.(),
+      after: (ms: number) => timers.find((t) => t.ms === ms)?.cb(),
     };
-    return { node, nAttrs, bar, fire, listeners, flush, timers };
   }
 
   it("does not end on hydration alone when the route waits for data", () => {
-    const t = setup(true);
+    const t = setup({ wait: true });
+    t.pass(SPLASH_BEAT_MS);
     expect(t.nAttrs["aria-busy"]).toBe("true");
-    t.fire("wst:shell");
-    expect(t.bar.style.width).toBe("35%");
     t.fire("wst:ready");
-    expect(t.node.style.opacity).toBeUndefined();
+    expect(t.attrs["data-wst-splash"]).toBe("on");
     t.fire("wst:data");
-    expect(t.bar.style.width).toBe("100%");
-    expect(t.node.style.opacity).toBe("0");
+    expect(t.attrs["data-wst-splash"]).toBe("land");
     expect(t.nAttrs["aria-busy"]).toBe("false");
+    expect(t.listeners.size).toBe(0);
+    t.after(SPLASH_LAND_MS);
+    expect(t.attrs["data-wst-splash"]).toBe("done");
   });
 
-  it("ends at once on wst:splash-abort (error boundary)", () => {
-    const t = setup(true);
-    t.fire("wst:splash-abort");
-    expect(t.node.style.opacity).toBe("0");
-    expect(t.listeners.size).toBe(0);
+  it("ends on hydration for routes without a data milestone", () => {
+    const t = setup();
+    t.pass(SPLASH_BEAT_MS);
+    t.fire("wst:ready");
+    expect(t.attrs["data-wst-splash"]).toBe("land");
+  });
+
+  it("puts the crane exactly on the logo", () => {
+    const t = setup();
+    t.pass(SPLASH_BEAT_MS);
+    t.fire("wst:ready");
+    const [, x, y, k] =
+      /translate\((.+)px,(.+)px\) scale\((.+)\)/.exec(
+        t.fly.style.transform ?? "",
+      ) ?? [];
+    // Centre of the splash box (500, 400) to the centre of the logo (38, 34).
+    expect(Number(x)).toBeCloseTo(-462);
+    expect(Number(y)).toBeCloseTo(-366);
+    // Same width of crane in both pictures, whatever padding each one has.
+    expect(200 * SPLASH_MARK_SHARE * Number(k)).toBeCloseTo(
+      44 * SPLASH_LOGO_SHARE,
+    );
+  });
+
+  it("lands on the logo that is on screen, not on a hidden or scrolled one", () => {
+    const t = setup({
+      logos: [rect(0, 0, 0, 0), rect(10, -90, 48, 48), rect(100, 0, 48, 48)],
+    });
+    t.pass(SPLASH_BEAT_MS);
+    t.fire("wst:ready");
+    expect(t.fly.style.transform).toContain("translate(-376px,-376px)");
+  });
+
+  it("takes one pass of light, however fast the page is", () => {
+    for (const ready of [0, 300, SPLASH_BEAT_MS - 1]) {
+      const t = setup();
+      t.pass(ready);
+      t.fire("wst:ready");
+      expect(t.attrs["data-wst-splash"]).toBe("on");
+      t.after(SPLASH_BEAT_MS - ready);
+      expect(t.attrs["data-wst-splash"]).toBe("land");
+    }
+  });
+
+  it("lands smoothly without an extra beat penalty once a slow page finishes past the first pass", () => {
+    const t = setup({ wait: true });
+    t.fire("wst:ready");
+    t.pass(SPLASH_BEAT_MS + 180);
+    t.fire("wst:data");
+    expect(t.attrs["data-wst-splash"]).toBe("land");
+  });
+
+  it("promotes compositor layers while active and starts shimmer early on frame 0", () => {
+    expect(SPLASH_CSS).toContain("will-change:transform");
+    expect(SPLASH_CSS).toContain("backface-visibility:hidden");
+    expect(SPLASH_CSS).toContain("calc(var(--d) - var(--e,.12s))");
+  });
+
+  it("does not hold back an error page or reduced motion", () => {
+    const failed = setup();
+    failed.fire("wst:ready");
+    failed.fire("wst:splash-abort");
+    expect(failed.attrs["data-wst-splash"]).toBe("fade");
+    const still = setup({ reduce: true });
+    still.pass(300);
+    still.fire("wst:ready");
+    expect(still.attrs["data-wst-splash"]).toBe("fade");
+  });
+
+  it("only fades without a logo on screen or with reduced motion", () => {
+    for (const t of [setup({ logos: [] }), setup({ reduce: true })]) {
+      t.pass(SPLASH_BEAT_MS);
+      t.fire("wst:ready");
+      expect(t.attrs["data-wst-splash"]).toBe("fade");
+      expect(t.node.style.opacity).toBe("0");
+      expect(t.fly.style.transform).toBeUndefined();
+    }
+  });
+
+  it("gives the first opening its time, then pulls back", () => {
+    const t = setup({ first: true });
+    t.pass(400);
+    t.fire("wst:ready");
+    expect(t.attrs["data-wst-splash"]).toBe("on");
+    t.after(SPLASH_FIRST_MIN_MS - 400);
+    expect(t.attrs["data-wst-splash"]).toBe("land");
+    expect(t.cam.style.transform).toBe("none");
+    t.after(SPLASH_FIRST_LAND_MS);
+    expect(t.attrs["data-wst-splash"]).toBe("done");
+  });
+
+  it("does not hold a first opening that took long enough anyway", () => {
+    const t = setup({ first: true });
+    t.pass(SPLASH_FIRST_MIN_MS + 1);
+    t.fire("wst:ready");
+    expect(t.attrs["data-wst-splash"]).toBe("land");
+  });
+
+  it("fades at once on wst:splash-abort and at the cap, once", () => {
+    const aborted = setup({ wait: true });
+    aborted.fire("wst:splash-abort");
+    expect(aborted.attrs["data-wst-splash"]).toBe("fade");
+    expect(aborted.listeners.size).toBe(0);
+
+    const held = setup({ first: true });
+    held.fire("wst:ready");
+    held.fire("wst:splash-abort");
+    held.after(SPLASH_FIRST_MIN_MS);
+    expect(held.attrs["data-wst-splash"]).toBe("fade");
+
+    const capped = setup({ wait: true });
+    capped.timers.find((timer) => timer.ms > 5000)?.cb();
+    expect(capped.attrs["data-wst-splash"]).toBe("fade");
   });
 
   it("hides the page underneath only while on", () => {
@@ -216,70 +353,18 @@ describe("timeline stages", () => {
 
   it("keeps the mark square and fitted to the viewport", () => {
     expect(SPLASH_CSS).toContain("aspect-ratio:1");
-    expect(SPLASH_CSS).toContain("object-fit:contain");
-    expect(SPLASH_CSS).toContain("--splash-mark:min(220px,52vw,34svh)");
-    expect(SPLASH_CSS).toContain("env(safe-area-inset-top)");
-    expect(SPLASH_CSS).toContain("html.dark #wst-splash>b{display:none}");
-    expect(SPLASH_CSS).not.toContain("width:178px;height:178px");
-    expect(SPLASH_CSS).toContain("height:2px");
-    expect(SPLASH_CSS).not.toContain("height:3px");
-    expect(SPLASH_CSS).toContain("var(--font-inter)");
-    expect(SPLASH_CSS).not.toContain("Source Serif");
-    expect(SPLASH_CSS).toContain("calc(100% - 12px)");
+    expect(SPLASH_CSS).toContain("--m:min(220px,48.03vw,34svh)");
+    expect(SPLASH_CSS).toContain("prefers-reduced-motion:reduce");
   });
 
-  it("ends on hydration for routes without a data milestone", () => {
-    const t = setup(false);
-    t.fire("wst:ready");
-    expect(t.node.style.opacity).toBe("0");
-  });
-
-  it("eases under the ceiling while Übersicht is loading, then holds full", () => {
-    const t = setup(true, false);
-    let time = 0;
-    t.flush(time);
-    expect(Number.parseFloat(t.bar.style.width)).toBe(15);
-    for (let i = 0; i < 180; i++) {
-      time += 16;
-      t.flush(time);
+  it("has a marked logo to land on in the sidebar and on phones", () => {
+    for (const file of ["sidebar-brand", "captains-bar"]) {
+      expect(
+        readFileSync(
+          path.resolve(process.cwd(), `components/captain/${file}.tsx`),
+          "utf8",
+        ),
+      ).toContain("data-wst-logo");
     }
-    const mid = Number.parseFloat(t.bar.style.width);
-    expect(mid).toBeGreaterThan(40);
-    expect(mid).toBeLessThan(90);
-    t.fire("wst:ready");
-    expect(t.node.style.opacity).toBeUndefined();
-    for (let i = 0; i < 60; i++) {
-      time += 16;
-      t.flush(time);
-    }
-    const later = Number.parseFloat(t.bar.style.width);
-    expect(later).toBeGreaterThan(mid);
-    expect(later).toBeLessThan(90);
-    t.fire("wst:data");
-    expect(t.bar.style.width).toBe("100%");
-    expect(t.node.style.opacity).toBeUndefined();
-    const hold = t.timers.find(
-      (timer) => timer.ms === SPLASH_BAR_MS + SPLASH_HOLD_MS,
-    );
-    expect(hold).toBeDefined();
-    hold?.cb();
-    expect(t.node.style.opacity).toBe("0");
-    expect(t.nAttrs["aria-busy"]).toBe("false");
-  });
-
-  it("fades at once on abort or the cap while the bar is still easing", () => {
-    const aborted = setup(true, false);
-    aborted.flush(0);
-    aborted.fire("wst:splash-abort");
-    expect(aborted.node.style.opacity).toBe("0");
-    expect(aborted.listeners.size).toBe(0);
-
-    const capped = setup(true, false);
-    capped.flush(0);
-    const cap = capped.timers.find((timer) => timer.ms > 1000);
-    expect(cap).toBeDefined();
-    cap?.cb();
-    expect(capped.node.style.opacity).toBe("0");
-    expect(capped.bar.style.width).not.toBe("100%");
   });
 });

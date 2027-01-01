@@ -8,6 +8,7 @@
 import { PanelLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type MouseEvent, useCallback, useEffect, useRef } from "react";
+import { CalmHelpMenu } from "@/components/captain/calm/calm-help-menu";
 import { CaptainFocusStagger } from "@/components/captain/captain-focus-motion";
 import { NavHintsCallout } from "@/components/captain/nav-hints-callout";
 import { CaptainSidebarBrand } from "@/components/captain/sidebar-brand";
@@ -61,6 +62,7 @@ export function CaptainSidebar({
   );
   const deployment = useOptionalDeploymentRuntime();
   const showOpsNav = hasOpsAccess && deployment?.mode !== "sovereign";
+  const calmChrome = deployment?.calmOnboardingEnabled === true;
   const collapseRef = useRef<HTMLButtonElement>(null);
   const expandRef = useRef<HTMLButtonElement>(null);
   /** How the last toggle was triggered; pointer toggles keep focus put. */
@@ -220,7 +222,11 @@ export function CaptainSidebar({
           )}
         >
           <SidebarFeedbackLink isCollapsed={isCollapsed} />
-          <SidebarHelpLink isCollapsed={isCollapsed} />
+          {calmChrome ? (
+            <CalmHelpMenu isCollapsed={isCollapsed} />
+          ) : (
+            <SidebarHelpLink isCollapsed={isCollapsed} />
+          )}
         </div>
         <CaptainSidebarFooter
           userEmail={userEmail}

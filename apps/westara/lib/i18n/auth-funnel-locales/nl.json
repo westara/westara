@@ -3,10 +3,10 @@
     "marketing": {
       "signUp": {
         "badge": "Welkom",
-        "subtitle": "Starten is gratis · beschermd in Duitsland.",
+        "subtitle": "Starten is gratis.",
         "bullets": {
           "freePlan": "Gratis: ochtendoverzicht — portefeuille (incl. Bitcoin), totalen in meerdere valuta’s en huishoudbudget.",
-          "euVault": "Beschermd in Duitsland — alleen met uw inloggegevens; niet verkocht of gedeeld",
+          "euVault": "Alleen met uw inloggegevens; niet verkocht of gedeeld",
           "familyPlan": "Tarief Gezin wanneer u de toegang met anderen wilt delen"
         }
       },

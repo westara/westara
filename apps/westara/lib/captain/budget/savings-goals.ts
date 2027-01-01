@@ -18,7 +18,7 @@ import {
   savingsGoalPaceTick,
   savingsGoalPotLines,
   savingsGoalProgress,
-  sharedAccountCount,
+  savingsGoalSharing,
 } from "@/lib/captain/budget/savings-goals-shared";
 import { getCaptainProfile } from "@/lib/captain/profile";
 import {
@@ -191,6 +191,11 @@ export async function getSavingsGoalsPage(
       accountIds: links.map((link) => link.accountId),
     };
   });
+  const sharingGoals = drafts.map((draft) => ({
+    id: draft.goal.id,
+    name: draft.goal.name,
+    accountIds: draft.accountIds,
+  }));
   const requestedUserIds =
     personFilter.kind === "me"
       ? [actorUserId]
@@ -263,13 +268,23 @@ export async function getSavingsGoalsPage(
         accountsById: potSources,
         includeBalance: sameCurrency,
       }),
-      sharedCount: sharedAccountCount(drafts, draft.accountIds),
+      sharing: savingsGoalSharing(sharingGoals, {
+        id: draft.goal.id,
+        accountIds: draft.accountIds,
+      }),
       balanceIncomplete,
     });
   }
   return {
     goals: cards,
-    pots: pots.map((row) => ({ id: row.id, name: row.name })),
+    pots: pots.map((row) => {
+      const balance = balanceOf(row);
+      return {
+        id: row.id,
+        name: row.name,
+        balance: Number.isFinite(balance) ? balance : null,
+      };
+    }),
     currency,
     today,
     canWrite: !scope.isReadOnly && scope.writeUserId != null,

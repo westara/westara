@@ -1,6 +1,7 @@
 "use client";
 
 import { BudgetCategoryTile } from "@/components/captain/budget/budget-category-tile";
+import type { BudgetFlow } from "@/lib/captain/budget/budget-categories-shared";
 import { cn } from "@/lib/utils";
 
 type BudgetInboxSplitMarkProps = {
@@ -33,18 +34,20 @@ export function BudgetInboxSplitMark({
 
 type BudgetInboxCategoryTileProps = {
   category: string;
+  flow?: BudgetFlow;
   partCount?: number;
   partsLabel?: string;
 };
 
 export function BudgetInboxCategoryTile({
   category,
+  flow,
   partCount,
   partsLabel,
 }: BudgetInboxCategoryTileProps) {
   return (
     <span className="relative inline-flex shrink-0">
-      <BudgetCategoryTile category={category} />
+      <BudgetCategoryTile category={category} flow={flow} />
       {partCount != null && partsLabel ? (
         <BudgetInboxSplitMark partCount={partCount} label={partsLabel} />
       ) : null}

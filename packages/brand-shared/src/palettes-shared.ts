@@ -11,10 +11,10 @@
  *
  * Website roles mirror the live marketing stylesheet: a light canvas with ink
  * text, and dark brand bands with on-brand text, on the same page.
- * Blau light is the earlier navy website; every marketing page now reads the
+ * Deep Ocean light is the earlier navy website; every marketing page now reads the
  * roles (`apps/marketing-web/styles/phase2.css` and `start.css`).
  * Espresso is an optional website palette on the app's own grounds.
- * Kakao app values mirror `apps/westara/app/globals.css` (oklch rounded to hex);
+ * Espresso app values mirror `apps/westara/app/globals.css` (oklch rounded to hex);
  * that stylesheet stays authoritative until the app reads these roles.
  *
  * What each colour may mean (gold acts, green reassures, facts stay neutral)
@@ -86,7 +86,7 @@ export const SITE_COLOR_ROLES = [
 export type SiteColorRole = (typeof SITE_COLOR_ROLES)[number];
 
 export const SITE_PALETTES = {
-  kakaobohne: {
+  chocolate: {
     light: {
       canvas: "#FAF4EA",
       canvasAlt: "#F2E8D8",
@@ -162,7 +162,7 @@ export const SITE_PALETTES = {
       growthText: "#49DF80",
     },
   },
-  blau: {
+  "deep-ocean": {
     light: {
       canvas: "#F3EFE4",
       canvasAlt: "#E9E6DD",
@@ -323,7 +323,7 @@ export type SitePaletteId = keyof typeof SITE_PALETTES;
  * The website's palette (2026-12-18). Every marketing page follows
  * this value (Phase2Frame writes it; moved 2026-12-19).
  */
-export const WEBSITE_PALETTE: SitePaletteId = "kakaobohne";
+export const WEBSITE_PALETTE: SitePaletteId = "chocolate";
 
 /**
  * App roles, named like the app's own custom properties. `positive` and
@@ -350,9 +350,9 @@ export const APP_COLOR_ROLES = [
 export type AppColorRole = (typeof APP_COLOR_ROLES)[number];
 
 export const APP_PALETTES = {
-  kakao: {
+  espresso: {
     light: {
-      background: "#FDFAF4",
+      background: "#F8F4EB",
       card: "#FFFDF9",
       foreground: "#201910",
       mutedForeground: "#6A6257",
@@ -380,7 +380,7 @@ export const APP_PALETTES = {
       negative: "#D99A94",
     },
   },
-  blau: {
+  "deep-ocean": {
     light: {
       background: "#FAF8F4",
       card: "#FFFFFF",
@@ -445,8 +445,11 @@ export const APP_PALETTES = {
 
 export type AppPaletteId = keyof typeof APP_PALETTES;
 
-/** The app keeps Kakao; Blau is the optional palette for the appearance setting. */
-export const APP_PALETTE_DEFAULT: AppPaletteId = "kakao";
+/**
+ * Espresso is the app's default. Chocolate is the main palette of the brand
+ * and the website (`WEBSITE_PALETTE`).
+ */
+export const APP_PALETTE_DEFAULT: AppPaletteId = "espresso";
 
 /** True for a website palette's id; anything else (any user input) is false. */
 export function isSitePaletteId(value: unknown): value is SitePaletteId {
@@ -455,9 +458,37 @@ export function isSitePaletteId(value: unknown): value is SitePaletteId {
   );
 }
 
+/**
+ * Permanent aliases for ids renamed on 2026-12-30: Kakaobohne is Chocolate,
+ * Blau is Deep Ocean. Old preview links keep working.
+ */
+const SITE_PALETTE_ALIASES: Readonly<Record<string, SitePaletteId>> = {
+  kakaobohne: "chocolate",
+  blau: "deep-ocean",
+};
+
+/** A website palette id from a URL (canonical or alias), or null. */
+export function parseSitePaletteId(value: unknown): SitePaletteId | null {
+  if (typeof value !== "string") return null;
+  if (isSitePaletteId(value)) return value;
+  return Object.hasOwn(SITE_PALETTE_ALIASES, value)
+    ? (SITE_PALETTE_ALIASES[value] ?? null)
+    : null;
+}
+
 /** True for an app palette's id; anything else (any user input) is false. */
 export function isAppPaletteId(value: unknown): value is AppPaletteId {
   return typeof value === "string" && Object.keys(APP_PALETTES).includes(value);
+}
+
+/**
+ * An app palette id from a URL, or null. `kakao` is the earlier id of
+ * `espresso` and `blau` of `deep-ocean`; shared preview links (`/?app=kakao`) keep working.
+ */
+export function parseAppPaletteId(value: unknown): AppPaletteId | null {
+  if (value === "kakao") return "espresso";
+  if (value === "blau") return "deep-ocean";
+  return isAppPaletteId(value) ? value : null;
 }
 
 /** `canvasAlt` → `canvas-alt`, `brand2` → `brand-2`, `ink2` → `ink-2`. */

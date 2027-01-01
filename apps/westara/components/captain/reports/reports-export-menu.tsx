@@ -2,11 +2,11 @@
 
 /**
  * Shared reports overflow control — shell header / upper-right.
- * Icon-only ⋯ menu: optional Add / Import, then CSV | PDF report.
- * When `exportEnabled` is false (empty page / no rows), CSV + PDF are disabled.
+ * Icon-only ⋯ menu: optional Add / Import, then CSV. PDFs live on /reports.
+ * When `exportEnabled` is false (empty page / no rows), CSV is disabled.
  */
 
-import { FileText, Loader2, type LucideIcon, Plus } from "lucide-react";
+import { type LucideIcon, Plus } from "lucide-react";
 
 import { CaptainGhostOverflowButton } from "@/components/captain/captain-ghost-overflow-button";
 import {
@@ -49,24 +49,20 @@ export type ReportsExportMenuCopy = {
   /** Optional section label for extra items (bank follow-ups). */
   extraSection?: string;
   csv: string;
-  pdfReport: string;
-  pdfPreparing: string;
   /** Add-year (or similar) when onAdd is set. */
   addLabel?: string;
   /** Import action label when onImport is set. */
   importLabel?: string;
-  /** Hover / aria while ⋯ is spinning (fetch or PDF). Idle stays menuAria. */
+  /** Hover / aria while ⋯ is spinning. Idle stays menuAria. */
   busyTooltip?: string;
 };
 
 type ReportsExportMenuProps = {
   copy: ReportsExportMenuCopy;
-  /** Prefix for data-testid: `${prefix}-export-menu` / `${prefix}-export-pdf`. */
+  /** Prefix for data-testid: `${prefix}-export-menu` / `${prefix}-export-csv`. */
   testIdPrefix: string;
-  exportingPdf?: boolean;
   /** False when the report has no rows to export (empty state or empty filter). */
   exportEnabled?: boolean;
-  onExportPdf: () => void;
   onExportCsv: () => void;
   /** Optional primary action (e.g. year-end “Add year”). */
   onAdd?: () => void;
@@ -76,10 +72,7 @@ type ReportsExportMenuProps = {
   actionItems?: readonly ReportsExportMenuExtraItem[];
   /** Quiet follow-ups (sync / connect another bank) — never a second gold CTA. */
   extraItems?: readonly ReportsExportMenuExtraItem[];
-  /**
-   * In-flight work that is not PDF export (Open Banking fetch).
-   * Spins the ⋯ trigger; does not flip the PDF row to “Preparing…”.
-   */
+  /** In-flight work (Open Banking fetch). Spins the ⋯ trigger. */
   busy?: boolean;
   className?: string;
   triggerClassName?: string;
@@ -88,9 +81,7 @@ type ReportsExportMenuProps = {
 export function ReportsExportMenu({
   copy,
   testIdPrefix,
-  exportingPdf = false,
   exportEnabled = true,
-  onExportPdf,
   onExportCsv,
   onAdd,
   onImport,
@@ -100,8 +91,7 @@ export function ReportsExportMenu({
   className,
   triggerClassName,
 }: ReportsExportMenuProps) {
-  const triggerBusy = exportingPdf || busy;
-  const canExport = exportEnabled && !triggerBusy;
+  const canExport = exportEnabled && !busy;
   const hasAdd = Boolean(onAdd && copy.addLabel);
   const hasImport = Boolean(onImport && copy.importLabel);
   const actions = actionItems?.filter((item) => item.label.trim()) ?? [];
@@ -111,20 +101,17 @@ export function ReportsExportMenu({
   const extrasMobileOnly =
     hasExtras && extras.every((item) => item.mobileOnly === true);
   const busyTooltip = copy.busyTooltip?.trim() || null;
-  const triggerAria = triggerBusy && busyTooltip ? busyTooltip : copy.menuAria;
+  const triggerAria = busy && busyTooltip ? busyTooltip : copy.menuAria;
 
   const trigger = (
     <DropdownMenuTrigger
       type="button"
       aria-label={triggerAria}
-      aria-busy={triggerBusy}
+      aria-busy={busy}
       data-testid={`${testIdPrefix}-export-menu`}
-      disabled={triggerBusy}
+      disabled={busy}
       render={
-        <CaptainGhostOverflowButton
-          busy={triggerBusy}
-          className={triggerClassName}
-        />
+        <CaptainGhostOverflowButton busy={busy} className={triggerClassName} />
       }
     />
   );
@@ -132,7 +119,7 @@ export function ReportsExportMenu({
   return (
     <div className={cn("flex shrink-0 items-center", className)}>
       <DropdownMenu>
-        {triggerBusy && busyTooltip ? (
+        {busy && busyTooltip ? (
           <Tooltip>
             <TooltipTrigger render={<span className="inline-flex" />}>
               {trigger}
@@ -156,7 +143,7 @@ export function ReportsExportMenu({
                 ) : null}
                 {hasAdd ? (
                   <DropdownMenuItem
-                    disabled={triggerBusy}
+                    disabled={busy}
                     onClick={onAdd}
                     data-testid={`${testIdPrefix}-add`}
                     className="items-start gap-2 py-2"
@@ -172,7 +159,7 @@ export function ReportsExportMenu({
                 ) : null}
                 {hasImport ? (
                   <DropdownMenuItem
-                    disabled={triggerBusy}
+                    disabled={busy}
                     onClick={onImport}
                     data-testid={`${testIdPrefix}-import`}
                     className="items-start gap-2 py-2"
@@ -190,7 +177,7 @@ export function ReportsExportMenu({
                   <ReportsExportMenuRow
                     key={item.testId ?? item.label}
                     item={item}
-                    disabled={triggerBusy || item.disabled}
+                    disabled={busy || item.disabled}
                   />
                 ))}
               </DropdownMenuGroup>
@@ -209,7 +196,7 @@ export function ReportsExportMenu({
                   <ReportsExportMenuRow
                     key={item.testId ?? item.label}
                     item={item}
-                    disabled={triggerBusy || item.disabled}
+                    disabled={busy || item.disabled}
                   />
                 ))}
               </DropdownMenuGroup>
@@ -234,27 +221,6 @@ export function ReportsExportMenu({
               />
               <span className="min-w-0 flex-1 whitespace-normal text-left leading-snug">
                 {copy.csv}
-              </span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              disabled={!canExport}
-              onClick={onExportPdf}
-              data-testid={`${testIdPrefix}-export-pdf`}
-              className="items-start gap-2 py-2"
-            >
-              {exportingPdf ? (
-                <Loader2
-                  className="mt-0.5 size-3.5 shrink-0 animate-spin"
-                  aria-hidden
-                />
-              ) : (
-                <FileText
-                  className="mt-0.5 size-3.5 shrink-0 opacity-70"
-                  aria-hidden
-                />
-              )}
-              <span className="min-w-0 flex-1 whitespace-normal text-left leading-snug">
-                {exportingPdf ? copy.pdfPreparing : copy.pdfReport}
               </span>
             </DropdownMenuItem>
           </DropdownMenuGroup>

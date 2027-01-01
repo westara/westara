@@ -161,16 +161,17 @@
       "spendRate": "Anteil des Ausgaben-Plans"
     },
     "categories": {
-      "rent": "Miete",
+      "rent": "Miete & Wohnen",
       "groceries": "Lebensmittel",
       "utilities": "Nebenkosten",
       "childcareSchool": "Kita & Schule",
       "transport": "Mobilität",
       "insurance": "Versicherung",
-      "healthMedical": "Gesundheit & Medizin",
+      "healthMedical": "Arzt & Apotheke",
+      "personalCare": "Drogerie & Pflege",
       "donations": "Spenden",
       "entertainment": "Freizeit & Sport",
-      "restaurants": "Restaurants",
+      "restaurants": "Restaurants & Cafés",
       "subscriptions": "Abos",
       "traveling": "Reisen",
       "clothing": "Kleidung",
@@ -200,7 +201,8 @@
       "childcareSchool": "Kita, Schule oder Betreuung — oft ein fester Vertrag",
       "transport": "Sprit, Parken und ÖPNV — flexibel von Monat zu Monat",
       "insurance": "Auto-, Haus- oder Haftpflicht — monatlich zurücklegen; bei Jahreszahlung auf jährlich stellen",
-      "healthMedical": "Arzt, Apotheke und Zuzahlungen — flexibel von Monat zu Monat",
+      "healthMedical": "Arzt, Zahnarzt, Apotheke, Hilfsmittel und Zusatzversicherung",
+      "personalCare": "Drogerie, Hautpflege, Kosmetik, Friseur und Spa",
       "donations": "Spenden, die du jeden Monat selbst wählst — Kirche, Wohltätigkeit, Patenschaft",
       "entertainment": "Kino, Sport, Hobbys — flexibel",
       "restaurants": "Essen gehen und Cafés — getrennt vom Supermarkt",
@@ -214,7 +216,7 @@
       "projects": "Größere einmalige Vorhaben — Renovierung, Ausrüstung, Handwerker",
       "fees": "Bankgebühren und Kontoführung — keine Kreditkartenabbuchungen",
       "accountTransfer": "Kreditkartenabbuchungen, interne Umbuchungen und Familien-SEPA — kein echtes Ausgeben oder Einkommen",
-      "miscellaneous": "Kleine Posten — Friseur, Porto usw",
+      "miscellaneous": "Kleine Posten: Haustiere, Porto und Kleinkram",
       "other": "Noch nicht zugeordnet — Auffang, wenn keine bessere Kategorie passt",
       "salaryFullTime": "Netto vom Hauptjob — meist jeden Monat gleich",
       "salaryPartTime": "Netto vom Job mit reduzierten Stunden",
@@ -375,7 +377,7 @@
         "hintAria": "Hinweis zur Regeln-Auswertung",
         "hitRateLabel": "Trefferquote",
         "hitRateHint": "{matched} von {total} auto-kategorisiert",
-        "hitRateEmpty": "Ausgaben erfassen oder importieren",
+        "hitRateEmpty": "Buchungen erfassen oder importieren",
         "topPayees": "Top auto-sortierte Empfänger",
         "noMatches": "Noch keine Treffer diesen Monat",
         "encouragingStrongLead": "Regeln laufen —",
@@ -385,7 +387,7 @@
         "autoSortedLabel": "Auto-sortiert",
         "autoSortedHelp": "Anteil mit passender Regel",
         "autoSortedHint": "der Zeilen diesen Monat",
-        "autoSortedEmpty": "Ausgaben erfassen oder importieren",
+        "autoSortedEmpty": "Buchungen erfassen oder importieren",
         "linesHandledLabel": "Übernommen",
         "linesHandledHelp": "Von Regeln kategorisierte Zeilen",
         "linesHandledHint": "von {total} diesen Monat",
@@ -425,13 +427,12 @@
         "categoryLabel": "Kategorie",
         "displayPayeeLabel": "Buchung umbenennen",
         "displayPayeePlaceholder": "z. B. Apple",
-        "displayPayeeHint": "So heißt sie in Ausgaben. Die Regel sucht weiter nach dem Text in der Bankbuchung.",
-        "displayPayeeHintPayee": "So heißt sie in Ausgaben. Die Regel sucht weiter nach dem Text „{payee}“ in der Bankbuchung.",
+        "displayPayeeHint": "So heißt sie in deinen Buchungen. Die Regel sucht weiter nach dem Text in der Bankbuchung.",
+        "displayPayeeHintPayee": "So heißt sie in deinen Buchungen. Die Regel sucht weiter nach dem Text „{payee}“ in der Bankbuchung.",
         "displayPayeePreview": "{before} → {after}",
         "amountRangeToggle": "Nur einen bestimmten Betragsbereich (optional)",
         "minAmount": "Mindestbetrag",
         "maxAmount": "Höchstbetrag",
-        "anyPlaceholder": "0",
         "priorityHint": "Einträge weiter oben haben Vorrang, wenn zwei zum gleichen Empfänger passen. Am Griff ziehen zum Umsortieren",
         "priorityHintAria": "Hinweis zur Regel-Priorität",
         "saveCreate": "Regel anlegen",
@@ -450,7 +451,7 @@
         "matchPreviewEmpty": "Noch keine vergangenen Treffer — nützlich für künftige Imports",
         "matchPreviewLoading": "Vergangene Buchungen werden geprüft…",
         "applyPastLabel": "Auch auf {count} passende vergangene Buchungen anwenden",
-        "applyPastHint": "Standard aus. Wenn an, aktualisiert passende Ausgaben — Kategorie und Empfängername",
+        "applyPastHint": "Standard aus. Wenn an, aktualisiert passende Buchungen: Kategorie und Empfängername",
         "applyPastAtmHint": "Gilt ab heute. Ältere Abhebungen bleiben.",
         "atmTransferHint": "Neue Abhebungen mit „{needle}“ gehen ins Portemonnaie. Wenn du auf der Seite Portemonnaie Automatisch buchen einschaltest, gelten offene Abhebungen als Bargeld ausgegeben.",
         "atmTransferNamedHint": "Neue Abhebungen mit „{needle}“ gehen ins Portemonnaie ({account}). Wenn du auf der Seite Portemonnaie Automatisch buchen einschaltest, gelten offene Abhebungen als Bargeld ausgegeben.",
@@ -483,16 +484,16 @@
         "existingRule": "Diese Regel: {pattern} → {category}",
         "similarNew": "Neu für {category} · ähnlich „{pattern}“",
         "applyScopeLegend": "Anwenden auf",
-        "applyAlsoLegend": "Auch passende Ausgaben zuordnen",
-        "applyExistingLegend": "Passende Ausgaben zuordnen",
+        "applyAlsoLegend": "Auch passende Buchungen zuordnen",
+        "applyExistingLegend": "Passende Buchungen zuordnen",
         "applyThisMonth": "Dieser Monat",
         "applyThisYear": "Dieses Jahr",
         "applyThisBooking": "Diese Buchung",
         "applyThisBookingAria": "Nur diese Buchung speichern",
-        "applyThisMonthAria": "Auf passende Ausgaben in diesem Monat anwenden",
-        "applyThisYearAria": "Auf passende Ausgaben in diesem Jahr anwenden",
-        "rememberApplyThisMonthAria": "Merken und auf passende Ausgaben in diesem Monat anwenden",
-        "rememberApplyThisYearAria": "Merken und auf passende Ausgaben in diesem Jahr anwenden"
+        "applyThisMonthAria": "Auf passende Buchungen in diesem Monat anwenden",
+        "applyThisYearAria": "Auf passende Buchungen in diesem Jahr anwenden",
+        "rememberApplyThisMonthAria": "Merken und auf passende Buchungen in diesem Monat anwenden",
+        "rememberApplyThisYearAria": "Merken und auf passende Buchungen in diesem Jahr anwenden"
       },
       "toast": {
         "refreshFailed": "Regeln konnten nicht aktualisiert werden.",
@@ -649,7 +650,7 @@
         "needleLabel": "Empfänger enthält",
         "categoryLabel": "Kategorie",
         "applyPastLabel": "Auch auf vergangene offene Buchungen anwenden",
-        "applyPastHint": "Aktualisiert Ausgaben, die zu den neuen Regeln passen",
+        "applyPastHint": "Aktualisiert Buchungen, die zu den neuen Regeln passen",
         "cancel": "Nicht jetzt",
         "accept": "{count} übernehmen",
         "acceptZero": "Regeln zum Übernehmen auswählen",
@@ -826,7 +827,7 @@
       "steadyPerMonth": "{amount} je Monat",
       "nearTermPlan": "Kurzfristiger Plan · {period}",
       "yearForecast": "Jahresprognose {year}",
-      "emptyBuildPlan": "{count, plural, one {# erfasster Monat} other {# erfasste Monate}} auf Einnahmen & Ausgaben — {year}-Prognose erstellen",
+      "emptyBuildPlan": "Aus deinen Buchungen entsteht ein Plan für {year}.",
       "emptyNoLines": "Keine Zeilen für {year} — Ausgaben erfassen oder Zeile hinzufügen",
       "buildYearPlan": "Jahresplan erstellen",
       "category": "Kategorie",
@@ -854,13 +855,17 @@
         "showFullYear": "Ganzes Jahr anzeigen",
         "showNext3Months": "Nächste 3 Monate anzeigen",
         "ariaFullYear": "Zur Jahresprognose wechseln",
-        "ariaNext3Months": "Zu den nächsten 3 Monaten wechseln"
+        "ariaNext3Months": "Zu den nächsten 3 Monaten wechseln",
+        "focusOption": "3 Monate",
+        "yearOption": "Ganzes Jahr",
+        "ariaGroup": "Zeitraum wählen"
       },
       "subtotalsToggle": {
         "hideAria": "Summen ausblenden",
         "showAria": "Summen einblenden",
         "hideTitle": "Summen ausblenden",
-        "showTitle": "Summen einblenden"
+        "showTitle": "Summen einblenden",
+        "label": "Summen"
       },
       "now": "Jetzt",
       "monthlyPlanAria": "Monatsplan {category}",
@@ -906,17 +911,23 @@
         "delta": "Δ"
       },
       "noEntries": "Keine Budgeteinträge für {month} {year}",
-      "categoriesAria": "Budgetkategorien"
+      "categoriesAria": "Budgetkategorien",
+      "fullscreen": {
+        "open": "Vollbild",
+        "close": "Schließen",
+        "allMonths": "Alle 12"
+      },
+      "perMonthAvg": "Ø {amount}/Mo."
     },
     "draftFromActuals": {
       "title": "Plan für {year}",
-      "sheetDescription": "Erfasste Monate übernehmen und Rest des Jahres schätzen",
-      "sheetDescriptionNextYear": "Erfasste Monate dieses Jahres in den Plan für nächstes Jahr übernehmen",
+      "sheetDescription": "Erfasste Monate übernehmen, den Rest aus den letzten 12 Monaten schätzen",
+      "sheetDescriptionNextYear": "Aus deinen letzten 12 Monaten",
       "yearLabel": "Jahr",
       "yearAria": "Planjahr",
       "yearThisYear": "Dieses Jahr",
       "yearNextYear": "Nächstes Jahr",
-      "nextYearScopeHint": "Nächstes Jahr hat noch keine erfassten Monate — ganzes Jahr aus den Istwerten dieses Jahres",
+      "nextYearScopeHint": "Das ganze Jahr entsteht aus deinen letzten 12 Monaten.",
       "clearYear": "{year}-Plan leeren…",
       "clearYearTitle": "{year}-Plan leeren?",
       "clearYearDescription": "Löscht alle geplanten Beträge für {year} (jede Kategorie, jeden Monat). Erfasste Ist-Buchungen bleiben. Das kann nicht rückgängig gemacht werden.",
@@ -981,7 +992,6 @@
         "plannedIncome": "Geplante Einnahmen",
         "plannedSpending": "Geplante Ausgaben",
         "linesToWrite": "Zeilen zum Schreiben",
-        "sparseBasis": "Die meisten Kategorien basieren auf nur einem erfassten Monat — prüfe die Projektionen vor dem Übernehmen",
         "coverage": "Abdeckung: {coverage}",
         "byCategory": "Nach Kategorie",
         "linesBadge": "{count} Zeilen",
@@ -990,6 +1000,13 @@
         "yearSuffix": "J",
         "chipActual": "Aus erfassten Istwerten — {amount}",
         "chipEstimated": "Geschätzt — {amount}"
+      },
+      "basis": {
+        "some": "Grundlage: {count} von 12 Monaten",
+        "full": "Grundlage: ein volles Jahr",
+        "none": "Grundlage: nur der laufende Monat",
+        "hint": "Jährliche Kosten wie Versicherungen oder Urlaub können noch fehlen.",
+        "importOlder": "Ältere Auszüge importieren"
       }
     },
     "recentActivityHint": "Übersicht der Budgetzeilen (Plan + Ist). „Auto“-Markierungen bedeuten: Istwert aus Buchungen im Posteingang (wird automatisch aktualisiert). Zeile antippen zum Bearbeiten.",
@@ -1046,8 +1063,8 @@
       "kpiPlanUsedLabel": "Vom Plan",
       "kpiPlannedHint": "Geplant {amount}",
       "kpiCategoryLinesHint": "{count} Zeilen diesen Monat",
-      "exportCsv": "CSV exportieren",
-      "exportPdf": "PDF-Bericht",
+      "exportCsv": "CSV herunterladen",
+      "exportPdf": "PDF-Bericht herunterladen",
       "exportPdfAria": "Einnahmen & Ausgaben als PDF herunterladen",
       "exportPdfPreparing": "PDF wird vorbereitet…",
       "importBankCsv": "Kontoauszug importieren",
@@ -1076,8 +1093,6 @@
       "transactionsAddFirst": "Erste Buchung erfassen",
       "quickBarAdd": "Buchung hinzufügen",
       "quickBarAddAria": "Buchung hinzufügen",
-      "welcomeDismissAria": "Willkommenshinweis schließen",
-      "welcomeAria": "Willkommenshinweis zur Seite Einnahmen & Ausgaben",
       "tableDate": "Tag",
       "tablePayee": "Empfänger",
       "tablePayer": "Von",
@@ -1197,6 +1212,7 @@
       "deleteUndoHint": "Du kannst dies über die Leiste am unteren Bildschirmrand rückgängig machen",
       "deleteConfirm": "Löschen",
       "editRowAria": "{name} bearbeiten",
+      "bankDetailsAria": "Bankangaben zu {name}",
       "recategorizeHint": "Klicken, um neu zu kategorisieren",
       "deleteRowAria": "{name} löschen",
       "undoDeleteLabel": "{name} löschen",
@@ -1225,8 +1241,8 @@
       "payeeLabel": "Empfänger",
       "payerLabel": "Von",
       "payeePlaceholder": "REWE, Netflix…",
-      "bankMemoLabel": "Bankvermerk",
-      "originalPayeeLabel": "Bankempfänger",
+      "bankMemoLabel": "Verwendungszweck",
+      "originalPayeeLabel": "Name laut Bank",
       "viaProcessorHint": "über {processor}",
       "categoryLabel": "Kategorie",
       "dateLabel": "Datum",
@@ -1243,7 +1259,7 @@
       "duplicateAction": "Duplizieren",
       "duplicateTitle": "Buchung duplizieren",
       "duplicateAria": "Diese Buchung duplizieren",
-      "undoCreateLabel": "{flow} {name}",
+      "undoCreateLabel": "{flow} · {name}",
       "undoEditLabel": "{name} bearbeiten",
       "toastInvalidAmount": "Betrag größer als null eingeben",
       "toastQueued": "Buchung in Warteschlange",
@@ -1417,7 +1433,7 @@
       "addLine": "Zeile hinzufügen",
       "addLineShort": "+",
       "addLineAria": "Neue Planzeile für das Jahr hinzufügen",
-      "exportPdf": "PDF-Bericht",
+      "exportPdf": "PDF-Bericht herunterladen",
       "exportPdfAria": "{year}-Jahresplan als PDF herunterladen",
       "exportPdfPreparing": "PDF wird vorbereitet…",
       "sharePdf": "PDF teilen",
@@ -1486,7 +1502,7 @@
       "colFlow": "Richtung",
       "colPlanned": "Plan",
       "colActual": "Ist",
-      "colVariance": "Δ",
+      "colVariance": "Abweichung",
       "colShare": "vom Ist",
       "flowIncome": "Einnahme",
       "flowExpense": "Ausgabe",
@@ -1517,12 +1533,6 @@
       "legend": "Geld rein oder raus",
       "incomeHint": "Gehalt, Leistungen",
       "expenseHint": "Miete, Essen, Rechnungen"
-    },
-    "offlineExplainer": {
-      "title": "Offline-Modus aktiv (Sovereign)",
-      "body": "Budgetänderungen werden zuerst auf diesem Gerät gespeichert. Sobald du wieder online bist, synchronisieren sich die Änderungen automatisch — nichts weiter nötig. Den Warteschlangenstatus finde jederzeit unter Hilfe.",
-      "helpLink": "So funktioniert der Offline-Modus",
-      "dismissAria": "Offline-Hinweis schließen"
     },
     "deleteMonth": {
       "title": "Plan für {period} entfernen?",
@@ -1597,8 +1607,8 @@
     },
     "bulkDelete": {
       "selectToggle": "Auswählen",
-      "barRegionAria": "Auswahl zum gemeinsamen Löschen",
-      "nothingSelected": "Hake Buchungen an, um sie gemeinsam zu löschen.",
+      "barRegionAria": "Aktionen für die gewählten Buchungen",
+      "nothingSelected": "Hake Buchungen an, um Kategorie oder Konto zu ändern oder sie zu löschen.",
       "selectedSummary": "{count, plural, one {# Buchung ausgewählt} other {# Buchungen ausgewählt}} · {sum}",
       "clearSelection": "Auswahl aufheben",
       "deleteSelected": "Ausgewählte löschen",
@@ -1659,6 +1669,41 @@
       "moveDefaultError": "Verschieben hat nicht geklappt. Bitte versuch es noch einmal.",
       "moveNoAccounts": "Kein anderes Konto kann diese Buchungen aufnehmen. Leg zuerst ein Konto an.",
       "moveBack": "Anderes Konto wählen"
+    },
+    "review": {
+      "viewAria": "Kategorien oder Buchungen",
+      "listAria": "Welche Buchungen zeigen",
+      "toReview": "Ohne Kategorie",
+      "toReviewCount": "{count} ohne Kategorie",
+      "all": "Alle",
+      "choose": "Kategorie wählen",
+      "rowAria": "Kategorie für {label}: {category}",
+      "doneTitle": "Alles erledigt",
+      "doneBody": "Jede Buchung hier hat eine Kategorie.",
+      "showAll": "Alle Buchungen zeigen",
+      "bulkSet": "Kategorie setzen",
+      "bulkMixed": "Wähle nur Einnahmen oder nur Ausgaben, um eine Kategorie zu setzen.",
+      "bulkTooMany": "Wähle höchstens 500 Buchungen, um ihre Kategorie zu setzen.",
+      "bulkSyncing": "Einige gewählte Buchungen werden noch synchronisiert. Versuch es gleich noch einmal.",
+      "bulkDone": "{count, plural, one {# Buchung} other {# Buchungen}} · {category}",
+      "summary": "{count, plural, one {# Buchung braucht noch eine Kategorie} other {# Buchungen brauchen noch eine Kategorie}}",
+      "undo": "Rückgängig",
+      "undoAria": "Kategorie für {label} rückgängig machen",
+      "always": "Immer so",
+      "alwaysAria": "{label} immer als {category} buchen",
+      "alwaysOn": "Regel gesetzt",
+      "alwaysLoading": "Einen Moment …",
+      "alwaysFailed": "Die Regel konnte nicht geladen werden. Versuch es gleich noch einmal.",
+      "alwaysExists": "Für diesen Namen gibt es schon eine Regel.",
+      "alwaysOther": "Eine Regel bucht diesen Namen als {current}. Auf {category} ändern?",
+      "alwaysOpen": "Regel öffnen",
+      "alwaysTitle": "Ab jetzt immer als {category} buchen?",
+      "alwaysName": "Für jede neue Buchung mit diesem Namen:",
+      "alwaysSave": "Regel speichern",
+      "alwaysSaved": "Regel gespeichert",
+      "alwaysOlder": "{count, plural, one {# ältere Buchung auch auf {category} ändern?} other {# ältere Buchungen auch auf {category} ändern?}}",
+      "alwaysKeep": "So lassen",
+      "alwaysChange": "Ändern"
     }
   },
   "fleet": {
@@ -2140,8 +2185,8 @@
     "export": {
       "export": "Export",
       "exportAria": "Positionen als CSV oder PDF-Bericht exportieren",
-      "csv": "Tabelle als CSV",
-      "pdfReport": "Positionen als PDF",
+      "csv": "CSV herunterladen",
+      "pdfReport": "PDF-Bericht herunterladen",
       "pdfPreparing": "PDF wird vorbereitet…"
     },
     "pdf": {
@@ -2548,7 +2593,7 @@
       "needsFeedBadge": "{count} ohne Kurs",
       "reviewNeedsFeed": "In Positionen prüfen",
       "showUnpricedOnly": "Nur diese zeigen",
-      "allocationLine": "{equities} Anlagen · {cash} {cashLabel} · {btc} Bitcoin BTC",
+      "allocationLine": "{equities} Anlagen · {cash} {cashLabel} · {btc} Bitcoin",
       "noFleetDataDetail": "Keine Positionsdaten"
     },
     "charts": {
@@ -2707,7 +2752,7 @@
       "cashflowPaceClosedUnderPlan": "Unter Plan",
       "cashflowPaceClosedOnPlan": "Im Plan",
       "cashflowPaceClosedOverPlan": "Über Plan",
-      "cashflowEmptyWithLast": "Diesen Monat nichts — Zeitraum wechseln oder Buchungen ansehen",
+      "cashflowEmptyWithLast": "In diesem Monat noch keine Buchungen",
       "cashflowEmptyLast": "Im Vormonat nichts erfasst",
       "recentActivity": "Letzte Aktivität",
       "recentActivityAria": "Neueste Istwerte und Logbuch-Ereignisse",
@@ -2732,13 +2777,35 @@
       "cashflowSpendMultiple": "Ausgaben ≈ {multiple}× Einnahmen",
       "cashflowMtdAsOf": "bis {date}",
       "cashflowPriorMtd": "{month} 1.–{day}.: {net}",
-      "cashflowSavingsOwn": "davon {amount} auf eigene Sparkonten"
+      "cashflowSavingsOwn": "davon {amount} auf eigene Sparkonten",
+      "change7dAria": "7-Tage-Veränderung {pct}",
+      "change90dAria": "90-Tage-Veränderung {pct}",
+      "change7dShort": "7 T",
+      "change90dShort": "90 T",
+      "changeWindowSwitchAria": "Zeitraum {current}, klicken zum Wechseln zwischen 7, 30 und 90 Tagen",
+      "recentTradesFilterAria": "Transaktionen filtern: Trades oder Alle",
+      "recentTradesFilterTrades": "Trades"
     },
     "householdOverview": {
       "readyToAssign": "Noch zu verteilen",
       "cashLinked": "{amount} Geld verknüpft",
       "fromFleetCash": "Aus Positionen → Geld",
       "connectCash": "Bargeld verknüpfen"
+    },
+    "preview": {
+      "heading": "Das erscheint hier",
+      "householdTitle": "Noch keine Buchungen",
+      "householdText": "Importiere einen Kontoauszug oder erfass eine Ausgabe. Dann siehst du, was reinkam, was rausging und was übrig bleibt.",
+      "month": "Was vom Einkommen übrig bleibt",
+      "accounts": "Jedes Konto mit seinem Stand",
+      "allocation": "Wie sich dein Geld verteilt",
+      "trades": "Käufe, Verkäufe und Dividenden",
+      "categories": "Wofür du dein Geld ausgibst",
+      "spending": "Was du jeden Tag ausgibst",
+      "monthEmpty": "Mit der ersten Buchung siehst du hier, was übrig bleibt",
+      "bookings": "Was reinkam und rausging, Neuestes zuerst",
+      "cash": "Scheine und Münzen in der Tasche",
+      "example": "Beispiel"
     }
   },
   "logbook": {
@@ -2900,8 +2967,6 @@
         "btcAmount": "Bitcoin BTC-Menge",
         "xbtAmount": "Bitcoin XBT-Menge",
         "amountUnit": "Betrag ({unit})",
-        "totalPaidPlaceholder": "Gezahlt gesamt, z. B. 27.500,00",
-        "zeroPlaceholder": "0,00",
         "pricePerBtc": "Preis pro Bitcoin BTC ({code})",
         "totalPaid": "Gezahlt ({code})",
         "pricePerXbt": "Preis pro Bitcoin XBT ({code})"
@@ -2917,9 +2982,7 @@
       },
       "split": {
         "intro": "Stückzahlen vor und nach dem Split eingeben. Positionen aktualisiert deine Position aus dem Verhältnis — keine Bargeldänderung.",
-        "previewFooter": "Positionen berechnet die Menge beim Speichern aus dem Split-Verhältnis neu",
-        "placeholderBefore": "z. B. 5",
-        "placeholderAfter": "z. B. 125"
+        "previewFooter": "Positionen berechnet die Menge beim Speichern aus dem Split-Verhältnis neu"
       },
       "preview": {
         "summary": "Zusammenfassung",
@@ -3206,7 +3269,7 @@
     "reviewStepLabel": "Prüfen",
     "saveStepLabel": "Speichern",
     "emptyWaiting": "Bank-Export-Datei hier ablegen oder Datei wählen",
-    "supportedFormatsLink": "Unterstützte Formate",
+    "supportedFormatsLink": "Welche Datei brauche ich?",
     "supportedFormatsAria": "Unterstützte Kontoauszug-Formate",
     "uploadAria": "Kontoauszug hochladen",
     "dragDropHint": "Bank-Export-Datei hierher ziehen",
@@ -3523,7 +3586,6 @@
       "openingLabel": "Anfangssaldo",
       "closingLabel": "Endsaldo",
       "manualBalancesHint": "Optional — beide eingeben, um dieselbe Auszug-Prüfung zu nutzen, wenn Salden in der Datei fehlen. Speichern bleibt immer möglich.",
-      "gapPlainLine": "Bankauszug {period}: Differenz {delta} — Anfang + Umsätze ≠ Endsaldo",
       "printedLabel": "Kontostand laut Bank",
       "printedOn": "am {date}"
     },
@@ -3652,7 +3714,8 @@
       "recurringFound": "{count} gefunden",
       "recurringNone": "Noch keine",
       "recurringNeeds": "Dafür braucht Westara Buchungen aus mindestens 3 Monaten"
-    }
+    },
+    "historyTip": "Tipp: Lade bei deiner Bank gleich 12 Monate herunter. Dann stimmt auch der Budgetentwurf."
   },
   "bankAis": {
     "title": "Open Banking",
@@ -3802,6 +3865,8 @@
     "mapHolderJointHint": "Gemeinschaftskonto",
     "mapHolderCreateFor": "Neues Geldkonto für {name}",
     "mapGrokHint": "Grok-Vorschlag",
+    "mapTypedLinked": "Von dir eingetragen. Der Kontostand kommt jetzt von der Bank",
+    "mapTypedAsk": "Steht dieses Konto schon in Westara? Wähl es aus oder leg es neu an",
     "lookbackLine": "Jeder Abruf holt gebuchte Umsätze von etwa 90 Tagen. Ältere Monate bleiben beim Datei-Import",
     "lookbackImport": "Ältere Monate per Datei-Import",
     "returnSyncTitle": "Verbundene Bankkonten synchronisieren",
@@ -3851,7 +3916,7 @@
     "refresh": "Aktualisieren",
     "loading": "Bankverbindung wird geladen…",
     "notConfigured": "Live-Bankabgleich ist noch nicht verfügbar. Datei-Import bleibt möglich",
-    "notEntitled": "Live-Bankabgleich ist in Solo und Familie enthalten. Im Kostenlos-Tarif bleibt der Datei-Import",
+    "notEntitled": "Bankabruf (nur lesend) – eingeschränkt verfügbar in Solo und Familie. Im Kostenlos-Tarif bleibt der Datei-Import",
     "country": "Land",
     "loadBanks": "Banken laden",
     "sandboxHint": "Sandbox-Bank",
@@ -3967,6 +4032,14 @@
     "continueWithBroker": "Weiter mit {broker}"
   },
   "accounts": {
+    "statementGap": {
+      "more": "Westara zeigt am {date} {delta} mehr als deine Bank",
+      "less": "Westara zeigt am {date} {delta} weniger als deine Bank",
+      "file": "Der Bankauszug {period} geht nicht auf, {delta} sind ungeklärt",
+      "hint": "Vergleicht deinen letzten Bankauszug mit diesem Konto. Weicht der Kontostand ab, übernimm den der Bank. Geht der Auszug selbst nicht auf, fehlen vielleicht Buchungen in der Datei: Exportiere den ganzen Zeitraum neu und importiere ihn.",
+      "useBank": "Kontostand der Bank übernehmen",
+      "useBankFor": "Kontostand der Bank übernehmen: {name}"
+    },
     "picker": {
       "label": "Konto"
     },
@@ -4148,8 +4221,6 @@
       "connectionDisconnectedAria": "Open Banking getrennt",
       "statementClosing": "Endsaldo {amount} · Stand {date}",
       "statementClosingAmount": "Endsaldo {amount}",
-      "statementGapLine": "Bankauszug {period}: Differenz {delta} — Anfang + Umsätze ≠ Endsaldo",
-      "statementGapHint": "Anfangssaldo plus importierte Umsätze ergeben nicht den Endsaldo. Fehlende Zeilen, unvollständige Export-Datei oder falscher Zeitraum können die Ursache sein. Prüfe den Auszug unter Einnahmen & Ausgaben bei Bedarf erneut.",
       "connectionErrorBtc": "Chain-Link prüfen",
       "connectionConnectedAriaBtc": "Verbundenes Konto · Watch-only",
       "connectionErrorAriaBtc": "Chain-Link braucht Aufmerksamkeit",
@@ -4175,8 +4246,8 @@
       "import": "Import",
       "viewAria": "Kontenansicht",
       "viewList": "Liste",
-      "viewByOwner": "Nach Inhaber",
-      "viewByBank": "Nach Bank"
+      "viewByOwner": "Inhaber",
+      "viewByBank": "Bank"
     },
     "empty": {
       "title": "Noch keine Konten",
@@ -4507,8 +4578,8 @@
     "export": {
       "export": "Export",
       "exportAria": "Konten als CSV oder PDF-Bericht exportieren",
-      "csv": "CSV",
-      "pdfReport": "PDF-Bericht",
+      "csv": "CSV herunterladen",
+      "pdfReport": "PDF-Bericht herunterladen",
       "pdfPreparing": "PDF wird vorbereitet…",
       "menuAria": "Konten-Optionen",
       "actionsSection": "Anlegen",
@@ -4561,7 +4632,22 @@
       "wealthUnknownBody": "{count, plural, one {Eine Buchung ist da, der Kontostand fehlt} other {# Buchungen sind da, der Kontostand fehlt}}",
       "wealthWithout": "{count, plural, one {Ohne {name}, dort fehlt der Kontostand} other {Ohne # Konten, dort fehlt der Kontostand}}",
       "rowMeta": "{count, plural, one {# Buchung, {date}} other {# Buchungen bis {date}}}",
-      "asOf": "{count, plural, one {# Konto, Stand {date}} other {# Konten, Stand {date}}}"
+      "asOf": "{count, plural, one {# Konto, Stand {date}} other {# Konten, Stand {date}}}",
+      "checkTitle": "{count, plural, one {Stimmt dein Kontostand noch?} other {Stimmen deine Kontostände noch?}}",
+      "checkOne": "{name}: {amount}, Stand {date}",
+      "checkOneHidden": "{name}, Stand {date}",
+      "checkMany": "{count, plural, one {# Konto, Stand {date}} other {# Konten, der älteste Stand ist vom {date}}}",
+      "checkYes": "Stimmt noch",
+      "checkChange": "Ändern",
+      "checkReview": "{count, plural, one {Kontostand prüfen} other {Kontostände prüfen}}",
+      "checkLater": "Überspringen",
+      "checkLaterHint": "Fragt in einem Monat wieder",
+      "checkSame": "Bestätigt, Stand heute",
+      "checkDelta": "{delta} seit {date}",
+      "checkSheetTitle": "{count, plural, one {Was ist heute auf dem Konto?} other {Was ist heute auf deinen Konten?}}",
+      "checkSheetHint": "Was noch stimmt, lässt du einfach stehen",
+      "checkRowAsOf": "Zuletzt am {date}",
+      "checkSave": "{count, plural, one {Kontostand speichern} other {Kontostände speichern}}"
     }
   },
   "instrumentSetup": {

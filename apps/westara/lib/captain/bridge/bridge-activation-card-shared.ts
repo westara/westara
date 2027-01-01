@@ -4,6 +4,7 @@
  */
 
 import type {
+  ActivationChecklistModel,
   ActivationChecklistStep,
   ActivationStepId,
 } from "@/lib/captain/bridge/bridge-activation-checklist-shared";
@@ -35,31 +36,37 @@ export function nextExpandedActivationStep(
   return next.id;
 }
 
-export function activationStepsRemaining(
-  steps: readonly ActivationChecklistStep[],
-): number {
-  return activationOpenCoreSteps(steps).length;
-}
-
-/** Sentence under Set up. The real-number promise stops once that number exists. */
+/**
+ * Sentence under Einrichten. Before the first number it names the one thing
+ * that brings it; after that it counts what is done, and only ever goes up.
+ */
 export function activationGoalLabel(
-  remaining: number,
-  promisesNumber: boolean,
-  templates: {
-    promise: string;
-    promiseOne: string;
-    later: string;
-    laterOne: string;
-    done: string;
+  model: Pick<
+    ActivationChecklistModel,
+    | "steps"
+    | "goalRemaining"
+    | "goalCompleted"
+    | "goalTotal"
+    | "goalPromisesNumber"
+  >,
+  copy: {
+    activationGoal: string;
+    activationGoalBooking: string;
+    activationGoalCount: string;
+    activationCompleteTitle: string;
   },
-  format: (template: string, remaining: number) => string,
+  format: (template: string, values: Record<string, number>) => string,
+  /** The step the card has open. Defaults to the first open core step. */
+  openStepId?: ActivationStepId | null,
 ): string {
-  if (remaining <= 0) return templates.done;
-  if (remaining === 1) {
-    return promisesNumber ? templates.promiseOne : templates.laterOne;
+  if (model.goalRemaining <= 0) return copy.activationCompleteTitle;
+  if (model.goalPromisesNumber) {
+    const next = openStepId ?? activationOpenCoreSteps(model.steps)[0]?.id;
+    if (next === "setup-accounts") return copy.activationGoal;
+    if (next === "fetch-activity") return copy.activationGoalBooking;
   }
-  return format(
-    promisesNumber ? templates.promise : templates.later,
-    remaining,
-  );
+  return format(copy.activationGoalCount, {
+    done: model.goalCompleted,
+    total: model.goalTotal,
+  });
 }

@@ -21,6 +21,11 @@ import {
 } from "@/lib/captain/budget/budget-cash-deposit-shared";
 import { linkedAccountIds } from "@/lib/captain/budget/budget-cash-linked-accounts";
 import {
+  CASH_RECENT_SPEND_DAYS,
+  type CashRecentSpend,
+  recentCashSpends,
+} from "@/lib/captain/budget/budget-cash-recent-shared";
+import {
   type CashDoneSplit,
   cashDoneSplits,
   recentCashChipCategories,
@@ -89,6 +94,8 @@ export type CashOverviewPayload = CashOverview & {
   deposits?: { open: CashDepositItem[]; noWalletOffer: CashDepositItem[] };
   /** S4-c (D4, flag on): manual non-EUR wallets, shown dimmed, never in totals. */
   fxWallets?: CashFxWallet[];
+  /** Flag on: the last few cash expenses, newest first. */
+  recentSpends?: CashRecentSpend[];
 };
 
 export type CashFxWallet = {
@@ -477,11 +484,20 @@ export async function loadCashOverview(
             })),
         )
       : undefined;
+    const recentSpends = comingEnabled
+      ? recentCashSpends({
+          bookings,
+          walletIds: new Set(overview.wallets.map((wallet) => wallet.id)),
+          withdrawalIds: atmIdentityIds,
+          since: shiftDays(today, -CASH_RECENT_SPEND_DAYS),
+        })
+      : [];
     return {
       ...overview,
       open,
       suggestions,
       splits,
+      ...(comingEnabled ? { recentSpends } : {}),
       ...(giroDeposits ? { deposits: giroDeposits } : {}),
       ...(fxWallets && fxWallets.length > 0 ? { fxWallets } : {}),
     };

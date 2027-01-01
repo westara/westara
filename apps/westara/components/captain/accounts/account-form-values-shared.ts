@@ -33,6 +33,7 @@ import {
   isBtcWalletAccountType,
   isCashAccountType,
 } from "@/lib/captain/accounts/logbook-defaults-shared";
+import { formSavingsAccount } from "@/lib/captain/budget/savings-shared";
 import { isoDateToday } from "@/lib/captain/core/date-picker-calendar-shared";
 import {
   formatNumberForGermanInput,
@@ -427,8 +428,12 @@ export function accountFormWritePayload(input: {
             : {}),
         }
       : {}),
-    ...(values.savingsAccount === true || values.savingsAccount === false
-      ? { savingsAccount: values.savingsAccount }
+    // What the switch shows on a new cash account is what gets saved.
+    ...(values.savingsAccount != null ||
+    (mode === "create" &&
+      values.accountType === "bank_cash" &&
+      !values.asPortemonnaie)
+      ? { savingsAccount: formSavingsAccount(values, mode) }
       : {}),
     statementBook:
       values.accountType === "bank_portfolio" && values.statementBook,

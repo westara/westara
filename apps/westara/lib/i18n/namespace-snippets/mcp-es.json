@@ -1,7 +1,7 @@
 {
   "mcp": {
     "title": "Aplicaciones conectadas",
-    "description": "Conecta tu app de chat con IA favorita — como ChatGPT, Claude o Grok — para hacer preguntas sobre tus datos en Westara. Solo lectura; tú decides qué compartir.",
+    "description": "Conecte su app de chat con IA favorita – como ChatGPT, Claude o Grok – para hacer preguntas sobre sus datos en Westara. Solo lectura; usted decide qué compartir.",
     "connected": "Activa",
     "revoke": "Quitar",
     "never": "nunca",

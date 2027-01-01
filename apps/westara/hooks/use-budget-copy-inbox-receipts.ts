@@ -30,6 +30,8 @@ export function buildBudgetInboxReceiptsCopy({
         formatMessage(t.raw("inbox.deleteDescription"), { name, amount }),
       deleteUndoHint: t("inbox.deleteUndoHint"),
       deleteConfirm: t("inbox.deleteConfirm"),
+      bankDetailsAria: (name: string) =>
+        formatMessage(t.raw("inbox.bankDetailsAria"), { name }),
       editRowAria: (name: string) =>
         formatMessage(t.raw("inbox.editRowAria"), { name }),
       recategorizeHint: t("inbox.recategorizeHint"),

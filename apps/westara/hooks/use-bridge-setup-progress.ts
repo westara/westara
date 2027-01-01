@@ -14,8 +14,10 @@ import {
 } from "@/lib/captain/bridge/bridge-activation-checklist-shared";
 import {
   bindActivationServerFlags,
+  bindActivationServerSkips,
   getActivationClientState,
   getActivationServerState,
+  peekActivationSkipGeneration,
   subscribeActivationChecklist,
 } from "@/lib/captain/bridge/bridge-activation-client-shared";
 import {
@@ -47,7 +49,11 @@ export type BridgeSetupProgressPayload = {
     reopenCount: number;
     ctaSteps: string[];
     coreCompletedAt: string | null;
+    /** Steps put off with „Später“. Null until this captain stored any. */
+    skippedSteps?: string[] | null;
   };
+  /** Added here, not sent: which „Später“ writes this answer can know of. */
+  skipGeneration?: number;
   chrome?: {
     windowDays: number;
     anchorAt: string | null;
@@ -107,6 +113,7 @@ async function fetchSetupProgress({
   signal?: AbortSignal;
 }): Promise<BridgeSetupProgressPayload> {
   const startedAt = peekSetupProgressWriteGeneration();
+  const skipGeneration = peekActivationSkipGeneration();
   const res = await fetch("/api/bridge/setup-progress", {
     credentials: "same-origin",
     signal,
@@ -114,7 +121,10 @@ async function fetchSetupProgress({
   if (!res.ok) {
     throw new Error("setup-progress failed");
   }
-  const data = (await res.json()) as BridgeSetupProgressPayload;
+  const data: BridgeSetupProgressPayload = {
+    ...((await res.json()) as BridgeSetupProgressPayload),
+    skipGeneration,
+  };
   if (canCommitSetupProgressSession(startedAt, signal)) {
     writeSetupProgressSessionCache(data);
   }
@@ -180,6 +190,14 @@ export function useBridgeSetupProgress(enabled: boolean) {
       completionSeen: setup.completionSeen,
     });
   }, [payload?.setup]);
+
+  // From a fetched answer only: the session copy may be older than a skip.
+  const fetchedSkips = query.data?.setup?.skippedSteps;
+  const fetchedSkipGeneration = query.data?.skipGeneration;
+  useEffect(() => {
+    if (fetchedSkipGeneration === undefined) return;
+    bindActivationServerSkips(fetchedSkips, fetchedSkipGeneration);
+  }, [fetchedSkips, fetchedSkipGeneration]);
 
   const features: ActivationFeatureAccess = useMemo(
     () => ({

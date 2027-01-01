@@ -23,6 +23,11 @@ export const FEATURE_KEYS = [
    * rows in the product, not by this flag.
    */
   "receivables",
+  /**
+   * Physical assets (Sachwerte: home, property, vehicle, valuable).
+   * Paid plans only (Solo, Family, signup trial). Hidden on Free and self-host.
+   */
+  "illiquid_assets",
 ] as const;
 
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
@@ -91,6 +96,15 @@ export const SIGNUP_TRIAL_FEATURE_KEYS = [
   "household_contracts",
   "two_factor",
   "receivables",
+  "illiquid_assets",
+] as const satisfies readonly FeatureKey[];
+
+/**
+ * Features hidden on self-hosted (Sovereign) servers until a self-host plan
+ * or license key exists.
+ */
+export const SOVEREIGN_EXCLUDED_FEATURE_KEYS = [
+  "illiquid_assets",
 ] as const satisfies readonly FeatureKey[];
 
 export const SIGNUP_TRIAL_QUOTAS: QuotaLimits = {

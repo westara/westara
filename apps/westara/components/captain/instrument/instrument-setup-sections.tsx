@@ -511,11 +511,11 @@ export function InstrumentQuoteBlock({
 
       <Button
         type="button"
-        variant={quoteTest?.ok ? "outline" : "gold"}
+        variant="outline"
         className={cn(
           "captain-touch h-11 w-full gap-2",
           !quoteTest?.ok &&
-            "captain-bg-gold captain-bg-gold-hover captain-text-on-gold",
+            "border-[var(--captain-gold)]/45 text-foreground hover:bg-[var(--captain-gold)]/10",
         )}
         disabled={disabled || testing || !canRunQuoteTest || !!inlineError}
         onClick={() => void onTest()}

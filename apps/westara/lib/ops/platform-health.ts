@@ -100,7 +100,9 @@ import {
 } from "@/lib/ops/platform-health-shared";
 import {
   policyAppleLoginEnabled,
+  policyCalmOnboardingEnabled,
   policyGoogleLoginEnabled,
+  policyPasskeysEnabled,
   policyRegistrationEnabled,
   policyRegistrationEnvHardOff,
   policySocialLoginEnabled,
@@ -319,6 +321,8 @@ export async function buildOpsPlatformHealthReport(): Promise<OpsPlatformHealthR
     googleSecretsPresent: googleOAuthSecretsPresent(),
     appleSecretsPresent: appleOAuthSecretsPresent(),
     vercelPreview: isVercelPreviewDeployment(),
+    passkeysEnabled: policyPasskeysEnabled(),
+    calmOnboardingEnabled: policyCalmOnboardingEnabled(),
   });
 
   return {

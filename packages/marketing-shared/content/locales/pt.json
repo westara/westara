@@ -127,7 +127,7 @@
         {
           "id": "ai-choice",
           "title": "IA só quando você escolher",
-          "description": "A ajuda por conversa é opcional. Guardamos os seus dados na UE. Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade."
+          "description": "A ajuda por conversa é opcional. Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade."
         }
       ],
       "helpLink": "Como protegemos os seus dados",
@@ -289,7 +289,7 @@
   "grokPrivacy": {
     "title": "O que a ajuda por conversa vê",
     "summary": "A ajuda por conversa (IA) está incluída em Solo e Família, não em Grátis.",
-    "dpaLine": "Guardamos os seus dados na UE. Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade.",
+    "dpaLine": "Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade.",
     "bullets": [
       "Perguntas sobre investimentos: que ações tem e como correm — não o património total, o saldo bancário nem o Bitcoin na conversa",
       "Perguntas sobre despesas: plano e real só do ecrã aberto",
@@ -345,7 +345,7 @@
     "footnote": "Preços finais. Não é cobrado IVA nos termos do § 19 da lei alemã do IVA (UStG, regime das pequenas empresas). As versões em servidor doméstico incluem todas as funções; os donativos são opcionais. A tarifa paga gere-se na conta. Teste, cancelamento e desistência: ver {terms}.",
     "sovereignLine": "A mesma aplicação completa em casa — sem subscrição.",
     "sovereignBlockTitle": "O seu próprio servidor",
-    "sovereignBlockBody": "Alojamento próprio a partir do código-fonte (configuração técnica); imagem Docker pronta a usar e Start9 em preparação. A mesma aplicação completa, sem barreira de pagamento. Não é air-gap: as marcas por omissão ainda chamam Yahoo e CoinGecko quando há clearnet; o AIS em direto continua a partilhar as linhas em bruto com o AISP. Donativos opcionais. A Ajuda tem o caminho de instalação honesto.",
+    "sovereignBlockBody": "Alojamento próprio a partir do código-fonte (configuração técnica). A imagem Docker pronta a usar está disponível. A mesma aplicação completa, sem barreira de pagamento. Não é air-gap: as marcas por omissão ainda chamam Yahoo e CoinGecko quando há clearnet; a ligação ao banco (AIS) ainda não está disponível de forma geral e partilharia as linhas em bruto com o AISP. Donativos opcionais. A Ajuda tem o caminho de instalação honesto.",
     "sovereignLink": "Como alojar por conta própria",
     "faqTitle": "Perguntas frequentes",
     "helpLink": "Mais respostas na Ajuda",
@@ -460,7 +460,7 @@
       {
         "id": "privacy",
         "question": "Quem pode ver os meus dados financeiros?",
-        "answer": "Só você — com as suas credenciais. Não vendemos os seus dados. Não usamos os seus dados financeiros para publicidade, nossa ou de terceiros. Só recebe novidades do produto por e-mail se der o seu consentimento. Outros lares nunca veem os seus números. O parceiro só vê o que convidar na tarifa Família. Guardamos os seus dados na UE. Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade."
+        "answer": "Só você — com as suas credenciais. Não vendemos os seus dados. Não usamos os seus dados financeiros para publicidade, nossa ou de terceiros. Só recebe novidades do produto por e-mail se der o seu consentimento. Outros lares nunca veem os seus números. O parceiro só vê o que convidar na tarifa Família. Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade."
       },
       {
         "id": "proOrFamily",
@@ -485,7 +485,7 @@
       {
         "id": "sovereign",
         "question": "Posso alojar a Westara eu próprio?",
-        "answer": "Sim — alojamento próprio a partir do código-fonte (configuração técnica); uma imagem Docker pronta a usar e o Start9 estão em preparação. A mesma aplicação completa, sem subscrição nem limites; donativos opcionais. Ligações de saída opcionais (cotações, AIS, IA) são a sua escolha; AIS em direto num servidor em casa continua a partilhar as linhas em bruto com o AISP. O SaaS na nuvem continua o caminho mais simples para a maioria das pessoas."
+        "answer": "Sim, alojamento próprio a partir do código-fonte (configuração técnica). A imagem Docker pronta a usar está disponível. A mesma aplicação completa, sem subscrição nem limites; donativos opcionais. Ligações de saída opcionais (cotações, AIS, IA) são a sua escolha; a ligação ao banco (AIS) ainda não está disponível de forma geral e partilharia as linhas em bruto com o AISP também num servidor em casa. O SaaS na nuvem continua o caminho mais simples para a maioria das pessoas."
       }
     ],
     "comparisonAiMessages": "{count} / mês"

@@ -99,6 +99,8 @@ export async function upsertPriceCache(entry: {
   currency: "EUR" | "USD";
   changePct: number | null;
   source: string;
+  /** When the listing last traded. Leave out when the vendor does not say. */
+  marketTime?: Date | null;
 }): Promise<boolean> {
   if (!isValidSharedPrice(entry.price)) {
     logger.warn("prices.refresh.invalid_shared_mark_skipped", {
@@ -119,6 +121,7 @@ export async function upsertPriceCache(entry: {
         currency: entry.currency,
         changePct: entry.changePct != null ? dec(entry.changePct, 4) : null,
         source: entry.source,
+        marketTime: entry.marketTime ?? null,
         fetchedAt: new Date(),
       })
       .onConflictDoUpdate({
@@ -128,6 +131,7 @@ export async function upsertPriceCache(entry: {
           currency: entry.currency,
           changePct: entry.changePct != null ? dec(entry.changePct, 4) : null,
           source: entry.source,
+          marketTime: entry.marketTime ?? null,
           fetchedAt: new Date(),
         },
       });
@@ -557,6 +561,7 @@ export async function refreshPriceCacheForSymbols(
             currency: "EUR",
             changePct: quote.changePct,
             source: quote.source,
+            marketTime: quote.marketTime,
           });
           if (written) fetched += 1;
           else {

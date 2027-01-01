@@ -12,9 +12,17 @@ import {
   stageEmphasis,
 } from "@/components/auth/auth-stage";
 import { StageButton } from "@/components/auth/auth-stage-controls";
+import { ConfirmWithPasswordForm } from "@/components/auth/confirm-with-password-form";
 import { useAuthCopy } from "@/hooks/use-auth-copy";
 import { trackAuthConversionEvent } from "@/lib/analytics/auth-conversion-funnel-client";
-import { appendCallbackQuery } from "@/lib/auth/auth-callback-shared";
+import {
+  appendCallbackQuery,
+  safeAuthCallbackPath,
+} from "@/lib/auth/auth-callback-shared";
+import {
+  type ConfirmEmailResult,
+  postConfirmEmail,
+} from "@/lib/auth/confirm-email-client";
 import {
   buildLoginAfterVerifyPath,
   buildVerifyEmailPath,
@@ -50,6 +58,7 @@ export function VerifyEmailScreen({
 }: VerifyEmailScreenProps) {
   const auth = useAuthCopy();
   const t = useTranslations("auth.stage.inbox");
+  const tConfirm = useTranslations("auth.stage.confirmEmail");
   const verify = auth.verifyEmail;
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -59,22 +68,23 @@ export function VerifyEmailScreen({
   const tokenFromUrl = searchParams.get("token")?.trim() ?? "";
   const callbackUrl = searchParams.get("callbackUrl");
 
-  const [status, setStatus] = useState<VerifyStatus>(() => {
-    if (email && matchesEmailVerifiedAck(email)) return "verified";
-    return "pending";
-  });
+  // Always "pending" first, like the server. A different first render makes
+  // React build the whole page anew; an effect below reads the stored answer.
+  const [status, setStatus] = useState<VerifyStatus>("pending");
   const [message, setMessage] = useState<string | null>(null);
   const [messageVariant, setMessageVariant] = useState<"error" | "info">(
     "info",
   );
   const [resending, setResending] = useState(false);
+  /** "I don't know the password": sign in with an emailed code next. */
+  const [passwordGone, setPasswordGone] = useState(false);
   // sessionStorage is client-only. Keep the first render identical on server
   // and client; the mount effect below hydrates the local-dev confirm shortcut.
   const [devVerifyPath, setDevVerifyPath] = useState<string | null>(null);
 
   const loginHref = appendCallbackQuery(
     status === "verified"
-      ? buildLoginAfterVerifyPath(email)
+      ? `${buildLoginAfterVerifyPath(email)}${passwordGone ? "&magic=1" : ""}`
       : email
         ? `/login?email=${encodeURIComponent(email)}`
         : "/login",
@@ -106,26 +116,42 @@ export function VerifyEmailScreen({
     queueMicrotask(() => setStatus("verified"));
   }, [status, email]);
 
-  async function confirmEmail() {
-    if (!email || !tokenFromUrl || status === "verifying") return;
-    setMessage(null);
-    setStatus("verifying");
-    const res = await fetch("/api/auth/verify-email", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, token: tokenFromUrl }),
-    });
-    if (!res.ok) {
-      await res.json().catch(() => null);
-      setStatus("error");
-      setMessageVariant("error");
-      setMessage(verify.verificationFailed);
-      return;
-    }
-    await res.json().catch(() => null);
+  function showVerified() {
     markVerifiedLocally(email);
     setStatus("verified");
     setMessage(null);
+  }
+
+  async function confirmEmail(
+    proof: { password: string } | { withoutPassword: true },
+  ): Promise<ConfirmEmailResult> {
+    setMessage(null);
+    const result = await postConfirmEmail("/api/auth/verify-email", {
+      email,
+      token: tokenFromUrl,
+      ...proof,
+    });
+    if (result === "ok" || result === "wrong_password") return result;
+    setMessageVariant("error");
+    if (result === "wait") setMessage(auth.errors.rateLimited);
+    else if (result === "failed") setMessage(auth.errors.configuration);
+    else {
+      setStatus("error");
+      setMessage(verify.verificationFailed);
+    }
+    return result;
+  }
+
+  async function confirmWithoutPassword() {
+    if (status === "verifying") return;
+    setStatus("verifying");
+    const result = await confirmEmail({ withoutPassword: true });
+    if (result === "ok") {
+      setPasswordGone(true);
+      showVerified();
+      return;
+    }
+    if (result !== "link") setStatus("pending");
   }
 
   async function resend() {
@@ -184,16 +210,20 @@ export function VerifyEmailScreen({
     ? verify.subtitleVerified
     : missingEmail
       ? verify.missingEmail
-      : tokenFromUrl
+      : isError
         ? null
-        : verify.subtitlePending;
+        : tokenFromUrl
+          ? tConfirm("signupSub")
+          : verify.subtitlePending;
   const canConfirm =
     !isVerified && !isError && Boolean(tokenFromUrl) && hasEmail;
 
   return (
     <AuthStage siteHomeHref={siteHomeHref} privacyHref={privacyHref}>
       <AuthStageHeader title={headline} sub={subtitle} />
-      {hasEmail ? <p className="auth-stage__address">{email}</p> : null}
+      {hasEmail && !canConfirm ? (
+        <p className="auth-stage__address">{email}</p>
+      ) : null}
       <div className="auth-stage__body">
         {message && (isError || status === "pending") ? (
           <AuthStageNote
@@ -210,9 +240,30 @@ export function VerifyEmailScreen({
         ) : null}
 
         {canConfirm ? (
-          <StageButton busy={isVerifying} onClick={() => void confirmEmail()}>
-            {verify.confirmCta}
-          </StageButton>
+          <>
+            <ConfirmWithPasswordForm
+              email={email}
+              callbackUrl={safeAuthCallbackPath(callbackUrl)}
+              confirm={async (password) => {
+                const result = await confirmEmail({ password });
+                if (result === "ok") return null;
+                return result === "wrong_password"
+                  ? { field: tConfirm("wrongPassword") }
+                  : {};
+              }}
+              onConfirmed={showVerified}
+            />
+            <div className="auth-stage__next">
+              <StageButton
+                tone="plain"
+                busy={isVerifying}
+                onClick={() => void confirmWithoutPassword()}
+              >
+                {tConfirm("noPassword")}
+              </StageButton>
+              <p className="auth-stage__fine">{tConfirm("noPasswordHint")}</p>
+            </div>
+          </>
         ) : null}
 
         {showDevConfirm && devVerifyPath ? (
@@ -238,11 +289,9 @@ export function VerifyEmailScreen({
           </StageButton>
         ) : null}
 
-        {showResend && !isError ? (
+        {showResend && !isError && !canConfirm ? (
           <>
-            {canConfirm ? null : (
-              <p className="auth-stage__fine">{t("spam")}</p>
-            )}
+            <p className="auth-stage__fine">{t("spam")}</p>
             <button
               type="button"
               className="auth-link"
@@ -254,7 +303,7 @@ export function VerifyEmailScreen({
           </>
         ) : null}
 
-        {!isVerified && !missingEmail ? (
+        {!isVerified && !missingEmail && !canConfirm ? (
           <p className="auth-stage__switch">
             {auth.signUp.alreadyHaveAccount}{" "}
             <Link href={loginHref} className="auth-link">

@@ -27,6 +27,7 @@ type LoginSignInFormProps = {
   onForgotPassword: () => void;
   showForgotPassword?: boolean;
   turnstile: ReturnType<typeof useTurnstile>;
+  passkeys?: boolean;
 };
 
 export function LoginSignInForm({
@@ -42,6 +43,7 @@ export function LoginSignInForm({
   onForgotPassword,
   showForgotPassword = true,
   turnstile,
+  passkeys,
 }: LoginSignInFormProps) {
   const auth = useAuthCopy();
   return (
@@ -51,6 +53,7 @@ export function LoginSignInForm({
         value={email}
         onChange={onEmailChange}
         error={fieldErrors.email}
+        passkeys={passkeys}
       />
       <div className="auth-field">
         <LoginPasswordInput

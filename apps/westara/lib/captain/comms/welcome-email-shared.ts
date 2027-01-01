@@ -35,7 +35,6 @@ type WelcomeCopy = {
   trialText: string;
   signOffBrand: string;
   reason: string;
-  privacy: string;
 };
 
 const WELCOME_COPY: Record<AppRequestLocale, WelcomeCopy> = {
@@ -68,7 +67,6 @@ const WELCOME_COPY: Record<AppRequestLocale, WelcomeCopy> = {
     signOffBrand: "Westara",
     reason:
       "Du bekommst diese E-Mail, weil du dich bei Westara registriert hast.",
-    privacy: "Verschlüsselt · Gespeichert in Frankfurt (EU)",
   },
   en: {
     subject: "Welcome to Westara – see where you stand",
@@ -98,7 +96,6 @@ const WELCOME_COPY: Record<AppRequestLocale, WelcomeCopy> = {
       "{days} days of Solo, no payment details. After that you continue automatically on Free. There is nothing to cancel.",
     signOffBrand: "Westara",
     reason: "You're receiving this email because you signed up for Westara.",
-    privacy: "Encrypted · Stored in Frankfurt (EU)",
   },
   fr: {
     subject: "Bienvenue sur Westara – voyez où vous en êtes",
@@ -129,7 +126,6 @@ const WELCOME_COPY: Record<AppRequestLocale, WelcomeCopy> = {
     signOffBrand: "Westara",
     reason:
       "Vous recevez cet e-mail parce que vous vous êtes inscrit(e) sur Westara.",
-    privacy: "Chiffré · Hébergé à Francfort (UE)",
   },
   es: {
     subject: "Bienvenido a Westara: vea dónde se encuentra",
@@ -159,7 +155,6 @@ const WELCOME_COPY: Record<AppRequestLocale, WelcomeCopy> = {
       "{days} días de Solo, sin datos de pago. Después continúa automáticamente con el plan Gratis. No tiene que cancelar nada.",
     signOffBrand: "Westara",
     reason: "Recibe este correo porque se ha registrado en Westara.",
-    privacy: "Cifrado · Almacenado en Fráncfort (UE)",
   },
   it: {
     subject: "Benvenuto in Westara: veda a che punto è",
@@ -189,7 +184,6 @@ const WELCOME_COPY: Record<AppRequestLocale, WelcomeCopy> = {
       "{days} giorni di Solo, senza dati di pagamento. Poi prosegue automaticamente con il piano Gratuito. Non deve disdire nulla.",
     signOffBrand: "Westara",
     reason: "Riceve questa e-mail perché si è registrato/a su Westara.",
-    privacy: "Crittografato · Conservato a Francoforte (UE)",
   },
   nl: {
     subject: "Welkom bij Westara – zie waar u staat",
@@ -219,7 +213,6 @@ const WELCOME_COPY: Record<AppRequestLocale, WelcomeCopy> = {
       "{days} dagen Solo, zonder betaalgegevens. Daarna gaat u automatisch verder met Gratis. U hoeft niets op te zeggen.",
     signOffBrand: "Westara",
     reason: "U ontvangt deze e-mail omdat u zich bij Westara heeft aangemeld.",
-    privacy: "Versleuteld · Opgeslagen in Frankfurt (EU)",
   },
   pt: {
     subject: "Bem-vindo à Westara – veja onde está",
@@ -249,7 +242,6 @@ const WELCOME_COPY: Record<AppRequestLocale, WelcomeCopy> = {
       "{days} dias de Solo, sem dados de pagamento. Depois continua automaticamente no plano Gratuito. Não precisa de cancelar nada.",
     signOffBrand: "Westara",
     reason: "Recebe este e-mail porque se registou na Westara.",
-    privacy: "Encriptado · Guardado em Frankfurt (UE)",
   },
   pl: {
     subject: "Witamy w Westara – zobacz, gdzie jesteś",
@@ -280,7 +272,6 @@ const WELCOME_COPY: Record<AppRequestLocale, WelcomeCopy> = {
     signOffBrand: "Westara",
     reason:
       "Otrzymujesz tę wiadomość, ponieważ zarejestrowałeś(-aś) się w Westara.",
-    privacy: "Zaszyfrowane · Przechowywane we Frankfurcie (UE)",
   },
   da: {
     subject: "Velkommen til Westara – se, hvor du står",
@@ -310,7 +301,6 @@ const WELCOME_COPY: Record<AppRequestLocale, WelcomeCopy> = {
       "{days} dage med Solo, uden betalingsoplysninger. Derefter fortsætter du automatisk på Gratis. Du skal ikke opsige noget.",
     signOffBrand: "Westara",
     reason: "Du modtager denne e-mail, fordi du har oprettet dig hos Westara.",
-    privacy: "Krypteret · Gemt i Frankfurt (EU)",
   },
   el: {
     subject: "Καλώς ήρθατε στη Westara – δείτε πού βρίσκεστε",
@@ -340,7 +330,6 @@ const WELCOME_COPY: Record<AppRequestLocale, WelcomeCopy> = {
       "{days} ημέρες Solo, χωρίς στοιχεία πληρωμής. Μετά συνεχίζετε αυτόματα με το Δωρεάν. Δεν χρειάζεται να ακυρώσετε τίποτα.",
     signOffBrand: "Westara",
     reason: "Λαμβάνετε αυτό το email επειδή εγγραφήκατε στη Westara.",
-    privacy: "Κρυπτογραφημένο · Αποθηκευμένο στη Φρανκφούρτη (ΕΕ)",
   },
   ru: {
     subject: "Добро пожаловать в Westara – узнайте, где вы сейчас",
@@ -370,7 +359,6 @@ const WELCOME_COPY: Record<AppRequestLocale, WelcomeCopy> = {
       "{days} дней тарифа Solo без платёжных данных. Затем вы автоматически перейдёте на Бесплатный тариф. Ничего отменять не нужно.",
     signOffBrand: "Westara",
     reason: "Вы получили это письмо, потому что зарегистрировались в Westara.",
-    privacy: "Зашифровано · Хранится во Франкфурте (ЕС)",
   },
 };
 
@@ -470,10 +458,7 @@ export function buildWelcomeE0Email(input: {
     trialHtml,
     buildWestaraEmailCtaButtonHtml(accountsUrl, copy.ctaLabel),
     `<p style="${WESTARA_EMAIL_STYLE.body}margin-top:24px;">${escapeEmailHtml(welcomeE0SignOffNames())}<br /><span style="color:${WESTARA_EMAIL_LAYOUT.muted};">${escapeEmailHtml(copy.signOffBrand)}</span></p>`,
-    buildWestaraEmailParagraphHtml(
-      `${escapeEmailHtml(copy.reason)}<br />${escapeEmailHtml(copy.privacy)}`,
-      "whisper",
-    ),
+    buildWestaraEmailParagraphHtml(escapeEmailHtml(copy.reason), "whisper"),
   ].join("");
 
   const text = [
@@ -490,7 +475,6 @@ export function buildWelcomeE0Email(input: {
     copy.signOffBrand,
     "",
     copy.reason,
-    copy.privacy,
     ...(input.legalFooterText?.trim()
       ? ["", input.legalFooterText.trim()]
       : []),

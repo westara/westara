@@ -28,18 +28,13 @@ pnpm test:e2e:fast
 | Build          | `cd ../.. && pnpm db:migrate:deploy && pnpm --filter westara build` |
 | Quality gates  | **GitHub CI** — not on Vercel                                       |
 
-`ignoreCommand` skips deploys when the commit does not touch product/shared/`docs` paths. In-app Brand Lab and Ops sheets read a prebuild copy of allowlisted markdown (not `public/`).
+`ignoreCommand` skips deploys when the commit does not touch product/shared/`docs` paths. The brand book lives at [brand.westara.io](https://brand.westara.io). In-app Ops sheets read a prebuild copy of allowlisted markdown (not `public/`).
 
 Env: monorepo-root `.env.local` (symlink `apps/westara/.env.local` → `../../.env.local` for local Next).
 
 ## Observability
 
-Root layout mounts:
-
-- `@vercel/analytics/next` — Web Analytics (page views)
-- `@vercel/speed-insights/next` — Core Web Vitals
-
-Enable both under the **westara** project in the Vercel dashboard.
+Root layout mounts the cookieless Umami tracker (page views and Core Web Vitals). No Vercel analytics, so the app has no cookie banner. The website keeps both.
 
 ## Docs
 

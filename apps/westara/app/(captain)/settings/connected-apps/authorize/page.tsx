@@ -41,7 +41,7 @@ export default async function McpAuthorizePage({
   const [params, session] = await Promise.all([searchParams, getSession()]);
 
   // The connector ships dark. With the flag off there is no consent screen.
-  if (!isMcpConnectorEnabled()) {
+  if (!(await isMcpConnectorEnabled())) {
     notFound();
   }
 

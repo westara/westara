@@ -1,8 +1,9 @@
-import {
-  authMarketingCopy,
-  plainHeadline,
-} from "./helpers/auth-marketing-copy";
-import { installCookieConsentInitScript } from "./helpers/cookie-consent";
+/**
+ * The earlier sign-up, with the calm one turned off in Ops: an inbox step, then
+ * straight to the setup list on Overview.
+ */
+import { authMarketingCopy } from "./helpers/auth-marketing-copy";
+import { holdCalmSwitchForE2e } from "./helpers/calm-onboarding";
 import {
   deleteUserByEmailForE2e,
   E2E_DEPLOYMENT_PASSWORD,
@@ -10,6 +11,7 @@ import {
   markEmailVerifiedForE2e,
   signInCaptainForE2e,
 } from "./helpers/deployment";
+import { signUpByEmailLinkForE2e } from "./helpers/email-link";
 import { setGermanLocale } from "./helpers/locale";
 import { BRIDGE_PAGE_HEADING } from "./helpers/pages";
 import { expect, test } from "./test";
@@ -17,10 +19,34 @@ import { expect, test } from "./test";
 const FOCUS_HINT_EN = "Full app is on · change it in the account menu";
 const FOCUS_HINT_DE = "Ganze App ist an · im Kontomenü änderbar";
 
+/**
+ * Test-fixture setup only: creates a verified password captain via the API so
+ * downstream onboarding/focus assertions do not repeat the full email-link
+ * ceremony. The real SaaS email-link signup path is covered by the primary
+ * `@critical` test below.
+ */
+async function createVerifiedCaptainFixture(
+  page: import("@playwright/test").Page,
+  email: string,
+  displayName: string,
+) {
+  const registerRes = await page.request.post("/api/auth/register", {
+    data: {
+      email,
+      password: E2E_DEPLOYMENT_PASSWORD,
+      displayName,
+    },
+  });
+  // 500 = account created but Resend unavailable in CI — still valid for this fixture.
+  expect([200, 500]).toContain(registerRes.status());
+  await markEmailVerifiedForE2e(email);
+}
+
 /** Wizard is parked: /onboarding lands on Übersicht Einrichten. */
 async function expectParkedEinrichten(
   page: import("@playwright/test").Page,
-  hint: string,
+  _hint?: string,
+  options: { navigateToOnboarding?: boolean } = {},
 ) {
   const complete = page.waitForResponse(
     (res) =>
@@ -29,9 +55,10 @@ async function expectParkedEinrichten(
       res.ok(),
     { timeout: 30_000 },
   );
-  await page.goto("/onboarding", { waitUntil: "domcontentloaded" });
+  if (options.navigateToOnboarding !== false) {
+    await page.goto("/onboarding", { waitUntil: "domcontentloaded" });
+  }
   await page.waitForURL(/\/bridge/, { timeout: 30_000 });
-  expect(page.url()).toMatch(/from=onboarding/);
   expect(page.url()).toMatch(/setup=1/);
   await expect(
     page.getByRole("heading", { name: "What do you want Westara for?" }),
@@ -42,10 +69,7 @@ async function expectParkedEinrichten(
   const checklist = page.locator("#bridge-getting-started");
   await expect(checklist).toHaveCount(1, { timeout: 15_000 });
   await expect(checklist).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId("bridge-activation-focus-hint")).toHaveText(
-    hint,
-    { timeout: 15_000 },
-  );
+  await expect(page.getByTestId("bridge-activation-focus-hint")).toHaveCount(0);
   await complete;
   await expect(checklist).toHaveCount(1);
 }
@@ -54,12 +78,13 @@ const auth = authMarketingCopy("en");
 const authDe = authMarketingCopy("de");
 
 test.use({ storageState: { cookies: [], origins: [] } });
+holdCalmSwitchForE2e(false);
 
 test.describe("SaaS sign-up and onboarding", () => {
-  test("sign-up, verification, and onboarding reach the bridge", {
+  test("email-link sign-up, confirmation, and onboarding reach the bridge", {
     tag: "@critical",
   }, async ({ page }) => {
-    // Full funnel (register → verify → onboarding → bridge) needs headroom.
+    // Full real SaaS funnel (/sign-up → email link → /auth/confirm → callback → /bridge).
     test.setTimeout(120_000);
 
     const runtime = await fetchDeploymentRuntime(page.request);
@@ -69,10 +94,7 @@ test.describe("SaaS sign-up and onboarding", () => {
       "Requires registration enabled for SaaS",
     );
 
-    await installCookieConsentInitScript(page);
-
     const email = `e2e-saas-${Date.now()}@example.com`;
-    const displayName = "E2E SaaS Captain";
 
     try {
       await page.goto("/sign-up");
@@ -83,41 +105,35 @@ test.describe("SaaS sign-up and onboarding", () => {
       await expect(page.locator("#signup-email")).toBeVisible();
       await expect(page.locator("form input")).toHaveCount(1);
 
-      const registerRes = await page.request.post("/api/auth/register", {
-        data: {
-          email,
-          password: E2E_DEPLOYMENT_PASSWORD,
-          displayName,
-        },
-      });
-      // 500 = account created but Resend unavailable in CI — still valid for this flow.
-      expect([200, 500]).toContain(registerRes.status());
+      const complete = page.waitForResponse(
+        (res) =>
+          res.url().includes("/api/onboarding/complete") &&
+          res.request().method() === "POST" &&
+          res.ok(),
+        { timeout: 45_000 },
+      );
 
-      await markEmailVerifiedForE2e(email);
+      // Real SaaS signup: submit email on /sign-up → inbox step → /auth/confirm → callback → /bridge.
+      await signUpByEmailLinkForE2e(page, email);
 
-      await page.goto(`/verify-email?email=${encodeURIComponent(email)}`);
+      await page.waitForURL(/\/bridge/, { timeout: 30_000 });
+      expect(page.url()).toMatch(/setup=1/);
       await expect(
-        page.getByRole("heading", {
-          name: plainHeadline(auth.stage.inbox.title),
-        }),
-      ).toBeVisible();
+        page.getByRole("heading", { name: "What do you want Westara for?" }),
+      ).toHaveCount(0);
       await expect(
-        page.getByText(auth.verifyEmail.subtitlePending),
-      ).toBeVisible();
+        page.getByRole("heading", { name: "You're ready" }),
+      ).toHaveCount(0);
 
-      // Credentials API only — do not use signInEphemeralCaptainForE2e here:
-      // that helper marks onboarding complete (shared-captain path).
-      await expect(async () => {
-        await signInCaptainForE2e(
-          page,
-          email,
-          E2E_DEPLOYMENT_PASSWORD,
-          "/onboarding",
-        );
-      }).toPass({ timeout: 45_000 });
+      const checklist = page.locator("#bridge-getting-started");
+      await expect(checklist).toHaveCount(1, { timeout: 15_000 });
+      await expect(checklist).toBeVisible({ timeout: 15_000 });
+      await expect(
+        page.getByTestId("bridge-activation-focus-hint"),
+      ).toHaveCount(0);
+      await complete;
+      await expect(checklist).toHaveCount(1);
 
-      // Preference wizard is parked. /onboarding opens Einrichten.
-      await expectParkedEinrichten(page, FOCUS_HINT_EN);
       await expect(
         page.getByRole("heading", { name: BRIDGE_PAGE_HEADING }),
       ).toBeVisible();
@@ -153,16 +169,8 @@ test.describe("SaaS sign-up and onboarding", () => {
         page.getByRole("heading", { name: authDe.signUp.title }),
       ).toBeVisible();
 
-      const registerRes = await page.request.post("/api/auth/register", {
-        data: {
-          email,
-          password: E2E_DEPLOYMENT_PASSWORD,
-          displayName,
-        },
-      });
-      expect([200, 500]).toContain(registerRes.status());
-
-      await markEmailVerifiedForE2e(email);
+      // Fixture setup via /api/auth/register (real email-link signup is tested above).
+      await createVerifiedCaptainFixture(page, email, displayName);
 
       await expect(async () => {
         await signInCaptainForE2e(
@@ -198,19 +206,11 @@ test.describe("SaaS sign-up and onboarding", () => {
       "Requires registration enabled for SaaS",
     );
 
-    await installCookieConsentInitScript(page);
     const email = `e2e-saas-import-${Date.now()}@example.com`;
 
     try {
-      const registerRes = await page.request.post("/api/auth/register", {
-        data: {
-          email,
-          password: E2E_DEPLOYMENT_PASSWORD,
-          displayName: "E2E Import Captain",
-        },
-      });
-      expect([200, 500]).toContain(registerRes.status());
-      await markEmailVerifiedForE2e(email);
+      // Fixture setup via /api/auth/register (real email-link signup is tested above).
+      await createVerifiedCaptainFixture(page, email, "E2E Import Captain");
 
       await expect(async () => {
         await signInCaptainForE2e(
@@ -241,19 +241,11 @@ test.describe("SaaS sign-up and onboarding", () => {
       "Requires registration enabled for SaaS",
     );
 
-    await installCookieConsentInitScript(page);
     const email = `e2e-saas-hh-import-${Date.now()}@example.com`;
 
     try {
-      const registerRes = await page.request.post("/api/auth/register", {
-        data: {
-          email,
-          password: E2E_DEPLOYMENT_PASSWORD,
-          displayName: "E2E HH Import Captain",
-        },
-      });
-      expect([200, 500]).toContain(registerRes.status());
-      await markEmailVerifiedForE2e(email);
+      // Fixture setup via /api/auth/register (real email-link signup is tested above).
+      await createVerifiedCaptainFixture(page, email, "E2E HH Import Captain");
 
       await expect(async () => {
         await signInCaptainForE2e(

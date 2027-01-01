@@ -149,7 +149,7 @@ describe("locale-aware money formatters", () => {
     const en = formatLocaleForUiLocale("en");
     expect(formatDateDayMonth("2026-03-15", de)).toMatch(/15\.03\.?/);
     expect(formatDateDayMonth("2026-03-15", de)).not.toMatch(/2026/);
-    expect(formatDateDayMonth("2026-03-15", en)).toMatch(/15\.03\.?/);
+    expect(formatDateDayMonth("2026-03-15", en)).toMatch(/15\s+Mar$/);
     expect(formatDateDayMonth("2026-03-15", en)).not.toMatch(/2026/);
     expect(formatDateDayMonth("2026-03-15", "en-US")).toMatch(/03\/15|3\/15/);
     expect(formatDateDayMonth("2026-03-15", "en-US")).not.toMatch(/2026/);

@@ -1,7 +1,7 @@
 {
   "mcp": {
     "title": "Połączone aplikacje",
-    "description": "Połącz swoją ulubioną aplikację czatu AI — na przykład ChatGPT, Claude lub Grok — aby zadawać pytania o swoje dane w Westara. Tylko odczyt; sam decydujesz, co udostępniasz.",
+    "description": "Połącz swoją ulubioną aplikację czatu AI – na przykład ChatGPT, Claude lub Grok – aby zadawać pytania o swoje dane w Westara. Tylko odczyt; sam decydujesz, co udostępniasz.",
     "connected": "Aktywne",
     "revoke": "Usuń",
     "never": "nigdy",

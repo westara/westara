@@ -137,7 +137,9 @@ async function applyChange(
           [row.id],
         );
         await client.query(
-          "DELETE FROM verification_tokens WHERE lower(identifier) = $1",
+          `DELETE FROM verification_tokens
+            WHERE lower(identifier) = $1
+               OR starts_with(lower(identifier), 'code:' || $1 || ':')`,
           [command.email],
         );
       }

@@ -4,6 +4,7 @@ import {
   filterIlliquidNavGroups,
   illiquidModuleAllowsContribution,
   normalizeIlliquidEnabled,
+  resolveIlliquidModuleEnabled,
   shouldEnableIlliquidOnFocusChange,
 } from "@/lib/captain/core/illiquid-preference-shared";
 
@@ -94,5 +95,32 @@ describe("filterIlliquidNavGroups", () => {
 
   it("keeps the Portfolio item when on", () => {
     expect(filterIlliquidNavGroups(groups, true)).toEqual(groups);
+  });
+});
+
+describe("resolveIlliquidModuleEnabled", () => {
+  it("is ON by default on entitled paid plans (Solo, Family, trial)", () => {
+    expect(resolveIlliquidModuleEnabled({ entitled: true })).toBe(true);
+    expect(
+      resolveIlliquidModuleEnabled({ entitled: true, preference: null }),
+    ).toBe(true);
+    expect(
+      resolveIlliquidModuleEnabled({ entitled: true, preference: true }),
+    ).toBe(true);
+  });
+
+  it("respects an explicit opt-out preference on entitled plans", () => {
+    expect(
+      resolveIlliquidModuleEnabled({ entitled: true, preference: false }),
+    ).toBe(false);
+  });
+
+  it("forces OFF on Free and self-host even when a stored preference is true (downgrade keeps data)", () => {
+    expect(
+      resolveIlliquidModuleEnabled({ entitled: false, preference: true }),
+    ).toBe(false);
+    expect(
+      resolveIlliquidModuleEnabled({ entitled: false, preference: null }),
+    ).toBe(false);
   });
 });

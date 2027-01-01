@@ -1,6 +1,9 @@
 /** Pure list merge / seed checks for the Actuals inbox. */
 
-import { isBudgetAccountTransferCategory } from "@/lib/captain/budget/budget-categories-shared";
+import {
+  isBudgetAccountTransferCategory,
+  isUncategorizedBudgetCategory,
+} from "@/lib/captain/budget/budget-categories-shared";
 import type { CategorySummaryFlowFilter } from "@/lib/captain/budget/budget-category-summary-shared";
 import {
   type BudgetSpendMonth,
@@ -368,6 +371,9 @@ export function filterBudgetInboxByCategory(
   if (isBudgetAccountTransferCategory(wanted)) {
     return rows.filter((row) => isBudgetAccountTransferCategory(row.category));
   }
+  if (isUncategorizedBudgetCategory(wanted)) {
+    return rows.filter((row) => isUncategorizedBudgetCategory(row.category));
+  }
   return rows.filter((row) => row.category === wanted);
 }
 
@@ -462,4 +468,94 @@ export function formatBudgetInboxDayHeading(
     month: "short",
     timeZone: "UTC",
   }).format(date);
+}
+
+export type BudgetInboxSortColumn =
+  | "date"
+  | "payee"
+  | "category"
+  | "importNote"
+  | "amount";
+
+/** Bookings in the order the table header asks for. Never sorts in place. */
+export function sortBudgetInboxRows(
+  rows: readonly BudgetTransactionRow[],
+  options: {
+    column: BudgetInboxSortColumn;
+    desc: boolean;
+    locale: string;
+    categoryLabel: (category: string) => string;
+    payeeLabel: (row: BudgetTransactionRow) => string;
+    accountLabel: (row: BudgetTransactionRow) => string;
+  },
+): BudgetTransactionRow[] {
+  const { column, desc, locale } = options;
+  const byText = (
+    a: BudgetTransactionRow,
+    b: BudgetTransactionRow,
+    label: (row: BudgetTransactionRow) => string,
+  ) => label(a).localeCompare(label(b), locale);
+  const compare = (a: BudgetTransactionRow, b: BudgetTransactionRow) => {
+    switch (column) {
+      case "date":
+        return (
+          a.date.localeCompare(b.date) ||
+          a.createdAt.localeCompare(b.createdAt) ||
+          a.id.localeCompare(b.id)
+        );
+      case "payee":
+        return byText(a, b, options.payeeLabel);
+      case "category":
+        return byText(a, b, (row) => options.categoryLabel(row.category));
+      case "importNote":
+        return byText(a, b, options.accountLabel);
+      case "amount":
+        return a.amount - b.amount;
+    }
+  };
+  return [...rows].sort((a, b) => (desc ? -compare(a, b) : compare(a, b)));
+}
+
+/** Listed bookings that still need a category: the "To review" list. */
+export function countBudgetInboxToReview(
+  rows: readonly BudgetTransactionRow[],
+  accountId: string | null = null,
+): number {
+  return rows.filter(
+    (row) =>
+      isUncategorizedBudgetCategory(row.category) &&
+      !budgetTransactionIsInboxHidden(row) &&
+      (!accountId || row.accountId === accountId),
+  ).length;
+}
+
+/**
+ * Bookings of the "No category" list: the open ones, plus those that just got
+ * a category here. They keep their place until the list is opened again.
+ */
+export function budgetInboxReviewRows(
+  rows: readonly BudgetTransactionRow[],
+  kept: ReadonlyMap<string, BudgetTransactionRow>,
+): BudgetTransactionRow[] {
+  const listed = rows.filter(
+    (row) => isUncategorizedBudgetCategory(row.category) || kept.has(row.id),
+  );
+  // A year's list holds open bookings only, so a saved one has left it.
+  const present = new Set(listed.map((row) => row.id));
+  return [
+    ...listed,
+    ...[...kept.values()].filter((row) => !present.has(row.id)),
+  ];
+}
+
+/** Every booking the "All" list shows for the account. */
+export function countBudgetInboxListed(
+  rows: readonly BudgetTransactionRow[],
+  accountId: string | null = null,
+): number {
+  return rows.filter(
+    (row) =>
+      !budgetTransactionIsInboxHidden(row) &&
+      (!accountId || row.accountId === accountId),
+  ).length;
 }

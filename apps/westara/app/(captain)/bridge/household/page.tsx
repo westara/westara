@@ -14,19 +14,17 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { BridgeActivationChromeGate } from "@/components/captain/bridge/bridge-activation-chrome-gate";
 import { BridgeCashCard } from "@/components/captain/bridge/bridge-cash-card";
 import { BridgeCashflowOverview } from "@/components/captain/bridge/bridge-cashflow-overview";
-import { BridgeContractsFoundCard } from "@/components/captain/bridge/bridge-contracts-found-card";
+import { BridgeContractsFoundNotice } from "@/components/captain/bridge/bridge-contracts-found-notice";
 import { BridgeDashboardSwitch } from "@/components/captain/bridge/bridge-dashboard-switch";
 import { BridgeHomeMemory } from "@/components/captain/bridge/bridge-home-memory";
 import {
   BridgeHomeFirstSteps,
-  BridgeHomeNotices,
   BridgeHomeOnboarding,
   BridgeHomeSetup,
 } from "@/components/captain/bridge/bridge-home-sections";
-import { BridgeHouseholdDashboardEmpty } from "@/components/captain/bridge/bridge-household-dashboard-empty";
+import { BridgeNamePrompt } from "@/components/captain/bridge/bridge-name-prompt";
 import {
   BridgeGoalMonitorSlot,
   BridgeStreamGoals,
@@ -36,27 +34,33 @@ import {
   OverviewInsightLinesSlot,
 } from "@/components/captain/bridge/bridge-page-stream";
 import { BridgeRecentActivity } from "@/components/captain/bridge/bridge-recent-activity";
+import { BridgeNotesSlot } from "@/components/captain/bridge/bridge-signals-panel";
+import { BridgeTrialReminder } from "@/components/captain/bridge/bridge-trial-reminder";
 import { BridgePageActions } from "@/components/captain/bridge-page-actions";
+import { CalmAssistantCard } from "@/components/captain/calm/calm-assistant-card";
 import { CaptainMotionStagger } from "@/components/captain/captain-motion-stagger";
 import { CaptainPageShell } from "@/components/captain/captain-page-shell";
 import { HouseholdPersonFilterChip } from "@/components/captain/household/household-person-filter-chip";
+import { SplashDataMilestone } from "@/components/captain/splash-b";
 import { getSession } from "@/lib/auth/session";
 import {
   finishBridgeContractsFound,
   startBridgeContractsFound,
 } from "@/lib/captain/bridge/bridge-contracts-found";
+import { CONTRACTS_LATER_COOKIE } from "@/lib/captain/bridge/bridge-contracts-found-shared";
 import {
-  CONTRACTS_LATER_COOKIE,
-  contractsPutOff,
-} from "@/lib/captain/bridge/bridge-contracts-found-shared";
-import { bridgeHomeHref } from "@/lib/captain/bridge/bridge-home-shared";
+  bridgeHomeHref,
+  hasBothBridgeDashboards,
+} from "@/lib/captain/bridge/bridge-home-shared";
 import { loadBridgePageModel } from "@/lib/captain/bridge/bridge-page-model";
+import { householdPreviewRows } from "@/lib/captain/bridge/bridge-preview-cards-shared";
 import { shouldShowBridgeHouseholdChrome } from "@/lib/captain/core/captain-focus-shared";
 import { getCaptainFocus } from "@/lib/captain/profile/user-settings";
 import {
   firstPersonSearchParam,
   parseHouseholdPersonFilter,
 } from "@/lib/household/ledger-scope-shared";
+import { cn } from "@/lib/utils";
 import { BridgeMorningStoryProvider } from "@/providers/bridge-morning-story-provider";
 
 export { generateMetadata } from "./metadata";
@@ -76,9 +80,12 @@ export default async function BridgeHouseholdPage({
   const person = firstPersonSearchParam((await searchParams).person);
   // Portfolio focus has no Haushalt: leave before loading the whole page
   // (2026-12-22). The focus read is cached for the model below.
-  if (!shouldShowBridgeHouseholdChrome(await getCaptainFocus(userId))) {
+  const focus = await getCaptainFocus(userId);
+  if (!shouldShowBridgeHouseholdChrome(focus)) {
     redirect(bridgeHomeHref("wealth", person ? { person } : {}));
   }
+  // Household focus has no Vermögen to switch to or point at.
+  const showSwitch = hasBothBridgeDashboards(focus);
   const suggestions = startBridgeContractsFound(
     userId,
     parseHouseholdPersonFilter(person),
@@ -89,8 +96,8 @@ export default async function BridgeHouseholdPage({
     include: { goals: true, contractNext: true, cfoPack: true },
   });
   /**
-   * Not streamed: beside the month on a desktop it decides the layout, and
-   * its read is long done when the month's figures are.
+   * Not streamed: it would push the month down when it arrives, and its
+   * read is long done when the month's figures are.
    */
   const contractsFound = await finishBridgeContractsFound(
     await suggestions,
@@ -124,9 +131,14 @@ export default async function BridgeHouseholdPage({
   const showBookings =
     showHouseholdChrome && recentActivity.bookings.length > 0;
   /**
-   * Mockup E (2026-12-21): Sparziele as ring rows beside the Saldo chart;
-   * the Portemonnaie beside Letzte Buchungen, so both rows end level.
+   * Letzte Buchungen stand beside the Saldo chart: in the narrow column name
+   * and amount stay together. The goal rings share the row below.
    */
+  const bookings = showBookings ? (
+    <div className="bridge-household-bottom__bookings bridge-dashboard-card">
+      <BridgeRecentActivity snapshot={recentActivity} variant="bookings" />
+    </div>
+  ) : null;
   const goals = showHouseholdChrome ? (
     <Suspense fallback={<BridgeGoalMonitorSlot />}>
       <BridgeStreamGoals
@@ -147,6 +159,15 @@ export default async function BridgeHouseholdPage({
       />
     </div>
   ) : null;
+  // Without a month they stand among the previews, in the place they keep.
+  const goalsAmongPreviews = !overviewShown && !nothingYet;
+  const cashAmongPreviews = !overviewShown && !showBookings;
+  const bottomCash = cashAmongPreviews ? null : cash;
+  // Without a booking the goals take the place beside the chart.
+  const besideChart = bookings ?? goals;
+  const bottomGoals =
+    goalsAmongPreviews || (overviewShown && !bookings) ? null : goals;
+  const bottomBookings = overviewShown ? null : bookings;
 
   return (
     <CaptainPageShell
@@ -160,7 +181,10 @@ export default async function BridgeHouseholdPage({
        */
       eyebrow={m.tNav("items.householdDashboard")}
       title={m.greeting.title}
-      titleClassName="bridge-dashboard-greeting bridge-dashboard-title--switch"
+      titleClassName={cn(
+        "bridge-dashboard-greeting",
+        showSwitch && "bridge-dashboard-title--switch",
+      )}
       titleBadge={
         <Suspense fallback={null}>
           <HouseholdPersonFilterChip />
@@ -174,21 +198,31 @@ export default async function BridgeHouseholdPage({
       }
     >
       <BridgeHomeMemory dashboard="household" />
-      <BridgeHomeNotices m={m} />
+      <SplashDataMilestone />
       <BridgeMorningStoryProvider input={m.morningStoryInput}>
         <CaptainMotionStagger className="bridge-page-calm" staggerKpis>
-          <BridgeDashboardSwitch
-            current="household"
-            labels={{
-              wealth: m.tNav("items.wealthDashboard"),
-              household: m.tNav("items.householdDashboard"),
-            }}
-            ariaLabel={m.tNav("items.bridge")}
-            person={person ?? null}
-          />
+          {showSwitch ? (
+            <BridgeDashboardSwitch
+              current="household"
+              labels={{
+                wealth: m.tNav("items.wealthDashboard"),
+                household: m.tNav("items.householdDashboard"),
+              }}
+              ariaLabel={m.tNav("items.bridge")}
+              person={person ?? null}
+            />
+          ) : null}
+          {m.trialReminder ? (
+            <BridgeTrialReminder endsOn={m.trialReminder.endsOn} />
+          ) : null}
+          {m.asksForName ? <BridgeNamePrompt /> : null}
+          {m.offersAssistant ? <CalmAssistantCard userId={m.userId} /> : null}
           <BridgeHomeOnboarding
             m={m}
-            wealthHref={bridgeHomeHref("wealth", personQuery)}
+            dashboard="household"
+            wealthHref={
+              showSwitch ? bridgeHomeHref("wealth", personQuery) : null
+            }
           />
           {insightAnchors.length > 0 ? (
             <Suspense fallback={null}>
@@ -198,43 +232,36 @@ export default async function BridgeHouseholdPage({
 
           <BridgeHomeFirstSteps m={m} investmentSteps={false} />
 
-          {/* Hidden while setup owns the page, as Übersicht's empty chrome. */}
-          {nothingYet ? (
-            <BridgeActivationChromeGate
-              hideEmptyChrome={m.hideEmptyChromeCandidate}
-            >
-              <BridgeHouseholdDashboardEmpty person={person ?? null} />
-            </BridgeActivationChromeGate>
-          ) : null}
-
           {/*
-            What Westara found first, then the month; side by side on a wide
-            screen. The card is empty most days and stays mounted for the
-            answer after „Verträge bestätigen“. Einrichten comes below it
-            (2026-12-22): above, it filled the first phone screen, and on a
-            wide one the space under the card stood empty.
+            What Westara found first, as one line, then the month. The line
+            is empty most days and stays mounted for the answer after
+            „Verträge bestätigen“. Einrichten comes below it (2026-12-22):
+            above, it filled the first phone screen.
           */}
           <div className="bridge-hh-first">
             <div className="bridge-hh-first__side">
               {contractsFound ? (
-                <BridgeContractsFoundCard
+                <BridgeContractsFoundNotice
                   key={`${contractsFound.ownerId}:${person ?? ""}`}
                   found={contractsFound}
                   later={contractsLater}
                   person={person ?? null}
-                  quietCta={m.wealthUnknown}
                   fixedMonthly={contractsCommitted?.monthly ?? null}
-                  next={contractsCommitted?.next ?? null}
-                  nextName={m.contractNextNamePromise}
                 />
               ) : null}
               <BridgeHomeSetup
                 m={m}
-                contractsAsk={
-                  contractsFound != null &&
-                  contractsFound.rows.length > 0 &&
-                  !contractsPutOff(contractsFound, contractsLater)
-                }
+                leadStep="fetch-activity"
+                previewRows={householdPreviewRows({
+                  hasMonth: overviewShown,
+                  hasBookings: showBookings,
+                  showsCash: m.showCashSection === true,
+                  portemonnaieOn: m.portemonnaieOn,
+                })}
+                previewReal={{
+                  goals: goalsAmongPreviews ? goals : null,
+                  cash: cashAmongPreviews ? cash : null,
+                }}
               />
             </div>
             {overviewShown ? (
@@ -248,7 +275,7 @@ export default async function BridgeHouseholdPage({
                   contractNextName={m.contractNextNamePromise}
                   person={person ?? null}
                   hasBudgetPlan={m.onboardingSnapshot.hasBudgetPlan === true}
-                  sideSlot={goals}
+                  sideSlot={besideChart}
                   insightSlot={
                     insightLineAnchors.length > 0 ? (
                       <Suspense
@@ -271,28 +298,27 @@ export default async function BridgeHouseholdPage({
           </div>
 
           {/*
-            Last row (mockup E, 2026-12-21): Letzte Buchungen beside the
-            Portemonnaie; alone, the bookings run across in two columns.
-            Without the month card the goals come down here too.
+            Last row: the goals, and the Portemonnaie beside them or as one
+            slim line under them. Before the first month it is Letzte
+            Buchungen; the rest stands among the previews above.
           */}
-          {showBookings || cash || (!overviewShown && goals) ? (
+          {bottomBookings || bottomCash || bottomGoals ? (
             <div className="bridge-household-bottom">
-              {showBookings ? (
-                <div className="bridge-household-bottom__bookings bridge-dashboard-card">
-                  <BridgeRecentActivity
-                    snapshot={recentActivity}
-                    variant="bookings"
-                  />
+              {bottomBookings}
+              {bottomGoals ? (
+                <div className="bridge-household-bottom__goals">
+                  {bottomGoals}
                 </div>
               ) : null}
-              {cash || (!overviewShown && goals) ? (
+              {bottomCash ? (
                 <div className="bridge-household-bottom__side">
-                  {overviewShown ? null : goals}
-                  {cash}
+                  {bottomCash}
                 </div>
               ) : null}
             </div>
           ) : null}
+
+          <BridgeNotesSlot />
         </CaptainMotionStagger>
         {insightAnchors.length > 0 ? (
           <Suspense fallback={null}>

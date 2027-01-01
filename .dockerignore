@@ -35,3 +35,7 @@ agent
 global
 skills
 **/.DS_Store
+
+# Private marketing site, including its published brand book.
+# The image is built from apps/westara only, but the Dockerfile runs `COPY . .`.
+apps/marketing-web

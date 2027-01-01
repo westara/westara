@@ -10,7 +10,6 @@
       "footerContact": "Contact",
       "footerSecurity": "Security",
       "footerAria": "Footer",
-      "cookieSettings": "Cookie settings",
       "footerPrivacy": "Privacy",
       "footerImprint": "Imprint",
       "footerTerms": "Terms",
@@ -176,7 +175,7 @@
       "sendAnotherLink": "Send another link",
       "usePasswordInstead": "Use password instead",
       "sendMagicLink": "Send sign-in link",
-      "forgotPassword": "Forgot your password?",
+      "forgotPassword": "Forgot or no password?",
       "forgotSent": "We sent a link to {maskedEmail}. One click signs you in, with no password. After that you can set a new password.",
       "forgotSentGeneric": "We sent a sign-in link. One click signs you in, with no password. After that you can set a new password.",
       "forgotSpamHint": "Nothing arrived? Check your spam folder.",
@@ -207,6 +206,14 @@
         "invalid": "That code did not match",
         "signOut": "Use another account",
         "rateLimited": "Too many attempts. Wait a few minutes"
+      },
+      "passkeyOffer": {
+        "text": "Sign in next time with your face, fingerprint or device PIN.",
+        "action": "Add passkey",
+        "decline": "No, do not ask again",
+        "password": "or set a password",
+        "cancelled": "No passkey was added. You can try again any time.",
+        "anotherDevice": "Add a passkey for this device too?"
       }
     },
     "signUp": {
@@ -241,7 +248,6 @@
       "missingEmail": "This link is incomplete. Open it from the email again.",
       "missingEmailHint": "No link handy? Return to sign in, or create an account if you have not signed up yet",
       "goSignUp": "Create an account",
-      "confirmCta": "Confirm email",
       "steps": {
         "confirmLink": "Open the message we sent to this address",
         "signIn": "Sign in to your account",
@@ -294,7 +300,7 @@
           },
           "2": {
             "title": "You choose what AI sees",
-            "description": "AI chat help is optional; built-in tips work without it. Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy."
+            "description": "AI chat help is optional; built-in tips work without it. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy."
           }
         },
         "helpLink": "How we protect your data",
@@ -420,7 +426,7 @@
         },
         "privacy": {
           "q": "Who can see my financial data?",
-          "a": "We don't sell your data. We don't use your financial data for advertising, ours or anyone else's. Product news by email only if you opt in. Live Open Banking is not Westara-blind: the BaFin-supervised account-information provider sees raw bank lines. Other households never see your numbers. People you invite on a Family plan only see what you share with them. Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy."
+          "a": "We don't sell your data. We don't use your financial data for advertising, ours or anyone else's. Product news by email only if you opt in. Bank connection (read-only) – limited availability on Solo and Family. If you connect a bank, it will not be Westara-blind: the BaFin-supervised account-information provider will see raw bank lines. Other households never see your numbers. People you invite on a Family plan only see what you share with them. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy."
         },
         "proOrFamily": {
           "q": "Solo or Family — which fits me?",
@@ -456,7 +462,7 @@
       "trustLine": "Behind your sign-in",
       "sovereignLine": "Same full app at home — no subscription.",
       "sovereignBlockTitle": "Your own server",
-      "sovereignBlockBody": "Self-host from source (technical setup); ready-to-run Docker image and Start9 in progress. The same full app, without a subscription gate. Not air-gap: default marks still call Yahoo and CoinGecko when the box has clearnet; live AIS still shares raw lines with the AISP. Optional donations support the project. Help has the honest install path.",
+      "sovereignBlockBody": "Self-host from source (technical setup). The ready-to-run Docker image is available. The same full app, without a subscription gate. Not air-gap: default marks still call Yahoo and CoinGecko when the box has clearnet; a bank connection (AIS) is not yet generally available and would share raw lines with the AISP. Optional donations support the project. Help has the honest install path.",
       "brokerLine": "eToro and broker CSV import",
       "comparisonTitle": "Compare plans",
       "comparisonIncluded": "Yes",
@@ -467,7 +473,7 @@
       "comparisonSolo": "One person",
       "comparisonMembers": "Up to {count} people",
       "comparisonAiMessages": "{count} / month",
-      "footnote": "Final prices. No VAT is charged under Section 19 UStG (German small business scheme). Home-server versions include all features with optional donations. Paid upgrades are managed in your account.",
+      "footnote": "Final prices. No VAT is charged under Section 19 UStG (German small business scheme). Versions for your own server run without a subscription, with optional donations. Paid upgrades are managed in your account.",
       "plans": {
         "free": {
           "label": "Free",
@@ -544,8 +550,8 @@
     },
     "grokPrivacy": {
       "title": "What Ask Westara sends",
-      "summary": "Ask Westara is AI chat included on Solo and Family (not on Free). Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
-      "dpaLine": "Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
+      "summary": "Ask Westara is AI chat included on Solo and Family (not on Free). When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
+      "dpaLine": "When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
       "bullets": {
         "equities": "Ask Westara uses figures already on screen — holdings, spending, cash by account name. Westara never puts keys or a vault export into the content of an AI request. Anything you type or paste yourself goes to the AI provider as written. IBANs we detect are removed first; this doesn't work in every case",
         "budget": "Same Me / person / All filter as your money pages. Nothing is written to your books without Confirm",
@@ -623,55 +629,122 @@
     },
     "stage": {
       "offer": {
-        "aria": "What you get",
-        "headline": "{days} days <em>free.</em>",
-        "lead": "No payment details. Ends on its own.",
-        "todayTitle": "Today",
-        "todayBody": "Solo is open: wealth, household budget, contracts, and AI.",
-        "endTitle": "After {days} days",
-        "endBody": "You continue on the Free plan automatically: €0, no subscription.",
-        "anytimeTitle": "Any time",
-        "anytimeBody": "Export your data or delete your account."
+        "aria": "What you get with your account",
+        "headline": "Your wealth. <em>Under control.</em>",
+        "lead": "Your household’s accounts and portfolio in one number.",
+        "leadPhone": "Your household’s accounts and portfolio in one number.",
+        "todayLabel": "Today",
+        "todayTitle": "{days} days of Solo free",
+        "todayBody": "No card, no payment details.",
+        "endLabel": "After {days} days",
+        "endTitle": "Automatically on the Free plan",
+        "endBody": "€0, no subscription.",
+        "anytimeLabel": "Any time",
+        "anytimeTitle": "Export your data or delete your account yourself",
+        "anytimeBody": "Under your control.",
+        "trustLine": "Read, do not transfer. · Funded solely by subscriptions – no ads, no product commissions, no selling your data."
       },
       "brand": {
         "aria": "About Westara",
-        "headline": "Know where <em>you stand.</em>",
-        "lead": "Wealth and household budget in one place.",
+        "headline": "When your finances are clear, your mind is <em>free.</em>",
+        "lead": "Know where you stand: composed, private, and to the point. Your wealth, your household, your clarity.",
         "netWorth": "Net worth",
         "sample": "Sample data"
       },
       "signUp": {
         "sub": "Just your email. No password needed.",
-        "terms": "By creating an account you accept our <terms>Terms</terms>. How we handle data is explained in the <privacy>Privacy Policy</privacy>.",
+        "familyNote": "The free trial is for Solo. You can choose Family later in billing.",
+        "terms": "By creating an account you accept our <terms>Terms</terms>. <privacyRow>How we handle data is explained in the <privacy>Privacy Policy</privacy>.</privacyRow>",
         "inviteCode": "Enter invitation code"
       },
       "inbox": {
         "title": "Check your <em>inbox.</em>",
-        "sent": "We sent you a link. One click and you’re in.",
+        "sent": "We sent you a link and a code. Use whichever is easier.",
         "setPassword": "After that you can set a new password.",
         "spam": "Nothing there? Check your spam folder.",
         "openProvider": "Open {provider}",
         "changeEmail": "Use a different email",
         "resend": "Send again",
-        "resendIn": "Send again in {seconds}s"
+        "resendIn": "Send again in {seconds}s",
+        "codeLabel": "Code from the email",
+        "codeInvalid": "That code is wrong or has expired. Use the one from the newest email.",
+        "codeBlocked": "Too many tries. Please use the link in the email.",
+        "codeFailed": "That didn’t work. Please try again.",
+        "codeContinue": "Continue",
+        "codeChecking": "Checking your code…",
+        "noPassword": "You don’t need a password. You can add a passkey or a password later under Security.",
+        "noPasswordNoPasskey": "You don’t need a password. You can add one later under Security."
       },
       "login": {
         "title": "Welcome <em>back.</em>",
         "linkInstead": "Email me a link instead",
         "linkTitle": "Sign in with a <em>link.</em>",
         "linkSub": "We’ll email you a link. One click and you’re in.",
-        "forgotTitle": "Forgot your <em>password?</em>",
-        "forgotSub": "We’ll email you a link. After that you can set a new password.",
+        "forgotTitle": "Set your <em>password</em>",
+        "forgotSub": "We’ll email you a link. After that you can choose your password.",
         "sendLink": "Send link",
         "usePassword": "Sign in with password",
         "noEmailRecoveryHint": "Email delivery is not configured on this server. To reset a password, ask your server admin or use the password recovery action.",
-        "adminCreatesAccounts": "No account yet? The server admin creates accounts on this server."
+        "adminCreatesAccounts": "No account yet? The server admin creates accounts on this server.",
+        "passkey": "Sign in with a passkey",
+        "passkeyFailed": "We couldn’t confirm this passkey. Try once more, or sign in with your email and add a new one in Settings.",
+        "passkeyUnchecked": "We can’t check passkeys right now. Please sign in with your email.",
+        "passkeyHint": "With your face, fingerprint or device PIN.",
+        "passkeyCancelled": "No passkey used. You can still sign in with your email."
       },
       "confirm": {
         "newTitle": "Almost <em>there.</em>",
         "newCta": "Open my account",
         "invalidTitle": "This link <em>no longer works.</em>",
         "newLink": "Send a new link"
+      },
+      "confirmEmail": {
+        "passwordMissing": "Please enter your password.",
+        "wrongPassword": "That password is not right. Please try again.",
+        "confirmAndSignIn": "Confirm and sign in",
+        "signupSub": "Enter the password of this account. It shows that the account is yours.",
+        "noPassword": "I don’t know the password",
+        "noPasswordHint": "The password is then removed, and you sign in with a code by email.",
+        "changeTitle": "Confirm your <em>new email.</em>",
+        "changeSub": "From then on you sign in with this address. Your other devices sign in again.",
+        "changePasswordSub": "Enter the password of your account. It shows that the account is yours.",
+        "changeCta": "Use this address",
+        "doneTitle": "Your new email <em>is set.</em>",
+        "doneSub": "From now on you sign in with this address.",
+        "invalidSub": "It is older than 24 hours or was already used. You can start the change again under Security.",
+        "taken": "This address already belongs to another Westara account. Please choose a different one under Security.",
+        "toSecurity": "Go to Security",
+        "signInFirstSub": "Sign in with your current email first. Then you confirm the new one here.",
+        "otherWay": "Sign in another way"
+      },
+      "aiClient": {
+        "aria": "AI client connection",
+        "headline": "Your AI client. <em>Connected read-only.</em>",
+        "lead": "Connect your AI tool via MCP to the Westara data you grant.",
+        "step1Label": "Connect",
+        "step1Title": "Read-only access (MCP)",
+        "step1Body": "Reads what you grant – cannot move money, trade, or edit bookings.",
+        "step2Label": "Scope",
+        "step2Title": "{days} days of Solo free, then Free",
+        "step2Body": "No card. Readable on the Free plan: net worth, budget, and savings goals.",
+        "step3Label": "Any time",
+        "step3Title": "Revoke access or export your data",
+        "step3Body": "End signed-in sessions, export your data, or delete your account yourself."
+      },
+      "selfHosted": {
+        "aria": "Self-hosted Westara",
+        "headline": "Westara on <em>your own server.</em>",
+        "lead": "The same open-source app (AGPL-3.0) – no subscription on this install.",
+        "step1Label": "Your server",
+        "step1Title": "Your own keys, no subscription",
+        "step1Body": "Market data and broker connections run on your own keys.",
+        "step2Label": "AI clients (MCP)",
+        "step2Title": "No built-in AI",
+        "step2Body": "Connect your own AI client via MCP (read-only) to this install.",
+        "step2BodyMcpOff": "For AI help, you can connect your own AI client via MCP (read-only) if the operator turns on the MCP connector.",
+        "step3Label": "Any time",
+        "step3Title": "Export your data or delete your account yourself",
+        "step3Body": "Ready-to-run Docker image and published source code (AGPL-3.0)."
       }
     }
   }

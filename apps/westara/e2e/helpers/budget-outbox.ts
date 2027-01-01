@@ -19,6 +19,7 @@ export async function mockSovereignRuntime(page: Page) {
           registrationEnabled: false,
           googleLoginEnabled: false,
           appleLoginEnabled: false,
+          passkeysEnabled: true,
           turnstileEnforced: false,
           donationsEnabled: false,
           subscriptionsEnabled: false,
@@ -157,19 +158,21 @@ export async function fillQuickLogMiniSheet(
     }
     const account = sheet.getByTestId("budget-tx-account");
     await expect(account).toBeVisible({ timeout: 5_000 });
-    const selected = await account.inputValue();
+    const selected = (await account.getAttribute("data-value")) ?? "";
     if (!selected) {
-      const firstAccount = await account
-        .locator("option")
-        .nth(1)
-        .getAttribute("value");
-      expect(
-        firstAccount,
+      await clickReact(account);
+      const firstOption = page
+        .locator('[data-testid^="budget-tx-account-option-"]')
+        .first();
+      await expect(
+        firstOption,
         "mini sheet has no cash account to link",
-      ).toBeTruthy();
-      await account.selectOption(firstAccount as string);
+      ).toBeVisible({ timeout: 5_000 });
+      await clickReact(firstOption);
     }
-    await expect(account).not.toHaveValue("", { timeout: 5_000 });
+    await expect(account).toHaveAttribute("data-value", /\S+/, {
+      timeout: 5_000,
+    });
     await expect(
       sheet.getByRole("button", {
         name: /^Save$|^Save transaction$|^Speichern$/,

@@ -13,8 +13,10 @@ import {
 } from "@/lib/captain/core/household-name-shared";
 import { updateCaptainProfile } from "@/lib/captain/profile";
 import { ensureCaptainProfileShell } from "@/lib/captain/profile/ensure-captain-profile";
+import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
 import {
   getUserLocale,
+  setAiAutoInsightsOff,
   setCaptainFocus,
 } from "@/lib/captain/profile/user-settings";
 import { withUserDb } from "@/lib/db";
@@ -137,6 +139,38 @@ async function readOnboardingUserEmail(userId: string): Promise<string | null> {
   }
 }
 
+/**
+ * "No AI" in onboarding is an explicit choice: automatic insights go off.
+ * One retry for a transient blip. If it still fails the error propagates, so
+ * completion is not stamped and the captain sees the existing error and
+ * retries (the write is idempotent). Never swallow it: a lost opt-out would
+ * leave automatic AI on for someone who said no.
+ */
+async function applyAssistantChoice(
+  userId: string,
+  assistant: OnboardingCompleteInput["assistant"],
+): Promise<void> {
+  if (assistant !== "none") return;
+  try {
+    await setAiAutoInsightsOff(userId, true);
+  } catch (firstError) {
+    logger.warn("onboarding.ai_insights_off_retry", {
+      userId,
+      message:
+        firstError instanceof Error ? firstError.message : String(firstError),
+    });
+    try {
+      await setAiAutoInsightsOff(userId, true);
+    } catch (error) {
+      logger.error("onboarding.ai_insights_off_failed", {
+        userId,
+        message: error instanceof Error ? error.message : String(error),
+      });
+      throw error;
+    }
+  }
+}
+
 export async function completeOnboarding(
   userId: string,
   input: OnboardingCompleteInput,
@@ -146,6 +180,7 @@ export async function completeOnboarding(
   await ensureCaptainProfileShell(userId, {
     displayName: input.profile.displayName,
   });
+  await applyAssistantChoice(userId, input.assistant);
 
   const status = await getOnboardingStatus(userId);
   if (!shouldApplyOnboardingCompletion(status.completed)) {
@@ -189,7 +224,8 @@ export async function completeOnboarding(
   }
 
   await updateCaptainProfile(userId, {
-    displayName: input.profile.displayName,
+    // "No name yet" says nothing new. A name given meanwhile must stay.
+    displayName: givenDisplayName(input.profile.displayName) || undefined,
     baseCurrency: input.profile.baseCurrency,
     timezone: input.profile.timezone,
   });
@@ -404,6 +440,8 @@ export async function ensureCaptainDay0Ready(
     displayName?: string | null;
     /** Registration only — never set true from captain layout. */
     markComplete?: boolean;
+    /** Valid household invite signup: keep personal signup trial unconsumed. */
+    skipSignupTrial?: boolean;
   },
 ): Promise<void> {
   let status: OnboardingStatus | null = null;
@@ -448,7 +486,9 @@ export async function ensureCaptainDay0Ready(
       defaultHouseholdNameFromEmail(options?.email) ||
       options?.displayName?.trim() ||
       "Household";
-    await ensurePersonalHousehold(userId, householdName);
+    await ensurePersonalHousehold(userId, householdName, {
+      skipSignupTrial: options?.skipSignupTrial,
+    });
   } catch (error) {
     logger.error("day0.ensure_household_failed", {
       userId,

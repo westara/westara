@@ -3,10 +3,10 @@
     "marketing": {
       "signUp": {
         "badge": "Bem-vindo",
-        "subtitle": "Começar é grátis · protegido na Alemanha.",
+        "subtitle": "Começar é grátis.",
         "bullets": {
           "freePlan": "Grátis: resumo da manhã — carteira (incl. Bitcoin), totais em várias moedas e orçamento familiar.",
-          "euVault": "Protegido na Alemanha — só com as suas credenciais; não vendido nem partilhado",
+          "euVault": "Só com as suas credenciais; não vendido nem partilhado",
           "familyPlan": "Tarifa Família quando quiser partilhar o acesso com outras pessoas"
         }
       },

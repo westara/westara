@@ -1,8 +1,10 @@
 "use client";
 
-import { Bitcoin } from "lucide-react";
+import { Bitcoin, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { useTranslations } from "next-intl";
+import { type CSSProperties, useSyncExternalStore } from "react";
+import { BridgeInstrumentModeToggle } from "@/components/captain/bridge/bridge-instrument-mode-toggle";
 import { BridgePrivacyDots } from "@/components/captain/bridge/bridge-privacy-figure";
 import { BudgetCategoryTile } from "@/components/captain/budget/budget-category-tile";
 import { FormattedAmount } from "@/components/ui/formatted-amount";
@@ -18,12 +20,17 @@ import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { useAmountHiddenLabel } from "@/hooks/use-uebersicht-copy";
 import {
+  BRIDGE_RECENT_TRADES_FILTER_DEFAULT,
   type BridgeRecentActivityRow,
   type BridgeRecentActivitySnapshot,
   bridgeRecentActivityTileCategory,
   bridgeRecentBookingAmountText,
   bridgeTradeMark,
   formatBridgeRecentActivityWhisper,
+  isBridgeTradeExecutionType,
+  readBridgeRecentTradesFilter,
+  subscribeBridgeRecentTradesFilter,
+  writeBridgeRecentTradesFilter,
 } from "@/lib/captain/bridge/bridge-recent-activity-shared";
 import {
   bridgeTradeQuantityUnit,
@@ -33,6 +40,7 @@ import {
   formatBridgeTradeSubline,
 } from "@/lib/captain/bridge/bridge-trade-display-shared";
 
+import { isUncategorizedBudgetCategory } from "@/lib/captain/budget/budget-categories-shared";
 import { WESTARA_CATEGORY_TILE_DESIGN } from "@/lib/captain/budget/budget-category-tiles-shared";
 import { formatBudgetInboxDayMeta } from "@/lib/captain/budget/budget-inbox-payee-display-shared";
 import { formatDate } from "@/lib/captain/core/formatters";
@@ -51,14 +59,15 @@ type BridgeRecentActivityProps = {
   leanTrades?: boolean;
 };
 
-/** Same wash as a category tile, onto the card so the plate is not a hole. */
-function tradePlateStyle(tint: string, tone: "btc" | "equity"): CSSProperties {
+/** Quiet wash onto the card: BTC keeps orange, XBT keeps navy, equities stay neutral Espresso. */
+function tradePlateStyle(
+  tint: string,
+  tone: "btc" | "xbt" | "equity",
+): CSSProperties | undefined {
+  if (tone === "equity") return undefined;
   const tile = WESTARA_CATEGORY_TILE_DESIGN;
-  const backgroundColor = `color-mix(in srgb, ${tint} ${tile.washMixPct}%, var(--card))`;
-  if (tone === "btc") return { backgroundColor };
   return {
-    backgroundColor,
-    color: `color-mix(in srgb, ${tint} ${tile.glyphMixPct}%, var(--foreground))`,
+    backgroundColor: `color-mix(in srgb, ${tint} ${tile.washMixPct}%, var(--card))`,
   };
 }
 
@@ -69,6 +78,8 @@ function BridgeTradeMarkTile({ symbol }: { symbol: string }) {
       className={cn(
         "bridge-trade-mark",
         mark.tone === "btc" && "bridge-trade-mark--btc",
+        mark.tone === "xbt" && "bridge-trade-mark--xbt",
+        mark.tone === "equity" && "bridge-trade-mark--equity",
       )}
       style={tradePlateStyle(mark.tint, mark.tone)}
       aria-hidden
@@ -175,16 +186,31 @@ export function BridgeRecentActivity({
 }: BridgeRecentActivityProps) {
   const copy = useBridgeCopy();
   const { categoryLabel } = useBudgetCopy();
+  const tReview = useTranslations("budget.review");
   const { signed, currency } = useFormatBaseMoney();
   const [amountsHidden] = useBridgeWealthAmountsHidden();
   const amountHiddenLabel = useAmountHiddenLabel();
   const formatLocale = useFormatLocale();
   const charts = copy.charts;
+  const tradesFilter = useSyncExternalStore(
+    subscribeBridgeRecentTradesFilter,
+    readBridgeRecentTradesFilter,
+    () => BRIDGE_RECENT_TRADES_FILTER_DEFAULT,
+  );
+  const tradeExecutions = snapshot.tradeExecutions ?? [];
+  const hasMixedTradeTypes =
+    variant === "trades" &&
+    tradeExecutions.length > 0 &&
+    snapshot.trades.some((row) => !isBridgeTradeExecutionType(row.detail));
+  const activeTrades =
+    hasMixedTradeTypes && tradesFilter === "trades"
+      ? tradeExecutions
+      : snapshot.trades;
   const rows =
     variant === "bookings"
       ? snapshot.bookings
       : variant === "trades"
-        ? snapshot.trades
+        ? activeTrades
         : snapshot.rows;
   const title =
     variant === "bookings"
@@ -230,12 +256,37 @@ export function BridgeRecentActivity({
           <p className="sr-only">{aria}</p>
         </div>
         {allHref && !emptyTrades ? (
-          <Link
-            href={allHref}
-            className="bridge-instrument-header__mode bridge-recent-activity-link bridge-recent-activity-link--all captain-focus-ring"
-          >
-            {allLabel}
-          </Link>
+          <div className="bridge-instrument-header__mode bridge-recent-activity-header-tools">
+            {hasMixedTradeTypes ? (
+              <>
+                <BridgeInstrumentModeToggle
+                  className="bridge-recent-activity-filter"
+                  ariaLabel={charts.recentTradesFilterAria}
+                  value={tradesFilter}
+                  onChange={writeBridgeRecentTradesFilter}
+                  options={[
+                    { id: "trades", label: charts.recentTradesFilterTrades },
+                    { id: "all", label: allLabel },
+                  ]}
+                />
+                <Link
+                  href={allHref}
+                  className="bridge-recent-activity-link bridge-recent-activity-link--icon captain-focus-ring"
+                  aria-label={charts.recentActivityViewLogbook}
+                  title={charts.recentActivityViewLogbook}
+                >
+                  <ChevronRight className="size-4" aria-hidden />
+                </Link>
+              </>
+            ) : (
+              <Link
+                href={allHref}
+                className="bridge-recent-activity-link bridge-recent-activity-link--all captain-focus-ring"
+              >
+                {allLabel}
+              </Link>
+            )}
+          </div>
         ) : null}
       </div>
 
@@ -274,7 +325,7 @@ export function BridgeRecentActivity({
               : signed(row.amount);
             const dayMeta =
               row.kind === "actuals"
-                ? formatBudgetInboxDayMeta(row.date)
+                ? formatBudgetInboxDayMeta(row.date, formatLocale)
                 : formatDate(row.date, formatLocale);
             const tradeParts = isTrade
               ? tradeSublineParts(row, {
@@ -301,6 +352,10 @@ export function BridgeRecentActivity({
                     .join(" · ")
                 : tradeSublineVisual
               : formatBridgeRecentActivityWhisper(detail, dayMeta);
+            // Say what is missing: the row opens the booking to set it.
+            const asksCategory =
+              row.kind === "actuals" &&
+              isUncategorizedBudgetCategory(row.detail);
             const personName = row.personLabel?.trim() || "";
             const showPersonPill =
               variant === "bookings" &&
@@ -337,12 +392,18 @@ export function BridgeRecentActivity({
                   <span className="bridge-recent-activity-icon">
                     {isTrade ? (
                       <BridgeTradeMarkTile
-                        symbol={row.displayTicker || row.symbol || row.title}
+                        symbol={row.symbol || row.displayTicker || row.title}
                       />
                     ) : (
                       <BudgetCategoryTile
                         category={bridgeRecentActivityTileCategory(row)}
-                        plate="card"
+                        flow={
+                          row.kind === "actuals"
+                            ? row.amount > 0
+                              ? "income"
+                              : "expense"
+                            : undefined
+                        }
                       />
                     )}
                   </span>
@@ -367,7 +428,11 @@ export function BridgeRecentActivity({
                           : "font-mono",
                       !amountsHidden &&
                         (isTrade
-                          ? "text-foreground"
+                          ? !isBridgeTradeExecutionType(row.detail)
+                            ? "text-muted-foreground"
+                            : row.amount > 0
+                              ? "bridge-recent-activity-amount--inflow"
+                              : "text-foreground"
                           : amountToneClass(row.amount)),
                       amountsHidden && "text-muted-foreground",
                     )}
@@ -400,7 +465,16 @@ export function BridgeRecentActivity({
                       }
                       translate={isTrade ? "no" : undefined}
                     >
-                      {subline}
+                      {asksCategory ? (
+                        <>
+                          <span className="text-[var(--gold-text)]">
+                            {tReview("choose")}
+                          </span>
+                          {dayMeta === "—" ? null : ` · ${dayMeta}`}
+                        </>
+                      ) : (
+                        subline
+                      )}
                     </p>
                   ) : null}
                   {showPersonPill ? (

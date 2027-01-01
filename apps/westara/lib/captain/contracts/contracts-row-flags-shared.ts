@@ -1,12 +1,8 @@
 /**
- * Verträge list row flags (last debit, price-step badge). Pure, no UI.
+ * Verträge list row flags (last debit, price highlight). Pure, no UI.
  */
 
 import { normalizeBudgetCategory } from "@/lib/captain/budget/budget-categories-shared";
-import {
-  contractBookingAmountGroups,
-  isContractAmountPriceStep,
-} from "@/lib/captain/contracts/contracts-evidence-shared";
 import {
   type ContractStatus,
   newestEvidenceBooking,
@@ -80,52 +76,4 @@ function contractCategoryLooksLikePension(
     /\bbav\b/.test(hay) ||
     /betriebliche\s+alters/.test(hay)
   );
-}
-
-/**
- * True when linked bookings show a sustained higher charge than the stored
- * contract amount (price step), excluding insurance / loan / pension rows.
- */
-export function contractShowsPriceIncreaseBadge(
-  row: ContractRowFlagInput,
-): boolean {
-  if (row.status !== "active" && row.status !== "suggested") return false;
-  if (contractExcludesPriceHighlight(row)) return false;
-  const stored = row.lastAmount;
-  if (stored == null || !Number.isFinite(stored)) return false;
-  const bookings = normalizeEvidenceBookings(row.evidenceBookings ?? []);
-  if (bookings.length === 0) return false;
-
-  const contractAbs = Math.abs(stored);
-  const groups = contractBookingAmountGroups({
-    bookings,
-    contractAmount: stored,
-    category: row.category,
-    kind: parseContractKind(row.kind),
-  });
-
-  for (const group of groups) {
-    if (group.amount <= contractAbs) continue;
-    const groupCents = Math.round(group.amount * 100);
-    if (
-      isContractAmountPriceStep({
-        bookings,
-        contractAmount: stored,
-        groupCents,
-      })
-    ) {
-      return true;
-    }
-  }
-  return false;
-}
-
-function normalizeEvidenceBookings(
-  bookings: readonly { id?: string; date: string; amount: number }[],
-): { id: string; amount: number; date: string }[] {
-  return bookings.map((b, index) => ({
-    id: b.id?.trim() || `evidence-${index}`,
-    date: b.date,
-    amount: b.amount,
-  }));
 }

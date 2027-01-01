@@ -97,7 +97,7 @@ export function CaptainFilterSearch({
           type="button"
           aria-label={clearAria}
           onClick={() => onValueChange("")}
-          className="captain-touch absolute right-0.5 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--captain-gold)]/40 sm:right-1.5 sm:size-7"
+          className="captain-touch absolute right-0.5 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--captain-gold)]/40 sm:right-1.5 sm:size-7"
         >
           <X className="size-3.5" aria-hidden />
         </button>
@@ -107,13 +107,64 @@ export function CaptainFilterSearch({
 }
 
 /** "Filters ▾" trigger look; gold border and count once anything is on. */
-export function captainFiltersTriggerClass(activeCount: number): string {
+export function captainFiltersTriggerClass(
+  activeCount: number,
+  options?: { split?: boolean },
+): string {
+  const isSplitActive = Boolean(options?.split && activeCount > 0);
   return cn(
-    "captain-touch inline-flex h-11 min-h-11 shrink-0 items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors sm:h-10 sm:min-h-10",
+    "captain-touch inline-flex h-11 min-h-11 shrink-0 items-center gap-2 text-sm font-medium transition-colors sm:h-10 sm:min-h-10",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/40",
-    activeCount > 0
-      ? "border-[var(--captain-gold)]/40 bg-[var(--captain-gold)]/8 text-[var(--captain-gold)]"
-      : "border-border/60 bg-muted/25 text-foreground/85 hover:bg-muted/40 hover:text-foreground",
+    isSplitActive
+      ? "rounded-l-full rounded-r-none border-0 bg-transparent pl-3.5 pr-2.5 text-[var(--captain-gold)] hover:bg-[var(--captain-gold)]/12 focus-visible:ring-inset"
+      : activeCount > 0
+        ? "rounded-full border border-[var(--captain-gold)]/40 bg-[var(--captain-gold)]/8 px-3.5 text-[var(--captain-gold)] hover:bg-[var(--captain-gold)]/12"
+        : "rounded-full border border-border/60 bg-muted/25 px-3.5 text-foreground/85 hover:bg-muted/40 hover:text-foreground",
+  );
+}
+
+/**
+ * Split-pill wrapper for a "Filters ▾" trigger + 1-click "×" clear button.
+ * Renders only the trigger when inactive or when `onClear` is omitted.
+ */
+export function CaptainFiltersSplitPill({
+  activeCount,
+  onClear,
+  clearAria,
+  children,
+}: {
+  activeCount: number;
+  onClear?: () => void;
+  clearAria?: string;
+  children: ReactNode;
+}) {
+  const t = useTranslations("common.filters");
+  if (activeCount <= 0 || onClear == null) return <>{children}</>;
+  const label = clearAria ?? t("clear");
+  return (
+    <div
+      className="inline-flex shrink-0 items-center overflow-hidden rounded-full border border-[var(--captain-gold)]/40 bg-[var(--captain-gold)]/8 text-[var(--captain-gold)]"
+      data-testid="captain-filters-split-pill"
+    >
+      {children}
+      <span
+        aria-hidden
+        className="h-4 w-px shrink-0 bg-[var(--captain-gold)]/25"
+      />
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        data-testid="captain-filters-clear-button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onClear();
+        }}
+        className="captain-touch inline-flex h-11 min-h-11 w-9 shrink-0 items-center justify-center text-[var(--captain-gold)]/80 transition-colors hover:bg-[var(--captain-gold)]/12 hover:text-[var(--captain-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--captain-gold)]/40 sm:h-10 sm:min-h-10 sm:w-8"
+      >
+        <X className="size-3.5" aria-hidden />
+      </button>
+    </div>
   );
 }
 

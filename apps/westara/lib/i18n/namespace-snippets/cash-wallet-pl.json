@@ -1,6 +1,11 @@
 {
   "cash": {
     "card": {
+      "addExpense": "Dodaj wydatek gotówkowy",
+      "recentAria": "Ostatnie wydatki gotówkowe",
+      "menuAria": "Opcje portfela",
+      "hide": "Ukryj na razie",
+      "hiddenToast": "Portfel ukryty. Możesz go włączyć ponownie w sekcji Portfel.",
       "title": "Gotówka",
       "openOther": "Otwarte wypłaty: {count} · {amount}",
       "split": "Podziel",
@@ -73,6 +78,10 @@
     },
     "categoryName": "Wydana gotówka",
     "settings": {
+      "home": {
+        "title": "Pokaż w przeglądzie",
+        "body": "Karta portfela w Twoim przeglądzie, na tym urządzeniu. Twoje księgowania się nie zmieniają."
+      },
       "autoCategory": {
         "label": "Automatycznie księguj wypłaty jako „{category}”",
         "helper": "Tylko dla wypłat do rozliczenia, jeszcze niepodzielonych. Kwota jest odejmowana od portfela i nie liczy się podwójnie.",
@@ -273,6 +282,21 @@
     },
     "partner": {
       "ownOnly": "Tu trafiają tylko wypłaty z własnych kont."
+    },
+    "opening": {
+      "add": "Wpisz saldo początkowe",
+      "hint": "Tyle było w portfelu na koniec tego dnia. Wydatki od następnego dnia są odejmowane.",
+      "standAfter": "Saldo po zmianie: {amount}",
+      "future": "Wybierz dzisiaj lub wcześniejszy dzień.",
+      "deleted": "Wpis usunięty."
+    },
+    "created": {
+      "hintEmpty": "Wpisz, ile gotówki jest teraz w portfelu, żeby saldo się zgadzało.",
+      "hintReady": "Portfel jest gotowy. Od teraz liczy się do majątku.",
+      "name": "Nazwa",
+      "stand": "Saldo",
+      "firstExpense": "Dodaj pierwszy wydatek",
+      "open": "Otwórz portfel"
     }
   }
 }

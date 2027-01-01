@@ -175,12 +175,6 @@ export function buildBudgetForecastCopy({
       netAria: (period: string, amount: string) =>
         formatMessage(t.raw("forecastTooltip.netAria"), { period, amount }),
     },
-    offlineExplainer: {
-      title: t("offlineExplainer.title"),
-      body: t("offlineExplainer.body"),
-      helpLink: t("offlineExplainer.helpLink"),
-      dismissAria: t("offlineExplainer.dismissAria"),
-    },
     forecastCell: createBudgetForecastCellCopy({
       messages: {
         periodLabel: t.raw("forecastTooltip.periodLabel"),
@@ -218,8 +212,8 @@ export function buildBudgetForecastCopy({
         formatMessage(String(t.raw("forecastGrid.yearForecast") || ""), {
           year: String(year),
         }),
-      emptyBuildPlan: (count: number, year: number) =>
-        t("forecastGrid.emptyBuildPlan", { count, year: String(year) }),
+      emptyBuildPlan: (year: number) =>
+        t("forecastGrid.emptyBuildPlan", { year: String(year) }),
       emptyNoLines: (year: number) =>
         formatMessage(t.raw("forecastGrid.emptyNoLines"), {
           year: String(year),
@@ -262,13 +256,27 @@ export function buildBudgetForecastCopy({
           view === "focus"
             ? t("forecastGrid.viewFlip.ariaFullYear")
             : t("forecastGrid.viewFlip.ariaNext3Months"),
+        focusOption: t("forecastGrid.viewFlip.focusOption"),
+        yearOption: t("forecastGrid.viewFlip.yearOption"),
+        ariaGroup: t("forecastGrid.viewFlip.ariaGroup"),
       },
       subtotalsToggle: {
+        label: t("forecastGrid.subtotalsToggle.label"),
         hideAria: t("forecastGrid.subtotalsToggle.hideAria"),
         showAria: t("forecastGrid.subtotalsToggle.showAria"),
         hideTitle: t("forecastGrid.subtotalsToggle.hideTitle"),
         showTitle: t("forecastGrid.subtotalsToggle.showTitle"),
       },
+      fullscreen: {
+        open: t("forecastGrid.fullscreen.open"),
+        close: t("forecastGrid.fullscreen.close"),
+        allMonths: t("forecastGrid.fullscreen.allMonths"),
+      },
+      perMonthAvg: (amount: string) =>
+        formatMessage(
+          String(t.raw("forecastGrid.perMonthAvg") || "Ø {amount}/Mo."),
+          { amount },
+        ),
       now: t("forecastGrid.now"),
       monthlyPlanAria: (category: string) =>
         formatMessage(t.raw("forecastGrid.monthlyPlanAria"), { category }),
@@ -505,7 +513,6 @@ export function buildBudgetForecastCopy({
         plannedIncome: t("draftFromActuals.preview.plannedIncome"),
         plannedSpending: t("draftFromActuals.preview.plannedSpending"),
         linesToWrite: t("draftFromActuals.preview.linesToWrite"),
-        sparseBasis: t("draftFromActuals.preview.sparseBasis"),
         coverage: (coverage: string) =>
           formatMessage(t.raw("draftFromActuals.preview.coverage"), {
             coverage,

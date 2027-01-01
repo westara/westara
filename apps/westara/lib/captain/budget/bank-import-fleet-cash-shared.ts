@@ -771,10 +771,7 @@ export async function applyBankImportFleetCashSnapshot(input: {
         status: err.status,
       };
     }
-    const message =
-      err instanceof Error && err.message.trim()
-        ? err.message.trim()
-        : fallback;
-    return { ok: false, error: message || fallback };
+    // No answer from the server: the browser's own words are English.
+    return { ok: false, error: fallback };
   }
 }

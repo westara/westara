@@ -286,7 +286,8 @@ export const MARKETING_BANNED_CLAIM_PATTERNS: ReadonlyArray<ClaimPattern> = [
     ),
   },
   { id: "neon", pattern: /\bneon\b/iu },
-  { id: "grok", pattern: /\bgrok\b/iu },
+  // Grok may be named on marketing pages. xAI stays out,
+  // and Help keeps its own rule below.
   { id: "xai", pattern: /\bxai\b/iu },
   {
     id: "training",
@@ -312,6 +313,40 @@ export const HELP_BANNED_CLAIM_PATTERNS: ReadonlyArray<ClaimPattern> = [
 export const MARKETING_PLANS_BANNED_CLAIM_PATTERNS: ReadonlyArray<ClaimPattern> =
   CANON_BANNED_CLAIM_PATTERNS;
 
+/** "in the EU", "in Frankfurt", "in Germany" in all 11 locales, never "outside the EU". */
+const IN_EU_PLACE = `${NOT_START}(?:in (?:the |der |de )?(?:EU|Frankfurt|Germany|Deutschland|Duitsland|Germania)|i (?:EU|Frankfurt|Tyskland)|en (?:la UE|Alemania|Fr[aá]n[ck]fort|Allemagne)|dans l[’']UE|à Francfort|nell[’']UE|a Francoforte|na (?:UE|Alemanha)|em Frankfurt|w (?:UE|Niemczech)|we Frankfurcie|στην ΕΕ|στη (?:Γερμανία|Φρανκφούρτη)|в (?:ЕС|Германии)|во Франкфурте)${NOT_END}`;
+const STORE_WORD = `${NOT_START}(?:stor(?:e|es|ed|age)|host(?:ed|ing|et|es)?|books|bücher|gehostet|gespeichert|speicher\\p{L}*|liegen|lagr\\p{L}*|lagring|gem(?:t|mes|mer)|opbevar\\p{L}*|regnskaber|opslag|opgeslagen|slaan|bewa(?:ar|ard|ren)|αποθ[ηή]κ\\p{L}*|φιλοξεν\\p{L}*|almacen\\p{L}*|aloja\\p{L}*|guarda\\p{L}*|stock(?:é|ée|és|ées|age)|héberg\\p{L}*|enregistr\\p{L}*|conserva\\p{L}*|archivia\\p{L}*|registriamo|armazen\\p{L}*|przechow\\p{L}*|zapisuj\\p{L}*|хран\\p{L}*|размещ\\p{L}*)${NOT_END}`;
+const SECURED_WORD =
+  "(?:encrypted|protected|verschlüsselt|geschützt|krypteret|beskyttet|versleuteld|beschermd|chiffré|protégé|cifrado|protegido|crittografato|protetto|encriptado|zaszyfrowane|chronione|κρυπτογραφημένα|προστατευμένα|зашифровано|защищено|защита)";
+
+/**
+ * EU hosting is on hold (C-02): no user-facing copy may say where the books
+ * are stored, in any locale. Legal pages are exempt. Kept apart from the
+ * canon list because that list also filters AI answers at runtime.
+ */
+export const EU_STORAGE_CLAIM_PATTERNS: ReadonlyArray<ClaimPattern> = [
+  {
+    id: "eu-storage",
+    pattern: new RegExp(
+      `${STORE_WORD}[^.;:!?\\n]{0,40}?${IN_EU_PLACE}|${IN_EU_PLACE}[^.;:!?\\n]{0,20}?${STORE_WORD}`,
+      "iu",
+    ),
+  },
+  {
+    id: "eu-hosting-label",
+    pattern:
+      /(?<![\p{L}])(?:EU|UE|ΕΕ|ЕС)[\s\u00a0-]+(?:storage|hosting|hosted|speicherung|lagring|opslag|vault)(?!\p{L})/iu,
+  },
+  {
+    // "Encrypted. In Frankfurt.", "Encrypted · EU", "Protected in Germany".
+    id: "secured-in-eu",
+    pattern: new RegExp(
+      `${NOT_START}${SECURED_WORD}[^\\p{L}]{1,8}(?:em>)?(?:${IN_EU_PLACE}|(?:EU|UE|ΕΕ|ЕС)${NOT_END})`,
+      "iu",
+    ),
+  },
+];
+
 function findClaims(
   strings: readonly string[],
   patterns: ReadonlyArray<ClaimPattern>,
@@ -332,6 +367,11 @@ function findClaims(
 /** Returns `id: text` for each canon claim hit (empty when clean). */
 export function findCanonBannedClaims(strings: readonly string[]): string[] {
   return findClaims(strings, CANON_BANNED_CLAIM_PATTERNS);
+}
+
+/** Returns `id: text` for each EU storage or hosting claim (empty when clean). */
+export function findEuStorageClaims(strings: readonly string[]): string[] {
+  return findClaims(strings, EU_STORAGE_CLAIM_PATTERNS);
 }
 
 /** Returns `id: text` for each /plans-only banned claim hit (empty when clean). */

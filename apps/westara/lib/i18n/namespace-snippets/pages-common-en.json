@@ -15,6 +15,7 @@
         "accessRefused": "The bank refused this access. Renew it and try again.",
         "accountName": "Account name must include letters or numbers.",
         "accountNotFound": "That account was not found.",
+        "bankAccountCurrency": "The account at the bank is in another currency. Choose another account or create a new one.",
         "aiCreditsUsed": "This month's AI credits are used.",
         "alreadyImported": "This transaction was already imported.",
         "alreadyMember": "This person is already in your household.",
@@ -213,6 +214,7 @@
         "vendorRejected": "The bank did not accept that request. Try another product type or renew access.",
         "vendorUnavailable": "The bank did not respond. Try again or renew access.",
         "warRoomOff": "War Room is not available.",
+        "breachedPassword": "This password has appeared in a known data breach. Choose a different password.",
         "weakPassword": "Password must be at least 10 characters and hard to guess.",
         "wipeConfirm": "Type the bank name to confirm.",
         "wipeExpired": "Those imported rows can no longer be restored.",
@@ -228,10 +230,18 @@
         "walletExists": "This person already has a wallet.",
         "walletNotCash": "Choose a cash account that is not a bank book and not connected to open banking.",
         "walletKeep": "This wallet stays. Change it in cash settings.",
+        "walletUsePage": "You edit wallet entries on the Wallet page.",
+        "walletOpeningExists": "This wallet already has an opening balance. Edit that one.",
+        "walletOpeningAfterEntry": "The opening balance has to be before the first entry in this wallet.",
+        "walletNoRate": "No exchange rate is available for this day yet. Try again shortly.",
+        "walletEntryLocked": "This entry comes from a withdrawal or an import.",
+        "walletDateFuture": "Pick today or an earlier day.",
         "cashRuleLocked": "This cash rule stays. You can still edit its words.",
         "inviteEmailOff": "Invites are sent by email, and email isn't set up on this installation yet.",
         "inviteEmailFailed": "The invite email could not be sent, so no invite was saved. Try again in a moment.",
-        "inviteEmailFailedPending": "The invite email could not be sent. Revoke the pending invite in Settings → Household, then try again."
+        "inviteEmailFailedPending": "The invite email could not be sent. Revoke the pending invite in Settings → Household, then try again.",
+        "categorizeRowsNotWritable": "Some selected bookings can't be changed (another member's or no longer there). Nothing was changed.",
+        "categorizeTooMany": "Set the category for at most 500 bookings at once."
       },
       "support": {
         "addressCopied": "{label} address copied.",
@@ -488,10 +498,11 @@
       "amount": "Target amount",
       "date": "Target date",
       "dateOptional": "Optional. Sets the monthly amount.",
-      "accounts": "Savings accounts",
-      "accountsHint": "The ring uses the current balance. One account can count in more than one goal.",
-      "noAccounts": "Flag a savings account on Accounts first.",
-      "accountsLink": "Open accounts",
+      "accounts": "Choose an account",
+      "accountsHint": "Choose one or more accounts. Their balance counts towards the goal.",
+      "accountsRequired": "Choose at least one account.",
+      "noAccounts": "You don’t have a cash account yet.",
+      "accountsLink": "Add account",
       "ofTarget": "of {amount}",
       "currentOfTarget": "{current} of {target}",
       "perMonth": "Still {amount} a month until {month}",
@@ -499,11 +510,12 @@
       "remaining": "{amount} remaining",
       "reached": "Goal reached",
       "datePassed": "Date passed",
-      "shared": "One account counts in {count} goals",
+      "shared": "{count, plural, =1 {This money also counts towards “{goal}”} other {This money also counts towards # other goals}}",
+      "sharedPart": "{count, plural, =1 {Part of this also counts towards “{goal}”} other {Part of this also counts towards # other goals}}",
       "incomplete": "A balance could not be included",
       "doesNotMove": "Westara does not move money.",
       "empty": "No savings goal yet",
-      "emptyBody": "Name an amount and a savings account. The ring shows how much is already there.",
+      "emptyBody": "Name an amount and an account. The ring shows how much is already there.",
       "saved": "Goal saved",
       "deleted": "Goal deleted",
       "saveError": "Could not save this goal",
@@ -513,7 +525,7 @@
       "cap": "20 savings goals is the limit.",
       "budgetLink": "Balance against a target",
       "close": "Close",
-      "invalid": "Add a name, an amount, and a savings account.",
+      "invalid": "Add a name and an amount.",
       "ringLabel": "{name}, {percent} percent"
     },
     "budgetContracts": {
@@ -622,6 +634,22 @@
       "yearlyPaymentSumAria": "Sum of yearly payments",
       "perYearSuffix": "/yr",
       "priceIncreaseBadge": "Higher price",
+      "priceDecreaseBadge": "Lower price",
+      "priceChanged": "Price changed",
+      "priceChangedSince": "{to} instead of {from} since {date}",
+      "priceUpdate": "Update price",
+      "priceSeparate": "Separate contract",
+      "priceFormer": "Before: {amount} until {date}",
+      "sortByAmount": "Sort by amount",
+      "looksCadence": {
+        "monthly": "Looks monthly",
+        "quarterly": "Looks quarterly",
+        "yearly": "Looks yearly"
+      },
+      "looksCadenceDetail": "Set here: {cadence}. Debits: {dates}",
+      "noDebitSince": "No debit since {date}",
+      "noDebitDetail": "The next one was due around {date}. Has the contract ended?",
+      "setTo": "Set to “{value}”",
       "amountLegend": "Amount · yearly payment below",
       "yearlySummaryTitle": "Total yearly payments",
       "yearlySummaryMeta": "{count, plural, one {# contract} other {# contracts}} · about {monthly} a month",
@@ -671,7 +699,8 @@
       "customerNumberHint": "On file — type a new number to replace",
       "invalidAmount": "Enter a valid amount.",
       "found": {
-        "title": "{count, plural, one {# regular payment found} other {# regular payments found}}",
+        "ask": "{count, plural, one {Is this a contract?} other {Are these # contracts?}}",
+        "review": "Review",
         "perMonth": "a month",
         "rowPerMonth": "{amount} a month",
         "hint": "Open a row if something is not right",
@@ -965,7 +994,7 @@
       "disabledNote": "This link is off. Turn it back on and the link you already sent works again.",
       "error": "That did not work. Try again.",
       "inviteLabel": "Invitation code",
-      "inviteHint": "With the invitation code, the person who invited you only learns that someone signed up through their link, not who. You can clear the field.",
+      "inviteHint": "The inviter sees that someone joined, not who.",
       "dealLine": "You both get one month credited when the first payment arrives.",
       "linkRow": "Referral link",
       "copyCode": "Copy code",
@@ -1215,7 +1244,7 @@
       "/budget/spend": "Real spending — log here",
       "/budget/intelligence": "Grok budget analyst & plan scenarios",
       "/budget/rules": "Auto-categorize recurring spending",
-      "/reports": "Realized gains, closed positions, dividends, year-end",
+      "/reports": "All reports as PDF, plus gains, dividends and year-end",
       "/ops": "Staff operator console"
     },
     "userMenu": {
@@ -1225,7 +1254,8 @@
       "appFocus": "App focus",
       "settings": "Settings",
       "signOut": "Sign out",
-      "helpSupport": "Help & Support",
+      "helpSupport": "Help",
+      "support": "Support",
       "helpCenter": "Help Center",
       "sendFeedback": "Send Feedback",
       "aboutWestara": "About Westara",
@@ -1259,11 +1289,11 @@
         "licenseAgpl": "Westara · GNU AGPL-3.0-only"
       },
       "language": "Language",
-      "sovereignDeployment": "Sovereign",
+      "sovereignDeployment": "Your own server",
       "reportIssue": "Report an issue",
       "sovereignBanner": {
         "title": "Self-hosted mode",
-        "body": "Running on your own server. Your books stay in your own database.",
+        "body": "Your books stay in your own database.",
         "supportLink": "Support Westara GbR",
         "dismissAria": "Dismiss self-hosted mode banner"
       }
@@ -1325,7 +1355,9 @@
       "topicsSummary": "{answers} guides · {topics} collections",
       "noMatchesTitle": "No guide found",
       "noMatchesHint": "Try words from a guide, or send a note",
-      "resourcesHeading": "More help & contact",
+      "starterHeading": "Good places to start",
+      "contactHeading": "Didn't find your answer?",
+      "contactCta": "Write to us",
       "header": {
         "eyebrow": "Learn",
         "title": "Help & Learn",
@@ -1334,7 +1366,6 @@
       "allTopicsLabel": "All collections",
       "topicsNavAria": "Learning collections",
       "emptyOpenHome": "Open Overview",
-      "resourcesLead": "Deep dives, privacy, imports — and a short note if you need a person",
       "collectionsHeading": "Browse by topic",
       "collectionsNavAria": "Browse topics",
       "guidesCount": "{count, plural, one {# guide} other {# guides}}",
@@ -1344,7 +1375,7 @@
       "openInApp": "Open in app",
       "searchResultsHeading": "Search results",
       "browseCollections": "Browse topics",
-      "homeLead": "Guides for people who want to understand their money, not the software stack. Copy a guide as Markdown if you want to paste it into your own AI chat.",
+      "homeLead": "Using your own AI chat? Copy one guide or all of them and paste them in.",
       "copyAsMarkdownAria": "Copy as Markdown",
       "copyAsMarkdown": "Copy as Markdown",
       "copyCopied": "Copied — paste into your AI chat",
@@ -1564,7 +1595,7 @@
     },
     "title": "Ask Westara",
     "firstUseTitle": "What Ask Westara can see",
-    "firstUseBody": "Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy. Nothing is written without your Confirm.",
+    "firstUseBody": "When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy. Nothing is written without your Confirm.",
     "firstUseAdvice": "Not financial, tax, or legal advice — you own the decision",
     "firstUseAck": "Got it",
     "firstUseLearnMore": "Learn more",
@@ -1765,6 +1796,11 @@
     "errorTitle": "That didn't work just now.",
     "errorBody": "Westara couldn't read the data in this view just now. Please try again in a moment.",
     "retry": "Try again",
+    "setupStarters": {
+      "account": "How do I add my first account?",
+      "import": "How do I import a CSV or CAMT statement?",
+      "order": "What should I set up first?"
+    },
     "starters": {
       "bridge": [
         {
@@ -1997,7 +2033,7 @@
     },
     "autoInsights": {
       "label": "Automatic AI insights",
-      "help": "Westara phrases the “New for you” notes on the Overview automatically with AI (provider: xAI, USA). When off, we still show the notes, but only as fixed text, and send nothing to the AI for them. This also covers your numbers in other household members' \"All\" view. This switch only covers these notes. Other automatic AI features, such as sorting new bank transactions or the watchlist summary, are one setting for the whole household: email legal@westara.io and we'll switch them off for your household.",
+      "help": "When this is off, Westara does not use AI for automatic processing. That includes phrasing the “New for you” notes on the Overview, sorting leftover bank transactions after a CSV import, leftover Amazon receipt titles, and the suggestion when matching connected bank accounts. The “New for you” notes still appear, as fixed text. This also covers your numbers in other household members’ “All” view. AI features you start yourself, such as Ask Westara, still send the data needed for that task to the AI provider (xAI, USA) when you use them.",
       "learnMore": "Learn more",
       "saveFailed": "Setting not saved"
     }
@@ -2009,6 +2045,15 @@
       "primaryLabel": "Grok status"
     },
     "noKey": {
+      "selfHosted": {
+        "title": "No xAI API key configured",
+        "message": "{captainName}, this self-hosted install uses the xAI API key from its server configuration. Set XAI_API_KEY in the install's .env file and restart the app.",
+        "steps": [
+          "Set XAI_API_KEY in the .env file on the server",
+          "Restart the app so it loads the new key"
+        ],
+        "primaryLabel": "Check AI status"
+      },
       "included": {
         "title": "Included with your plan",
         "message": "{captainName}, chat help is included with Solo and Family — you do not need a personal API key. When you use chat help on a paid plan, Westara sends scoped context to our AI partner on your behalf under our data processing agreement.",

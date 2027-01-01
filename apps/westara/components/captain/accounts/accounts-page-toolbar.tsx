@@ -61,10 +61,8 @@ import { cn } from "@/lib/utils";
 
 type AccountsPageToolbarProps = {
   className?: string;
-  exportingPdf?: boolean;
   /** False when there are no accounts to export. */
   exportEnabled?: boolean;
-  onExportPdf?: () => void;
   onExportCsv?: () => void;
   /** Illiquid page: no Holen / Import / Connect bank. */
   illiquidMode?: boolean;
@@ -74,9 +72,7 @@ type AccountsPageToolbarProps = {
 
 export function AccountsPageToolbar({
   className,
-  exportingPdf = false,
   exportEnabled = true,
-  onExportPdf,
   onExportCsv,
   illiquidMode = false,
   initialAis = null,
@@ -234,7 +230,7 @@ export function AccountsPageToolbar({
   }
 
   // ⋯ always mounts in page header — on phones it owns Import + bank actions too.
-  if (!onExportPdf || !onExportCsv) {
+  if (!onExportCsv) {
     return null;
   }
 
@@ -340,10 +336,8 @@ export function AccountsPageToolbar({
       <ReportsExportMenu
         testIdPrefix="accounts"
         triggerClassName="captain-touch size-11 rounded-full sm:size-9"
-        exportingPdf={exportingPdf}
         busy={goldSyncVisible ? false : busy}
         exportEnabled={exportEnabled}
-        onExportPdf={onExportPdf}
         onExportCsv={onExportCsv}
         onAdd={dispatchAccountsOpenCreate}
         actionItems={
@@ -429,13 +423,7 @@ export function AccountsPageToolbar({
           extraSection: bankCopy.overflowSection,
           exportSection: copy.export.exportSection,
           csv: copy.export.csv,
-          pdfReport: copy.export.pdfReport,
-          pdfPreparing: copy.export.pdfPreparing,
-          busyTooltip: exportingPdf
-            ? copy.export.pdfPreparing
-            : busy
-              ? bankCopy.syncWait
-              : undefined,
+          busyTooltip: busy ? bankCopy.syncWait : undefined,
         }}
       />
     </div>

@@ -147,6 +147,36 @@ function PotLink({
   );
 }
 
+/** Reached or late, shared accounts, and a balance that is not complete. */
+function GoalNotes({ goal }: { goal: SavingsGoalCard }) {
+  const t = useTranslations("pages.savingsGoals");
+  return (
+    <>
+      {goal.status === "reached" || goal.status === "date_passed" ? (
+        <p
+          className={cn(
+            "mt-2 w-fit rounded-full border border-border/70 px-2.5 py-1 captain-type-meta",
+            goal.status === "reached" && "text-foreground",
+          )}
+        >
+          {goal.status === "reached" ? t("reached") : t("datePassed")}
+        </p>
+      ) : null}
+      {goal.sharing ? (
+        <p className="captain-type-meta break-words">
+          {t(goal.sharing.whole ? "shared" : "sharedPart", {
+            count: goal.sharing.count,
+            goal: goal.sharing.goal,
+          })}
+        </p>
+      ) : null}
+      {goal.balanceIncomplete ? (
+        <p className="captain-type-meta">{t("incomplete")}</p>
+      ) : null}
+    </>
+  );
+}
+
 function GoalCard({
   goal,
   onOpen,
@@ -182,7 +212,7 @@ function GoalCard({
   const percentText = formatPercentPoints(goal.percent, formatLocale, 0);
 
   const className =
-    "flex h-full flex-col rounded-xl border border-border/70 bg-card text-left";
+    "flex h-full flex-col rounded-xl border border-card-line/70 bg-card text-left";
   const body = (
     <div
       className={cn(
@@ -237,24 +267,7 @@ function GoalCard({
             />
           </p>
         ) : null}
-        {goal.status === "reached" || goal.status === "date_passed" ? (
-          <p
-            className={cn(
-              "mt-2 w-fit rounded-full border border-border/70 px-2.5 py-1 captain-type-meta",
-              goal.status === "reached" && "text-foreground",
-            )}
-          >
-            {goal.status === "reached" ? t("reached") : t("datePassed")}
-          </p>
-        ) : null}
-        {goal.sharedCount != null ? (
-          <p className="captain-type-meta">
-            {t("shared", { count: goal.sharedCount })}
-          </p>
-        ) : null}
-        {goal.balanceIncomplete ? (
-          <p className="captain-type-meta">{t("incomplete")}</p>
-        ) : null}
+        <GoalNotes goal={goal} />
       </div>
     </div>
   );
@@ -321,6 +334,7 @@ export function SavingsGoalsClient({
     dateOptional: t("dateOptional"),
     accounts: t("accounts"),
     accountsHint: t("accountsHint"),
+    accountsRequired: t("accountsRequired"),
     noAccounts: t("noAccounts"),
     accountsLink: t("accountsLink"),
     doesNotMove: t("doesNotMove"),

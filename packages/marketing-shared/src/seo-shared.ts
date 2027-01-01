@@ -265,16 +265,21 @@ export function marketingHelpSitemapBasePaths(): string[] {
 export function marketingHelpPageAlternates(
   slug: string,
   locale: string | null | undefined,
-): { canonical: string; languages?: Record<string, string> } {
+): {
+  canonical: string;
+  languages?: Record<string, string>;
+  types: { "text/plain": string };
+} {
   const path = `${MARKETING_PATHS.help}/${slug}`;
   const canonical = marketingPublicPath(path, locale);
   const hasTwin = !DE_ONLY_HELP_PATHS.some((entry) => entry === path);
   const indexable = MARKETING_INDEXABLE_LOCALES.some(
     (entry) => entry === (parseMarketingLocale(locale) ?? "en"),
   );
+  const types = { "text/plain": "/llms.txt" };
   return indexable && hasTwin
-    ? { canonical, languages: marketingHreflangAlternates(path) }
-    : { canonical };
+    ? { canonical, languages: marketingHreflangAlternates(path), types }
+    : { canonical, types };
 }
 
 /** Absolute indexable URLs for one marketing origin (sitemap and IndexNow). */

@@ -1,8 +1,10 @@
 "use client";
 
-import { Loader2, Trash2, Wallet } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { AccountDeleteDialog } from "@/components/captain/accounts/account-delete-dialog";
+import { AccountFormBalanceField } from "@/components/captain/accounts/account-form-balance-field";
 import { AccountFormBookFields } from "@/components/captain/accounts/account-form-book-fields";
 import { AccountFormCollapsibleSection } from "@/components/captain/accounts/account-form-collapsible-section";
 import {
@@ -18,18 +20,18 @@ import {
   illiquidHasMoreDetails,
 } from "@/components/captain/accounts/account-form-illiquid-fields";
 import { AccountFormLevelButton } from "@/components/captain/accounts/account-form-level-button";
+import { AccountFormTypeField } from "@/components/captain/accounts/account-form-type-field";
 import { AccountFormCreateTypeList } from "@/components/captain/accounts/account-form-type-list";
 import {
   accountFormWritePayload,
   accountToFormValues,
   initialAccountFormValues,
-  withAccountFormType,
-  withIlliquidFormPick,
 } from "@/components/captain/accounts/account-form-values-shared";
 import { AccountIbanRemoveAction } from "@/components/captain/accounts/account-iban-remove-action";
 import { AccountSavingsFlagField } from "@/components/captain/accounts/account-savings-flag-field";
 import { BtcWalletChainField } from "@/components/captain/accounts/btc-wallet-chain-field";
 import { CaptainDecisionRow } from "@/components/captain/captain-decision-row";
+import { CaptainDeleteButton } from "@/components/captain/captain-delete-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,8 +54,6 @@ import {
 } from "@/lib/captain/accounts/account-currency-shared";
 import {
   accountFormTypePickerKey,
-  accountTypeSelectLabel,
-  ILLIQUID_FORM_PICKS,
   illiquidFormPickId,
 } from "@/lib/captain/accounts/account-form-type-picker-shared";
 import { resolveAccountsCreateDescription } from "@/lib/captain/accounts/accounts-empty-copy-shared";
@@ -82,13 +82,14 @@ import {
   isBtcWalletAccountType,
   isCashAccountType,
 } from "@/lib/captain/accounts/logbook-defaults-shared";
+import { bridgeNetWorthTodayYmd } from "@/lib/captain/bridge/family-wealth-window-shared";
+import { applyBankImportFleetCashSnapshot } from "@/lib/captain/budget/bank-import-fleet-cash-shared";
+import { parseSignedGermanMoneyInput } from "@/lib/captain/core/number-input-shared";
 import type { AccountType } from "@/lib/captain/core/types";
 import { DEFAULT_PORTFOLIO_BASE } from "@/lib/captain/fx/fx-shared";
 import {
-  LOGBOOK_FORM_BTN_DESTRUCTIVE,
   LOGBOOK_FORM_BTN_GOLD,
   LOGBOOK_FORM_INPUT_CLS,
-  LOGBOOK_FORM_SELECT_CLS,
 } from "@/lib/captain/reports/logbook-form-ui-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import { withHouseholdPersonQuery } from "@/lib/household/ledger-scope-shared";
@@ -98,9 +99,10 @@ import { useCaptainFocus } from "@/providers/captain-focus-provider";
 
 /** Shared field stack — matches Logbook / hub calm form rhythm. */
 const FIELD = "space-y-2";
-const FIELD_HINT = "captain-type-meta leading-snug text-muted-foreground";
 const FORM_CONTROL = `${LOGBOOK_FORM_INPUT_CLS} captain-touch h-11 min-h-11 sm:h-10 sm:min-h-10`;
-const FORM_SELECT = `${LOGBOOK_FORM_SELECT_CLS} captain-touch h-11 min-h-11 sm:h-10 sm:min-h-10`;
+
+/** What became of the balance typed for a new account. */
+export type AccountCreatedBalance = "none" | "saved" | "failed";
 
 type AccountFormSheetProps = {
   open: boolean;
@@ -129,7 +131,18 @@ type AccountFormSheetProps = {
   onBack?: () => void;
   /** Create list only. Closes this sheet and opens the given-loan form. */
   onOpenLent?: () => void;
-  onCreated: (account: AccountSettingsRow) => void;
+  /**
+   * Create on a dashboard: type, name, currency and what is on a cash account
+   * today (EUR only, like every typed balance). Owner and bank details wait
+   * for Konten.
+   */
+  quick?: boolean;
+  /** The caller confirms the new account itself: no toast on top. */
+  quietSuccess?: boolean;
+  onCreated: (
+    account: AccountSettingsRow,
+    balance: AccountCreatedBalance,
+  ) => void;
   onUpdated: (account: AccountSettingsRow) => void;
   onDeleted: (accountId: string) => void;
 };
@@ -150,11 +163,14 @@ export function AccountFormSheet({
   onOpenChange,
   onBack,
   onOpenLent,
+  quick = false,
+  quietSuccess = false,
   onCreated,
   onUpdated,
   onDeleted,
 }: AccountFormSheetProps) {
   const copy = useAccountsCopy();
+  const tBalance = useTranslations("accounts.balance");
   const bankCopy = useBankAisCopy();
   const isMobile = useIsMobile();
   const sheetSide = isMobile ? "bottom" : "right";
@@ -190,6 +206,8 @@ export function AccountFormSheet({
   const identityPanelId = `${formId}-identity-panel`;
   const morePanelId = `${formId}-more-panel`;
   const [saving, setSaving] = useState(false);
+  const [balance, setBalance] = useState("");
+  const [balanceError, setBalanceError] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const offerFullIbanRemoval =
     mode === "edit" && account != null && accountOffersFullIbanRemoval(account);
@@ -251,6 +269,12 @@ export function AccountFormSheet({
       account != null &&
       accountListIsPortemonnaie(account)) ||
     values.asPortemonnaie === true;
+  const showBalance =
+    quick &&
+    mode === "create" &&
+    !flaggedTin &&
+    isCashAccountType(values.accountType) &&
+    values.nativeCurrency.trim().toUpperCase() === "EUR";
   const looksEmpty = account ? accountSettingsLooksEmpty(account) : true;
   const typeChangeInput =
     mode === "edit" && account
@@ -399,6 +423,13 @@ export function AccountFormSheet({
         ?.focus();
       return;
     }
+    const balanceAmount =
+      showBalance && balance.trim() ? parseSignedGermanMoneyInput(balance) : 0;
+    if (balanceAmount == null) {
+      setBalanceError(tBalance("invalid"));
+      return;
+    }
+    const saveBalance = showBalance && balance.trim() !== "";
     const payload = accountFormWritePayload({
       mode,
       name,
@@ -433,10 +464,25 @@ export function AccountFormSheet({
             );
             return;
           }
-          onCreated(data.account);
-          toast.success(
-            isIlliquid ? copy.illiquid.toastAdded : copy.form.toast.added,
+          const saved = saveBalance
+            ? await applyBankImportFleetCashSnapshot({
+                accountId: data.account.id,
+                balanceEur: balanceAmount,
+                asOfDate: bridgeNetWorthTodayYmd(),
+                notesKind: "snapshot",
+                fallbackError: tBalance("saveFailed"),
+              })
+            : null;
+          onCreated(
+            data.account,
+            saved == null ? "none" : saved.ok ? "saved" : "failed",
           );
+          if (!quietSuccess && !values.asPortemonnaie) {
+            toast.success(
+              isIlliquid ? copy.illiquid.toastAdded : copy.form.toast.added,
+            );
+          }
+          if (saved && !saved.ok) toast.error(saved.error);
           onOpenChange(false);
           return;
         }
@@ -550,6 +596,8 @@ export function AccountFormSheet({
         <SheetContent
           side={sheetSide}
           dismiss="drag"
+          // Straight to the name with a keyboard; a phone keeps the form in view.
+          initialFocus={quick && !isMobile ? nameInputRef : undefined}
           data-testid="account-form-sheet"
           className={cn(
             "accounts-hub-sheet captain-sheet flex w-full flex-col overflow-hidden border-[var(--captain-gold)]/15 bg-card p-0",
@@ -559,15 +607,17 @@ export function AccountFormSheet({
           )}
         >
           <SheetHeader className="shrink-0 space-y-1 border-b border-border/30 px-6 py-5 pr-12 text-left md:px-7">
-            <p className="captain-type-label text-[var(--captain-gold-dim)]">
-              {mode === "create"
-                ? illiquidSurface
-                  ? copy.illiquid.formEyebrow
-                  : copy.form.eyebrowNew
-                : isIlliquid
-                  ? copy.illiquid.eyebrowEdit
-                  : copy.form.eyebrowEdit}
-            </p>
+            {quick ? null : (
+              <p className="captain-type-label text-[var(--captain-gold-dim)]">
+                {mode === "create"
+                  ? illiquidSurface
+                    ? copy.illiquid.formEyebrow
+                    : copy.form.eyebrowNew
+                  : isIlliquid
+                    ? copy.illiquid.eyebrowEdit
+                    : copy.form.eyebrowEdit}
+              </p>
+            )}
             <SheetTitle className="truncate font-[family-name:var(--font-captain-display)] text-base font-semibold tracking-tight sm:text-lg">
               {mode === "create"
                 ? illiquidSurface
@@ -582,7 +632,9 @@ export function AccountFormSheet({
             ) : (
               <SheetDescription className="sr-only">
                 {mode === "create"
-                  ? copy.form.eyebrowNew
+                  ? quick
+                    ? createDescription
+                    : copy.form.eyebrowNew
                   : isIlliquid
                     ? copy.illiquid.eyebrowEdit
                     : copy.form.eyebrowEdit}
@@ -667,6 +719,19 @@ export function AccountFormSheet({
                   />
                 </div>
 
+                {showBalance ? (
+                  <AccountFormBalanceField
+                    formId={formId}
+                    value={balance}
+                    error={balanceError}
+                    disabled={saving}
+                    onChange={(next) => {
+                      setBalance(next);
+                      setBalanceError(null);
+                    }}
+                  />
+                ) : null}
+
                 {isBtcWalletAccountType(values.accountType) ? (
                   <BtcWalletChainField
                     formId={formId}
@@ -680,92 +745,19 @@ export function AccountFormSheet({
                   />
                 ) : null}
 
-                {showTypeList ? null : flaggedTin ? (
-                  <div className={FIELD}>
-                    <Label htmlFor={`${formId}-type`}>
-                      {copy.form.fields.type}
-                    </Label>
-                    <div
-                      id={`${formId}-type`}
-                      className="flex h-11 min-h-11 items-center gap-2 sm:h-10 sm:min-h-10"
-                    >
-                      <Wallet
-                        className="size-4 shrink-0 text-[var(--captain-gold)]"
-                        aria-hidden
-                      />
-                      <span className="text-sm text-foreground">
-                        {copy.form.typePicker.portemonnaieName}
-                      </span>
-                    </div>
-                    <p className={FIELD_HINT}>
-                      {copy.form.fields.portemonnaieLocked}
-                    </p>
-                  </div>
-                ) : (
-                  <div className={FIELD}>
-                    <Label htmlFor={`${formId}-type`}>
-                      {copy.form.fields.type}
-                    </Label>
-                    <select
-                      id={`${formId}-type`}
-                      value={
-                        isIlliquid
-                          ? illiquidFormPickId(values)
-                          : values.accountType
-                      }
-                      onChange={(event) => {
-                        const nextType = event.target.value;
-                        setValues((prev) =>
-                          isIlliquid
-                            ? withIlliquidFormPick(prev, nextType, baseCode)
-                            : withAccountFormType(
-                                prev,
-                                nextType as AccountType,
-                                baseCode,
-                              ),
-                        );
-                      }}
-                      disabled={saving || typeLockReason != null}
-                      className={FORM_SELECT}
-                    >
-                      {(isIlliquid
-                        ? ILLIQUID_FORM_PICKS.map((value) => ({
-                            value,
-                            label: copy.illiquid.pickLabel(value),
-                          }))
-                        : copy.accountTypeOptions.filter((option) =>
-                            typeSelectValues.includes(option.value),
-                          )
-                      ).map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {accountTypeSelectLabel({
-                            value: option.value,
-                            label: option.label,
-                            network: values.network,
-                            xbtWalletLabel: copy.accountRowTypeLabel({
-                              accountType: "btc_wallet",
-                              network: "xbt",
-                            }),
-                          })}
-                        </option>
-                      ))}
-                    </select>
-                    {typeLockReason === "connected" ? (
-                      <p className={FIELD_HINT}>
-                        {copy.form.fields.typeLockedConnected}
-                      </p>
-                    ) : typeLockReason === "has_actuals" ? (
-                      <p className={FIELD_HINT}>
-                        {copy.form.fields.typeLockedActuals}
-                      </p>
-                    ) : typeLockReason === "has_activity" ? (
-                      <p className={FIELD_HINT}>
-                        {copy.form.fields.typeLockedActivity}
-                      </p>
-                    ) : mode === "create" && typeHint && !isIlliquid ? (
-                      <p className={FIELD_HINT}>{typeHint}</p>
-                    ) : null}
-                  </div>
+                {showTypeList ? null : (
+                  <AccountFormTypeField
+                    formId={formId}
+                    values={values}
+                    typeValues={typeSelectValues}
+                    lockReason={typeLockReason}
+                    hint={mode === "create" && !isIlliquid ? typeHint : null}
+                    isIlliquid={isIlliquid}
+                    flaggedTin={flaggedTin}
+                    baseCode={baseCode}
+                    saving={saving}
+                    onValues={setValues}
+                  />
                 )}
 
                 {isIlliquid ? (
@@ -805,6 +797,7 @@ export function AccountFormSheet({
                   isIlliquid={isIlliquid}
                   flaggedTin={flaggedTin}
                   showTypeList={showTypeList}
+                  showOwner={!quick}
                   statementBookLock={statementBookLock}
                   onChange={(patch) =>
                     setValues((prev) => ({ ...prev, ...patch }))
@@ -813,6 +806,7 @@ export function AccountFormSheet({
 
                 {flaggedTin ? null : (
                   <AccountSavingsFlagField
+                    mode={mode}
                     formId={formId}
                     accountType={values.accountType}
                     name={values.name}
@@ -860,7 +854,7 @@ export function AccountFormSheet({
                   />
                 ) : null}
 
-                {showIdentitySection && !isIlliquid && !flaggedTin ? (
+                {showIdentitySection && !isIlliquid && !flaggedTin && !quick ? (
                   <AccountFormCollapsibleSection
                     title={identityTitle}
                     open={identityOpen}
@@ -896,21 +890,14 @@ export function AccountFormSheet({
 
           <SheetFooter className="accounts-hub-footer shrink-0 gap-3 border-t border-border/30 px-6 py-4 md:px-7 sm:flex-col sm:items-stretch">
             {mode === "edit" && canDelete ? (
-              <Button
-                type="button"
-                variant="outline"
-                className={cn(
-                  LOGBOOK_FORM_BTN_DESTRUCTIVE,
-                  "captain-touch h-11 min-h-11 w-full gap-2 sm:h-10 sm:min-h-10",
-                )}
+              <CaptainDeleteButton
                 disabled={saving}
                 onClick={() => setDeleteDialog(true)}
               >
-                <Trash2 className="size-4" aria-hidden />
                 {isIlliquid
                   ? copy.illiquid.deleteCta
                   : copy.form.actions.deleteAccount}
-              </Button>
+              </CaptainDeleteButton>
             ) : null}
 
             <CaptainDecisionRow>

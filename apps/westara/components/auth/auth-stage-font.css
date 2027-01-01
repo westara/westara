@@ -1,0 +1,10 @@
+/* Stand-in for the headline face while it loads; belongs to auth-stage-font.ts. */
+@font-face {
+  /* Same metrics as the website fallback, so the headline does not rewrap. */
+  font-family: "Auth Display Fallback";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Times");
+  size-adjust: 99%;
+  ascent-override: 104.65%;
+  descent-override: 33.84%;
+  line-gap-override: 0%;
+}

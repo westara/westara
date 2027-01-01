@@ -25,7 +25,8 @@ import {
 } from "@/lib/captain/fleet/fleet-consolidation-shared";
 import {
   buildFleetDayChangeBySymbol,
-  fleetHoldingDayChangePct,
+  buildFleetMarketTimeBySymbol,
+  fleetHoldingDayMark,
 } from "@/lib/captain/fleet/fleet-day-change-shared";
 import { collectActiveFxPairs } from "@/lib/captain/fleet/fleet-fx-pairs-shared";
 import { computeSharePnl } from "@/lib/captain/fleet/fleet-holdings-shared";
@@ -168,6 +169,7 @@ export async function getFleetAccountsForLedger(
         ibanLast4: accounts.ibanLast4,
         savingsAccount: accounts.savingsAccount,
         statementBook: accounts.statementBook,
+        isPortemonnaie: accounts.isPortemonnaie,
       })
       .from(accounts)
       .where(
@@ -343,6 +345,7 @@ export async function loadFleetRowsFromDbForUserIds(
               assetClass: priceCache.assetClass,
               changePct: priceCache.changePct,
               fetchedAt: priceCache.fetchedAt,
+              marketTime: priceCache.marketTime,
               price: priceCache.price,
               currency: priceCache.currency,
               source: priceCache.source,
@@ -353,6 +356,7 @@ export async function loadFleetRowsFromDbForUserIds(
     // Fresh listing marks only. A stale book-symbol row must not occupy the
     // key — that null used to hide the ticker the price actually came from.
     const dayChangeBySymbol = buildFleetDayChangeBySymbol(priceChangeRows);
+    const marketTimeBySymbol = buildFleetMarketTimeBySymbol(priceChangeRows);
     const demoBook = await loadFleetDemoPriceBook(db, userIds, priceChangeRows);
 
     // Reuse account names from the joined holdings rows — avoids extra query.
@@ -393,6 +397,7 @@ export async function loadFleetRowsFromDbForUserIds(
       holdingRows,
       instruments,
       dayChangeBySymbol,
+      marketTimeBySymbol,
       demoBook,
       accountNameById,
       obHashHintsByPosition,
@@ -488,22 +493,7 @@ export async function loadFleetRowsFromDbForUserIds(
               fleetPositionKey(r.accountId, r.symbol),
             ) ?? null,
         }),
-        dayChangePct: statementQuote
-          ? null
-          : fleetHoldingDayChangePct(
-              txData.dayChangeBySymbol,
-              {
-                symbol: r.symbol,
-                assetClass: r.assetClass,
-                pricingTicker: instrument?.pricingTicker ?? null,
-              },
-              instrument
-                ? {
-                    assetClass: instrument.assetClass,
-                    pricingTicker: instrument.pricingTicker,
-                  }
-                : null,
-            ),
+        ...fleetHoldingDayMark(txData, statementQuote, r, instrument),
         weightPct: num(r.weightPct),
         sector: r.sector,
         roic: num(r.roic),

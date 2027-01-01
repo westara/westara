@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, ne, sql } from "drizzle-orm";
 import { deletePosthogPersonsForAccount } from "@/lib/analytics/posthog-person-delete";
-
+import { deleteAccountVerificationTokens } from "@/lib/auth/verification-token-cleanup";
 import {
   archiveHouseholdBillingSnapshot,
   purgeOperationalHouseholdBilling,
@@ -177,6 +177,7 @@ async function purgeOwnerUserAccount(ownerUserId: string): Promise<void> {
   // audit_log.user_id → profiles has no ON DELETE CASCADE for some historical rows.
   await withOwnerDb(async (db) => {
     await releaseNotesConsentProofForAccountDelete(db, ownerUserId);
+    await deleteAccountVerificationTokens(db, ownerUserId);
     await db.delete(users).where(eq(users.id, ownerUserId));
   });
 

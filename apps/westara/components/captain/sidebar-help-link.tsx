@@ -4,7 +4,7 @@ import { CircleHelp } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-
+import { CaptainNavGlyph } from "@/components/captain/captain-nav-glyph";
 import {
   Tooltip,
   TooltipContent,
@@ -41,7 +41,7 @@ export function SidebarHelpLink({ isCollapsed }: SidebarHelpLinkProps) {
   const content = (
     <>
       <span className={iconClassName}>
-        <CircleHelp className="size-4" aria-hidden />
+        <CaptainNavGlyph icon={CircleHelp} />
       </span>
       {isCollapsed ? (
         <span className="sr-only">{label}</span>

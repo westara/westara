@@ -9,6 +9,7 @@ import {
 } from "@/components/captain/budget/budget-inbox-split-mark";
 import { useCaptainTheme } from "@/hooks/use-captain-theme";
 import { useMerchantLogoDomain } from "@/hooks/use-merchant-logo-domain";
+import type { BudgetFlow } from "@/lib/captain/budget/budget-categories-shared";
 import { WESTARA_CATEGORY_TILE_DESIGN } from "@/lib/captain/budget/budget-category-tiles-shared";
 import {
   merchantLogoBookingSource,
@@ -20,6 +21,7 @@ type BookingMerchantMarkProps = {
   payee: string | null | undefined;
   bankPayee?: string | null;
   category: string;
+  flow?: BudgetFlow;
   partCount?: number;
   partsLabel?: string;
   /**
@@ -39,6 +41,7 @@ export function BookingMerchantMark({
   payee,
   bankPayee,
   category,
+  flow,
   partCount,
   partsLabel,
   fallback,
@@ -72,6 +75,7 @@ export function BookingMerchantMark({
     return (
       <BudgetInboxCategoryTile
         category={category}
+        flow={flow}
         partCount={partCount}
         partsLabel={partsLabel}
       />

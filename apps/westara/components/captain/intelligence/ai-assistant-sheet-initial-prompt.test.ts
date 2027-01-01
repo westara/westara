@@ -73,6 +73,10 @@ vi.mock("next/link", () => ({
     createElement("a", { href }, children),
 }));
 
+vi.mock("@/hooks/use-bridge-setup-progress", () => ({
+  useBridgeSetupProgress: () => ({ data: undefined }),
+}));
+
 vi.mock("@/hooks/use-entitlements", () => ({
   useHasFeature: vi.fn(() => true),
 }));

@@ -7,7 +7,7 @@
       "google": "Google",
       "apple": "Apple",
       "googleHint": "Só se este e-mail for uma conta Google",
-      "connected": "Ativo",
+      "connected": "Ligado",
       "connect": "Adicionar",
       "disconnect": "Remover",
       "connecting": "A adicionar…",
@@ -20,13 +20,14 @@
       },
       "confirmUnlinkTitle": "Remover o início de sessão {provider}?",
       "confirmUnlinkDesc": "Pode continuar a entrar com os outros métodos.",
-      "confirmUnlink": "Remover"
+      "confirmUnlink": "Remover",
+      "notConnected": "Não ligado"
     },
     "twoFactor": {
       "title": "Autenticação de dois fatores",
-      "hint": "Prova extra ao iniciar sessão",
+      "hint": "Um código extra depois da palavra-passe, da ligação de e-mail ou do Google/Apple. Com uma passkey não é pedido",
       "hintAria": "Sobre a autenticação de dois fatores",
-      "description": "Depois da palavra-passe, da ligação de e-mail ou do Google/Apple, o Westara pede um código de uma aplicação de autenticação",
+      "description": "Código após e-mail, Google, Apple ou palavra-passe. Com uma passkey não é necessário.",
       "enable": "Ativar",
       "enableDesc": "Google Authenticator, Microsoft Authenticator ou 1Password",
       "enabled": "Ativada",
@@ -61,7 +62,9 @@
         "regenerated": "Novos códigos de recuperação prontos",
         "regenerateFailed": "Não foi possível criar novos códigos de recuperação"
       },
-      "authenticator": "Aplicação de autenticação"
+      "authenticator": "Aplicação de autenticação",
+      "off": "Desativada. Código adicional opcional após e-mail, Google, Apple ou palavra-passe. Com uma passkey não é necessário.",
+      "newCodes": "Novos códigos"
     },
     "defaultCategories": {
       "help": "Como funcionam as categorias próprias",
@@ -95,11 +98,11 @@
       "removeConfirm": "Remover categoria"
     },
     "sessions": {
-      "revokeOthersLabel": "Outros dispositivos",
       "revokeOthersTitle": "Terminar sessão em todos os outros dispositivos?",
       "revokeOthersDesc": "Nos outros dispositivos será preciso iniciar sessão outra vez. Este dispositivo continua ligado.",
       "revokeOthersConfirm": "Terminar as outras",
-      "revokeOthersFailed": "Não foi possível terminar a sessão nos outros dispositivos."
+      "revokeOthersFailed": "Não foi possível terminar a sessão nos outros dispositivos.",
+      "loadFailed": "Não foi possível carregar as sessões. Recarregue a página para tentar de novo."
     },
     "yourData": {
       "title": "Os seus dados",
@@ -158,10 +161,11 @@
       "paletteDefault": "Padrão",
       "paletteNames": {
         "espresso": "Espresso",
-        "kakaobohne": "Grão de cacau",
+        "chocolate": "Chocolate",
         "rose": "Rosé",
-        "blau": "Azul",
-        "graphit": "Grafite"
+        "deep-ocean": "Deep Ocean",
+        "graphit": "Grafite",
+        "salbei": "Salbei"
       }
     },
     "preferences": {
@@ -240,7 +244,12 @@
       "newPlaceholder": "Introduza o novo e-mail…",
       "currentPassword": "Palavra-passe atual",
       "update": "Alterar e-mail",
-      "needPassword": "Defina primeiro uma palavra-passe antes de alterar o e-mail"
+      "needPassword": "Defina primeiro uma palavra-passe antes de alterar o e-mail",
+      "linkDescription": "Enviamos uma ligação para o novo endereço. O e-mail atual continua a funcionar até a abrir.",
+      "sendLink": "Enviar ligação",
+      "pending": "Ainda por confirmar: {email}. Abra a ligação que enviámos para lá.",
+      "resend": "Enviar novamente",
+      "cancelChange": "Cancelar a alteração"
     },
     "password": {
       "changeTitle": "Palavra-passe",
@@ -273,7 +282,9 @@
       "set": "Definir palavra-passe",
       "magicLinkDescription": "Entrou com um link. Escolha uma nova palavra-passe",
       "stepUpHint": "Este início de sessão é antigo demais para saltar a palavra-passe atual.",
-      "stepUpLink": "Pedir um link de acesso"
+      "stepUpLink": "Pedir um link de acesso",
+      "optional": "Não precisa. Adicione aqui uma palavra-passe ou uma passkey quando quiser.",
+      "optionalNoPasskey": "Não precisa. Adicione aqui uma palavra-passe quando quiser."
     },
     "advanced": {
       "title": "Avançado",
@@ -287,15 +298,11 @@
       "descriptionAria": "Sobre edições de orçamento offline"
     },
     "security": {
-      "title": "Início de sessão",
-      "description": "E-mail, palavra-passe e Google ou Apple",
+      "title": "Formas de iniciar sessão",
+      "description": "Cada uma que configurar abre a sua conta.",
       "descriptionAria": "Sobre o início de sessão",
-      "checklistAria": "Lista de verificação de segurança",
-      "passwordSet": "Palavra-passe definida",
-      "emailVerified": "E-mail verificado",
+      "passwordSet": "Definida",
       "passwordMissing": "Ainda sem palavra-passe",
-      "authenticatorOn": "Autenticador ligado",
-      "authenticatorOff": "Autenticador desligado",
       "alertEmailsOn": "E-mails de alerta ativos",
       "alertEmailsTitle": "E-mails de alerta da Monitorização",
       "alertEmailsDesc": "Receba alertas disparados em {email}",
@@ -400,6 +407,8 @@
       "emailUpdated": "E-mail de início de sessão atualizado",
       "emailUpdatedDesc": "Use o novo endereço no próximo início de sessão",
       "emailUpdateFailed": "Não foi possível atualizar o e-mail",
+      "emailLinkSent": "Ligação enviada",
+      "emailChangeCancelled": "Alteração cancelada. O seu e-mail continua o mesmo.",
       "passwordChanged": "Palavra-passe alterada",
       "passwordSet": "Palavra-passe definida",
       "passwordUpdateFailed": "Não foi possível atualizar a palavra-passe",
@@ -435,6 +444,56 @@
       "english": "English",
       "german": "Deutsch",
       "saveFailed": "Não foi possível guardar o idioma — tente novamente"
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "hint": "Uma forma de iniciar sessão sem palavra-passe nem ligação de e-mail: com o rosto, a impressão digital ou o PIN do dispositivo. O dispositivo confirma que é a própria pessoa, por isso não pedimos o código de autenticação. O e-mail continua sempre a ser uma forma de entrar.",
+      "hintAria": "Acerca das passkeys",
+      "neverUsed": "Ainda não usada",
+      "addedAt": "Adicionada {when}",
+      "lastUsed": "Última utilização {when}",
+      "add": "Adicionar passkey",
+      "unsupported": "Este navegador não consegue criar passkeys. Abra o Westara no Safari ou no Chrome, ou continue a iniciar sessão com o seu e-mail.",
+      "paused": "As passkeys estão desativadas por agora. As suas continuam guardadas e pode iniciar sessão por e-mail.",
+      "edit": "Editar",
+      "addTitle": "Adicionar uma passkey",
+      "addDesc": "O dispositivo vai pedir o rosto, a impressão digital ou o PIN. Pode dar-lhe um nome para a reconhecer mais tarde.",
+      "nameOptional": "Nome (opcional)",
+      "name": "Nome",
+      "namePlaceholder": "p. ex. O meu telemóvel",
+      "save": "Guardar",
+      "editTitle": "Editar passkey",
+      "delete": "Eliminar passkey",
+      "deleteTitle": "Eliminar esta passkey?",
+      "deleteDesc": "Deixa de permitir iniciar sessão na sua conta. Pode continuar visível no seu dispositivo até a eliminar também aí.",
+      "deleteConfirm": "Eliminar",
+      "reauthTitle": "Inicie sessão novamente",
+      "reauthDesc": "Para isto, tem de ter iniciado sessão nos últimos 15 minutos. Terminamos a sessão aqui e, depois de a iniciar de novo, volta a esta página.",
+      "reauthConfirm": "Iniciar sessão novamente",
+      "confirmTitle": "Confirma que é o próprio?",
+      "confirmDesc": "Iniciou sessão há mais de 15 minutos. Confirme com a sua passkey para continuar aqui. Se preferir iniciar sessão novamente, terminamos a sessão e depois volta a esta página.",
+      "confirmAction": "Confirmar com passkey",
+      "confirmRefused": "Não foi possível confirmar esta passkey. Tente novamente com uma passkey desta conta ou inicie sessão novamente.",
+      "confirmRateLimited": "Demasiadas tentativas. Espere 15 minutos ou inicie sessão novamente.",
+      "confirmNoAnswer": "Não foi possível verificar a passkey neste momento. Verifique a ligação e tente novamente, ou inicie sessão novamente.",
+      "confirmUnavailable": "De momento, não é possível confirmar com uma passkey.",
+      "toasts": {
+        "added": "Passkey adicionada",
+        "saved": "Nome guardado",
+        "deleted": "Passkey eliminada",
+        "addFailed": "Não foi possível adicionar a passkey. Tente novamente.",
+        "saveFailed": "Não foi possível guardar o nome. Tente novamente.",
+        "deleteFailed": "Não foi possível eliminar a passkey. Tente novamente.",
+        "exists": "Este dispositivo já tem uma passkey para a sua conta.",
+        "wrongCode": "O código não está certo. Tente novamente.",
+        "rateLimited": "Demasiadas tentativas. Espere um momento e tente novamente.",
+        "limit": "Atingiu o limite de 20 passkeys. Elimine uma primeiro."
+      },
+      "cancelled": "Nenhuma passkey foi adicionada. Pode tentar novamente.",
+      "count": "{count, plural, one {# passkey} other {# passkeys}}",
+      "none": "O rosto, a impressão digital ou o PIN do dispositivo",
+      "manage": "Gerir",
+      "close": "Fechar"
     }
   }
 }

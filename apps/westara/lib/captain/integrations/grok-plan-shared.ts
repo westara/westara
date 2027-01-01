@@ -28,6 +28,18 @@ export function isSaasGrokIncludedPlan(
   return planId === "saas_pro" || planId === "saas_family";
 }
 
+/** Self-hosted install: sovereign deployment mode or a sovereign plan. */
+export function isSelfHostedGrokContext(
+  planId: PlanId | null | undefined,
+  deploymentMode?: string | null,
+): boolean {
+  return (
+    deploymentMode === "sovereign" ||
+    planId === "sovereign_full" ||
+    planId === "sovereign_supporter"
+  );
+}
+
 export const GROK_INCLUDED_TITLE = "Included with your plan";
 
 export const GROK_INCLUDED_DESCRIPTION =

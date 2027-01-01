@@ -5,23 +5,26 @@ const insertValuesMock = vi.fn();
 
 vi.mock("server-only", () => ({}));
 
-vi.mock("@/lib/db", () => ({
-  withOwnerDb: (fn: (db: unknown) => Promise<unknown>) =>
-    fn({
-      select: (fields: unknown) => {
-        selectMock(fields);
-        return {
-          from: () => ({
-            where: async () => [{ attempts: attemptCount }],
-          }),
-        };
-      },
-      insert: () => ({
-        values: async (row: unknown) => {
-          insertValuesMock(row);
-        },
+const executeMock = vi.fn();
+const db = {
+  select: (fields: unknown) => {
+    selectMock(fields);
+    return {
+      from: () => ({
+        where: async () => [{ attempts: attemptCount, n: attemptCount }],
       }),
-    }),
+    };
+  },
+  insert: () => ({
+    values: async (row: unknown) => {
+      insertValuesMock(row);
+    },
+  }),
+  execute: async () => executeMock(),
+  transaction: (fn: (tx: unknown) => Promise<unknown>) => fn(db),
+};
+vi.mock("@/lib/db", () => ({
+  withOwnerDb: (fn: (tx: unknown) => Promise<unknown>) => fn(db),
 }));
 
 let attemptCount = 0;
@@ -29,6 +32,7 @@ let attemptCount = 0;
 describe("auth throttle", () => {
   beforeEach(() => {
     attemptCount = 0;
+    executeMock.mockReset();
     selectMock.mockReset();
     insertValuesMock.mockReset();
     vi.stubEnv("NODE_ENV", "production");
@@ -91,6 +95,8 @@ describe("auth throttle", () => {
       consumeAuthAttemptBudget("verification_email_send", "a@example.com"),
     ).resolves.toBe(true);
     expect(insertValuesMock).toHaveBeenCalledTimes(1);
+    // The lock that keeps many requests at once from passing together.
+    expect(executeMock).toHaveBeenCalledTimes(1);
 
     attemptCount = 5;
     await expect(

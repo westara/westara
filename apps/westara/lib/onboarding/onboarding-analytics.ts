@@ -2,8 +2,8 @@ import "server-only";
 
 import { forwardStructuredAnalyticsEvent } from "@/lib/analytics/structured-events";
 import { logger } from "@/lib/logger";
+import type { OnboardingFunnelStep } from "@/lib/onboarding/onboarding-funnel-analytics-shared";
 import type { OnboardingIntent } from "@/lib/onboarding/onboarding-intent-shared";
-import type { OnboardingStep } from "@/lib/onboarding/onboarding-shared";
 
 /**
  * Structured onboarding analytics (logs + optional PostHog forward).
@@ -12,7 +12,7 @@ import type { OnboardingStep } from "@/lib/onboarding/onboarding-shared";
  * - `onboarding.step_completed` — client advances a wizard step
  * - `onboarding.abandoned` — client leaves before launch
  * - `onboarding.complete` — server finishes setup
- * - `onboarding.activation.real_data` — first real import/actual/logbook
+ * - `onboarding.activation.real_data` — first real import/account/actual/logbook
  *
  * Sample-data events removed with Beispieldaten seed path.
  */
@@ -30,11 +30,11 @@ type OnboardingAnalyticsPayload = {
   captainFocus?: string;
   portfolioChoice?: string;
   portfolioMode?: string;
-  step?: OnboardingStep;
+  step?: OnboardingFunnelStep;
   durationMs?: number;
   totalDurationMs?: number;
   hasPartner?: boolean;
-  source?: "import" | "budget_actual" | "logbook";
+  source?: "import" | "account" | "budget_actual" | "logbook";
   exploreFirst?: boolean;
 };
 

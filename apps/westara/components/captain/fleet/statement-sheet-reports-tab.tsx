@@ -5,13 +5,16 @@ import { useTranslations } from "next-intl";
 
 import {
   DATE_CLASS,
-  INPUT_CLASS,
   LABEL_CLASS,
 } from "@/components/captain/fleet/statement-select";
 import type {
   ReportEditorState,
   StatementSheetFieldIds,
 } from "@/components/captain/fleet/statement-sheet-shared";
+import {
+  MoneyAmountField,
+  moneyCurrencySymbol,
+} from "@/components/captain/money-amount-field";
 import { Button } from "@/components/ui/button";
 import {
   FormattedAmount,
@@ -19,7 +22,6 @@ import {
   FormattedNumericText,
 } from "@/components/ui/formatted-amount";
 import { LocaleDateInput } from "@/components/ui/german-date-input";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import {
@@ -45,7 +47,6 @@ export function StatementSheetReportsTab({
   lastSavedAsOf,
   fundStand,
   valueCurrency,
-  valuePlaceholder,
   asOf,
   setAsOf,
   displayValue,
@@ -65,7 +66,6 @@ export function StatementSheetReportsTab({
   lastSavedAsOf: string | null;
   fundStand: { valueNative: number; asOf: string | null } | null;
   valueCurrency: string;
-  valuePlaceholder: string | undefined;
   asOf: string;
   setAsOf: (value: string) => void;
   displayValue: string;
@@ -76,7 +76,7 @@ export function StatementSheetReportsTab({
   openNewReportEditor: () => void;
   openEditReportEditor: (mark: StatementMarkPoint) => void;
   closeReportEditor: () => void;
-  onRemoveMark: (markAsOf: string) => Promise<void>;
+  onRemoveMark: (mark: StatementMarkPoint) => void;
 }) {
   const t = useTranslations("fleet");
   const formatLocale = useFormatLocale();
@@ -105,23 +105,19 @@ export function StatementSheetReportsTab({
                 onChange={setAsOf}
               />
             </div>
-            <div className="budget-form-field min-w-0">
-              <Label htmlFor={ids.value} className={LABEL_CLASS}>
-                {t("statement.value")} ({valueCurrency})
-              </Label>
-              <Input
-                id={ids.value}
-                autoFocus
-                className={cn(INPUT_CLASS, "font-mono tabular-nums")}
-                inputMode="decimal"
-                placeholder={valuePlaceholder}
-                value={displayValue}
-                onChange={(event) => {
-                  setValueTouched(true);
-                  setValue(event.target.value);
-                }}
-              />
-            </div>
+            <MoneyAmountField
+              id={ids.value}
+              label={t("statement.value")}
+              currencyCode={valueCurrency}
+              currencySymbol={moneyCurrencySymbol(valueCurrency)}
+              className="min-w-0"
+              autoFocus
+              value={displayValue}
+              onChange={(next) => {
+                setValueTouched(true);
+                setValue(next);
+              }}
+            />
           </div>
           {error ? (
             <p role="alert" className="text-sm text-destructive">
@@ -222,7 +218,7 @@ export function StatementSheetReportsTab({
                             })}
                             title={t("statement.removeReport")}
                             className="captain-focus-ring inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/40 hover:text-[var(--captain-crimson)] disabled:opacity-50"
-                            onClick={() => void onRemoveMark(mark.asOf)}
+                            onClick={() => onRemoveMark(mark)}
                           >
                             <Trash2 className="size-4" aria-hidden />
                           </button>
@@ -240,25 +236,19 @@ export function StatementSheetReportsTab({
                             onChange={setAsOf}
                           />
                         </div>
-                        <div className="budget-form-field min-w-0">
-                          <Label htmlFor={ids.value} className={LABEL_CLASS}>
-                            {t("statement.value")} ({valueCurrency})
-                          </Label>
-                          <Input
-                            id={ids.value}
-                            autoFocus
-                            className={cn(
-                              INPUT_CLASS,
-                              "font-mono tabular-nums",
-                            )}
-                            inputMode="decimal"
-                            value={displayValue}
-                            onChange={(event) => {
-                              setValueTouched(true);
-                              setValue(event.target.value);
-                            }}
-                          />
-                        </div>
+                        <MoneyAmountField
+                          id={ids.value}
+                          label={t("statement.value")}
+                          currencyCode={valueCurrency}
+                          currencySymbol={moneyCurrencySymbol(valueCurrency)}
+                          className="min-w-0"
+                          autoFocus
+                          value={displayValue}
+                          onChange={(next) => {
+                            setValueTouched(true);
+                            setValue(next);
+                          }}
+                        />
                       </div>
                       {error ? (
                         <p role="alert" className="text-sm text-destructive">
@@ -353,7 +343,7 @@ export function StatementSheetReportsTab({
                           })}
                           title={t("statement.removeReport")}
                           className="captain-focus-ring mr-1.5 inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-muted/40 hover:text-[var(--captain-crimson)] disabled:opacity-50"
-                          onClick={() => void onRemoveMark(mark.asOf)}
+                          onClick={() => onRemoveMark(mark)}
                         >
                           <Trash2 className="size-4" aria-hidden />
                         </button>

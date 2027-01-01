@@ -51,7 +51,7 @@ Westara shows no ads and does not sell data.
 
 **Yours to run**
 
-Use Westara Cloud, or run Westara on your own server. A self-hosted install has no paywall and no license check.
+Use Westara Cloud, or run Westara on your own server. A self-hosted install has no subscription and no license check.
 
 </td>
 </tr>
@@ -81,7 +81,7 @@ Use Westara Cloud, or run Westara on your own server. A self-hosted install has 
 - **Broker connections:** eToro and Interactive Brokers (read-only), switched on by the server operator on a self-hosted install. See [configuration](docs/configuration.md#broker-connections-optional).
 - **Bitcoin watch-only:** Bitcoin BTC (SHA-256) and Bitcoin XBT (BLAKE2b chain) addresses. Westara never holds private keys.
 - **Calculators** for FIRE, investment growth and loans.
-- **Optional AI assistant.** Off by default on self-hosted installs. IBANs it detects are removed before anything is sent.
+- **AI assistant** on Westara Cloud. **No built-in AI** on self-hosted installs.
 - **Read-only MCP connector** for AI apps you approve. Off by default.
 - **Two-step sign-in**, and export or delete all your data from Settings.
 - **11 languages:** da, de, el, en, es, fr, it, nl, pl, pt, ru.
@@ -90,7 +90,7 @@ Some things exist only on Westara Cloud, because they need commercial contracts 
 
 ## Self-hosting
 
-Westara runs on your own server in sovereign mode: one household per install, no subscriptions, and your books stay in your own Postgres database. This repository ships the Dockerfile and the Compose files.
+Westara runs on your own server: one household per install, no subscriptions, and your books stay in your own Postgres database. This repository ships the Dockerfile and the Compose files.
 
 | Platform                | Status                        | Where                                                                                                         |
 | ----------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -99,7 +99,7 @@ Westara runs on your own server in sovereign mode: one household per install, no
 
 ### Docker image
 
-The image is built from `packaging/start9/Dockerfile` for `linux/amd64` and `linux/arm64`. The prebuilt image `ghcr.io/westara/westara` is not published yet, so build it locally for now.
+The image is built from `packaging/start9/Dockerfile` for `linux/amd64` and `linux/arm64`. The prebuilt image `ghcr.io/westara/westara` is public, with a tag for each release (for example `ghcr.io/westara/westara:<version>`) and `latest`, and each is a multi-arch image for `linux/amd64` and `linux/arm64`. You can also build it locally.
 
 ### Quick start with Docker Compose
 
@@ -123,7 +123,7 @@ docker compose -f docker-compose.image.yml up --build -d
 
 Self-hosted installs are single-household and admin-created. The first login goes through the platform's create-admin action (the [self-hosting guide shows the command](docs/self-hosting.md#6-create-your-admin-account)). There is no public sign-up and no outbound email; the [self-hosting guide](docs/self-hosting.md) lists the account commands. Back up `.env` safely: without `INTEGRATION_SECRETS_KEY` and `BOOK_SECRETS_KEY`, database backups cannot be fully restored.
 
-Once the prebuilt image is published, the root [`compose.yaml`](compose.yaml) pulls it instead of building (`docker compose up -d` with a `.env` next to it). For HTTPS, custom domains, backups, password recovery and running from source, follow the [self-hosting guide](docs/self-hosting.md). All settings are in [docs/configuration.md](docs/configuration.md).
+The root [`compose.yaml`](compose.yaml) pulls the public prebuilt image instead of building (`docker compose up -d` with a `.env` next to it). For HTTPS, custom domains, backups, password recovery and running from source, follow the [self-hosting guide](docs/self-hosting.md). All settings are in [docs/configuration.md](docs/configuration.md).
 
 ### Requirements
 
@@ -139,7 +139,7 @@ Once the prebuilt image is published, the root [`compose.yaml`](compose.yaml) pu
 
 ## Configuration
 
-Westara reads its settings from environment variables. A handful are required (database connections, public URL, auth secret, job secret). Two keys encrypt stored data, and everything else (email, price sources, brokers, the AI assistant, the MCP connector, Bitcoin explorers, error monitoring) is optional. At start, the app checks its settings and prints an error or warning for anything missing.
+Westara reads its settings from environment variables. A handful are required (database connections, public URL, auth secret, job secret). Two keys encrypt stored data, and everything else (price sources, brokers, company logos, the MCP connector, Bitcoin explorers, error monitoring) is optional. At start, the app checks its settings and prints an error or warning for anything missing.
 
 The full list is in [docs/configuration.md](docs/configuration.md).
 
@@ -153,7 +153,7 @@ Migrations only go forward, so back up before every upgrade, use a release tag r
 
 - **Row-level security.** Every tenant table has Postgres row-level security forced on. The app connects as `captain_app`, which must not be a superuser or have `BYPASSRLS`. `/api/health` reports the role in use.
 - **Encryption keys.** `INTEGRATION_SECRETS_KEY` encrypts stored API keys and watch-only keys, and `BOOK_SECRETS_KEY` encrypts sensitive budget fields such as IBANs and notes. Keep both backed up, away from the server.
-- **No telemetry from your server.** A self-hosted install has no license check and no usage reporting to Westara. Analytics and error tracking stay off unless you set your own keys. It still calls price sources, exchange rates and, only if you add them, Bitcoin explorers, email, AI and broker services. The full list is in [what your server contacts](docs/self-hosting.md#what-your-server-contacts).
+- **No telemetry from your server.** A self-hosted install has no license check and no usage reporting to Westara. Analytics and error tracking stay off unless you set your own keys. It still calls price sources, exchange rates and, only if you add them, Bitcoin explorers, company logos and broker services. The full list is in [what your server contacts](docs/self-hosting.md#what-your-server-contacts).
 - **Westara Cloud and AI.** When you use the AI assistant, and automatically for some AI features, the data needed for that task goes to an AI provider in the US. Details are in the [privacy policy](https://www.westara.io/privacy).
 
 Report vulnerabilities privately. See [SECURITY.md](SECURITY.md), which also has a checklist for self-hosters.

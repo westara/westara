@@ -13,7 +13,9 @@ import { cn } from "@/lib/utils";
 export const INPUT_CLASS = "budget-form-input h-11 w-full";
 export const SELECT_CLASS = "budget-form-select captain-touch h-11 w-full";
 export const DATE_CLASS = "budget-form-input budget-form-date h-11 w-full py-0";
-export const LABEL_CLASS = "budget-form-label normal-case";
+/** Same label as the app's money field, so a row of fields lines up. */
+export const LABEL_CLASS =
+  "budget-form-label text-xs font-medium tracking-normal normal-case";
 
 export type StatementSelectOption = {
   value: string;

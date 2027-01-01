@@ -72,55 +72,57 @@ export function LoginTwoFactorForm() {
         title={useRecovery ? copy.recoveryTitle : copy.title}
         sub={useRecovery ? copy.recoverySubtitle : copy.subtitle}
       />
-      <form
-        onSubmit={(e) => void onSubmit(e)}
-        className="auth-stage__body auth-stage__stack"
-        noValidate
-      >
-        <div className="auth-field">
-          <label htmlFor="login-two-factor-code">
-            {useRecovery ? copy.recoveryLabel : copy.codeLabel}
-          </label>
-          <Input
-            id="login-two-factor-code"
-            autoComplete={useRecovery ? "off" : "one-time-code"}
-            inputMode={useRecovery ? "text" : "numeric"}
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            className="auth-conversion-input"
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? "login-two-factor-error" : undefined}
-            autoFocus
-          />
-          <AuthFieldError id="login-two-factor-error">{error}</AuthFieldError>
+      <div className="auth-stage__body">
+        <form
+          onSubmit={(e) => void onSubmit(e)}
+          className="auth-stage__stack"
+          noValidate
+        >
+          <div className="auth-field">
+            <label htmlFor="login-two-factor-code">
+              {useRecovery ? copy.recoveryLabel : copy.codeLabel}
+            </label>
+            <Input
+              id="login-two-factor-code"
+              autoComplete={useRecovery ? "off" : "one-time-code"}
+              inputMode={useRecovery ? "text" : "numeric"}
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              className="auth-conversion-input"
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "login-two-factor-error" : undefined}
+              autoFocus
+            />
+            <AuthFieldError id="login-two-factor-error">{error}</AuthFieldError>
+          </div>
+          <StageButton
+            type="submit"
+            busy={submitting}
+            disabled={code.trim().length < 6}
+          >
+            {copy.submit}
+          </StageButton>
+        </form>
+        <div className="auth-stage__links">
+          <button
+            type="button"
+            className="auth-link"
+            onClick={() => {
+              setUseRecovery((value) => !value);
+              setCode("");
+              setError(null);
+            }}
+          >
+            {useRecovery ? copy.useTotp : copy.useRecovery}
+          </button>
+          <button
+            type="button"
+            className="auth-link"
+            onClick={() => void signOutCaptain()}
+          >
+            {copy.signOut}
+          </button>
         </div>
-        <StageButton
-          type="submit"
-          busy={submitting}
-          disabled={code.trim().length < 6}
-        >
-          {copy.submit}
-        </StageButton>
-      </form>
-      <div className="auth-stage__links">
-        <button
-          type="button"
-          className="auth-link"
-          onClick={() => {
-            setUseRecovery((value) => !value);
-            setCode("");
-            setError(null);
-          }}
-        >
-          {useRecovery ? copy.useTotp : copy.useRecovery}
-        </button>
-        <button
-          type="button"
-          className="auth-link"
-          onClick={() => void signOutCaptain()}
-        >
-          {copy.signOut}
-        </button>
       </div>
     </>
   );

@@ -55,6 +55,8 @@ export const WESTARA_EMAIL_STYLE = {
   section: `margin:24px 0 8px 0;font-family:${FONT};font-size:12px;line-height:1.4;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${LIGHT.headline};`,
   /** Quote or box inside the letter. Pair with `class="wst-panel"`. */
   panel: `padding:14px 16px;background:${LIGHT.panel};border-radius:8px;font-family:${FONT};font-size:14px;line-height:1.55;color:${LIGHT.ink};text-align:left;`,
+  /** One-time code. Pair with `class="wst-panel"`. */
+  code: `margin:0 0 8px 0;padding:14px 16px;background:${LIGHT.panel};border-radius:8px;font-family:${FONT};font-size:28px;line-height:1.2;font-weight:600;letter-spacing:0.08em;color:${LIGHT.ink};text-align:center;`,
   whisper: `margin:16px 0 0 0;font-family:${FONT};font-size:14px;line-height:1.55;color:${WESTARA_EMAIL_LAYOUT.whisper};`,
 } as const;
 
@@ -176,6 +178,17 @@ export function buildWestaraEmailParagraphHtml(
 ): string {
   const cls = kind === "whisper" ? ' class="wst-muted"' : "";
   return `<p${cls} style="${WESTARA_EMAIL_STYLE[kind]}">${html}</p>`;
+}
+
+/**
+ * A six-digit code in two groups. The gap is spacing, not a character, so
+ * copying it and the phone's code suggestion both get plain digits.
+ */
+export function buildWestaraEmailCodeHtml(code: string): string {
+  const half = Math.ceil(code.length / 2);
+  const head = escapeEmailHtml(code.slice(0, half));
+  const tail = escapeEmailHtml(code.slice(half));
+  return `<p class="wst-panel" style="${WESTARA_EMAIL_STYLE.code}">${head}<span style="padding-left:10px;">${tail}</span></p>`;
 }
 
 /** What someone wrote, quoted back to them. Escapes both parts. */

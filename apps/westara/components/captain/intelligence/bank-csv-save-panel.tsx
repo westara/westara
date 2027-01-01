@@ -2,6 +2,10 @@
 
 import { ChevronDown, Layers, Loader2 } from "lucide-react";
 import { CaptainInfoTip } from "@/components/captain/captain-info-tip";
+import {
+  MoneyAmountField,
+  moneyCurrencySymbol,
+} from "@/components/captain/money-amount-field";
 import { ProfileToggleSwitch } from "@/components/captain/profile-toggle-switch";
 import { Button } from "@/components/ui/button";
 import { FormattedNumericText } from "@/components/ui/formatted-amount";
@@ -442,6 +446,7 @@ function BankCsvManualBalances({ imp }: BankCsvSavePieceProps) {
   ) {
     return null;
   }
+  const currency = parseSummary.integrity.currency || "EUR";
   const fields = [
     {
       id: "bank-csv-manual-opening",
@@ -463,24 +468,18 @@ function BankCsvManualBalances({ imp }: BankCsvSavePieceProps) {
     >
       <div className="grid gap-2 sm:grid-cols-2">
         {fields.map((field) => (
-          <div key={field.id} className="space-y-1.5">
-            <Label
-              htmlFor={field.id}
-              className="captain-type-label text-muted-foreground"
-            >
-              {field.label}
-            </Label>
-            <Input
-              id={field.id}
-              inputMode="decimal"
-              value={field.value}
-              onChange={(e) => field.onChange(e.target.value)}
-              placeholder={imp.balancePlaceholder}
-              autoComplete="off"
-              spellCheck={false}
-              className="captain-input captain-touch h-10 w-full font-mono text-sm tabular-nums"
-            />
-          </div>
+          <MoneyAmountField
+            key={field.id}
+            id={field.id}
+            label={field.label}
+            showCurrencyInLabel={false}
+            currencyCode={currency}
+            currencySymbol={moneyCurrencySymbol(currency)}
+            labelClassName="captain-type-label text-muted-foreground"
+            allowNegative
+            value={field.value}
+            onChange={field.onChange}
+          />
         ))}
       </div>
       <p className="captain-type-meta text-muted-foreground">

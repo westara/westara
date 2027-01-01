@@ -438,7 +438,6 @@ export function useBudgetCopy() {
       pdf: forecast.pdf,
       actualsPdf: forecast.actualsPdf,
       forecastTooltip: forecast.forecastTooltip,
-      offlineExplainer: forecast.offlineExplainer,
       forecastCell: forecast.forecastCell,
       fieldHelp: {
         helpAria: (label: string) =>

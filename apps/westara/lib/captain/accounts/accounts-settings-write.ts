@@ -37,6 +37,7 @@ import {
   type IlliquidPhysicalMeta,
   illiquidIncludeInTotalDefault,
   illiquidPhysicalMetaForType,
+  illiquidTypeForAccountPatch,
   isIlliquidAccountType,
 } from "@/lib/captain/accounts/illiquid-shared";
 import { assertRemainingPrincipalAllowed } from "@/lib/captain/accounts/illiquid-write";
@@ -629,6 +630,7 @@ export async function updateAccountSettings(
         statementBook: accounts.statementBook,
         remainingPrincipalAsOf: accounts.remainingPrincipalAsOf,
         linkedLoanAccountId: accounts.linkedLoanAccountId,
+        isPortemonnaie: accounts.isPortemonnaie,
       })
       .from(accounts)
       .where(
@@ -651,6 +653,13 @@ export async function updateAccountSettings(
     }
     const userId = target.userId;
     rowUserId = userId;
+    const touchedIlliquidType = illiquidTypeForAccountPatch({
+      storedAccountType: String(target.accountType ?? ""),
+      patchAccountType: patch.accountType,
+    });
+    if (touchedIlliquidType) {
+      await assertIlliquidAllowsAccountType(userId, touchedIlliquidType);
+    }
     const profile = await getCaptainProfile(userId);
     const portfolioBase = profile.baseCurrency;
     const updates: Partial<typeof accounts.$inferInsert> = {
@@ -662,6 +671,10 @@ export async function updateAccountSettings(
       const baseSlug = slugifyAccountName(name);
       if (!name || !baseSlug) {
         throw new Error("INVALID_NAME");
+      }
+      // /cash lists no wallet that is named like a bank account.
+      if (target.isPortemonnaie && isBankBookAccountName(name)) {
+        throw new DomainError("PORTEMONNAIE_NOT_CASH", { httpStatus: 409 });
       }
       updates.name = name;
     }

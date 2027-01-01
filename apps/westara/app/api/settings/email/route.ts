@@ -8,11 +8,18 @@ import { jsonApiError, mapApiError } from "@/lib/api/map-api-error";
 import { resolveRequestId } from "@/lib/api/request-id-shared";
 import { changeCaptainEmail } from "@/lib/auth/account-security";
 import { unauthorizedJson } from "@/lib/auth/api-response";
-import { getApiUserId } from "@/lib/auth/session";
+import { requestEmailChange } from "@/lib/auth/email-change";
+import { recentPersonProof } from "@/lib/auth/passkey-step-up";
+import { getApiUserId, getSession } from "@/lib/auth/session";
 import { assertCaptainTwoFactorProof } from "@/lib/auth/two-factor";
+import { isSaaS } from "@/lib/deployment/mode";
 import { consumeUserRateLimit } from "@/lib/rate-limit";
 import { emailChangeSchema } from "@/lib/validations";
 
+/**
+ * Hosted: sends a link to the new address and answers with `pendingEmail`.
+ * Self-hosted: no email there, so the address changes at once.
+ */
 export async function PATCH(request: Request) {
   const requestId = resolveRequestId(request);
   const userId = await getApiUserId();
@@ -36,12 +43,21 @@ export async function PATCH(request: Request) {
       code: body.totpCode,
       recovery: body.totpRecovery,
     });
-    const result = await changeCaptainEmail(
+    if (!isSaaS()) {
+      const { email } = await changeCaptainEmail(
+        userId,
+        body.currentPassword ?? "",
+        body.newEmail,
+      );
+      return NextResponse.json({ ok: true, email });
+    }
+    const { pendingEmail } = await requestEmailChange({
       userId,
-      body.currentPassword,
-      body.newEmail,
-    );
-    return NextResponse.json({ ok: true, email: result.email });
+      newEmail: body.newEmail,
+      currentPassword: body.currentPassword,
+      person: recentPersonProof({ userId, session: await getSession() }),
+    });
+    return NextResponse.json({ ok: true, pendingEmail });
   } catch (error) {
     return mapApiError(error, {
       route: "settings.email.patch",

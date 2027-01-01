@@ -27,6 +27,19 @@ export function normalizeIlliquidEnabled(
   return value === true;
 }
 
+/**
+ * Effective Sachwerte visibility/contribution state.
+ * - Unentitled plans (Free, self-host): always false, keeping stored data untouched.
+ * - Entitled plans (Solo, Family, trial): ON by default unless explicitly switched off.
+ */
+export function resolveIlliquidModuleEnabled(input: {
+  entitled: boolean;
+  preference?: boolean | null;
+}): boolean {
+  if (!input.entitled) return false;
+  return input.preference !== false;
+}
+
 export function illiquidModuleAllowsContribution(enabled: boolean): boolean {
   return normalizeIlliquidEnabled(enabled);
 }

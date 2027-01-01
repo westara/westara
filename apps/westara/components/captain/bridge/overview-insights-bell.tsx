@@ -26,6 +26,7 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useFormatLocale } from "@/hooks/use-format-locale";
 import { useOverviewInboxNowMs } from "@/hooks/use-overview-inbox-now-ms";
 import { useOverviewInsights } from "@/hooks/use-overview-insights";
 import { aiGeneratedDataProps } from "@/lib/captain/ai/ai-generated-marking-shared";
@@ -126,6 +127,7 @@ export function OverviewInsightsInboxView({
   nowMs: number;
 }) {
   const t = useTranslations("overviewInsights");
+  const formatLocale = useFormatLocale();
   const rows = view.inbox;
   const timeZone = payload?.timeZone ?? "UTC";
 
@@ -152,6 +154,7 @@ export function OverviewInsightsInboxView({
               states[fact.id]?.firstSeenAt ?? null,
               nowMs,
               timeZone,
+              formatLocale,
             );
             const dayLabel =
               day.kind === "date"

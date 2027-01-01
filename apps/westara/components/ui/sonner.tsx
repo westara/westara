@@ -2,18 +2,23 @@
 
 import { Check, CircleAlert, Info, Loader2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 import {
-  CAPTAIN_TOAST_DESKTOP_BOTTOM_OFFSET_PX,
+  CAPTAIN_TOAST_BANNER_HEIGHT_VAR,
   CAPTAIN_TOAST_DURATION_MS,
   CAPTAIN_TOAST_GAP_PX,
   CAPTAIN_TOAST_HELD_ATTR,
+  CAPTAIN_TOAST_MOBILE_TOP_OFFSET,
   CAPTAIN_TOAST_OFFSET_PX,
+  CAPTAIN_TOAST_SHEET_TOP_VAR,
+  CAPTAIN_TOAST_TOP_OFFSET,
   CAPTAIN_TOAST_VISIBLE,
+  captainToastBannerHeight,
   captainToastInstallControlGuard,
   captainToastListFromEventTarget,
+  captainToastSheetTop,
   captainToastShouldSwallowLeave,
 } from "@/lib/captain/toast/captain-toast-shared";
 import { useCaptainThemeContext } from "@/providers/captain-theme-context";
@@ -154,18 +159,22 @@ const OPEN_SHEET_SELECTOR =
   "[data-slot='sheet-content']:not([data-ending-style])";
 
 /**
- * Toasts must never cover a sheet's own buttons (Cancel / Save sit at the
- * bottom right, exactly where the stack lives). Desktop: publish the open
- * right sheet's width so the stack moves to its left. Returns whether any
- * sheet is open, so the phone can move the stack to the top instead.
+ * Publish the open right sheet's width on desktop, the height of banners above
+ * the header, and the phone sheet handle clearance.
  */
-function useCaptainToastSheetClearance(): boolean {
-  const [sheetOpen, setSheetOpen] = useState(false);
-
+function useCaptainToastSheetClearance() {
   useEffect(() => {
     const root = document.documentElement;
     const desktop = window.matchMedia("(min-width: 768px)");
     let frame = 0;
+    let observed = new Set<Element>();
+
+    const publish = (name: string, value: number) => {
+      const px = `${String(value)}px`;
+      if (root.style.getPropertyValue(name) !== px) {
+        root.style.setProperty(name, px);
+      }
+    };
 
     const measure = () => {
       frame = 0;
@@ -175,12 +184,41 @@ function useCaptainToastSheetClearance(): boolean {
         // Width, not left edge: stays right while the sheet slides in.
         clear = Math.round(sheet.getBoundingClientRect().width);
       }
-      root.style.setProperty(SHEET_CLEAR_VAR, `${clear}px`);
-      setSheetOpen(sheet != null);
+      publish(SHEET_CLEAR_VAR, clear);
+
+      const banners = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-captain-toast-banner]"),
+      );
+      const bannerHeight = captainToastBannerHeight(document);
+      publish(CAPTAIN_TOAST_BANNER_HEIGHT_VAR, bannerHeight);
+
+      const mobile = !desktop.matches;
+      const sheets = mobile
+        ? Array.from(
+            document.querySelectorAll<HTMLElement>(OPEN_SHEET_SELECTOR),
+          )
+        : [];
+      publish(
+        CAPTAIN_TOAST_SHEET_TOP_VAR,
+        mobile ? captainToastSheetTop(document, bannerHeight) : 0,
+      );
+
+      const targets = new Set<Element>([...banners, ...sheets]);
+      for (const el of observed) {
+        if (!targets.has(el)) resizeObserver?.unobserve(el);
+      }
+      for (const el of targets) {
+        if (!observed.has(el)) resizeObserver?.observe(el);
+      }
+      observed = targets;
     };
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
+      if (!frame) frame = window.requestAnimationFrame(measure);
     };
+    const resizeObserver =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(schedule);
 
     measure();
     const observer = new MutationObserver(schedule);
@@ -188,27 +226,49 @@ function useCaptainToastSheetClearance(): boolean {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["data-ending-style", "data-side"],
+      attributeFilter: [
+        "data-ending-style",
+        "data-starting-style",
+        "data-side",
+        "data-removed",
+        "data-keyboard-open",
+      ],
     });
     window.addEventListener("resize", schedule);
     desktop.addEventListener("change", schedule);
+    document.addEventListener("transitionend", onSheetEnd, true);
+    document.addEventListener("animationend", onSheetEnd, true);
+    function onSheetEnd(event: Event) {
+      if (
+        event.target instanceof Element &&
+        event.target.matches("[data-slot='sheet-content']")
+      ) {
+        schedule();
+      }
+    }
+    resizeObserver?.observe(document.body);
+    observed.add(document.body);
+
     return () => {
       observer.disconnect();
+      resizeObserver?.disconnect();
       window.removeEventListener("resize", schedule);
       desktop.removeEventListener("change", schedule);
-      if (frame) cancelAnimationFrame(frame);
+      document.removeEventListener("transitionend", onSheetEnd, true);
+      document.removeEventListener("animationend", onSheetEnd, true);
+      if (frame) window.cancelAnimationFrame(frame);
       root.style.removeProperty(SHEET_CLEAR_VAR);
+      root.style.removeProperty(CAPTAIN_TOAST_BANNER_HEIGHT_VAR);
+      root.style.removeProperty(CAPTAIN_TOAST_SHEET_TOP_VAR);
     };
   }, []);
-
-  return sheetOpen;
 }
 
 /**
  * Westara toast host — calm signal-panel surface, no Sonner richColors.
  * Durations / close policy: lib/captain/toast/captain-toast.ts
- * Desktop: bottom right, left of an open sheet. Phone: above the tab bar, or
- * at the top while a sheet (with its own buttons at the bottom) is open.
+ * Desktop: top right, left of an open sheet. Phone: top center, below the
+ * header and safe area, also while a sheet is open.
  */
 const Toaster = ({ ...props }: ToasterProps) => {
   const { resolvedTheme } = useCaptainThemeContext();
@@ -217,25 +277,22 @@ const Toaster = ({ ...props }: ToasterProps) => {
   useCaptainToastTouchHold();
   useCaptainToastControlGuard();
   useCaptainErrorToastRole();
-  const sheetOpen = useCaptainToastSheetClearance();
-  const topOnPhone = expandOnMobile && sheetOpen;
+  useCaptainToastSheetClearance();
 
   return (
     <Sonner
       theme={resolvedTheme}
       className="toaster group captain-toaster"
-      position={topOnPhone ? "top-center" : "bottom-right"}
+      position={expandOnMobile ? "top-center" : "top-right"}
       visibleToasts={CAPTAIN_TOAST_VISIBLE}
       gap={CAPTAIN_TOAST_GAP_PX}
       offset={{
-        bottom: CAPTAIN_TOAST_DESKTOP_BOTTOM_OFFSET_PX,
+        top: CAPTAIN_TOAST_TOP_OFFSET,
         right: `calc(${CAPTAIN_TOAST_OFFSET_PX}px + var(${SHEET_CLEAR_VAR}, 0px))`,
         left: CAPTAIN_TOAST_OFFSET_PX,
       }}
       mobileOffset={{
-        top: "max(0.75rem, env(safe-area-inset-top, 0px))",
-        bottom:
-          "var(--captain-mobile-nav-offset, calc(3.25rem + max(0.5rem, env(safe-area-inset-bottom, 0px))))",
+        top: CAPTAIN_TOAST_MOBILE_TOP_OFFSET,
         right: CAPTAIN_TOAST_OFFSET_PX,
         left: CAPTAIN_TOAST_OFFSET_PX,
       }}

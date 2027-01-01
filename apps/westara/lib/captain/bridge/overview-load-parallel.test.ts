@@ -19,7 +19,7 @@ describe("Übersicht load overlaps", () => {
     expect(slice).toContain("loadStoredFxToDisplay(");
     expect(slice).toContain("computeBridgeMonthWealthPair(");
     expect(slice).toContain("personFilter: filter");
-    expect(bridge).toContain('["bridge-page-data-v31"]');
+    expect(bridge).toContain('["bridge-page-data-v32"]');
     expect(bridge).toContain("tags: [`bridge-page-");
   });
 

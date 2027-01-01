@@ -161,18 +161,19 @@
       "spendRate": "Share of spending plan used"
     },
     "categories": {
-      "rent": "Rent",
+      "rent": "Rent & Housing",
       "groceries": "Groceries",
       "utilities": "Utilities",
       "childcareSchool": "Childcare & School",
       "transport": "Transport",
       "insurance": "Insurance",
-      "healthMedical": "Health & Medical",
+      "healthMedical": "Medical",
+      "personalCare": "Personal Care",
       "donations": "Donations",
-      "entertainment": "Entertainment & Sport",
-      "restaurants": "Restaurants",
+      "entertainment": "Leisure & Sport",
+      "restaurants": "Dining & Cafés",
       "subscriptions": "Subscriptions",
-      "traveling": "Traveling",
+      "traveling": "Travel",
       "clothing": "Clothing",
       "savings": "Savings",
       "debtRepayment": "Debt Repayment",
@@ -200,7 +201,8 @@
       "childcareSchool": "Kita, school, or childcare fees — often a signed contract",
       "transport": "Fuel, parking, and transit — flexible month to month",
       "insurance": "Car, home, or liability — plan a steady monthly set-aside; use yearly if you pay once a year",
-      "healthMedical": "Doctor, pharmacy, and co-pays — flexible month to month",
+      "healthMedical": "Doctors, dentists, pharmacy, medical aids, supplemental health",
+      "personalCare": "Drugstore, skincare, cosmetics, haircuts, spa",
       "donations": "Giving you choose each month — church, charity, sponsorship",
       "entertainment": "Cinema, sport, hobbies — flexible",
       "restaurants": "Dining out and cafés — separate from supermarket groceries",
@@ -214,7 +216,7 @@
       "projects": "Bigger one-off efforts — renovation, gear, contractor work",
       "fees": "Bank charges and account service fees — not card bill paydowns",
       "accountTransfer": "Credit card settlements, internal moves, and family SEPA — not real spending or income",
-      "miscellaneous": "Small items — haircut, postage, etc.",
+      "miscellaneous": "Small items: pets, postage, odds and ends",
       "other": "Not categorized yet — last resort when nothing else fits",
       "salaryFullTime": "Net pay from main job — usually the same each month",
       "salaryPartTime": "Net pay from reduced hours job",
@@ -375,7 +377,7 @@
         "hintAria": "About rules analytics",
         "hitRateLabel": "Hit rate",
         "hitRateHint": "{matched} of {total} auto-categorized",
-        "hitRateEmpty": "Log or import spending",
+        "hitRateEmpty": "Log or import bookings",
         "topPayees": "Top auto-sorted payees",
         "noMatches": "No matches yet this month",
         "encouragingStrongLead": "Rules running —",
@@ -385,7 +387,7 @@
         "autoSortedLabel": "Auto-sorted",
         "autoSortedHelp": "Share of lines with a matching rule",
         "autoSortedHint": "of lines this month",
-        "autoSortedEmpty": "Log or import spending",
+        "autoSortedEmpty": "Log or import bookings",
         "linesHandledLabel": "Handled",
         "linesHandledHelp": "Lines rules categorized",
         "linesHandledHint": "of {total} this month",
@@ -425,13 +427,12 @@
         "categoryLabel": "Category",
         "displayPayeeLabel": "Rename the booking",
         "displayPayeePlaceholder": "e.g. Apple",
-        "displayPayeeHint": "This is the name in Income & expenses. The rule still looks for the text in the bank booking.",
-        "displayPayeeHintPayee": "This is the name in Income & expenses. The rule still looks for the text “{payee}” in the bank booking.",
+        "displayPayeeHint": "This is the name in your bookings. The rule still looks for the text in the bank booking.",
+        "displayPayeeHintPayee": "This is the name in your bookings. The rule still looks for the text “{payee}” in the bank booking.",
         "displayPayeePreview": "{before} → {after}",
         "amountRangeToggle": "Only match a specific amount range (optional)",
         "minAmount": "Min amount",
         "maxAmount": "Max amount",
-        "anyPlaceholder": "0",
         "priorityHint": "Higher entries in the list win when two match the same payee. Drag the handle to reorder",
         "priorityHintAria": "About rule priority",
         "saveCreate": "Create rule",
@@ -450,7 +451,7 @@
         "matchPreviewEmpty": "No past matches yet — still useful for future imports",
         "matchPreviewLoading": "Checking past bookings…",
         "applyPastLabel": "Also apply to {count} matching past bookings",
-        "applyPastHint": "Off by default. When on, updates matching Income & expenses — category and payee name",
+        "applyPastHint": "Off by default. When on, updates matching bookings: category and payee name",
         "applyPastAtmHint": "From today on. Older withdrawals stay as they are.",
         "atmTransferHint": "New withdrawals containing “{needle}” go into the wallet. Older bookings stay. On Cash, Book automatically files them as cash spent.",
         "atmTransferNamedHint": "New withdrawals containing “{needle}” go into the wallet ({account}). Older bookings stay. On Cash, Book automatically files them as cash spent.",
@@ -483,16 +484,16 @@
         "existingRule": "This rule: {pattern} → {category}",
         "similarNew": "New for {category} · similar “{pattern}”",
         "applyScopeLegend": "Apply to",
-        "applyAlsoLegend": "Also assign on Income & expenses",
-        "applyExistingLegend": "Assign on Income & expenses",
+        "applyAlsoLegend": "Also assign matching bookings",
+        "applyExistingLegend": "Assign matching bookings",
         "applyThisMonth": "This month",
         "applyThisYear": "This year",
         "applyThisBooking": "This booking",
         "applyThisBookingAria": "Save only this booking",
-        "applyThisMonthAria": "Apply to Income & expenses this month",
-        "applyThisYearAria": "Apply to Income & expenses this year",
-        "rememberApplyThisMonthAria": "Remember and apply to Income & expenses this month",
-        "rememberApplyThisYearAria": "Remember and apply to Income & expenses this year"
+        "applyThisMonthAria": "Apply to matching bookings this month",
+        "applyThisYearAria": "Apply to matching bookings this year",
+        "rememberApplyThisMonthAria": "Remember and apply to matching bookings this month",
+        "rememberApplyThisYearAria": "Remember and apply to matching bookings this year"
       },
       "toast": {
         "refreshFailed": "Could not refresh rules.",
@@ -649,7 +650,7 @@
         "needleLabel": "Payee contains",
         "categoryLabel": "Category",
         "applyPastLabel": "Also apply to past unmatched bookings",
-        "applyPastHint": "Updates Income & expenses that match the new rules",
+        "applyPastHint": "Updates bookings that match the new rules",
         "cancel": "Not now",
         "accept": "Accept {count}",
         "acceptZero": "Select rules to accept",
@@ -826,7 +827,7 @@
       "steadyPerMonth": "{amount} per month",
       "nearTermPlan": "Near-term plan · {period}",
       "yearForecast": "Year forecast {year}",
-      "emptyBuildPlan": "{count, plural, one {# logged month} other {# logged months}} on Income & expenses — make a {year} forecast",
+      "emptyBuildPlan": "Your bookings can become a plan for {year}.",
       "emptyNoLines": "No lines for {year} — log spending or add a line",
       "buildYearPlan": "Build year plan",
       "category": "Category",
@@ -854,13 +855,17 @@
         "showFullYear": "Show full year",
         "showNext3Months": "Show next 3 months",
         "ariaFullYear": "Switch to full year forecast",
-        "ariaNext3Months": "Switch to next 3 months"
+        "ariaNext3Months": "Switch to next 3 months",
+        "focusOption": "3 months",
+        "yearOption": "Full year",
+        "ariaGroup": "Choose period"
       },
       "subtotalsToggle": {
         "hideAria": "Hide sums",
         "showAria": "Show sums",
         "hideTitle": "Hide sums",
-        "showTitle": "Show sums"
+        "showTitle": "Show sums",
+        "label": "Sums"
       },
       "now": "Now",
       "monthlyPlanAria": "{category} monthly plan",
@@ -906,17 +911,23 @@
         "delta": "Δ"
       },
       "noEntries": "No budget entries for {month} {year}",
-      "categoriesAria": "Budget categories"
+      "categoriesAria": "Budget categories",
+      "fullscreen": {
+        "open": "Fullscreen",
+        "close": "Close",
+        "allMonths": "All 12"
+      },
+      "perMonthAvg": "Avg {amount}/mo"
     },
     "draftFromActuals": {
       "title": "Plan for {year}",
-      "sheetDescription": "Copy logged months and estimate the rest of the year",
-      "sheetDescriptionNextYear": "Copy this year's logged months into next year's plan",
+      "sheetDescription": "Keep logged months and estimate the rest from the last 12 months",
+      "sheetDescriptionNextYear": "From your last 12 months",
       "yearLabel": "Year",
       "yearAria": "Plan year",
       "yearThisYear": "This year",
       "yearNextYear": "Next year",
-      "nextYearScopeHint": "Next year has no logged months yet — full year from this year's actuals",
+      "nextYearScopeHint": "The whole year is built from your last 12 months.",
       "clearYear": "Clear {year} plan…",
       "clearYearTitle": "Clear the {year} plan?",
       "clearYearDescription": "Deletes all planned amounts for {year} (every category, every month). Logged bookings on Actuals stay. This cannot be undone.",
@@ -981,7 +992,6 @@
         "plannedIncome": "Planned income",
         "plannedSpending": "Planned spending",
         "linesToWrite": "Lines to write",
-        "sparseBasis": "Most categories are based on only one logged month — review projections before applying",
         "coverage": "Coverage: {coverage}",
         "byCategory": "By category",
         "linesBadge": "{count} lines",
@@ -990,6 +1000,13 @@
         "yearSuffix": "yr",
         "chipActual": "From logged actuals — {amount}",
         "chipEstimated": "Estimated — {amount}"
+      },
+      "basis": {
+        "some": "Based on {count} of 12 months",
+        "full": "Based on a full year",
+        "none": "Based on this month only",
+        "hint": "Yearly costs such as insurance or holidays may still be missing.",
+        "importOlder": "Import older statements"
       }
     },
     "recentActivityHint": "Overview of budget lines (planned + actual). “Auto” markers mean the actual comes from bookings in the inbox (auto-updated). Tap a row to edit.",
@@ -1046,8 +1063,8 @@
       "kpiPlanUsedLabel": "Of plan",
       "kpiPlannedHint": "You planned {amount}",
       "kpiCategoryLinesHint": "{count} lines this month",
-      "exportCsv": "Export CSV",
-      "exportPdf": "PDF report",
+      "exportCsv": "Download CSV",
+      "exportPdf": "Download PDF report",
       "exportPdfAria": "Download actuals as PDF",
       "exportPdfPreparing": "Preparing PDF…",
       "importBankCsv": "Import bank statement",
@@ -1076,8 +1093,6 @@
       "transactionsAddFirst": "Add first booking",
       "quickBarAdd": "Add booking",
       "quickBarAddAria": "Add booking",
-      "welcomeDismissAria": "Dismiss welcome tip",
-      "welcomeAria": "Welcome tip for the Income & expenses page",
       "tableDate": "Day",
       "tablePayee": "Payee",
       "tablePayer": "From",
@@ -1197,6 +1212,7 @@
       "deleteUndoHint": "You can undo this from the bar at the bottom of the screen",
       "deleteConfirm": "Delete",
       "editRowAria": "Edit {name}",
+      "bankDetailsAria": "Bank details for {name}",
       "recategorizeHint": "Click to recategorize",
       "deleteRowAria": "Delete {name}",
       "undoDeleteLabel": "Delete {name}",
@@ -1225,8 +1241,8 @@
       "payeeLabel": "Payee",
       "payerLabel": "From",
       "payeePlaceholder": "REWE, Netflix…",
-      "bankMemoLabel": "Bank memo",
-      "originalPayeeLabel": "Bank payee",
+      "bankMemoLabel": "Payment reference",
+      "originalPayeeLabel": "Name from the bank",
       "viaProcessorHint": "via {processor}",
       "categoryLabel": "Category",
       "dateLabel": "Date",
@@ -1243,7 +1259,7 @@
       "duplicateAction": "Duplicate",
       "duplicateTitle": "Duplicate booking",
       "duplicateAria": "Duplicate this booking",
-      "undoCreateLabel": "{flow} {name}",
+      "undoCreateLabel": "{flow} · {name}",
       "undoEditLabel": "Edit {name}",
       "toastInvalidAmount": "Enter an amount greater than zero",
       "toastQueued": "Queued booking",
@@ -1417,7 +1433,7 @@
       "addLine": "Add line",
       "addLineShort": "+",
       "addLineAria": "Add a new plan line for the year",
-      "exportPdf": "PDF report",
+      "exportPdf": "Download PDF report",
       "exportPdfAria": "Download {year} budget plan as PDF",
       "exportPdfPreparing": "Preparing PDF…",
       "sharePdf": "Share PDF",
@@ -1486,7 +1502,7 @@
       "colFlow": "Flow",
       "colPlanned": "Planned",
       "colActual": "Actual",
-      "colVariance": "Δ",
+      "colVariance": "Difference",
       "colShare": "of actual",
       "flowIncome": "Income",
       "flowExpense": "Expense",
@@ -1517,12 +1533,6 @@
       "legend": "Money in or out",
       "incomeHint": "Salary, benefits",
       "expenseHint": "Rent, food, bills"
-    },
-    "offlineExplainer": {
-      "title": "Offline mode is on (Sovereign)",
-      "body": "Budget edits save on this device first. When you're back online, they sync automatically — nothing extra to do. Check Help anytime for queue status.",
-      "helpLink": "How offline mode works",
-      "dismissAria": "Dismiss offline explainer"
     },
     "deleteMonth": {
       "title": "Remove plan for {period}?",
@@ -1597,8 +1607,8 @@
     },
     "bulkDelete": {
       "selectToggle": "Select",
-      "barRegionAria": "Selection for bulk delete",
-      "nothingSelected": "Tick bookings to delete them together.",
+      "barRegionAria": "Actions for the selected bookings",
+      "nothingSelected": "Tick bookings to set their category, change the account or delete them.",
       "selectedSummary": "{count, plural, one {# booking selected} other {# bookings selected}} · {sum}",
       "clearSelection": "Clear selection",
       "deleteSelected": "Delete selected",
@@ -1659,6 +1669,41 @@
       "moveDefaultError": "Moving didn't work. Please try again.",
       "moveNoAccounts": "No other account can take these bookings. Add a cash account first.",
       "moveBack": "Choose another account"
+    },
+    "review": {
+      "viewAria": "Categories or bookings",
+      "listAria": "Which bookings to show",
+      "toReview": "No category",
+      "toReviewCount": "{count} without a category",
+      "all": "All",
+      "choose": "Choose category",
+      "rowAria": "Category for {label}: {category}",
+      "doneTitle": "All done",
+      "doneBody": "Every booking here has a category.",
+      "showAll": "Show all bookings",
+      "bulkSet": "Set category",
+      "bulkMixed": "Select only income or only spending to set one category.",
+      "bulkTooMany": "Select at most 500 bookings to set their category.",
+      "bulkSyncing": "Some selected bookings are still syncing. Try again in a moment.",
+      "bulkDone": "{count, plural, one {# booking} other {# bookings}} · {category}",
+      "summary": "{count, plural, one {# booking still needs a category} other {# bookings still need a category}}",
+      "undo": "Undo",
+      "undoAria": "Undo category for {label}",
+      "always": "Always",
+      "alwaysAria": "Always book {label} as {category}",
+      "alwaysOn": "Rule set",
+      "alwaysLoading": "One moment …",
+      "alwaysFailed": "The rule could not be loaded. Please try again in a moment.",
+      "alwaysExists": "There is already a rule for this name.",
+      "alwaysOther": "A rule books this name as {current}. Change it to {category}?",
+      "alwaysOpen": "Open the rule",
+      "alwaysTitle": "Always book as {category} from now on?",
+      "alwaysName": "For every new booking with this name:",
+      "alwaysSave": "Save rule",
+      "alwaysSaved": "Rule saved",
+      "alwaysOlder": "{count, plural, one {Change # older booking to {category} too?} other {Change # older bookings to {category} too?}}",
+      "alwaysKeep": "Leave them",
+      "alwaysChange": "Change"
     }
   },
   "fleet": {
@@ -2140,8 +2185,8 @@
     "export": {
       "export": "Export",
       "exportAria": "Export holdings as CSV or PDF report",
-      "csv": "Table as CSV",
-      "pdfReport": "Positions as PDF",
+      "csv": "Download CSV",
+      "pdfReport": "Download PDF report",
       "pdfPreparing": "Preparing PDF…"
     },
     "pdf": {
@@ -2164,7 +2209,7 @@
       "truncatedCsv": "Full list available as CSV",
       "ref": "Ref {ref}"
     },
-    "viewStatement": "Fonds"
+    "viewStatement": "Funds"
   },
   "logbook": {
     "types": {
@@ -2325,8 +2370,6 @@
         "btcAmount": "Bitcoin BTC amount",
         "xbtAmount": "Bitcoin XBT amount",
         "amountUnit": "Amount ({unit})",
-        "totalPaidPlaceholder": "Total paid, e.g. 27.500,00",
-        "zeroPlaceholder": "0,00",
         "pricePerBtc": "Price per Bitcoin BTC ({code})",
         "totalPaid": "Total paid ({code})",
         "pricePerXbt": "Price per Bitcoin XBT ({code})"
@@ -2342,9 +2385,7 @@
       },
       "split": {
         "intro": "Enter share counts before and after the split. Holdings updates your position from the ratio — no cash changes.",
-        "previewFooter": "Holdings rebuild quantity from the split ratio on save",
-        "placeholderBefore": "e.g. 5",
-        "placeholderAfter": "e.g. 125"
+        "previewFooter": "Holdings rebuild quantity from the split ratio on save"
       },
       "preview": {
         "summary": "Summary",
@@ -2631,7 +2672,7 @@
     "reviewStepLabel": "Review",
     "saveStepLabel": "Save",
     "emptyWaiting": "Drop your bank export file here, or choose a file",
-    "supportedFormatsLink": "Supported formats",
+    "supportedFormatsLink": "Which file do I need?",
     "supportedFormatsAria": "Supported bank statement formats",
     "uploadAria": "Upload bank statement",
     "dragDropHint": "Drag & drop a bank export file here",
@@ -2948,7 +2989,6 @@
       "openingLabel": "Opening balance",
       "closingLabel": "Closing balance",
       "manualBalancesHint": "Optional — enter both to run the same statement check when balances are missing from the file. Never blocks save.",
-      "gapPlainLine": "Bank statement {period}: off by {delta} — opening + transactions ≠ closing",
       "printedLabel": "Balance according to the bank",
       "printedOn": "on {date}"
     },
@@ -3077,7 +3117,8 @@
       "recurringFound": "{count} found",
       "recurringNone": "None yet",
       "recurringNeeds": "Westara needs bookings from at least 3 months for this"
-    }
+    },
+    "historyTip": "Tip: download 12 months from your bank at once. Your budget draft will be more accurate."
   },
   "bankAis": {
     "title": "Open Banking",
@@ -3227,6 +3268,8 @@
     "mapHolderJointHint": "Joint account",
     "mapHolderCreateFor": "New cash account for {name}",
     "mapGrokHint": "Grok suggestion",
+    "mapTypedLinked": "Entered by you. The balance now comes from the bank",
+    "mapTypedAsk": "Is this account already in Westara? Choose it or create a new one",
     "lookbackLine": "Each fetch covers about 90 days of booked payments. Older months stay on file import",
     "lookbackImport": "Older months via file import",
     "returnSyncTitle": "Sync connected bank accounts",
@@ -3276,7 +3319,7 @@
     "refresh": "Refresh",
     "loading": "Loading bank link…",
     "notConfigured": "Live bank sync is not available yet. File import stays available",
-    "notEntitled": "Live bank sync is included on Solo and Family. File import stays on the Free tarif",
+    "notEntitled": "Bank connection (read-only) – limited availability on Solo and Family. File import stays on the Free tarif",
     "country": "Country",
     "loadBanks": "Load banks",
     "sandboxHint": "Sandbox bank",
@@ -3590,6 +3633,14 @@
     }
   },
   "accounts": {
+    "statementGap": {
+      "more": "Westara shows {delta} more than your bank on {date}",
+      "less": "Westara shows {delta} less than your bank on {date}",
+      "file": "Bank statement {period} does not add up, {delta} is unaccounted for",
+      "hint": "Compares your last bank statement with this account. If the balance is off, use the bank’s balance. If the statement itself does not add up, bookings may be missing from the file: export the whole period again and import it.",
+      "useBank": "Use bank balance",
+      "useBankFor": "Use bank balance: {name}"
+    },
     "picker": {
       "label": "Account"
     },
@@ -3771,8 +3822,6 @@
       "connectionDisconnectedAria": "Open Banking disconnected",
       "statementClosing": "Closing {amount} · as of {date}",
       "statementClosingAmount": "Closing {amount}",
-      "statementGapLine": "Bank statement {period}: off by {delta} — opening + transactions ≠ closing",
-      "statementGapHint": "Opening balance plus imported lines do not match the statement closing balance. Missing lines, a partial export, or the wrong period can cause this. Check the bank file on Income & expenses if you need to re-import.",
       "connectionErrorBtc": "Check chain link",
       "connectionConnectedAriaBtc": "Connected account · watch-only",
       "connectionErrorAriaBtc": "Chain link needs attention",
@@ -3798,8 +3847,8 @@
       "import": "Import",
       "viewAria": "Account layout",
       "viewList": "List",
-      "viewByOwner": "By owner",
-      "viewByBank": "By bank"
+      "viewByOwner": "Owner",
+      "viewByBank": "Bank"
     },
     "empty": {
       "title": "No accounts yet",
@@ -4130,8 +4179,8 @@
     "export": {
       "export": "Export",
       "exportAria": "Export accounts as CSV or PDF report",
-      "csv": "CSV",
-      "pdfReport": "PDF report",
+      "csv": "Download CSV",
+      "pdfReport": "Download PDF report",
       "pdfPreparing": "Preparing PDF…",
       "menuAria": "Accounts options",
       "actionsSection": "Add",
@@ -4184,7 +4233,22 @@
       "wealthUnknownBody": "{count, plural, one {One booking is in, the account balance is missing} other {# bookings are in, the account balance is missing}}",
       "wealthWithout": "{count, plural, one {Without {name}, its balance is missing} other {Without # accounts, their balances are missing}}",
       "rowMeta": "{count, plural, one {# booking, {date}} other {# bookings up to {date}}}",
-      "asOf": "{count, plural, one {# account, as of {date}} other {# accounts, as of {date}}}"
+      "asOf": "{count, plural, one {# account, as of {date}} other {# accounts, as of {date}}}",
+      "checkTitle": "{count, plural, one {Is your balance still right?} other {Are your balances still right?}}",
+      "checkOne": "{name}: {amount}, as of {date}",
+      "checkOneHidden": "{name}, as of {date}",
+      "checkMany": "{count, plural, one {# account, as of {date}} other {# accounts, the oldest as of {date}}}",
+      "checkYes": "Still right",
+      "checkChange": "Change",
+      "checkReview": "{count, plural, one {Check balance} other {Check balances}}",
+      "checkLater": "Skip",
+      "checkLaterHint": "Asks again in a month",
+      "checkSame": "Confirmed as of today",
+      "checkDelta": "{delta} since {date}",
+      "checkSheetTitle": "{count, plural, one {What is in the account today?} other {What is in your accounts today?}}",
+      "checkSheetHint": "Leave anything that is still right as it is",
+      "checkRowAsOf": "Last on {date}",
+      "checkSave": "{count, plural, one {Save balance} other {Save balances}}"
     }
   },
   "instrumentSetup": {
@@ -4495,7 +4559,7 @@
       "needsFeedBadge": "{count} unpriced",
       "reviewNeedsFeed": "Review in Holdings",
       "showUnpricedOnly": "Show only these",
-      "allocationLine": "{equities} Investments · {cash} {cashLabel} · {btc} Bitcoin BTC",
+      "allocationLine": "{equities} Investments · {cash} {cashLabel} · {btc} Bitcoin",
       "noFleetDataDetail": "No holdings data"
     },
     "charts": {
@@ -4654,7 +4718,7 @@
       "cashflowPaceClosedUnderPlan": "Under plan",
       "cashflowPaceClosedOnPlan": "On plan",
       "cashflowPaceClosedOverPlan": "Over plan",
-      "cashflowEmptyWithLast": "Nothing this month — switch period or view bookings",
+      "cashflowEmptyWithLast": "No bookings yet this month",
       "cashflowEmptyLast": "Nothing logged last month",
       "recentActivity": "Recent activity",
       "recentActivityAria": "Latest Actuals and logbook events",
@@ -4679,13 +4743,35 @@
       "cashflowSpendMultiple": "Spend ≈ {multiple}× income",
       "cashflowMtdAsOf": "to {date}",
       "cashflowPriorMtd": "{month} 1–{day}: {net}",
-      "cashflowSavingsOwn": "of which {amount} is in your own savings accounts"
+      "cashflowSavingsOwn": "of which {amount} is in your own savings accounts",
+      "change7dAria": "7-day change {pct}",
+      "change90dAria": "90-day change {pct}",
+      "change7dShort": "7 d",
+      "change90dShort": "90 d",
+      "changeWindowSwitchAria": "Return period {current}, click to switch between 7, 30, and 90 days",
+      "recentTradesFilterAria": "Filter recent activity: trades or all",
+      "recentTradesFilterTrades": "Trades"
     },
     "householdOverview": {
       "readyToAssign": "Ready to assign",
       "cashLinked": "{amount} cash linked",
       "fromFleetCash": "From Holdings → Cash",
       "connectCash": "Connect cash"
+    },
+    "preview": {
+      "heading": "What will show here",
+      "householdTitle": "No bookings yet",
+      "householdText": "Import a bank statement or log one expense. You'll see what came in, what went out and what is left.",
+      "month": "What is left of your income",
+      "accounts": "Every account with its balance",
+      "allocation": "How your money is spread",
+      "trades": "Buys, sells and dividends",
+      "categories": "What you spend it on",
+      "spending": "What you spend each day",
+      "monthEmpty": "Your first booking shows here what is left",
+      "bookings": "What came in and went out, newest first",
+      "cash": "Notes and coins in your pocket",
+      "example": "Example"
     }
   }
 }

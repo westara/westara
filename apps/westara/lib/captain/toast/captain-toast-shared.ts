@@ -108,11 +108,84 @@ export const CAPTAIN_TOAST_GAP_PX = 10;
 /** Desktop/mobile edge inset (px) for side offsets. */
 export const CAPTAIN_TOAST_OFFSET_PX = 16;
 
+export const CAPTAIN_TOAST_BANNER_HEIGHT_VAR = "--captain-toast-banner-height";
+export const CAPTAIN_TOAST_SHEET_TOP_VAR = "--captain-toast-sheet-top";
+
+/** Top offset clearing banners above the app header, the header and its safe area. */
+export const CAPTAIN_TOAST_TOP_OFFSET =
+  "calc(var(--captain-shell-header-height, 4rem) + var(--captain-toast-banner-height, 0px) + env(safe-area-inset-top, 0px) + var(--captain-ios-header-feather, 0px) + 0.75rem)";
+
+/** Phone: also clear the grab handle of an open sheet when the toast meets it. */
+export const CAPTAIN_TOAST_MOBILE_TOP_OFFSET = `max(${CAPTAIN_TOAST_TOP_OFFSET}, var(--captain-toast-sheet-top, 0px))`;
+
+/** Combined height of the banners rendered above the app header. */
+export function captainToastBannerHeight(root: ParentNode): number {
+  let height = 0;
+  for (const banner of root.querySelectorAll<HTMLElement>(
+    "[data-captain-toast-banner]",
+  )) {
+    height += banner.getBoundingClientRect().height;
+  }
+  return Math.ceil(height);
+}
+
 /**
- * Desktop bottom offset (px) for the toast stack: the page edge, as the Import
- * FAB it used to clear is gone. Mobile uses `--captain-mobile-nav-offset`.
+ * Position just below an open phone sheet's grab handle, or 0 when the default
+ * top position already clears every handle. Uses layout sizes so a sheet that
+ * is still sliding in does not move the toast down with it.
  */
-export const CAPTAIN_TOAST_DESKTOP_BOTTOM_OFFSET_PX = 24;
+export function captainToastSheetTop(
+  root: ParentNode,
+  bannerHeight: number,
+): number {
+  const header = root.querySelector<HTMLElement>("header.captain-bar");
+  let defaultTop: number;
+  if (header) {
+    const rect = header.getBoundingClientRect();
+    defaultTop = Math.max(rect.bottom, bannerHeight + rect.height) + 12;
+  } else {
+    defaultTop = bannerHeight + 64 + 12;
+  }
+  let stackHeight = 0;
+  for (const toast of root.querySelectorAll<HTMLElement>(
+    "[data-sonner-toaster].captain-toaster [data-sonner-toast]:not([data-removed='true'])",
+  )) {
+    stackHeight += toast.getBoundingClientRect().height + 10;
+  }
+  const defaultBottom = defaultTop + (stackHeight > 0 ? stackHeight - 10 : 80);
+
+  let result = 0;
+  for (const sheet of root.querySelectorAll<HTMLElement>(
+    "[data-slot='sheet-content']:not([data-ending-style])",
+  )) {
+    const handle = sheet.querySelector<HTMLElement>(
+      ":scope > .captain-sheet-grabber",
+    );
+    if (!handle) continue;
+    const handleRect = handle.getBoundingClientRect();
+    if (handleRect.height === 0) continue;
+    const rect = sheet.getBoundingClientRect();
+    const style = window.getComputedStyle(sheet);
+    let top = rect.top;
+    if (style.position === "fixed") {
+      if (sheet.dataset.side === "bottom" && style.bottom !== "auto") {
+        const bottom = Number.parseFloat(style.bottom);
+        if (Number.isFinite(bottom)) {
+          top =
+            document.documentElement.clientHeight - bottom - sheet.offsetHeight;
+        }
+      } else if (style.top !== "auto") {
+        const fixedTop = Number.parseFloat(style.top);
+        if (Number.isFinite(fixedTop)) top = fixedTop;
+      }
+    }
+    const handleBottom = top + (handleRect.bottom - rect.top);
+    if (handleBottom > defaultTop && top < defaultBottom) {
+      result = Math.max(result, Math.ceil(handleBottom + 8));
+    }
+  }
+  return result;
+}
 
 export type CaptainToastCloseKind =
   | "success"

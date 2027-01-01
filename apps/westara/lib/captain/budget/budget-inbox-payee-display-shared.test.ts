@@ -80,6 +80,17 @@ describe("budgetInboxPayeeDisplay", () => {
     expect(d.memo).toBe("PID 001234567");
   });
 
+  it("does not show a stripped legal form as a detail line", () => {
+    for (const [payee, title] of [
+      ["Musterkopf GmbH", "Musterkopf"],
+      ["Musterkopf GmbH & Co. KG", "Musterkopf"],
+      ["Musterkopf AG", "Musterkopf"],
+      ["Musterkopf e.K.", "Musterkopf"],
+    ] as const) {
+      expect(budgetInboxPayeeDisplay(payee)).toEqual({ title, memo: null });
+    }
+  });
+
   it("heals a Girocard slip stored as Empfänger with Kartenzahlung memo", () => {
     const d = budgetInboxPayeeDisplay(
       "REWE SAGT DANKE. 40000001/Musterweg\nKartenzahlung",
@@ -166,12 +177,12 @@ describe("budgetInboxPayeeDisplay", () => {
 
 describe("formatBudgetInboxDayMeta", () => {
   it("shows day and month", () => {
-    expect(formatBudgetInboxDayMeta("2026-10-23")).toBe("23.10.");
-    expect(formatBudgetInboxDayMeta("2026-08-03")).toBe("3.08.");
+    expect(formatBudgetInboxDayMeta("2026-10-23", "de-DE")).toBe("23.10.");
+    expect(formatBudgetInboxDayMeta("2026-08-03", "de-DE")).toBe("3.08.");
   });
 
   it("returns empty for a non-date", () => {
-    expect(formatBudgetInboxDayMeta("")).toBe("");
-    expect(formatBudgetInboxDayMeta("not-a-date")).toBe("");
+    expect(formatBudgetInboxDayMeta("", "de-DE")).toBe("");
+    expect(formatBudgetInboxDayMeta("not-a-date", "de-DE")).toBe("");
   });
 });

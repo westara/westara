@@ -1,7 +1,6 @@
-import Image from "next/image";
-
 import {
   ILLUSTRATION_GROUP,
+  ILLUSTRATION_ROOT_ID,
   type IllustrationName,
   illustrationSrc,
 } from "@/lib/captain/brand/illustration-shared";
@@ -14,32 +13,16 @@ const FRAME = {
   notify: "relative block size-12 max-w-full min-w-0 shrink-0 overflow-hidden",
 } as const;
 
-const PIXELS = {
-  empty: { width: 160, height: 120 },
-  learn: { width: 96, height: 96 },
-  notify: { width: 96, height: 96 },
-} as const;
-
-function ThemeSvg({
-  src,
-  shown,
-  width,
-  height,
-}: {
-  src: string;
-  shown: string;
-  width: number;
-  height: number;
-}) {
+/** Drawn with `use`, not `img`: only then do the palette's colours reach it. */
+function ThemeSvg({ src, shown }: { src: string; shown: string }) {
   return (
-    <Image
-      src={src}
-      alt=""
-      width={width}
-      height={height}
-      unoptimized
-      className={`${shown} absolute inset-0 block h-full w-full max-h-full max-w-full object-contain`}
-    />
+    <svg
+      className={`${shown} absolute inset-0 h-full w-full max-h-full max-w-full`}
+      focusable="false"
+      aria-hidden="true"
+    >
+      <use href={`${src}#${ILLUSTRATION_ROOT_ID}`} />
+    </svg>
   );
 }
 
@@ -55,7 +38,6 @@ export function Illustration({
   theme?: "light" | "dark";
 }) {
   const group = ILLUSTRATION_GROUP[name];
-  const pixels = PIXELS[group];
   return (
     <span
       className={cn(FRAME[group], className)}
@@ -64,25 +46,13 @@ export function Illustration({
       data-illustration-theme={theme ?? "auto"}
     >
       {theme ? (
-        <ThemeSvg
-          src={illustrationSrc(name, theme)}
-          shown="block"
-          width={pixels.width}
-          height={pixels.height}
-        />
+        <ThemeSvg src={illustrationSrc(name, theme)} shown="block" />
       ) : (
         <>
-          <ThemeSvg
-            src={illustrationSrc(name, "light")}
-            shown="dark:hidden"
-            width={pixels.width}
-            height={pixels.height}
-          />
+          <ThemeSvg src={illustrationSrc(name, "light")} shown="dark:hidden" />
           <ThemeSvg
             src={illustrationSrc(name, "dark")}
             shown="hidden dark:block"
-            width={pixels.width}
-            height={pixels.height}
           />
         </>
       )}

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  hasPendingInviteAccept,
   rememberInviteAccept,
   takeInviteAccept,
 } from "@/lib/household/household-invite-accept-client";
@@ -16,8 +17,11 @@ describe("invite accept mark", () => {
   });
 
   it("finishes one join, once", () => {
+    expect(hasPendingInviteAccept(TOKEN)).toBe(false);
     rememberInviteAccept(TOKEN);
+    expect(hasPendingInviteAccept(TOKEN)).toBe(true);
     expect(takeInviteAccept(TOKEN)).toBe(true);
+    expect(hasPendingInviteAccept(TOKEN)).toBe(false);
     expect(takeInviteAccept(TOKEN)).toBe(false);
   });
 

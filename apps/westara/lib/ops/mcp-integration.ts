@@ -22,7 +22,7 @@ import {
   mcpOauthTokens,
 } from "@/lib/db/mcp-schema";
 import { policyMcpConnectorEnabled } from "@/lib/ops/platform-policy";
-import { peekPlatformRuntimeSettings } from "@/lib/ops/platform-runtime-settings";
+import { getPlatformRuntimeSettings } from "@/lib/ops/platform-runtime-settings";
 
 /**
  * Ops report for the MCP connector.
@@ -106,6 +106,8 @@ export async function buildOpsMcpReport(): Promise<OpsMcpReport> {
   const now = Date.now();
   const since30d = new Date(now - 30 * DAY_MS);
   const since24h = new Date(now - DAY_MS);
+  const platformFlag = (await getPlatformRuntimeSettings()).flags
+    .mcpConnectorEnabled;
 
   return withOwnerDb(async (db) => {
     // The reads are independent.
@@ -183,8 +185,6 @@ export async function buildOpsMcpReport(): Promise<OpsMcpReport> {
         .orderBy(asc(mcpOauthClients.clientId)),
     ]);
 
-    const platformFlag =
-      peekPlatformRuntimeSettings()?.flags.mcpConnectorEnabled ?? null;
     const envEnabled = (() => {
       const raw = process.env.MCP_CONNECTOR_ENABLED?.trim().toLowerCase();
       return raw === "true" || raw === "1" || raw === "yes";

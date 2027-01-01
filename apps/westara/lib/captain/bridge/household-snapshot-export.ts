@@ -1,53 +1,63 @@
 /** Client-safe household snapshot PDF — family wealth briefing. */
 
 import {
-  buildBriefingKpiStrip,
+  formatSnapshotMomChip,
   formatSnapshotPeriodLabel,
   hasSnapshotYtdSignal,
   rankActivityForSnapshotPdf,
   rankHoldingsForSnapshotPdf,
   rankSpendCategoriesForSnapshotPdf,
-  shouldSnapshotUseDetailPage,
 } from "@/lib/captain/bridge/household-snapshot-briefing-shared";
 import {
   canSharePdfFile,
-  formatSnapshotAsOf,
-  formatSnapshotDate,
-  formatSnapshotEur,
-  formatSnapshotPctUnsigned,
+  formatSnapshotCashOnHandLabel,
   type HouseholdSnapshotExportInput,
   type HouseholdSnapshotPdfLabels,
   hasHouseholdSnapshotSignal,
   hasNonZeroMoney,
   hasPositiveMoney,
   householdSnapshotFilename,
-  pdfSafeText,
-  resolveHeroMetric,
   resolveSnapshotLayout,
 } from "@/lib/captain/bridge/household-snapshot-export-shared";
 import {
-  buildMonthPlanTableRows,
-  drawCashflowTrend,
-  drawHeroWithSpark,
-  drawMomChip,
-  drawMonthColumn,
-  drawWealthColumn,
-  metricRow,
-} from "@/lib/captain/bridge/household-snapshot-pdf-draw";
+  allocationBarHeight,
+  drawAllocationBar,
+  drawRankBars,
+  drawSignedColumns,
+  PDF_BAR_ROW,
+} from "@/lib/captain/reports/pdf/design/pdf-charts";
 import {
-  type JsPdfDoc,
-  REPORT_PDF_CONTENT_BOTTOM,
-  REPORT_PDF_MARGIN,
-  reportPdfAutoTable,
-  reportPdfBlobFromDoc,
-  reportPdfDrawFooters,
-  reportPdfDrawHeader,
-  reportPdfDrawKpiStrip,
-  reportPdfDrawSectionTitle,
-  reportPdfHairline,
-  reportPdfSetRgb,
-  reportPdfSetSansFont,
-} from "@/lib/captain/reports/pdf/report-pdf-chrome";
+  composeReportPdf,
+  drawChartBlock,
+  drawHero,
+  drawHighlights,
+  drawKpiStrip,
+  drawNote,
+  drawTable,
+  drawVerdict,
+  type PdfHeroInput,
+  type PdfKpi,
+  type PdfTableCell,
+  pdfToneOf,
+  type ReportPdfFrame,
+} from "@/lib/captain/reports/pdf/design/pdf-components";
+import {
+  fillPdfCopy,
+  loadReportPdfCopy,
+} from "@/lib/captain/reports/pdf/design/pdf-copy";
+import {
+  createPdfFormat,
+  pdfSavingsRatePct,
+  pdfShareOf,
+  pdfSharesTo100,
+  snapshotInsights,
+} from "@/lib/captain/reports/pdf/design/pdf-insights";
+import {
+  PDF_FILL_BTC,
+  PDF_FILL_XBT,
+  type PdfFill,
+  pdfSeriesFill,
+} from "@/lib/captain/reports/pdf/design/pdf-tokens";
 import {
   exportReportPdfBuild,
   reportPdfAttachDebugMeta,
@@ -56,11 +66,9 @@ import {
 import type { ReportPdfResult } from "@/lib/captain/reports/pdf/report-pdf-result-shared";
 import { reportPdfFail } from "@/lib/captain/reports/pdf/report-pdf-result-shared";
 import {
-  REPORT_PDF_MUTED,
   type ReportPdfBuild,
   type ReportPdfChromeLabels,
-  type ReportPdfKpiItem,
-  reportPdfFormatSignedEur,
+  reportPdfSafeText,
 } from "@/lib/captain/reports/pdf/report-pdf-shared";
 import { validateReportPdfLocale } from "@/lib/captain/reports/pdf/report-pdf-validate-shared";
 
@@ -81,17 +89,6 @@ export {
 export type HouseholdSnapshotPdfBuild = ReportPdfBuild;
 
 export type HouseholdSnapshotDelivery = "shared" | "downloaded";
-
-async function ensureSnapshotPdfRoom(
-  doc: JsPdfDoc,
-  y: number,
-  headerInput: Parameters<typeof reportPdfDrawHeader>[1],
-  minRemainMm: number,
-): Promise<number> {
-  if (y <= REPORT_PDF_CONTENT_BOTTOM - minRemainMm) return y;
-  doc.addPage();
-  return reportPdfDrawHeader(doc, headerInput);
-}
 
 function chromeLabelsFromSnapshot(
   labels: HouseholdSnapshotPdfLabels,
@@ -150,404 +147,369 @@ async function renderHouseholdSnapshotPdf(
   input: HouseholdSnapshotExportInput,
   labels: HouseholdSnapshotPdfLabels,
 ): Promise<ReportPdfBuild> {
-  const { jsPDF } = await import("jspdf");
-
-  const generatedAt = input.generatedAt ?? new Date();
-  const layout = resolveSnapshotLayout(input);
-  const locale = input.locale;
-  const hero = resolveHeroMetric(input, layout, labels);
-  const kpiStrip = buildBriefingKpiStrip(input, layout, labels);
+  const { locale } = input;
+  const fmt = createPdfFormat(locale, input.baseCurrency);
+  const copy = await loadReportPdfCopy(locale);
+  const view = resolveSnapshotLayout(input);
   const filename = householdSnapshotFilename(input, labels);
-  const detailPage = shouldSnapshotUseDetailPage(input, layout);
-  const holdings = rankHoldingsForSnapshotPdf(input.allocationHoldings);
+  const wealth = view.showWealth ? input.totalAum : null;
+  const showMonth = view.showHouseholdMonth;
+  const treasury = view.showTreasury ? input.treasury : null;
+  const ranked = rankHoldingsForSnapshotPdf(input.allocationHoldings);
+  // Cash is not a position; it has its own part in the split.
+  const holdings = ranked.filter((row) => row.kind !== "cash");
+  const spend = rankSpendCategoriesForSnapshotPdf(input.topSpendCategories);
   const activity = rankActivityForSnapshotPdf(input.recentActivity);
-  const topSpend = rankSpendCategoriesForSnapshotPdf(input.topSpendCategories);
-  const chromeLabels = chromeLabelsFromSnapshot(labels);
-  const periodLabel = formatSnapshotPeriodLabel(
-    input.year,
-    input.month,
-    locale,
-  );
-  const documentRef = filename.replace(/\.pdf$/i, "");
+  const holdingName = (row: (typeof holdings)[number]) => {
+    if (row.kind === "other") return labels.holdingsOther;
+    if (row.kind === "btc") return "Bitcoin BTC";
+    if (row.kind === "xbt") return "Bitcoin XBT";
+    const name = row.name?.trim();
+    return reportPdfSafeText(name ? `${row.symbol} · ${name}` : row.symbol);
+  };
+  const signedCell = (value: number): PdfTableCell => ({
+    text: fmt.signed(value),
+    tone: pdfToneOf(value),
+  });
 
-  const subtitleParts: string[] = [];
-  if (input.householdName?.trim()) {
-    subtitleParts.push(pdfSafeText(input.householdName.trim()));
-  }
-  if (input.personScopeLabel?.trim()) {
-    subtitleParts.push(pdfSafeText(input.personScopeLabel.trim()));
-  }
-  const marketAsOf = formatSnapshotAsOf(input.marketAsOf, locale, labels);
-  if (marketAsOf) subtitleParts.push(marketAsOf);
-
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const contentWidth = pageWidth - REPORT_PDF_MARGIN * 2;
-
-  const headerInput = {
+  const frame: ReportPdfFrame = {
     title: labels.documentTitle,
-    periodLabel,
-    captainName: null as string | null,
-    subtitleParts,
-    documentRef,
-    generatedAt,
+    periodLabel: formatSnapshotPeriodLabel(input.year, input.month, locale),
+    context: [input.householdName, input.personScopeLabel],
+    documentRef: filename.replace(/\.pdf$/i, ""),
+    generatedAt: input.generatedAt ?? new Date(),
+    asOf: input.marketAsOf
+      ? fillPdfCopy(copy.common.asOf, { date: fmt.day(input.marketAsOf) })
+      : null,
     locale,
-    labels: chromeLabels,
+    labels: chromeLabelsFromSnapshot(labels),
   };
 
-  let y = await reportPdfDrawHeader(doc, headerInput);
-  y = drawHeroWithSpark(doc, y, hero, input, layout, labels);
+  const cashLabel = formatSnapshotCashOnHandLabel(input.cashCurrencies, labels);
+  const cashKpi: PdfKpi | null =
+    view.heroKind !== "cash_on_hand" && hasPositiveMoney(input.cashOnHand)
+      ? { label: cashLabel, value: fmt.money(input.cashOnHand) }
+      : null;
+  const hero = (): PdfHeroInput => {
+    if (view.heroKind === "ready_to_assign") {
+      return {
+        label: labels.readyToAssign,
+        value: fmt.money(input.envelopeAvailable),
+      };
+    }
+    if (view.heroKind === "cash_on_hand") {
+      return { label: cashLabel, value: fmt.money(input.cashOnHand) };
+    }
+    const values = view.showTrend
+      ? (input.trend?.values ?? []).filter((v) => Number.isFinite(v) && v > 0)
+      : [];
+    const first = values[0];
+    const last = values.at(-1);
+    const trend = values.length >= 2 ? input.trend?.trendPct : null;
+    const day = hasNonZeroMoney(input.dayChange) ? input.dayChange : null;
+    const drivers = (input.dayDriverSymbols ?? [])
+      .map((symbol) => symbol.trim())
+      .filter(Boolean)
+      .slice(0, 3)
+      .join(", ");
+    return {
+      label: labels.familyWealth,
+      value: fmt.money(input.totalAum),
+      delta:
+        trend == null
+          ? null
+          : {
+              text: fmt.change(trend),
+              tone: pdfToneOf(trend),
+              basis: copy.common.last30Days,
+            },
+      note:
+        day == null
+          ? null
+          : `${labels.today}: ${fmt.signed(day)}${drivers ? ` · ${drivers}` : ""}`,
+      spark:
+        first != null && last != null && values.length >= 2
+          ? {
+              values,
+              title: labels.netWorthTrend,
+              start: fmt.money(first),
+              end: fmt.money(last),
+            }
+          : null,
+    };
+  };
 
-  if (kpiStrip.length > 0) {
-    y = reportPdfDrawKpiStrip(doc, y, kpiStrip as ReportPdfKpiItem[]);
-  }
+  return composeReportPdf(frame, filename, async (layout) => {
+    const [largest] = holdings.filter((row) => row.kind !== "other");
+    const [topSpend] = spend;
+    const insights = snapshotInsights(copy.snapshot, fmt, {
+      wealth,
+      trendPct: input.trend?.trendPct ?? null,
+      month: input.month,
+      netActual: showMonth ? input.netActual : null,
+      incomeActual: showMonth ? input.incomeActual : null,
+      expenseActual: showMonth ? input.expenseActual : null,
+      expensePlanned: showMonth ? input.expensePlanned : null,
+      largest:
+        wealth != null && largest
+          ? { name: holdingName(largest), pct: largest.pct }
+          : null,
+      topSpend:
+        showMonth && topSpend
+          ? {
+              category: reportPdfSafeText(topSpend.category),
+              amount: topSpend.actual,
+            }
+          : null,
+      cashPct: treasury?.cashPct ?? null,
+    });
+    drawVerdict(layout, insights.verdict);
+    drawHero(layout, hero());
 
-  const showWealthCol =
-    layout.showWealth &&
-    ((layout.showTreasury && input.treasury != null) ||
-      hasPositiveMoney(input.cashOnHand) ||
-      hasNonZeroMoney(input.envelopeAvailable));
-  const showMonthOnPage1 = layout.showHouseholdMonth && !detailPage;
-  const dual = showWealthCol && showMonthOnPage1;
-  const colGap = dual ? 8 : 0;
-  const colWidth = dual ? (contentWidth - colGap) / 2 : contentWidth;
-  const leftX = REPORT_PDF_MARGIN;
-  const rightX = dual
-    ? REPORT_PDF_MARGIN + colWidth + colGap
-    : REPORT_PDF_MARGIN;
-  let leftY = y;
-  let rightY = y;
-
-  if (showWealthCol) {
-    leftY = drawWealthColumn(
-      doc,
-      input,
-      layout,
-      labels,
-      leftX,
-      leftY,
-      colWidth,
-      { includeFootnotes: !detailPage },
-    );
-  }
-
-  if (showMonthOnPage1) {
-    rightY = drawMonthColumn(
-      doc,
-      input,
-      layout,
-      labels,
-      showWealthCol ? rightX : leftX,
-      rightY,
-      colWidth,
-    );
-  }
-
-  y = Math.max(leftY, rightY, y);
-
-  if (detailPage) {
-    doc.addPage();
-    y = await reportPdfDrawHeader(doc, headerInput);
-
-    if (holdings.length > 0) {
-      y = await ensureSnapshotPdfRoom(
-        doc,
-        y,
-        headerInput,
-        14 + holdings.length * 7,
-      );
-      y = reportPdfDrawSectionTitle(
-        doc,
-        labels.sectionHoldings,
-        REPORT_PDF_MARGIN,
-        y,
-      );
-      reportPdfHairline(
-        doc,
-        REPORT_PDF_MARGIN,
-        y,
-        REPORT_PDF_MARGIN + contentWidth,
-      );
-      y += 3;
-      const holdingBody = holdings.map((row) => {
-        const name =
-          row.kind === "other"
-            ? labels.holdingsOther
-            : pdfSafeText(
-                row.name?.trim() ? `${row.symbol} · ${row.name}` : row.symbol,
-              );
-        return [
-          name,
-          formatSnapshotEur(row.value, locale, false, input.baseCurrency),
-          formatSnapshotPctUnsigned(row.pct, locale),
-        ];
-      });
-      y = await reportPdfAutoTable(doc, {
-        startY: y,
-        pageBreak: "avoid",
-        head: [[labels.colHolding, labels.colValue, labels.colWeight]],
-        body: holdingBody,
-        columnStyles: {
-          0: { cellWidth: contentWidth * 0.5 },
-          1: {
-            halign: "right",
-            cellWidth: contentWidth * 0.28,
-            font: "courier",
-            fontStyle: "bold",
-          },
-          2: {
-            halign: "right",
-            cellWidth: contentWidth * 0.22,
-            font: "courier",
-          },
-        },
+    const kpis: Array<PdfKpi | null> = [];
+    const planDelta = (
+      actual: number | null,
+      planned: number | null,
+      higherIsGood: boolean,
+    ) => {
+      if (actual == null || planned == null || planned <= 0) return null;
+      const gap = actual - planned;
+      return {
+        text: fmt.signed(gap),
+        tone: pdfToneOf(higherIsGood ? gap : -gap),
+        basis: copy.common.vsPlan,
+      };
+    };
+    if (showMonth && input.incomeActual != null) {
+      kpis.push({
+        label: labels.income,
+        value: fmt.money(input.incomeActual),
+        delta: planDelta(input.incomeActual, input.incomePlanned, true),
       });
     }
+    if (showMonth && input.expenseActual != null) {
+      kpis.push({
+        label: labels.spent,
+        value: fmt.money(input.expenseActual),
+        delta: planDelta(input.expenseActual, input.expensePlanned, false),
+      });
+    }
+    if (view.showWealth && input.openPnl != null) {
+      kpis.push({
+        label: labels.unrealized,
+        value: fmt.signed(input.openPnl),
+        tone: pdfToneOf(input.openPnl),
+        delta:
+          input.openPnlPct == null
+            ? null
+            : {
+                text: fmt.change(input.openPnlPct),
+                tone: pdfToneOf(input.openPnlPct),
+                basis: copy.common.vsCost,
+              },
+      });
+    }
+    if (view.showWealth && input.realizedYtdPnl != null) {
+      kpis.push({
+        label: labels.realizedYtd,
+        value: fmt.signed(input.realizedYtdPnl),
+        tone: pdfToneOf(input.realizedYtdPnl),
+        delta:
+          input.realizedYtdPct == null
+            ? null
+            : {
+                text: fmt.change(input.realizedYtdPct),
+                tone: pdfToneOf(input.realizedYtdPct),
+                basis: copy.common.vsCost,
+              },
+      });
+    }
+    kpis.push(cashKpi);
+    drawKpiStrip(layout, kpis.filter((item) => item != null).slice(0, 4));
+    drawHighlights(layout, copy.common.highlights, insights.takeaways);
 
-    if (layout.showHouseholdMonth) {
-      const monthRows = buildMonthPlanTableRows(input, labels);
-      if (monthRows.length > 0) {
-        y = await ensureSnapshotPdfRoom(
-          doc,
-          y,
-          headerInput,
-          14 + monthRows.length * 7,
-        );
-        y = reportPdfDrawSectionTitle(
-          doc,
-          labels.sectionMonth,
-          REPORT_PDF_MARGIN,
-          y,
-        );
-        reportPdfHairline(
-          doc,
-          REPORT_PDF_MARGIN,
-          y,
-          REPORT_PDF_MARGIN + contentWidth,
-        );
-        y += 3;
-        y = await reportPdfAutoTable(doc, {
-          startY: y,
-          pageBreak: "avoid",
-          head: [["", labels.actual, labels.planned, labels.colOfPlan]],
-          body: monthRows,
-          columnStyles: {
-            0: { cellWidth: contentWidth * 0.28 },
-            1: {
-              halign: "right",
-              cellWidth: contentWidth * 0.24,
-              font: "courier",
-              fontStyle: "bold",
-            },
-            2: {
-              halign: "right",
-              cellWidth: contentWidth * 0.24,
-              font: "courier",
-            },
-            3: {
-              halign: "right",
-              cellWidth: contentWidth * 0.24,
-              font: "courier",
-            },
-          },
-        });
-      }
-
-      const showSpendTable = topSpend.length > 1;
-      if (
-        !showSpendTable &&
-        input.topExpenseCategory?.trim() &&
-        hasPositiveMoney(input.topExpenseActual)
-      ) {
-        y = metricRow(
-          doc,
-          REPORT_PDF_MARGIN,
-          contentWidth,
-          y,
-          labels.topCategory,
-          formatSnapshotEur(
-            input.topExpenseActual,
-            locale,
-            false,
-            input.baseCurrency,
+    if (treasury) {
+      const parts: Array<{ label: string; value: number; fill: PdfFill }> = [
+        {
+          label: labels.equities,
+          value: treasury.equitiesValue,
+          fill: pdfSeriesFill(0),
+        },
+        { label: "Bitcoin BTC", value: treasury.btcValue, fill: PDF_FILL_BTC },
+        {
+          label: "Bitcoin XBT",
+          value: treasury.xbtValue ?? 0,
+          fill: PDF_FILL_XBT,
+        },
+        {
+          label: labels.cash,
+          value: treasury.cashValue,
+          fill: pdfSeriesFill(1),
+        },
+      ].filter((part) => part.value > 0);
+      const shares = pdfSharesTo100(parts.map((part) => part.value));
+      drawChartBlock(
+        layout,
+        labels.allocation,
+        allocationBarHeight(parts.length),
+        (area) =>
+          drawAllocationBar(
+            layout.doc,
+            area,
+            parts.map((part, index) => ({
+              ...part,
+              valueLabel: fmt.money(part.value),
+              shareLabel: fmt.share(shares[index]),
+            })),
           ),
-          pdfSafeText(input.topExpenseCategory.trim()),
-        );
-      }
-      y = drawMomChip(doc, input, labels, REPORT_PDF_MARGIN, y, contentWidth);
-      if (hasNonZeroMoney(input.contractsCommittedMonthly)) {
-        y = metricRow(
-          doc,
-          REPORT_PDF_MARGIN,
-          contentWidth,
-          y,
-          labels.committed,
-          formatSnapshotEur(
-            input.contractsCommittedMonthly,
-            locale,
-            false,
-            input.baseCurrency,
-          ),
-        );
-      }
+      );
+    }
 
-      if (showSpendTable) {
-        y = await ensureSnapshotPdfRoom(
-          doc,
-          y,
-          headerInput,
-          14 + topSpend.length * 7,
-        );
-        y = reportPdfDrawSectionTitle(
-          doc,
-          labels.topCategory,
-          REPORT_PDF_MARGIN,
-          y,
-        );
-        reportPdfHairline(
-          doc,
-          REPORT_PDF_MARGIN,
-          y,
-          REPORT_PDF_MARGIN + contentWidth,
-        );
-        y += 3;
-        y = await reportPdfAutoTable(doc, {
-          startY: y,
-          pageBreak: "avoid",
-          head: [[labels.colCategory, labels.colAmount]],
-          body: topSpend.map((row) => [
-            pdfSafeText(row.category),
-            formatSnapshotEur(row.actual, locale, false, input.baseCurrency),
+    const months = showMonth ? (input.cashflowTrend ?? []) : [];
+    if (months.length >= 2) {
+      drawChartBlock(layout, labels.cashflowTrend, 42, (area) =>
+        drawSignedColumns(layout.doc, area, {
+          categories: months.map((row) => reportPdfSafeText(row.label)),
+          values: months.map((row) => row.netActual),
+          axisFormat: fmt.axis,
+          valueFormat: (value) => fmt.signed(value),
+        }),
+      );
+    }
+
+    if (showMonth) {
+      const rows = [
+        [labels.income, input.incomeActual, input.incomePlanned],
+        [labels.spent, input.expenseActual, input.expensePlanned],
+      ] as const;
+      const mom = formatSnapshotMomChip(input, labels);
+      await drawTable(layout, {
+        title: labels.sectionMonth,
+        columns: [
+          { title: "", kind: "text" },
+          { title: labels.actual, kind: "number" },
+          { title: labels.planned, kind: "number" },
+          { title: labels.colOfPlan, kind: "number" },
+        ],
+        rows: rows
+          .filter(([, actual, planned]) => actual != null || planned != null)
+          .map(([label, actual, planned]) => [
+            label,
+            fmt.money(actual),
+            fmt.money(planned),
+            actual != null && planned != null
+              ? fmt.share(pdfShareOf(actual, planned))
+              : fmt.share(null),
           ]),
-          columnStyles: {
-            0: { cellWidth: contentWidth * 0.68 },
-            1: {
-              halign: "right",
-              cellWidth: contentWidth * 0.32,
-              font: "courier",
-              fontStyle: "bold",
-            },
-          },
-        });
-      }
-
-      const activityNeed = activity.length > 0 ? 14 + activity.length * 7 : 0;
-      const cashflowNeed = (input.cashflowTrend?.length ?? 0) >= 2 ? 32 : 0;
-      const remaining = REPORT_PDF_CONTENT_BOTTOM - y;
-      const drawCashflow =
-        cashflowNeed > 0 &&
-        (activityNeed === 0 || remaining >= cashflowNeed + activityNeed + 8);
-      if (drawCashflow) {
-        y = drawCashflowTrend(doc, input, labels, y);
-      }
-
-      if (hasSnapshotYtdSignal(input.cashflowYtd)) {
-        y = await ensureSnapshotPdfRoom(doc, y, headerInput, 30);
-        const ytd = input.cashflowYtd;
-        y = reportPdfDrawSectionTitle(doc, labels.ytd, REPORT_PDF_MARGIN, y);
-        reportPdfHairline(
-          doc,
-          REPORT_PDF_MARGIN,
-          y,
-          REPORT_PDF_MARGIN + contentWidth,
-        );
-        y += 4;
-        y = reportPdfDrawKpiStrip(doc, y, [
-          {
-            label: labels.income,
-            value: formatSnapshotEur(
-              ytd.incomeActual,
-              locale,
-              false,
-              input.baseCurrency,
-            ),
-          },
-          {
-            label: labels.spent,
-            value: formatSnapshotEur(
-              ytd.expenseActual,
-              locale,
-              false,
-              input.baseCurrency,
-            ),
-          },
-          {
-            label: labels.net,
-            value: reportPdfFormatSignedEur(
-              ytd.netActual,
-              locale,
-              false,
-              input.baseCurrency,
-            ),
-            signed: ytd.netActual,
-          },
-        ]);
-      }
-    }
-
-    if (activity.length > 0) {
-      y = await ensureSnapshotPdfRoom(
-        doc,
-        y,
-        headerInput,
-        14 + activity.length * 7,
-      );
-      y = reportPdfDrawSectionTitle(
-        doc,
-        labels.sectionActivity,
-        REPORT_PDF_MARGIN,
-        y,
-      );
-      reportPdfHairline(
-        doc,
-        REPORT_PDF_MARGIN,
-        y,
-        REPORT_PDF_MARGIN + contentWidth,
-      );
-      y += 3;
-      const activityBody = activity.map((row) => [
-        formatSnapshotDate(row.date, locale) ?? row.date,
-        pdfSafeText(row.title),
-        reportPdfFormatSignedEur(row.amount, locale, false, input.baseCurrency),
-      ]);
-      y = await reportPdfAutoTable(doc, {
-        startY: y,
-        pageBreak: "avoid",
-        head: [[labels.colDate, labels.colActivity, labels.colAmount]],
-        body: activityBody,
-        columnStyles: {
-          0: { cellWidth: contentWidth * 0.22 },
-          1: { cellWidth: contentWidth * 0.5 },
-          2: {
-            halign: "right",
-            cellWidth: contentWidth * 0.28,
-            font: "courier",
-            fontStyle: "bold",
-          },
-        },
+        totals:
+          input.netActual == null
+            ? null
+            : [labels.net, signedCell(input.netActual), "", ""],
+        note: [
+          mom,
+          hasNonZeroMoney(input.contractsCommittedMonthly)
+            ? `${labels.committed}: ${fmt.money(input.contractsCommittedMonthly)}`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
       });
     }
 
-    const footnotes =
-      input.illiquidFootnotes?.filter((line) => line.trim()) ?? [];
-    if (footnotes.length > 0) {
-      y = await ensureSnapshotPdfRoom(doc, y, headerInput, 16);
-      reportPdfSetSansFont(doc, "normal");
-      doc.setFontSize(7);
-      reportPdfSetRgb(doc, "text", REPORT_PDF_MUTED);
-      for (const line of footnotes.slice(0, 8)) {
-        const wrapped = doc.splitTextToSize(
-          pdfSafeText(line),
-          contentWidth,
-        ) as string[];
-        doc.text(wrapped.slice(0, 2), REPORT_PDF_MARGIN, y);
-        y += Math.min(wrapped.length, 2) * 3.2;
-      }
+    if (spend.length > 0 && showMonth) {
+      drawChartBlock(
+        layout,
+        labels.topCategory,
+        spend.length * PDF_BAR_ROW,
+        (area) =>
+          drawRankBars(
+            layout.doc,
+            area,
+            spend.map((row) => ({
+              label: reportPdfSafeText(row.category),
+              value: row.actual,
+              valueLabel: fmt.money(row.actual),
+              shareLabel:
+                input.expenseActual != null
+                  ? fmt.share(pdfShareOf(row.actual, input.expenseActual))
+                  : undefined,
+            })),
+            pdfSeriesFill(0),
+          ),
+      );
     }
-  }
 
-  reportPdfDrawFooters(doc, chromeLabels);
-  return reportPdfBlobFromDoc(doc, filename);
+    if (view.showWealth) {
+      await drawTable(layout, {
+        title: labels.sectionHoldings,
+        columns: [
+          { title: labels.colHolding, kind: "text" },
+          { title: labels.colValue, kind: "number" },
+          { title: labels.colWeight, kind: "number" },
+        ],
+        rows: holdings.map((row) => [
+          holdingName(row),
+          fmt.money(row.value),
+          fmt.share(row.pct),
+        ]),
+        totals: [
+          copy.common.total,
+          fmt.money(holdings.reduce((sum, row) => sum + row.value, 0)),
+          fmt.share(holdings.reduce((sum, row) => sum + row.pct, 0)),
+        ],
+      });
+    }
+
+    if (showMonth && hasSnapshotYtdSignal(input.cashflowYtd)) {
+      const ytd = input.cashflowYtd;
+      const rate = pdfSavingsRatePct(ytd.incomeActual, ytd.expenseActual);
+      const ofPlan =
+        ytd.expensePlanned > 0
+          ? fillPdfCopy(labels.ofPlanTemplate, {
+              pct: fmt.share(pdfShareOf(ytd.expenseActual, ytd.expensePlanned)),
+            })
+          : "";
+      await drawTable(layout, {
+        title: labels.ytd,
+        columns: [
+          { title: "", kind: "text" },
+          { title: labels.colAmount, kind: "number" },
+          { title: "", kind: "number" },
+        ],
+        rows: [
+          [labels.income, fmt.money(ytd.incomeActual), ""],
+          [labels.spent, fmt.money(ytd.expenseActual), ofPlan],
+        ],
+        totals: [
+          labels.net,
+          signedCell(ytd.netActual),
+          rate == null ? "" : `${fmt.share(rate)} ${copy.common.ofIncome}`,
+        ],
+      });
+    }
+
+    await drawTable(layout, {
+      title: labels.sectionActivity,
+      columns: [
+        { title: labels.colDate, kind: "text", narrow: true },
+        { title: labels.colActivity, kind: "text" },
+        { title: labels.colAmount, kind: "number" },
+      ],
+      rows: activity.map((row) => [
+        fmt.day(row.date),
+        reportPdfSafeText(row.title),
+        signedCell(row.amount),
+      ]),
+      totals: [
+        copy.common.total,
+        "",
+        signedCell(activity.reduce((sum, row) => sum + row.amount, 0)),
+      ],
+    });
+    for (const line of (input.illiquidFootnotes ?? []).slice(0, 8)) {
+      drawNote(layout, line);
+    }
+  });
 }
 
 /** Download the household snapshot PDF (Bridge primary action). */

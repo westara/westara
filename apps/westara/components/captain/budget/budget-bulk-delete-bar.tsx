@@ -35,6 +35,10 @@ export type BudgetBulkDeleteBarProps = {
   onMove?: () => void;
   /** More bookings are selected than one move may take. */
   moveTooMany?: boolean;
+  /** "Set category", first because it is the most common reason to select. */
+  categorySlot?: ReactNode;
+  /** Why the category can't be set for this selection. */
+  categoryNote?: string | null;
   onDone: () => void;
 };
 
@@ -61,6 +65,8 @@ export function BudgetBulkDeleteBar({
   onDelete,
   onMove,
   moveTooMany = false,
+  categorySlot = null,
+  categoryNote = null,
   onDone,
 }: BudgetBulkDeleteBarProps) {
   const offerSelectAll =
@@ -75,7 +81,7 @@ export function BudgetBulkDeleteBar({
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p
-          className="min-w-0 flex-1 captain-type-meta font-mono tabular-nums text-muted-foreground"
+          className="min-w-60 flex-1 captain-type-meta font-mono tabular-nums text-muted-foreground"
           aria-live="polite"
           aria-atomic="true"
           data-testid="budget-bulk-count"
@@ -89,17 +95,16 @@ export function BudgetBulkDeleteBar({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
             disabled={selectedCount === 0}
             onClick={onClear}
           >
             {t("clearSelection")}
           </Button>
+          {categorySlot}
           {onMove ? (
             <Button
               type="button"
               variant="outline"
-              size="sm"
               className="gap-1.5"
               disabled={selectedCount === 0 || loadingAll || moveTooMany}
               aria-describedby={
@@ -115,7 +120,6 @@ export function BudgetBulkDeleteBar({
           <Button
             type="button"
             variant="outline"
-            size="sm"
             className="captain-button-destructive gap-1.5"
             disabled={selectedCount === 0 || loadingAll}
             onClick={onDelete}
@@ -124,7 +128,7 @@ export function BudgetBulkDeleteBar({
             <Trash2 className="size-3.5" aria-hidden />
             {t("deleteSelected")}
           </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={onDone}>
+          <Button type="button" variant="ghost" onClick={onDone}>
             {t("done")}
           </Button>
         </div>
@@ -133,6 +137,16 @@ export function BudgetBulkDeleteBar({
       <p className="captain-type-meta text-muted-foreground/75">
         {t("rangeHint")}
       </p>
+
+      {categoryNote ? (
+        <p
+          className="captain-type-meta text-muted-foreground"
+          role="status"
+          data-testid="budget-bulk-category-note"
+        >
+          {categoryNote}
+        </p>
+      ) : null}
 
       {onMove && moveTooMany ? (
         <p

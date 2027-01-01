@@ -1,6 +1,7 @@
 "use client";
 
 import { Info } from "lucide-react";
+import type { ReactNode } from "react";
 
 import {
   Popover,
@@ -29,6 +30,8 @@ export type CaptainHelpInfotipProps = {
    * Does not call preventDefault — Base UI still needs the click to open.
    */
   stopPropagation?: boolean;
+  /** One quiet action under the help text. */
+  footer?: ReactNode;
 };
 
 /**
@@ -44,6 +47,7 @@ export function CaptainHelpInfotip({
   side = "top",
   align = "start",
   stopPropagation = false,
+  footer = null,
 }: CaptainHelpInfotipProps) {
   const canHover = useCanHover();
 
@@ -75,6 +79,7 @@ export function CaptainHelpInfotip({
         className={cn(DEFAULT_PANEL, contentClassName)}
       >
         {help}
+        {footer ? <div className="mt-1.5">{footer}</div> : null}
       </PopoverContent>
     </Popover>
   );

@@ -100,6 +100,10 @@ export type BudgetImportSourceDisplay = {
    * One calm mobile meta line: "Bank · Giro" or single part.
    */
   mobileLine: string | null;
+  /** Desktop, line 1: the product ("Kreditkartenkonto") or the whole name. */
+  primary: string | null;
+  /** Desktop, line 2: holder initials, last four, own run label. */
+  secondary: string | null;
 };
 
 export function resolveBudgetImportSourceKind(
@@ -150,6 +154,46 @@ export function resolveBudgetImportAccountName(
   return trimOrNull(name ?? null);
 }
 
+function nameWords(value: string): string[] {
+  return value.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+}
+
+/**
+ * An import without a typed label is stored under the account's own name.
+ * A note whose words are all in the account name says nothing new.
+ */
+export function importNoteRepeatsAccount(
+  note: string | null,
+  accountName: string | null,
+): boolean {
+  if (!note || !accountName) return false;
+  const words = nameWords(note);
+  const known = new Set(nameWords(accountName));
+  return words.length > 0 && words.every((word) => known.has(word));
+}
+
+/**
+ * "MM · Kreditkartenkonto · 1234" and "Kontokorrent · MB 0042" carry the
+ * product, the holder and the last four in one line. Split them so the product
+ * can be read first. Any other name stays whole.
+ */
+export function splitAccountNameLines(name: string): {
+  primary: string;
+  secondary: string | null;
+} {
+  const words = name.split(/\s*·\s*/).filter(Boolean);
+  const tail = /^(?:(\p{Lu}{2})\s+)?(\d{4})$/u.exec(words.at(-1) ?? "");
+  if (words.length < 2 || !tail) return { primary: name, secondary: null };
+  const rest = words.slice(0, -1);
+  const lead = /^\p{Lu}{2}$/u.test(rest[0] ?? "") ? rest[0] : undefined;
+  const product = lead && rest.length > 1 ? rest.slice(1) : rest;
+  const holder = tail[1] ?? (product === rest ? undefined : lead);
+  return {
+    primary: product.join(" · "),
+    secondary: [holder, `•• ${tail[2]}`].filter(Boolean).join(" · "),
+  };
+}
+
 /**
  * Build Account-column lines for Actuals desktop/mobile.
  * Account first (where), note second (which run). Never invent placeholders.
@@ -171,8 +215,12 @@ export function buildBudgetImportSourceDisplay(
     rawNote != null &&
     owner != null &&
     rawNote.localeCompare(owner, undefined, { sensitivity: "base" }) === 0;
+  const noteIsAccount = importNoteRepeatsAccount(rawNote, accountName);
   const importNote =
-    rawNote && !isBudgetImportRunStamp(rawNote) && !noteIsOwner
+    rawNote &&
+    !isBudgetImportRunStamp(rawNote) &&
+    !noteIsOwner &&
+    !noteIsAccount
       ? rawNote
       : null;
   const empty = kind == null && accountName == null && importNote == null;
@@ -185,15 +233,19 @@ export function buildBudgetImportSourceDisplay(
       empty: true,
       title: null,
       mobileLine: null,
+      primary: null,
+      secondary: null,
     };
   }
 
   const visibleParts = [accountName, importNote].filter(
     (part): part is string => Boolean(part),
   );
-  const titleParts = [accountName, rawNote].filter((part): part is string =>
-    Boolean(part),
+  const titleParts = [accountName, noteIsAccount ? null : rawNote].filter(
+    (part): part is string => Boolean(part),
   );
+
+  const nameLines = accountName ? splitAccountNameLines(accountName) : null;
 
   return {
     kind,
@@ -202,6 +254,10 @@ export function buildBudgetImportSourceDisplay(
     empty: false,
     title: titleParts.length > 0 ? titleParts.join(" · ") : null,
     mobileLine: visibleParts.length > 0 ? visibleParts.join(" · ") : null,
+    primary: nameLines?.primary ?? importNote,
+    secondary: nameLines
+      ? [nameLines.secondary, importNote].filter(Boolean).join(" · ") || null
+      : null,
   };
 }
 

@@ -98,6 +98,8 @@ const SNIPPET_FILES = [
   (locale: string) => `tradingview-${locale}.json`,
   /** Rechner (account menu → Calculators): tab rail and FIRE copy. */
   (locale: string) => `calculators-${locale}.json`,
+  /** Calm first screens (Ops switch): questions, sample, dashboard card. */
+  (locale: string) => `calm-onboarding-${locale}.json`,
 ] as const;
 /** Reports (incl. reports.benchmarks) + onboarding handoff live only in messages/*.json — not in this list. */
 

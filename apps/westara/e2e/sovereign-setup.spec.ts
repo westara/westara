@@ -56,6 +56,6 @@ test.describe("@sovereign setup", () => {
 
     await page.goto("/setup");
     await page.waitForURL("**/login");
-    await expect(page.locator("#signin-email")).toBeVisible();
+    await expect(page.locator("#magic-email")).toBeVisible();
   });
 });

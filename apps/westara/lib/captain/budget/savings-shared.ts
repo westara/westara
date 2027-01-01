@@ -136,6 +136,41 @@ export function savingsPotNameMatch(account: {
   return SAVINGS_NAME_PARTS.some((part) => name.includes(part));
 }
 
+/** Every app language, plus the usual other names for the same account. */
+const CURRENT_ACCOUNT_NAME_PARTS = [
+  "giro",
+  "gehaltskonto",
+  "lohnkonto",
+  "kontokorrent",
+  "checking",
+  "current account",
+  "lønkonto",
+  "τρεχούμενος",
+  "cuenta corriente",
+  "compte courant",
+  "conto corrente",
+  "betaalrekening",
+  "rachunek bieżący",
+  "conta à ordem",
+  "conta corrente",
+  "текущий счёт",
+  "текущий счет",
+] as const;
+
+/** Named like a current account ("ING Girokonto"). A savings name wins. */
+export function currentAccountNameMatch(account: {
+  name?: string | null;
+}): boolean {
+  const name = (account.name ?? "")
+    .normalize("NFC")
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+  return (
+    !savingsPotNameMatch({ name }) &&
+    CURRENT_ACCOUNT_NAME_PARTS.some((part) => name.includes(part))
+  );
+}
+
 /** Guess only. A stored true or false is applied by resolveSavingsAccount. */
 export function guessSavingsAccount(account: {
   accountType?: string | null;
@@ -162,6 +197,28 @@ export function resolveSavingsAccount(account: {
   if (account.savingsAccount === true) return true;
   if (account.savingsAccount === false) return false;
   return guessSavingsAccount(account);
+}
+
+/**
+ * The Sparkonto switch in the account form. A new cash account starts ticked,
+ * one named like a current account does not (2026-12-28). The captain can
+ * change it before saving. Portemonnaie is cash in hand and has no switch. A
+ * stored account keeps the guess.
+ */
+export function formSavingsAccount(
+  account: Parameters<typeof resolveSavingsAccount>[0] & {
+    asPortemonnaie?: boolean;
+  },
+  mode: "create" | "edit",
+): boolean {
+  if (
+    mode === "create" &&
+    account.savingsAccount == null &&
+    account.accountType === "bank_cash"
+  ) {
+    return account.asPortemonnaie !== true && !currentAccountNameMatch(account);
+  }
+  return resolveSavingsAccount(account);
 }
 
 export function savingsPeriodWindow(

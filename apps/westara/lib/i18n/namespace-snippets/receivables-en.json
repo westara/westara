@@ -70,7 +70,7 @@
       "currency": "Currency",
       "editTitle": "Receivable",
       "addTitle": "Money lent",
-      "deleteConfirm": "Remove this receivable?",
+      "deleteConfirm": "Delete this receivable?",
       "menu": "More actions",
       "timeline": "Payments",
       "eventPayout": "Paid out",

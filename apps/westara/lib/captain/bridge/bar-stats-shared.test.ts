@@ -94,4 +94,36 @@ describe("formatBarTreasuryStats", () => {
       "50.0% Investments · 10.0% cash · 40.0% Bitcoin",
     );
   });
+
+  it("names Bitcoin XBT only when the book holds no Bitcoin BTC", () => {
+    const treasury = {
+      totalAum: 100_000,
+      cashValue: 10_000,
+      btcValue: 0,
+      xbtValue: 40_000,
+      equitiesValue: 50_000,
+      debtValue: 0,
+      cashPct: 10,
+      btcPct: 0,
+      xbtPct: 40,
+      equitiesPct: 50,
+      cashCurrencies: ["EUR"],
+      cashAsOfDate: null,
+    };
+    expect(formatBarTreasuryStats(treasury, "en-US").allocationLabel).toBe(
+      "50.0% Investments · 10.0% EUR · 40.0% Bitcoin XBT",
+    );
+    expect(
+      formatBarTreasuryStats(
+        {
+          ...treasury,
+          btcValue: 30_000,
+          xbtValue: 10_000,
+          btcPct: 30,
+          xbtPct: 10,
+        },
+        "en-US",
+      ).allocationLabel,
+    ).toBe("50.0% Investments · 10.0% EUR · 40.0% Bitcoin");
+  });
 });

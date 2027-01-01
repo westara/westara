@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 
-import { getInvitePreviewByToken } from "@/lib/household/invites";
+import { getApiUserId } from "@/lib/auth/session";
+import {
+  getInvitePreviewByToken,
+  isInviteAlreadyAcceptedByUser,
+} from "@/lib/household/invites";
 
 export async function GET(request: Request) {
   const token = new URL(request.url).searchParams.get("token")?.trim();
@@ -10,6 +14,10 @@ export async function GET(request: Request) {
 
   const preview = await getInvitePreviewByToken(token);
   if (!preview) {
+    const userId = await getApiUserId();
+    if (userId && (await isInviteAlreadyAcceptedByUser(token, userId))) {
+      return NextResponse.json({ ok: true, alreadyAccepted: true });
+    }
     return NextResponse.json({ error: "Invite not found." }, { status: 404 });
   }
 

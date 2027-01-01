@@ -4,10 +4,10 @@
  */
 
 import { withCaptainPwaSourcePath } from "@/lib/captain/core/pwa-display-shared";
-import { CAPTAIN_THEME_COLOR_DARK } from "@/lib/captain/theme/theme-color-shared";
+import { CAPTAIN_THEME_COLORS } from "@/lib/captain/theme/theme-color-shared";
 
 /** Status bar / PWA chrome — matches dark app room (#10100e), not marketing navy or gold. */
-export const CAPTAIN_PWA_CHROME_COLOR = CAPTAIN_THEME_COLOR_DARK;
+export const CAPTAIN_PWA_CHROME_COLOR = CAPTAIN_THEME_COLORS.espresso.dark;
 
 /** Same `?source=pwa` helper as signed-out PWA routing. */
 export const withPwaSourcePath = withCaptainPwaSourcePath;

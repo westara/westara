@@ -1,5 +1,6 @@
 "use client";
 
+import { Laptop, Smartphone } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { CaptainConfirmDialog } from "@/components/captain/captain-confirm-dialog";
@@ -7,6 +8,11 @@ import {
   ProfileSettingsGroup,
   ProfileSettingsRow,
 } from "@/components/captain/profile-section-card";
+import {
+  SecurityAction,
+  SecurityActionRow,
+  SecurityRow,
+} from "@/components/captain/settings/security-row";
 import { CaptainStatusPill } from "@/components/captain/status-pill";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { useProfileCopy } from "@/hooks/use-profile-copy";
@@ -37,6 +43,9 @@ function formatWhen(iso: string, locale: string): string {
     timeStyle: "short",
   });
 }
+
+/** The label is "browser · system". iPhone and iPad both say iOS. */
+const HANDHELD = /\b(iOS|Android)\b/;
 
 export function ActiveSessionsSettings() {
   const copy = useProfileCopy().sessions;
@@ -163,45 +172,51 @@ export function ActiveSessionsSettings() {
               }),
             ].join(" · ");
             return (
-              <ProfileSettingsRow
+              <SecurityRow
                 key={session.id}
-                label={session.deviceLabel}
-                description={description}
-                layout="stackOnMobile"
-                align="start"
-              >
-                {session.current ? (
-                  <CaptainStatusPill
-                    tone="ok"
-                    label={copy.thisDevice}
-                    compact
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    className="profile-settings-link captain-touch captain-focus-ring captain-type-meta rounded-sm font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-foreground hover:underline"
-                    onClick={() => setRevokeId(session.id)}
-                  >
-                    {copy.revoke}
-                  </button>
-                )}
-              </ProfileSettingsRow>
+                icon={
+                  HANDHELD.test(session.deviceLabel) ? (
+                    <Smartphone />
+                  ) : (
+                    <Laptop />
+                  )
+                }
+                title={session.deviceLabel}
+                badge={
+                  session.current ? (
+                    <CaptainStatusPill
+                      tone="ok"
+                      label={copy.thisDevice}
+                      compact
+                    />
+                  ) : null
+                }
+                detail={description}
+                long
+                action={
+                  session.current ? null : (
+                    <SecurityAction
+                      aria-label={`${copy.revoke}: ${session.deviceLabel}`}
+                      onClick={() => setRevokeId(session.id)}
+                    >
+                      {copy.revoke}
+                    </SecurityAction>
+                  )
+                }
+              />
             );
           })
         : null}
       {!loading && !loadFailed ? (
-        <ProfileSettingsRow
-          label={copy.revokeOthersLabel}
-          layout="stackOnMobile"
-        >
-          <button
-            type="button"
-            className="profile-settings-link captain-touch captain-focus-ring captain-type-meta rounded-sm font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-foreground hover:underline"
+        <SecurityActionRow>
+          <SecurityAction
+            // Longer than a phone is wide in some languages.
+            className="h-auto min-h-11 max-w-full py-1.5 whitespace-normal sm:h-auto sm:min-h-9"
             onClick={() => setOthersOpen(true)}
           >
             {copy.revokeOthers}
-          </button>
-        </ProfileSettingsRow>
+          </SecurityAction>
+        </SecurityActionRow>
       ) : null}
 
       <CaptainConfirmDialog

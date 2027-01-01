@@ -210,7 +210,7 @@ export const MARKETING_LANDING = {
     ],
     helpLink: "How we protect your data",
     footnote:
-      "Not financial advice. AI only if you turn it on. Self-host from source: technical setup today. A ready-to-run Docker image and the Start9 package are in progress.",
+      "Not financial advice. AI only if you turn it on. Self-host from source: technical setup today. The ready-to-run Docker image is available.",
   },
   /**
    * Legacy structural parity — homepage folds steps into paths (id=how-it-works).

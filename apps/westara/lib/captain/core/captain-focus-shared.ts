@@ -15,18 +15,15 @@ export type CaptainFocus = (typeof CAPTAIN_FOCUS_VALUES)[number];
 
 export const DEFAULT_CAPTAIN_FOCUS: CaptainFocus = "unified";
 
-/** Investment views hidden in household focus — Accounts stays (cash/bank hub). */
-const COMMAND_INVESTMENT_HREFS = new Set([
-  "/radar",
-  "/fleet",
-  "/log",
-  "/reports",
-]);
+/**
+ * Wealth views hidden in household focus: the Vermögen dashboard and the
+ * Anlagen group. Accounts stays (cash/bank hub). Sachwerte (when on) and
+ * Berichte stay too and move to the household group.
+ */
+const WEALTH_HREFS = new Set(["/bridge/wealth", "/radar", "/fleet", "/log"]);
 
-const MOBILE_MORE_INVESTMENT_HREFS = new Set([
-  "/radar",
-  "/fleet",
-  "/log",
+const HOUSEHOLD_CARRIED_HREFS = new Set([
+  "/accounts?view=illiquid",
   "/reports",
 ]);
 
@@ -43,7 +40,7 @@ export function normalizeCaptainFocus(
   return DEFAULT_CAPTAIN_FOCUS;
 }
 
-/** Hide Holdings / Radar / Activity (not Accounts) when focus is Budget. */
+/** Hide Vermögen, Holdings, Activity, Sachwerte (not Accounts) when focus is Budget. */
 export function shouldHideInvestmentNav(focus: CaptainFocus): boolean {
   return focus === "household";
 }
@@ -106,48 +103,42 @@ export function resolveCaptainBarKpiMode(
   return "full";
 }
 
+/** The menu groups a focus shows: desktop sidebar and phone sheet alike. */
 export function filterCaptainNavGroups(
   groups: CaptainNavGroup[],
   focus: CaptainFocus,
 ): CaptainNavGroup[] {
   if (focus === "unified") return groups;
+  const hidesHousehold = shouldHideHouseholdNav(focus);
+  return (hidesHousehold ? groups : withReportsInHouseholdGroup(groups))
+    .filter((group) => !(hidesHousehold && group.id === "household"))
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        hidesHousehold
+          ? item.href !== HOUSEHOLD_DASHBOARD_HREF
+          : !WEALTH_HREFS.has(item.href),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+}
 
-  if (shouldHideInvestmentNav(focus)) {
-    return groups
-      .map((group) => {
-        // Portfolio holdings/radar/activity hide in household focus;
-        // Overview + Accounts stay (cash/bank hub).
-        if (group.id === "portfolio" || group.id === "command") {
-          const items = group.items.filter(
-            (item) => !COMMAND_INVESTMENT_HREFS.has(item.href),
-          );
-          if (items.length === 0) return null;
-          return { ...group, items };
-        }
-        return group;
-      })
-      .filter((group): group is CaptainNavGroup => group != null);
-  }
-
-  if (shouldHideHouseholdNav(focus)) {
-    // Portfolio focus: drop budget/household tools; keep Overview and portfolio (Berichte included).
-    return groups
-      .map((group) => {
-        if (group.id === "household") return null;
-        if (group.id === "command") {
-          return {
-            ...group,
-            items: group.items.filter(
-              (item) => item.href !== HOUSEHOLD_DASHBOARD_HREF,
-            ),
-          };
-        }
-        return group;
-      })
-      .filter((group): group is CaptainNavGroup => group != null);
-  }
-
-  return groups;
+/** Without the Anlagen group, Sachwerte (when on) and Berichte land at the end of Haushalt. */
+function withReportsInHouseholdGroup(
+  groups: CaptainNavGroup[],
+): CaptainNavGroup[] {
+  const carried = groups
+    .flatMap((group) => group.items)
+    .filter((item) => HOUSEHOLD_CARRIED_HREFS.has(item.href));
+  return groups.map((group) => {
+    const items = group.items.filter(
+      (item) => !HOUSEHOLD_CARRIED_HREFS.has(item.href),
+    );
+    return {
+      ...group,
+      items: group.id === "household" ? [...items, ...carried] : items,
+    };
+  });
 }
 
 export function filterCaptainMobileNav(
@@ -162,45 +153,4 @@ export function filterCaptainMobileNav(
     return items.filter((item) => !MOBILE_BUDGET_HREFS.has(item.href));
   }
   return items;
-}
-
-export function filterCaptainMobileMoreGroups(
-  groups: CaptainNavGroup[],
-  focus: CaptainFocus,
-): CaptainNavGroup[] {
-  if (focus === "unified") return groups;
-
-  if (shouldHideInvestmentNav(focus)) {
-    return groups
-      .map((group) => {
-        if (group.id === "portfolio") {
-          const items = group.items.filter(
-            (item) => !MOBILE_MORE_INVESTMENT_HREFS.has(item.href),
-          );
-          if (items.length === 0) return null;
-          return { ...group, items };
-        }
-        return group;
-      })
-      .filter((group): group is CaptainNavGroup => group != null);
-  }
-
-  if (shouldHideHouseholdNav(focus)) {
-    return groups
-      .map((group) => {
-        if (group.id === "household") return null;
-        if (group.id === "command") {
-          return {
-            ...group,
-            items: group.items.filter(
-              (item) => item.href !== HOUSEHOLD_DASHBOARD_HREF,
-            ),
-          };
-        }
-        return group;
-      })
-      .filter((group): group is CaptainNavGroup => group != null);
-  }
-
-  return groups;
 }

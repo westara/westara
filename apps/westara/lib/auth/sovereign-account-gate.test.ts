@@ -2,7 +2,7 @@
  * Sovereign registration lockdown — NextAuth can never create a user on a
  * self-hosted install, even with REGISTRATION_ENABLED=true: magic links are
  * refused in the real signIn callback, no link is sent, and the adapter's
- * createUser throws. Password sign-in keeps working. No DB, no network.
+ * createUser throws. Password and passkey sign-in keep working. No DB, no network.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -137,8 +137,9 @@ describe("sovereign registration lockdown — NextAuth", () => {
     expect(innerCreateUser).not.toHaveBeenCalled();
   });
 
-  it("keeps password sign-in and blocks every other provider", () => {
+  it("keeps password and passkey and blocks every other provider", () => {
     expect(sovereignBlocksAuthProvider("credentials")).toBe(false);
+    expect(sovereignBlocksAuthProvider("passkey")).toBe(false);
     for (const provider of ["email", "google", "apple", undefined]) {
       expect(sovereignBlocksAuthProvider(provider)).toBe(true);
     }

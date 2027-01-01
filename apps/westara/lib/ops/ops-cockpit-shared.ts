@@ -223,6 +223,12 @@ export function buildStackTiles(input: {
           appleSecrets: report.auth.appleSecretsPresent,
           preview: report.auth.vercelPreview,
         },
+        passkeys: {
+          enabled: report.auth.passkeysEnabled,
+        },
+        calmOnboarding: {
+          enabled: report.auth.calmOnboardingEnabled,
+        },
       },
     },
     {

@@ -36,6 +36,10 @@ describe("resolveBudgetCategoryIconKey", () => {
     expect(resolveBudgetCategoryIconKey("Entertainment")).toBe("entertainment");
   });
 
+  it("maps system cash_spent to its dedicated banknote glyph", () => {
+    expect(resolveBudgetCategoryIconKey("cash_spent")).toBe("cashSpent");
+  });
+
   it("falls back for custom labels", () => {
     expect(resolveBudgetCategoryIconKey("Yacht club")).toBe("fallback");
     expect(resolveBudgetCategoryIconKey("")).toBe("fallback");

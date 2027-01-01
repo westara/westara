@@ -10,7 +10,6 @@ import {
   applyPlanLabelToFamilyEyebrow,
   getCaptainPlanEyebrowLabel,
 } from "@/lib/captain/core/page-plan-eyebrow";
-import { getCaptainProfile } from "@/lib/captain/profile";
 import { getClosedPositionsPageData } from "@/lib/captain/reports/closed-positions";
 import { canViewReports } from "@/lib/captain/reports/reports-access";
 import { parseHouseholdPersonFilter } from "@/lib/household/ledger-scope-shared";
@@ -40,17 +39,12 @@ export default async function ClosedReportsPage({
   const { person } = await searchParams;
   const personFilter = parseHouseholdPersonFilter(person);
 
-  const [
-    { rows, totals, ytdTotals, ytdYear, years, accounts },
-    profile,
-    t,
-    planLabel,
-  ] = await Promise.all([
-    getClosedPositionsPageData(userId, personFilter),
-    getCaptainProfile(userId),
-    getTranslations("pages.reportsClosed"),
-    getCaptainPlanEyebrowLabel(userId),
-  ]);
+  const [{ rows, totals, ytdTotals, ytdYear, years, accounts }, t, planLabel] =
+    await Promise.all([
+      getClosedPositionsPageData(userId, personFilter),
+      getTranslations("pages.reportsClosed"),
+      getCaptainPlanEyebrowLabel(userId),
+    ]);
 
   const defaultYear = years[0] ?? ytdYear;
 
@@ -76,7 +70,6 @@ export default async function ClosedReportsPage({
         defaultYear={defaultYear}
         years={years}
         accounts={accounts}
-        baseCurrency={profile.baseCurrency}
       />
     </ReportsExportHost>
   );

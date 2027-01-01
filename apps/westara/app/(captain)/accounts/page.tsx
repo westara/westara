@@ -31,7 +31,7 @@ import { getFxRatesToBase } from "@/lib/captain/fx/fx-service";
 import { amountInBaseCurrency } from "@/lib/captain/fx/fx-shared";
 import { getCaptainProfile } from "@/lib/captain/profile";
 import { getIlliquidEnabled } from "@/lib/captain/profile/user-settings";
-import { getHouseholdForDataScope } from "@/lib/entitlements/household";
+import { userHasFeature } from "@/lib/entitlements/access";
 import {
   firstPersonSearchParam,
   parseHouseholdPersonFilter,
@@ -89,20 +89,20 @@ export default async function AccountsPage({
     statements,
     profile,
     t,
+    illiquidEntitled,
     illiquidEnabled,
     bankAis,
     marketBook,
-    household,
     portemonnaieEnabled,
   ] = await Promise.all([
     getAccountsSettings(userId, personFilter),
     getLatestAccountStatements(userId, 30, personFilter).catch(() => []),
     getCaptainProfile(userId),
     getTranslations("pages.accounts"),
+    userHasFeature(userId, "illiquid_assets"),
     getIlliquidEnabled(userId),
     loadBankAisPlatformStatus(userId, personFilter),
     loadKontenRingMarketBook(userId, personFilter),
-    getHouseholdForDataScope(userId),
     isPortemonnaieEnabledForUser(userId),
   ]).catch(redirectOnMissingProfile);
   const openBankingEntitled = bankAis.entitled;
@@ -183,12 +183,12 @@ export default async function AccountsPage({
             : t("shellDescription"),
       }}
       surfaceView={surfaceView}
+      illiquidEntitled={illiquidEntitled}
       illiquidEnabled={illiquidEnabled}
       marketBook={marketBook}
       openBankingConfigured={bankAis.configured}
       openBankingEntitled={openBankingEntitled}
       initialAis={initialAis}
-      householdId={household?.id ?? null}
       portemonnaieEnabled={portemonnaieEnabled}
       portemonnaieWriteUserId={
         personFilter.kind === "person" ? personFilter.userId : userId

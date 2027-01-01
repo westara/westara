@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  BTC_ESPLORA_NO_PUBLIC_FALLBACK_ENV,
   ESPLORA_HOSTS_CONFIG,
+  isEsploraNoPublicFallback,
   PLATFORM_ESPLORA_FAILOVER_DEFAULTS,
   parseEsploraFallbackHosts,
   resolveEsploraFallbackHosts,
@@ -91,4 +93,23 @@ describe("esplora fallback host config", () => {
       ),
     ).toEqual(["https://xbt-mirror.example/api"]);
   });
+});
+
+describe("BTC_ESPLORA_NO_PUBLIC_FALLBACK", () => {
+  it("names the env", () => {
+    expect(BTC_ESPLORA_NO_PUBLIC_FALLBACK_ENV).toBe(
+      "BTC_ESPLORA_NO_PUBLIC_FALLBACK",
+    );
+  });
+
+  it.each(["true", "TRUE", " 1 ", "True"])("treats %j as on", (raw) => {
+    expect(isEsploraNoPublicFallback(raw)).toBe(true);
+  });
+
+  it.each([undefined, null, "", "false", "0", "yes", "on"])(
+    "treats %j as off",
+    (raw) => {
+      expect(isEsploraNoPublicFallback(raw)).toBe(false);
+    },
+  );
 });

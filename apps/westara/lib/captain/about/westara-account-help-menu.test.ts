@@ -126,7 +126,9 @@ describe("account Hilfe & Support menu", () => {
     const sheet = between(sidebar, "if (useSheet)", "const menuContent");
     expect(sheet).toContain("min-h-0 flex-1");
     expect(sheet).toContain("overflow-y-auto");
-    expect(sheet).toContain("accountMenu.primary");
+    expect(sidebar).toContain("remainingItems = accountMenu.primary.filter");
+    expect(sheet).toContain("leadingItems.map");
+    expect(sheet).toContain("remainingItems.map");
     expect(sheet).toContain("accountMenu.recommend");
     expect(sheet).toContain("accountMenu.connections");
     expect(sheet).toContain('variant="sheet"');
@@ -142,7 +144,8 @@ describe("account Hilfe & Support menu", () => {
     expect(menu).toContain('variant="dropdown"');
     expect(menu).toContain('data-testid="captain-account-menu-legal"');
     expect(menu).toContain("openCaptainPwaInstall");
-    expect(menu).toContain("accountMenu.primary");
+    expect(menu).toContain("leadingItems.map");
+    expect(menu).toContain("remainingItems.map");
     expect(menu).toContain("accountMenu.recommend");
     expect(menu).toContain("<AccountConnectionsMenu");
     expect(menu).toContain('variant="dropdown"');
@@ -150,7 +153,7 @@ describe("account Hilfe & Support menu", () => {
     expect(menu).toContain("<ThemeToggle");
     expect(menu).toContain("<CaptainFocusToggle");
     const signOut = menu.indexOf('data-testid="captain-account-menu-sign-out"');
-    const profile = menu.indexOf("accountMenu.primary");
+    const profile = menu.indexOf("remainingItems.map");
     const connections = menu.indexOf("<AccountConnectionsMenu");
     const help = menu.indexOf("<AccountHelpMenu");
     expect(profile).toBeGreaterThan(-1);
@@ -164,7 +167,7 @@ describe("account Hilfe & Support menu", () => {
     expect(menu).not.toContain("w-(--anchor-width)");
     // Expanded rail trigger already renders name/email beside the panel; only
     // the collapsed avatar-only trigger repeats the identity header inside.
-    expect(menu).toContain("{isCollapsed || roleWhisper ?");
+    expect(menu).toContain("isCollapsed || roleWhisper ? (");
     expect(menu).toContain("{isCollapsed ? (");
     expect(sidebar).toContain('surface === "bar" ? isMobile : !isMobile');
     expect(helpMenu).toContain("DropdownMenuSub");
@@ -197,9 +200,11 @@ describe("account Hilfe & Support menu", () => {
     expect(sheetRows.indexOf('t("whatsNew")')).toBeLessThan(
       sheetRows.indexOf('t("sendFeedback")'),
     );
-    expect(flyout.indexOf('t("whatsNew")')).toBeLessThan(
-      flyout.indexOf('t("sendFeedback")'),
-    );
+    // The sidebar beside the flyout already shows both.
+    expect(flyout).toContain('t("whatsNew")');
+    expect(flyout).toContain('t("support")');
+    expect(flyout).not.toContain('t("sendFeedback")');
+    expect(flyout).not.toContain("WESTARA_HELP_LEARN_HREF");
     expect(aboutSurface).toContain("westara-about-copy");
     expect(aboutSurface).toContain("westara-about-version");
     expect(aboutSurface).toContain("westara-about-build");

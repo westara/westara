@@ -5,26 +5,54 @@ import { usePathname } from "next/navigation";
 import type { CSSProperties } from "react";
 
 import { useReportsCopy } from "@/hooks/use-reports-copy";
-import { reportsNavTabIsActive } from "@/lib/captain/reports/reports-nav-shared";
+import {
+  reportsNavTabIsActive,
+  reportsTabShownInFocus,
+} from "@/lib/captain/reports/reports-nav-shared";
 import { cn } from "@/lib/utils";
+import { useCaptainFocus } from "@/providers/captain-focus-provider";
+import { useReportsAccess } from "@/providers/captain-reports-access";
+
+/**
+ * On a phone the rail scrolls: bring the open tab fully into view. Only the
+ * rail moves, never the page.
+ */
+function revealInRail(active: HTMLAnchorElement | null) {
+  const rail = active?.parentElement;
+  if (!active || !rail) return;
+  const box = rail.getBoundingClientRect();
+  const tab = active.getBoundingClientRect();
+  if (tab.right > box.right) rail.scrollLeft += tab.right - box.right;
+  else if (tab.left < box.left) rail.scrollLeft -= box.left - tab.left;
+}
 
 export function ReportsNavTabs() {
   const pathname = usePathname();
   const copy = useReportsCopy();
+  const { focus } = useCaptainFocus();
+  const allowed = useReportsAccess();
+  // The page you are on keeps its tab, whatever the focus.
+  const tabs = copy.nav.tabs.filter(
+    (tab) =>
+      reportsTabShownInFocus(tab.id, focus) ||
+      reportsNavTabIsActive(pathname, tab.href),
+  );
+  if (!allowed) return null;
 
   return (
     <nav
       aria-label={copy.nav.ariaLabel}
       className="reports-tabs"
-      style={{ "--reports-tab-count": copy.nav.tabs.length } as CSSProperties}
+      style={{ "--reports-tab-count": tabs.length } as CSSProperties}
     >
-      {copy.nav.tabs.map((tab) => {
+      {tabs.map((tab) => {
         const Icon = tab.icon;
         const active = reportsNavTabIsActive(pathname, tab.href);
         return (
           <Link
             key={tab.id}
             href={tab.href}
+            ref={active ? revealInRail : undefined}
             aria-current={active ? "page" : undefined}
             aria-label={tab.ariaLabel}
             title={tab.ariaLabel}

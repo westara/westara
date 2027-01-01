@@ -3,12 +3,37 @@ import { visibleBudgetBookingNote } from "@/lib/captain/budget/budget-booking-no
 import {
   type BudgetFlow,
   budgetCategoryOptionsForFlow,
+  UNCATEGORIZED_BUDGET_CATEGORY,
 } from "@/lib/captain/budget/budget-categories-shared";
+import { localBrandCategory } from "@/lib/captain/budget/budget-local-brand-categories-shared";
 import { formatBudgetMoneyInput } from "@/lib/captain/budget/budget-money-input-shared";
+import { isBudgetTransactionRollupEntry } from "@/lib/captain/budget/budget-rollup-shared";
+import type { BudgetEntryRow } from "@/lib/captain/budget/budget-shared";
 import type {
   BudgetTransactionCreateInput,
   BudgetTransactionRow,
 } from "@/lib/captain/budget/budget-transactions-shared";
+
+// Show the guidance note only when there are 2+ non-rollup (i.e. actual planned) entries
+// for the category+flow in this period.
+export function miniSheetNonRollupSiblings(
+  budgetEntries: readonly BudgetEntryRow[] | undefined,
+  context: Pick<BudgetEntryRow, "year" | "month"> & {
+    category: unknown;
+    flow: unknown;
+  },
+) {
+  const { year, month, category, flow } = context;
+  if (!budgetEntries || budgetEntries.length === 0) return [];
+  return budgetEntries.filter(
+    (e) =>
+      e.year === year &&
+      e.month === month &&
+      e.category === category &&
+      e.flow === flow &&
+      !isBudgetTransactionRollupEntry(e),
+  );
+}
 
 function defaultDate(year: number, month: number): string {
   const day = String(Math.min(28, new Date().getDate())).padStart(2, "0");
@@ -46,12 +71,35 @@ export function initialMiniSheetState(
     bankMemo: "",
     note: "",
     amount: "",
-    category:
-      budgetCategoryOptionsForFlow(defaultFlow)[0]?.value ?? "Groceries",
+    category: untouchedMiniSheetCategory(
+      defaultFlow,
+      "",
+      budgetCategoryOptionsForFlow(defaultFlow),
+    ),
     date: defaultDate(year, month),
     importNote: "",
     accountId: defaultAccountId?.trim() ?? "",
   };
+}
+
+/**
+ * Category of a new booking the captain has not picked one for: the shop's
+ * when the payee is a known shop, else open. Never the first of the list,
+ * which filed every quick entry under Miete, and never one that is not
+ * offered: platform settings may hide some.
+ */
+export function untouchedMiniSheetCategory(
+  flow: BudgetFlow,
+  payee: string,
+  offered: readonly { value: string }[],
+): string {
+  if (flow === "income") {
+    return offered[0]?.value ?? UNCATEGORIZED_BUDGET_CATEGORY;
+  }
+  const brand = localBrandCategory(payee);
+  return brand && offered.some((option) => option.value === brand)
+    ? brand
+    : UNCATEGORIZED_BUDGET_CATEGORY;
 }
 
 /** Local calendar day as `YYYY-MM-DD` (a duplicate starts today, not on the original's date). */

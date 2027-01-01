@@ -74,6 +74,8 @@ export type FleetRow = {
   lastPurchaseDate: string | null;
   /** Intraday share price change % from price_cache. */
   dayChangePct: number | null;
+  /** When the listing last traded, per the vendor (ISO). Goes with dayChangePct. */
+  marketTime?: string | null;
   weightPct: number | null;
   sector: string | null;
   roic: number | null;
@@ -119,6 +121,8 @@ export type FleetAccount = {
   savingsAccount?: boolean | null;
   /** End-value depot. The statement sheet lists these only. */
   statementBook?: boolean;
+  /** The cash wallet. It lives on /cash, never in Activity. */
+  isPortemonnaie?: boolean;
   institutionLogoUrl?: string | null;
   connectionStatus?: string | null;
   hasBankLink?: boolean;

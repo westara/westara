@@ -21,8 +21,12 @@ export const ONBOARDING_FUNNEL_STEPS = [
   "focus",
   "portfolio",
   "household",
+  /** AI question on the calm first screens. Funnel only, never a stored step. */
+  "assistant",
   "complete",
-] as const satisfies readonly OnboardingStep[];
+] as const satisfies readonly (OnboardingStep | "assistant")[];
+
+export type OnboardingFunnelStep = (typeof ONBOARDING_FUNNEL_STEPS)[number];
 
 export type OnboardingFunnelAnalyticsEvent =
   | "onboarding.step_completed"
@@ -30,7 +34,7 @@ export type OnboardingFunnelAnalyticsEvent =
 
 export type OnboardingStepCompletedPayload = {
   event: "onboarding.step_completed";
-  step: OnboardingStep;
+  step: OnboardingFunnelStep;
   captainFocus?: CaptainFocus;
   portfolioChoice?: OnboardingPortfolioChoice;
   durationMs?: number;
@@ -38,7 +42,7 @@ export type OnboardingStepCompletedPayload = {
 
 export type OnboardingAbandonedPayload = {
   event: "onboarding.abandoned";
-  step: OnboardingStep;
+  step: OnboardingFunnelStep;
   captainFocus?: CaptainFocus;
   portfolioChoice?: OnboardingPortfolioChoice;
   totalDurationMs?: number;
@@ -74,7 +78,7 @@ export function createOnboardingFunnelTimer(
 }
 
 export function buildStepCompletedPayload(input: {
-  step: OnboardingStep;
+  step: OnboardingFunnelStep;
   captainFocus?: CaptainFocus;
   portfolioChoice?: OnboardingPortfolioChoice;
   durationMs?: number;
@@ -89,7 +93,7 @@ export function buildStepCompletedPayload(input: {
 }
 
 export function buildAbandonedPayload(input: {
-  step: OnboardingStep;
+  step: OnboardingFunnelStep;
   captainFocus?: CaptainFocus;
   portfolioChoice?: OnboardingPortfolioChoice;
   totalDurationMs?: number;

@@ -592,8 +592,9 @@ export type BankCsvTransactionRow = {
   accountId?: string;
   /**
    * Full booking text as parsed (holder + Verwendungszweck) when the clamp
-   * cut `description` to its headline. Only the card slip window match text
-   * (C-1), preview and persist alike. Never sent to Grok, never stored.
+   * cut `description` to its headline. The card slip window matches on it
+   * (C-1), the review shows its purpose, and the saved row keeps it
+   * (`bankCsvStoredTexts`). Never sent to Grok.
    */
   slotMatchText?: string;
 };

@@ -1,7 +1,7 @@
 {
   "mcp": {
     "title": "Verbundene Apps",
-    "description": "Verbinde deine bevorzugte KI-Chat-App — wie ChatGPT, Claude oder Grok — und stelle Fragen zu deinen Westara-Daten. Nur Lesen; du entscheidest, was du teilst.",
+    "description": "Verbinde deine bevorzugte KI-Chat-App – wie ChatGPT, Claude oder Grok – und stelle Fragen zu deinen Westara-Daten. Nur Lesen; du entscheidest, was du teilst.",
     "connected": "Aktiv",
     "revoke": "Entfernen",
     "never": "nie",

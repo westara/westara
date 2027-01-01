@@ -21,6 +21,11 @@ import {
   refineAggregationAccountKind,
 } from "@/lib/captain/bank-ais/bank-ais-shared";
 import {
+  type BankAisTypedAccountRow,
+  bankAisIsTypedAccount,
+  listTypedAccountsForAisRemote,
+} from "@/lib/captain/bank-ais/bank-ais-typed-account-shared";
+import {
   accountsForBankAisRemotePicker,
   type BankAisMapAction,
   type BankAisMapDraft,
@@ -33,14 +38,9 @@ import {
 } from "@/lib/captain/bank-ais/bank-ais-ui-shared";
 import { cn } from "@/lib/utils";
 
-type CashAccountOption = {
-  id: string;
+type CashAccountOption = BankAisTypedAccountRow & {
   name: string;
   accountType: string;
-  ownerLabel?: string | null;
-  ibanLast4?: string | null;
-  iban?: string | null;
-  isPortemonnaie?: boolean | null;
 };
 
 const CHOICE_CLASS =
@@ -118,6 +118,8 @@ export function BankAisMapRemoteRow({
   twinHintLink,
   holderCreateFor,
   grokHint,
+  typedLinkedHint,
+  typedAskHint,
   grokSuggested,
   closeSheet,
   editedRemoteIdsRef,
@@ -150,6 +152,8 @@ export function BankAisMapRemoteRow({
   twinHintLink: string;
   holderCreateFor: (name: string) => string;
   grokHint: string;
+  typedLinkedHint: string;
+  typedAskHint: string;
   grokSuggested: boolean;
   closeSheet: () => void;
   editedRemoteIdsRef: { current: Set<string> };
@@ -202,6 +206,24 @@ export function BankAisMapRemoteRow({
   const linkedAccount = cashAccounts.find(
     (account) => account.id === item.accountId,
   );
+  const typedHint =
+    item.action !== "link"
+      ? null
+      : linkedAccount
+        ? bankAisIsTypedAccount(linkedAccount)
+          ? typedLinkedHint
+          : null
+        : listTypedAccountsForAisRemote({
+              remote: {
+                kind,
+                displayName: row.remoteDisplayName,
+                holderName: row.remoteHolderName,
+              },
+              accounts: cashAccounts,
+              takenIds,
+            }).length > 0
+          ? typedAskHint
+          : null;
   const pickerAccounts = accountsForBankAisRemotePicker(cashAccounts, kind);
   const noHost = accountsReady && pickerAccounts.length === 0;
   const productTitle = heading.title || fallbackTitle;
@@ -541,6 +563,11 @@ export function BankAisMapRemoteRow({
           (holderRelation === "other" || holderRelation === "household") ? (
             <p className="captain-type-meta text-pretty text-muted-foreground">
               {holderCreateFor(holderLabel)}
+            </p>
+          ) : null}
+          {typedHint ? (
+            <p className="captain-type-meta text-pretty text-muted-foreground">
+              {typedHint}
             </p>
           ) : null}
           {item.action === "link" && grokSuggested ? (

@@ -902,6 +902,18 @@ export function formatAisLinkedRemoteAria(input: {
   return names.length > 0 ? `${count} · ${names.join(" · ")}` : count;
 }
 
+/** Prefix for internal Day-0 atomic first-balance idempotency keys stored in external_account_id. */
+export const FIRST_BALANCE_IDEMPOTENCY_REF_PREFIX = "first-balance:";
+
+/** True when `externalRef` is an internal idempotency marker rather than a user-facing account number. */
+export function isInternalAccountExternalRef(
+  externalRef: string | null | undefined,
+): boolean {
+  return Boolean(
+    externalRef?.trim().startsWith(FIRST_BALANCE_IDEMPOTENCY_REF_PREFIX),
+  );
+}
+
 /**
  * Konto-column connection copy: bank Open Banking vs BTC watch/chain.
  * BTC wallets (and exchanges) must never say “Bank-Link”.

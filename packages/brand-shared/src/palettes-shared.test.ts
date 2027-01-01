@@ -16,6 +16,8 @@ import {
   isSitePaletteId,
   paletteCss,
   paletteCssDeclarations,
+  parseAppPaletteId,
+  parseSitePaletteId,
   SITE_COLOR_ROLES,
   SITE_PALETTES,
   sitePaletteCss,
@@ -133,8 +135,10 @@ describe("website palettes", () => {
 describe("app palettes", () => {
   const ids = Object.keys(APP_PALETTES) as (keyof typeof APP_PALETTES)[];
 
-  it("the app keeps Kakao by default", () => {
-    expect(APP_PALETTE_DEFAULT).toBe("kakao");
+  it("the app's default is Espresso, on its own day and night grounds", () => {
+    expect(APP_PALETTE_DEFAULT).toBe("espresso");
+    expect(APP_PALETTES.espresso.light.background).toBe("#F8F4EB");
+    expect(APP_PALETTES.espresso.dark.background).toBe("#10100E");
   });
 
   it.each(ids)("%s sets every role in both modes", (id) => {
@@ -203,25 +207,39 @@ describe("palette CSS", () => {
   });
 
   it("switches the whole site by palette id", () => {
-    const kakaobohne = sitePaletteCss("kakaobohne");
-    const blau = sitePaletteCss("blau");
-    expect(kakaobohne).toContain("--site-canvas:#FAF4EA;");
-    expect(blau).toContain("--site-canvas:#F3EFE4;");
+    const chocolate = sitePaletteCss("chocolate");
+    const deepOcean = sitePaletteCss("deep-ocean");
+    expect(chocolate).toContain("--site-canvas:#FAF4EA;");
+    expect(deepOcean).toContain("--site-canvas:#F3EFE4;");
     expect(sitePaletteCss()).toBe(sitePaletteCss(WEBSITE_PALETTE));
     for (const role of SITE_COLOR_ROLES) {
-      expect(kakaobohne).toContain(`${colorRoleVariable("site", role)}:`);
+      expect(chocolate).toContain(`${colorRoleVariable("site", role)}:`);
     }
   });
 });
 
 describe("palette ids from user input", () => {
   it("accepts only the palettes that exist", () => {
-    expect(isSitePaletteId("kakaobohne")).toBe(true);
-    expect(isSitePaletteId("blau")).toBe(true);
+    expect(isSitePaletteId("chocolate")).toBe(true);
+    expect(isSitePaletteId("deep-ocean")).toBe(true);
     expect(isSitePaletteId("espresso")).toBe(true);
-    expect(isAppPaletteId("kakao")).toBe(true);
-    expect(isAppPaletteId("blau")).toBe(true);
+    expect(isAppPaletteId("espresso")).toBe(true);
+    expect(isAppPaletteId("deep-ocean")).toBe(true);
     expect(isAppPaletteId("graphit")).toBe(true);
+  });
+
+  it("keeps the old ids as permanent aliases (2026-12-30)", () => {
+    expect(parseSitePaletteId("chocolate")).toBe("chocolate");
+    expect(parseSitePaletteId("deep-ocean")).toBe("deep-ocean");
+    expect(parseSitePaletteId("kakaobohne")).toBe("chocolate");
+    expect(parseSitePaletteId("blau")).toBe("deep-ocean");
+    expect(parseSitePaletteId("toString")).toBeNull();
+    expect(parseAppPaletteId("kakao")).toBe("espresso");
+    expect(parseAppPaletteId("blau")).toBe("deep-ocean");
+    expect(parseAppPaletteId("deep-ocean")).toBe("deep-ocean");
+    // Chocolate is a website palette only, not an app palette here.
+    expect(parseAppPaletteId("kakaobohne")).toBeNull();
+    expect(parseAppPaletteId("chocolate")).toBeNull();
   });
 
   it("refuses everything else, prototype names included", () => {
@@ -237,9 +255,17 @@ describe("palette ids from user input", () => {
     ]) {
       expect(isSitePaletteId(value)).toBe(false);
       expect(isAppPaletteId(value)).toBe(false);
+      expect(parseAppPaletteId(value)).toBeNull();
     }
-    expect(isAppPaletteId("espresso")).toBe(false);
+    expect(isAppPaletteId("kakao")).toBe(false);
     expect(isSitePaletteId("kakao")).toBe(false);
+  });
+
+  it("reads the earlier app id `kakao` as Espresso", () => {
+    expect(parseAppPaletteId("kakao")).toBe("espresso");
+    for (const id of Object.keys(APP_PALETTES)) {
+      expect(parseAppPaletteId(id)).toBe(id);
+    }
   });
 });
 
@@ -252,7 +278,7 @@ describe("the green accent", () => {
       ),
     );
     // The bright green was preferred; light mode uses it too.
-    expect([...greens]).toEqual([APP_PALETTES.kakao.dark.positive]);
+    expect([...greens]).toEqual([APP_PALETTES.espresso.dark.positive]);
   });
 
   it("green small text is the app's own gain green", () => {
@@ -261,7 +287,7 @@ describe("the green accent", () => {
     ) as (keyof typeof SITE_PALETTES)[]) {
       for (const mode of COLOR_MODES) {
         expect(SITE_PALETTES[id][mode].growthText).toBe(
-          APP_PALETTES.kakao[mode].positive,
+          APP_PALETTES.espresso[mode].positive,
         );
       }
     }

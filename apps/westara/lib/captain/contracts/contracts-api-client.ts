@@ -4,7 +4,10 @@ import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
 import type { ContractScanSummary } from "@/lib/captain/contracts/contracts-scan-shared";
 import type { HouseholdContractRow } from "@/lib/captain/contracts/contracts-shared";
 import { withHouseholdPersonQuery } from "@/lib/household/ledger-scope-shared";
-import type { HouseholdContractPatchInput } from "@/lib/validations/contracts";
+import type {
+  HouseholdContractPatchInput,
+  HouseholdContractSeparatePriceInput,
+} from "@/lib/validations/contracts";
 
 export async function listHouseholdContractsClient(
   person?: string | null,
@@ -114,6 +117,22 @@ export async function splitContractAmountClient(
     body: JSON.stringify(body),
   });
   return { row: data.row, created: data.created === true };
+}
+
+export async function separateContractPriceClient(
+  id: string,
+  body: HouseholdContractSeparatePriceInput,
+  person?: string | null,
+): Promise<HouseholdContractRow> {
+  const url = withHouseholdPersonQuery(
+    `/api/contracts/${id}/separate-price`,
+    person,
+  );
+  const data = await captainFetchJson<{ row: HouseholdContractRow }>(url, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  return data.row;
 }
 
 export async function splitHouseholdContractClient(

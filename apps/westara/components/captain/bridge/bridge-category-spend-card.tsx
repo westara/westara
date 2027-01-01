@@ -51,6 +51,7 @@ export function BridgeCategorySpendCard({
         ]
       : []),
   ];
+  const showBars = !amountsHidden && lines.length >= 2;
   return (
     <section
       className="bridge-category-plan bridge-category-spend"
@@ -78,7 +79,7 @@ export function BridgeCategorySpendCard({
                     <FormattedAmount text={money(line.actual)} />
                   )}
                 </span>
-                {amountsHidden ? null : (
+                {showBars ? (
                   <span className="bridge-category-spend__bar" aria-hidden>
                     <span
                       style={{
@@ -86,7 +87,7 @@ export function BridgeCategorySpendCard({
                       }}
                     />
                   </span>
-                )}
+                ) : null}
               </Link>
             </li>
           ))}

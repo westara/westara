@@ -27,8 +27,8 @@ import { SavingsGoalSheet } from "./savings-goal-sheet";
 const formatLocale = formatLocaleForAppRequestLocale("de");
 
 const pots: SavingsGoalPotOption[] = [
-  { id: "a", name: "Sparkonto" },
-  { id: "b", name: "Tagesgeld" },
+  { id: "a", name: "Sparkonto", balance: 1200 },
+  { id: "b", name: "Tagesgeld", balance: null },
 ];
 
 const copy = {
@@ -46,6 +46,7 @@ const copy = {
   dateOptional: "Optional",
   accounts: "Accounts",
   accountsHint: "Pick one or more",
+  accountsRequired: "Pick an account",
   noAccounts: "No accounts",
   accountsLink: "Open accounts",
   doesNotMove: "Does not move money",
@@ -72,7 +73,7 @@ function goal(overrides: Partial<SavingsGoalCard> = {}): SavingsGoalCard {
     lump: null,
     accountIds: ["a"],
     accountLabels: ["Sparkonto"],
-    sharedCount: null,
+    sharing: null,
     balanceIncomplete: false,
     ...overrides,
   };
@@ -93,7 +94,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderSheet(open: boolean, card: SavingsGoalCard | null) {
+function renderSheet(
+  open: boolean,
+  card: SavingsGoalCard | null,
+  options: readonly SavingsGoalPotOption[] = pots,
+) {
   act(() => {
     root.render(
       <NextIntlClientProvider
@@ -104,7 +109,7 @@ function renderSheet(open: boolean, card: SavingsGoalCard | null) {
         <SavingsGoalSheet
           open={open}
           goal={card}
-          pots={pots}
+          pots={options}
           currency="EUR"
           limitReason="cap"
           copy={copy}
@@ -146,7 +151,60 @@ function buttonByText(label: string): HTMLButtonElement {
   return button;
 }
 
+function accountBox(name: string): HTMLInputElement {
+  const row = [
+    ...document.body.querySelectorAll("[data-savings-goal-account]"),
+  ].find((node) => node.textContent?.startsWith(name));
+  const box = row?.querySelector("input[type=checkbox]");
+  if (!(box instanceof HTMLInputElement)) throw new Error(`missing ${name}`);
+  return box;
+}
+
+function checkedAccounts(): string[] {
+  return pots.map((pot) => pot.name).filter((name) => accountBox(name).checked);
+}
+
+function type(input: HTMLInputElement, value: string) {
+  act(() => {
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )?.set?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
 describe("SavingsGoalSheet", () => {
+  it("asks for an account right at the accounts, and sends the ticked one", async () => {
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    renderSheet(true, null);
+    expect(checkedAccounts()).toEqual([]);
+    expect(document.body.textContent).toContain("1.200,00");
+
+    type(inputByPlaceholder(copy.namePlaceholder), "Island");
+    type(inputByAria("Amount · EUR"), "3000");
+    act(() => buttonByText(copy.save).click());
+    expect(document.body.textContent).toContain(copy.accountsRequired);
+    expect(document.body.textContent).not.toContain(copy.invalid);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    act(() => accountBox("Tagesgeld").click());
+    expect(checkedAccounts()).toEqual(["Tagesgeld"]);
+    expect(document.body.textContent).not.toContain(copy.accountsRequired);
+    await act(async () => buttonByText(copy.save).click());
+    const [, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(JSON.parse(String(init.body)).accountIds).toEqual(["b"]);
+  });
+
+  it("ticks the only account of a new goal", () => {
+    renderSheet(true, null, pots.slice(0, 1));
+    expect(accountBox("Sparkonto").checked).toBe(true);
+  });
+
   it("seeds fields from the goal being edited", () => {
     renderSheet(true, goal());
 
@@ -155,21 +213,7 @@ describe("SavingsGoalSheet", () => {
     expect(inputByAria(copy.date).value).toBe(
       formatIsoDateForLocaleInput("2027-04-01", formatLocale),
     );
-    expect(
-      document.body
-        .querySelector("button[data-savings-goal-account][aria-pressed='true']")
-        ?.textContent?.trim(),
-    ).toBe("Sparkonto");
-    expect(
-      document.body.querySelector(
-        "button[data-savings-goal-account][aria-pressed='true'] [data-testid='savings-goal-account-mark']",
-      ),
-    ).not.toBeNull();
-    expect(
-      buttonByText("Tagesgeld").querySelector(
-        "[data-testid='savings-goal-account-mark']",
-      ),
-    ).toBeNull();
+    expect(checkedAccounts()).toEqual(["Sparkonto"]);
     expect(document.body.textContent).toContain(copy.edit);
   });
 
@@ -204,21 +248,7 @@ describe("SavingsGoalSheet", () => {
     expect(inputByPlaceholder(copy.namePlaceholder).value).toBe("Beta");
     expect(inputByAria("Amount · EUR").value).toBe(formatBudgetMoneyInput(20));
     expect(inputByAria(copy.date).value).toBe("");
-    expect(
-      document.body
-        .querySelector("button[data-savings-goal-account][aria-pressed='true']")
-        ?.textContent?.trim(),
-    ).toBe("Tagesgeld");
-    expect(
-      buttonByText("Tagesgeld").querySelector(
-        "[data-testid='savings-goal-account-mark']",
-      ),
-    ).not.toBeNull();
-    expect(
-      buttonByText("Sparkonto").querySelector(
-        "[data-testid='savings-goal-account-mark']",
-      ),
-    ).toBeNull();
+    expect(checkedAccounts()).toEqual(["Tagesgeld"]);
   });
 
   it("clears delete confirm and a validation error after close and reopen", () => {
@@ -277,5 +307,13 @@ describe("SavingsGoalSheet", () => {
       );
       await Promise.resolve();
     });
+  });
+
+  it("leads to a new account when there is none", () => {
+    renderSheet(true, null, []);
+    const link = [...document.body.querySelectorAll("a")].find(
+      (node) => node.textContent === copy.accountsLink,
+    );
+    expect(link?.getAttribute("href")).toBe("/accounts?create=1");
   });
 });

@@ -9,6 +9,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useReportsCopy } from "@/hooks/use-reports-copy";
@@ -17,13 +18,8 @@ import {
   CHART_NET_PNL,
 } from "@/lib/captain/core/chart-colors-shared";
 import { formatEurAxisTick } from "@/lib/captain/core/formatters";
-import {
-  CAPTAIN_FILTER_CHIP_ACTIVE_CLASS,
-  CAPTAIN_FILTER_CHIP_IDLE_CLASS,
-} from "@/lib/captain/core/ui-classes-shared";
 import type { RealizedChartPoint } from "@/lib/captain/reports/realized-report-shared";
 import { REPORTS_CHART_SHELL_CLASS } from "@/lib/captain/reports/reports-ui-shared";
-import { cn } from "@/lib/utils";
 
 type RealizedPnlView = "gross" | "net";
 
@@ -69,29 +65,17 @@ export function RealizedPnlChart({ series }: RealizedPnlChartProps) {
         <p className="font-[family-name:var(--font-captain-display)] text-sm font-semibold tracking-tight">
           {copy.charts.realized.title}
         </p>
-        <div
-          className="inline-flex rounded-lg border border-border/60 bg-muted/20 p-0.5"
-          role="tablist"
+        <SegmentedControl
+          size="compact"
+          className="captain-segmented--calm shrink-0"
           aria-label={copy.charts.realized.viewAria}
-        >
-          {(["net", "gross"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              role="tab"
-              aria-selected={view === option}
-              onClick={() => setView(option)}
-              className={cn(
-                "rounded-md px-2.5 py-1 font-mono text-sm font-semibold capitalize transition-colors md:text-xs",
-                view === option
-                  ? CAPTAIN_FILTER_CHIP_ACTIVE_CLASS
-                  : CAPTAIN_FILTER_CHIP_IDLE_CLASS,
-              )}
-            >
-              {copy.charts.realized.views[option]}
-            </button>
-          ))}
-        </div>
+          options={(["net", "gross"] as const).map((option) => ({
+            value: option,
+            label: copy.charts.realized.views[option],
+          }))}
+          value={view}
+          onChange={setView}
+        />
       </div>
 
       {series.length < 2 ? (

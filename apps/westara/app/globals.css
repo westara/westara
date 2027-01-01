@@ -31,6 +31,7 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-card-line: var(--captain-card-line);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -63,7 +64,8 @@
 
 :root {
   color-scheme: light;
-  --background: oklch(0.985 0.008 85);
+  /* A visible step below the card: Espresso cards have no outline. */
+  --background: oklch(0.968 0.013 85);
   --foreground: oklch(0.22 0.02 75);
   --card: oklch(0.995 0.006 85);
   --card-foreground: oklch(0.22 0.02 75);
@@ -71,13 +73,13 @@
   --popover-foreground: oklch(0.22 0.02 75);
   --primary: oklch(0.28 0.03 75);
   --primary-foreground: oklch(0.985 0.008 85);
-  --secondary: oklch(0.96 0.012 85);
+  --secondary: oklch(0.943 0.016 85);
   --secondary-foreground: oklch(0.28 0.03 75);
-  --muted: oklch(0.96 0.012 85);
-  --muted-foreground: oklch(0.5 0.02 75);
+  --muted: oklch(0.943 0.016 85);
+  --muted-foreground: oklch(0.485 0.02 75);
   /* Field hints — #5B6B7F clears 4.5:1 on white and on the page wash */
   --placeholder: #5b6b7f;
-  --accent: oklch(0.955 0.018 80);
+  --accent: oklch(0.938 0.021 80);
   --accent-foreground: oklch(0.28 0.03 75);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.9 0.015 85);
@@ -89,14 +91,16 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(0.99 0.008 85);
+  --sidebar: oklch(0.975 0.012 85);
   --sidebar-foreground: oklch(0.22 0.02 75);
   --sidebar-primary: oklch(0.28 0.03 75);
   --sidebar-primary-foreground: oklch(0.985 0.008 85);
-  --sidebar-accent: oklch(0.955 0.018 80);
+  --sidebar-accent: oklch(0.938 0.021 80);
   --sidebar-accent-foreground: oklch(0.28 0.03 75);
   --sidebar-border: oklch(0.9 0.015 85);
   --sidebar-ring: oklch(0.62 0.08 75);
+  /* The selected row. Gold stays on its icon. */
+  --sidebar-active-bg: #efe6d5;
 
   /*
    * Übersicht premium pass. Hero and chart
@@ -138,7 +142,7 @@
   --captain-alloc-bausparen: #6b4f2a;
   --captain-btc-dim: hsl(33 85% 46%);
   --captain-btc-glow: hsl(33 93% 54% / 0.14);
-  --captain-crimson: hsl(0 65% 48%);
+  --captain-crimson: #c42525;
   --captain-chrome: #faf9f6;
   --captain-slate: hsl(40 20% 96%);
   --captain-grid: hsl(40 14% 90%);
@@ -155,11 +159,11 @@
   --fleet-row-hover: hsl(40 18% 90% / 0.55);
 
   /* Alpha mixes — oklch/hsl tokens cannot be wrapped in hsl(var(...)) */
-  --foreground-3: hsl(40 25% 12% / 0.03);
-  --foreground-4: hsl(40 25% 12% / 0.04);
-  --foreground-6: hsl(40 25% 12% / 0.06);
-  --foreground-8: hsl(40 25% 12% / 0.08);
-  --foreground-10: hsl(40 25% 12% / 0.1);
+  --foreground-3: color-mix(in srgb, var(--foreground) 3%, transparent);
+  --foreground-4: color-mix(in srgb, var(--foreground) 4%, transparent);
+  --foreground-6: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --foreground-8: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --foreground-10: color-mix(in srgb, var(--foreground) 10%, transparent);
   --border-80: hsl(40 14% 88% / 0.8);
   --border-85: hsl(40 14% 88% / 0.85);
 
@@ -240,9 +244,22 @@
 
   /* Shared product card shell (Übersicht chapters, fleet tiles) */
   --captain-product-card-bg: var(--card);
-  --captain-product-card-border: color-mix(in srgb, var(--border) 58%, transparent);
+  /* On or off per theme: "Card outlines" next to the colour palettes. */
+  --captain-product-card-border: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--border) 58%, transparent)
+      var(--captain-card-outlines),
+    transparent
+  );
   --captain-product-card-shadow: 0 1px 0
-    color-mix(in srgb, var(--foreground) 3.5%, transparent);
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--foreground) 3.5%, transparent)
+        var(--captain-card-outlines),
+      transparent
+    );
+  /* Notices and choices keep their line in every theme. */
+  --captain-line-border: color-mix(in srgb, var(--border) 58%, transparent);
   --captain-product-card-radius: 0.875rem;
 
   /* Premium console — spacing & surfaces */
@@ -281,7 +298,7 @@
    *   unlayered block. env() is often 0 while the indicator still paints,
    *   including Safari once the toolbar floats over the page.
    * --captain-mobile-nav-offset = clearance for fixed UI above the tab bar
-   *   (toasts, install card, sonner). Single source — never hard-code rem+env.
+   *   (install card and other bottom UI). Single source — never hard-code rem+env.
    */
   --captain-mobile-tab-clearance: 3.25rem;
   --captain-mobile-home-inset: max(0.5rem, env(safe-area-inset-bottom, 0px));
@@ -294,12 +311,19 @@
   /* Tighter block pad so nav stack leaves more air above feedback/collapse docks */
   --sidebar-pad-block: 0.875rem;
   --surface-elevated: oklch(0.998 0.003 85);
-  --surface-subtle: oklch(0.972 0.008 85);
-  --surface-inset: oklch(0.958 0.012 85);
+  --surface-subtle: oklch(0.955 0.013 85);
+  --surface-inset: oklch(0.941 0.016 85);
   /* Desktop rail. Night redefines this onto the page (--sidebar). */
   --captain-rail: var(--surface-subtle);
   /* Placeholder bars. Night is a faint foreground wash, not the control well. */
-  --captain-skeleton: var(--muted);
+  --captain-skeleton: color-mix(in srgb, var(--muted) 65%, transparent);
+  /* Frames, row lines and card fill while loading: half as strong as the page. */
+  --captain-skeleton-line: color-mix(in srgb, var(--border) 50%, transparent);
+  --captain-skeleton-card: color-mix(
+    in srgb,
+    var(--captain-product-card-bg) 45%,
+    var(--background)
+  );
   /*
    * Four roles. Day: the page is canvas, cards are paper, controls sit
    * inset, menus match the paper. Night redefines the four below.
@@ -351,21 +375,38 @@
 
   /* Momentum / positive signal — day watch */
   --captain-positive: hsl(142 76% 36%);
-  --captain-positive-text: hsl(142 76% 32%);
+  --captain-positive-text: #1c7447;
   --captain-positive-bg: hsl(142 76% 36% / 0.1);
   --captain-positive-border: hsl(142 76% 36% / 0.5);
 
-  /* Category-tile spend hues — Wallet buckets, quieter than iOS system colors.
-   * Gold stays income-only. Not BTC orange (#F7931A / ~hue 33 sat 93), not P&L green. */
-  --captain-tile-food: hsl(16 44% 41%);
-  --captain-tile-shop: hsl(30 26% 40%);
-  --captain-tile-daily: hsl(217 48% 40%);
-  --captain-tile-leisure: hsl(172 42% 32%);
-  --captain-tile-services: hsl(278 26% 42%);
-  --captain-tile-rose: hsl(342 34% 44%);
-  --captain-tile-move: hsl(215 14% 42%);
-  /* Housing. Day matches brand navy. Night is lifted below so a 2px bar clears the card. */
-  --captain-tile-navy: #0a2540;
+  /* Category hues — 12-fill palette (2 income golds + 10 spend/bookkeeping).
+   * Gold stays income-only. Off BTC orange (#F7931A / ~hue 33 sat 93) and P&L green
+   * (hue 142 sat 76): groceries olive stays at hue 76, personal/family muted sage at 122.
+   * `tile-*` paints bars, chips and slices; `tile-fill-*` is the solid category tile. */
+  --captain-tile-food: hsl(16 62% 46%);
+  --captain-tile-groceries: hsl(76 46% 34%);
+  --captain-tile-lifestyle: hsl(122 34% 33%);
+  --captain-tile-daily: hsl(202 54% 40%);
+  --captain-tile-leisure: hsl(178 52% 30%);
+  --captain-tile-services: hsl(286 34% 43%);
+  --captain-tile-rose: hsl(326 52% 46%);
+  --captain-tile-move: hsl(24 16% 44%);
+  --captain-tile-navy: hsl(232 42% 44%);
+  --captain-tile-fill-gold: hsl(43 72% 50%);
+  --captain-tile-fill-gold-dim: hsl(42 46% 56%);
+  --captain-tile-fill-food: hsl(16 62% 46%);
+  --captain-tile-fill-groceries: hsl(76 46% 34%);
+  --captain-tile-fill-lifestyle: hsl(122 34% 33%);
+  --captain-tile-fill-daily: hsl(202 54% 40%);
+  --captain-tile-fill-leisure: hsl(178 52% 30%);
+  --captain-tile-fill-services: hsl(286 34% 43%);
+  --captain-tile-fill-rose: hsl(326 52% 46%);
+  --captain-tile-fill-crimson: hsl(358 62% 43%);
+  --captain-tile-fill-navy: hsl(232 42% 44%);
+  --captain-tile-fill-move: hsl(24 16% 44%);
+  /* Glyph on the solid tile: cream, and dark on gold. */
+  --captain-tile-ink: hsl(40 28% 98%);
+  --captain-tile-ink-on-gold: hsl(24 46% 12%);
   --navy: #0a2540;
   --cream: #f3efe4;
   --gold: #d4af37;
@@ -391,8 +432,9 @@
    * One night ink. Hue 40 is the day slate, so the room is warm black
    * in the same family as the linen. Saturation stays low — a brown room
    * would fight the gold figure. Lightness still steps the surfaces.
-   * A flat 5-point step from the floor is ~1.11:1 (the old 11.5% card) and
-   * the panel vanishes. Page cards sit at 14% (~1.18:1). Group stays at 18%
+   * A flat 5-point step from the floor is ~1.11:1 without an outline. Page
+   * cards sit at 11.5% with a quiet hairline outline (`--captain-card-outlines-night: 40%`),
+   * giving deep contrast for gold figures and charts. Group stays at 18%
    * (~1.32:1) for sheets and the selected rail row. Controls and overlays
    * step up from there.
    * Change --ink-h / --ink-s for the whole night UI, or one lightness to
@@ -432,7 +474,8 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: hsl(var(--ink-h) 16% 32%);
   --input: hsl(var(--ink-h) 16% 32%);
-  --ring: oklch(0.556 0 0);
+  /* Solid, never faded: 3:1 or better on every night surface. */
+  --ring: #b5a894;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -441,8 +484,8 @@
   --sidebar: var(--surface-0);
   /* Chrome matches the page. Selected rows use --sidebar-accent (the card step). */
   --captain-rail: var(--sidebar);
-  /* Quiet on the page (~1.16:1) and on a 14% card (~1.21:1). Not the 24% well. */
-  --captain-skeleton: color-mix(in srgb, var(--foreground) 7%, transparent);
+  /* Barely there on the page (~1.07:1) and on an 11.5% card (~1.09:1). Not the 24% well. */
+  --captain-skeleton: color-mix(in srgb, var(--foreground) 3.25%, transparent);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: hsl(43 60% 40%);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -450,11 +493,12 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 8%);
   --sidebar-ring: oklch(0.556 0 0);
-  --foreground-3: hsl(210 40% 98% / 0.03);
-  --foreground-4: hsl(210 40% 98% / 0.04);
-  --foreground-6: hsl(210 40% 98% / 0.06);
-  --foreground-8: hsl(210 40% 98% / 0.08);
-  --foreground-10: hsl(210 40% 98% / 0.1);
+  --sidebar-active-bg: #3e3930;
+  --foreground-3: color-mix(in srgb, var(--foreground) 3%, transparent);
+  --foreground-4: color-mix(in srgb, var(--foreground) 4%, transparent);
+  --foreground-6: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --foreground-8: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --foreground-10: color-mix(in srgb, var(--foreground) 10%, transparent);
   --border-80: hsl(var(--ink-h) 16% 32% / 0.55);
   --border-85: hsl(var(--ink-h) 16% 32% / 0.65);
   --surface-elevated: var(--surface-3);
@@ -479,26 +523,40 @@
   --captain-positive-bg: hsl(142 76% 36% / 0.12);
   --captain-positive-border: hsl(142 76% 36% / 0.55);
 
-  --captain-tile-food: hsl(16 38% 60%);
-  --captain-tile-shop: hsl(30 22% 58%);
-  --captain-tile-daily: hsl(217 42% 62%);
-  --captain-tile-leisure: hsl(172 35% 48%);
-  --captain-tile-services: hsl(278 22% 64%);
-  --captain-tile-rose: hsl(342 30% 64%);
-  --captain-tile-move: hsl(215 12% 58%);
-  /* Steel, apart from transit blue. Brand --captain-navy stays #0a2540. */
-  --captain-tile-navy: hsl(206 26% 68%);
+  --captain-tile-food: hsl(16 58% 62%);
+  --captain-tile-groceries: hsl(76 38% 56%);
+  --captain-tile-lifestyle: hsl(122 30% 56%);
+  --captain-tile-daily: hsl(202 52% 62%);
+  --captain-tile-leisure: hsl(178 42% 50%);
+  --captain-tile-services: hsl(286 34% 68%);
+  --captain-tile-rose: hsl(326 52% 68%);
+  --captain-tile-move: hsl(24 15% 60%);
+  /* Lifted so a 2px housing bar clears the night card. */
+  --captain-tile-navy: hsl(232 44% 72%);
+  /* Solid tiles lift only a little at night: the cream glyph must stay readable. */
+  --captain-tile-fill-gold: hsl(43 72% 54%);
+  --captain-tile-fill-gold-dim: hsl(42 46% 58%);
+  --captain-tile-fill-food: hsl(16 58% 49%);
+  --captain-tile-fill-groceries: hsl(76 42% 36%);
+  --captain-tile-fill-lifestyle: hsl(122 31% 37%);
+  --captain-tile-fill-daily: hsl(202 50% 44%);
+  --captain-tile-fill-leisure: hsl(178 46% 34%);
+  --captain-tile-fill-services: hsl(286 32% 48%);
+  --captain-tile-fill-rose: hsl(326 48% 50%);
+  --captain-tile-fill-crimson: hsl(358 56% 48%);
+  --captain-tile-fill-navy: hsl(232 38% 50%);
+  --captain-tile-fill-move: hsl(24 15% 48%);
 }
 
 /* Captain's Portfolio — night watch tokens */
 .dark {
   /* Dashboard role: the words for „Luft im Plan“ in night green. */
   --dash-room-text: var(--captain-positive);
-  /* Übersicht premium pass (PREMIUM-PASS §4): ≥4.5 on #10100E / #262422 / #2A2D33. */
+  /* Übersicht premium pass (PREMIUM-PASS §4): ≥4.5 on #10100E / #262422 / #3A3732. */
   --gold-text: #d4af37;
   --loss-muted: #d99a94;
   --ink-2: #a39c92;
-  --chip-selected-bg: #2a2d33;
+  --chip-selected-bg: #3a3732;
   /* Warm gold #D4AF37 */
   --captain-gold: #d4af37;
   --captain-gold-dim: hsl(46 45% 42%);
@@ -521,10 +579,10 @@
   --captain-alloc-bausparen: #d7b07a;
   --captain-btc-dim: hsl(33 88% 50%);
   --captain-btc-glow: hsl(33 93% 54% / 0.16);
-  --captain-crimson: hsl(0 72% 51%);
+  --captain-crimson: #f87171;
   --captain-chrome: var(--surface-0);
   --captain-slate: var(--surface-1);
-  --captain-grid: hsl(217 22% 24%);
+  --captain-grid: #393630;
   /* Westara mark (in-app) — Deep Navy #0A2540; sync CAPTAIN_MARK_PALETTES.dark */
   --captain-mark-face: #0a2540;
   --captain-mark-pupil: hsl(210 73% 8%);
@@ -538,7 +596,7 @@
   --fleet-border: color-mix(in srgb, var(--border) 58%, transparent);
   --fleet-row-alt: color-mix(in srgb, var(--surface-0) 55%, transparent);
   --fleet-row-hover: color-mix(in srgb, var(--foreground) 6%, transparent);
-  /* Tables stay on the group step. Page cards use the 14% shell below. */
+  /* Tables stay on the group step. Page cards use the 11.5% shell below. */
   --fleet-table-surface: var(--surface-1);
   --fleet-table-surface-deep: var(--surface-0);
   --fleet-table-border: color-mix(in srgb, var(--border) 45%, transparent);
@@ -548,11 +606,24 @@
   --captain-elevated-panel-shadow:
     0 1px 0 color-mix(in srgb, var(--foreground) 5%, transparent),
     0 20px 48px -28px color-mix(in srgb, #000 50%, transparent);
-  /* In-page cards. Under the 18% group so they sit in the page, not on it. */
-  --captain-product-card-bg: hsl(var(--ink-h) var(--ink-s) 14%);
-  --captain-product-card-border: color-mix(in srgb, var(--border) 58%, transparent);
+  /* In-page cards. Deep 11.5% surface with quiet hairline outline so gold reads crisply. */
+  --captain-product-card-bg: hsl(var(--ink-h) var(--ink-s) 11.5%);
+  /* On or off per theme: "Card outlines" next to the colour palettes. */
+  --captain-product-card-border: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--border) 58%, transparent)
+      var(--captain-card-outlines),
+    transparent
+  );
   --captain-product-card-shadow: 0 1px 0
-    color-mix(in srgb, var(--foreground) 3.5%, transparent);
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--foreground) 3.5%, transparent)
+        var(--captain-card-outlines),
+      transparent
+    );
+  /* Notices and choices keep their line in every theme. */
+  --captain-line-border: color-mix(in srgb, var(--border) 58%, transparent);
   --captain-product-card-radius: 0.875rem;
   --navy: #0a2540;
   --cream: #f3efe4;
@@ -1672,10 +1743,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.5rem;
     line-height: 1.2;
-    letter-spacing: -0.025em;
     color: var(--foreground);
   }
 
@@ -1683,12 +1752,6 @@
   @media (max-width: 479px) {
     .marketing-header-brand-name {
       display: none;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .marketing-header-brand-name {
-      font-size: 1.05rem;
     }
   }
 
@@ -1818,6 +1881,11 @@
     }
   }
 
+  .marketing-header-icon-btn.marketing-header-icon-btn--wide {
+    width: auto;
+    padding-inline: 0.625rem;
+  }
+
   /* Mobile menu sheet drops under sticky header (marketing drop-down feel) */
   .marketing-header-sheet {
     top: calc(3.5rem + env(safe-area-inset-top, 0px)) !important;
@@ -1910,8 +1978,6 @@
     margin: 0;
     padding: 0;
     font-size: 1.2rem;
-    font-weight: 600;
-    letter-spacing: -0.025em;
     line-height: 1;
     white-space: nowrap;
     transform: translateY(6px);
@@ -1950,6 +2016,65 @@
     }
   }
 
+  /*
+   * Social icon links under the app footer's brand line, matching the
+   * westara.io footer icons (.sf-soc): 36 px circles, 18 px glyphs.
+   */
+  .marketing-site-footer-socials {
+    display: flex;
+    gap: 10px;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .marketing-site-footer-socials a {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: color-mix(in srgb, var(--muted-foreground) 92%, var(--foreground));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 16%, transparent);
+    transition:
+      color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .marketing-site-footer-socials a:hover {
+      color: var(--gold-text);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold-text) 45%, transparent);
+    }
+  }
+
+  .marketing-site-footer-socials a:focus-visible {
+    outline: 2px solid var(--gold-text);
+    outline-offset: 3px;
+  }
+
+  .marketing-site-footer-socials svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /*
+   * The name beside the crane: Source Serif 4, as on westara.io. Font size is
+   * about 0.6 of the visible crane width (the PNG has 12.5 % air on each side).
+   */
+  .captain-wordmark {
+    font-family: var(--font-wordmark), "Iowan Old Style", Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  .captain-page-header__heading--bridge {
+    font-family: var(--font-wordmark), "Iowan Old Style", Georgia, serif;
+    font-weight: 500;
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
+  }
+
   /* Brand lockup in the onboarding header. */
   .auth-conversion-chrome-brand {
     pointer-events: auto;
@@ -1968,9 +2093,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-size: 1.25rem;
     color: var(--foreground);
   }
 
@@ -2664,7 +2787,7 @@
    * no shared pill/card; EN|DE as plain text pair; theme as ghost icon.
    */
   .marketing-header-utilities--compact {
-    gap: 0.125rem;
+    gap: 0.5rem;
   }
 
   .marketing-header-utilities--compact .captain-theme-segmented {
@@ -3701,26 +3824,13 @@
 
   /* Active row is a warm pill. Gold stays on the icon, not a 2px tick. */
   .captain-sidebar-nav-item[aria-current="page"] {
-    background: color-mix(
-      in srgb,
-      var(--captain-gold) 12%,
-      var(--surface-elevated)
-    );
+    background: var(--sidebar-active-bg);
     color: var(--foreground);
     box-shadow: var(--shadow-soft);
   }
 
   .captain-sidebar-nav-item[aria-current="page"]::before {
     content: none;
-  }
-
-  .captain-sidebar-nav-item[data-collapsed="true"][aria-current="page"] {
-    background: color-mix(
-      in srgb,
-      var(--captain-gold) 14%,
-      var(--surface-elevated)
-    );
-    box-shadow: var(--shadow-soft);
   }
 
   .captain-sidebar-nav-item[data-collapsed="true"][aria-current="page"]::before {
@@ -3784,22 +3894,6 @@
 
   .dark .captain-sidebar-nav-item:hover:not([aria-current="page"]) {
     background: var(--sidebar-accent);
-  }
-
-  .dark .captain-sidebar-nav-item[aria-current="page"] {
-    background: color-mix(
-      in srgb,
-      var(--captain-gold) 12%,
-      var(--sidebar-accent)
-    );
-  }
-
-  .dark .captain-sidebar-nav-item[data-collapsed="true"][aria-current="page"] {
-    background: color-mix(
-      in srgb,
-      var(--captain-gold) 14%,
-      var(--sidebar-accent)
-    );
   }
 
   .dark .captain-sidebar-user-trigger {
@@ -3869,7 +3963,12 @@
     position: relative;
     overflow: hidden;
     padding: 0.875rem 1rem;
-    border: 1px solid var(--fleet-border);
+    border: 1px solid
+      color-mix(
+      in srgb,
+      var(--fleet-border) var(--captain-card-outlines),
+      transparent
+    );
     background: linear-gradient(
       145deg,
       var(--fleet-surface) 0%,
@@ -4421,6 +4520,46 @@
     padding-bottom: 0.75rem !important;
   }
 
+  /*
+   * Mobile modal bar & keyboard reclamation for BudgetSheet:
+   * - When Save is portaled into the header on phones, arrange [X] Title [Save]
+   *   and hide the footer when it has no remaining secondary controls.
+   * - While the soft keyboard is open, drop bottom safe-area padding, hide the
+   *   grabber, and keep the footer out of the tight typing viewport.
+   */
+  .budget-sheet-header-row:has(.budget-sheet-header-action:not(:empty))
+    .budget-sheet-header-close {
+    order: 1;
+  }
+
+  .budget-sheet-header-row:has(.budget-sheet-header-action:not(:empty))
+    .budget-sheet-header-copy {
+    order: 2;
+    text-align: center;
+  }
+
+  [data-slot="sheet-content"][data-side="bottom"] .budget-sheet-footer:empty {
+    display: none;
+  }
+
+  [data-slot="sheet-content"][data-side="bottom"][data-keyboard-open="true"] {
+    padding-bottom: 0 !important;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+  }
+
+  [data-slot="sheet-content"][data-side="bottom"][data-keyboard-open="true"]
+    > .captain-sheet-grabber {
+    display: none;
+  }
+
+  [data-slot="sheet-content"][data-side="bottom"][data-keyboard-open="true"]:has(
+      .budget-sheet-header-action:not(:empty)
+    )
+    .budget-sheet-footer {
+    display: none;
+  }
+
   .fleet-momentum-track {
     height: 3px;
     border-radius: 9999px;
@@ -4441,7 +4580,11 @@
   }
 
   .fleet-command-panel {
-    border: 1px solid var(--fleet-border);
+    border: 1px solid color-mix(
+      in srgb,
+      var(--fleet-border) var(--captain-card-outlines),
+      transparent
+    );
     background: linear-gradient(
       180deg,
       var(--fleet-surface) 0%,
@@ -5128,17 +5271,6 @@
     color: var(--foreground);
   }
 
-  .help-resource-list {
-    overflow: hidden;
-    border-radius: var(--profile-panel-radius, 0.85rem);
-    border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
-    background: color-mix(in srgb, var(--card) 70%, transparent);
-  }
-
-  .dark .help-resource-list {
-    background: color-mix(in srgb, var(--card) 42%, transparent);
-  }
-
   .profile-settings-row {
     min-height: 3rem;
     padding: var(--profile-row-py) var(--profile-row-px);
@@ -5564,6 +5696,8 @@
     .bridge-chapter--wealth .bridge-wealth-hero,
     .bridge-chapter--wealth .bridge-wealth-pnl,
     .bridge-chapter--wealth .bridge-wealth-sleeves,
+    .bridge-chapter--wealth .bridge-balance-check,
+    .bridge-chapter--wealth .bridge-balance-checked,
     .bridge-chapter--wealth .bridge-net-worth-trend__range,
     .bridge-chapter--wealth .bridge-net-worth-trend__hover,
     .bridge-chapter--wealth .bridge-net-worth-trend__baseline-body {
@@ -5764,7 +5898,7 @@
    * keeps the ≥4.5:1 of its digits.
    */
   .bridge-wealth-hero__delta .captain-amount-currency,
-  .bridge-wealth-hero__period .captain-amount-currency,
+  .bridge-wealth-hero__range-pct .captain-amount-currency,
   .bridge-page-calm .bridge-wealth-pnl .captain-amount-currency {
     margin-inline-start: 0.06em;
     font-size: 1em;
@@ -5773,21 +5907,42 @@
     vertical-align: baseline;
   }
 
+  /* The total and, beside it, its change over the chart's range. */
+  .bridge-wealth-hero__figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    min-width: 0;
+  }
+
+  .bridge-wealth-hero__range {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .bridge-wealth-hero__range-pct {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
   .bridge-wealth-hero--bare .bridge-wealth-hero__value {
     min-width: 0;
   }
 
   .bridge-wealth-hero__value {
     margin: 0;
-    /* Design A: 40px phone, 46px desktop. */
+    /* Shared Page Hero scale: 40px phone, 44px desktop. */
     font-size: 2.5rem;
-    line-height: 1.05;
+    line-height: 1.08;
     letter-spacing: -0.02em;
   }
 
   @media (min-width: 768px) {
     .bridge-wealth-hero__value {
-      font-size: 2.875rem;
+      font-size: 2.75rem;
     }
   }
 
@@ -5976,6 +6131,8 @@
       padding-inline: 1.25rem;
     }
 
+    .bridge-chapter--wealth > .bridge-overview-pulse .bridge-balance-check,
+    .bridge-chapter--wealth > .bridge-overview-pulse .bridge-balance-checked,
     .bridge-chapter--wealth > .bridge-overview-pulse .bridge-wealth-pnl {
       margin-inline: 1.25rem;
     }
@@ -6241,6 +6398,7 @@
 
   /* Portemonnaie row: the line opens Bargeld. Ausgabe sits on the subtitle.
      The hit link covers the row. The grid must not take the click. */
+  .bridge-account-card__row--help,
   .bridge-account-card__row--cash {
     position: relative;
     display: block;
@@ -6248,16 +6406,18 @@
     padding: 0;
   }
 
+  .bridge-account-card__help-grid,
   .bridge-account-card__cash-grid {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 0.65rem;
     align-items: center;
     padding: 0.55rem 0;
-    /* Same as the subtitle: only Ausgabe opts back in. */
+    /* Same as the subtitle: only Ausgabe and the ⓘ opt back in. */
     pointer-events: none;
   }
 
+  .bridge-account-card__help-hit,
   .bridge-account-card__cash-hit {
     position: absolute;
     inset: 0;
@@ -6309,8 +6469,32 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
+    .bridge-account-card__row--help:has(.bridge-account-card__help-hit:hover),
     .bridge-account-card__row--cash:has(.bridge-account-card__cash-hit:hover) {
       background: color-mix(in srgb, var(--foreground) 4%, transparent);
+    }
+  }
+
+  /* Name, chevron, then the ⓘ. It must not make its row taller. */
+  .bridge-account-card__name-line {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .bridge-account-card__name-line > .bridge-account-card__help {
+    position: relative;
+    z-index: 1;
+    margin-block: -0.125rem;
+    pointer-events: auto;
+  }
+
+  @media (max-width: 767px) {
+    .bridge-account-card__help::before {
+      content: "";
+      position: absolute;
+      inset: -0.75rem;
     }
   }
 
@@ -6633,7 +6817,8 @@
     }
 
     .bridge-overview-lower > .bridge-wealth-instruments > .bridge-allocation-block,
-    .bridge-overview-lower > .bridge-wealth-instruments > .bridge-allocation-block > .bridge-charts {
+    .bridge-overview-lower > .bridge-wealth-instruments > .bridge-allocation-block > .bridge-charts,
+    .bridge-overview-lower .bridge-allocation-section {
       display: flex;
       flex: 1 1 auto;
       flex-direction: column;
@@ -6646,7 +6831,9 @@
     }
 
     .bridge-overview-lower .bridge-allocation-layout--list-first {
+      flex: 1 1 auto;
       grid-template-columns: auto minmax(0, 1fr);
+      align-content: center;
       column-gap: 1rem;
       width: 100%;
       min-width: 0;
@@ -7231,12 +7418,12 @@
     }
   }
 
-  /* Centered column on a wide Übersicht. Wide enough for the picture and the buttons. */
+  /* Full-width flush strip on desktop so reopened Step 1+ cards stay horizontal and aligned. */
   @media (min-width: 768px) {
     .bridge-activation-panel {
       width: 100%;
-      max-width: 32rem;
-      margin-inline: auto;
+      max-width: none;
+      margin-inline: 0;
     }
   }
 
@@ -8200,9 +8387,9 @@
     gap: 0.35rem 0.75rem;
     padding: 0.5rem 0.75rem;
     border-radius: 0.875rem;
-    border: 1px solid color-mix(in srgb, var(--border) 58%, transparent);
+    border: 1px solid var(--captain-product-card-border);
     background: var(--card);
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--foreground) 3.5%, transparent);
+    box-shadow: var(--captain-product-card-shadow);
     color: var(--muted-foreground);
   }
 
@@ -8367,60 +8554,6 @@
     min-width: 0;
   }
 
-  .bridge-net-worth-trend__tools .explain-number-link--icon {
-    width: 2.5rem;
-    height: 2.5rem;
-    min-width: 2.5rem;
-    min-height: 2.5rem;
-  }
-
-  .bridge-net-worth-trend__windows {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.1rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-inline-size: 0;
-  }
-
-  .bridge-net-worth-trend__window {
-    position: relative;
-    margin: 0;
-    border: 0;
-    padding: 0.2rem 0.45rem;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--muted-foreground);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    line-height: 1.2;
-    cursor: pointer;
-  }
-
-  .bridge-net-worth-trend__window--active {
-    color: var(--foreground);
-    background: color-mix(in srgb, var(--foreground) 7%, transparent);
-  }
-
-  @media (max-width: 767px) {
-    .bridge-net-worth-trend__window {
-      min-height: 2.75rem;
-      padding: 0.45rem 0.7rem;
-      font-size: 0.8125rem;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .bridge-net-worth-trend__window {
-      font-size: 0.625rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-  }
-
   .bridge-net-worth-trend__label {
     margin: 0;
     justify-self: end;
@@ -8500,10 +8633,14 @@
 
   .bridge-net-worth-trend__mean {
     fill: none;
-    stroke: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+    stroke: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
     stroke-width: 1;
-    stroke-dasharray: 3 3;
+    stroke-dasharray: 2.5 3.5;
     stroke-linecap: round;
+  }
+
+  .dark .bridge-net-worth-trend__mean {
+    stroke: color-mix(in srgb, var(--foreground) 14%, transparent);
   }
 
   .bridge-net-worth-trend__end {
@@ -8551,6 +8688,11 @@
     pointer-events: none;
   }
 
+  .bridge-net-worth-trend__tip .bridge-net-worth-trend__hover-sep {
+    padding-inline: 0.25rem;
+    opacity: 0.55;
+  }
+
   .bridge-net-worth-trend__tip .captain-amount,
   .bridge-net-worth-trend__tip .captain-amount-figure,
   .bridge-net-worth-trend__tip .captain-amount-digits,
@@ -8595,65 +8737,6 @@
     margin-top: 0.75rem;
   }
 
-  .bridge-net-worth-trend--untitled .bridge-net-worth-trend__windows {
-    gap: 0;
-    padding: 0.2rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--foreground) 6%, transparent);
-  }
-
-  .bridge-net-worth-trend--untitled .bridge-net-worth-trend__window {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    min-height: 2rem;
-    padding: 0.2rem 0.7rem;
-    border-radius: 999px;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    line-height: 1;
-    text-transform: none;
-  }
-
-  .bridge-net-worth-trend--untitled .bridge-net-worth-trend__window--active {
-    background: var(--surface-elevated);
-    color: var(--foreground);
-    box-shadow: var(--shadow-soft);
-  }
-
-  /* Visual pill is 2rem. Phone hit grows to 44px without stretching the face. */
-  @media (max-width: 767px) {
-    .bridge-net-worth-trend--untitled .bridge-net-worth-trend__window::after {
-      content: "";
-      position: absolute;
-      inset: -0.375rem 0;
-    }
-  }
-
-  .bridge-net-worth-trend__window-pct {
-    display: inline-flex;
-    align-items: center;
-    font-weight: 600;
-    line-height: 1;
-  }
-
-  .bridge-net-worth-trend__window-pct .captain-amount-currency {
-    margin-inline-start: 0;
-    font-size: 1em;
-    font-weight: inherit;
-    opacity: 1;
-    vertical-align: baseline;
-  }
-
-  .bridge-net-worth-trend--untitled .bridge-net-worth-trend__range .explain-number-link--icon {
-    position: absolute;
-    top: 50%;
-    right: 0;
-    transform: translateY(-50%);
-  }
-
   @media (min-width: 768px) {
     .bridge-net-worth-trend--untitled .bridge-net-worth-trend__series {
       height: 14.5rem;
@@ -8663,11 +8746,6 @@
 
     .bridge-chapter--wealth .bridge-net-worth-trend__end {
       box-shadow: 0 0 0 2px var(--captain-product-card-bg);
-    }
-
-    .bridge-net-worth-trend--untitled .bridge-net-worth-trend__window {
-      min-height: 2rem;
-      padding: 0.2rem 0.75rem;
     }
   }
 
@@ -8944,6 +9022,11 @@
     flex-direction: column;
     gap: 0.875rem;
     min-width: 0;
+    margin-top: 0.75rem;
+    padding: 0.9375rem 1.125rem;
+    border-radius: calc(var(--captain-product-card-radius, 0.875rem) * 0.85);
+    border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+    background: color-mix(in srgb, var(--foreground) 3%, transparent);
     animation: bridge-baseline-copy-enter var(--duration-captain-enter, 320ms)
       var(--ease-captain-out, cubic-bezier(0.16, 1, 0.3, 1)) 140ms both;
   }
@@ -8953,7 +9036,7 @@
     flex-direction: column;
     gap: 0.25rem;
     min-width: 0;
-    max-width: 34rem;
+    max-width: 26rem;
   }
 
   .bridge-net-worth-trend__baseline-date {
@@ -8975,6 +9058,7 @@
     margin: 0;
     color: var(--muted-foreground);
     line-height: 1.45;
+    text-wrap: pretty;
   }
 
   .bridge-net-worth-trend__baseline-actions {
@@ -9046,7 +9130,7 @@
     .bridge-net-worth-trend--baseline {
       gap: 0.625rem;
       padding-top: 0.5rem;
-      padding-bottom: 0.65rem;
+      padding-bottom: 0.95rem;
     }
 
     .bridge-net-worth-trend--baseline:last-child {
@@ -9059,10 +9143,15 @@
 
     .bridge-net-worth-trend__baseline-body {
       flex-direction: row;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 0.875rem 1.5rem;
+      gap: 0.875rem 1.25rem;
+      padding: 0.875rem 1.125rem;
+    }
+
+    .bridge-net-worth-trend__baseline-copy {
+      flex: 1 1 15rem;
     }
 
     .bridge-net-worth-trend__baseline-cta {
@@ -9085,9 +9174,9 @@
 
   /* Match allocation instrument shell (--card lift, not wash-tinted). */
   .bridge-kpi {
-    border: 1px solid color-mix(in srgb, var(--border) 58%, transparent);
+    border: 1px solid var(--captain-product-card-border);
     background: var(--card);
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--foreground) 3.5%, transparent);
+    box-shadow: var(--captain-product-card-shadow);
     min-width: 0;
     transition:
       border-color 180ms ease,
@@ -9252,7 +9341,7 @@
 
   /* Override fleet dark KPI (transparent border / heavy drop) on Bridge. */
   .dark .bridge-kpi {
-    border-color: color-mix(in srgb, var(--border) 58%, transparent);
+    border-color: color-mix(in srgb, var(--captain-card-line) 58%, transparent);
     box-shadow: 0 1px 0 color-mix(in srgb, var(--foreground) 3.5%, transparent);
   }
 
@@ -10662,142 +10751,6 @@
     overflow: hidden;
   }
 
-  /**
-   * Subtle 2-icon mode control (A | B) — not a boolean switch.
-   * Compact visual track; mobile expands hit via ::after (44px) without chunky UI.
-   */
-  .bridge-mode-toggle {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-width: 0;
-  }
-
-  .bridge-mode-toggle__track {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.125rem;
-    padding: 0.125rem;
-    border-radius: 9999px;
-    border: 1px solid color-mix(in srgb, var(--border) 48%, transparent);
-    background: color-mix(in srgb, var(--foreground) 2%, transparent);
-  }
-
-  .bridge-mode-toggle__btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-    /* Desktop: 40px hit (bar rhythm). Phone face scales up below. */
-    width: 2.5rem;
-    height: 2.5rem;
-    min-width: 2.5rem;
-    min-height: 2.5rem;
-    padding: 0;
-    border: 0;
-    border-radius: 9999px;
-    background: transparent;
-    color: color-mix(in srgb, var(--muted-foreground) 42%, transparent);
-    cursor: pointer;
-    touch-action: manipulation;
-    transition:
-      color var(--duration-captain-whisper, 180ms) var(--ease-captain-calm),
-      background-color var(--duration-captain-whisper, 180ms) var(--ease-captain-calm);
-  }
-
-  .bridge-mode-toggle__btn:hover:not(.bridge-mode-toggle__btn--active) {
-    color: color-mix(in srgb, var(--muted-foreground) 78%, transparent);
-    background: color-mix(in srgb, var(--foreground) 4%, transparent);
-  }
-
-  .bridge-mode-toggle__btn--active {
-    color: var(--foreground);
-    background: color-mix(in srgb, var(--foreground) 10%, transparent);
-    box-shadow: inset 0 0 0 1px
-      color-mix(in srgb, var(--foreground) 12%, transparent);
-  }
-
-  .bridge-mode-toggle__icon {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Labeled pair (Dieser Monat · Vormonat). Face grows with the words. */
-  .bridge-mode-toggle__label {
-    position: relative;
-    z-index: 1;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: 0;
-    white-space: nowrap;
-  }
-
-  .bridge-mode-toggle--text .bridge-mode-toggle__btn {
-    width: auto;
-    min-width: 0;
-    padding-inline: 0.7rem;
-    color: var(--muted-foreground);
-  }
-
-  .bridge-mode-toggle--text
-    .bridge-mode-toggle__btn:hover:not(.bridge-mode-toggle__btn--active) {
-    color: var(--foreground);
-  }
-
-  .bridge-mode-toggle--text .bridge-mode-toggle__btn--active {
-    color: var(--foreground);
-  }
-
-  /* Phones: face scaled up from base; hit floor still ≥44px via ::after. */
-  @media (max-width: 639px) {
-    .bridge-mode-toggle__btn {
-      /* Prior 2.03125rem × 1.35 */
-      width: 2.742rem;
-      height: 2.742rem;
-      min-width: 2.742rem;
-      min-height: 2.742rem;
-    }
-
-    .bridge-mode-toggle__btn::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 3rem;
-      height: 3rem;
-      transform: translate(-50%, -50%);
-      border-radius: 9999px;
-    }
-
-    .bridge-mode-toggle__track {
-      gap: 0.21rem;
-      padding: 0.21rem;
-    }
-
-    .bridge-mode-toggle__icon {
-      width: 1.266rem; /* 0.9375 × 1.35 */
-      height: 1.266rem;
-    }
-
-    /* Words need the row. Title and month stay above the pair. */
-    .bridge-mode-toggle--text .bridge-mode-toggle__btn {
-      width: auto;
-      min-width: 0;
-      height: 2.75rem;
-      min-height: 2.75rem;
-      padding-inline: 0.65rem;
-    }
-
-    .bridge-mode-toggle--text .bridge-mode-toggle__btn::after {
-      content: none;
-    }
-  }
-
   /*
    * Phone household header — the labeled month pair does not fit beside
    * "Household cashflow". Title stays left with the other sections.
@@ -10816,12 +10769,6 @@
       .bridge-instrument-header__mode {
       flex-direction: column;
       justify-content: center;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .bridge-mode-toggle__btn {
-      transition: none;
     }
   }
 
@@ -10967,6 +10914,14 @@
     cursor: pointer;
   }
 
+  .bridge-recent-activity-list:not(:has(.bridge-recent-activity-avatar))
+    .bridge-recent-activity-row {
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      "icon title amount"
+      "icon meta meta";
+  }
+
   .bridge-recent-activity-icon {
     grid-area: icon;
     display: flex;
@@ -11000,9 +10955,56 @@
     color: var(--captain-btc-text);
   }
 
+  .bridge-trade-mark--xbt {
+    color: var(--captain-alloc-xbt);
+    font-size: 0.625rem;
+    letter-spacing: 0.01em;
+  }
+
+  .dark .bridge-trade-mark--xbt {
+    color: color-mix(in srgb, var(--captain-alloc-xbt) 55%, var(--foreground));
+  }
+
+  .bridge-trade-mark--equity {
+    background: color-mix(in srgb, var(--muted) 72%, var(--background));
+    color: var(--muted-foreground);
+  }
+
   .bridge-trade-mark__btc {
     width: 1.125rem;
     height: 1.125rem;
+  }
+
+  .bridge-recent-activity-header-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .bridge-recent-activity-link--icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 999px;
+    color: var(--gold-text);
+    transition: background-color var(--duration-captain-whisper) var(--ease-captain-calm);
+  }
+
+  .bridge-recent-activity-link--icon::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem;
+  }
+
+  .bridge-recent-activity-link--icon:hover {
+    background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  }
+
+  .bridge-recent-activity-amount--inflow {
+    color: var(--gold-text);
   }
 
   .bridge-recent-activity-list > li:first-child .bridge-recent-activity-row {
@@ -12449,65 +12451,6 @@
     }
   }
 
-  .bridge-cashflow-trend__windows {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.1rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-inline-size: 0;
-  }
-
-  .bridge-cashflow-trend__window {
-    position: relative;
-    margin: 0;
-    border: 0;
-    padding: 0.2rem 0.45rem;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--muted-foreground);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    line-height: 1.2;
-    cursor: pointer;
-  }
-
-  .bridge-cashflow-trend__window--active {
-    color: var(--foreground);
-    background: color-mix(in srgb, var(--foreground) 10%, transparent);
-    box-shadow: inset 0 0 0 1px
-      color-mix(in srgb, var(--foreground) 12%, transparent);
-  }
-
-  @media (max-width: 639px) {
-    .bridge-cashflow-trend__window {
-      min-height: 0;
-      padding: 0.15rem 0.4rem;
-      font-size: 0.75rem;
-    }
-
-    .bridge-cashflow-trend__window::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 2.75rem;
-      height: 2.75rem;
-      transform: translate(-50%, -50%);
-    }
-  }
-
-  @media (min-width: 768px) {
-    .bridge-cashflow-trend__window {
-      font-size: 0.625rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-  }
-
   .bridge-cashflow-trend__hover {
     display: flex;
     flex-wrap: nowrap;
@@ -13377,8 +13320,7 @@
   }
 
   .bridge-allocation-legend-value,
-  /* 30 T delta: quiet grey in every state, no up/down colour.
-     Full muted-foreground (no opacity): the 11px header must stay ≥ 4.5:1. */
+  /* Full muted-foreground (no opacity): the 11px header must stay ≥ 4.5:1. */
   .bridge-allocation-legend-delta-col {
     font-weight: 400;
     color: var(--muted-foreground);
@@ -13466,7 +13408,7 @@
   }
 
   /**
-   * Product list: name | amount | 30d | share (all numeric cols right-aligned).
+   * Product list: name | 30d | amount | share (all numeric cols right-aligned).
    * Without amount (≤390): name | 30d | share.
    */
   .bridge-allocation-layout--list-first .bridge-allocation-legend--valued.bridge-allocation-legend--delta,
@@ -14029,7 +13971,7 @@
   [data-sonner-toaster] [data-sonner-toast].cn-toast [data-button],
   [data-sonner-toaster] .captain-toast-action,
   [data-sonner-toaster] .captain-toast-cancel {
-    border-radius: 0.375rem !important;
+    border-radius: 999px !important;
     font-weight: 500 !important;
     line-height: 1 !important;
     transition:
@@ -14166,7 +14108,7 @@
     min-width: 2.75rem;
     height: auto;
     padding: 0 0.65rem;
-    border-radius: 0.375rem;
+    border-radius: 999px;
     border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
     background: color-mix(in srgb, var(--foreground) 3%, transparent);
     color: var(--foreground);
@@ -15480,6 +15422,30 @@
    * Sticky insets count from .captain-main's padding box, so `top` is minus
    * its padding-top (1.25 / 1.75 / 2rem) to sit flush under the CaptainsBar.
    */
+  /* Account filter and missing statements. Usually empty: then no gap. */
+  .budget-spend-lead {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .budget-spend-lead:empty {
+    margin-bottom: -1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .budget-spend-lead:empty {
+      margin-bottom: -1.75rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .budget-spend-lead:empty {
+      margin-bottom: -2rem;
+    }
+  }
+
   .budget-spend-period-dock {
     position: sticky;
     top: -1.25rem;
@@ -15593,9 +15559,9 @@
 
   .captain-answer-hero__value {
     margin: 0.35rem 0 0;
-    font-size: 2.125rem;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
+    font-size: 2.5rem;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
     color: var(--foreground);
     white-space: nowrap;
   }
@@ -16235,6 +16201,51 @@
     }
   }
 
+  /*
+   * Phone: one figure, one bar against the plan, twelve small months. The
+   * chart button moves to the corner, so the months need no line of their own.
+   */
+  @media (max-width: 767px) {
+    .captain-answer-hero--calm .captain-answer-hero__card {
+      position: relative;
+      padding: 1.25rem;
+    }
+
+    .captain-answer-hero--calm .captain-answer-hero__value {
+      font-size: 2.5rem;
+    }
+
+    .captain-answer-hero--calm .captain-answer-hero__meta--read {
+      margin-top: 0.375rem;
+      font-size: 0.875rem;
+    }
+
+    .captain-answer-hero--calm .captain-answer-hero__main {
+      gap: 1.25rem;
+    }
+
+    .captain-answer-hero--calm .captain-answer-hero__meter-head {
+      display: none;
+    }
+
+    .captain-answer-hero--calm .captain-answer-hero__footer {
+      margin-top: 1.5rem;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .budget-spend-month-strip__head {
+      position: absolute;
+      top: 0.5rem;
+      inset-inline-end: 0.5rem;
+      margin: 0;
+    }
+
+    .budget-spend-month-strip__chart {
+      margin: 0;
+    }
+  }
+
   /* Category list: the same meter marks, thinner, under the name. */
   .budget-category-row-bar {
     display: block;
@@ -16516,81 +16527,6 @@
     min-width: 0;
   }
 
-  .budget-filters-panel {
-    --captain-scroll-hint-fade: 1.75rem;
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-
-  .budget-filters-panel .captain-scroll-hint {
-    scroll-padding-inline: 0.25rem;
-    scroll-padding-inline-end: var(--captain-scroll-hint-fade);
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  .budget-filters-panel .captain-scroll-hint::-webkit-scrollbar {
-    display: none;
-  }
-
-  .budget-filters-panel .captain-scroll-hint[data-scroll-overflow="end"] {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      #000 0%,
-      #000 calc(100% - var(--captain-scroll-hint-fade)),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      #000 0%,
-      #000 calc(100% - var(--captain-scroll-hint-fade)),
-      transparent 100%
-    );
-  }
-
-  .budget-filters-panel .captain-scroll-hint[data-scroll-overflow="start"] {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--captain-scroll-hint-fade),
-      #000 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--captain-scroll-hint-fade),
-      #000 100%
-    );
-  }
-
-  .budget-filters-panel .captain-scroll-hint[data-scroll-overflow="both"] {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--captain-scroll-hint-fade),
-      #000 calc(100% - var(--captain-scroll-hint-fade)),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--captain-scroll-hint-fade),
-      #000 calc(100% - var(--captain-scroll-hint-fade)),
-      transparent 100%
-    );
-  }
-
-  @media (min-width: 768px) {
-    .budget-filters-panel .captain-scroll-hint,
-    .budget-filters-panel .captain-scroll-hint[data-scroll-overflow] {
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-  }
-
   .budget-panel {
     border: 0;
     border-top: 1px solid color-mix(in srgb, var(--border) 32%, transparent);
@@ -16802,65 +16738,41 @@
   }
 
   /*
-   * Categories and bookings. Stacked by default with the page rhythm.
-   * From 1280 px they sit side by side: the category list stays pinned
-   * under the period strip and scrolls on its own, so picking a category
-   * filters the bookings next to it without moving the page.
+   * Categories or bookings, one list at a time in the full width.
+   * At least one screen of work area: a short list must not shorten the
+   * page, or the browser pulls the figures above back into view.
    */
-  .budget-spend-split {
+  /* Card, chart and notices belong to the categories, not to the bookings. */
+  .budget-spend-overview {
     display: flex;
     min-width: 0;
     flex-direction: column;
     gap: inherit;
   }
 
-  .budget-spend-split__categories,
-  .budget-spend-split__bookings {
+  .budget-spend-views {
+    display: flex;
     min-width: 0;
+    min-height: calc(100dvh - 7.75rem);
+    flex-direction: column;
+    gap: 1rem;
   }
 
-  @media (min-width: 1280px) {
-    .budget-spend-split:not(.budget-spend-split--single) {
-      display: grid;
-      grid-template-columns: minmax(22rem, 5fr) minmax(0, 7fr);
-      align-items: start;
-      column-gap: 2rem;
-      /* At least one screen of work area: a short filtered list must not
-         shorten the page, or the browser pulls the hero back into view. */
-      min-height: calc(100dvh - 7.75rem);
-    }
-
-    .budget-spend-split:not(.budget-spend-split--single)
-      .budget-spend-split__categories {
-      position: sticky;
-      top: calc(var(--spend-pin-top, 0px) + 0.75rem);
-      /* 52 px bar + 32 px main padding + strip + air above and below. */
-      max-height: calc(100dvh - 7.75rem);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-width: thin;
-      padding-right: 0.25rem;
-    }
-
-    /* The narrow column reads the two-line rows, not the wide table. */
-    .budget-spend-split:not(.budget-spend-split--single)
-      .budget-spend-split__categories
-      .captain-desktop-only {
-      display: none;
-    }
-
-    .budget-spend-split:not(.budget-spend-split--single)
-      .budget-spend-split__categories
-      .captain-mobile-only {
-      display: block;
-    }
-
-    /* The heading already carries the count; on its own line it reads as noise. */
-    .budget-spend-split:not(.budget-spend-split--single)
-      .budget-spend-split__categories
-      .budget-category-flow-count {
-      display: none;
-    }
+  .captain-view-tab-badge {
+    display: inline-flex;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    margin-left: 0.375rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    padding-inline: 0.375rem;
+    background: color-mix(in srgb, var(--captain-gold) 16%, transparent);
+    color: var(--gold-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
   }
 
   /* The shell already pins its header; here it clears the period strip. */
@@ -16911,6 +16823,11 @@
     transition: background-color 150ms ease;
   }
 
+  /* Sorted a moment ago: done, but still in its place. */
+  .budget-inbox-row--settled > td > :not([data-budget-row-category]):not(:has([data-budget-row-category])) {
+    opacity: 0.5;
+  }
+
   .budget-inbox-row:hover {
     background: color-mix(in srgb, var(--captain-gold) 4%, transparent);
   }
@@ -16939,10 +16856,6 @@
     .budget-category-progress-fill {
       transition: none;
     }
-  }
-
-  .budget-welcome-hero {
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--captain-gold) 8%, transparent);
   }
 
   .budget-mood-quiet {
@@ -17384,6 +17297,12 @@
     font-size: 0.875rem;
   }
 
+  select.budget-form-select,
+  select.budget-form-select--compact {
+    display: block;
+    line-height: calc(2.75rem - 2px);
+  }
+
   .budget-form-select--compact {
     font-size: 0.8125rem;
   }
@@ -17548,10 +17467,65 @@
     background-color: var(--surface-2);
   }
 
-  .budget-form-input:focus-visible {
+  .budget-form-input:focus-visible,
+  .budget-form-select:focus-visible,
+  .budget-form-select--compact:focus-visible {
     outline: none;
     border-color: color-mix(in srgb, var(--captain-gold) 45%, var(--border));
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--captain-gold) 18%, transparent);
+  }
+
+  /*
+   * The category inside a booking row. Reads as text until the reader points
+   * at the row; a booking without one asks for it.
+   */
+  .budget-form-select.budget-row-category {
+    height: 2.25rem;
+    min-height: 2.25rem;
+    max-width: 100%;
+    margin-inline-start: -0.5rem;
+    border-color: transparent;
+    background-color: transparent;
+    padding-inline: 0.5rem;
+  }
+
+  .budget-row-category > svg {
+    opacity: 0;
+  }
+
+  .budget-inbox-row:is(:hover, :focus-within) .budget-row-category > svg,
+  .budget-row-category:is(:focus-visible, [aria-expanded="true"]) > svg,
+  .budget-row-category--asks > svg {
+    opacity: 1;
+  }
+
+  .budget-form-select.budget-row-category:is(:hover, [aria-expanded="true"]) {
+    border-color: color-mix(in srgb, var(--border) 80%, transparent);
+    background-color: var(--background);
+  }
+
+  .budget-form-select.budget-row-category--asks {
+    width: auto;
+    margin-inline-start: 0;
+    border: 1px solid color-mix(in srgb, var(--captain-gold) 45%, transparent);
+  }
+
+  .budget-form-select.budget-bulk-category {
+    width: auto;
+    height: 2rem;
+    min-height: 2rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+  }
+
+  .budget-form-select.budget-bulk-category:disabled {
+    opacity: 0.5;
+  }
+
+  @media (max-width: 767px) {
+    .budget-form-select.budget-row-category--asks {
+      height: 2.75rem;
+    }
   }
 
   .budget-form-textarea {
@@ -17594,11 +17568,6 @@
     gap: 0.875rem;
     padding-top: 0.75rem;
     padding-bottom: 0.25rem;
-  }
-
-  .budget-flow-toggle-btn:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--captain-gold) 45%, transparent);
-    outline-offset: 1px;
   }
 
   .budget-trend-chart {
@@ -19273,7 +19242,6 @@
    * (header height + safe area + quiet breathing room). The contracts card
    * scrolls back to its answer the same way.
    */
-  .bridge-contracts-found,
   .bridge-getting-started-anchor,
   #bridge-getting-started {
     scroll-margin-top: calc(
@@ -19540,7 +19508,7 @@
    * step, so a section inside a sheet was brighter than the fields.
    */
   .dark .captain-form-section:not(.captain-form-section--minimal) {
-    border-color: var(--captain-product-card-border);
+    border-color: var(--captain-line-border);
     background: var(--captain-product-card-bg);
     box-shadow: var(--captain-product-card-shadow);
   }
@@ -19551,7 +19519,11 @@
 
   .captain-account-card {
     border-radius: calc(var(--radius) * 1.15);
-    border: 1px solid var(--border-80);
+    border: 1px solid color-mix(
+      in srgb,
+      var(--border-80) var(--captain-card-outlines),
+      transparent
+    );
     background: var(--surface-elevated);
     box-shadow: var(--shadow-soft);
   }
@@ -19651,7 +19623,11 @@
 
   .captain-kpi-card {
     border-radius: calc(var(--radius) * 1.4);
-    border: 1px solid var(--border-80);
+    border: 1px solid color-mix(
+      in srgb,
+      var(--border-80) var(--captain-card-outlines),
+      transparent
+    );
     background: var(--surface-elevated);
     transition:
       border-color 200ms ease,
@@ -19727,7 +19703,7 @@
     min-inline-size: 0;
     border: 0;
     border-radius: 9999px;
-    background: rgb(10 37 64 / 0.06);
+    background: color-mix(in srgb, var(--navy) 6%, transparent);
     box-shadow: none;
   }
 
@@ -19977,6 +19953,31 @@
    */
   .captain-segmented[data-sliding-thumb="true"].w-auto .captain-segmented-item {
     flex: 1 1 auto;
+  }
+
+  /*
+   * Compact size: 2rem face on card headers, charts and form rows. The hit
+   * area is 44px tall and wide; the label still clips itself.
+   */
+  .captain-segmented--compact[data-sliding-thumb="true"] {
+    gap: 0;
+    flex-shrink: 0;
+  }
+
+  .captain-segmented--compact[data-sliding-thumb="true"] .captain-segmented-item {
+    min-width: 2.75rem;
+    min-height: 2rem;
+    padding: 0.2rem 0.75rem;
+    overflow: visible;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+
+  .captain-segmented--compact[data-sliding-thumb="true"]
+    .captain-segmented-item::after {
+    content: "";
+    position: absolute;
+    inset: -0.375rem 0;
   }
 
   .captain-segmented[data-sliding-thumb="true"] .captain-segmented-item__head {
@@ -20508,18 +20509,10 @@
 
     [data-sonner-toaster].captain-toaster,
     [data-sonner-toaster] {
-      /* mobileOffset on Toaster owns bottom; keep z above sheets/FAB */
+      /* keep z above sheets/FAB */
       z-index: 9999 !important;
     }
 
-    /*
-     * Sonner switches to mobileOffset only below 600px. Captain tab bar is
-     * present through 767px — force nav clearance in that gap (601–767).
-     */
-    [data-sonner-toaster].captain-toaster[data-y-position="bottom"],
-    [data-sonner-toaster][data-y-position="bottom"] {
-      bottom: var(--captain-mobile-nav-offset) !important;
-    }
   }
 
   @media (min-width: 768px) {
@@ -20770,7 +20763,6 @@
     .captain-bar--calm,
     .captain-bar--calm::before,
     .marketing-site-header,
-    .captain-cookie-consent,
     .ops-mobile-header,
     .captain-mobile-nav,
     .captain-command-palette,
@@ -20781,8 +20773,7 @@
 
     .captain-bar--calm,
     .captain-bar--calm::before,
-    .marketing-site-header,
-    .captain-cookie-consent {
+    .marketing-site-header {
       background: var(--background);
     }
 
@@ -20987,14 +20978,6 @@
 
   .captain-bar-search__input:hover {
     background: color-mix(in srgb, var(--foreground) 7%, transparent);
-  }
-
-  .dark .captain-bar-search__input {
-    background: color-mix(in srgb, var(--foreground) 6%, transparent);
-  }
-
-  .dark .captain-bar-search__input:hover {
-    background: color-mix(in srgb, var(--foreground) 9%, transparent);
   }
 
   .captain-bar-search__input:focus-visible,
@@ -23982,21 +23965,6 @@
   font-weight: 600;
 }
 
-.contracts-category-group-header,
-.contracts-category-group-header:hover {
-  background: color-mix(in srgb, var(--foreground) 4%, var(--background));
-}
-
-@media (max-width: 767px) {
-  /*
-   * Beats Tailwind `px-0.5` on the chip row so the last month can sit
-   * fully left of the overflow fade.
-   */
-  .budget-filters-panel .captain-scroll-hint {
-    padding-inline-end: var(--captain-scroll-hint-fade, 1.75rem);
-  }
-}
-
 /* Keep the runway announcement out of the figure so it cannot paint twice. */
 .bridge-runway-value > .sr-only {
   position: absolute;
@@ -24316,9 +24284,9 @@
 }
 
 /*
- * Brand Lab / Ops Mail — iPhone 16 Pro chassis around phone-width mail.
+ * Ops Mail - iPhone 16 Pro chassis around phone-width mail.
  * Geometry is 16 Pro (71.5 × 147.6 mm, display 393 × 852, island 126 × 36.4).
- * Buttons sit inside the stage padding so 390px brand-lab does not overflow.
+ * Buttons sit inside the stage padding so a 390px preview does not overflow.
  */
 .email-preview-iphone-stage {
   display: flex;
@@ -24518,11 +24486,11 @@
  *
  * Viewport-edge chrome: no CSS frost on the installed iPhone PWA. The phone
  * captain bar is already flat (see .captain-bar--calm at max-width 767px).
- * This block still flattens the marketing header, cookie bar, and Ops header,
+ * This block still flattens the marketing header and Ops header,
  * which otherwise keep a backdrop blur under the system status band.
  *
  * Same-class surfaces: CaptainsBar, public marketing header (login / welcome),
- * cookie consent (bottom edge), Ops phone header.
+ * Ops phone header.
  */
 @supports (-webkit-touch-callout: none) {
   @media (max-width: 767px) {
@@ -24537,8 +24505,7 @@
   @media (display-mode: standalone) and (max-width: 767px) {
     .captain-bar--calm,
     .captain-bar--calm::before,
-    .marketing-site-header,
-    .captain-cookie-consent {
+    .marketing-site-header {
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
     }
@@ -24553,8 +24520,7 @@
       background: none;
     }
 
-    .marketing-site-header,
-    .captain-cookie-consent {
+    .marketing-site-header {
       background: var(--background);
     }
 
@@ -24567,8 +24533,7 @@
 
   html[data-captain-ios-home-overlay] .captain-bar--calm,
   html[data-captain-ios-home-overlay] .captain-bar--calm::before,
-  html[data-captain-ios-home-overlay] .marketing-site-header,
-  html[data-captain-ios-home-overlay] .captain-cookie-consent {
+  html[data-captain-ios-home-overlay] .marketing-site-header {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -24583,8 +24548,7 @@
     background: none;
   }
 
-  html[data-captain-ios-home-overlay] .marketing-site-header,
-  html[data-captain-ios-home-overlay] .captain-cookie-consent {
+  html[data-captain-ios-home-overlay] .marketing-site-header {
     background: var(--background);
   }
 
@@ -24845,6 +24809,12 @@
   align-items: center !important;
 }
 
+.budget-sheet-form select.budget-form-select,
+.budget-sheet-form select.budget-form-select--compact {
+  display: block !important;
+  line-height: calc(2.75rem - 2px) !important;
+}
+
 /*
  * iOS Safari zooms the visual viewport when a focused control is <16px.
  * That pan shoves the Ist-bearbeiten panel off-screen. Floor sheet inputs
@@ -24858,6 +24828,96 @@
   .budget-sheet-form textarea.budget-form-textarea {
     font-size: 1rem !important;
   }
+}
+
+/*
+ * App-wide native <select> polish: replace OS default triangles with a
+ * consistent hairline chevron matching Lucide icons, harmonize dark/light
+ * option menus, and add calm hover lift. Timezone select renders its own
+ * React chevron icon and stays excluded; multi-row listboxes keep native chrome.
+ */
+select:not(.captain-timezone-select):not([multiple]):not(
+    [size]:not([size="1"])
+  ) {
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: light;
+  cursor: pointer;
+  padding-inline-end: 2.25rem;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b655c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 0.9375rem 0.9375rem;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+select:not(.captain-timezone-select):not([multiple]):not(
+    [size]:not([size="1"])
+  )::picker-icon {
+  display: none;
+}
+
+/* Keep native select text optically centered in Safari/WebKit when appearance is none. */
+select.captain-select:not([multiple]):not([size]:not([size="1"])),
+select.captain-input:not([multiple]):not([size]:not([size="1"])) {
+  padding-block: 0;
+  line-height: calc(2.5rem - 2px);
+}
+
+select.captain-select.h-11:not([multiple]):not([size]:not([size="1"])),
+select.captain-input.h-11:not([multiple]):not([size]:not([size="1"])) {
+  line-height: calc(2.75rem - 2px);
+}
+
+select.captain-select.h-9:not([multiple]):not([size]:not([size="1"])),
+select.captain-input.h-9:not([multiple]):not([size]:not([size="1"])) {
+  line-height: calc(2.25rem - 2px);
+}
+
+.dark
+  select:not(.captain-timezone-select):not([multiple]):not(
+    [size]:not([size="1"])
+  ),
+.ops-surface
+  select:not(.captain-timezone-select):not([multiple]):not(
+    [size]:not([size="1"])
+  ),
+.ops-sheet
+  select:not(.captain-timezone-select):not([multiple]):not(
+    [size]:not([size="1"])
+  ) {
+  color-scheme: dark;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a8a29e' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+:root.light
+  .ops-surface
+  select:not(.captain-timezone-select):not([multiple]):not(
+    [size]:not([size="1"])
+  ),
+:root.light
+  .ops-sheet
+  select:not(.captain-timezone-select):not([multiple]):not(
+    [size]:not([size="1"])
+  ) {
+  color-scheme: light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b655c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+select:not(.captain-timezone-select):not([multiple]):not(
+    [size]:not([size="1"])
+  ):hover:not(:disabled):not(:focus-visible) {
+  border-color: color-mix(in srgb, var(--foreground) 24%, var(--border));
+}
+
+select:not(.captain-timezone-select):not([multiple]):not(
+    [size]:not([size="1"])
+  ):disabled {
+  cursor: not-allowed;
 }
 
 /* Money wrap owns chrome — neutralize Input height/border on the inner field. */
@@ -25178,7 +25238,7 @@ select::placeholder {
   margin-top: 0.85rem;
   padding: 0 0.85rem;
   border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-  border-radius: 0.5rem;
+  border-radius: 999px;
   background: transparent;
   color: var(--foreground);
   font-size: 0.875rem;
@@ -25225,8 +25285,8 @@ select::placeholder {
  * The frosted status-bar band is backdrop-filter on this header
  * (translucent background plus blur) and on the full-viewport sheet overlay.
  * iOS composites that blur into the status bar once the sheet enters the band.
- * Earlier PWA fixes cleared .captain-bar--calm, .marketing-site-header,
- * .captain-cookie-consent, and .ops-mobile-header only, and the regression
+ * Earlier PWA fixes cleared .captain-bar--calm, .marketing-site-header, and
+ * .ops-mobile-header only, and the regression
  * test locked those classes, so this sheet frost survived every pass.
  * 6ba2d91b then dropped the safe-area subtraction and moved the frost under
  * the island. Phone fleet header and overlay stay flat. Do not assign
@@ -25961,6 +26021,13 @@ select::placeholder {
   text-align: left;
   cursor: pointer;
   transition: border-color var(--duration-captain-whisper, 150ms) ease;
+}
+
+.ask-starter--link {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
 }
 
 .ask-starter:hover:not(.is-static) {
@@ -27041,14 +27108,16 @@ html:not(.dark) .ai-generated-tag:hover {
     min-width: 0;
   }
 
+  /* A plain footer line: no box inside the card it belongs to. */
   .overview-insight-line {
     display: flex;
     align-items: flex-start;
     gap: 0.4rem;
     margin-top: 0.75rem;
-    padding: 0.4rem 0.35rem 0.4rem 0.65rem;
-    border-radius: 0.6rem;
-    background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+
+  .bridge-hh-hero__footer .overview-insight-line {
+    margin-top: 0;
   }
 
   .overview-insight-line__chip {
@@ -27061,7 +27130,7 @@ html:not(.dark) .ai-generated-tag:hover {
     margin: 0;
     font-size: 0.8125rem; /* 13px phone meta floor */
     line-height: 1.45;
-    color: var(--foreground);
+    color: var(--muted-foreground);
     text-wrap: pretty;
   }
 
@@ -27348,8 +27417,7 @@ html:not(.dark) .ai-generated-tag:hover {
  * Mark top = row padding 0.55rem + mark margin 0.15rem.
  * Mark bottom = that + 1.125rem.
  */
-.captain-setup-menu__item:not(:last-child)::before,
-.captain-setup-rail__item:not(:last-child)::before {
+.captain-setup-menu__item:not(:last-child)::before {
   content: "";
   position: absolute;
   top: 1.825rem;
@@ -27360,26 +27428,9 @@ html:not(.dark) .ai-generated-tag:hover {
   pointer-events: none;
 }
 
-/* Menu rows are inset 0.5rem. Card rows center the disc in the 30px header ring. */
+/* Menu rows are inset 0.5rem. */
 .captain-setup-menu__item:not(:last-child)::before {
   left: calc(0.5rem + 0.5625rem);
-}
-
-.captain-setup-rail__item:not(:last-child)::before {
-  left: 15px;
-}
-
-/* Complete card: leftovers are peers, not the next step in a sequence. */
-.captain-setup-rail--quiet .captain-setup-rail__item:not(:last-child)::before {
-  display: none;
-}
-
-.captain-setup-rail--quiet .captain-setup-rail__chevron {
-  display: none;
-}
-
-.captain-setup-rail--quiet .captain-setup-rail__actions {
-  margin-top: 0.15rem;
 }
 
 .captain-setup-menu__row,
@@ -27411,8 +27462,7 @@ html:not(.dark) .ai-generated-tag:hover {
   align-items: center;
 }
 
-.captain-setup-rail__row--line .captain-setup-mark,
-.captain-setup-rail__row--line .captain-setup-rail__chevron {
+.captain-setup-rail__row--line .captain-setup-mark {
   margin-top: 0;
 }
 
@@ -27420,27 +27470,13 @@ html:not(.dark) .ai-generated-tag:hover {
   cursor: default;
 }
 
-.captain-setup-menu__row--static:hover,
-.captain-setup-rail__row--quiet:hover {
+.captain-setup-menu__row--static:hover {
   background: transparent;
-}
-
-.captain-setup-rail__row--quiet {
-  cursor: default;
 }
 
 .captain-setup-rail__body {
   min-width: 0;
   flex: 1 1 auto;
-}
-
-/* Picture centers on the card, not on the text column beside the step mark. */
-.captain-setup-rail__picture {
-  display: flex;
-  justify-content: center;
-  width: calc(100% + 6px + 1.125rem + 6px + 0.75rem);
-  margin-top: 0.75rem;
-  margin-left: calc(-1 * (6px + 1.125rem + 6px + 0.75rem));
 }
 
 .captain-setup-rail__benefit {
@@ -27450,7 +27486,7 @@ html:not(.dark) .ai-generated-tag:hover {
 }
 
 .captain-setup-rail__actions {
-  margin-top: 0.7rem;
+  margin-top: 0.15rem;
 }
 
 .captain-setup-menu__mark,
@@ -27467,37 +27503,17 @@ html:not(.dark) .ai-generated-tag:hover {
   background: transparent;
 }
 
-.captain-setup-menu__mark--next,
-.captain-setup-mark--next {
+.captain-setup-menu__mark--next {
   border-color: var(--captain-gold-cta);
 }
 
-.captain-setup-menu__mark--done,
-.captain-setup-mark--done {
+.captain-setup-menu__mark--done {
   display: grid;
   place-items: center;
   border-style: solid;
-  border-color: color-mix(in srgb, var(--captain-gold) 48%, transparent);
-  color: var(--captain-gold-dim);
-}
-
-.captain-setup-menu__mark--done,
-.captain-setup-rail .captain-setup-mark--done {
   border-color: var(--captain-gold-cta);
   background: var(--captain-gold-cta);
   color: var(--captain-on-gold);
-}
-
-.captain-setup-rail__item--done::before,
-.captain-setup-rail__item:has(+ .captain-setup-rail__item--done)::before {
-  display: none;
-}
-
-.captain-setup-rail
-  > .captain-setup-rail__item:not(.captain-setup-rail__item--done)
-  + .captain-setup-rail__item--done {
-  margin-top: 0.35rem;
-  border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
 }
 
 /* Finished rows leave the open spine and read as a settled group. */
@@ -27538,8 +27554,7 @@ html:not(.dark) .ai-generated-tag:hover {
   border-top: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
 }
 
-.captain-setup-menu__mark--done svg,
-.captain-setup-mark--done svg {
+.captain-setup-menu__mark--done svg {
   width: 0.7rem;
   height: 0.7rem;
 }
@@ -27562,13 +27577,7 @@ html:not(.dark) .ai-generated-tag:hover {
   pointer-events: none;
 }
 
-.captain-setup-rail__chevron {
-  flex: none;
-  margin-top: 0.12rem;
-  color: var(--muted-foreground);
-}
-
-/* Disc sits in the same 30px column as the card’s status ring, then gap-3. */
+/* Disc sits in the same 30px column as the finish mark, then gap-3. */
 .captain-setup-rail .captain-setup-mark {
   margin-right: 6px;
   margin-left: 6px;
@@ -27579,46 +27588,321 @@ html:not(.dark) .ai-generated-tag:hover {
   padding-left: 0;
 }
 
-.captain-setup-rail-group__toggle,
 .captain-setup-card-indent {
   /* Mark column is 6px + 1.125rem + 6px, then the row gap. */
   padding-left: calc(6px + 1.125rem + 6px + 0.75rem);
 }
 
 /*
- * Step actions stay under the sentence, in the text column — not on the
- * card edge, and not stretched across a wide Übersicht.
- * The gold action and Später share one row. A follow-up button on the
- * phone still fills that column.
+ * Einrichten, live card: one step, no rail. The words and buttons come first;
+ * the picture stands beside them where the card is wide, below them otherwise.
  */
+.captain-setup-now {
+  container-type: inline-size;
+  margin-block: auto;
+  padding-block: 1.25rem;
+}
+
+.captain-setup-step {
+  display: grid;
+  gap: 1.375rem;
+}
+
+.captain-setup-step__title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+
+/* Gold is for the captain's own total and the next step, not for an example. */
+.captain-setup-step__picture {
+  --captain-gold: color-mix(in srgb, var(--foreground) 62%, var(--card));
+  --captain-tile-fill-gold: var(--captain-gold);
+  --captain-tile-fill-gold-dim: var(--captain-gold);
+  --captain-tile-ink-on-gold: var(--card);
+  --captain-gold-dim: var(--muted-foreground);
+  --captain-on-gold: var(--card);
+}
+
+.captain-setup-step__picture [data-testid="intro-scene"],
+.captain-setup-step__picture .intro-scene-stage {
+  max-width: 17.5rem;
+}
+
+/* Three long labels (Russian, Greek) and ledger rows need room to breathe. */
+.captain-setup-step__picture .intro-scene-stage .intro-scene-card {
+  width: min(100%, 17.5rem);
+  max-width: none;
+}
+
+@container (min-width: 34rem) {
+  .captain-setup-step:has(> .captain-setup-step__picture) {
+    grid-template-columns: minmax(0, 1fr) minmax(15.5rem, 17.5rem);
+    align-items: center;
+    column-gap: 2rem;
+  }
+}
+
+/* The first balance: typed at the size, and in the place, of the total. */
+.captain-first-balance {
+  min-width: 0;
+}
+
+.captain-first-balance .captain-setup-step__title {
+  font-size: 1.125rem;
+}
+
+.captain-first-balance__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.875rem 0 0.625rem;
+}
+
+.captain-first-balance__row > [data-slot="button"] {
+  height: 3.25rem;
+  padding-inline: 1.375rem;
+}
+
+.captain-first-balance__field {
+  flex: 1 1 13rem;
+  min-width: 0;
+}
+
+.captain-first-balance__field .captain-money-amount-wrap {
+  height: 3.25rem;
+  min-height: 3.25rem;
+  max-height: 3.25rem;
+}
+
+.captain-first-balance__field
+  .captain-money-amount-wrap
+  [data-slot="input"].captain-money-amount {
+  font-size: 1.625rem;
+  letter-spacing: -0.02em;
+}
+
+.captain-first-balance__field .captain-money-amount-currency {
+  font-size: 1.125rem;
+}
+
+.captain-first-balance__links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  margin-top: 0.375rem;
+}
+
+.captain-first-balance__field .captain-money-amount::placeholder {
+  color: var(--muted-foreground);
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+/* One line where the card is wide; the field fills the card on a phone. */
+@container (min-width: 28rem) {
+  .captain-first-balance__field {
+    max-width: 21rem;
+  }
+}
+
+.captain-setup-then {
+  padding-top: 0.875rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.captain-setup-then > p {
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+.captain-setup-then > .captain-setup-rows {
+  margin-top: 0.125rem;
+}
+
+.captain-setup-rows__body {
+  padding-bottom: 0.875rem;
+}
+
+/* The step's button first, what else it offers under it or beside it. */
+.captain-setup-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.captain-setup-rows__body > .captain-setup-actions {
+  margin-top: 0.75rem;
+}
+
+/* A short word such as Später is still a full target. */
+.captain-setup-actions button,
+.captain-first-balance__links > * {
+  min-width: 2.75rem;
+}
+
+.captain-setup-rows {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.captain-setup-rows__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.captain-setup-rows:has(
+    > li > button.captain-setup-rows__row > .captain-setup-menu__meta
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.captain-setup-rows:has(
+    > li > button.captain-setup-rows__row > .captain-setup-menu__meta
+  )
+  > li:not(:has(> button.captain-setup-rows__row > .captain-setup-menu__meta)) {
+  flex: 1 0 100%;
+}
+
+button.captain-setup-rows__row:has(> .captain-setup-menu__meta) {
+  width: fit-content;
+  min-height: 2.75rem;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 0.375rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--border) 68%, transparent);
+  background: color-mix(in srgb, var(--foreground) 3%, transparent);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+button.captain-setup-rows__row:has(> .captain-setup-menu__meta):hover {
+  border-color: color-mix(in srgb, var(--foreground) 24%, var(--border));
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+button.captain-setup-rows__row:has(> .captain-setup-menu__meta)
+  > .captain-setup-menu__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+button.captain-setup-rows__row:has(> .captain-setup-menu__meta)
+  > .captain-setup-menu__meta::before {
+  content: "·";
+  color: var(--muted-foreground);
+}
+
+@media (min-width: 640px) {
+  button.captain-setup-rows__row:has(> .captain-setup-menu__meta) {
+    min-height: 2.25rem;
+  }
+}
+
+.captain-setup-foot {
+  margin-top: 0.875rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.captain-setup-then + .captain-setup-foot {
+  margin-top: 0.5rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.captain-setup-foot__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.25rem;
+}
+
+.captain-setup-foot .captain-setup-rows {
+  margin-top: 0;
+}
+
+.captain-setup-foot
+  .captain-setup-rows:has(
+    > li > button.captain-setup-rows__row > .captain-setup-menu__meta
+  ) {
+  margin-top: 0.375rem;
+}
+
+.captain-setup-finish-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 0.125rem;
+  border: 2.25px solid var(--captain-gold-cta);
+  border-radius: 999px;
+  color: var(--captain-gold-dim);
+}
+
+/* Gold first, the way by hand beside it, Später last. They wrap as needed. */
 .captain-setup-rail__cta-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.15rem 0.85rem;
+  gap: 0.5rem 0.85rem;
   width: fit-content;
   max-width: 100%;
 }
 
-@media (max-width: 767px) {
-  .captain-setup-rail__actions [data-slot="button"],
-  .captain-setup-menu__actions [data-slot="button"] {
+/* On a phone the step's button spans the card, and what is left goes below. */
+@media (max-width: 639px) {
+  .captain-setup-actions,
+  .captain-setup-actions > .captain-setup-rail__cta-row {
+    align-items: stretch;
     width: 100%;
+  }
+
+  .captain-setup-actions > .captain-setup-rail__cta-row,
+  .captain-setup-menu__list .captain-setup-menu__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .captain-setup-menu__actions > [data-slot="button"],
+  .captain-setup-actions .captain-setup-rail__cta-row > [data-slot="button"],
+  .captain-setup-actions > [data-slot="button"],
+  .captain-first-balance__row > [data-slot="button"] {
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .captain-setup-rail__cta-row [data-slot="button"],
+  .captain-setup-menu__actions [data-slot="button"] {
     max-width: 100%;
     height: auto;
     min-height: 2.75rem;
     white-space: normal;
-  }
-
-  .captain-setup-menu__actions [data-slot="button"] {
-    width: auto;
-  }
-
-  /* Später stays beside the gold action. A second button below still fills the line. */
-  .captain-setup-rail__cta-row [data-slot="button"] {
-    width: auto;
-    max-width: 100%;
   }
 }
 
@@ -27792,16 +28076,42 @@ html:not(.dark) .ai-generated-tag:hover {
   top: 50%;
   left: 50%;
   z-index: 0;
-  width: 15rem;
-  height: 15rem;
+  width: 17rem;
+  height: 17rem;
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--captain-navy) 9%, var(--background));
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--captain-gold) 16%, transparent),
+    color-mix(in srgb, var(--captain-gold) 5%, transparent) 58%,
+    transparent 100%
+  );
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
 
 .dark .intro-scene-circle {
-  background: color-mix(in srgb, var(--captain-gold) 11%, var(--background));
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--captain-gold) 18%, transparent),
+    color-mix(in srgb, var(--captain-gold) 5%, transparent) 56%,
+    transparent 100%
+  );
+}
+
+.intro-scene-art {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: 17.5rem;
+  height: 15rem;
+  color: var(--captain-gold-dim);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.dark .intro-scene-art {
+  color: var(--captain-gold);
 }
 
 .intro-scene-stage--plain {
@@ -27813,63 +28123,34 @@ html:not(.dark) .ai-generated-tag:hover {
   width: min(100%, 13.5rem);
 }
 
+.intro-scene-example {
+  margin: 0.15rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
 .intro-scene-stage--compact .intro-scene-circle {
-  width: 11rem;
-  height: 11rem;
+  width: 12.5rem;
+  height: 12.5rem;
 }
 
-.intro-scene-swoosh {
-  position: absolute;
-  z-index: 0;
-  width: 4.75rem;
-  height: 7px;
-  border-radius: 9999px;
-  background: color-mix(in srgb, var(--captain-navy) 12%, transparent);
-  pointer-events: none;
+.intro-scene-stage--compact .intro-scene-art {
+  width: 13rem;
+  height: 11.25rem;
 }
 
-.dark .intro-scene-swoosh {
-  background: color-mix(in srgb, var(--captain-gold) 14%, transparent);
+.intro-scene-stage:not(.intro-scene-stage--plain) .intro-scene-card {
+  box-shadow:
+    0 20px 44px -22px rgb(0 0 0 / 0.32),
+    inset 0 1px 0 color-mix(in srgb, var(--foreground) 7%, transparent);
 }
 
-.intro-scene-swoosh--tr {
-  top: 0.45rem;
-  right: 0.2rem;
-  transform: rotate(-16deg);
-}
-
-.intro-scene-swoosh--bl {
-  bottom: 0.45rem;
-  left: 0.2rem;
-  transform: rotate(-16deg);
-}
-
-.intro-scene-dot {
-  position: absolute;
-  z-index: 0;
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 9999px;
-  background: color-mix(in srgb, var(--captain-navy) 28%, transparent);
-  pointer-events: none;
-}
-
-.dark .intro-scene-dot {
-  background: color-mix(in srgb, var(--foreground) 28%, transparent);
-}
-
-.intro-scene-dot--gold {
-  background: color-mix(in srgb, var(--captain-gold) 55%, transparent);
-}
-
-.intro-scene-dot--a {
-  top: 1.15rem;
-  right: 1.7rem;
-}
-
-.intro-scene-dot--b {
-  bottom: 1.05rem;
-  left: 1.9rem;
+.dark .intro-scene-stage:not(.intro-scene-stage--plain) .intro-scene-card {
+  box-shadow:
+    0 22px 48px -20px rgb(0 0 0 / 0.65),
+    inset 0 1px 0 color-mix(in srgb, var(--foreground) 9%, transparent);
 }
 
 .intro-scene-card {
@@ -27929,7 +28210,7 @@ html:not(.dark) .ai-generated-tag:hover {
       105deg,
       transparent 0%,
       transparent 42%,
-      color-mix(in srgb, var(--foreground) 12%, transparent) 50%,
+      color-mix(in srgb, var(--foreground) 7%, transparent) 50%,
       transparent 58%,
       transparent 100%
     );
@@ -27950,6 +28231,23 @@ html:not(.dark) .ai-generated-tag:hover {
 }
 
 /* Donut hole. The sheen is masked with the ring. */
+/*
+ * A card that is still empty steps back: same place, same size, softer frame.
+ * The real card then arrives without a jump.
+ */
+[role="status"][aria-busy="true"]:has([data-slot="skeleton"]) {
+  --border: var(--captain-skeleton-line);
+  --card: var(--captain-skeleton-card);
+  --captain-product-card-bg: var(--captain-skeleton-card);
+  --captain-product-card-border: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--captain-skeleton-line) 58%, transparent)
+      var(--captain-card-outlines),
+    transparent
+  );
+  --captain-product-card-shadow: none;
+}
+
 .captain-skeleton-ring {
   border-radius: 999px;
   -webkit-mask: radial-gradient(farthest-side, transparent 64%, #000 65.5%);
@@ -28059,7 +28357,7 @@ html:not(.dark) .ai-generated-tag:hover {
       105deg,
       transparent 0%,
       transparent 42%,
-      color-mix(in srgb, var(--foreground) 12%, transparent) 50%,
+      color-mix(in srgb, var(--foreground) 7%, transparent) 50%,
       transparent 58%,
       transparent 100%
     );
@@ -28225,18 +28523,6 @@ html:not(.dark) .ai-generated-tag:hover {
     row-gap: 0;
   }
 
-  .bridge-cashflow-section .bridge-mode-toggle__btn {
-    min-height: 2.75rem;
-    max-width: 5.25rem;
-    padding-inline: 0.5rem;
-  }
-
-  .bridge-cashflow-section .bridge-mode-toggle__label {
-    white-space: normal;
-    overflow-wrap: break-word;
-    word-break: normal;
-  }
-
   .bridge-cashflow-section .bridge-instrument-header__title {
     overflow-wrap: break-word;
     word-break: normal;
@@ -28314,13 +28600,15 @@ html:not(.dark) .ai-generated-tag:hover {
     color: var(--captain-gold);
   }
 
-  /* U+00A0 between figure and unit (de `5,4 %`, `12 €`). Replaces the margin. */
+  /* DIN 5008 narrow non-breaking space between figure and unit (`2.718,01 €`, `14,3 %`):
+     true inline U+00A0 scaled down so the unit bonds to its figure without baseline shift or line breaks. */
   .captain-amount-gap {
-    font-size: 0.72em;
+    font-size: 0.28em;
     letter-spacing: 0;
   }
 
   .captain-amount-gap + .captain-amount-currency,
+  .captain-amount.captain-amount--hero .captain-amount-gap + .captain-amount-currency,
   .captain-amount-currency--prefix + .captain-amount-gap {
     margin-inline-start: 0;
   }
@@ -28371,42 +28659,9 @@ html:not(.dark) .ai-generated-tag:hover {
     color: var(--gold-text);
   }
 
-  /*
-   * Header line 2 (value map §3): `▼5,4 % im Zeitraum`, 13px, directly
-   * under the Heute line. Value in --gold-text / --loss-muted, words --ink-2.
-   */
-  .bridge-wealth-hero__period {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 0.35em;
-    margin: 0.05rem 0 0;
-    font-size: 0.8125rem; /* 13px */
-    font-weight: 600;
-    line-height: 1.35;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .bridge-wealth-hero__period-label,
-  .bridge-wealth-hero__period-flat {
+  .bridge-wealth-hero__delta-flat {
     color: var(--ink-2);
     font-weight: 500;
-  }
-
-  /* Selected range chip: white / #2A2D33 (no % in the chip any more). */
-  .bridge-net-worth-trend--untitled .bridge-net-worth-trend__window--active {
-    background: var(--chip-selected-bg);
-  }
-
-  /* Range chips: hit area ≥44×44 at every width; the visual pill stays 32px. */
-  .bridge-net-worth-trend--untitled .bridge-net-worth-trend__window {
-    min-width: 2.75rem;
-  }
-
-  .bridge-net-worth-trend--untitled .bridge-net-worth-trend__window::after {
-    content: "";
-    position: absolute;
-    inset: -0.375rem 0;
   }
 }
 
@@ -28420,15 +28675,6 @@ html:not(.dark)
   .captain-mobile-nav__item[aria-current="page"]
   .captain-mobile-nav__label {
   color: var(--gold-text);
-}
-
-/*
- * UNLAYERED — the product cookie banner is server-rendered (mobile LCP).
- * The head consent bootstrap sets this attribute when a valid choice is
- * stored, so returning visitors never see the banner before hydration.
- */
-html[data-captain-consent="stored"] .captain-cookie-consent {
-  display: none;
 }
 
 /*
@@ -28458,10 +28704,6 @@ html[data-captain-consent="stored"] .captain-cookie-consent {
     .bridge-instrument-header__mode {
     flex-direction: row;
   }
-}
-
-.bridge-chapter--household.bridge-chapter--split .bridge-mode-toggle__label {
-  white-space: nowrap;
 }
 
 /*
@@ -28544,100 +28786,347 @@ html[data-captain-consent="stored"] .captain-cookie-consent {
     margin-inline: 1.125rem;
   }
 
-  /* The range chips and the explain button: top right of the card. */
+  /*
+   * The range chips: top right of the card, once it has room for them beside
+   * the total (a total in the millions needs ≈ 41rem). A narrower card keeps
+   * them under the line, as on the phone.
+   */
   .bridge-dashboard-shell .bridge-wealth-hero-block {
     position: relative;
+    container: bridge-wealth-hero / inline-size;
   }
 
-  .bridge-dashboard-shell
-    .bridge-wealth-hero-block
-    .bridge-net-worth-trend--untitled
-    .bridge-net-worth-trend__range {
-    position: absolute;
-    top: 1.125rem;
-    right: 1.25rem;
-    display: flex;
-    align-items: center;
-    margin: 0;
-    padding: 0;
-    gap: 0.25rem;
-  }
-
-  .bridge-dashboard-shell
-    .bridge-wealth-hero-block
-    .bridge-net-worth-trend__range
-    .explain-number-link {
-    position: static;
-    inset: auto;
-    transform: none;
+  @container bridge-wealth-hero (min-width: 41rem) {
+    .bridge-dashboard-shell
+      .bridge-wealth-hero-block
+      .bridge-net-worth-trend--untitled
+      .bridge-net-worth-trend__range {
+      position: absolute;
+      top: 1.125rem;
+      right: 1.25rem;
+      display: flex;
+      align-items: center;
+      margin: 0;
+      padding: 0;
+    }
   }
 }
 
-/* One change line; „Heute“ waits behind its ⓘ as a small panel. */
+/* The first total: one warm line under the figure, for that visit only. */
+.bridge-first-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: fit-content;
+  margin: 0.5rem 0 0.25rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--captain-gold) 12%, transparent);
+  color: var(--captain-gold-dim);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* Monthly balance check, in the line under the total. */
+/* The month's question: the card's last and quietest line. */
+.bridge-balance-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.125rem;
+  margin-top: 0.375rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.bridge-balance-check__title {
+  display: inline;
+  color: var(--foreground);
+  font: inherit;
+}
+
+.bridge-balance-check__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.125rem;
+}
+
+.bridge-balance-check__main {
+  gap: 0.375rem;
+  color: var(--foreground);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 28%, transparent);
+}
+
+/* Monthly balance check on the Wealth dashboard: quiet single-row footer under P&L (no second hairline). */
+.bridge-dashboard-shell .bridge-balance-check {
+  justify-content: space-between;
+  gap: 0.375rem 1rem;
+  margin-top: 0.5rem;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.bridge-dashboard-shell .bridge-balance-check__title {
+  font-weight: 500;
+}
+
+.bridge-dashboard-shell .bridge-balance-check__actions {
+  margin-inline-start: auto;
+  gap: 0.25rem 0.875rem;
+}
+
+@media (min-width: 768px) {
+  .bridge-dashboard-shell .bridge-balance-check__actions > button {
+    position: relative;
+    min-height: 0;
+    padding-block: 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .bridge-dashboard-shell .bridge-balance-check__actions > button::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.25rem;
+  }
+}
+
+.bridge-dashboard-shell .bridge-balance-check__main {
+  color: var(--foreground);
+  font-weight: 600;
+  text-underline-offset: 0.22em;
+}
+
+.bridge-dashboard-shell .bridge-balance-checked {
+  margin-top: 0.5rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Heute, then the chip's window: one step quieter each. */
 .bridge-wealth-hero__deltas {
-  position: relative;
   display: flex;
   flex-direction: column;
+  gap: 0.25rem;
   min-width: 0;
 }
 
-.bridge-wealth-hero__deltas > [data-uebersicht-delta="range"] {
-  order: 1;
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
+/* The move carries the colour; the holdings behind it read as links. */
+.bridge-wealth-hero__deltas .bridge-wealth-hero__drivers {
+  color: var(--muted-foreground);
 }
 
-.bridge-wealth-hero__deltas > [data-uebersicht-delta="today"] {
-  order: 2;
+.bridge-wealth-hero__deltas .bridge-wealth-hero__driver {
+  position: relative;
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 28%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.bridge-wealth-hero__deltas .bridge-wealth-hero__driver:hover {
+  text-decoration-color: currentColor;
+}
+
+/* The ticker is one word; the hit area is 44px tall. */
+.bridge-wealth-hero__deltas .bridge-wealth-hero__driver::after {
+  content: "";
   position: absolute;
-  top: calc(100% + 0.375rem);
-  left: 0;
-  z-index: 30;
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--captain-product-card-border);
-  border-radius: 0.75rem;
-  background: var(--captain-product-card-bg);
-  box-shadow: 0 12px 32px -14px rgb(0 0 0 / 0.55);
+  inset: -0.8rem -0.25rem;
+}
+
+/* High, low and average on the wealth line. Quiet: the total is above. */
+.bridge-net-worth-trend__prices {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+/* The scrub pill has the word while the reader follows the line. */
+.bridge-net-worth-trend__prices[data-scrub="1"] {
+  opacity: 0;
+}
+
+.bridge-net-worth-trend__price {
+  --price-x: 0%;
+  --price-y: calc(-100% - 0.375rem);
+  position: absolute;
+  transform: translate(var(--price-x), var(--price-y));
+  color: var(--muted-foreground);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
-/* Closed: out of sight, still in the reading order for screen readers. */
-.bridge-wealth-hero__deltas:not([data-today-open="1"]):not(:hover):not(
-    :focus-within
-  )
-  > [data-uebersicht-delta="today"] {
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  clip-path: inset(50%);
-  box-shadow: none;
+/* In the text face: the mono Ø reads as a zero in front of the figure. */
+.bridge-net-worth-trend__price-mean {
+  margin-inline-end: 0.25em;
+  font-family: var(--font-sans), sans-serif;
 }
 
-.bridge-wealth-hero__today-toggle {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  border-radius: 999px;
-  color: color-mix(in srgb, var(--muted-foreground) 75%, transparent);
+.bridge-net-worth-trend__price[data-align="center"] {
+  --price-x: -50%;
 }
 
-.bridge-wealth-hero__today-toggle:hover,
-.bridge-wealth-hero__today-toggle[aria-expanded="true"] {
-  color: var(--foreground);
+.bridge-net-worth-trend__price[data-align="end"] {
+  --price-x: -100%;
 }
 
-/* Unrealisiert and Realisiert: one quiet line, the euro only. */
+.bridge-net-worth-trend__price[data-side="below"] {
+  --price-y: 0.375rem;
+}
+
+.bridge-net-worth-trend__price :is(
+    .captain-amount,
+    .captain-amount-figure,
+    .captain-amount-digits,
+    .captain-amount-currency
+  ) {
+  color: inherit;
+  font-size: 1em;
+  font-weight: inherit;
+  letter-spacing: 0;
+  opacity: 1;
+  vertical-align: baseline;
+}
+
+@media (max-width: 767.98px) {
+  /* The line runs to the glass here; its prices keep the page gutter. */
+  .bridge-net-worth-trend__price[data-align="start"] {
+    --price-x: 1.5rem;
+  }
+
+  .bridge-net-worth-trend__price[data-align="end"] {
+    --price-x: calc(-100% - 1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bridge-net-worth-trend__prices {
+    transition: none;
+  }
+}
+
+.bridge-dashboard-shell .bridge-signal-panel {
+  border-color: var(--captain-product-card-border);
+}
+
+/* Unrealisiert and Realisiert: one quiet airy line over a subtle hairline. */
 .bridge-dashboard-shell .bridge-wealth-pnl {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
   gap: 0.375rem 1.75rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 7%, transparent);
   text-align: start;
+}
+
+.dark .bridge-dashboard-shell .bridge-wealth-pnl {
+  border-top-color: color-mix(in srgb, var(--foreground) 5.5%, transparent);
+}
+
+@media (min-width: 768px) {
+  .bridge-dashboard-shell .bridge-chapter--wealth .bridge-wealth-pnl {
+    margin-inline: 1.25rem;
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Grow the chart smoothly on tall desktop displays while keeping Allokation above the fold. */
+  .bridge-dashboard-shell
+    .bridge-net-worth-trend--untitled
+    .bridge-net-worth-trend__series {
+    aspect-ratio: auto;
+    height: clamp(14.5rem, calc(100dvh - 45.5rem), 18.5rem);
+    max-height: 18.5rem;
+  }
+}
+
+/* Machined dark-mode card craft: whisper top-edge hairline highlight across Wealth & Household cards. */
+.dark .bridge-dashboard-shell .bridge-overview-pulse,
+.dark .bridge-dashboard-shell .bridge-account-card,
+.dark .bridge-dashboard-shell .bridge-overview-lower > .bridge-wealth-instruments,
+.dark .bridge-dashboard-shell .bridge-overview-lower > .bridge-recent-activity-section,
+.dark .bridge-dashboard-shell .bridge-dashboard-card {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 4.5%, transparent);
+}
+
+/* Wealth card eyebrow & hero typography: unified 12px / 13px / 44px hierarchy and even · spacing. */
+.bridge-dashboard-shell .bridge-wealth-hero__label-row {
+  margin: 0 0 0.15rem;
+  column-gap: 0.25rem;
+}
+
+.bridge-dashboard-shell .bridge-wealth-hero__eyebrow {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--muted-foreground);
+}
+
+.bridge-dashboard-shell .bridge-wealth-hero__eye {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-inline-start: 0;
+}
+
+.bridge-dashboard-shell .bridge-wealth-hero__eye::after {
+  inset: -0.5rem;
+}
+
+.bridge-dashboard-shell .bridge-wealth-hero__eye svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.bridge-dashboard-shell .bridge-wealth-hero__figure {
+  gap: 0.25rem 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .bridge-dashboard-shell .bridge-wealth-hero__value {
+    font-size: 2.75rem;
+    line-height: 1.08;
+  }
+}
+
+.bridge-dashboard-shell .bridge-wealth-hero__range {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.bridge-dashboard-shell
+  .bridge-wealth-hero__range-pct
+  .bridge-wealth-hero__delta-sep {
+  padding-inline: 0.3rem;
+}
+
+.bridge-dashboard-shell .bridge-wealth-hero__delta {
+  gap: 0.2rem 0.3rem;
+  margin-top: 0.35rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.bridge-dashboard-shell .bridge-wealth-hero__today {
+  margin-inline-start: 0.15rem;
+}
+
+.bridge-dashboard-shell .bridge-wealth-hero__drivers {
+  gap: 0.2rem 0.3rem;
 }
 
 .bridge-dashboard-shell .bridge-wealth-pnl__item {
@@ -28662,34 +29151,1051 @@ html[data-captain-consent="stored"] .captain-cookie-consent {
   font-weight: 600;
 }
 
-.bridge-dashboard-shell .bridge-wealth-pnl__value > .bridge-wealth-hero__delta-sep,
+/* Keep Unrealisiert % quiet beside its EUR figure; keep Realisiert EUR-only. */
 .bridge-dashboard-shell
+  .bridge-wealth-pnl__item:first-child
+  .bridge-wealth-pnl__value
+  > .bridge-wealth-hero__delta-sep {
+  padding-inline: 0.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.bridge-dashboard-shell
+  .bridge-wealth-pnl__item:first-child
+  .bridge-wealth-pnl__value
+  > .bridge-wealth-hero__delta-sep
+  ~ * {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.bridge-dashboard-shell
+  .bridge-wealth-pnl__item:not(:first-child)
+  .bridge-wealth-pnl__value
+  > .bridge-wealth-hero__delta-sep,
+.bridge-dashboard-shell
+  .bridge-wealth-pnl__item:not(:first-child)
   .bridge-wealth-pnl__value
   > .bridge-wealth-hero__delta-sep
   ~ * {
   display: none;
 }
 
-/* Konten: the total is the hero's, so no „Netto“ row; groups in normal case. */
+/* Sleek, uniform header segmented controls on Wealth, Allocation & Latest transactions. */
+.dark
+  .bridge-dashboard-shell
+  .captain-segmented[data-sliding-thumb="true"] {
+  background: color-mix(
+    in srgb,
+    var(--surface-0) 50%,
+    var(--captain-product-card-bg)
+  );
+  box-shadow: none;
+}
+
+.dark
+  .bridge-dashboard-shell
+  .bridge-cashflow-section
+  > .bridge-instrument-header
+  .captain-segmented[data-sliding-thumb="true"] {
+  background: color-mix(
+    in srgb,
+    var(--surface-0) 35%,
+    var(--captain-product-card-bg)
+  );
+}
+
+.dark
+  .bridge-dashboard-shell
+  .captain-segmented[data-sliding-thumb="true"]
+  .captain-segmented__thumb,
+.dark
+  .bridge-dashboard-shell
+  .captain-segmented[data-sliding-thumb="true"]:not([data-thumb-ready="true"])
+  .captain-segmented-item[data-active="true"] {
+  background: var(--surface-1);
+  box-shadow: none;
+}
+
+.dark
+  .bridge-dashboard-shell
+  .captain-segmented[data-sliding-thumb="true"]
+  .captain-segmented-item {
+  color: color-mix(in srgb, var(--muted-foreground) 85%, transparent);
+}
+
+.dark
+  .bridge-dashboard-shell
+  .captain-segmented
+  .captain-segmented-item:hover:not(:disabled),
+.dark
+  .bridge-dashboard-shell
+  .captain-segmented
+  .captain-segmented-item[data-active="true"] {
+  color: var(--foreground);
+}
+
+@media (pointer: fine) {
+  .bridge-dashboard-shell
+    .bridge-net-worth-trend__range
+    .captain-segmented-item,
+  .bridge-dashboard-shell
+    .bridge-allocation-section
+    .bridge-mode-toggle--text[data-sliding-thumb="true"]
+    .captain-segmented-item,
+  .bridge-dashboard-shell
+    .bridge-recent-activity-filter[data-sliding-thumb="true"]
+    .captain-segmented-item,
+  .bridge-dashboard-shell
+    .bridge-cashflow-section
+    .bridge-mode-toggle--text[data-sliding-thumb="true"]
+    .captain-segmented-item,
+  .bridge-dashboard-shell
+    .bridge-category-watch__mode
+    .bridge-mode-toggle--text[data-sliding-thumb="true"]
+    .captain-segmented-item,
+  .bridge-dashboard-shell
+    .bridge-cashflow-spark-cell__header
+    .captain-segmented-item {
+    min-width: 0;
+    min-height: 1.5rem;
+    padding: 0.125rem 0.6rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .bridge-dashboard-shell
+    .bridge-recent-activity-filter[data-sliding-thumb="true"]
+    .captain-segmented-item {
+    min-width: 2.25rem;
+    padding-inline: 0.55rem;
+  }
+}
+
+/* Category tiles: default solid paint everywhere; Balanced Muted on dark dashboard cards. */
+.captain-category-tile {
+  background-color: var(--captain-tile-bg);
+  color: var(--captain-tile-fg);
+}
+
+.dark
+  .bridge-dashboard-shell
+  .captain-category-tile:not([data-category-tint="gold"]):not(
+    [data-category-tint="goldDim"]
+  ) {
+  background-color: color-mix(
+    in srgb,
+    var(--captain-tile-bg) 55%,
+    var(--captain-product-card-bg)
+  );
+  color: color-mix(in srgb, var(--captain-tile-fg) 88%, var(--captain-tile-bg));
+}
+
+/* Top-bar search field: palette-relative dark fill that stays distinct on every dark palette while preserving the gold focus ring. */
+.dark .captain-bar-search__input {
+  background: color-mix(
+    in srgb,
+    var(--surface-0) 35%,
+    var(--captain-product-card-bg)
+  );
+}
+
+.dark
+  .captain-bar-search__input:not(:focus-visible):not([data-open="true"]) {
+  border-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+.dark .captain-bar-search__input:hover {
+  background: var(--captain-product-card-bg);
+}
+
+.dark
+  .captain-bar-search__input:hover:not(:focus-visible):not([data-open="true"]) {
+  border-color: color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.dark .captain-bar-search__kbd {
+  background: var(--surface-0);
+  border-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+/* Phone Vermögen | Haushalt switcher: match borderless dark pill family across all dark palettes. */
+.dark .captain-page-header__title-line--bridge .captain-segmented {
+  background: color-mix(
+    in srgb,
+    var(--surface-0) 35%,
+    var(--captain-product-card-bg)
+  );
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Household 9+/10 Craft Pass: unified 14px titles, quiet 5% hairlines, tacho hover bloom, calm color hierarchy. */
+.bridge-dashboard-shell .bridge-dash-title,
+.bridge-dashboard-shell .bridge-hh-cash h2 {
+  font-size: 0.875rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.bridge-dashboard-shell .bridge-hh-help {
+  color: var(--muted-foreground);
+  opacity: 0.72;
+  transition: opacity var(--duration-captain-whisper) var(--ease-captain-calm),
+    color var(--duration-captain-whisper) var(--ease-captain-calm);
+}
+
+.bridge-dashboard-shell .bridge-hh-help:hover,
+.bridge-dashboard-shell .bridge-hh-help:focus-visible,
+.bridge-dashboard-shell .bridge-hh-help[data-popup-open],
+.bridge-dashboard-shell .bridge-hh-help[aria-expanded="true"] {
+  opacity: 1;
+}
+
+/* Household month header: align month name cleanly on center axis with Vormonat | Dieser Monat pill. */
+.bridge-dashboard-shell
+  .bridge-cashflow-section
+  > .bridge-instrument-header {
+  align-items: center;
+}
+
+.bridge-dashboard-shell
+  .bridge-cashflow-section
+  > .bridge-instrument-header
+  .bridge-instrument-header__mode {
+  padding-top: 0;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .bridge-dashboard-shell .bridge-hh-hero.bridge-dashboard-card {
+    padding: 1rem 1.25rem;
+    column-gap: 1.5rem;
+  }
+
+  .bridge-dashboard-shell .bridge-hh-hero__net {
+    font-size: 2.625rem;
+  }
+
+  /* Unify all 6 lower Household card header bands to 32px so paired titles sit on the exact same horizontal line. */
+  .bridge-dashboard-shell .bridge-hh-glance > .bridge-dash-title {
+    display: flex;
+    align-items: center;
+    min-height: 2rem;
+  }
+
+  .bridge-dashboard-shell
+    .bridge-household-bottom__bookings
+    .bridge-instrument-header,
+  .bridge-dashboard-shell .bridge-goal-card__head,
+  .bridge-dashboard-shell .bridge-hh-cash .bridge-account-card__head {
+    min-height: 2rem;
+    align-items: center;
+  }
+
+  .bridge-dashboard-shell
+    .bridge-goal-card__head
+    .bridge-recent-activity-link--all {
+    position: relative;
+    min-height: 0;
+    line-height: 1.4;
+  }
+
+  .bridge-dashboard-shell
+    .bridge-goal-card__head
+    .bridge-recent-activity-link--all::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bridge-dashboard-shell .bridge-hh-hero__plan {
+    grid-template-columns: 11.75rem minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .bridge-dashboard-shell .bridge-hh-hero__pct {
+    font-size: 1.5rem;
+  }
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__sep {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+.dark .bridge-dashboard-shell .bridge-hh-hero__sep {
+  background: color-mix(in srgb, var(--foreground) 5.5%, transparent);
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__label {
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+/* Match Wealth hero numeral spacing (uses FormattedAmount surface="hero"). */
+.bridge-dashboard-shell .bridge-hh-hero__net {
+  margin: 0.2rem 0 0;
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__flow {
+  margin-top: 0.55rem;
+  gap: 0.0625rem;
+}
+
+@media (pointer: fine) {
+  .bridge-dashboard-shell .bridge-hh-hero__flow-row {
+    min-height: 1.5rem;
+  }
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__plan-fig {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__chip {
+  margin-top: 0.45rem;
+  padding: 0.1875rem 0.5625rem;
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__key {
+  margin-top: 0.5rem;
+  gap: 0.2rem 0.65rem;
+}
+
+@media (max-width: 639.98px) {
+  /* Keep the Hero plan chip crisp on 1 line on 390px phones (placed after base rules so it wins). */
+  .bridge-dashboard-shell .bridge-hh-hero__plan {
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .bridge-dashboard-shell .bridge-hh-hero__plan-fig {
+    font-size: 0.8125rem;
+  }
+
+  .bridge-dashboard-shell .bridge-hh-hero__chip {
+    font-size: 0.6875rem;
+    padding: 0.15rem 0.5rem;
+    white-space: nowrap;
+  }
+
+  .bridge-dashboard-shell
+    .bridge-category-watch
+    .bridge-category-plan__head
+    .captain-segmented {
+    padding: 0.1875rem;
+  }
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__seg {
+  cursor: pointer;
+  pointer-events: stroke;
+  transition:
+    stroke 160ms var(--ease-captain-calm),
+    opacity 150ms var(--ease-captain-calm),
+    stroke-width 150ms var(--ease-captain-calm);
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__seg[data-active="1"] {
+  stroke: var(--hh-seg-hover-color, var(--captain-gold));
+  stroke-width: 19;
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__seg[data-dimmed="1"],
+.bridge-dashboard-shell .bridge-hh-hero__room[data-dimmed="1"],
+.bridge-dashboard-shell .bridge-hh-hero__over[data-dimmed="1"] {
+  opacity: 0.34;
+}
+
+.dark .bridge-dashboard-shell .bridge-hh-hero__room:not([data-dimmed="1"]) {
+  opacity: 0.82;
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__pct--active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.08rem;
+  bottom: 0.125rem;
+  padding-inline: 1.75rem;
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__pct-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--muted-foreground);
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__pct-val {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--foreground);
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__pct-share {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__chip--room {
+  background: color-mix(in srgb, var(--dash-room) 10%, transparent);
+  color: color-mix(in srgb, var(--dash-room-text) 82%, var(--foreground));
+  font-weight: 500;
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__chip--over {
+  color: var(--loss-muted);
+  background: color-mix(in srgb, var(--loss-muted) 12%, transparent);
+  font-weight: 500;
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__key-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.0625rem 0.125rem;
+  margin: -0.0625rem -0.125rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: color 150ms var(--ease-captain-calm);
+}
+
+@media (pointer: coarse) {
+  .bridge-dashboard-shell .bridge-hh-hero__key-btn::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.25rem;
+  }
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__key > li {
+  transition: opacity 150ms var(--ease-captain-calm);
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__key > li[data-active="1"] {
+  color: var(--foreground);
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__key > li[data-dimmed="1"] {
+  opacity: 0.45;
+}
+
+.bridge-dashboard-shell .bridge-hh-hero__key .bridge-plan-gauge__swatch {
+  transition: background-color 160ms var(--ease-captain-calm);
+}
+
+.dark .bridge-dashboard-shell .bridge-hh-hero__footer {
+  border-top-color: color-mix(in srgb, var(--foreground) 5.5%, transparent);
+}
+
+/* Kategorien: calm crimson-rose for material overruns, cross-highlight dots, tighter desktop rows. */
+.bridge-dashboard-shell .bridge-category-watch__count {
+  color: var(--loss-muted);
+  background: color-mix(in srgb, var(--loss-muted) 12%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.bridge-dashboard-shell .bridge-category-watch__todo {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--foreground) 6.5%, transparent);
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--foreground) 2.5%, transparent);
+  font-size: 0.8125rem;
+}
+
+.dark .bridge-dashboard-shell .bridge-category-watch__todo {
+  border-color: color-mix(in srgb, var(--foreground) 5.5%, transparent);
+}
+
+.bridge-dashboard-shell .bridge-category-watch__todo:hover {
+  background: color-mix(in srgb, var(--foreground) 4.5%, transparent);
+}
+
+.bridge-dashboard-shell .bridge-category-watch__todo-icon {
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  font-size: 0.6875rem;
+}
+
+.bridge-dashboard-shell .bridge-category-watch__row {
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  border-radius: 0.45rem;
+  border-top-color: color-mix(in srgb, var(--foreground) 6.5%, transparent);
+  font-size: 0.8125rem;
+  transition: background-color var(--duration-captain-whisper) var(--ease-captain-calm);
+}
+
+@media (pointer: fine) {
+  .bridge-dashboard-shell .bridge-category-watch__row {
+    min-height: 2.375rem;
+    padding-block: 0.275rem;
+  }
+}
+
+.dark .bridge-dashboard-shell .bridge-category-watch__row {
+  border-top-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+.bridge-dashboard-shell .bridge-category-watch__row--head {
+  min-height: 0;
+  padding: 0.2rem 0.5rem 0.35rem;
+  border-top: 0;
+  font-size: 0.6875rem;
+}
+
+.bridge-dashboard-shell .bridge-category-watch__row[data-cross-active="1"] {
+  background: color-mix(in srgb, var(--captain-gold) 7%, transparent);
+}
+
+.bridge-dashboard-shell .bridge-category-watch__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bridge-dashboard-shell .bridge-category-watch__name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bridge-dashboard-shell .bridge-category-watch__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--captain-gold-dim) 78%, transparent);
+  transition: background-color 160ms var(--ease-captain-calm);
+}
+
+.bridge-dashboard-shell .bridge-category-watch__chip {
+  padding: 0;
+  background: transparent;
+  color: var(--loss-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.bridge-dashboard-shell .bridge-category-watch__chip[data-notable="1"] {
+  padding: 0.1rem 0.5rem;
+  background: color-mix(in srgb, var(--loss-muted) 12%, transparent);
+  font-weight: 600;
+}
+
+.bridge-dashboard-shell .bridge-category-watch__more {
+  padding: 0.25rem 0 0;
+}
+
+.bridge-dashboard-shell .bridge-category-watch__summary {
+  padding: 0.625rem 0 0;
+}
+
+.bridge-dashboard-shell .bridge-category-watch__dev-row {
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+}
+
+.bridge-dashboard-shell .bridge-category-watch__dev-scale {
+  padding-inline: 0;
+}
+
+@media (min-width: 768px) {
+  .bridge-dashboard-shell .bridge-category-watch__summary > a {
+    position: relative;
+    min-height: 0;
+    line-height: 1.4;
+  }
+
+  .bridge-dashboard-shell .bridge-category-watch__summary > a::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.25rem;
+  }
+}
+
+.dark .bridge-dashboard-shell .bridge-category-watch__summary,
+.dark .bridge-dashboard-shell .bridge-category-watch__dev-row {
+  border-top-color: color-mix(in srgb, var(--foreground) 5.5%, transparent);
+}
+
+/* Monat im Blick: calm 5.5% hairlines, balanced figure scale, quiet chevrons. */
+.dark .bridge-dashboard-shell .bridge-hh-glance__list > li + li {
+  border-top-color: color-mix(in srgb, var(--foreground) 5.5%, transparent);
+}
+
+.bridge-dashboard-shell .bridge-hh-glance__row {
+  padding: 0.5rem 1.5rem 0.5rem 0;
+}
+
+@media (min-width: 1024px) {
+  /* Distribute Monat im Blick KPIs evenly across the stretched card height beside Kategorien. */
+  .bridge-dashboard-shell .bridge-hh-glance__list:has(> li:nth-child(3)) {
+    margin-top: 0.375rem;
+  }
+
+  .bridge-dashboard-shell
+    .bridge-hh-glance__list:has(> li:nth-child(3))
+    > li.bridge-hh-glance__row {
+    flex: 1 1 0;
+    align-content: center;
+    padding-block: 0.5rem;
+  }
+}
+
+.bridge-dashboard-shell .bridge-hh-glance__label {
+  font-size: 0.75rem;
+}
+
+.bridge-dashboard-shell .bridge-hh-glance__figure {
+  font-size: 1.0625rem;
+}
+
+.bridge-dashboard-shell
+  .bridge-hh-glance__row[data-compact-figure="1"]
+  .bridge-hh-glance__figure {
+  font-size: 0.9375rem;
+}
+
+.bridge-dashboard-shell .bridge-hh-glance__chevron {
+  color: color-mix(in srgb, var(--muted-foreground) 70%, transparent);
+  transition: color var(--duration-captain-whisper) var(--ease-captain-calm);
+}
+
+.bridge-dashboard-shell
+  .bridge-hh-glance__row--link:hover
+  .bridge-hh-glance__chevron {
+  color: var(--gold-text);
+}
+
+/* Saldo chart: readable dark negative bars, 14% subtle zero dashed hairline, 5.5% summary hairline. */
+.dark
+  .bridge-dashboard-shell
+  .bridge-hh-row
+  .bridge-cashflow-trend__column[data-tone="muted"]
+  .bridge-cashflow-trend__bar {
+  fill: color-mix(in srgb, var(--foreground) 26%, transparent);
+  transition: fill var(--duration-captain-whisper) var(--ease-captain-calm);
+}
+
+.dark
+  .bridge-dashboard-shell
+  .bridge-hh-row
+  .bridge-cashflow-trend__column[data-tone="muted"]:hover
+  .bridge-cashflow-trend__bar {
+  fill: color-mix(in srgb, var(--foreground) 38%, transparent);
+}
+
+.dark .bridge-dashboard-shell .bridge-hh-row .bridge-cashflow-trend__zero {
+  stroke: color-mix(in srgb, var(--foreground) 14%, transparent);
+}
+
+.dark .bridge-dashboard-shell .bridge-cashflow-trend__summary {
+  border-top-color: color-mix(in srgb, var(--foreground) 5.5%, transparent);
+}
+
+.bridge-dashboard-shell .bridge-cashflow-trend__summary-value {
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 768px) {
+  /* Mirror Wealth's single-line Unrealisiert / Realisiert footer so the Saldo bars get more vertical room. */
+  .bridge-dashboard-shell .bridge-hh-row .bridge-cashflow-trend__series {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .bridge-dashboard-shell
+    .bridge-hh-row
+    .bridge-cashflow-trend--tile
+    .bridge-cashflow-trend__plot {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 12.25rem;
+  }
+
+  .bridge-dashboard-shell .bridge-cashflow-trend__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.375rem 1.75rem;
+    padding-top: 0.625rem;
+  }
+
+  .bridge-dashboard-shell .bridge-cashflow-trend__summary-fact {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+
+  .bridge-dashboard-shell .bridge-cashflow-trend__summary dt {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bridge-recent-activity-link--icon,
+  .bridge-cash-quick-add,
+  .bridge-allocation-delta-switch,
+  .bridge-dashboard-shell .bridge-hh-help,
+  .bridge-dashboard-shell .bridge-hh-hero__seg,
+  .bridge-dashboard-shell .bridge-hh-hero__key > li,
+  .bridge-dashboard-shell .bridge-hh-hero__key-btn,
+  .bridge-dashboard-shell .bridge-hh-hero__key .bridge-plan-gauge__swatch,
+  .bridge-dashboard-shell .bridge-category-watch__row,
+  .bridge-dashboard-shell .bridge-category-watch__dot,
+  .bridge-dashboard-shell .bridge-hh-glance__chevron,
+  .bridge-dashboard-shell .bridge-account-card__row,
+  .dark
+    .bridge-dashboard-shell
+    .bridge-hh-row
+    .bridge-cashflow-trend__column[data-tone="muted"]
+    .bridge-cashflow-trend__bar {
+    transition: none;
+  }
+}
+
+/* Portemonnaie on Household dashboard: compact stitched wallet + 1-click + Ausgabe pill. */
+.bridge-dashboard-shell .bridge-hh-cash .bridge-cash-card {
+  flex: 1 1 auto;
+  gap: 0.375rem;
+}
+
+.bridge-dashboard-shell .bridge-hh-cash .bridge-cash-wallet-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bridge-dashboard-shell
+  .bridge-hh-cash
+  .bridge-cash-recent
+  .bridge-recent-activity-row {
+  padding-block: 0.55rem;
+}
+
+.bridge-dashboard-shell
+  .bridge-hh-cash
+  .bridge-cash-recent
+  .bridge-recent-activity-icon {
+  align-self: center;
+}
+
+.bridge-dashboard-shell .bridge-hh-cash .bridge-cash-wallet {
+  min-width: 7.25rem;
+  width: auto;
+  max-width: 10.5rem;
+  height: 2.75rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.625rem;
+}
+
+.bridge-dashboard-shell
+  .bridge-hh-cash
+  .bridge-cash-wallet:has(.bridge-cash-wallet__label) {
+  height: 3.75rem;
+}
+
+.bridge-dashboard-shell .bridge-hh-cash .bridge-cash-wallet__stitch {
+  inset: 3.5px;
+  border-radius: 0.45rem;
+  border-color: color-mix(in srgb, var(--captain-gold) 40%, transparent);
+}
+
+.bridge-dashboard-shell .bridge-hh-cash .bridge-cash-wallet__snap {
+  width: 0.875rem;
+  height: 1.125rem;
+  padding-left: 0.25rem;
+  border-radius: 0.375rem 0 0 0.375rem;
+}
+
+.bridge-dashboard-shell .bridge-hh-cash .bridge-cash-wallet__snap > span {
+  width: 0.375rem;
+  height: 0.375rem;
+}
+
+.bridge-dashboard-shell .bridge-hh-cash .bridge-cash-wallet__amt {
+  font-size: 0.875rem;
+}
+
+.bridge-cash-quick-add {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-inline-start: auto;
+  height: 2rem;
+  padding-inline: 0.7rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-captain-whisper) var(--ease-captain-calm),
+    background-color var(--duration-captain-whisper) var(--ease-captain-calm),
+    color var(--duration-captain-whisper) var(--ease-captain-calm);
+}
+
+.bridge-cash-quick-add::after {
+  content: "";
+  position: absolute;
+  inset: -0.375rem -0.25rem;
+}
+
+.bridge-cash-quick-add:hover {
+  border-color: color-mix(in srgb, var(--captain-gold) 40%, transparent);
+  background: color-mix(in srgb, var(--captain-gold) 10%, transparent);
+  color: var(--gold-text);
+}
+
+.dark .bridge-cash-quick-add {
+  border-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--surface-0) 50%,
+    var(--captain-product-card-bg)
+  );
+}
+
+.dark .bridge-cash-quick-add:hover {
+  border-color: color-mix(in srgb, var(--captain-gold) 38%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--captain-gold) 10%,
+    color-mix(in srgb, var(--surface-0) 50%, var(--captain-product-card-bg))
+  );
+}
+
+.dark .bridge-hh-cash .bridge-cash-recent > li + li {
+  border-top-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+/* Letzte Buchungen beside Saldo: distribute rows evenly across card height and align tiles. */
+.bridge-dashboard-shell
+  .bridge-hh-row__side
+  .bridge-household-bottom__bookings
+  .bridge-recent-activity-section {
+  flex: 1 1 auto;
+  gap: 0.5rem;
+}
+
+.bridge-dashboard-shell
+  .bridge-hh-row__side
+  .bridge-household-bottom__bookings
+  .bridge-recent-activity-icon {
+  align-self: center;
+}
+
+@media (min-width: 1024px) {
+  .bridge-dashboard-shell
+    .bridge-hh-row__side
+    .bridge-household-bottom__bookings
+    .bridge-recent-activity-list:has(> li:nth-child(4)) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bridge-dashboard-shell
+    .bridge-hh-row__side
+    .bridge-household-bottom__bookings
+    .bridge-recent-activity-list:has(> li:nth-child(4))
+    > li {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bridge-dashboard-shell
+    .bridge-hh-row__side
+    .bridge-household-bottom__bookings
+    .bridge-recent-activity-list:has(> li:nth-child(4))
+    .bridge-recent-activity-row {
+    flex: 1 1 auto;
+    align-content: center;
+    padding-block: 0.5rem;
+  }
+}
+
+.bridge-dashboard-shell
+  .bridge-recent-activity-section
+  .bridge-instrument-header {
+  align-items: center;
+  column-gap: 0.5rem;
+}
+
+.bridge-dashboard-shell
+  .bridge-recent-activity-section
+  .bridge-instrument-header__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bridge-dashboard-shell .bridge-recent-activity-header-tools {
+  align-self: center;
+  padding-top: 0;
+  margin-top: 0;
+  gap: 0.25rem;
+}
+
+.bridge-dashboard-shell
+  .bridge-recent-activity-header-tools:has(.bridge-recent-activity-link--icon) {
+  margin-inline-end: -0.375rem;
+}
+
+.bridge-dashboard-shell .bridge-recent-activity-link--icon {
+  min-height: 0;
+  color: var(--gold-text);
+}
+
+.bridge-dashboard-shell .bridge-recent-activity-link--icon:hover {
+  color: var(--captain-gold);
+}
+
+.bridge-dashboard-shell .bridge-recent-activity-row {
+  border-top-color: color-mix(in srgb, var(--foreground) 6.5%, transparent);
+}
+
+.dark .bridge-dashboard-shell .bridge-recent-activity-row {
+  border-top-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+/* Konten: calm 9/10 row spacing — hairline only under group headers, soft filled icon wells, quiet <1% rows, cross-card hover. */
+@media (min-width: 768px) {
+  .bridge-dashboard-shell .bridge-account-card {
+    padding: 1.125rem 1.25rem 1rem;
+  }
+}
+
 .bridge-dashboard-shell .bridge-account-card__foot {
   display: none;
 }
 
+.bridge-dashboard-shell .bridge-account-card__mix {
+  margin-top: 0.75rem;
+  margin-bottom: 1.125rem;
+}
+
 .bridge-dashboard-shell .bridge-account-card__label {
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 7%, transparent);
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
 }
 
-/* Allokation in the household ring's gold shades; the rest a quiet grey. */
+.dark .bridge-dashboard-shell .bridge-account-card__label {
+  border-bottom-color: color-mix(in srgb, var(--foreground) 5.5%, transparent);
+}
+
+.bridge-dashboard-shell
+  .bridge-account-card__group
+  + .bridge-account-card__group {
+  margin-top: 0.875rem;
+}
+
+.bridge-dashboard-shell .bridge-account-card__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.bridge-dashboard-shell .bridge-account-card__row {
+  border-top: 0;
+  border-radius: 0.5rem;
+  margin-inline: -0.5rem;
+  transition: background-color var(--duration-captain-whisper) var(--ease-captain-calm),
+    opacity var(--duration-captain-whisper) var(--ease-captain-calm);
+}
+
+.bridge-dashboard-shell .bridge-account-card__row-link,
+.bridge-dashboard-shell .bridge-account-card__loan-tip,
+.bridge-dashboard-shell .bridge-account-card__help-grid {
+  padding: 0.375rem 0.5rem;
+  gap: 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.bridge-dashboard-shell
+  .bridge-account-card
+  :is(
+    .bridge-account-card__row-link,
+    .bridge-account-card__loan-tip,
+    .bridge-account-card__help-grid,
+    .bridge-account-card__cash-grid
+  )
+  > :first-child {
+  width: 2rem;
+  height: 2rem;
+  border-color: transparent;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--muted) 72%, var(--background));
+}
+
+.bridge-dashboard-shell
+  .bridge-account-card__row[data-minor="1"]
+  :is(
+    .bridge-account-card__row-link,
+    .bridge-account-card__loan-tip,
+    .bridge-account-card__help-grid,
+    .bridge-account-card__cash-grid
+  )
+  > :first-child {
+  opacity: 0.78;
+}
+
+.bridge-dashboard-shell .bridge-account-card__row[data-minor="1"] .bridge-account-card__name,
+.bridge-dashboard-shell .bridge-account-card__row[data-minor="1"] .bridge-account-card__amount {
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.bridge-dashboard-shell .bridge-account-card__row[data-cross-active="1"] {
+  background: color-mix(in srgb, var(--captain-gold) 8%, transparent);
+}
+
+/* Allokation in the household ring's gold shades; lifted dark floor for crisp slices & dots. */
 .bridge-dashboard-shell {
   --alloc-tone-0: var(--captain-gold);
-  --alloc-tone-1: color-mix(in srgb, var(--captain-gold) 72%, transparent);
-  --alloc-tone-2: color-mix(in srgb, var(--captain-gold) 50%, transparent);
-  --alloc-tone-3: color-mix(in srgb, var(--captain-gold-cta, var(--captain-gold)) 34%, transparent);
-  --alloc-tone-4: color-mix(in srgb, var(--captain-gold-cta, var(--captain-gold)) 22%, transparent);
-  --alloc-tone-rest: color-mix(in srgb, var(--foreground) 13%, transparent);
+  --alloc-tone-1: color-mix(in srgb, var(--captain-gold) 76%, transparent);
+  --alloc-tone-2: color-mix(in srgb, var(--captain-gold) 56%, transparent);
+  --alloc-tone-3: color-mix(in srgb, var(--captain-gold-cta, var(--captain-gold)) 42%, transparent);
+  --alloc-tone-4: color-mix(in srgb, var(--captain-gold-cta, var(--captain-gold)) 30%, transparent);
+  --alloc-tone-5: color-mix(in srgb, var(--captain-gold-cta, var(--captain-gold)) 24%, transparent);
+  --alloc-tone-6: color-mix(in srgb, var(--captain-gold-cta, var(--captain-gold)) 19%, transparent);
+  --alloc-tone-7: color-mix(in srgb, var(--captain-gold-cta, var(--captain-gold)) 16%, transparent);
+  --alloc-tone-rest: color-mix(in srgb, var(--foreground) 20%, transparent);
 }
 
 .bridge-allocation-center--count {
@@ -28712,35 +30218,110 @@ html[data-captain-consent="stored"] .captain-cookie-consent {
   text-transform: none;
 }
 
+.bridge-allocation-center--active {
+  padding-inline: 2.25rem;
+  text-align: center;
+}
+
+.bridge-allocation-center__active-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.bridge-allocation-center__active-pct {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--foreground);
+}
+
+.bridge-allocation-center__active-val {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--gold-text);
+}
+
+.bridge-allocation-delta-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.125rem 0.25rem;
+  margin: -0.125rem -0.25rem -0.125rem 0;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--duration-captain-whisper) var(--ease-captain-calm),
+    color var(--duration-captain-whisper) var(--ease-captain-calm);
+}
+
+.bridge-allocation-delta-switch::after {
+  content: "";
+  position: absolute;
+  inset: -0.625rem -0.375rem;
+}
+
+.bridge-allocation-delta-switch:hover {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  color: var(--foreground);
+}
+
+.bridge-allocation-delta-switch__chevron {
+  width: 0.6875rem;
+  height: 0.6875rem;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+/* Hybrid return chips: quiet bare mono for flat moves; soft semantic pill for notable movers. */
 .bridge-allocation-legend-chip {
   display: inline-block;
-  margin-left: 0.5rem;
   padding: 0.0625rem 0.4375rem;
   border-radius: 999px;
+  color: var(--muted-foreground);
+  background: transparent;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 400;
   vertical-align: 0.0625rem;
 }
 
-/* Every position's 30-day move; quiet unless it is notable (±10 %). */
-.bridge-allocation-legend-chip {
-  color: var(--muted-foreground);
-  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+/* The column's caption ends where the figures in the pills end. */
+.bridge-allocation-legend-delta-col--head {
+  padding-inline-end: 0.4375rem;
+}
+
+.bridge-allocation-legend-delta-col--head:has(.bridge-allocation-delta-switch) {
+  padding-inline-end: 0.1875rem;
 }
 
 .bridge-allocation-legend-chip[data-notable="1"][data-sign="up"] {
   color: var(--gold-text);
-  background: color-mix(in srgb, var(--captain-gold) 13%, transparent);
+  background: color-mix(in srgb, var(--captain-gold) 14%, transparent);
+  font-weight: 600;
 }
 
 .bridge-allocation-legend-chip[data-notable="1"][data-sign="down"] {
   color: var(--loss-muted);
-  background: color-mix(in srgb, var(--loss-muted) 14%, transparent);
+  background: color-mix(in srgb, var(--loss-muted) 15%, transparent);
+  font-weight: 600;
+}
+
+.bridge-net-worth-trend__tip-pct {
+  opacity: 0.82;
 }
 
 /*
- * On a desktop window under 1150 px tall, Letzte Transaktionen shows four
+ * On a desktop window under 1150 px tall, Letzte Transaktionen shows five
  * rows so it ends with Allokation instead of running past the screen.
  * „Alle“ opens the rest; taller windows keep six.
  */
@@ -28748,7 +30329,7 @@ html[data-captain-consent="stored"] .captain-cookie-consent {
   .bridge-page-shell--wealth.bridge-dashboard-shell
     .bridge-overview-lower
     .bridge-recent-activity-list--trades
-    > li:nth-child(n + 5) {
+    > li:nth-child(n + 6) {
     display: none;
   }
 }
@@ -28792,16 +30373,14 @@ html[data-captain-consent="stored"] .captain-cookie-consent {
 
   /* No goals after all: the chart takes the row. (`:has` cannot nest.) */
   .bridge-hh-row[data-split="1"]:has(> .bridge-hh-row__side):not(
-      :has(> .bridge-hh-row__side .bridge-goal-card)
+      :has(> .bridge-hh-row__side .bridge-dashboard-card)
     ) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /*
- * What Westara found, then the month (2026-12-22). On a wide screen the
- * found payments stand beside the month until they are confirmed; the
- * month's own rows then go one below the other.
+ * What Westara found, as one line, then the month.
  */
 .bridge-hh-first,
 .bridge-hh-first__side {
@@ -28818,42 +30397,82 @@ html[data-captain-consent="stored"] .captain-cookie-consent {
   display: none;
 }
 
-@media (min-width: 1280px) {
-  .bridge-hh-first:has(
-      .bridge-contracts-found:not([data-contracts-found="short"])
-    ):has(> .bridge-chapter) {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    align-items: start;
+/*
+ * The contracts Westara found: one line above the month, in the shape of the
+ * other lines that ask for something. The dashed ring marks an open question.
+ */
+.bridge-contracts-notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
+  padding: 0.75rem 1rem 0.25rem;
+  border: 1px solid var(--captain-product-card-border);
+  border-radius: var(--captain-product-card-radius);
+  background: var(--captain-product-card-bg);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  outline: none;
+}
+
+.bridge-contracts-notice__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 1px dashed color-mix(in srgb, var(--gold-text) 70%, transparent);
+  border-radius: 999px;
+  color: var(--gold-text);
+}
+
+.bridge-contracts-notice[data-contracts-found="done"]
+  .bridge-contracts-notice__icon {
+  border-style: solid;
+}
+
+.bridge-contracts-notice__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  min-width: 0;
+}
+
+.bridge-contracts-notice__title {
+  margin: 0;
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+.bridge-contracts-notice__detail {
+  margin: 0;
+  min-width: 0;
+}
+
+.bridge-contracts-notice__actions {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.bridge-contracts-notice__main {
+  gap: 0.25rem;
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .bridge-contracts-notice {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-block: 0.25rem;
   }
 
-  .bridge-hh-first:has(
-      .bridge-contracts-found:not([data-contracts-found="short"])
-    ):has(> .bridge-chapter)
-    > .bridge-hh-first__side {
-    order: 2;
-  }
-
-  /* As wide as the contracts above it, not the centered column. */
-  .bridge-hh-first:has(
-      .bridge-contracts-found:not([data-contracts-found="short"])
-    ):has(> .bridge-chapter)
-    .bridge-activation-panel {
-    max-width: none;
-  }
-
-  .bridge-hh-first:has(
-      .bridge-contracts-found:not([data-contracts-found="short"])
-    )
-    :is(.bridge-hh-row[data-split="1"], .bridge-hh-hero.bridge-dashboard-card) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .bridge-hh-first:has(
-      .bridge-contracts-found:not([data-contracts-found="short"])
-    )
-    .bridge-hh-hero__sep {
-    display: none;
+  .bridge-contracts-notice__actions {
+    grid-column: auto;
   }
 }
 
@@ -28864,10 +30483,11 @@ html[data-captain-consent="stored"] .captain-cookie-consent {
   min-width: 0;
 }
 
-.bridge-hh-row__side:not(:has(.bridge-goal-card)) {
+.bridge-hh-row__side:not(:has(.bridge-dashboard-card)) {
   display: none;
 }
 
+.bridge-hh-row__side > .bridge-household-bottom__bookings,
 .bridge-hh-row__side .bridge-goal-monitor-slot,
 .bridge-hh-row__side .bridge-goal-card {
   flex: 1 1 auto;
@@ -28960,6 +30580,19 @@ html[data-captain-consent="stored"] .captain-cookie-consent {
   color: var(--loss-muted);
 }
 
+/* Eye and ⓘ as one pair: same size, same ink, even steps. */
+.bridge-hh-hero__tools {
+  display: inline-flex;
+  align-items: center;
+}
+
+.bridge-hh-hero__tools > .bridge-hh-help {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-inline: 0;
+  color: var(--muted-foreground);
+}
+
 /* The quiet ⓘ beside a label: how the figure is worked out. */
 .bridge-hh-help {
   position: relative;
@@ -28989,6 +30622,16 @@ html[data-captain-consent="stored"] .captain-cookie-consent {
   color: inherit;
   text-decoration: none;
   border-radius: 0.375rem;
+}
+
+/* The big minus starts on the same edge as the label above it. */
+.bridge-hh-hero__net .captain-amount-sign {
+  min-width: 0;
+  margin-inline-start: -0.06em;
+}
+
+.bridge-hh-help__explain.explain-number-link {
+  color: var(--gold-text);
 }
 
 .bridge-hh-hero__net-link:hover {
@@ -29772,6 +31415,11 @@ a.bridge-category-watch__dev-row:hover {
   color: var(--gold-text);
 }
 
+/* A closed month in the minus: the muted loss tone, as in the hero. */
+.bridge-cashflow-trend__summary-fact[data-sign="down"] .bridge-cashflow-trend__summary-value {
+  color: var(--loss-muted);
+}
+
 @media (max-width: 639.98px) {
   .bridge-cashflow-trend__summary dd {
     flex-direction: column;
@@ -29861,6 +31509,436 @@ a.bridge-category-watch__dev-row:hover {
   color: var(--dash-room-text);
 }
 
+/*
+ * Preview cards (2026-12-25): an empty dashboard draws the cards to come in
+ * the place they will have. Quieter than a real card: no shadow, half the
+ * surface, faint ink. Never gold (that is the one next step in the lead) and
+ * never a shimmer (that is loading).
+ */
+.bridge-preview {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bridge-preview > li {
+  display: flex;
+  min-width: 0;
+}
+
+.bridge-preview > li[hidden] {
+  display: none;
+}
+
+.bridge-preview > li[data-real] > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bridge-preview > li[data-real] > .bridge-goal-monitor-slot > .bridge-dashboard-card {
+  height: 100%;
+}
+
+/* Einrichten fills its slot; alone on a filled page it stays a column. */
+.bridge-preview > li[data-preview-setup][data-span="wide"] > .bridge-activation-panel {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  margin-inline: 0;
+}
+
+@media (min-width: 1024px) {
+  .bridge-preview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .bridge-preview > li[data-span="wide"] {
+    grid-column: span 2;
+  }
+
+  .bridge-preview > li[data-span="full"] {
+    grid-column: 1 / -1;
+  }
+}
+
+.bridge-preview__card {
+  --preview-ink: color-mix(in srgb, var(--foreground) 11%, transparent);
+  --preview-ink-strong: color-mix(in srgb, var(--foreground) 20%, transparent);
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  min-height: 11.5rem;
+  overflow: hidden;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--border) 42%, transparent);
+  border-radius: var(--captain-product-card-radius);
+  background: color-mix(in srgb, var(--captain-product-card-bg) 42%, transparent);
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+@media (min-width: 640px) {
+  .bridge-preview__card {
+    padding: 1.125rem 1.25rem;
+  }
+}
+
+.bridge-preview__card--link {
+  transition:
+    border-color var(--duration-captain-whisper, 180ms) var(--ease-captain-calm),
+    background-color var(--duration-captain-whisper, 180ms) var(--ease-captain-calm);
+}
+
+.bridge-preview__copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+}
+
+.bridge-preview__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--foreground) 82%, transparent);
+}
+
+.bridge-preview__chevron {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  opacity: 0.55;
+  transition: opacity var(--duration-captain-whisper, 180ms) var(--ease-captain-calm);
+}
+
+.bridge-preview__text {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bridge-preview__card--link:hover {
+    --preview-ink: color-mix(in srgb, var(--foreground) 16%, transparent);
+    --preview-ink-strong: color-mix(in srgb, var(--foreground) 30%, transparent);
+    border-color: color-mix(in srgb, var(--border) 80%, transparent);
+    background: color-mix(in srgb, var(--captain-product-card-bg) 80%, transparent);
+  }
+
+  .bridge-preview__card--link:hover .bridge-preview__chevron {
+    opacity: 1;
+  }
+}
+
+/* The lead: the one next step, over the largest drawing. */
+.bridge-preview__card--lead {
+  min-height: 19rem;
+  background: color-mix(in srgb, var(--captain-product-card-bg) 70%, transparent);
+}
+
+.bridge-preview__lead-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.bridge-preview__lead-text {
+  max-width: 34rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.bridge-preview__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 640px) {
+  .bridge-preview__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+/* Drawings fade out at the foot, so they read as a sketch, not as a list. */
+.bridge-preview__figure {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.bridge-preview__figure > * {
+  width: 100%;
+}
+
+/* The drawing says what it is, so nobody takes it for a card still loading. */
+.bridge-preview__figure > .bridge-preview__example {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border-radius: 999px;
+  background: var(--captain-product-card-bg);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.bridge-preview__figure[data-figure="wealth"] > .bridge-preview__example {
+  right: 1rem;
+  bottom: 1rem;
+}
+
+.bridge-preview__figure :is(path, circle, rect) {
+  transition: stroke var(--duration-captain-whisper, 180ms) var(--ease-captain-calm);
+}
+
+/* Lists start under their text and fade down, however tall the row is. */
+.bridge-preview__figure:has(> .bridge-preview__rows, > .bridge-preview__bars) {
+  align-items: flex-start;
+}
+
+.bridge-preview__figure[data-figure="wealth"] {
+  margin: 0 -1rem -1rem;
+  color: var(--foreground);
+}
+
+@media (min-width: 640px) {
+  .bridge-preview__figure[data-figure="wealth"] {
+    margin: 0 -1.25rem -1.125rem;
+  }
+}
+
+.bridge-preview__curve {
+  display: block;
+  height: 8.5rem;
+}
+
+.bridge-preview__stroke {
+  fill: none;
+  stroke: var(--preview-ink-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.bridge-preview__rows,
+.bridge-preview__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent 108%);
+  mask-image: linear-gradient(to bottom, #000 20%, transparent 108%);
+}
+
+.bridge-preview__row,
+.bridge-preview__goal {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bridge-preview__mark {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  border: 1.5px solid var(--preview-ink);
+  border-radius: 999px;
+}
+
+.bridge-preview__mark[data-mark="square"] {
+  border-radius: 0.5rem;
+}
+
+.bridge-preview__mark > svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  color: var(--muted-foreground);
+}
+
+.bridge-preview__line,
+.bridge-preview__bar {
+  display: block;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--preview-ink);
+}
+
+.bridge-preview__line {
+  width: 42%;
+}
+
+.bridge-preview__row:nth-child(2n) .bridge-preview__line:not(.bridge-preview__line--end) {
+  width: 31%;
+}
+
+.bridge-preview__line--end {
+  width: 2.5rem;
+  margin-left: auto;
+}
+
+.bridge-preview__bar:nth-child(1) {
+  width: 86%;
+  background: var(--preview-ink-strong);
+}
+
+.bridge-preview__bar:nth-child(2) {
+  width: 58%;
+}
+
+.bridge-preview__bar:nth-child(3) {
+  width: 37%;
+}
+
+.bridge-preview__bar:nth-child(4) {
+  width: 22%;
+}
+
+.bridge-preview__split {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.bridge-preview__split > .bridge-preview__bars {
+  flex: 1 1 auto;
+}
+
+.bridge-preview__donut {
+  width: 6.5rem;
+  height: 6.5rem;
+  flex-shrink: 0;
+}
+
+.bridge-preview__ring {
+  fill: none;
+  stroke: var(--preview-ink);
+  stroke-width: 5;
+}
+
+.bridge-preview__ring[data-tone="1"] {
+  stroke: var(--preview-ink-strong);
+}
+
+.bridge-preview__ring[data-tone="3"] {
+  stroke: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+.bridge-preview__goals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.bridge-preview__goal > svg {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+}
+
+.bridge-preview__goal .bridge-preview__ring {
+  stroke-width: 4;
+}
+
+.bridge-preview__figure > .bridge-preview__wallet {
+  width: 7rem;
+  height: auto;
+}
+
+.bridge-preview__wallet :is(rect, path) {
+  fill: none;
+  stroke: var(--preview-ink-strong);
+  stroke-width: 1.5;
+}
+
+.bridge-preview__figure[data-figure="cashflow"] {
+  justify-content: center;
+}
+
+.bridge-preview__row:nth-child(n + 5) {
+  display: none;
+}
+
+/* Phone: the step and two cards say enough; the rest is only scrolling. */
+@media (max-width: 639px) {
+  .bridge-preview > li:nth-child(n + 5),
+  .bridge-preview > li[data-preview-setup][data-span="wide"] ~ li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* Beside Einrichten a card is as tall as the step: its drawing fills it. */
+@media (min-width: 1024px) {
+  .bridge-preview > li[data-preview-setup][data-span="wide"] + li .bridge-preview__row {
+    display: flex;
+  }
+
+  .bridge-preview
+    > li[data-preview-setup][data-span="wide"]
+    + li
+    .bridge-preview__figure[data-figure="cashflow"] {
+    align-items: center;
+  }
+}
+
+.bridge-preview__figure > .bridge-preview__gauge {
+  width: min(15rem, 80%);
+  height: auto;
+}
+
+.bridge-preview__arc {
+  fill: none;
+  stroke: color-mix(in srgb, var(--foreground) 7%, transparent);
+  stroke-width: 12;
+}
+
+.bridge-preview__arc--on {
+  stroke: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+/* Haushalt's lead takes the row: words left, the plan's half ring right. */
+@media (min-width: 768px) {
+  .bridge-preview > li[data-preview="cashflow"] .bridge-preview__card--lead {
+    flex-direction: row;
+    align-items: center;
+    gap: 2rem;
+    min-height: 14rem;
+    padding: 1.5rem 1.75rem;
+  }
+
+  .bridge-preview > li[data-preview="cashflow"] .bridge-preview__card--lead .bridge-preview__copy {
+    flex: 1.35 1 0;
+  }
+
+  .bridge-preview__card--lead .bridge-preview__figure[data-figure="cashflow"] {
+    flex: 1 1 0;
+  }
+}
+
 /* ⑤ Bookings beside the Portemonnaie; alone, two columns across. */
 .bridge-household-bottom {
   display: grid;
@@ -29875,12 +31953,152 @@ a.bridge-category-watch__dev-row:hover {
   min-width: 0;
 }
 
-.bridge-hh-cash:not(:has(.bridge-cash-card)) {
+.bridge-hh-cash:not(:has(.bridge-cash-card, .bridge-cash-line)),
+.bridge-dashboard-card:has(> [data-bridge-cash-state="hidden"]),
+.bridge-preview > li[data-real]:has([data-bridge-cash-state="hidden"]) {
   display: none;
 }
 
-.bridge-household-bottom__side:not(:has(.bridge-cash-card, .bridge-goal-card)) {
+.bridge-household-bottom__side:not(
+    :has(.bridge-cash-card, .bridge-cash-line)
+  ),
+.bridge-household-bottom__goals:not(:has(.bridge-goal-card)) {
   display: none;
+}
+
+.bridge-household-bottom__goals,
+.bridge-household-bottom__goals :is(.bridge-goal-monitor-slot, .bridge-goal-card) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Below the chart the goals share one row, a ring each. */
+@media (min-width: 768px) {
+  .bridge-household-bottom__goals .bridge-goal-card__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-top: 0.375rem;
+  }
+
+  /* Poised goal ring sized proportionally to the row, with the words centred under it. */
+  .bridge-household-bottom__goals .bridge-goal-card .bridge-goal-monitor__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    text-align: center;
+  }
+
+  .bridge-household-bottom__goals .bridge-goal-monitor__cell > :first-child {
+    /* The ring draws from its viewBox; only its box grows. */
+    inline-size: 4.5rem !important;
+    block-size: 4.5rem !important;
+  }
+
+  .bridge-household-bottom__goals .bridge-goal-monitor__cell > :first-child .captain-amount {
+    font-size: 0.9375rem;
+  }
+
+  .bridge-household-bottom__goals .bridge-goal-monitor__body {
+    align-items: center;
+  }
+
+  .bridge-household-bottom__goals .bridge-goal-monitor__cell + .bridge-goal-monitor__cell {
+    border-top: 0;
+  }
+}
+
+/*
+ * An unused wallet is one slim line, not a card: it sits under the bookings,
+ * and they take the full width.
+ */
+.bridge-dashboard-card:has(> .bridge-cash-line) {
+  padding-block: 0.375rem;
+}
+
+.bridge-cash-line {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.bridge-cash-line__icon {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--muted-foreground);
+}
+
+.bridge-cash-line__title {
+  flex: none;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.bridge-cash-line__text {
+  min-width: 0;
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.bridge-cash-line__actions,
+.bridge-cash-card__head-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.bridge-cash-line__actions {
+  margin-inline-start: auto;
+}
+
+.bridge-cash-line__actions > :last-child,
+.bridge-cash-card__head-actions > .captain-ghost-overflow {
+  margin-inline-end: -0.5rem;
+}
+
+.bridge-cash-line__link {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gold-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bridge-cash-line__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* The recent rows stay one column in the narrow card. */
+.bridge-household-bottom .bridge-cash-recent.bridge-recent-activity-list {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .bridge-preview > li[data-real]:has(.bridge-cash-line),
+  .bridge-preview
+    > li:has(
+      + li[data-real] :is(.bridge-cash-line, [data-bridge-cash-state="hidden"])
+    ) {
+    grid-column: 1 / -1;
+  }
 }
 
 .bridge-household-bottom__side > .bridge-hh-cash {
@@ -29888,19 +32106,16 @@ a.bridge-category-watch__dev-row:hover {
 }
 
 @media (min-width: 1024px) {
-  .bridge-household-bottom:has(> .bridge-household-bottom__bookings):has(
-      > .bridge-household-bottom__side .bridge-cash-card,
-      > .bridge-household-bottom__side .bridge-goal-card
+  .bridge-household-bottom:has(> .bridge-household-bottom__side .bridge-cash-card):has(
+      > .bridge-household-bottom__bookings,
+      > .bridge-household-bottom__goals .bridge-goal-card
     ) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     align-items: stretch;
   }
 
   .bridge-household-bottom:not(
-      :has(
-        > .bridge-household-bottom__side .bridge-cash-card,
-        > .bridge-household-bottom__side .bridge-goal-card
-      )
+      :has(> .bridge-household-bottom__side .bridge-cash-card)
     )
     .bridge-recent-activity-list {
     display: grid;
@@ -29909,18 +32124,23 @@ a.bridge-category-watch__dev-row:hover {
   }
 }
 
-.bridge-household-bottom .bridge-recent-activity-section {
+.bridge-household-bottom__bookings .bridge-recent-activity-section {
   border-top: 0;
   padding-top: 0;
 }
 
-.bridge-household-bottom .bridge-instrument-header__title,
-.bridge-household-bottom .bridge-section-label {
-  font-size: 0.9375rem;
+.bridge-household-bottom__bookings .bridge-instrument-header__title,
+.bridge-household-bottom__bookings .bridge-section-label {
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: -0.005em;
   text-transform: none;
   color: var(--foreground);
+}
+
+/* A narrow card: the words go below the wallet, not past the card's edge. */
+.bridge-hh-cash .bridge-cash-wallet-row > :not(.bridge-cash-wallet) {
+  min-width: min-content;
 }
 
 /* The Portemonnaie in the Kakao palette here, not the navy brand face. */
@@ -29958,9 +32178,155 @@ a.bridge-category-watch__dev-row:hover {
  * normal card surface, no tinted fill. Phones: the link drops under the text.
  */
 .captain-hint-card {
-  border: 1px solid var(--captain-product-card-border);
+  border: 1px solid var(--captain-line-border);
   border-radius: var(--captain-product-card-radius);
   background: var(--captain-product-card-bg);
+}
+
+/*
+ * In-page action notices (sync failed, payment issue, import lane): warm
+ * Espresso/Kakao card with subtle gold accent and single-row desktop layout
+ * (icon + title · reason on the left, pill + later anchored right).
+ */
+.captain-action-card {
+  border: 1px solid color-mix(in srgb, var(--captain-gold) 26%, var(--captain-line-border));
+  border-radius: var(--captain-product-card-radius);
+  background: color-mix(
+    in srgb,
+    var(--captain-gold) 4.5%,
+    var(--captain-product-card-bg)
+  );
+}
+
+.dark .captain-action-card {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 4.5%, transparent);
+}
+
+.captain-action-card::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 2.5px;
+  background: var(--captain-gold);
+}
+
+.captain-action-card__icon {
+  border-color: color-mix(in srgb, var(--captain-gold) 30%, transparent);
+  background: color-mix(in srgb, var(--captain-gold) 10%, transparent);
+  color: var(--gold-text);
+}
+
+.captain-action-card__pill {
+  border: 1px solid color-mix(in srgb, var(--captain-gold) 40%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--captain-gold) 14%,
+    var(--captain-product-card-bg)
+  );
+  color: var(--gold-text);
+  transition:
+    background-color var(--duration-captain-whisper) var(--ease-captain-calm),
+    border-color var(--duration-captain-whisper) var(--ease-captain-calm);
+}
+
+.captain-action-card__pill:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--captain-gold) 58%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--captain-gold) 22%,
+    var(--captain-product-card-bg)
+  );
+}
+
+.captain-action-card__later {
+  color: var(--muted-foreground);
+  transition: color var(--duration-captain-whisper) var(--ease-captain-calm);
+}
+
+.captain-action-card__later:hover {
+  color: var(--foreground);
+}
+
+.captain-action-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem 0.75rem 1rem;
+}
+
+.captain-action-row__lead {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.captain-action-row__text {
+  min-width: 0;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.captain-action-row__title {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.captain-action-row__sep,
+.captain-action-row__sentence {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.captain-action-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+  padding-inline-start: 2.5rem;
+}
+
+@media (min-width: 640px) {
+  .captain-action-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding: 0.5rem 0.875rem 0.5rem 1rem;
+  }
+
+  .captain-action-row__actions {
+    flex-wrap: nowrap;
+    padding-inline-start: 0;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .captain-action-row__lead {
+    align-items: flex-start;
+  }
+
+  .captain-action-row__title,
+  .captain-action-row__sentence {
+    display: block;
+  }
+
+  .captain-action-row__sep {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .captain-action-card__pill,
+  .captain-action-card__later {
+    transition: none;
+  }
 }
 
 .captain-hint-row {
@@ -30063,32 +32429,29 @@ a.bridge-category-watch__dev-row:hover {
   .captain-hint-row__link {
     justify-self: start;
   }
+}
 
-  /* ⓘ moves to the link line so the text keeps its width. */
-  .expense-90d-audit__row {
-    grid-template-areas:
-      "icon text dismiss"
-      ". link why";
-  }
+/* The ⓘ ends the sentence it explains. The negative margin keeps the line
+   its height, and ::after gives a finger the full 44px. */
+.expense-90d-audit__why {
+  position: relative;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-block: -0.75rem;
+  vertical-align: middle;
+}
 
-  .expense-90d-audit__row .captain-hint-row__chrome {
-    display: contents;
-  }
-
-  .expense-90d-audit__why {
-    grid-area: why;
-  }
-
-  .expense-90d-audit__dismiss {
-    grid-area: dismiss;
-  }
+.expense-90d-audit__why::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem;
 }
 
 /* One card for a page's hints; rows split by hairlines. */
 .captain-hint-group {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--captain-product-card-border);
+  border: 1px solid var(--captain-line-border);
   border-radius: var(--captain-product-card-radius);
   background: var(--captain-product-card-bg);
 }
@@ -30148,194 +32511,592 @@ a.bridge-category-watch__dev-row:hover {
   align-self: flex-start;
 }
 
-.bridge-hh-row--goals-only {
-  margin-top: 1rem;
+/* A month without bookings: its first card, words left, half ring right. */
+.bridge-cashflow-empty.bridge-hh {
+  align-items: stretch;
+  gap: 1rem;
+}
+
+.bridge-hh-empty-month {
+  --preview-ink: color-mix(in srgb, var(--foreground) 11%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.bridge-hh-empty-month__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.bridge-hh-empty-month__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.bridge-hh-empty-month__actions {
+  margin-top: 0.875rem;
+}
+
+@media (min-width: 768px) {
+  .bridge-hh-empty-month {
+    flex-direction: row;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .bridge-hh-empty-month > * {
+    flex: 1 1 0;
+  }
+}
+
+.bridge-preview__days {
+  display: flex;
+  height: 7.5rem;
+  align-items: flex-end;
+  gap: 0.5rem;
+  border-bottom: 1px dashed var(--preview-ink);
+}
+
+.bridge-preview__days > span {
+  flex: 1 1 0;
+  max-width: 0.75rem;
+  margin: 0 auto;
+  border-radius: 3px 3px 0 0;
+  background: var(--preview-ink);
 }
 
 /*
- * App colour palettes (2026-12-21; Profil → Farbpalette, per
- * device). Espresso is this stylesheet as written, the default. Every
- * other palette sets the day colours directly and, by night, the one ink
- * hue every surface derives from (--ink-h / --ink-s), plus its ink, quiet
- * text and gold text. Values mirror `APP_THEME_PALETTE_SWATCHES` and
- * `@captain/brand-shared` (Kakaobohne from the website, Blau from the app).
+ * App colour palettes (Profil → Farbpalette, per device). Espresso is this
+ * stylesheet as written, the default. Every other palette sets its own
+ * surfaces, inks and lines by day and by night; --ink-h / --ink-s keep the
+ * few night tones that are still mixed (account menu) in the same hue.
+ * `APP_THEME_PALETTE_SWATCHES` and `CAPTAIN_THEME_COLORS` mirror the page,
+ * card and ink values; a test compares them.
  */
-html[data-palette="kakaobohne"]:not(.dark) {
-  --background: #faf4ea;
+html[data-palette]:not(.dark) {
+  --captain-chrome: var(--background);
+  --border-80: color-mix(in srgb, var(--border) 80%, transparent);
+  --border-85: color-mix(in srgb, var(--border) 85%, transparent);
+  --fleet-row-alt: color-mix(in srgb, var(--fleet-surface-deep) 65%, transparent);
+  --fleet-row-hover: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+
+html.dark[data-palette] {
+  --border-80: color-mix(in srgb, var(--border) 55%, transparent);
+  --border-85: color-mix(in srgb, var(--border) 65%, transparent);
+}
+
+/* Chocolate: brand editorial, cream and cacao. */
+html[data-palette="kakaobohne"]:not(.dark),
+html[data-palette="chocolate"]:not(.dark) {
+  --navy: var(--foreground);
+  --background: #f2e8d8;
   --foreground: #2b1b10;
   --card: #fffbf5;
   --card-foreground: #2b1b10;
   --popover: #fffbf5;
   --popover-foreground: #2b1b10;
   --primary: #4a2e1a;
-  --primary-foreground: #faf4ea;
-  --secondary: #f2e8d8;
+  --primary-foreground: #fffbf5;
+  --secondary: #ece0cc;
   --secondary-foreground: #2b1b10;
-  --muted: #f2e8d8;
-  --muted-foreground: #6b5644;
-  --accent: #efe3cf;
+  --muted: #ece0cc;
+  --muted-foreground: #634e3d;
+  --placeholder: #6b5644;
+  --accent: #e8d9c1;
   --accent-foreground: #2b1b10;
-  --border: #e8dbc8;
-  --input: #e8dbc8;
-  --sidebar: #fbf6ee;
+  --border: #e0d0b9;
+  --input: #e0d0b9;
+  --ring: #8b6638;
+  --sidebar: #f6efe2;
   --sidebar-foreground: #2b1b10;
-  --sidebar-accent: #efe3cf;
+  --sidebar-accent: #e8d9c1;
   --sidebar-accent-foreground: #2b1b10;
-  --sidebar-border: #e8dbc8;
+  --sidebar-border: #e0d0b9;
+  --sidebar-active-bg: #e7d6bc;
   --gold-text: #74560c;
   --ink-2: #5a4636;
-  /* Sidebar rail, active row and wells follow the palette too. */
-  --surface-subtle: #f4ecdf;
+  --chip-selected-bg: #fffbf5;
+  --surface-2: #eadcc7;
+  --surface-subtle: #eadcc7;
+  --surface-inset: #e6d6be;
   --surface-elevated: #fffcf7;
-  --surface-inset: #efe5d5;
+  --fleet-surface: #f8f1e6;
+  --fleet-surface-deep: #efe4d3;
+  --fleet-border: #e0d0b9;
+  --fleet-row-rule: #cbb69b;
+  --captain-grid: #e8dcc9;
 }
 
-html.dark[data-palette="kakaobohne"] {
-  --ink-h: 25;
-  --ink-s: 30%;
+html.dark[data-palette="kakaobohne"],
+html.dark[data-palette="chocolate"] {
+  --ink-h: 23;
+  --ink-s: 32%;
+  --surface-0: #1a120d;
+  --surface-1: #34251b;
+  --surface-2: #453224;
+  --surface-3: #553e2d;
+  --surface-subtle: #201610;
+  --surface-inset: #211710;
+  --surface-elevated: #3f2d20;
+  --captain-product-card-bg: #261b14;
   --foreground: #f6eee3;
   --card-foreground: #f6eee3;
   --popover-foreground: #f6eee3;
-  --muted-foreground: #bba994;
-  --ink-2: #bba994;
+  --primary: #f0e3d1;
+  --primary-foreground: #1a120d;
+  --secondary: #34251b;
+  --accent: #442f21;
+  --muted-foreground: #c7b49d;
+  --placeholder: #c7b49d;
+  --ink-2: #c2ae96;
   --gold-text: #e8d28a;
+  --border: #634a38;
+  --input: #634a38;
+  --ring: #c9a87c;
+  --sidebar: #231912;
+  --sidebar-border: #634a38;
+  --sidebar-active-bg: #442f21;
+  --captain-rail: #201610;
+  --chip-selected-bg: #3f2d20;
+  --fleet-surface: #261b14;
+  --fleet-surface-deep: #211710;
+  --fleet-border: #513c2d;
+  --fleet-row-rule: #423023;
+  --captain-grid: #3e2d21;
 }
 
-/* Rosé: blush cream by day, plum cocoa by night; gold stays the action. */
+/* Rosé: editorial clay by day, plum cocoa by night. */
 html[data-palette="rose"]:not(.dark) {
-  --background: #fcf3f2;
-  --foreground: #3a1f27;
+  --navy: var(--foreground);
+  --background: #f6eae7;
+  --foreground: #381c23;
   --card: #fffaf9;
-  --card-foreground: #3a1f27;
+  --card-foreground: #381c23;
   --popover: #fffaf9;
-  --popover-foreground: #3a1f27;
-  --primary: #5a2f3c;
-  --primary-foreground: #fcf3f2;
-  --secondary: #f6e6e5;
-  --secondary-foreground: #3a1f27;
-  --muted: #f6e6e5;
-  --muted-foreground: #765960;
-  --accent: #f3dedd;
-  --accent-foreground: #3a1f27;
-  --border: #eed8d7;
-  --input: #eed8d7;
-  --sidebar: #fdf6f5;
-  --sidebar-foreground: #3a1f27;
-  --sidebar-accent: #f3dedd;
-  --sidebar-accent-foreground: #3a1f27;
-  --sidebar-border: #eed8d7;
-  --gold-text: #7d5a12;
-  --ink-2: #6d5057;
-  /* Sidebar rail, active row and wells follow the palette too. */
-  --surface-subtle: #f8eceb;
-  --surface-elevated: #fffbfa;
-  --surface-inset: #f3e3e2;
+  --popover-foreground: #381c23;
+  --primary: #5a2d39;
+  --primary-foreground: #fffaf9;
+  --secondary: #f0dfdb;
+  --secondary-foreground: #381c23;
+  --muted: #f0dfdb;
+  --muted-foreground: #6e4e56;
+  --placeholder: #765960;
+  --accent: #ecd7d2;
+  --accent-foreground: #381c23;
+  --border: #e4cbc7;
+  --input: #e4cbc7;
+  --ring: #915362;
+  --sidebar: #faf1ef;
+  --sidebar-foreground: #381c23;
+  --sidebar-accent: #ecd7d2;
+  --sidebar-accent-foreground: #381c23;
+  --sidebar-border: #e4cbc7;
+  --sidebar-active-bg: #edd6d1;
+  --gold-text: #7a5710;
+  --ink-2: #664850;
+  --chip-selected-bg: #fffaf9;
+  --surface-2: #eedcd8;
+  --surface-subtle: #eedcd8;
+  --surface-inset: #e9d3ce;
+  --surface-elevated: #fffcfb;
+  --fleet-surface: #fbf2f0;
+  --fleet-surface-deep: #f2e4e1;
+  --fleet-border: #e4cbc7;
+  --fleet-row-rule: #ceb2ac;
+  --captain-grid: #ecd8d4;
 }
 
 html.dark[data-palette="rose"] {
-  --ink-h: 342;
-  --ink-s: 18%;
+  --ink-h: 332;
+  --ink-s: 22%;
+  --surface-0: #190f14;
+  --surface-1: #37232c;
+  --surface-2: #482f3a;
+  --surface-3: #593a48;
+  --surface-subtle: #20131a;
+  --surface-inset: #22151b;
+  --surface-elevated: #422934;
+  --captain-product-card-bg: #291a21;
   --foreground: #fbeff1;
   --card-foreground: #fbeff1;
   --popover-foreground: #fbeff1;
-  --muted-foreground: #c4adb2;
-  --ink-2: #b89da3;
-  --gold-text: #e2c25a;
+  --primary: #f4dfe3;
+  --primary-foreground: #190f14;
+  --secondary: #37232c;
+  --accent: #472c38;
+  --muted-foreground: #cbafb5;
+  --placeholder: #cbafb5;
+  --ink-2: #c4a6ad;
+  --gold-text: #e4c562;
+  --border: #684452;
+  --input: #684452;
+  --ring: #ce92a0;
+  --sidebar: #23161d;
+  --sidebar-border: #684452;
+  --sidebar-active-bg: #472c38;
+  --captain-rail: #20131a;
+  --chip-selected-bg: #422934;
+  --fleet-surface: #291a21;
+  --fleet-surface-deep: #22151b;
+  --fleet-border: #553743;
+  --fleet-row-rule: #452c36;
+  --captain-grid: #422b35;
 }
 
-html[data-palette="blau"]:not(.dark) {
-  --background: #faf8f4;
+/* Deep Ocean: private-bank slate. */
+html[data-palette="blau"]:not(.dark),
+html[data-palette="deep-ocean"]:not(.dark) {
+  --navy: var(--foreground);
+  --background: #e8eff7;
   --foreground: #0a2540;
-  --card: #ffffff;
+  --card: #fafcff;
   --card-foreground: #0a2540;
-  --popover: #ffffff;
+  --popover: #fafcff;
   --popover-foreground: #0a2540;
   --primary: #0a2540;
-  --primary-foreground: #faf8f4;
-  --secondary: #f1eee7;
+  --primary-foreground: #fafcff;
+  --secondary: #e0e9f3;
   --secondary-foreground: #0a2540;
-  --muted: #f1eee7;
-  --muted-foreground: #44566c;
-  --accent: #ece8df;
+  --muted: #e0e9f3;
+  --muted-foreground: #43566c;
+  --placeholder: #54687e;
+  --accent: #d8e4f1;
   --accent-foreground: #0a2540;
-  --border: #e4dfd5;
-  --input: #e4dfd5;
-  --sidebar: #fbfaf7;
+  --border: #cfdce9;
+  --input: #cfdce9;
+  --ring: #3b5e82;
+  --sidebar: #f1f5fa;
   --sidebar-foreground: #0a2540;
-  --sidebar-accent: #ece8df;
+  --sidebar-accent: #d8e4f1;
   --sidebar-accent-foreground: #0a2540;
-  --sidebar-border: #e4dfd5;
-  --gold-text: #7a5c0c;
-  --ink-2: #5b6b7f;
-  /* Sidebar rail, active row and wells follow the palette too. */
-  --surface-subtle: #f4f2ed;
+  --sidebar-border: #cfdce9;
+  --sidebar-active-bg: #d9e4f2;
+  --gold-text: #76590b;
+  --ink-2: #4d6076;
+  --chip-selected-bg: #fafcff;
+  --surface-2: #dde7f2;
+  --surface-subtle: #dde7f2;
+  --surface-inset: #d5e1ee;
   --surface-elevated: #ffffff;
-  --surface-inset: #eeeae2;
+  --fleet-surface: #f4f8fc;
+  --fleet-surface-deep: #e7eef6;
+  --fleet-border: #cfdce9;
+  --fleet-row-rule: #b2c2d4;
+  --captain-grid: #dce5f0;
 }
 
-html.dark[data-palette="blau"] {
-  --ink-h: 212;
-  --ink-s: 55%;
+html.dark[data-palette="blau"],
+html.dark[data-palette="deep-ocean"] {
+  --ink-h: 213;
+  --ink-s: 46%;
+  --surface-0: #0b1522;
+  --surface-1: #1c2f47;
+  --surface-2: #253e5c;
+  --surface-3: #2f4d70;
+  --surface-subtle: #0f1c2d;
+  --surface-inset: #101e30;
+  --surface-elevated: #213854;
+  --captain-product-card-bg: #142336;
   --foreground: #f3efe4;
   --card-foreground: #f3efe4;
   --popover-foreground: #f3efe4;
-  --muted-foreground: #a9b6c6;
-  --ink-2: #8e9cb0;
+  --primary: #e5ecf5;
+  --primary-foreground: #0b1522;
+  --secondary: #1c2f47;
+  --accent: #233c59;
+  --muted-foreground: #adbcd0;
+  --placeholder: #adbcd0;
+  --ink-2: #a3b3c8;
   --gold-text: #e0c04a;
+  --border: #3e5673;
+  --input: #3e5673;
+  --ring: #88a8cc;
+  --sidebar: #111f31;
+  --sidebar-border: #3e5673;
+  --sidebar-active-bg: #233c59;
+  --captain-rail: #0f1c2d;
+  --chip-selected-bg: #213854;
+  --fleet-surface: #142336;
+  --fleet-surface-deep: #101e30;
+  --fleet-border: #314761;
+  --fleet-row-rule: #263950;
+  --captain-grid: #263b54;
 }
 
 /*
- * Graphit (2026-12-21: „a palette in Grok style“): near-black and
- * neutral cool greys with white type by night, clean white and grey by
- * day. Gold stays the action colour.
+ * Graphit: Braun, architectural monochrome. Neutral greys carry the
+ * structure; gold stays the action colour.
  */
 html[data-palette="graphit"]:not(.dark) {
-  --background: #fafafa;
+  --navy: var(--foreground);
+  --background: #f2f2f4;
   --foreground: #0d0d0e;
   --card: #ffffff;
   --card-foreground: #0d0d0e;
   --popover: #ffffff;
   --popover-foreground: #0d0d0e;
-  --primary: #0d0d0e;
-  --primary-foreground: #fafafa;
-  --secondary: #f2f2f3;
+  --primary: #141416;
+  --primary-foreground: #ffffff;
+  --secondary: #eaeaef;
   --secondary-foreground: #0d0d0e;
-  --muted: #f2f2f3;
-  --muted-foreground: #5f6368;
-  --accent: #ededef;
+  --muted: #eaeaef;
+  --muted-foreground: #575b61;
+  --placeholder: #5f6368;
+  --accent: #e4e4e8;
   --accent-foreground: #0d0d0e;
-  --border: #e6e6e8;
-  --input: #e6e6e8;
+  --border: #dadade;
+  --input: #dadade;
+  --ring: #5e6269;
   --sidebar: #f7f7f8;
   --sidebar-foreground: #0d0d0e;
-  --sidebar-accent: #ededef;
+  --sidebar-accent: #e4e4e8;
   --sidebar-accent-foreground: #0d0d0e;
-  --sidebar-border: #e6e6e8;
-  --gold-text: #7a5c0c;
-  --ink-2: #6b6f75;
-  /* Sidebar rail, active row and wells follow the palette too. */
-  --surface-subtle: #f4f4f5;
+  --sidebar-border: #dadade;
+  --sidebar-active-bg: #e4e4e8;
+  --gold-text: #76590b;
+  --ink-2: #5b5f66;
+  --chip-selected-bg: #ffffff;
+  --surface-2: #e8e8eb;
+  --surface-subtle: #e8e8eb;
+  --surface-inset: #e1e1e5;
   --surface-elevated: #ffffff;
-  --surface-inset: #eeeef0;
+  --fleet-surface: #f8f8f9;
+  --fleet-surface-deep: #efeff1;
+  --fleet-border: #dadade;
+  --fleet-row-rule: #c0c0c6;
+  --captain-grid: #e4e4e7;
 }
 
 html.dark[data-palette="graphit"] {
-  --ink-h: 220;
-  --ink-s: 3%;
+  --ink-h: 222;
+  --ink-s: 7%;
+  --surface-0: #18191c;
+  --surface-1: #2c2e33;
+  --surface-2: #3a3d43;
+  --surface-3: #484b52;
+  --surface-subtle: #1d1e22;
+  --surface-inset: #1d1f23;
+  --surface-elevated: #35383e;
+  --captain-product-card-bg: #222428;
   --foreground: #f5f5f6;
   --card-foreground: #f5f5f6;
   --popover-foreground: #f5f5f6;
-  --muted-foreground: #9a9aa0;
-  --ink-2: #8e8e94;
+  --primary: #eaecef;
+  --primary-foreground: #18191c;
+  --secondary: #2c2e33;
+  --accent: #383b42;
+  --muted-foreground: #a8abb2;
+  --placeholder: #a8abb2;
+  --ink-2: #a2a5ac;
   --gold-text: #e0c04a;
+  --border: #50545c;
+  --input: #50545c;
+  --ring: #9fa4ae;
+  --sidebar: #1f2125;
+  --sidebar-border: #50545c;
+  --sidebar-active-bg: #383b42;
+  --captain-rail: #1d1e22;
+  --chip-selected-bg: #35383e;
+  --fleet-surface: #222428;
+  --fleet-surface-deep: #1d1f23;
+  --fleet-border: #41444c;
+  --fleet-row-rule: #34373d;
+  --captain-grid: #34373d;
+}
+
+/* Salbei: sage paper by day, deep herb green by night. */
+html[data-palette="salbei"]:not(.dark) {
+  --navy: var(--foreground);
+  --background: #edf0e4;
+  --foreground: #1e2418;
+  --card: #fafbf6;
+  --card-foreground: #1e2418;
+  --popover: #fafbf6;
+  --popover-foreground: #1e2418;
+  --primary: #2c3524;
+  --primary-foreground: #fafbf6;
+  --secondary: #e4e9da;
+  --secondary-foreground: #1e2418;
+  --muted: #e4e9da;
+  --muted-foreground: #4f5745;
+  --placeholder: #58604d;
+  --accent: #dde4d0;
+  --accent-foreground: #1e2418;
+  --border: #d3dac6;
+  --input: #d3dac6;
+  --ring: #5c6b45;
+  --sidebar: #f3f5ed;
+  --sidebar-foreground: #1e2418;
+  --sidebar-accent: #dde4d0;
+  --sidebar-accent-foreground: #1e2418;
+  --sidebar-border: #d3dac6;
+  --sidebar-active-bg: #dce3ce;
+  --gold-text: #6f540b;
+  --ink-2: #545c49;
+  --chip-selected-bg: #fafbf6;
+  --surface-2: #e1e7d5;
+  --surface-subtle: #e1e7d5;
+  --surface-inset: #dce2ce;
+  --surface-elevated: #fcfcf8;
+  --fleet-surface: #f5f7ef;
+  --fleet-surface-deep: #e8ecdf;
+  --fleet-border: #d3dac6;
+  --fleet-row-rule: #b9c2a8;
+  --captain-grid: #dfe5d3;
+}
+
+html.dark[data-palette="salbei"] {
+  --ink-h: 90;
+  --ink-s: 16%;
+  --surface-0: #171b13;
+  --surface-1: #2d3326;
+  --surface-2: #3b4231;
+  --surface-3: #49513d;
+  --surface-subtle: #1b2016;
+  --surface-inset: #1c2117;
+  --surface-elevated: #373e2e;
+  --captain-product-card-bg: #22271c;
+  --foreground: #f1f3e9;
+  --card-foreground: #f1f3e9;
+  --popover-foreground: #f1f3e9;
+  --primary: #e6ead9;
+  --primary-foreground: #171b13;
+  --secondary: #2d3326;
+  --muted: #2d3326;
+  --accent: #39402f;
+  --muted-foreground: #b9c0aa;
+  --placeholder: #b9c0aa;
+  --ink-2: #b2baa2;
+  --gold-text: #e0c04a;
+  --border: #56604a;
+  --input: #56604a;
+  --ring: #a3b18a;
+  --sidebar: #1e2319;
+  --sidebar-accent: #39402f;
+  --sidebar-border: #56604a;
+  --sidebar-active-bg: #39402f;
+  --captain-rail: #1b2016;
+  --chip-selected-bg: #373e2e;
+  --fleet-surface: #22271c;
+  --fleet-surface-deep: #1c2117;
+  --fleet-border: #454d3b;
+  --fleet-row-rule: #373e2e;
+  --captain-grid: #373e2e;
+}
+
+/*
+ * Card outlines, one line per theme (day, night): 100% draws them, 0% leaves
+ * the card colour alone to do it. Without an outline the page has to be a
+ * visible step away from the card. Buttons, fields, menus, notices and
+ * choices keep their line in every theme (--captain-line-border).
+ */
+:root { --captain-card-outlines-day: 0%; --captain-card-outlines-night: 40%; } /* Espresso */
+html[data-palette="kakaobohne"],
+html[data-palette="chocolate"] { --captain-card-outlines-day: 100%; --captain-card-outlines-night: 100%; }
+html[data-palette="rose"] { --captain-card-outlines-day: 100%; --captain-card-outlines-night: 100%; }
+html[data-palette="blau"],
+html[data-palette="deep-ocean"] { --captain-card-outlines-day: 100%; --captain-card-outlines-night: 100%; }
+html[data-palette="graphit"] { --captain-card-outlines-day: 100%; --captain-card-outlines-night: 100%; }
+html[data-palette="salbei"] { --captain-card-outlines-day: 100%; --captain-card-outlines-night: 100%; }
+
+/*
+ * The folded-paper pictures: the paper takes the palette's hue, gold and Bitcoin
+ * orange stay. The brown in each file is the fallback (Espresso, Chocolate).
+ * `day` and `night` are the two files of a picture, not the page's mode.
+ */
+html[data-palette="rose"] {
+  --art-day-1: #e9d7da;
+  --art-day-2: #e0c6cb;
+  --art-day-3: #d1aab2;
+  --art-day-4: #be8591;
+  --art-day-5: #aa6170;
+  --art-day-6: #663740;
+  --art-day-7: #5c313a;
+  --art-night-1: #9e616d;
+  --art-night-2: #7f4e58;
+  --art-night-3: #5f3b42;
+  --art-night-4: #472b31;
+  --art-night-5: #382327;
+  --art-night-6: #221518;
+}
+html[data-palette="blau"],
+html[data-palette="deep-ocean"] {
+  --art-day-1: #d4dfec;
+  --art-day-2: #c2d2e4;
+  --art-day-3: #a5bcd6;
+  --art-day-4: #7e9fc5;
+  --art-day-5: #5782b4;
+  --art-day-6: #314d6c;
+  --art-day-7: #2c4561;
+  --art-night-1: #597da6;
+  --art-night-2: #486485;
+  --art-night-3: #364b64;
+  --art-night-4: #28384a;
+  --art-night-5: #202d3b;
+  --art-night-6: #131b24;
+}
+html[data-palette="graphit"] {
+  --art-day-1: #dedfe2;
+  --art-day-2: #d1d2d5;
+  --art-day-3: #babcc1;
+  --art-day-4: #9da0a6;
+  --art-day-5: #7f838c;
+  --art-day-6: #4b4d52;
+  --art-day-7: #43454a;
+  --art-night-1: #797d86;
+  --art-night-2: #61656c;
+  --art-night-3: #494c51;
+  --art-night-4: #36383c;
+  --art-night-5: #2b2d30;
+  --art-night-6: #1a1b1d;
+}
+html[data-palette="salbei"] {
+  --art-day-1: #e1e6da;
+  --art-day-2: #d4dcca;
+  --art-day-3: #bfccaf;
+  --art-day-4: #a4b68d;
+  --art-day-5: #89a06b;
+  --art-day-6: #515f3e;
+  --art-day-7: #495637;
+  --art-night-1: #82956a;
+  --art-night-2: #697855;
+  --art-night-3: #4f5a40;
+  --art-night-4: #3a432f;
+  --art-night-5: #2f3526;
+  --art-night-6: #1c2017;
+}
+
+:root {
+  --captain-card-outlines: var(--captain-card-outlines-day);
+}
+
+.dark {
+  --captain-card-outlines: var(--captain-card-outlines-night);
+}
+
+/* Utility twin for cards styled in TSX: border-card-line, not border-border. */
+:root,
+.dark {
+  --captain-card-line: color-mix(
+    in srgb,
+    var(--border) var(--captain-card-outlines),
+    transparent
+  );
 }
 
 /* Profil → Farbpalette: one card per palette with a day | night preview. */
 .profile-palette {
   display: grid;
-  /* The row is a flex box: take its width, or auto-fill finds one column. */
+  /* Six palettes: three by two, two by three on a phone. */
   inline-size: 100%;
-  grid-template-columns: repeat(auto-fill, minmax(8.25rem, 9.5rem));
+  grid-template-columns: repeat(3, minmax(0, 9.5rem));
   justify-content: start;
   gap: 0.625rem;
   min-width: 0;
@@ -30349,7 +33110,7 @@ html.dark[data-palette="graphit"] {
   display: grid;
   gap: 0.5rem;
   padding: 0.5rem;
-  border: 1px solid var(--captain-product-card-border, var(--border));
+  border: 1px solid var(--captain-line-border);
   border-radius: 0.875rem;
   cursor: pointer;
   transition: border-color 0.15s ease;
@@ -30458,5 +33219,31 @@ html.dark[data-palette="graphit"] {
 @media (min-width: 768px) {
   .bridge-hh-hero__eye::after {
     inset: -0.375rem;
+  }
+}
+
+/* UNLAYERED so these rules beat the styles Sonner injects. */
+@media (max-width: 767px) {
+  /*
+   * Sonner uses mobileOffset only up to 600px. Keep phone toasts full width
+   * and top-aligned through 767px, where the mobile app header is shown.
+   */
+  [data-sonner-toaster].captain-toaster[data-y-position="top"] {
+    --width: calc(100vw - 2rem);
+    top: var(--mobile-offset-top) !important;
+    left: var(--mobile-offset-left) !important;
+    right: var(--mobile-offset-right) !important;
+    width: calc(
+      100vw - var(--mobile-offset-left) - var(--mobile-offset-right)
+    );
+    transform: none;
+  }
+
+  [data-sonner-toaster].captain-toaster[data-y-position="top"]
+    [data-sonner-toast] {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
   }
 }

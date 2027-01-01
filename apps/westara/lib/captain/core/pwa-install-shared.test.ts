@@ -21,10 +21,8 @@ import {
   openCaptainPwaInstall,
   PWA_DEFERRED_BIP_WINDOW_KEY,
   PWA_INSTALL_DISMISS_KEY,
-  PWA_INSTALL_ENGAGEMENT_DELAY_MS,
   PWA_INSTALL_MAX_DISMISSES,
   PWA_INSTALL_SNOOZE_MS,
-  pwaInstallEngagementDelayRemainingMs,
   resolvePwaInstallSurface,
   setPwaBipAvailable,
   setPwaBipManagedByProvider,
@@ -289,38 +287,31 @@ describe("dismiss / snooze", () => {
 });
 
 describe("engagement", () => {
-  it("requires wait + signal on first day", () => {
-    const first = 1000;
+  it("stays away on day one, however long the captain is there", () => {
     expect(
       isPwaInstallEngaged({
-        nowMs: first + PWA_INSTALL_ENGAGEMENT_DELAY_MS - 1,
-        firstSeenAt: first,
         onboardingComplete: true,
         sessionDays: 1,
-        bridgeVisits: 0,
+        bridgeVisits: 12,
       }),
     ).toBe(false);
-    expect(
-      isPwaInstallEngaged({
-        nowMs: first + PWA_INSTALL_ENGAGEMENT_DELAY_MS,
-        firstSeenAt: first,
-        onboardingComplete: true,
-        sessionDays: 1,
-        bridgeVisits: 0,
-      }),
-    ).toBe(true);
   });
 
-  it("allows day-2 visitors with signal without full delay", () => {
+  it("may show from day two once a dashboard was opened", () => {
     expect(
       isPwaInstallEngaged({
-        nowMs: 5000,
-        firstSeenAt: 1000,
         onboardingComplete: false,
         sessionDays: 2,
         bridgeVisits: 1,
       }),
     ).toBe(true);
+    expect(
+      isPwaInstallEngaged({
+        onboardingComplete: false,
+        sessionDays: 2,
+        bridgeVisits: 0,
+      }),
+    ).toBe(false);
   });
 
   it("tracks session days and bridge visits", () => {
@@ -336,25 +327,6 @@ describe("engagement", () => {
     expect(b.bridgeVisits).toBe(1);
     expect(b.firstSeenAt).toBe(a.firstSeenAt);
   });
-
-  it("computes engagement delay remaining for one-shot timers", () => {
-    const first = 1_000_000;
-    expect(
-      pwaInstallEngagementDelayRemainingMs(
-        first,
-        first + PWA_INSTALL_ENGAGEMENT_DELAY_MS - 1_000,
-      ),
-    ).toBe(1_000);
-    expect(
-      pwaInstallEngagementDelayRemainingMs(
-        first,
-        first + PWA_INSTALL_ENGAGEMENT_DELAY_MS + 5,
-      ),
-    ).toBe(0);
-    expect(pwaInstallEngagementDelayRemainingMs(0, Date.now())).toBe(
-      PWA_INSTALL_ENGAGEMENT_DELAY_MS,
-    );
-  });
 });
 
 describe("decidePwaInstallPrompt", () => {
@@ -368,7 +340,6 @@ describe("decidePwaInstallPrompt", () => {
   const readyArgs = {
     nowMs: 100_000,
     standalone: false,
-    cookieConsentResolved: true,
     onboardingComplete: true,
     pathname: "/bridge",
     dismiss: { dismissedAt: null, dismissCount: 0 },
@@ -386,13 +357,15 @@ describe("decidePwaInstallPrompt", () => {
     });
   });
 
-  it("hides when cookie pending", () => {
-    expect(
-      decidePwaInstallPrompt({
-        ...readyArgs,
-        cookieConsentResolved: false,
-      }).reason,
-    ).toBe("cookie_pending");
+  it("waits on day one, but the menu still opens it", () => {
+    const dayOne = {
+      ...readyArgs,
+      engagement: { ...baseEngagement, sessionDays: 1 },
+    };
+    expect(decidePwaInstallPrompt(dayOne).reason).toBe("not_engaged");
+    expect(decidePwaInstallPrompt({ ...dayOne, forceOpen: true }).show).toBe(
+      true,
+    );
   });
 
   it("hides off preferred path unless forced", () => {

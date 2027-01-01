@@ -58,7 +58,14 @@ describe.skipIf(!hasDb)("Portemonnaie card = Konten row", () => {
       `pm-w-${Date.now()}`,
       { name: "Portemonnaie", isPortemonnaie: true },
     );
-    await opening(wallet, 240);
+    const { addCashOpening } = await import(
+      "@/lib/captain/budget/budget-cash-ledger"
+    );
+    await addCashOpening(userId, {
+      walletAccountId: wallet,
+      amount: 240,
+      date: "2026-10-01",
+    });
     // A real Giro carries its bank (institution / IBAN): never cash on hand.
     const giro = await helpers.createBankCashAccount(
       userId,
@@ -141,8 +148,8 @@ describe.skipIf(!hasDb)("Portemonnaie card = Konten row (negative)", () => {
 
   beforeAll(async () => {
     const helpers = await import("@/test/db/integration-helpers");
-    const { createLogbookTransaction } = await import(
-      "@/lib/captain/reports/logbook-transactions-write"
+    const { addCashOpening } = await import(
+      "@/lib/captain/budget/budget-cash-ledger"
     );
     userId = (await helpers.registerEphemeralCaptain("pm-v3-negative")).id;
     const wallet = await helpers.createBankCashAccount(
@@ -150,23 +157,11 @@ describe.skipIf(!hasDb)("Portemonnaie card = Konten row (negative)", () => {
       `pm-neg-${Date.now()}`,
       { name: "Portemonnaie", isPortemonnaie: true },
     );
-    const entry = async (
-      transactionType: "opening_balance" | "transfer_out",
-      amountEur: number,
-      transactionDate: string,
-    ) =>
-      createLogbookTransaction(userId, {
-        accountId: wallet,
-        symbol: "EUR",
-        transactionType,
-        transactionDate,
-        quantity: Math.abs(amountEur),
-        price: 1,
-        amountEur,
-        currency: "EUR",
-        confirmDuplicate: true,
-      });
-    await entry("opening_balance", 50, "2026-10-01");
+    await addCashOpening(userId, {
+      walletAccountId: wallet,
+      amount: 50,
+      date: "2026-10-01",
+    });
   }, 90_000);
 
   afterAll(async () => {
@@ -204,7 +199,7 @@ describe.skipIf(!hasDb)("Portemonnaie card = Konten row (negative)", () => {
         currency: "EUR",
         confirmDuplicate: true,
       }),
-    ).rejects.toMatchObject({ code: "PORTEMONNAIE_NON_NEGATIVE" });
+    ).rejects.toMatchObject({ code: "PORTEMONNAIE_USE_CASH_PAGE" });
     const overview = await loadCashOverview(userId);
     expect(overview.total).toBe(50);
     const [rows, data] = await Promise.all([

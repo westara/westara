@@ -93,6 +93,20 @@ export function bookingMatchesPayeeCore(
   return bookingPayeeCoreKeys(payee, bankPayee).includes(needle);
 }
 
+/** Banks write "GmbH", "Gm" and "Gmb" for one payee, cut at the field end. */
+const LEGAL_FORM_TAIL = /\s+(?:gm|gmb|gmbh|mbh|ag|kg|se|ug|e\.?\s?v\.?)$/i;
+/** "Verkehr mbH (VV)" on one statement, "Verkehr mbH" on the next. */
+const SHORT_NAME_TAIL = /\s+\([^()]*\)$/;
+
+/** One payee under the spellings a bank uses for it. */
+export function contractPayeeStem(key: string): string {
+  const stem = key
+    .replace(SHORT_NAME_TAIL, "")
+    .replace(LEGAL_FORM_TAIL, "")
+    .trim();
+  return stem.length >= 4 ? stem : key;
+}
+
 function roundCents(value: number): number {
   return Math.round(value * 100);
 }
@@ -197,10 +211,13 @@ export function isContractAmountPriceStep(input: {
   return oldLast < newFirst;
 }
 
+/** Beyond this factor the same payee sells something else. */
+export const CONTRACT_PRICE_MAX_RATIO = 2;
+
 /**
  * Linked bookings grouped by amount. A group is `outside` only when the
  * contract amount is set, the group misses that amount band, and the group
- * is not a price step off the contract amount.
+ * is neither a price step off the contract amount nor the price before it.
  */
 export function contractBookingAmountGroups(input: {
   bookings: readonly { id: string; amount: number; date?: string | null }[];
@@ -228,12 +245,24 @@ export function contractBookingAmountGroups(input: {
         contractAmount: stored,
         groupCents: cents,
       });
+    // The price before this one: it stopped, then the contract amount began.
+    const formerPrice =
+      hasStored &&
+      bookingIds.length >= 2 &&
+      Math.max(amount, Math.abs(stored)) <=
+        Math.min(amount, Math.abs(stored)) * CONTRACT_PRICE_MAX_RATIO &&
+      isContractAmountPriceStep({
+        bookings: input.bookings,
+        contractAmount: amount,
+        groupCents: amountCents(stored),
+      });
     return {
       amount,
       bookingIds,
       outside:
         hasStored &&
         !priceStep &&
+        !formerPrice &&
         !amountsWithinBand(amount, Math.abs(stored), utility),
     };
   });
@@ -412,10 +441,14 @@ export type ContractEvidenceFingerprintParts = {
   contractsChangedAt: string | null;
 };
 
+/** Raise when the matching changes, so a settled book is read once more. */
+const CONTRACT_MATCHING_VERSION = 2;
+
 export function contractEvidenceFingerprint(
   parts: ContractEvidenceFingerprintParts,
 ): string {
   return [
+    CONTRACT_MATCHING_VERSION,
     parts.day,
     parts.bookingCount,
     parts.bookingsChangedAt ?? "-",

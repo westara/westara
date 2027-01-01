@@ -36,6 +36,7 @@ function lookup(ns: string, key: string): string {
 }
 
 vi.mock("next-intl", () => ({
+  useLocale: () => "de",
   useTranslations: (ns: string) => {
     const t = (key: string, values?: Record<string, unknown>) =>
       lookup(ns, key).replace(/\{(\w+)\}/g, (_m, name: string) =>

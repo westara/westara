@@ -128,6 +128,14 @@ export function BankCsvUploadPanel({
             }
           />
         )}
+        {imp.result ||
+        imp.readProblems ||
+        imp.isParsingFile ||
+        imp.loading ? null : (
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {copy.historyTip}
+          </p>
+        )}
       </div>
 
       {imp.readProblems ? (

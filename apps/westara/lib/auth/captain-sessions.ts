@@ -29,6 +29,7 @@ import {
   touchCaptainSessionLastSeen,
 } from "@/lib/auth/captain-session-status";
 import { resolvePublicEmailAssetOrigin } from "@/lib/auth/email-provider-shared";
+import { handleNewSignInEmailResult } from "@/lib/auth/new-sign-in-email-outcome";
 import { isVercelPreviewDeployment } from "@/lib/auth/oauth-providers";
 import { invalidateUserTokenVersionCache } from "@/lib/auth/token-version";
 import { revokeOthersReissueUntil } from "@/lib/auth/token-version-shared";
@@ -40,6 +41,7 @@ import {
   captainSessions,
 } from "@/lib/db/captain-sessions-schema";
 import { demoActorIsBlocked } from "@/lib/demo/demo-mail-actor";
+import { isSovereign } from "@/lib/deployment/mode";
 import { sendCaptainEmail } from "@/lib/email/resend-client";
 import { logger } from "@/lib/logger";
 import { scheduleServerAfter } from "@/lib/server-after";
@@ -178,6 +180,8 @@ async function sendNewSignInEmail(input: {
   country: string | null;
   at: Date;
 }): Promise<void> {
+  // Self-hosted installs send no mail; skip the lookup and stay quiet.
+  if (isSovereign()) return;
   try {
     const [user] = await withServiceDb((db) =>
       db
@@ -214,13 +218,7 @@ async function sendNewSignInEmail(input: {
       text: mail.text,
       actor: { userId: input.userId, email: user.email },
     });
-    if (!result.ok) {
-      logger.error("auth.new_sign_in_email_failed", {
-        userId: input.userId,
-        message: result.error,
-      });
-      return;
-    }
+    if (!handleNewSignInEmailResult(input.userId, result)) return;
     await withServiceDb((db) =>
       db.insert(captainSecurityMailSends).values({
         userId: input.userId,

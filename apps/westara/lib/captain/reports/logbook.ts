@@ -12,6 +12,7 @@ import {
 } from "@/lib/captain/fleet/fleet-reconcile-shared";
 import { CASH_ACTIVITY_TRANSACTION_TYPES } from "@/lib/captain/fleet/fleet-shared";
 import { LOGBOOK_CASH_SYMBOLS } from "@/lib/captain/pricing/instrument-identity-shared";
+import { logbookNotPortemonnaie } from "@/lib/captain/reports/logbook-portemonnaie";
 import { enrichLogbookRowsWithRealizedPnl } from "@/lib/captain/reports/logbook-realized";
 import type {
   LogbookListParams,
@@ -165,7 +166,10 @@ function buildLogbookWhere(
   userIds: readonly string[],
   params: ReturnType<typeof normalizeLogbookListParams>,
 ) {
-  const conditions = [ledgerUserIdPredicate(transactions.userId, userIds)];
+  const conditions = [
+    ledgerUserIdPredicate(transactions.userId, userIds),
+    logbookNotPortemonnaie(),
+  ];
 
   const accountIds = resolveLogbookListAccountIds(params);
   if (accountIds?.length) {
@@ -383,6 +387,7 @@ export async function getLogbookRowById(
         and(
           eq(transactions.id, transactionId),
           ledgerUserIdPredicate(transactions.userId, scope.filterUserIds),
+          logbookNotPortemonnaie(),
         ),
       )
       .limit(1);
@@ -694,7 +699,13 @@ export async function getLogbookTotals(
         netFlowEur: signedTransactionAmountEurSum,
       })
       .from(transactions)
-      .where(ledgerUserIdPredicate(transactions.userId, scope.filterUserIds));
+      .innerJoin(accounts, eq(transactions.accountId, accounts.id))
+      .where(
+        and(
+          ledgerUserIdPredicate(transactions.userId, scope.filterUserIds),
+          logbookNotPortemonnaie(),
+        ),
+      );
 
     return {
       count: row?.count ?? 0,
@@ -914,7 +925,13 @@ export async function getLogbookYearsWithData(
         count: sql<number>`count(*)::int`,
       })
       .from(transactions)
-      .where(ledgerUserIdPredicate(transactions.userId, scope.filterUserIds))
+      .innerJoin(accounts, eq(transactions.accountId, accounts.id))
+      .where(
+        and(
+          ledgerUserIdPredicate(transactions.userId, scope.filterUserIds),
+          logbookNotPortemonnaie(),
+        ),
+      )
       .groupBy(sql`extract(year from ${transactions.transactionDate})`)
       .orderBy(
         desc(sql`extract(year from ${transactions.transactionDate})::int`),

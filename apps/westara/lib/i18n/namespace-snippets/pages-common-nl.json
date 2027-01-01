@@ -39,7 +39,7 @@
     },
     "autoInsights": {
       "label": "Automatische AI-inzichten",
-      "help": "Westara formuleert de notities „Nieuw voor u” op Overzicht automatisch met AI (aanbieder: xAI, VS). Uitgeschakeld tonen we de notities nog steeds, maar alleen als vaste tekst, en sturen we er niets voor naar de AI. Dit geldt ook voor uw cijfers in de weergave „Alle” van andere huishoudleden. Deze schakelaar geldt alleen voor deze notities. Andere automatische AI-functies, zoals het sorteren van nieuwe banktransacties of de watchlist-samenvatting, zijn één instelling voor het hele huishouden: mail naar legal@westara.io, dan zetten we ze uit voor uw huishouden.",
+      "help": "Als dit uit staat, gebruikt Westara geen AI voor automatische verwerking. Daaronder vallen het formuleren van de notities „Nieuw voor u” op Overzicht, het categoriseren van resterende banktransacties na een CSV-import, resterende titels uit Amazon-bonnen en de suggestie bij het koppelen van verbonden bankrekeningen. De notities „Nieuw voor u” blijven zichtbaar, als vaste tekst. Dit geldt ook voor uw cijfers in de weergave „Alle” van andere huishoudleden. AI-functies die u zelf start, zoals Westara vragen, sturen nog steeds de gegevens die voor die taak nodig zijn naar de AI-aanbieder (xAI, VS) wanneer u ze gebruikt.",
       "learnMore": "Meer informatie",
       "saveFailed": "Instelling niet opgeslagen"
     },
@@ -172,6 +172,7 @@
         "accessRefused": "De bank heeft deze toegang geweigerd. Vernieuw de toegang en probeer het opnieuw.",
         "accountName": "De rekeningnaam moet letters of cijfers bevatten.",
         "accountNotFound": "Die rekening is niet gevonden.",
+        "bankAccountCurrency": "De rekening bij de bank heeft een andere valuta. Kies een andere rekening of maak een nieuwe aan.",
         "aiCreditsUsed": "De AI-credits van deze maand zijn opgebruikt.",
         "alreadyImported": "Deze transactie is al geïmporteerd.",
         "alreadyMember": "Deze persoon zit al in je huishouden.",
@@ -369,6 +370,7 @@
         "vendorRejected": "De bank heeft dat verzoek niet geaccepteerd. Probeer een ander producttype of vernieuw de toegang.",
         "vendorUnavailable": "De bank heeft niet geantwoord. Probeer het opnieuw of vernieuw de toegang.",
         "warRoomOff": "War Room is niet beschikbaar.",
+        "breachedPassword": "Dit wachtwoord komt voor in een bekend datalek. Kies een ander wachtwoord.",
         "weakPassword": "Het wachtwoord moet minstens 10 tekens hebben en moeilijk te raden zijn.",
         "wipeConfirm": "Typ de banknaam om te bevestigen.",
         "wipeExpired": "Die geïmporteerde rijen kunnen niet meer worden hersteld.",
@@ -384,11 +386,19 @@
         "walletExists": "Deze persoon heeft al een portemonnee.",
         "walletNotCash": "Kies een cashrekening die geen bankboek is en niet met open banking is verbonden.",
         "walletKeep": "Deze portemonnee blijft. Je wijzigt hem in de contant-instellingen.",
+        "walletUsePage": "U bewerkt portemonneeboekingen op de pagina Portemonnee.",
+        "walletOpeningExists": "Deze portemonnee heeft al een beginsaldo. Bewerk dat saldo.",
+        "walletOpeningAfterEntry": "Het beginsaldo moet vóór de eerste boeking in deze portemonnee liggen.",
+        "walletNoRate": "Voor deze dag is er nog geen wisselkoers. Probeer het zo opnieuw.",
+        "walletEntryLocked": "Deze boeking komt uit een opname of een import.",
+        "walletDateFuture": "Kies vandaag of een eerdere dag.",
         "searchCursorMismatch": "That search page is out of date. Search again.",
         "cashRuleLocked": "Deze contant-regel blijft. Je kunt de tekst nog wijzigen.",
         "inviteEmailOff": "Uitnodigingen worden per e-mail verstuurd, en e-mail is op deze installatie nog niet ingesteld.",
         "inviteEmailFailed": "De uitnodigingsmail kon niet worden verstuurd, dus er is geen uitnodiging opgeslagen. Probeer het zo opnieuw.",
-        "inviteEmailFailedPending": "De uitnodigingsmail kon niet worden verstuurd. Trek de openstaande uitnodiging in via Instellingen → Huishouden en probeer het opnieuw."
+        "inviteEmailFailedPending": "De uitnodigingsmail kon niet worden verstuurd. Trek de openstaande uitnodiging in via Instellingen → Huishouden en probeer het opnieuw.",
+        "categorizeRowsNotWritable": "Sommige geselecteerde boekingen kunnen niet worden gewijzigd (van een ander lid of niet meer aanwezig). Er is niets gewijzigd.",
+        "categorizeTooMany": "Stel de categorie in voor maximaal 500 boekingen tegelijk."
       },
       "support": {
         "addressCopied": "{label}-adres gekopieerd.",
@@ -582,10 +592,11 @@
       "amount": "Doelbedrag",
       "date": "Doeldatum",
       "dateOptional": "Optioneel. Daaruit komt het maandbedrag.",
-      "accounts": "Spaarrekeningen",
-      "accountsHint": "De ring gebruikt het huidige saldo. Eén rekening kan in meerdere doelen meetellen.",
-      "noAccounts": "Markeer eerst een spaarrekening onder Rekeningen.",
-      "accountsLink": "Rekeningen openen",
+      "accounts": "Kies een rekening",
+      "accountsHint": "Kies een of meer rekeningen. Het saldo telt mee voor het doel.",
+      "accountsRequired": "Kies minstens één rekening.",
+      "noAccounts": "U hebt nog geen betaal- of spaarrekening.",
+      "accountsLink": "Rekening aanmaken",
       "ofTarget": "van {amount}",
       "currentOfTarget": "{current} van {target}",
       "perMonth": "Nog {amount} per maand tot {month}",
@@ -593,11 +604,12 @@
       "remaining": "Nog {amount}",
       "reached": "Doel gehaald",
       "datePassed": "Datum voorbij",
-      "shared": "Eén rekening telt mee in {count} doelen",
+      "shared": "{count, plural, =1 {Dit geld telt ook mee voor het doel „{goal}”} other {Dit geld telt ook mee voor # andere doelen}}",
+      "sharedPart": "{count, plural, =1 {Een deel hiervan telt ook mee voor het doel „{goal}”} other {Een deel hiervan telt ook mee voor # andere doelen}}",
       "incomplete": "Een saldo ontbreekt in de som",
       "doesNotMove": "Westara verplaatst geen geld.",
       "empty": "Nog geen spaardoel",
-      "emptyBody": "Noem een bedrag en een spaarrekening. De ring toont hoeveel er al is.",
+      "emptyBody": "Noem een bedrag en een rekening. De ring toont hoeveel er al is.",
       "saved": "Spaardoel opgeslagen",
       "deleted": "Spaardoel verwijderd",
       "saveError": "Spaardoel kon niet worden opgeslagen",
@@ -607,7 +619,7 @@
       "cap": "20 spaardoelen is de grens.",
       "budgetLink": "Saldo tegen een bedrag",
       "close": "Sluiten",
-      "invalid": "Naam, bedrag en een spaarrekening ontbreken.",
+      "invalid": "Naam of bedrag ontbreekt.",
       "ringLabel": "{name}, {percent} procent"
     },
     "budgetContracts": {
@@ -620,6 +632,22 @@
       "evidenceCount": "{count, plural, one {# boeking} other {# boekingen}}",
       "perYearSuffix": "/jaar",
       "priceIncreaseBadge": "Duurder",
+      "priceDecreaseBadge": "Goedkoper",
+      "priceChanged": "Prijs gewijzigd",
+      "priceChangedSince": "{to} in plaats van {from} sinds {date}",
+      "priceUpdate": "Prijs bijwerken",
+      "priceSeparate": "Eigen contract",
+      "priceFormer": "Eerder: {amount} tot {date}",
+      "sortByAmount": "Sorteren op bedrag",
+      "looksCadence": {
+        "monthly": "Lijkt maandelijks",
+        "quarterly": "Lijkt per kwartaal",
+        "yearly": "Lijkt jaarlijks"
+      },
+      "looksCadenceDetail": "Hier ingesteld: {cadence}. Afschrijvingen: {dates}",
+      "noDebitSince": "Geen afschrijving sinds {date}",
+      "noDebitDetail": "De volgende werd rond {date} verwacht. Is het contract beëindigd?",
+      "setTo": "Zet op ‘{value}’",
       "lastAmount": "Bedrag",
       "amountStays": "Boekingen wijzigen dit bedrag niet",
       "newestBooking": "Nieuwste boeking",
@@ -765,7 +793,8 @@
       "customerNumberHint": "Vastgelegd — voer een nieuw nummer in om het te vervangen",
       "invalidAmount": "Voer een geldig bedrag in.",
       "found": {
-        "title": "{count, plural, one {# vaste betaling gevonden} other {# vaste betalingen gevonden}}",
+        "ask": "{count, plural, one {Is dit een contract?} other {Zijn dit # contracten?}}",
+        "review": "Bekijken",
         "perMonth": "per maand",
         "rowPerMonth": "{amount} per maand",
         "hint": "Open een regel als er iets niet klopt",
@@ -1129,7 +1158,7 @@
       "disabledNote": "Deze link staat uit. Zet hem weer aan, dan werkt de gedeelde link weer.",
       "error": "Dat is niet gelukt. Probeer het opnieuw.",
       "inviteLabel": "Uitnodigingscode",
-      "inviteHint": "Met de uitnodigingscode weet de persoon die u heeft uitgenodigd alleen dat iemand zich via de link heeft aangemeld, niet wie. U kunt het veld leegmaken.",
+      "inviteHint": "Wie uitnodigt, ziet dat iemand meedoet, niet wie.",
       "dealLine": "Jullie krijgen allebei een maand tegoed wanneer de eerste betaling binnenkomt.",
       "linkRow": "Aanbevelingslink",
       "copyCode": "Code kopiëren",
@@ -1313,11 +1342,12 @@
       "/budget/spend": "Werkelijke uitgaven — hier vastleggen",
       "/budget/intelligence": "Grok-begrotingsanalist en planscenario's",
       "/budget/rules": "Terugkerende uitgaven automatisch categoriseren",
-      "/reports": "Gerealiseerd, gesloten posities, dividend, jaareinde",
+      "/reports": "Alle rapporten als pdf, plus winst, dividend en jaareinde",
       "/ops": "Beheerdersconsole voor medewerkers"
     },
     "userMenu": {
-      "helpSupport": "Hulp en ondersteuning",
+      "helpSupport": "Hulp",
+      "support": "Ondersteuning",
       "helpCenter": "Helpcentrum",
       "sendFeedback": "Feedback versturen",
       "aboutWestara": "Over Westara",
@@ -1357,11 +1387,11 @@
       "settings": "Instellingen",
       "signOut": "Afmelden",
       "language": "Taal",
-      "sovereignDeployment": "Sovereign",
+      "sovereignDeployment": "Uw eigen server",
       "reportIssue": "Probleem melden",
       "sovereignBanner": {
         "title": "Zelfgehoste modus",
-        "body": "Draait op je eigen server. Je administratie blijft in je eigen database.",
+        "body": "Je administratie blijft in je eigen database.",
         "supportLink": "Steun Westara GbR",
         "dismissAria": "Banner voor zelfgehoste modus sluiten"
       }
@@ -1531,6 +1561,11 @@
     "errorTitle": "Dat lukte zojuist niet.",
     "errorBody": "Westara kon de gegevens van deze weergave zojuist niet lezen. Probeer het zo opnieuw.",
     "retry": "Opnieuw proberen",
+    "setupStarters": {
+      "account": "Hoe voeg ik mijn eerste rekening toe?",
+      "import": "Hoe importeer ik een afschrift als CSV of CAMT?",
+      "order": "Wat stel ik als eerste in?"
+    },
     "starters": {
       "bridge": [
         {
@@ -1625,7 +1660,7 @@
     },
     "title": "Vraag Westara",
     "firstUseTitle": "Wat Vraag Westara kan zien",
-    "firstUseBody": "Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring. Niets wordt geschreven zonder uw Bevestigen.",
+    "firstUseBody": "Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring. Niets wordt geschreven zonder uw Bevestigen.",
     "firstUseAdvice": "Geen financieel advies",
     "firstUseAck": "Begrepen",
     "firstUseLearnMore": "Meer informatie",
@@ -2130,7 +2165,9 @@
       "topicsSummary": "{answers} gidsen · {topics} onderwerpen",
       "noMatchesTitle": "Geen gids gevonden",
       "noMatchesHint": "Gebruik woorden uit een gids, of schrijf support",
-      "resourcesHeading": "Meer hulp en contact",
+      "starterHeading": "Goed om mee te beginnen",
+      "contactHeading": "Geen antwoord gevonden?",
+      "contactCta": "Schrijf ons",
       "header": {
         "eyebrow": "Leren",
         "title": "Help",
@@ -2139,7 +2176,6 @@
       "allTopicsLabel": "Alle onderwerpen",
       "topicsNavAria": "Leeronderwerpen",
       "emptyOpenHome": "Overzicht openen",
-      "resourcesLead": "Verdieping, privacy, import — en een korte notitie als u een persoon nodig hebt",
       "collectionsHeading": "Bladeren op onderwerp",
       "collectionsNavAria": "Onderwerpen bladeren",
       "guidesCount": "{count, plural, one {# gids} other {# gidsen}}",
@@ -2149,7 +2185,7 @@
       "openInApp": "In de app openen",
       "searchResultsHeading": "Zoekresultaten",
       "browseCollections": "Onderwerpen bekijken",
-      "homeLead": "Handleidingen en korte uitleg — hoe Westara met uw geld werkt. Kopieer een gids als Markdown om in uw eigen AI-chat te plakken.",
+      "homeLead": "Gebruikt u uw eigen AI-chat? Kopieer één gids of allemaal en plak ze daar.",
       "copyAsMarkdownAria": "Kopiëren als Markdown",
       "copyAsMarkdown": "Kopiëren als Markdown",
       "copyCopied": "Gekopieerd — plakken in uw AI-chat",
@@ -2217,6 +2253,15 @@
       "primaryLabel": "Grok-status"
     },
     "noKey": {
+      "selfHosted": {
+        "title": "Geen xAI-API-sleutel ingesteld",
+        "message": "{captainName}, deze zelf gehoste installatie gebruikt de xAI-API-sleutel uit de serverconfiguratie. Stel XAI_API_KEY in het .env-bestand van de installatie in en start de app opnieuw op.",
+        "steps": [
+          "Stel XAI_API_KEY in het .env-bestand op de server in",
+          "Start de app opnieuw op zodat de nieuwe sleutel wordt geladen"
+        ],
+        "primaryLabel": "AI-status controleren"
+      },
       "included": {
         "title": "Inbegrepen bij uw tarief",
         "message": "{captainName}, chathulp is inbegrepen bij Solo en Gezin — u hebt geen persoonlijke API-sleutel nodig. Wanneer u chathulp gebruikt op een betaald tarief, stuurt Westara gerichte context namens u naar onze AI-partner onder onze verwerkersovereenkomst.",

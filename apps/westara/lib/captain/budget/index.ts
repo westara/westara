@@ -17,6 +17,11 @@ import {
   normalizeBudgetCategory,
   normalizeBudgetEntryKind,
 } from "@/lib/captain/budget/budget-categories-shared";
+import {
+  loadBudgetEntryNotesSealer,
+  revealBudgetEntryNotes,
+  sealBudgetEntryNotes,
+} from "@/lib/captain/budget/budget-entry-notes-crypto";
 import { isBudgetTransactionRollupEntry } from "@/lib/captain/budget/budget-rollup-shared";
 import {
   type BudgetEntryRow,
@@ -145,7 +150,7 @@ export async function getBudgetRows(
 ): Promise<BudgetEntryRow[]> {
   const scope = await resolveHouseholdLedgerScope(actorUserId, personFilter);
   if (scope.filterUserIds.length === 0) return [];
-  return withHouseholdLedgerDb(scope, async (db) => {
+  const rows = await withHouseholdLedgerDb(scope, async (db) => {
     const rows = await db
       .select({
         id: budgetEntries.id,
@@ -174,6 +179,7 @@ export async function getBudgetRows(
 
     return rows.map((row) => mapBudgetRow(row));
   });
+  return revealBudgetEntryNotes(rows);
 }
 
 export async function createBudgetEntry(
@@ -183,7 +189,8 @@ export async function createBudgetEntry(
 ): Promise<BudgetEntryRow> {
   const scope = await resolveHouseholdLedgerScope(actorUserId, personFilter);
   const userId = assertLedgerWriteUserId(scope);
-  const mapped = await withHouseholdLedgerWrite(scope, async (db) => {
+  const sealedNotes = await sealBudgetEntryNotes(userId, input.notes ?? null);
+  const stored = await withHouseholdLedgerWrite(scope, async (db) => {
     const flow = input.flow ?? budgetFlowForCategory(input.category);
     const category = normalizeBudgetCategory(input.category, flow);
     // Allow user-defined custom categories in addition to the canonical list.
@@ -220,13 +227,14 @@ export async function createBudgetEntry(
         recurrence,
         planned: String(input.planned),
         actual: String(input.actual),
-        notes: input.notes ?? null,
+        notes: sealedNotes,
       })
       .returning();
 
     if (!row) throw new Error("INSERT_FAILED");
     return mapBudgetRow(row);
   });
+  const [mapped = stored] = await revealBudgetEntryNotes([stored]);
 
   await recordStaffDomainMutation({
     actorUserId,
@@ -253,7 +261,7 @@ export async function updateBudgetEntry(
 ): Promise<BudgetEntryRow | null> {
   const scope = await resolveHouseholdLedgerScope(actorUserId, personFilter);
   if (scope.filterUserIds.length === 0) return null;
-  const mapped = await withHouseholdLedgerWrite(scope, async (db) => {
+  const stored = await withHouseholdLedgerWrite(scope, async (db) => {
     const [target] = await db
       .select({
         userId: budgetEntries.userId,
@@ -326,6 +334,10 @@ export async function updateBudgetEntry(
     } else if (patch.entryKind === "variable") {
       recurrencePatch = BUDGET_UNSCHEDULED_RECURRENCE;
     }
+    const notesPatch =
+      patch.notes !== undefined
+        ? await sealBudgetEntryNotes(userId, patch.notes)
+        : undefined;
 
     const [row] = await db
       .update(budgetEntries)
@@ -340,7 +352,7 @@ export async function updateBudgetEntry(
         ...(patch.month != null ? { month: patch.month } : {}),
         ...(patch.planned != null ? { planned: String(patch.planned) } : {}),
         ...(patch.actual != null ? { actual: String(patch.actual) } : {}),
-        ...(patch.notes !== undefined ? { notes: patch.notes } : {}),
+        ...(notesPatch !== undefined ? { notes: notesPatch } : {}),
         updatedAt: new Date(),
       })
       .where(
@@ -350,6 +362,9 @@ export async function updateBudgetEntry(
 
     return row ? mapBudgetRow(row) : null;
   });
+  const mapped = stored
+    ? ((await revealBudgetEntryNotes([stored]))[0] ?? stored)
+    : null;
 
   if (mapped) {
     await recordStaffDomainMutation({
@@ -655,6 +670,7 @@ export async function applyBudgetDraftFromActualsPlan(
   let skipped = 0;
   const ledger = await resolveHouseholdLedgerScope(actorUserId, personFilter);
   const userId = assertLedgerWriteUserId(ledger);
+  const sealNotes = await loadBudgetEntryNotesSealer(userId);
 
   await withHouseholdLedgerWrite(ledger, async (db) => {
     for (const line of lines) {
@@ -668,7 +684,7 @@ export async function applyBudgetDraftFromActualsPlan(
 
         const entryKind = line.entryKind;
         const recurrence = recurrenceDbValue(entryKind, line.recurrence);
-        const notes = line.notes ?? null;
+        const notes = sealNotes(line.notes ?? null);
 
         if (line.entryId) {
           const [existingById] = await db
@@ -752,9 +768,9 @@ export async function applyBudgetPlannedScope(
   const entryKind = input.entryKind;
   const recurrence = recurrenceDbValue(entryKind, input.recurrence);
   const months = resolveApplyScopeMonths(input.scope, input.month);
-  const notes = input.notes ?? null;
+  const notes = await sealBudgetEntryNotes(userId, input.notes ?? null);
 
-  return withHouseholdLedgerWrite(ledger, async (db) => {
+  const stored = await withHouseholdLedgerWrite(ledger, async (db) => {
     if (input.entryId) {
       const [anchor] = await db
         .select({ id: budgetEntries.id })
@@ -787,6 +803,7 @@ export async function applyBudgetPlannedScope(
     }
     return results;
   });
+  return revealBudgetEntryNotes(stored);
 }
 
 export async function getBudgetPageData(
@@ -845,7 +862,7 @@ export async function migrateBudgetLineClassification(
   const newRecDb = recurrenceDbValue(newKind, newRecurrence);
   const scopeMonths = resolveApplyScopeMonths(scope, anchorMonth);
 
-  return withHouseholdLedgerWrite(ledger, async (db) => {
+  const result = await withHouseholdLedgerWrite(ledger, async (db) => {
     // Find all candidate source anchors for the old classification (in the year)
     const candidates = await db
       .select()
@@ -891,6 +908,7 @@ export async function migrateBudgetLineClassification(
       }
 
       const plannedVal = num(oldRow.planned) ?? 0;
+      // Same user, same household key: a sealed note moves as stored.
       const notesVal = oldRow.notes ?? null;
       const actualVal = num(oldRow.actual) ?? 0;
 
@@ -958,4 +976,8 @@ export async function migrateBudgetLineClassification(
       entries: resultingEntries,
     };
   });
+  return {
+    ...result,
+    entries: await revealBudgetEntryNotes(result.entries),
+  };
 }

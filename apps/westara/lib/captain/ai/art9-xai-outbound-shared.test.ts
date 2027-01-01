@@ -63,6 +63,20 @@ describe("art9-xai-outbound-shared", () => {
     );
   });
 
+  it("sends Personal Care by its name and still hides Health & Medical", () => {
+    const ctx = buildArt9XaiOutboundForInsights("de", {});
+    const state = createArt9XaiOutboundMaskState();
+    expect(maskCategoryForXaiOutbound("Personal Care", ctx, state)).toBe(
+      "Personal Care",
+    );
+    expect(art9MatcherHitsTx({ category: "Personal Care", payee: "dm" })).toBe(
+      false,
+    );
+    expect(
+      art9MatcherHitsTx({ category: "Personal Care", payee: "Apotheke Nord" }),
+    ).toBe(true);
+  });
+
   it("reveals focus category on user-triggered insights", () => {
     const ctx = buildArt9XaiOutboundForInsights("de", {
       focusCategory: "Health & Medical",

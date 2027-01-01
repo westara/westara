@@ -4,6 +4,7 @@ import type { SQL } from "drizzle-orm";
 import { and, asc, eq, gt, gte, inArray, lt, ne, sql } from "drizzle-orm";
 
 import { excludesFromBudgetTotals } from "@/lib/captain/budget/budget-categories-shared";
+import { revealBudgetEntryNotes } from "@/lib/captain/budget/budget-entry-notes-crypto";
 import {
   budgetActualsVisibleClause,
   budgetTransactionCreatedAtExactSql,
@@ -221,6 +222,7 @@ export async function mcpGetBudgetSummary(
     const [plannedRows, actualRowsAll] = await Promise.all([
       db
         .select({
+          userId: budgetEntries.userId,
           category: budgetEntries.category,
           flow: budgetEntries.flow,
           planned: budgetEntries.planned,
@@ -306,13 +308,14 @@ export async function mcpGetBudgetSummary(
     );
 
     const revealedActuals = await revealBudgetTransactionRows(actualRows);
+    const revealedPlanned = await revealBudgetEntryNotes(plannedRows);
     const lines: McpBudgetLine[] = [
-      ...plannedRows.map((row) => ({
+      ...revealedPlanned.map((row, index) => ({
         category: row.category,
         flow: row.flow,
         planned: Number(row.planned ?? 0),
         notes: row.notes,
-        forceMask: mcpUnreadableBookField(row.notes, row.notes),
+        forceMask: mcpUnreadableBookField(plannedRows[index]?.notes, row.notes),
       })),
       ...revealedActuals.map((row, index) => {
         const raw = actualRows[index];

@@ -28,7 +28,35 @@ export const BUDGET_CATEGORY_SEARCH_SYNONYMS: Readonly<
   "Childcare & School": ["kita", "schule", "childcare", "school"],
   Transport: ["verkehr", "öpnv", "sprit", "tanken", "transport", "mobilität"],
   Insurance: ["versicherung", "insurance"],
-  "Health & Medical": ["arzt", "apotheke", "gesundheit", "health"],
+  "Health & Medical": [
+    "arzt",
+    "zahnarzt",
+    "apotheke",
+    "medizin",
+    "gesundheit",
+    "health",
+    "salud",
+    "santé",
+    "salute",
+    "saúde",
+    "gezondheid",
+    "helbred",
+    "zdrowie",
+    "υγεία",
+    "здоровье",
+  ],
+  "Personal Care": [
+    "drogerie",
+    "kosmetik",
+    "pflege",
+    "friseur",
+    "haircut",
+    "beauty",
+    "cosmetics",
+    "drugstore",
+    "spa",
+    "wellness",
+  ],
   Donations: ["spende", "donation"],
   "Entertainment & Sport": ["freizeit", "sport", "hobby", "entertainment"],
   Restaurants: ["restaurant", "café", "cafe", "essen gehen"],
@@ -105,15 +133,66 @@ export function categoryPickerGroupId(
   return kind ?? "none";
 }
 
-/** Name, synonym, or parent-group label. Accent- and umlaut-insensitive. */
+type CategorySearchFields = Pick<
+  CategoryPickerCandidate,
+  "name" | "synonyms" | "group"
+>;
+
+/** One or two letters say how a word starts. Inside a word they hit noise. */
+const INSIDE_WORD_MIN_LENGTH = 3;
+
+/** True when a word in `text` begins with `q`. */
+function startsWord(text: string, q: string): boolean {
+  let at = text.indexOf(q);
+  while (at >= 0) {
+    if (at === 0 || !/[\p{L}\p{N}]/u.test(text[at - 1] ?? "")) return true;
+    at = text.indexOf(q, at + 1);
+  }
+  return false;
+}
+
+/**
+ * How well a category fits what was typed, 0 is best, null is no match:
+ * the name starts with it, a word in the name does, a search word does, it is
+ * somewhere inside, or only the parent group matches. Accents do not count.
+ */
+export function categorySearchRank(
+  query: string,
+  candidate: CategorySearchFields,
+): number | null {
+  const q = foldEuropeanLetters(query.trim());
+  if (!q) return 0;
+  const name = foldEuropeanLetters(candidate.name);
+  const synonyms = candidate.synonyms.map(foldEuropeanLetters);
+  const group = foldEuropeanLetters(candidate.group);
+  if (name.startsWith(q)) return 0;
+  if (startsWord(name, q)) return 1;
+  if (synonyms.some((word) => startsWord(word, q))) return 2;
+  if (q.length < INSIDE_WORD_MIN_LENGTH) return null;
+  if ([name, ...synonyms].some((word) => word.includes(q))) return 3;
+  return group.includes(q) ? 4 : null;
+}
+
 export function categoryPickerQueryMatches(
   query: string,
-  candidate: Pick<CategoryPickerCandidate, "name" | "synonyms" | "group">,
+  candidate: CategorySearchFields,
 ): boolean {
-  const q = foldEuropeanLetters(query.trim());
-  if (!q) return true;
-  const fields = [candidate.name, candidate.group, ...candidate.synonyms];
-  return fields.some((field) => foldEuropeanLetters(field).includes(q));
+  return categorySearchRank(query, candidate) != null;
+}
+
+/** Best match first. Equal matches keep the order they came in. */
+export function rankCategorySearch<T>(
+  query: string,
+  items: readonly T[],
+  fieldsOf: (item: T) => CategorySearchFields,
+): T[] {
+  return items
+    .flatMap((item) => {
+      const rank = categorySearchRank(query, fieldsOf(item));
+      return rank == null ? [] : [{ item, rank }];
+    })
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ item }) => item);
 }
 
 export function parseBudgetCategoryRecents(
@@ -189,6 +268,7 @@ export function buildCategoryPickerModel(input: {
   createLabel: string;
 }): CategoryPickerModel {
   const query = input.query.trim();
+  if (query) return buildCategorySearchModel({ ...input, query });
   const byValue = new Map(input.options.map((row) => [row.value, row]));
   const pinned = new Set<string>();
   const sections: CategoryPickerSection[] = [];
@@ -196,7 +276,7 @@ export function buildCategoryPickerModel(input: {
 
   const suggestionValue = input.suggestionValue?.trim() ?? "";
   const suggestion = suggestionValue ? byValue.get(suggestionValue) : undefined;
-  if (suggestion && categoryPickerQueryMatches(query, suggestion)) {
+  if (suggestion) {
     const row = toRow(suggestion, "suggestion", true);
     sections.push({ kind: "suggestion", row });
     rows.push(row);
@@ -207,7 +287,7 @@ export function buildCategoryPickerModel(input: {
   for (const value of input.recentValues) {
     if (pinned.has(value)) continue;
     const candidate = byValue.get(value);
-    if (!candidate || !categoryPickerQueryMatches(query, candidate)) continue;
+    if (!candidate) continue;
     recentRows.push(toRow(candidate, "recent", false));
     pinned.add(value);
     if (recentRows.length >= BUDGET_CATEGORY_RECENTS_MAX) break;
@@ -222,18 +302,12 @@ export function buildCategoryPickerModel(input: {
   }
 
   const loose: CategoryPickerFlatRow[] = [];
-  if (
-    input.emptyOption &&
-    categoryPickerQueryMatches(query, input.emptyOption)
-  ) {
+  if (input.emptyOption) {
     loose.push(toRow(input.emptyOption, "empty", false));
   }
 
   const grouped = new Map<string, CategoryPickerFlatRow[]>();
-  let optionMatch = false;
   for (const candidate of input.options) {
-    if (!categoryPickerQueryMatches(query, candidate)) continue;
-    optionMatch = true;
     if (pinned.has(candidate.value)) continue;
     const row = toRow(candidate, "option", false);
     const bucket = grouped.get(candidate.groupId) ?? [];
@@ -259,34 +333,43 @@ export function buildCategoryPickerModel(input: {
     rows.push(...groupRows);
   }
 
-  const trailingMatches = input.trailing.filter((row) =>
-    query ? categoryPickerQueryMatches(query, row) : true,
-  );
-  if (trailingMatches.length > 0) {
-    const trailingRows = trailingMatches.map((row) =>
+  if (input.trailing.length > 0) {
+    const trailingRows = input.trailing.map((row) =>
       toRow(row, "trailing", false),
     );
     sections.push({ kind: "loose", rows: trailingRows });
     rows.push(...trailingRows);
-  } else if (query && !optionMatch && input.trailing[0]) {
-    const create = toRow(
-      {
-        ...input.trailing[0],
-        name: input.createLabel,
-        meta: "",
-        group: "",
-        groupId: "create",
-        synonyms: [],
-        icon: false,
-      },
-      "create",
-      false,
-    );
-    sections.push({ kind: "loose", rows: [create] });
-    rows.push(create);
   }
 
   return { sections, rows };
+}
+
+/** While someone types: one list, best match first, no group headings. */
+function buildCategorySearchModel(input: {
+  options: readonly CategoryPickerCandidate[];
+  emptyOption?: CategoryPickerCandidate | null;
+  trailing: readonly CategoryPickerCandidate[];
+  query: string;
+  suggestionValue?: string | null;
+  createLabel: string;
+}): CategoryPickerModel {
+  const { query, trailing } = input;
+  const suggested = input.suggestionValue?.trim();
+  const found = rankCategorySearch(
+    query,
+    input.emptyOption ? [input.emptyOption, ...input.options] : input.options,
+    (row) => row,
+  ).map((row) => toRow(row, "match", row.value === suggested));
+  const actions = trailing
+    .filter((row) => categoryPickerQueryMatches(query, row))
+    .map((row) => toRow(row, "trailing", false));
+  const rows = [...found, ...actions];
+  if (rows.length === 0 && trailing[0]) {
+    rows.push(
+      toRow({ ...trailing[0], name: input.createLabel }, "create", false),
+    );
+  }
+  return { sections: rows.length > 0 ? [{ kind: "loose", rows }] : [], rows };
 }
 
 export type CategoryPickerKeyState = {

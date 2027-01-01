@@ -72,8 +72,8 @@ export function activationStepIsDone(
       return isSetupAccountsDone(snapshot, options?.focus);
     case "connect-bank":
     case "fetch-activity":
-      // Imported or synced booking. Not a plan, not demo/starter rows.
-      return Boolean(snapshot.hasImportedSpending);
+      // Imported, synced or entered by hand. Not a plan, not demo/starter rows.
+      return Boolean(snapshot.hasRealBooking);
     case "plan-budget":
       return Boolean(snapshot.hasBudgetPlan);
     case "open-banking":

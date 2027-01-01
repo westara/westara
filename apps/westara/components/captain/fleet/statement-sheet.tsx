@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
-
 import {
   BudgetSheet,
   BudgetSheetBody,
@@ -10,6 +9,8 @@ import {
   BudgetSheetFooterSplit,
   BudgetSheetHeader,
 } from "@/components/captain/budget/budget-sheet-shell";
+import { CaptainConfirmDialog } from "@/components/captain/captain-confirm-dialog";
+import { CaptainDeleteButton } from "@/components/captain/captain-delete-button";
 import { StatementSheetCreateForm } from "@/components/captain/fleet/statement-sheet-create-form";
 import { StatementSheetDetailsTab } from "@/components/captain/fleet/statement-sheet-details-tab";
 import { StatementSheetReportsTab } from "@/components/captain/fleet/statement-sheet-reports-tab";
@@ -30,7 +31,11 @@ import {
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { isStatementBookDepot } from "@/lib/captain/accounts/accounts-settings-shared";
 import { formatDate, formatMoney } from "@/lib/captain/core/formatters";
-import { parseGermanMoneyInput } from "@/lib/captain/core/number-input-shared";
+import {
+  parseGermanMoneyInput,
+  parseGermanNumberInput,
+  parseGermanPriceInput,
+} from "@/lib/captain/core/number-input-shared";
 import type { FleetAccount } from "@/lib/captain/fleet/fleet-shared";
 import {
   createStatementEntry,
@@ -110,7 +115,10 @@ export function StatementSheet({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [confirmRemove, setConfirmRemove] = useState(false);
+  /** What the delete dialog asks about: the position or one of its reports. */
+  const [removing, setRemoving] = useState<
+    { kind: "position" } | { kind: "report"; mark: StatementMarkPoint } | null
+  >(null);
   const [accountId, setAccountId] = useState(
     target?.mode === "create"
       ? (lockedAccountId ?? depots[0]?.id ?? "")
@@ -165,8 +173,8 @@ export function StatementSheet({
   const [advancedOpen, setAdvancedOpen] = useState(hasOptionalBreakdown);
   const [createMoreOpen, setCreateMoreOpen] = useState(false);
 
-  const shareCount = parseStatementDecimal(shares);
-  const sharePrice = parseStatementDecimal(nav);
+  const shareCount = parseGermanNumberInput(shares);
+  const sharePrice = parseGermanPriceInput(nav);
   const product =
     shareCount != null && sharePrice != null && shareCount > 0 && sharePrice > 0
       ? shareCount * sharePrice
@@ -214,6 +222,7 @@ export function StatementSheet({
     setError(null);
     const result = await deleteStatementStrategyMark(line.id, markAsOf);
     setBusy(false);
+    setRemoving(null);
     if (!result.ok) {
       setError(result.error ?? t("statement.removeReport"));
       return;
@@ -466,16 +475,14 @@ export function StatementSheet({
 
   async function onDelete() {
     if (!line) return;
-    if (!confirmRemove) {
-      setConfirmRemove(true);
-      return;
-    }
     setBusy(true);
+    setError(null);
     const result =
       line.kind === "fund"
         ? await deleteStatementFund(line.id)
         : await deleteStatementStrategy(line.id);
     setBusy(false);
+    setRemoving(null);
     if (!result.ok) {
       setError(result.error ?? t("statement.remove"));
       return;
@@ -532,13 +539,6 @@ export function StatementSheet({
       ) : null}
     </span>
   ) : null;
-
-  const valuePlaceholder =
-    reportEditor.kind === "new" && currentStandValue != null
-      ? formatMoney(currentStandValue, valueCurrency, true, formatLocale)
-      : creating
-        ? formatMoney(0, valueCurrency, true, formatLocale)
-        : undefined;
 
   const isReportsTab = !creating && tab === "reports";
   const hasInlineReportEditor = isReportsTab && reportEditor.kind !== "closed";
@@ -607,7 +607,7 @@ export function StatementSheet({
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
             onClick={() => {
-              setConfirmRemove(false);
+              setRemoving(null);
               setError(null);
               setTab("reports");
             }}
@@ -631,7 +631,7 @@ export function StatementSheet({
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
             onClick={() => {
-              setConfirmRemove(false);
+              setRemoving(null);
               setError(null);
               setLastSavedAsOf(null);
               setReportEditor({ kind: "closed" });
@@ -663,7 +663,6 @@ export function StatementSheet({
               setNewDepot={setNewDepot}
               asOf={asOf}
               setAsOf={setAsOf}
-              valuePlaceholder={valuePlaceholder}
               displayValue={displayValue}
               setValue={setValue}
               setValueTouched={setValueTouched}
@@ -679,7 +678,6 @@ export function StatementSheet({
               lastSavedAsOf={lastSavedAsOf}
               fundStand={fundStand}
               valueCurrency={valueCurrency}
-              valuePlaceholder={valuePlaceholder}
               asOf={asOf}
               setAsOf={setAsOf}
               displayValue={displayValue}
@@ -690,7 +688,7 @@ export function StatementSheet({
               openNewReportEditor={openNewReportEditor}
               openEditReportEditor={openEditReportEditor}
               closeReportEditor={closeReportEditor}
-              onRemoveMark={onRemoveMark}
+              onRemoveMark={(mark) => setRemoving({ kind: "report", mark })}
             />
           ) : (
             <StatementSheetDetailsTab
@@ -698,9 +696,6 @@ export function StatementSheet({
               line={line}
               advancedOpen={advancedOpen}
               setAdvancedOpen={setAdvancedOpen}
-              busy={busy}
-              confirmRemove={confirmRemove}
-              onDelete={onDelete}
             />
           )}
 
@@ -724,15 +719,65 @@ export function StatementSheet({
             {t("statement.close")}
           </Button>
         ) : (
-          <BudgetSheetFooterSplit
-            cancelLabel={t("statement.cancel")}
-            onCancel={() => onOpenChange(false)}
-            submitLabel={submitLabel}
-            saving={busy}
-            formId={formId}
-          />
+          <>
+            {line ? (
+              <CaptainDeleteButton
+                disabled={busy}
+                onClick={() => setRemoving({ kind: "position" })}
+              >
+                {t("statement.remove")}
+              </CaptainDeleteButton>
+            ) : null}
+            <BudgetSheetFooterSplit
+              cancelLabel={t("statement.cancel")}
+              onCancel={() => onOpenChange(false)}
+              submitLabel={submitLabel}
+              saving={busy}
+              formId={formId}
+            />
+          </>
         )}
       </BudgetSheetFooter>
+
+      <CaptainConfirmDialog
+        open={line != null && removing != null}
+        onOpenChange={(next) => {
+          if (!next) setRemoving(null);
+        }}
+        title={
+          removing?.kind === "report"
+            ? t("statement.removeReport")
+            : t("statement.confirmRemove")
+        }
+        description={
+          removing?.kind === "report" ? (
+            <>
+              <FormattedDate
+                text={formatDate(removing.mark.asOf, formatLocale)}
+              />
+              {" · "}
+              <FormattedAmount
+                text={formatMoney(
+                  removing.mark.valueNative,
+                  valueCurrency,
+                  true,
+                  formatLocale,
+                )}
+              />
+            </>
+          ) : line ? (
+            `${line.name} · ${line.accountName}`
+          ) : null
+        }
+        confirmLabel={t("statement.remove")}
+        variant="destructive"
+        loading={busy}
+        onConfirm={() =>
+          removing?.kind === "report"
+            ? onRemoveMark(removing.mark.asOf)
+            : onDelete()
+        }
+      />
     </BudgetSheet>
   );
 }

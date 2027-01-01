@@ -41,6 +41,7 @@ import {
 import {
   resolveStripeAccountMode,
   type StripeAccountMode,
+  StripeModeNotConfiguredError,
   withConsistentStripeAccountMode,
 } from "@/lib/billing/stripe-mode";
 import {
@@ -70,7 +71,13 @@ export class DonationError extends Error {
 export async function getSupportPanelSnapshot(
   userId: string,
 ): Promise<SupportPanelSnapshot | null> {
-  await resolveStripeAccountMode();
+  try {
+    await resolveStripeAccountMode();
+  } catch (error) {
+    // Self-host without Stripe has no account mode. isStripeConfigured() then
+    // reports false. A failed settings read still throws.
+    if (!(error instanceof StripeModeNotConfiguredError)) throw error;
+  }
   const household = await getPrimaryHouseholdForUser(userId);
   if (!household) return null;
 

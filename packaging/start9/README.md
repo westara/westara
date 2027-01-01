@@ -10,7 +10,7 @@ Self-hosted installs are single-household and admin-created. The first login goe
 
 | File                       | What it is                                                                                           |
 | -------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `Dockerfile`               | The production image: builds the app in sovereign mode and bundles the helper scripts                |
+| `Dockerfile`               | The production image: builds the app for self-hosted installs and bundles the helper scripts         |
 | `entrypoint.sh`            | Default container start: prepares the database, then runs the app                                    |
 | `bundle-scripts.mjs`       | Bundles the helper scripts into one file each, so the image needs no `node_modules` for them         |
 | `docker-compose.image.yml` | The complete stack from the production image: Postgres 16, a database job, the app and the scheduler |
@@ -63,7 +63,7 @@ The container serves on port `3003`. On start it waits for Postgres, creates `ca
 
 The same image also runs the background jobs: start it a second time with `INTERNAL_CRON_ENABLED=true` and the command `node scripts/run-internal-cron.mjs`. It calls the app on `127.0.0.1`, or on `INTERNAL_CRON_BASE_URL` if the app is another container.
 
-The release workflow publishes `linux/amd64` and `linux/arm64` images to `ghcr.io/westara/westara` for release tags. That image is not published yet, so build locally for now.
+The release workflow publishes `linux/amd64` and `linux/arm64` images to `ghcr.io/westara/westara` for release tags. The image is public, with a tag for each release (for example `ghcr.io/westara/westara:<version>`) and `latest`, and each is a multi-arch image for `linux/amd64` and `linux/arm64`.
 
 ## Run the complete stack
 
@@ -94,7 +94,7 @@ docker compose -f docker-compose.image.yml up --build -d
 
 Then create the first admin with the admin script (see [Scripts in the image](#scripts-in-the-image)), and sign in at `http://localhost:3003`. The app only listens on this machine. To reach it from elsewhere, put an HTTPS proxy in front and add its address to `.env`, for example `WESTARA_URL=https://westara.example.com`. Both `app` and `cron` load `.env`, so any optional variables from [docs/configuration.md](../../docs/configuration.md) (such as `BTC_ESPLORA_URL`, `MCP_CONNECTOR_ENABLED`, or broker flags) take effect automatically.
 
-To use a prebuilt image instead of building locally, once it is published, set `WESTARA_IMAGE=ghcr.io/westara/westara:1` in `.env` (or use the root `compose.yaml`).
+To use the public prebuilt image instead of building locally, set `WESTARA_IMAGE=ghcr.io/westara/westara:1` in `.env` (or use the root `compose.yaml`).
 
 Your books stay in this Postgres. Price lookups and every connection you switch on still call outside services. See [what your server contacts](../../docs/self-hosting.md#what-your-server-contacts).
 

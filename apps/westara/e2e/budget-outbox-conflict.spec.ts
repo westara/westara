@@ -54,7 +54,10 @@ test.describe("budget outbox conflict merge", () => {
     });
 
     await mockSovereignRuntime(page);
-    await gotoCaptain(page, `/budget/spend?year=${TX_YEAR}&month=${TX_MONTH}`);
+    await gotoCaptain(
+      page,
+      `/budget/spend?year=${TX_YEAR}&month=${TX_MONTH}&view=bookings`,
+    );
     await waitForSpendReady(page);
     await waitForBudgetOutboxOptIn(page);
 
@@ -164,7 +167,10 @@ test.describe("budget outbox conflict merge", () => {
     });
 
     await mockSovereignRuntime(page);
-    await gotoCaptain(page, `/budget/spend?year=${TX_YEAR}&month=${TX_MONTH}`);
+    await gotoCaptain(
+      page,
+      `/budget/spend?year=${TX_YEAR}&month=${TX_MONTH}&view=bookings`,
+    );
     await waitForSpendReady(page);
     await waitForBudgetOutboxOptIn(page);
 

@@ -54,9 +54,10 @@
       "title": "Prezzo Bitcoin aggiornato",
       "sentence": "Il saldo viene dall’indirizzo di sola osservazione e il prezzo è il corso di oggi."
     },
-    "etoro": {
-      "title": "eToro in sola lettura",
-      "sentence": "La chiave ha diritti di lettura e Westara rifiuta la scrittura."
+    "trialEnding": {
+      "title": "Prova Solo termina il {date}",
+      "sentence": "Poi il Suo nucleo familiare prosegue automaticamente con il piano Gratis.",
+      "link": "Apra le tariffe"
     },
     "family": {
       "title": "Panoramica di famiglia",
@@ -75,7 +76,7 @@
     "uncategorizedBacklog": {
       "title": "Categorizzare le registrazioni",
       "sentence": "{count} righe di spesa sono ancora Altro o senza categoria.",
-      "link": "Controllare in Spese"
+      "link": "Vedi movimenti"
     },
     "staleBookings": {
       "title": "Aggiornare le spese",
@@ -86,6 +87,12 @@
       "title": "Nuovo beneficiario ricorrente",
       "sentence": "{payee} compare più volte questo trimestre.",
       "link": "Vedi movimenti"
+    },
+    "namePrompt": {
+      "label": "Come possiamo chiamarLa?",
+      "save": "Salva",
+      "decline": "Non chiedere più",
+      "failed": "Non è stato possibile salvare il Suo nome. Riprovi."
     }
   }
 }

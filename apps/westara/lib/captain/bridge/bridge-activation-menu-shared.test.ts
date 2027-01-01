@@ -35,7 +35,9 @@ describe("setup menu steps", () => {
       ["btc-watch", "done", true],
     ]);
     expect(rows[2]?.planLocked).toBe(true);
-    expect(rows[0]?.opensBank).toBe(true);
+    // The statement import, never the bank sheet.
+    expect(rows[0]?.opensBank).toBe(false);
+    expect(rows[0]?.href).toBe("/fetch-activity");
     expect(rows[1]?.href).toBe("/plan-budget");
     expect(rows[3]?.href).toBe("/setup-accounts");
     expect(rows[4]?.href).toBeNull();

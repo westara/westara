@@ -1,6 +1,11 @@
 {
   "cash": {
     "card": {
+      "addExpense": "Añadir gasto en efectivo",
+      "recentAria": "Últimos gastos en efectivo",
+      "menuAria": "Opciones del monedero",
+      "hide": "Ocultar por ahora",
+      "hiddenToast": "Monedero oculto. Puede volver a activarlo en Monedero.",
       "title": "Efectivo",
       "openOther": "{count} retiradas abiertas · {amount}",
       "split": "Repartir",
@@ -20,7 +25,7 @@
       "assign": "Asignar",
       "openHint": "Ya está en el presupuesto como efectivo. Repartir es opcional.",
       "negativeHint": "Se ha gastado más de lo que hay en el monedero.",
-      "yourStand": "Tu saldo",
+      "yourStand": "Su saldo",
       "ownerWallet": "Monedero · {name}",
       "settingsLink": "Ajustes",
       "depositOpen": "Depósito {amount} · ¿de qué monedero?",
@@ -73,6 +78,10 @@
     },
     "categoryName": "Efectivo gastado",
     "settings": {
+      "home": {
+        "title": "Mostrar en el resumen",
+        "body": "La tarjeta del monedero en su resumen, en este dispositivo. Sus movimientos no cambian."
+      },
       "autoCategory": {
         "label": "Registrar automáticamente las retiradas como «{category}»",
         "helper": "Solo para retiradas pendientes aún sin repartir. El importe se descuenta del monedero y no cuenta dos veces.",
@@ -273,6 +282,21 @@
     },
     "partner": {
       "ownOnly": "Aquí solo aparecen las retiradas de sus propias cuentas."
+    },
+    "opening": {
+      "add": "Introducir saldo inicial",
+      "hint": "Lo que había en el monedero al final de ese día. Los gastos a partir del día siguiente se descuentan.",
+      "standAfter": "Saldo después: {amount}",
+      "future": "Elija hoy o un día anterior.",
+      "deleted": "Entrada eliminada."
+    },
+    "created": {
+      "hintEmpty": "Indique cuánto efectivo hay ahora para que el saldo sea correcto.",
+      "hintReady": "Su monedero está listo. Ya cuenta en su patrimonio.",
+      "name": "Nombre",
+      "stand": "Saldo",
+      "firstExpense": "Añadir el primer gasto",
+      "open": "Abrir monedero"
     }
   }
 }

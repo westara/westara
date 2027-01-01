@@ -16,10 +16,6 @@ import { PwaInstallCoachSheet } from "@/components/captain/pwa-install-coach-she
 import { isCaptainStandaloneDisplay } from "@/hooks/use-captain-app-viewport";
 import { useShellCopy } from "@/hooks/use-shell-copy";
 import {
-  PRODUCT_COOKIE_CONSENT_CHANGE_EVENT,
-  readProductCookieConsent,
-} from "@/lib/captain/cookie-consent";
-import {
   CAPTAIN_OPEN_PWA_INSTALL_EVENT,
   clearDeferredBeforeInstallPrompt,
   clearPwaInstallDismissState,
@@ -29,13 +25,10 @@ import {
   detectPwaInstallPlatform,
   getPwaInstallDismissClientSnapshot,
   getPwaInstallDismissServerSnapshot,
-  isPwaInstallMaxDismissed,
   nextDismissState,
-  PWA_INSTALL_ENGAGEMENT_DELAY_MS,
   type PwaInstallEngagementState,
   type PwaInstallPlatform,
   type PwaInstallSurface,
-  pwaInstallEngagementDelayRemainingMs,
   readPwaInstallDismissState,
   readPwaInstallEngagementState,
   readPwaInstallSessionShown,
@@ -83,26 +76,6 @@ function subscribeInstallState(onStoreChange: () => void) {
     window.removeEventListener(PWA_INSTALL_STATE_CHANGE, onStoreChange);
     window.removeEventListener("storage", onStoreChange);
   };
-}
-
-function subscribeCookieConsent(onStoreChange: () => void) {
-  window.addEventListener(PRODUCT_COOKIE_CONSENT_CHANGE_EVENT, onStoreChange);
-  window.addEventListener("storage", onStoreChange);
-  return () => {
-    window.removeEventListener(
-      PRODUCT_COOKIE_CONSENT_CHANGE_EVENT,
-      onStoreChange,
-    );
-    window.removeEventListener("storage", onStoreChange);
-  };
-}
-
-function getCookieConsentResolved(): boolean {
-  return readProductCookieConsent() != null;
-}
-
-function getCookieConsentServerSnapshot(): boolean {
-  return false;
 }
 
 function subscribeStandalone(onStoreChange: () => void) {
@@ -181,12 +154,6 @@ export function PwaProvider({
   /** Skip snooze when coach closes after a successful install. */
   const suppressCoachDismissRef = useRef(false);
   const engagementHydratedRef = useRef(false);
-
-  const cookieConsentResolved = useSyncExternalStore(
-    subscribeCookieConsent,
-    getCookieConsentResolved,
-    getCookieConsentServerSnapshot,
-  );
 
   const standalone = useSyncExternalStore(
     subscribeStandalone,
@@ -409,27 +376,6 @@ export function PwaProvider({
     });
   }, [pathname]);
 
-  // One-shot engagement delay — no perpetual 5s interval.
-  const dismissCount = dismiss.dismissCount;
-  useEffect(() => {
-    if (standalone) return;
-    if (isPwaInstallMaxDismissed({ dismissedAt: null, dismissCount })) return;
-    if (!(engagement.firstSeenAt > 0)) return;
-
-    const now = Date.now();
-    const remaining = pwaInstallEngagementDelayRemainingMs(
-      engagement.firstSeenAt,
-      now,
-      PWA_INSTALL_ENGAGEMENT_DELAY_MS,
-    );
-    if (remaining === 0) return;
-
-    const id = window.setTimeout(() => {
-      setNowMs(Date.now());
-    }, remaining + 50);
-    return () => window.clearTimeout(id);
-  }, [standalone, dismissCount, engagement.firstSeenAt]);
-
   // --- BIP + appinstalled ---
   useEffect(() => {
     let cancelled = false;
@@ -537,7 +483,6 @@ export function PwaProvider({
       decidePwaInstallPrompt({
         nowMs,
         standalone,
-        cookieConsentResolved: forceOpen ? true : cookieConsentResolved,
         onboardingComplete,
         pathname,
         dismiss,
@@ -549,7 +494,6 @@ export function PwaProvider({
     [
       nowMs,
       standalone,
-      cookieConsentResolved,
       onboardingComplete,
       pathname,
       dismiss,

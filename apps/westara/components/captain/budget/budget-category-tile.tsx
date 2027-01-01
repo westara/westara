@@ -3,11 +3,13 @@
 import type { CSSProperties } from "react";
 
 import { BudgetCategoryIcon } from "@/components/captain/budget/budget-category-icon";
+import type { BudgetFlow } from "@/lib/captain/budget/budget-categories-shared";
 import { BUDGET_CATEGORY_ICON_STYLE } from "@/lib/captain/budget/budget-category-icons-shared";
 import {
   BUDGET_CATEGORY_TILE_PRODUCT_TONE,
   type CategoryTileTone,
-  categoryTileTintCss,
+  categoryTileSolidPaint,
+  resolveCategoryTileTintId,
   WESTARA_CATEGORY_TILE_DESIGN,
 } from "@/lib/captain/budget/budget-category-tiles-shared";
 import { cn } from "@/lib/utils";
@@ -15,57 +17,34 @@ import { cn } from "@/lib/utils";
 type BudgetCategoryTileProps = {
   /** Canonical DB category value (EN). */
   category: string;
+  /** Optional flow so income `Other` and custom income render in goldDim. */
+  flow?: BudgetFlow;
   /**
-   * `plain` — live Ist-row glyph (no well).
-   * `wash` — muted cream tint + darker same-hue glyph (recommended).
-   * `saturated` — filled tile + light glyph (Wallet-on-black; lab reject/keep).
+   * `saturated` — solid warm tile, softly filled light glyph (product).
+   * `plain` — glyph only, no well.
    */
   tone?: CategoryTileTone;
   /** Future merchant mark — unused in product lists. */
   logoUrl?: string | null;
   /** Lab letter-mark when `logoUrl` is unset (ALDI-style slot). */
   logoMark?: string | null;
-  /**
-   * Wash mixes onto the page. `card` uses the product card so a night
-   * Übersicht row is not a hole darker than the panel.
-   */
-  plate?: "page" | "card";
   className?: string;
 };
 
 const TILE = WESTARA_CATEGORY_TILE_DESIGN;
-/** Cream-plate light for saturated glyphs — not Apple white. */
-const SATURATED_GLYPH = "hsl(40 28% 98%)";
-
-function tileSurfaceStyle(
-  tone: CategoryTileTone,
-  tint: string,
-  plate: "page" | "card",
-): CSSProperties | undefined {
-  if (tone === "plain") return undefined;
-  if (tone === "saturated") {
-    return { backgroundColor: tint, color: SATURATED_GLYPH };
-  }
-  const onto = plate === "card" ? "var(--card)" : "var(--background)";
-  return {
-    backgroundColor: `color-mix(in srgb, ${tint} ${TILE.washMixPct}%, ${onto})`,
-    color: `color-mix(in srgb, ${tint} ${TILE.glyphMixPct}%, var(--foreground))`,
-  };
-}
 
 /**
- * Leading category tile for Ist lists. Default tone is wash (product).
+ * Leading category tile for Ist lists. Default tone is the solid tile.
  * `logoUrl` is unused in product — category glyph until enrichment exists.
  */
 export function BudgetCategoryTile({
   category,
+  flow,
   tone = BUDGET_CATEGORY_TILE_PRODUCT_TONE,
   logoUrl,
   logoMark,
-  plate = "page",
   className,
 }: BudgetCategoryTileProps) {
-  const tint = categoryTileTintCss(category);
   const showLogo = tone !== "plain" && (Boolean(logoUrl) || Boolean(logoMark));
 
   if (tone === "plain") {
@@ -83,15 +62,24 @@ export function BudgetCategoryTile({
     );
   }
 
+  const tintId = resolveCategoryTileTintId(category, flow);
+  const paint = categoryTileSolidPaint(category, flow);
+
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden",
+        "captain-category-tile inline-flex shrink-0 items-center justify-center overflow-hidden",
         TILE.sizeClass,
         TILE.radiusClass,
         className,
       )}
-      style={tileSurfaceStyle(tone, tint, plate)}
+      data-category-tint={tintId}
+      style={
+        {
+          "--captain-tile-bg": paint.backgroundColor,
+          "--captain-tile-fg": paint.color,
+        } as CSSProperties
+      }
       aria-hidden
     >
       {showLogo && logoUrl ? (
@@ -107,7 +95,11 @@ export function BudgetCategoryTile({
         <BudgetCategoryIcon
           category={category}
           style={BUDGET_CATEGORY_ICON_STYLE}
-          className={cn(TILE.glyphClass, "text-current")}
+          className={cn(
+            TILE.glyphClass,
+            // The main shape is softly filled by day too, as it is at night.
+            "text-current [&_g]:fill-current [&_g]:[fill-opacity:0.2]",
+          )}
         />
       )}
     </span>

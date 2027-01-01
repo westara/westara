@@ -1,6 +1,6 @@
 /**
  * Public site + legal targets for slim product auth chrome.
- * Story home is marketing `/` when cutover is armed; otherwise the product
+ * Story home is the website's `/`. A self-hosted install keeps the product
  * `/welcome` alias (which redirects to login). Installed PWA stays on `/login`.
  * Legal pages always point at marketing-web with theme + locale handoff so
  * new-tab jumps keep mode and language.
@@ -25,6 +25,7 @@ import { cookies } from "next/headers";
 
 import { buildCaptainSignOutCallbackUrl } from "@/lib/captain/core/pwa-display-shared";
 import { getConfiguredMarketingSiteOrigin } from "@/lib/deployment/marketing-site";
+import { isSovereign } from "@/lib/deployment/mode";
 import { isStandalonePwaRequest } from "@/lib/deployment/pwa-standalone";
 
 function productPublicOrigin(): string {
@@ -45,7 +46,11 @@ export type AuthChromeHrefs = {
 } & MarketingLegalHrefs;
 
 export async function getAuthChromeHrefs(): Promise<AuthChromeHrefs> {
-  const marketingOrigin = getConfiguredMarketingSiteOrigin();
+  // The logo opens the website even where its redirects are not switched on
+  // (local development). A self-hosted install has no website of its own.
+  const marketingOrigin =
+    getConfiguredMarketingSiteOrigin() ??
+    (isSovereign() ? null : legalBaseOrigin());
 
   let theme: string | undefined;
   let locale: string | undefined;

@@ -19,7 +19,7 @@ describe("localBrandCatalog", () => {
     expect(localBrandMatch("Yello Strom")?.label).toBe("Yello");
     expect(localBrandMatch("Esso Tankstelle")?.label).toBe("Esso");
     expect(localBrandMatch("REWE SAGT DANKE")?.label).toBe("REWE");
-    expect(localBrandCategory("MUELLER DROGERIE")).toBe("Groceries");
+    expect(localBrandCategory("MUELLER DROGERIE")).toBe("Personal Care");
     expect(localBrandMatch("MUELLER DROGERIE")?.label).toBe("Drogerie");
     expect(localBrandMatch("SÜWAG")?.label).toBe("SÜWAG");
   });
@@ -72,6 +72,19 @@ describe("localBrandCategory", () => {
     ["Kita Sonnenschein", "Childcare & School"],
     ["Kontoführung", "Fees"],
     ["Hubertus Apotheke", "Health & Medical"],
+    ["Shop Apotheke", "Health & Medical"],
+    ["Apotheke & Drogerie am Markt", "Health & Medical"],
+    ["Rossmann", "Personal Care"],
+    ["dm-drogerie markt", "Personal Care"],
+    ["DM DROGERIEMARKT SAGT DANKE", "Personal Care"],
+    ["Müller Drogeriemarkt", "Personal Care"],
+    ["PARFUEMERIE DOUGLAS", "Personal Care"],
+    ["DOUGLAS GMBH", "Personal Care"],
+    ["Sephora Berlin", "Personal Care"],
+    ["Rituals Cosmetics", "Personal Care"],
+    ["Friseur Max", "Personal Care"],
+    ["DIAMOND BARBERSHOP", "Personal Care"],
+    ["Lindner Day Spa", "Personal Care"],
     ["Thailand Reise", "Traveling"],
   ] as const)("locks %s to %s", (description, category) => {
     expect(localBrandCategory(description)).toBe(category);
@@ -131,6 +144,10 @@ describe("localBrandCategory", () => {
     "Zettle",
     "Schlemmer",
     "DM SAGT DANKE",
+    "Enel SpA",
+    "Michael Douglas",
+    "Samuel Barber",
+    "Fahrschule Mueller",
     "DB AG",
     "Kicker Neustadt",
     "TSV 1888",

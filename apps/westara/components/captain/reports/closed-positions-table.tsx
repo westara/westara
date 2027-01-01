@@ -42,7 +42,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useCaptainLocale } from "@/hooks/use-captain-locale";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useReportsCopy } from "@/hooks/use-reports-copy";
 import { usePnlVisualBarsEnabled } from "@/hooks/use-session-preferences";
@@ -56,7 +55,6 @@ import {
   CAPTAIN_FILTER_CHIP_IDLE_CLASS,
 } from "@/lib/captain/core/ui-classes-shared";
 import type { ClosedPositionRow } from "@/lib/captain/reports/closed-positions-shared";
-import { loadClosedReportPdf } from "@/lib/captain/reports/closed-report-pdf-lazy";
 import {
   CLOSED_COLUMN_PRESET_COLUMNS,
   CLOSED_COLUMN_PRESET_KEYS,
@@ -67,15 +65,12 @@ import {
   readClosedColumnPreset,
   writeClosedColumnPreset,
 } from "@/lib/captain/reports/closed-table-shared";
-import { closedReportPdfLabelsFromCopy } from "@/lib/captain/reports/pdf/report-pdf-labels-from-copy";
-import { reportPdfToastForResult } from "@/lib/captain/reports/pdf/report-pdf-ui-shared";
 import {
   REPORTS_MOBILE_LIST_CLASS,
   REPORTS_ROW_BASE_CLASS,
   REPORTS_TABLE_SHELL_CLASS,
 } from "@/lib/captain/reports/reports-ui-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
-import { withBusy } from "@/lib/react/with-busy-shared";
 import { cn } from "@/lib/utils";
 
 const ClosedRoundChartSheet = dynamic(
@@ -91,7 +86,6 @@ type ClosedPositionsTableProps = {
   defaultYear: number;
   years: number[];
   accounts: AccountFilterOption[];
-  baseCurrency?: string;
 };
 
 export function ClosedPositionsTable({
@@ -99,17 +93,13 @@ export function ClosedPositionsTable({
   defaultYear,
   years,
   accounts,
-  baseCurrency = "EUR",
 }: ClosedPositionsTableProps) {
   const { money, signed } = useFormatBaseMoney();
   const copy = useReportsCopy();
-  const { locale } = useCaptainLocale();
-  const pdfLabels = useMemo(() => closedReportPdfLabelsFromCopy(copy), [copy]);
   const [year, setYear] = useState(defaultYear);
   const [accountId, setAccountId] = useState("all");
   const [sortKey, setSortKey] = useState<ClosedSortKey>("closeDate");
   const [sortDesc, setSortDesc] = useState(true);
-  const [exportingPdf, setExportingPdf] = useState(false);
   const [columnPreset, setColumnPreset] = useState<ClosedColumnPreset>(
     () => readClosedColumnPreset() ?? "standard",
   );
@@ -238,43 +228,11 @@ export function ClosedPositionsTable({
     toast.success(copy.closed.toasts.exported(sorted.length));
   }, [copy.closed.toasts, sorted, year]);
 
-  const exportPdf = useCallback(async () => {
-    if (sorted.length === 0) {
-      toast.error(copy.closed.toasts.nothingToExport);
-      return;
-    }
-    await withBusy(setExportingPdf, async () => {
-      try {
-        const { exportClosedReportPdf } = await loadClosedReportPdf();
-        const result = await exportClosedReportPdf({
-          rows: sorted,
-          year,
-          locale,
-          baseCurrency,
-          labels: pdfLabels,
-        });
-        const toastMsg = reportPdfToastForResult(result, {
-          nothingToExport: copy.closed.toasts.nothingToExport,
-          pdfDownloaded: copy.closed.toasts.pdfDownloaded,
-          pdfFailed: copy.closed.toasts.pdfFailed,
-        });
-        if (toastMsg.type === "success") toast.success(toastMsg.message);
-        else toast.error(toastMsg.message);
-      } catch {
-        toast.error(copy.closed.toasts.pdfFailed);
-      }
-    });
-  }, [baseCurrency, copy.closed.toasts, locale, pdfLabels, sorted, year]);
-
   useRegisterReportsExport({
     testIdPrefix: "closed",
     menuAria: copy.closed.exportAria,
-    exportingPdf,
     exportEnabled: sorted.length > 0,
     onExportCsv: exportCsv,
-    onExportPdf: () => {
-      void exportPdf();
-    },
   });
 
   if (rows.length === 0) {
@@ -317,7 +275,7 @@ export function ClosedPositionsTable({
                 type="button"
                 onClick={() => setYear(y)}
                 className={cn(
-                  "captain-filter-chip rounded-md px-3 py-2 font-medium transition-colors md:px-2.5 md:py-1",
+                  "captain-filter-chip rounded-full px-3 py-2 font-medium transition-colors md:px-2.5 md:py-1",
                   year === y
                     ? CAPTAIN_FILTER_CHIP_ACTIVE_CLASS
                     : CAPTAIN_FILTER_CHIP_IDLE_CLASS,

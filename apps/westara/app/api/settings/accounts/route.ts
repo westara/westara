@@ -14,6 +14,7 @@ import { normalizeAccountColor } from "@/lib/captain/accounts/accounts-settings-
 import { ACCOUNT_ATTRIBUTIONS } from "@/lib/household/attribution-shared";
 import { personFilterFromRequestUrl } from "@/lib/household/ledger-scope-shared";
 import { assertCanWriteCaptainData } from "@/lib/household/write-access";
+import { recordRealDataActivation } from "@/lib/onboarding/activation-analytics";
 
 const accountTypeSchema = z.enum([
   "bank_cash",
@@ -151,6 +152,7 @@ export async function POST(request: Request) {
       { ...body, ibanEntry: "manual" },
       personFilterFromRequestUrl(request.url),
     );
+    void recordRealDataActivation(userId, "account");
     return NextResponse.json({ ok: true, account }, { status: 201 });
   } catch (error) {
     return mapApiError(error, {

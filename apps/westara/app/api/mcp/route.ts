@@ -231,7 +231,7 @@ function discoveryRateLimited(error: AuthRateLimitError): NextResponse {
 
 export async function POST(request: Request): Promise<Response> {
   const requestId = resolveRequestId(request);
-  if (!isMcpConnectorEnabled()) {
+  if (!(await isMcpConnectorEnabled())) {
     return notFoundResponse(requestId);
   }
 
@@ -502,7 +502,7 @@ async function handleRpc(
  */
 export async function GET(request: Request): Promise<Response> {
   const requestId = resolveRequestId(request);
-  if (!isMcpConnectorEnabled()) {
+  if (!(await isMcpConnectorEnabled())) {
     return notFoundResponse(requestId);
   }
   const auth = await authenticate(request);

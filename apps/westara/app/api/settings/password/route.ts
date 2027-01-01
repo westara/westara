@@ -11,6 +11,7 @@ import {
   setOrReplaceCaptainPasswordWithoutCurrent,
 } from "@/lib/auth/account-security";
 import { unauthorizedJson } from "@/lib/auth/api-response";
+import { recentPersonProof } from "@/lib/auth/passkey-step-up";
 import { sessionAllowsPasswordReplaceWithoutCurrent } from "@/lib/auth/password-session-strength-shared";
 import { getApiUserId, getSession } from "@/lib/auth/session";
 import { assertCaptainTwoFactorProof } from "@/lib/auth/two-factor";
@@ -22,13 +23,11 @@ export async function PATCH(request: Request) {
   const userId = await getApiUserId();
   if (!userId) return unauthorizedJson(requestId);
   const session = await getSession();
-  const allowReplaceWithoutCurrent = sessionAllowsPasswordReplaceWithoutCurrent(
-    {
-      provider: session?.signInProvider,
-      signInAtMs: session?.signInAt,
-      nowMs: Date.now(),
-    },
-  );
+  const allowReplace = sessionAllowsPasswordReplaceWithoutCurrent({
+    provider: session?.signInProvider,
+    signInAtMs: session?.signInAt,
+    nowMs: Date.now(),
+  });
 
   let json: unknown;
   try {
@@ -68,7 +67,10 @@ export async function PATCH(request: Request) {
       await setOrReplaceCaptainPasswordWithoutCurrent(
         userId,
         parsed.newPassword,
-        allowReplaceWithoutCurrent,
+        {
+          person: recentPersonProof({ userId, session }),
+          allowReplace,
+        },
       );
     } else {
       const parsed = passwordChangeSchema.parse(json);

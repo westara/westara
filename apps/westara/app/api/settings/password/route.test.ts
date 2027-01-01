@@ -35,7 +35,13 @@ vi.mock("@/lib/rate-limit", () => ({
   isRateLimitExceededError: () => false,
 }));
 
+const recentPersonProof = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/auth/passkey-step-up", () => ({ recentPersonProof }));
+
 import { PATCH } from "@/app/api/settings/password/route";
+
+/** Stands for the proof the route built from this session. */
+const PERSON = { require: vi.fn(), spend: vi.fn() };
 
 const NOW = 1_700_000_000_000;
 
@@ -63,6 +69,7 @@ describe("PATCH /api/settings/password", () => {
       signInProvider: "credentials",
       signInAt: NOW,
     });
+    recentPersonProof.mockReturnValue(PERSON);
     changeCaptainPassword.mockResolvedValue(undefined);
     setOrReplaceCaptainPasswordWithoutCurrent.mockResolvedValue(undefined);
     assertCaptainTwoFactorProof.mockResolvedValue(undefined);
@@ -83,7 +90,7 @@ describe("PATCH /api/settings/password", () => {
     expect(setOrReplaceCaptainPasswordWithoutCurrent).toHaveBeenCalledWith(
       "user-1",
       "next-password-1",
-      false,
+      { person: PERSON, allowReplace: false },
     );
     expect(changeCaptainPassword).not.toHaveBeenCalled();
   });
@@ -105,7 +112,7 @@ describe("PATCH /api/settings/password", () => {
     expect(setOrReplaceCaptainPasswordWithoutCurrent).toHaveBeenCalledWith(
       "user-1",
       "next-password-1",
-      false,
+      { person: PERSON, allowReplace: false },
     );
   });
 
@@ -129,9 +136,56 @@ describe("PATCH /api/settings/password", () => {
     expect(setOrReplaceCaptainPasswordWithoutCurrent).toHaveBeenCalledWith(
       "user-1",
       "next-password-1",
-      true,
+      { person: PERSON, allowReplace: true },
     );
     expect(changeCaptainPassword).not.toHaveBeenCalled();
+  });
+
+  it("builds the proof from the signed-in person and this session", async () => {
+    const session = { user: { id: "user-1" }, sid: "sid-1", signInAt: NOW };
+    getSession.mockResolvedValue(session);
+    await patch({
+      newPassword: "next-password-1",
+      confirmPassword: "next-password-1",
+    });
+    expect(recentPersonProof).toHaveBeenCalledWith({
+      userId: "user-1",
+      session,
+    });
+  });
+
+  it("asks for a new sign-in before a first password", async () => {
+    setOrReplaceCaptainPasswordWithoutCurrent.mockRejectedValue(
+      new Error("RECENT_SIGN_IN_REQUIRED"),
+    );
+    const res = await patch({
+      newPassword: "next-password-1",
+      confirmPassword: "next-password-1",
+    });
+    expect(res.status).toBe(403);
+    await expect(res.json()).resolves.toMatchObject({
+      code: "RECENT_SIGN_IN_REQUIRED",
+    });
+  });
+
+  it.each([
+    ["change", { currentPassword: "old-password-1" }],
+    ["set / magic-link replace", {}],
+  ])("answers 400 BREACHED_PASSWORD on %s", async (_label, extra) => {
+    const breached = new Error("BREACHED_PASSWORD");
+    changeCaptainPassword.mockRejectedValue(breached);
+    setOrReplaceCaptainPasswordWithoutCurrent.mockRejectedValue(breached);
+    const res = await patch({
+      ...extra,
+      newPassword: "next-password-1",
+      confirmPassword: "next-password-1",
+    });
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toMatchObject({
+      code: "BREACHED_PASSWORD",
+      error:
+        "This password has appeared in a known data breach. Choose a different password.",
+    });
   });
 
   it("keeps the current-password path for a password session", async () => {

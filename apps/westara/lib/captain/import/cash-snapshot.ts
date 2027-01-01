@@ -29,10 +29,12 @@ import {
   formatImportCashOpeningPreviousForLocale,
 } from "@/lib/captain/import/import-copy-server";
 import { applyCachedPricesInDb } from "@/lib/captain/pricing/price-service";
+import type { CaptainDb } from "@/lib/db";
 import { profiles } from "@/lib/db/auth-schema";
 import { accounts } from "@/lib/db/domain-schema";
 import {
   assertLedgerWriteUserId,
+  type HouseholdLedgerScope,
   ledgerUserIdPredicate,
   resolveHouseholdLedgerScope,
   withHouseholdLedgerWrite,
@@ -116,6 +118,162 @@ export function assertCashSnapshotAccountGuards(
   }
 }
 
+/**
+ * Core cash-opening write inside an existing `withHouseholdLedgerWrite`
+ * transaction. Shared between `applyCashBalanceSnapshot` and the atomic
+ * Day-0 first-balance account creation so money math is never duplicated.
+ */
+export async function applyCashBalanceSnapshotInTx(
+  db: CaptainDb,
+  scope: HouseholdLedgerScope,
+  input: CashSnapshotInput,
+  options?: { locale?: CaptainLocale },
+): Promise<{
+  userId: string;
+  asOfDate: string;
+  prior: Awaited<ReturnType<typeof readCanonicalCashOpeningBalance>>;
+}> {
+  const locale = options?.locale ?? "en";
+  // 0 clears cash; negative is Giro overdraft (Dispositionskredit).
+  if (!Number.isFinite(input.balanceEur)) {
+    throw new CashSnapshotError("balanceMustBePositive");
+  }
+
+  const asOfDate = input.asOfDate.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(asOfDate)) {
+    throw new CashSnapshotError("dateMustBeIso");
+  }
+
+  const [account] = await db
+    .select({
+      id: accounts.id,
+      userId: accounts.userId,
+      name: accounts.name,
+      accountType: accounts.accountType,
+      nativeCurrency: accounts.nativeCurrency,
+      householdId: accounts.householdId,
+      iban: accounts.iban,
+    })
+    .from(accounts)
+    .where(
+      and(
+        eq(accounts.id, input.accountId),
+        ledgerUserIdPredicate(accounts.userId, scope.filterUserIds),
+      ),
+    )
+    // Concurrent cash-opening writes serialize on the account row (it
+    // always exists, even before a first opening does), so the second
+    // write re-reads the committed opening and the stale guard sees it.
+    .for("update");
+
+  if (!account) {
+    throw new CashSnapshotError("accountNotFound");
+  }
+  if (
+    !canWriteHouseholdLedgerRow({
+      actorUserId: scope.actorUserId,
+      actorRole: scope.role,
+      rowUserId: account.userId,
+      filter: scope.filter,
+    })
+  ) {
+    throw new HouseholdWriteAccessError();
+  }
+  const userId = account.userId;
+  const balanceHost = input.balanceHost ?? "cash";
+  assertCashSnapshotAccountGuards(account, input.balanceEur, balanceHost);
+  // The reverse, server-side: a card statement must not set Giro cash.
+  if (
+    balanceHost !== "membership" &&
+    bankImportIbanProductKind(input.statementIban) === "card" &&
+    bankImportAccountProductKind(account) !== "card"
+  ) {
+    throw new CashSnapshotError("cardStatementOnGiro");
+  }
+  // The CLBD default only stands on a full-IBAN match (last 4 is shared
+  // by Giro and card). A manual on does not send the flag.
+  if (
+    input.requireFullIbanMatch === true &&
+    !bankImportFullIbanMatches(
+      input.statementIban,
+      await revealStoredAccountIban(account),
+    )
+  ) {
+    throw new CashSnapshotError("ibanNotMatched");
+  }
+
+  const prior = await readCanonicalCashOpeningBalance(
+    db,
+    userId,
+    input.accountId,
+    "EUR",
+  );
+  if (
+    prior?.transactionDate &&
+    asOfDate < prior.transactionDate &&
+    input.force !== true
+  ) {
+    throw new CashSnapshotError("staleAsOf");
+  }
+
+  const baseNotes =
+    input.notes?.trim() ||
+    formatImportCashLogbookNotesForLocale(
+      locale,
+      input.notesKind ?? "snapshot",
+    );
+  const notes = prior
+    ? formatCashOpeningLogbookNotes({
+        baseLabel: baseNotes,
+        detail: formatImportCashOpeningPreviousForLocale(locale, {
+          amount: prior.quantity,
+          date: prior.transactionDate,
+        }),
+      })
+    : baseNotes;
+
+  const [profile] = await db
+    .select({ baseCurrency: profiles.baseCurrency })
+    .from(profiles)
+    .where(eq(profiles.id, userId))
+    .limit(1);
+  const base =
+    profile?.baseCurrency?.trim().toUpperCase() || DEFAULT_PORTFOLIO_BASE;
+  let fxRate: number;
+  try {
+    fxRate = await getHistoricalFxRate("EUR", base, asOfDate);
+  } catch (err) {
+    if (!isFxRateMissingError(err)) throw err;
+    logger.warn("cash_snapshot.fx_missing", {
+      accountId: input.accountId,
+      base,
+      asOfDate,
+    });
+    throw new CashSnapshotError("fxRateMissing");
+  }
+  const signedBalance =
+    balanceHost === "membership"
+      ? Math.abs(input.balanceEur)
+      : input.balanceEur;
+  const amountBase = signedBalance * fxRate;
+
+  await upsertOpeningBalanceTransaction(db, userId, {
+    accountId: input.accountId,
+    symbol: "EUR",
+    name: formatImportCashLogbookNameForLocale(locale),
+    quantity: signedBalance,
+    avgCost: 1,
+    transactionDate: asOfDate,
+    notes,
+    fxRate,
+    amountBase,
+  });
+
+  await rebuildAllHoldingsWithDb(db, userId);
+  await applyCachedPricesInDb(db, userId);
+  return { userId, asOfDate, prior };
+}
+
 export async function applyCashBalanceSnapshot(
   actorUserId: string,
   input: CashSnapshotInput,
@@ -141,136 +299,7 @@ export async function applyCashBalanceSnapshot(
 
   const { userId, prior: priorSnapshot } = await withHouseholdLedgerWrite(
     scope,
-    async (db) => {
-      const [account] = await db
-        .select({
-          id: accounts.id,
-          userId: accounts.userId,
-          name: accounts.name,
-          accountType: accounts.accountType,
-          nativeCurrency: accounts.nativeCurrency,
-          householdId: accounts.householdId,
-          iban: accounts.iban,
-        })
-        .from(accounts)
-        .where(
-          and(
-            eq(accounts.id, input.accountId),
-            ledgerUserIdPredicate(accounts.userId, scope.filterUserIds),
-          ),
-        )
-        // Concurrent cash-opening writes serialize on the account row (it
-        // always exists, even before a first opening does), so the second
-        // write re-reads the committed opening and the stale guard sees it.
-        .for("update");
-
-      if (!account) {
-        throw new CashSnapshotError("accountNotFound");
-      }
-      if (
-        !canWriteHouseholdLedgerRow({
-          actorUserId: scope.actorUserId,
-          actorRole: scope.role,
-          rowUserId: account.userId,
-          filter: scope.filter,
-        })
-      ) {
-        throw new HouseholdWriteAccessError();
-      }
-      const userId = account.userId;
-      const balanceHost = input.balanceHost ?? "cash";
-      assertCashSnapshotAccountGuards(account, input.balanceEur, balanceHost);
-      // The reverse, server-side: a card statement must not set Giro cash.
-      if (
-        balanceHost !== "membership" &&
-        bankImportIbanProductKind(input.statementIban) === "card" &&
-        bankImportAccountProductKind(account) !== "card"
-      ) {
-        throw new CashSnapshotError("cardStatementOnGiro");
-      }
-      // The CLBD default only stands on a full-IBAN match (last 4 is shared
-      // by Giro and card). A manual on does not send the flag.
-      if (
-        input.requireFullIbanMatch === true &&
-        !bankImportFullIbanMatches(
-          input.statementIban,
-          await revealStoredAccountIban(account),
-        )
-      ) {
-        throw new CashSnapshotError("ibanNotMatched");
-      }
-
-      const prior = await readCanonicalCashOpeningBalance(
-        db,
-        userId,
-        input.accountId,
-        "EUR",
-      );
-      if (
-        prior?.transactionDate &&
-        asOfDate < prior.transactionDate &&
-        input.force !== true
-      ) {
-        throw new CashSnapshotError("staleAsOf");
-      }
-
-      const baseNotes =
-        input.notes?.trim() ||
-        formatImportCashLogbookNotesForLocale(
-          locale,
-          input.notesKind ?? "snapshot",
-        );
-      const notes = prior
-        ? formatCashOpeningLogbookNotes({
-            baseLabel: baseNotes,
-            detail: formatImportCashOpeningPreviousForLocale(locale, {
-              amount: prior.quantity,
-              date: prior.transactionDate,
-            }),
-          })
-        : baseNotes;
-
-      const [profile] = await db
-        .select({ baseCurrency: profiles.baseCurrency })
-        .from(profiles)
-        .where(eq(profiles.id, userId))
-        .limit(1);
-      const base =
-        profile?.baseCurrency?.trim().toUpperCase() || DEFAULT_PORTFOLIO_BASE;
-      let fxRate: number;
-      try {
-        fxRate = await getHistoricalFxRate("EUR", base, asOfDate);
-      } catch (err) {
-        if (!isFxRateMissingError(err)) throw err;
-        logger.warn("cash_snapshot.fx_missing", {
-          accountId: input.accountId,
-          base,
-          asOfDate,
-        });
-        throw new CashSnapshotError("fxRateMissing");
-      }
-      const signedBalance =
-        balanceHost === "membership"
-          ? Math.abs(input.balanceEur)
-          : input.balanceEur;
-      const amountBase = signedBalance * fxRate;
-
-      await upsertOpeningBalanceTransaction(db, userId, {
-        accountId: input.accountId,
-        symbol: "EUR",
-        name: formatImportCashLogbookNameForLocale(locale),
-        quantity: signedBalance,
-        avgCost: 1,
-        transactionDate: asOfDate,
-        notes,
-        fxRate,
-        amountBase,
-      });
-
-      await rebuildAllHoldingsWithDb(db, userId);
-      await applyCachedPricesInDb(db, userId);
-      return { userId, prior };
-    },
+    (db) => applyCashBalanceSnapshotInTx(db, scope, input, { locale }),
   );
 
   // Never set silently (card 353242427): old, new and difference in the log.

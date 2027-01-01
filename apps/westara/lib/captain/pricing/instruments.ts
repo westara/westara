@@ -137,6 +137,8 @@ async function writeGlobalPriceCacheRows(input: {
           currency: "EUR",
           changePct,
           source: input.source,
+          // The day % is new; an older trade time must not date it.
+          marketTime: null,
           fetchedAt,
         })
         .onConflictDoUpdate({
@@ -146,6 +148,7 @@ async function writeGlobalPriceCacheRows(input: {
             currency: "EUR",
             changePct,
             source: input.source,
+            marketTime: null,
             fetchedAt,
           },
         });

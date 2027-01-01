@@ -4,30 +4,43 @@ import type { AccountStatementDocument } from "@/lib/captain/accounts/account-st
 import { accountStatementFilename } from "@/lib/captain/accounts/account-statement-shared";
 import { formatDate } from "@/lib/captain/core/formatters";
 import {
-  type JsPdfDoc,
-  reportPdfAutoTable,
-  reportPdfBlobFromDoc,
-  reportPdfDrawFooters,
-  reportPdfDrawHeader,
-  reportPdfDrawKpiStrip,
-  reportPdfDrawSectionTitle,
-  reportPdfSetMoneyFont,
-  reportPdfSetRgb,
-  reportPdfSetSansFont,
-} from "@/lib/captain/reports/pdf/report-pdf-chrome";
+  drawRankBars,
+  drawTrendChart,
+  PDF_BAR_ROW,
+} from "@/lib/captain/reports/pdf/design/pdf-charts";
+import {
+  composeReportPdf,
+  drawCallout,
+  drawChartBlock,
+  drawHero,
+  drawHeroPair,
+  drawHighlights,
+  drawKpiStrip,
+  drawNote,
+  drawTable,
+  drawVerdict,
+  type PdfTableCell,
+  pdfToneOf,
+  type ReportPdfFrame,
+} from "@/lib/captain/reports/pdf/design/pdf-components";
+import {
+  fillPdfCopy,
+  loadReportPdfCopy,
+} from "@/lib/captain/reports/pdf/design/pdf-copy";
+import {
+  createPdfFormat,
+  statementInsights,
+} from "@/lib/captain/reports/pdf/design/pdf-insights";
+import {
+  PDF_FILL_GAIN,
+  PDF_FILL_LOSS,
+} from "@/lib/captain/reports/pdf/design/pdf-tokens";
 import { runReportPdfBuild } from "@/lib/captain/reports/pdf/report-pdf-pipeline";
 import type { ReportPdfResult } from "@/lib/captain/reports/pdf/report-pdf-result-shared";
 import {
-  REPORT_PDF_BRASS,
-  REPORT_PDF_INK,
-  REPORT_PDF_MARGIN,
-  REPORT_PDF_MUTED,
-  REPORT_PDF_NEGATIVE,
-  REPORT_PDF_PAPER,
+  REPORT_PDF_MISSING,
+  type ReportPdfBuild,
   type ReportPdfChromeLabels,
-  type ReportPdfKpiItem,
-  reportPdfFormatEur,
-  reportPdfFormatSignedEur,
   reportPdfSafeText,
 } from "@/lib/captain/reports/pdf/report-pdf-shared";
 import {
@@ -110,195 +123,192 @@ export async function buildAccountStatementPdf(
   );
 }
 
+/** End-of-day balances over the period, placed by date. */
+export function statementBalancePoints(
+  statement: AccountStatementDocument,
+): Array<{ at: number; value: number }> {
+  const start = Date.parse(statement.periodStart);
+  const span = Date.parse(statement.periodEnd) - start;
+  if (!(span > 0)) return [];
+  const byDay = new Map<string, number>();
+  for (const row of statement.rows) {
+    if (row.balance != null) byDay.set(row.date, row.balance);
+  }
+  const points = [{ at: 0, value: statement.opening }];
+  for (const [day, value] of [...byDay].sort(([a], [b]) =>
+    a.localeCompare(b),
+  )) {
+    const at = (Date.parse(day) - start) / span;
+    points.push({ at: Math.min(1, Math.max(0, at)), value });
+  }
+  points.push({ at: 1, value: statement.closing });
+  return points;
+}
+
 async function renderAccountStatementPdf(
   input: AccountStatementPdfInput,
-): Promise<
-  import("@/lib/captain/reports/pdf/report-pdf-shared").ReportPdfBuild
-> {
-  const { jsPDF } = await import("jspdf");
-  const statement = input.statement;
-  const labels = input.labels;
-  const locale = input.locale;
-  const formatLocale = formatLocaleForUiLocale(locale);
-  const currency = statement.currency;
-  const money = (value: number) =>
-    reportPdfFormatEur(value, locale, true, currency);
-  const signed = (value: number) =>
-    reportPdfFormatSignedEur(value, locale, true, currency);
-  const when = (iso: string) =>
-    reportPdfSafeText(formatDate(iso, formatLocale));
-
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+): Promise<ReportPdfBuild> {
+  const { statement, labels, locale } = input;
+  const generatedAt = input.generatedAt ?? new Date();
+  const fmt = createPdfFormat(locale, statement.currency);
+  const copy = await loadReportPdfCopy(locale);
+  const ledger = statement.presentation === "ledger";
   const filename = accountStatementFilename(
     statement.accountSlug,
     statement.periodStart,
     statement.periodEnd,
   );
-  const subtitle = [
-    statement.accountName,
-    currency,
-    statement.institutionName ?? "",
-    statement.ibanMasked ?? "",
-  ].filter((part) => part.trim().length > 0);
-
-  let y = await reportPdfDrawHeader(doc, {
+  const frame: ReportPdfFrame = {
     title: labels.title,
-    periodLabel: input.periodLabel,
-    captainName: statement.captainName,
-    subtitleParts: subtitle,
+    periodLabel: reportPdfSafeText(input.periodLabel).replace(" · ", " – "),
+    context: [
+      statement.accountName,
+      statement.currency,
+      statement.institutionName,
+      statement.ibanMasked,
+      statement.captainName,
+    ],
     documentRef: filename.replace(/\.pdf$/i, ""),
-    generatedAt: input.generatedAt ?? new Date(),
+    generatedAt,
     locale,
     labels,
-  });
-
-  if (statement.presentation === "ledger") {
-    y = drawBalancePair(doc, y, [
-      {
-        label: labels.opening,
-        value: money(statement.opening),
-        signed: statement.opening,
-      },
-      {
-        label: labels.closing,
-        value: money(statement.closing),
-        signed: statement.closing,
-      },
-    ]);
-  }
-
-  const kpis: ReportPdfKpiItem[] = [
-    { label: labels.inflow, value: money(statement.inflow) },
-    { label: labels.outflow, value: money(statement.outflow) },
-    { label: labels.net, value: signed(statement.net), signed: statement.net },
-  ];
-  y = reportPdfDrawKpiStrip(doc, y, kpis);
-
-  if (
-    statement.presentation === "activity" &&
-    statement.loanPrincipal != null
-  ) {
-    y = drawBalancePair(doc, y, [
-      {
-        label: labels.loanPrincipal,
-        value: money(statement.loanPrincipal),
-        signed: null,
-        hint: labels.loanPrincipalHint,
-      },
-    ]);
-  }
-
-  y = drawNotes(doc, y, statement, labels);
-
-  y = reportPdfDrawSectionTitle(doc, labels.movements, REPORT_PDF_MARGIN, y);
-  if (statement.rows.length === 0) {
-    reportPdfSetSansFont(doc, "normal");
-    doc.setFontSize(9);
-    reportPdfSetRgb(doc, "text", REPORT_PDF_MUTED);
-    doc.text(reportPdfSafeText(labels.empty), REPORT_PDF_MARGIN, y + 2);
-  } else {
-    const ledger = statement.presentation === "ledger";
-    const head = ledger
-      ? [[labels.colDate, labels.colText, labels.colAmount, labels.colBalance]]
-      : [[labels.colDate, labels.colText, labels.colAmount]];
-    const body = statement.rows.map((row) => {
-      const cells = [
-        when(row.date),
-        reportPdfSafeText(row.text),
-        signed(row.signedAmount),
-      ];
-      if (ledger && row.balance != null) cells.push(money(row.balance));
-      return cells;
+  };
+  return composeReportPdf(frame, filename, async (layout) => {
+    const insights = statementInsights(copy.statement, fmt, {
+      ledger,
+      closing: statement.closing,
+      net: statement.net,
+      rows: statement.rows,
     });
-    const amountIndex = 2;
-    const balanceIndex = 3;
-    await reportPdfAutoTable(doc, {
-      startY: y,
-      head,
-      body,
-      columnStyles: ledger
-        ? {
-            0: { cellWidth: 28 },
-            [amountIndex]: { halign: "right", font: "courier", cellWidth: 32 },
-            [balanceIndex]: { halign: "right", font: "courier", cellWidth: 36 },
-          }
-        : {
-            0: { cellWidth: 28 },
-            [amountIndex]: { halign: "right", font: "courier", cellWidth: 36 },
+    drawVerdict(layout, insights.verdict);
+    if (ledger) {
+      drawHeroPair(layout, [
+        { label: labels.opening, value: fmt.money(statement.opening, true) },
+        {
+          label: labels.closing,
+          value: fmt.money(statement.closing, true),
+          delta: {
+            text: fmt.signed(statement.net, true),
+            tone: pdfToneOf(statement.net),
           },
-    });
-  }
-
-  reportPdfDrawFooters(doc, labels);
-  return reportPdfBlobFromDoc(doc, filename);
-}
-
-function drawBalancePair(
-  doc: JsPdfDoc,
-  y: number,
-  cards: Array<{
-    label: string;
-    value: string;
-    signed: number | null;
-    hint?: string;
-  }>,
-): number {
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const contentWidth = pageWidth - REPORT_PDF_MARGIN * 2;
-  const gap = cards.length > 1 ? 3 : 0;
-  const colW = (contentWidth - gap * (cards.length - 1)) / cards.length;
-  const height = cards.some((card) => card.hint) ? 24 : 22;
-  cards.forEach((card, index) => {
-    const x = REPORT_PDF_MARGIN + index * (colW + gap);
-    reportPdfSetRgb(doc, "fill", REPORT_PDF_PAPER);
-    doc.roundedRect(x, y, colW, height, 1.2, 1.2, "F");
-    reportPdfSetRgb(doc, "fill", REPORT_PDF_BRASS);
-    doc.rect(x, y, 1.1, height, "F");
-    reportPdfSetSansFont(doc, "normal");
-    doc.setFontSize(8);
-    reportPdfSetRgb(doc, "text", REPORT_PDF_MUTED);
-    doc.text(card.label.toUpperCase(), x + 5, y + 7, { maxWidth: colW - 8 });
-    const tone =
-      card.signed != null && card.signed < 0
-        ? REPORT_PDF_NEGATIVE
-        : REPORT_PDF_INK;
-    reportPdfSetRgb(doc, "text", tone);
-    reportPdfSetMoneyFont(doc, "bold");
-    doc.setFontSize(cards.length === 1 ? 14 : 12);
-    doc.text(card.value, x + 5, y + 15, { maxWidth: colW - 8 });
-    if (card.hint) {
-      reportPdfSetSansFont(doc, "normal");
-      doc.setFontSize(7);
-      reportPdfSetRgb(doc, "text", REPORT_PDF_MUTED);
-      doc.text(card.hint, x + 5, y + 20, { maxWidth: colW - 8 });
+        },
+      ]);
+    } else if (statement.loanPrincipal != null) {
+      drawHero(layout, {
+        label: labels.loanPrincipal,
+        value: fmt.money(statement.loanPrincipal, true),
+        note: labels.loanPrincipalHint,
+      });
     }
-  });
-  return y + height + 6;
-}
+    drawKpiStrip(layout, [
+      { label: labels.inflow, value: fmt.money(statement.inflow, true) },
+      { label: labels.outflow, value: fmt.money(statement.outflow, true) },
+      {
+        label: labels.net,
+        value: fmt.signed(statement.net, true),
+        tone: pdfToneOf(statement.net),
+      },
+      { label: labels.movements, value: String(statement.rows.length) },
+    ]);
+    drawHighlights(layout, copy.common.highlights, insights.takeaways);
 
-function drawNotes(
-  doc: JsPdfDoc,
-  y: number,
-  statement: AccountStatementDocument,
-  labels: AccountStatementPdfLabels,
-): number {
-  const notes = [
-    statement.snapshotDiffers ? labels.snapshotNote : "",
-    statement.importedClosingDiffers ? labels.importedNote : "",
-  ].filter((note) => note.trim().length > 0);
-  if (notes.length === 0) return y;
-  const width = doc.internal.pageSize.getWidth() - REPORT_PDF_MARGIN * 2;
-  reportPdfSetSansFont(doc, "normal");
-  doc.setFontSize(8);
-  reportPdfSetRgb(doc, "text", REPORT_PDF_MUTED);
-  let cursor = y;
-  for (const note of notes) {
-    const lines = doc.splitTextToSize(
-      reportPdfSafeText(note),
-      width,
-    ) as string[];
-    doc.text(lines, REPORT_PDF_MARGIN, cursor);
-    cursor += lines.length * 3.6;
-  }
-  return cursor + 2;
+    const points = ledger ? statementBalancePoints(statement) : [];
+    if (points.length > 3) {
+      drawChartBlock(layout, copy.statement.balanceTitle, 46, (area) =>
+        drawTrendChart(layout.doc, area, {
+          points,
+          step: true,
+          axisFormat: fmt.axis,
+          axisLabels: [
+            { at: 0, text: fmt.day(statement.periodStart) },
+            { at: 1, text: fmt.day(statement.periodEnd) },
+          ],
+          endLabel: fmt.money(statement.closing, true),
+        }),
+      );
+    }
+    if (statement.inflow > 0 || statement.outflow > 0) {
+      const flows = [
+        {
+          label: labels.inflow,
+          value: statement.inflow,
+          valueLabel: fmt.money(statement.inflow, true),
+          fill: PDF_FILL_GAIN,
+        },
+        {
+          label: labels.outflow,
+          value: statement.outflow,
+          valueLabel: fmt.money(statement.outflow, true),
+          fill: PDF_FILL_LOSS,
+        },
+      ];
+      drawChartBlock(
+        layout,
+        copy.statement.flowTitle,
+        flows.length * PDF_BAR_ROW,
+        (area) => drawRankBars(layout.doc, area, flows, PDF_FILL_GAIN),
+      );
+    }
+
+    const differences = [
+      statement.snapshotDiffers ? labels.snapshotNote : "",
+      statement.importedClosingDiffers ? labels.importedNote : "",
+    ].filter((note) => note.trim());
+    const sums = ledger
+      ? fillPdfCopy(copy.statement.match, {
+          opening: fmt.money(statement.opening, true),
+          net: fmt.signed(statement.net, true),
+          closing: fmt.money(statement.closing, true),
+        })
+      : "";
+    drawCallout(
+      layout,
+      differences.length > 0
+        ? copy.statement.checkTitle
+        : copy.statement.matchTitle,
+      [sums, ...differences],
+    );
+
+    if (statement.rows.length === 0) {
+      drawNote(layout, labels.empty);
+      return;
+    }
+    const formatLocale = formatLocaleForUiLocale(locale);
+    const rows: PdfTableCell[][] = statement.rows.map((row) => [
+      reportPdfSafeText(formatDate(row.date, formatLocale)),
+      reportPdfSafeText(row.text),
+      {
+        text: fmt.signed(row.signedAmount, true),
+        tone: row.signedAmount > 0 ? "gain" : "none",
+      },
+      ...(ledger
+        ? [
+            row.balance == null
+              ? REPORT_PDF_MISSING
+              : fmt.money(row.balance, true),
+          ]
+        : []),
+    ]);
+    await drawTable(layout, {
+      title: labels.movements,
+      columns: [
+        { title: labels.colDate, kind: "text", narrow: true },
+        { title: labels.colText, kind: "text" },
+        { title: labels.colAmount, kind: "number" },
+        ...(ledger
+          ? [{ title: labels.colBalance, kind: "number" as const }]
+          : []),
+      ],
+      rows,
+      totals: [
+        copy.common.total,
+        `${labels.inflow} ${fmt.money(statement.inflow, true)} · ${labels.outflow} ${fmt.money(statement.outflow, true)}`,
+        {
+          text: fmt.signed(statement.net, true),
+          tone: pdfToneOf(statement.net),
+        },
+        ...(ledger ? [fmt.money(statement.closing, true)] : []),
+      ],
+    });
+  });
 }

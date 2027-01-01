@@ -17,7 +17,7 @@ describe("buildGermanFamilyBudgetSeed", () => {
 
   it("covers Jan 2025 – Dec 2026 with all categories", () => {
     const years = BUDGET_SEED_END_YEAR - BUDGET_SEED_START_YEAR + 1;
-    const expenseMonthlyLines = 11;
+    const expenseMonthlyLines = 12;
     const expenseYearlyFixed = 2;
     const expenseOneTimeMonths = 12;
     const incomeMonthly = 2;

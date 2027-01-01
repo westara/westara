@@ -190,7 +190,47 @@ describe("buildCategoryPickerModel", () => {
       recentLabel: "Recent",
       createLabel: "Kategorie anlegen",
     });
-    expect(model.rows.map((row) => row.key)).toEqual(["recent:Utilities"]);
+    expect(model.rows.map((row) => row.key)).toEqual(["match:Utilities"]);
+  });
+
+  it("lists the best match first: re finds Restaurants, not Childcare", () => {
+    const named = (value: string, group: string) =>
+      candidate(value, value, group, group);
+    const catalog = [
+      named("Rent", "fixed"),
+      named("Childcare & School", "fixed"),
+      named("Entertainment & Sport", "variable"),
+      named("Subscriptions", "variable"),
+      named("Traveling", "variable"),
+      named("Restaurants", "variable"),
+      named("Home & Repairs", "one_time"),
+    ];
+    const search = (query: string) =>
+      buildCategoryPickerModel({
+        options: catalog,
+        trailing: [],
+        query,
+        recentValues: ["Subscriptions", "Traveling"],
+        suggestionValue: "Restaurants",
+        recentLabel: "Recent",
+        createLabel: "Create",
+      }).rows.map((row) => row.value);
+    // "reise" is a hidden search word for Traveling, so it comes last.
+    expect(search("re")).toEqual([
+      "Rent",
+      "Restaurants",
+      "Home & Repairs",
+      "Traveling",
+    ]);
+    expect(search("res")).toEqual(["Restaurants"]);
+    expect(search("stream")).toEqual(["Subscriptions"]);
+    expect(search("&")).toEqual([
+      "Childcare & School",
+      "Entertainment & Sport",
+      "Home & Repairs",
+    ]);
+    expect(search("(")).toEqual([]);
+    expect(search("re-")).toEqual([]);
   });
 });
 

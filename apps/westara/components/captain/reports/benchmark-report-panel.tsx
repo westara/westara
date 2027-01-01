@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 
+import { CaptainInfoTip } from "@/components/captain/captain-info-tip";
 import { KpiCard } from "@/components/captain/kpi-card";
 import { pnlClass } from "@/components/captain/reports/closed-positions-table-cells";
 import {
@@ -17,7 +18,6 @@ import {
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { formatDate } from "@/lib/captain/core/formatters";
 import {
-  BENCHMARK_INDEX_BEHIND_DAYS,
   BENCHMARK_INDEXES,
   BENCHMARK_SCOPES,
   BENCHMARK_WINDOWS,
@@ -27,7 +27,7 @@ import {
   type BenchmarkScope,
   type BenchmarkSummary,
   type BenchmarkWindow,
-  benchmarkIndexDaysBehind,
+  benchmarkIndexBehindSince,
   compareWithIndex,
 } from "@/lib/captain/reports/benchmark-shared";
 import {
@@ -35,6 +35,7 @@ import {
   REPORTS_EMPTY_CALM_CLASS,
   REPORTS_KPI_CARD_CLASS,
 } from "@/lib/captain/reports/reports-ui-shared";
+import { cn } from "@/lib/utils";
 
 /** Below half a cent the two sides are level. */
 const LEVEL_EPSILON = 0.005;
@@ -63,7 +64,6 @@ export function BenchmarkReportPanel({ data }: { data: BenchmarkReportData }) {
   const copy = useBenchmarkReportCopy();
   return (
     <div className="space-y-6" data-testid="benchmark-report">
-      <p className={`${META_CLASS} max-w-prose`}>{copy.intro}</p>
       {data.kind === "currency" ? (
         <p
           role="status"
@@ -176,6 +176,11 @@ function BenchmarkComparisonView({
           <BenchmarkNotes
             summary={comparison.summary}
             index={index}
+            behindSince={benchmarkIndexBehindSince({
+              summary: comparison.summary,
+              lastBarDate: data.bars[index.id].at(-1)?.date ?? null,
+              today: data.today,
+            })}
             copy={copy}
           />
         </div>
@@ -214,7 +219,7 @@ function BenchmarkControls({
 
   return (
     <div
-      className="grid gap-2 sm:grid-cols-[3fr_2fr_2fr]"
+      className="grid gap-2 sm:grid-cols-[3fr_2fr]"
       data-testid="benchmark-controls"
     >
       <SegmentedControl
@@ -224,17 +229,27 @@ function BenchmarkControls({
         aria-label={copy.controls.indexAria}
       />
       <SegmentedControl
-        options={scopeOptions}
-        value={scope}
-        onChange={onScope}
-        aria-label={copy.controls.scopeAria}
-      />
-      <SegmentedControl
         options={windowOptions}
         value={period}
         onChange={onPeriod}
         aria-label={copy.controls.windowAria}
       />
+      {/* A row of its own: "Wealth without physical assets" needs the width. */}
+      <div className="flex items-center gap-1 sm:col-span-2">
+        <SegmentedControl
+          options={scopeOptions}
+          value={scope}
+          onChange={onScope}
+          aria-label={copy.controls.scopeAria}
+          className="min-w-0 flex-1"
+        />
+        <CaptainInfoTip
+          text={copy.scopeWealthHint}
+          ariaLabel={copy.scope("wealth")}
+          // Explains the wealth choice only; keeps its place so nothing moves.
+          className={cn("shrink-0", scope !== "wealth" && "invisible")}
+        />
+      </div>
     </div>
   );
 }
@@ -290,10 +305,13 @@ function BenchmarkKpis({
 function BenchmarkNotes({
   summary,
   index,
+  behindSince,
   copy,
 }: {
   summary: BenchmarkSummary;
   index: BenchmarkIndex;
+  /** Date the ETF closes stop at when they are behind. */
+  behindSince: string | null;
   copy: BenchmarkReportCopy;
 }) {
   const { money, formatLocale } = useFormatBaseMoney();
@@ -306,17 +324,24 @@ function BenchmarkNotes({
           formatDate(summary.indexTo, formatLocale),
         )}
       </p>
-      {benchmarkIndexDaysBehind(summary) >= BENCHMARK_INDEX_BEHIND_DAYS ? (
+      {behindSince ? (
         <p className={META_CLASS} data-testid="benchmark-index-behind">
-          {copy.notes.indexBehind(formatDate(summary.indexTo, formatLocale))}
+          {copy.notes.indexBehind(formatDate(behindSince, formatLocale))}
         </p>
       ) : null}
-      <p className={META_CLASS}>
-        {copy.flows(
-          money(summary.moneyIn, false),
-          money(summary.moneyOut, false),
-        )}
-      </p>
+      <div className="flex items-center gap-1">
+        <p className={META_CLASS}>
+          {copy.flows(
+            money(summary.moneyIn, false),
+            money(summary.moneyOut, false),
+          )}
+        </p>
+        <CaptainInfoTip
+          text={copy.flowsHint}
+          ariaLabel={copy.flowsHintAria}
+          className="shrink-0"
+        />
+      </div>
       {summary.shortfall >= LEVEL_EPSILON ? (
         <p className={META_CLASS} data-testid="benchmark-shortfall">
           {copy.notes.shortfall(money(summary.shortfall, false))}

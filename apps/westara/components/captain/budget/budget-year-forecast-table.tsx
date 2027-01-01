@@ -1,8 +1,10 @@
 "use client";
 
-import { Sigma } from "lucide-react";
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { Maximize2, Sigma, X } from "lucide-react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
+import { useBudgetDraftBasisLabel } from "@/components/captain/budget/budget-draft-basis-note";
 import { BudgetSectionHelp } from "@/components/captain/budget/budget-field-help";
 import {
   BudgetForecastMonthHeader,
@@ -28,6 +30,7 @@ import {
 } from "@/components/captain/budget/budget-year-forecast-subtotals";
 import { Button } from "@/components/ui/button";
 import { FormattedAmount } from "@/components/ui/formatted-amount";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
   Table,
   TableBody,
@@ -79,7 +82,8 @@ export type BudgetYearForecastTableProps = {
     month: number,
   ) => void;
   onToggleView?: (view: BudgetForecastView) => void;
-  loggedMonthsInYear?: number;
+  /** Booked months among the last twelve. */
+  draftBasisMonths?: number;
   showBuildPlanHint?: boolean;
   onOpenBuildPlan?: () => void;
   onRemoveLine?: (
@@ -102,7 +106,7 @@ export function BudgetYearForecastTable({
   activeCell,
   onSelectCell,
   onToggleView,
-  loggedMonthsInYear = 0,
+  draftBasisMonths = 0,
   showBuildPlanHint = false,
   onOpenBuildPlan,
   onRemoveLine,
@@ -110,6 +114,7 @@ export function BudgetYearForecastTable({
   personNames,
   showPersonLabels,
 }: BudgetYearForecastTableProps) {
+  const basisLabel = useBudgetDraftBasisLabel();
   const budgetCopy = useBudgetCopy();
   const { signed } = useFormatBaseMoney();
   const gridCopy = budgetCopy.forecastGrid;
@@ -140,19 +145,35 @@ export function BudgetYearForecastTable({
     writeBudgetShowSubtotals(!showSubtotals);
   }, [showSubtotals]);
 
-  const trailingLabel = budgetCopy.forecastTrailingColumnLabel(
-    view,
-    visibleMonths.length,
-  );
-  const trailingAria = budgetCopy.forecastTrailingColumnAria(
-    view,
-    visibleMonths.length,
-  );
-  const trailingNet =
-    view === "year"
-      ? forecast.netAnnual
-      : sumMonthTotalsForMonths(forecast.netMonthTotals, visibleMonths);
-  const flowBandColSpan = visibleMonths.length + 1 + (showSubtotals ? 1 : 0);
+  type FullscreenRange = "all" | "q1" | "q2" | "q3" | "q4";
+  const [fullscreen, setFullscreen] = useState(false);
+  const [fsRange, setFsRange] = useState<FullscreenRange>("all");
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !activeCell) setFullscreen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [fullscreen, activeCell]);
+
+  const fullscreenMonths =
+    fsRange === "q1"
+      ? [1, 2, 3]
+      : fsRange === "q2"
+        ? [4, 5, 6]
+        : fsRange === "q3"
+          ? [7, 8, 9]
+          : fsRange === "q4"
+            ? [10, 11, 12]
+            : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
   const hasIncomeLines =
     forecast.income.fixed.length +
       forecast.income.variable.length +
@@ -201,39 +222,298 @@ export function BudgetYearForecastTable({
     hideSlicedMonth();
   }, [showNowBand, highlightMonth, view]);
 
+  const subtotalsPill = (
+    <button
+      type="button"
+      onClick={handleToggleSubtotals}
+      className={cn(
+        "captain-focus-ring captain-touch inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+        showSubtotals
+          ? "border-[var(--captain-gold)]/45 bg-[var(--captain-gold)]/12 text-foreground"
+          : "border-border/70 bg-transparent text-muted-foreground hover:border-border hover:text-foreground",
+      )}
+      aria-label={
+        showSubtotals
+          ? gridCopy.subtotalsToggle.hideAria
+          : gridCopy.subtotalsToggle.showAria
+      }
+      aria-pressed={showSubtotals}
+      title={
+        showSubtotals
+          ? gridCopy.subtotalsToggle.hideTitle
+          : gridCopy.subtotalsToggle.showTitle
+      }
+    >
+      <Sigma
+        className={cn(
+          "size-3.5",
+          showSubtotals ? "text-[var(--captain-gold)]" : "opacity-65",
+        )}
+        aria-hidden
+      />
+      <span>{gridCopy.subtotalsToggle.label}</span>
+    </button>
+  );
+
+  const renderDesktopTable = (
+    months: number[],
+    tableView: BudgetForecastView,
+    fullCanvas: boolean,
+  ) => {
+    const focusMode = tableView === "focus";
+    const tLabel = budgetCopy.forecastTrailingColumnLabel(
+      tableView,
+      months.length,
+    );
+    const tAria = budgetCopy.forecastTrailingColumnAria(
+      tableView,
+      months.length,
+    );
+    const tNet =
+      tableView === "year" && months.length === 12
+        ? forecast.netAnnual
+        : sumMonthTotalsForMonths(forecast.netMonthTotals, months);
+    const colSpan = months.length + 1 + (showSubtotals ? 1 : 0);
+
+    return (
+      <TooltipProvider delay={200}>
+        <div
+          className={cn(
+            BUDGET_TABLE_SHELL_CLASS,
+            !fullCanvas && "captain-desktop-only captain-scroll-hint",
+            !fullCanvas && focusMode && "max-w-3xl",
+            fullCanvas && "min-h-0 flex-1 overflow-auto",
+          )}
+        >
+          <Table>
+            <TableHeader
+              className={cn(fullCanvas && "sticky top-0 z-[3] bg-background")}
+            >
+              <TableRow className="hover:bg-transparent border-b border-border/20">
+                <TableHead
+                  className={cn(
+                    "captain-type-label sticky left-0 z-[4] bg-background py-1 font-medium text-muted-foreground shadow-[8px_0_0_var(--background)]",
+                    focusMode
+                      ? "min-w-[12rem]"
+                      : "min-w-[10.5rem] max-w-[12rem]",
+                  )}
+                >
+                  {gridCopy.category}
+                </TableHead>
+                {months.map((month) => (
+                  <TableHead
+                    key={month}
+                    data-forecast-month={month}
+                    className={cn(
+                      forecastMonthHeadClassName(
+                        month,
+                        highlightMonth,
+                        showNowBand,
+                        focusMode,
+                      ),
+                      fullCanvas && "bg-background",
+                    )}
+                  >
+                    <BudgetForecastMonthHeader
+                      month={month}
+                      highlightMonth={highlightMonth}
+                      showNowBand={showNowBand}
+                      nowLabel={gridCopy.now}
+                    />
+                  </TableHead>
+                ))}
+                {showSubtotals ? (
+                  <TableHead
+                    className={BUDGET_FORECAST_TRAILING_HEADER_CLASS}
+                    aria-label={tAria}
+                    title={tAria}
+                  >
+                    <span className="inline-flex items-center justify-end gap-1">
+                      <Sigma
+                        className="size-3 shrink-0 text-[var(--captain-gold)]"
+                        aria-hidden
+                      />
+                      <span>{tLabel}</span>
+                    </span>
+                  </TableHead>
+                ) : null}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {hasIncomeLines ? (
+                <ForecastFlowBand
+                  label={gridCopy.sections.income}
+                  colSpan={colSpan}
+                  flow="income"
+                />
+              ) : null}
+              {renderIncomeBlock(
+                forecast.income,
+                forecast.year,
+                tableView,
+                months,
+                highlightMonth,
+                showNowBand,
+                gridCopy.sections,
+                budgetCopy.forecastSectionHelp,
+                gridCopy.subtotal,
+                gridCopy.trailing.total,
+                activeCell,
+                onSelectCell,
+                onRemoveLine,
+                onReclassifyLine,
+                showSubtotals,
+                personNames,
+                showPersonLabels,
+              )}
+              {hasExpenseLines ? (
+                <ForecastFlowBand
+                  label={gridCopy.sections.expenses}
+                  colSpan={colSpan}
+                  flow="expense"
+                  leadIn={hasIncomeLines}
+                />
+              ) : null}
+              {renderExpenseBlock(
+                forecast.expense,
+                forecast.year,
+                tableView,
+                months,
+                highlightMonth,
+                showNowBand,
+                gridCopy.sections,
+                budgetCopy.forecastSectionHelp,
+                gridCopy.subtotal,
+                gridCopy.trailing.total,
+                activeCell,
+                onSelectCell,
+                onRemoveLine,
+                onReclassifyLine,
+                showSubtotals,
+                personNames,
+                showPersonLabels,
+              )}
+              <TableRow className="hover:bg-transparent border-t-2 border-border/40">
+                <TableCell
+                  className={cn(
+                    "sticky left-0 bg-background py-1.5 font-medium text-foreground shadow-[8px_0_0_var(--background)]",
+                    fullCanvas
+                      ? "bottom-0 z-[4] border-t-2 border-border/40"
+                      : "z-[1]",
+                  )}
+                >
+                  <BudgetSectionHelp
+                    title={gridCopy.netSurplus}
+                    help={gridCopy.netSurplusHelp}
+                  />
+                </TableCell>
+                {months.map((month) => {
+                  const income = forecast.income.monthTotals[month] ?? 0;
+                  const expense = forecast.expense.monthTotals[month] ?? 0;
+                  const net = forecast.netMonthTotals[month] ?? 0;
+                  const tooltip = buildNetSurplusTooltip({
+                    year: forecast.year,
+                    month,
+                    income,
+                    expense,
+                    net,
+                    copy: budgetCopy.forecastCell,
+                  });
+                  const isNow = showNowBand && highlightMonth === month;
+                  const quietMonth =
+                    showNowBand && highlightMonth != null && !isNow;
+                  return (
+                    <TableCell
+                      key={month}
+                      className={cn(
+                        monthBodyClassName(
+                          month,
+                          highlightMonth,
+                          showNowBand,
+                          focusMode,
+                        ),
+                        fullCanvas &&
+                          "sticky bottom-0 z-[3] border-t-2 border-border/40 bg-background",
+                      )}
+                    >
+                      <Tooltip>
+                        <TooltipTrigger
+                          type="button"
+                          className={cn(
+                            "flex min-h-8 w-full items-center justify-end rounded-sm font-mono text-sm font-semibold tabular-nums tracking-tight",
+                            BUDGET_FORECAST_MONEY_PAD_CLASS,
+                            quietMonth
+                              ? "font-normal text-muted-foreground/70"
+                              : netSurplusAmountClass(net),
+                            "cursor-help hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/35",
+                          )}
+                          aria-label={budgetCopy.forecastTooltip.netAria(
+                            tooltip.period,
+                            signed(net),
+                          )}
+                        >
+                          <span className="block w-full text-right">
+                            {net !== 0 ? (
+                              <FormattedAmount text={signed(net)} />
+                            ) : (
+                              "—"
+                            )}
+                          </span>
+                        </TooltipTrigger>
+                        <ForecastNetTooltipPanel model={tooltip} />
+                      </Tooltip>
+                    </TableCell>
+                  );
+                })}
+                {showSubtotals ? (
+                  <TableCell
+                    className={cn(
+                      BUDGET_FORECAST_TRAILING_CELL_CLASS,
+                      fullCanvas &&
+                        "sticky bottom-0 z-[3] border-t-2 border-border/40",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        BUDGET_FORECAST_TRAILING_AMOUNT_CLASS,
+                        BUDGET_FORECAST_MONEY_PAD_CLASS,
+                        netSurplusAmountClass(tNet),
+                      )}
+                    >
+                      <FormattedAmount text={signed(tNet)} />
+                    </span>
+                  </TableCell>
+                ) : null}
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
+      </TooltipProvider>
+    );
+  };
+
   return (
     <section id="budget-year-forecast" className={BUDGET_PANEL_CLASS}>
-      <div className="mb-4 flex items-start justify-between gap-3">
+      <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
         <p className="bridge-section-label min-w-0 text-pretty">{panelTitle}</p>
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
           {hasLines && onToggleView ? (
             <BudgetForecastViewFlip view={view} onToggle={onToggleView} />
           ) : null}
+          {hasLines ? subtotalsPill : null}
           {hasLines ? (
             <button
               type="button"
-              onClick={handleToggleSubtotals}
-              className={cn(
-                "captain-focus-ring captain-touch inline-flex min-h-11 shrink-0 items-center gap-1 rounded-sm px-1 captain-type-meta font-medium transition-colors md:min-h-0 md:py-0.5",
-                "text-muted-foreground/80 hover:text-foreground hover:underline hover:decoration-muted-foreground/35 hover:underline-offset-2",
-                showSubtotals && "text-foreground",
-              )}
-              aria-label={
-                showSubtotals
-                  ? gridCopy.subtotalsToggle.hideAria
-                  : gridCopy.subtotalsToggle.showAria
-              }
-              aria-pressed={showSubtotals}
-              title={
-                showSubtotals
-                  ? gridCopy.subtotalsToggle.hideTitle
-                  : gridCopy.subtotalsToggle.showTitle
-              }
+              onClick={() => {
+                setFsRange("all");
+                setFullscreen(true);
+              }}
+              className="captain-focus-ring hidden h-8 shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-transparent px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:bg-muted/30 hover:text-foreground md:inline-flex"
+              aria-label={gridCopy.fullscreen.open}
+              title={gridCopy.fullscreen.open}
             >
-              <Sigma
-                className={cn("size-3.5", !showSubtotals && "opacity-55")}
-                aria-hidden
-              />
+              <Maximize2 className="size-3.5" aria-hidden />
+              <span>{gridCopy.fullscreen.open}</span>
             </button>
           ) : null}
         </div>
@@ -243,9 +523,14 @@ export function BudgetYearForecastTable({
         <div className="space-y-3 py-8 text-center">
           <p className="text-sm text-muted-foreground">
             {showBuildPlanHint
-              ? gridCopy.emptyBuildPlan(loggedMonthsInYear, forecast.year)
+              ? gridCopy.emptyBuildPlan(forecast.year)
               : gridCopy.emptyNoLines(forecast.year)}
           </p>
+          {showBuildPlanHint ? (
+            <p className="captain-type-meta text-muted-foreground">
+              {basisLabel(draftBasisMonths)}
+            </p>
+          ) : null}
           {showBuildPlanHint && onOpenBuildPlan ? (
             <Button
               variant="gold"
@@ -269,190 +554,80 @@ export function BudgetYearForecastTable({
             activeCell={activeCell}
             onSelectCell={onSelectCell}
             onRemoveLine={onRemoveLine}
+            onReclassifyLine={onReclassifyLine}
             personNames={personNames}
             showPersonLabels={showPersonLabels}
             showPeriodTotal={showSubtotals}
           />
 
-          <TooltipProvider delay={200}>
-            <div
-              className={cn(
-                BUDGET_TABLE_SHELL_CLASS,
-                "captain-desktop-only captain-scroll-hint",
-                isFocusView && "max-w-3xl",
-              )}
-            >
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent border-b border-border/20">
-                    <TableHead className="captain-type-label sticky left-0 z-[2] min-w-[12rem] bg-background py-1 font-medium text-muted-foreground shadow-[8px_0_0_var(--background)]">
-                      {gridCopy.category}
-                    </TableHead>
-                    {visibleMonths.map((month) => (
-                      <TableHead
-                        key={month}
-                        data-forecast-month={month}
-                        className={forecastMonthHeadClassName(
-                          month,
-                          highlightMonth,
-                          showNowBand,
-                          isFocusView,
-                        )}
-                      >
-                        <BudgetForecastMonthHeader
-                          month={month}
-                          highlightMonth={highlightMonth}
-                          showNowBand={showNowBand}
-                          nowLabel={gridCopy.now}
+          {renderDesktopTable(visibleMonths, view, false)}
+
+          {fullscreen && typeof document !== "undefined"
+            ? createPortal(
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={gridCopy.yearForecast(forecast.year)}
+                  className="fixed inset-0 z-40 hidden bg-black/55 p-3 backdrop-blur-xs md:flex"
+                  onClick={(event) => {
+                    if (event.target === event.currentTarget) {
+                      setFullscreen(false);
+                    }
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && !activeCell) {
+                      setFullscreen(false);
+                    }
+                  }}
+                >
+                  <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border/70 bg-background shadow-2xl">
+                    <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border/40 bg-card/80 px-5 py-3.5">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <h2 className="font-[family-name:var(--font-captain-display)] text-lg font-semibold tracking-tight text-foreground">
+                          {gridCopy.yearForecast(forecast.year)}
+                        </h2>
+                        <SegmentedControl<FullscreenRange>
+                          size="compact"
+                          aria-label={gridCopy.viewFlip.ariaGroup}
+                          className="w-auto shrink-0 captain-segmented--calm"
+                          value={fsRange}
+                          options={[
+                            {
+                              value: "all",
+                              label: gridCopy.fullscreen.allMonths,
+                            },
+                            { value: "q1", label: "Q1" },
+                            { value: "q2", label: "Q2" },
+                            { value: "q3", label: "Q3" },
+                            { value: "q4", label: "Q4" },
+                          ]}
+                          onChange={setFsRange}
                         />
-                      </TableHead>
-                    ))}
-                    {showSubtotals ? (
-                      <TableHead
-                        className={BUDGET_FORECAST_TRAILING_HEADER_CLASS}
-                        aria-label={trailingAria}
-                        title={trailingAria}
-                      >
-                        {trailingLabel}
-                      </TableHead>
-                    ) : null}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {hasIncomeLines ? (
-                    <ForecastFlowBand
-                      label={gridCopy.sections.income}
-                      colSpan={flowBandColSpan}
-                      flow="income"
-                    />
-                  ) : null}
-                  {renderIncomeBlock(
-                    forecast.income,
-                    forecast.year,
-                    view,
-                    visibleMonths,
-                    highlightMonth,
-                    showNowBand,
-                    gridCopy.sections,
-                    budgetCopy.forecastSectionHelp,
-                    gridCopy.subtotal,
-                    gridCopy.trailing.total,
-                    activeCell,
-                    onSelectCell,
-                    onRemoveLine,
-                    onReclassifyLine,
-                    showSubtotals,
-                    personNames,
-                    showPersonLabels,
-                  )}
-                  {hasExpenseLines ? (
-                    <ForecastFlowBand
-                      label={gridCopy.sections.expenses}
-                      colSpan={flowBandColSpan}
-                      flow="expense"
-                      leadIn={hasIncomeLines}
-                    />
-                  ) : null}
-                  {renderExpenseBlock(
-                    forecast.expense,
-                    forecast.year,
-                    view,
-                    visibleMonths,
-                    highlightMonth,
-                    showNowBand,
-                    gridCopy.sections,
-                    budgetCopy.forecastSectionHelp,
-                    gridCopy.subtotal,
-                    gridCopy.trailing.total,
-                    activeCell,
-                    onSelectCell,
-                    onRemoveLine,
-                    onReclassifyLine,
-                    showSubtotals,
-                    personNames,
-                    showPersonLabels,
-                  )}
-                  <TableRow className="hover:bg-transparent border-t-2 border-border/40">
-                    <TableCell className="sticky left-0 z-[1] bg-background py-1.5 font-medium text-foreground shadow-[8px_0_0_var(--background)]">
-                      <BudgetSectionHelp
-                        title={gridCopy.netSurplus}
-                        help={gridCopy.netSurplusHelp}
-                      />
-                    </TableCell>
-                    {visibleMonths.map((month) => {
-                      const income = forecast.income.monthTotals[month] ?? 0;
-                      const expense = forecast.expense.monthTotals[month] ?? 0;
-                      const net = forecast.netMonthTotals[month] ?? 0;
-                      const tooltip = buildNetSurplusTooltip({
-                        year: forecast.year,
-                        month,
-                        income,
-                        expense,
-                        net,
-                        copy: budgetCopy.forecastCell,
-                      });
-                      const isNow = showNowBand && highlightMonth === month;
-                      const quietMonth =
-                        showNowBand && highlightMonth != null && !isNow;
-                      return (
-                        <TableCell
-                          key={month}
-                          className={monthBodyClassName(
-                            month,
-                            highlightMonth,
-                            showNowBand,
-                            isFocusView,
-                          )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {subtotalsPill}
+                        <button
+                          type="button"
+                          onClick={() => setFullscreen(false)}
+                          className="captain-focus-ring inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-transparent px-3 text-xs font-medium text-foreground transition-colors hover:border-border hover:bg-muted/40"
                         >
-                          <Tooltip>
-                            <TooltipTrigger
-                              type="button"
-                              className={cn(
-                                "flex min-h-8 w-full items-center justify-end rounded-sm font-mono text-sm font-semibold tabular-nums tracking-tight",
-                                BUDGET_FORECAST_MONEY_PAD_CLASS,
-                                quietMonth
-                                  ? "font-normal text-muted-foreground/70"
-                                  : netSurplusAmountClass(net),
-                                "cursor-help hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/35",
-                              )}
-                              aria-label={budgetCopy.forecastTooltip.netAria(
-                                tooltip.period,
-                                signed(net),
-                              )}
-                            >
-                              <span className="block w-full text-right">
-                                {net !== 0 ? (
-                                  <FormattedAmount text={signed(net)} />
-                                ) : (
-                                  "—"
-                                )}
-                              </span>
-                            </TooltipTrigger>
-                            <ForecastNetTooltipPanel model={tooltip} />
-                          </Tooltip>
-                        </TableCell>
-                      );
-                    })}
-                    {showSubtotals ? (
-                      <TableCell
-                        className={BUDGET_FORECAST_TRAILING_CELL_CLASS}
-                      >
-                        <span
-                          className={cn(
-                            BUDGET_FORECAST_TRAILING_AMOUNT_CLASS,
-                            BUDGET_FORECAST_MONEY_PAD_CLASS,
-                            netSurplusAmountClass(trailingNet),
-                          )}
-                        >
-                          <FormattedAmount text={signed(trailingNet)} />
-                        </span>
-                      </TableCell>
-                    ) : null}
-                  </TableRow>
-                </TableBody>
-              </Table>
-            </div>
-          </TooltipProvider>
+                          <X className="size-3.5" aria-hidden />
+                          <span>{gridCopy.fullscreen.close}</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex min-h-0 flex-1 flex-col p-5">
+                      {renderDesktopTable(
+                        fullscreenMonths,
+                        fsRange === "all" ? "year" : "focus",
+                        true,
+                      )}
+                    </div>
+                  </div>
+                </div>,
+                document.body,
+              )
+            : null}
         </>
       )}
     </section>

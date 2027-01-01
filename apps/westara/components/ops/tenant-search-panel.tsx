@@ -47,6 +47,7 @@ import { formatOpsWhen } from "@/lib/ops/ops-time-shared";
 import type { OpsArchivedTenantSummary } from "@/lib/ops/tenant-billing-archive-shared";
 import {
   buildOpsTenantDetailPath,
+  isOpsTenantPaidBrowseRow,
   type OpsOrphanOwnerSummary,
   type OpsTenantSummary,
 } from "@/lib/ops/tenant-search-shared";
@@ -143,9 +144,7 @@ export function OpsTenantSearchPanel({
   const households = useMemo(() => {
     if (!isBrowsing || browseFilter === "all") return allHouseholds;
     if (browseFilter === "paid") {
-      return allHouseholds.filter(
-        (row) => row.planId !== "free" && row.planId !== "self_hosted",
-      );
+      return allHouseholds.filter(isOpsTenantPaidBrowseRow);
     }
     if (browseFilter === "onboarding_open") {
       return allHouseholds.filter((row) => !row.onboardingCompleted);

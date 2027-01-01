@@ -40,14 +40,9 @@ test.describe("@sovereign family wealth progressive onboarding", () => {
       await expect(
         page.getByText("Add a depot", { exact: true }).first(),
       ).toBeVisible();
-      const compactActivity = page.getByRole("button", {
-        name: "Bring in bookings",
-      });
-      if ((await compactActivity.count()) > 0) {
-        await compactActivity.click();
-      }
+      // Vermögen asks for the first balance itself; the others come after it.
       await expect(
-        page.getByRole("button", { name: "Import a statement" }),
+        page.getByText("How much is in your checking account today?"),
       ).toBeVisible();
 
       const dismissPost = page.waitForResponse(

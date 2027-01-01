@@ -1,6 +1,7 @@
 /**
  * Owner backfill: seal leftover compact IBANs, AIS Inhaber names, account
- * notes, and booking payee/notes with the household book envelope
+ * notes, booking payee/notes, and plan notes (`budget_entries.notes`, not
+ * the system marker notes) with the household book envelope
  * (`enc:book:v1:`). Does not mass-null. last4 stays.
  *
  * Usage:
@@ -13,6 +14,7 @@ import { config } from "dotenv";
 import { eq } from "drizzle-orm";
 
 import { isValidIbanFormat } from "@/lib/captain/accounts/account-iban-shared";
+import { isBudgetEntrySystemNote } from "@/lib/captain/budget/budget-entry-notes-shared";
 import {
   attachUserBookHouseholdIds,
   getHouseholdBookDek,
@@ -27,6 +29,7 @@ import {
   accountStatements,
   accounts,
   bankAisConnections,
+  budgetEntries,
   budgetTransactions,
 } from "@/lib/db/domain-schema";
 import { resolveEnvLocal } from "./repo-paths.mts";
@@ -112,12 +115,27 @@ async function main() {
         isLeftoverPlaintext(row.notes),
     );
 
+    const planRows = await attachUserBookHouseholdIds(
+      await db
+        .select({
+          id: budgetEntries.id,
+          userId: budgetEntries.userId,
+          notes: budgetEntries.notes,
+        })
+        .from(budgetEntries),
+    );
+    const leftoverPlanNotes = planRows.filter(
+      (row) =>
+        isLeftoverPlaintext(row.notes) && !isBudgetEntrySystemNote(row.notes),
+    );
+
     let skippedNoHousehold = 0;
     let accountsSealed = 0;
     let statementsSealed = 0;
     let holdersSealed = 0;
     let accountNotesSealed = 0;
     let budgetSealed = 0;
+    let planNotesSealed = 0;
 
     const seal = async (
       householdId: string | null | undefined,
@@ -203,13 +221,25 @@ async function main() {
           .where(eq(budgetTransactions.id, row.id));
         budgetSealed += 1;
       }
+      for (const row of leftoverPlanNotes) {
+        const notes = row.notes?.trim();
+        if (!notes) continue;
+        const sealed = await seal(row.householdId, notes);
+        if (!sealed || sealed === notes) continue;
+        await db
+          .update(budgetEntries)
+          .set({ notes: sealed })
+          .where(eq(budgetEntries.id, row.id));
+        planNotesSealed += 1;
+      }
     } else {
       skippedNoHousehold =
         leftoverAccounts.filter((row) => !row.householdId).length +
         leftoverStatements.filter((row) => !row.householdId).length +
         leftoverHolders.filter((row) => !row.householdId).length +
         leftoverAccountNotes.filter((row) => !row.householdId).length +
-        leftoverPayees.filter((row) => !row.householdId).length;
+        leftoverPayees.filter((row) => !row.householdId).length +
+        leftoverPlanNotes.filter((row) => !row.householdId).length;
     }
 
     return {
@@ -222,12 +252,14 @@ async function main() {
       holdersLeftover: leftoverHolders.length,
       accountNotesLeftover: leftoverAccountNotes.length,
       budgetLeftover: leftoverPayees.length,
+      planNotesLeftover: leftoverPlanNotes.length,
       skippedNoHousehold,
       accountsSealed,
       statementsSealed,
       holdersSealed,
       accountNotesSealed,
       budgetSealed,
+      planNotesSealed,
     };
   });
 

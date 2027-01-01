@@ -1,10 +1,10 @@
 "use client";
 
 import { SETTINGS_BILLING_PATH } from "@captain/billing-shared";
-import { useRouter } from "next/navigation";
+import { LockKeyhole } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useState } from "react";
 import { PasswordRequirementsChecklist } from "@/components/auth/password-requirements-checklist";
 import {
   BudgetSheet,
@@ -14,23 +14,39 @@ import {
 } from "@/components/captain/budget/budget-sheet-shell";
 import { CaptainDecisionRow } from "@/components/captain/captain-decision-row";
 import { CaptainMotionStagger } from "@/components/captain/captain-motion-stagger";
-import {
-  ProfileSettingsGroup,
-  ProfileSettingsRow,
-} from "@/components/captain/profile-section-card";
+import { ProfileSettingsGroup } from "@/components/captain/profile-section-card";
 import { ActiveSessionsSettings } from "@/components/captain/settings/active-sessions-settings";
 import { ConnectedAccountsSettings } from "@/components/captain/settings/connected-accounts-settings";
+import { PasskeysSettings } from "@/components/captain/settings/passkeys-settings";
+import {
+  PasswordField,
+  SECURITY_SHEET_FIELD,
+} from "@/components/captain/settings/security-password-field";
+import {
+  SecurityAction,
+  SecurityRow,
+} from "@/components/captain/settings/security-row";
 import { SettingsCrossNav } from "@/components/captain/settings/settings-cross-nav";
+import {
+  needsSignInAgain,
+  SignInAgainDialog,
+} from "@/components/captain/settings/sign-in-again-dialog";
+import {
+  type EmailChangeSettings,
+  SignInEmailSettings,
+} from "@/components/captain/settings/sign-in-email-settings";
 import { TwoFactorSettings } from "@/components/captain/settings/two-factor-settings";
-import { CaptainStatusPill } from "@/components/captain/status-pill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PasswordInput } from "@/components/ui/password-input";
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
+import { useDeployment } from "@/hooks/use-deployment";
+import { useLocationHash } from "@/hooks/use-location-hash";
 import { useProfileCopy } from "@/hooks/use-profile-copy";
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
+import { writeForgotPasswordBanner } from "@/lib/auth/forgot-password-banner-shared";
 import { passwordMagicLinkStepUpHref } from "@/lib/auth/forgot-password-shared";
+import type { PasskeySettingsSnapshot } from "@/lib/auth/passkey-shared";
 import type { CaptainTwoFactorSettingsSnapshot } from "@/lib/auth/two-factor-shared";
 import type { CaptainProfile } from "@/lib/captain/profile/profile-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
@@ -40,6 +56,8 @@ import { cn } from "@/lib/utils";
 type SecuritySettingsProps = {
   initial: CaptainProfile;
   twoFactor: CaptainTwoFactorSettingsSnapshot;
+  passkeys: PasskeySettingsSnapshot;
+  emailChange: EmailChangeSettings;
   /** Open the password sheet when the page was opened with ?password=1. */
   openPassword?: boolean;
   /** Server snapshot of this session's password step-up. */
@@ -49,21 +67,6 @@ type SecuritySettingsProps = {
     allowReplace: boolean;
   };
 };
-
-const SECURITY_SHEET_FIELD = "captain-input h-11 min-h-11 sm:h-10 sm:min-h-10";
-
-function subscribeLocationHash(onStoreChange: () => void) {
-  window.addEventListener("hashchange", onStoreChange);
-  return () => window.removeEventListener("hashchange", onStoreChange);
-}
-
-function readLocationHash() {
-  return window.location.hash;
-}
-
-function readLocationHashServer() {
-  return "";
-}
 
 function SecuritySheetActions({
   cancelLabel,
@@ -98,50 +101,6 @@ function SecuritySheetActions({
         {submitLabel}
       </Button>
     </CaptainDecisionRow>
-  );
-}
-
-function PasswordField({
-  id,
-  label,
-  value,
-  onChange,
-  autoComplete,
-  error,
-  showLabel,
-  hideLabel,
-  placeholder,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  autoComplete: string;
-  error?: string;
-  showLabel: string;
-  hideLabel: string;
-  placeholder?: string;
-}) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      <PasswordInput
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        autoComplete={autoComplete}
-        placeholder={placeholder}
-        aria-invalid={error ? true : undefined}
-        className={cn(SECURITY_SHEET_FIELD, error && "border-destructive/60")}
-        showLabel={showLabel}
-        hideLabel={hideLabel}
-      />
-      {error ? (
-        <p className="captain-type-meta text-destructive" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </div>
   );
 }
 
@@ -202,26 +161,23 @@ function PasswordStrengthMeter({
   );
 }
 
-/**
- * Sign-in: email, password, Google/Apple, authenticator, and devices.
- */
+/** Every way to sign in as one list, then two-factor and the devices. */
 export function SecuritySettings({
   initial,
   twoFactor,
+  passkeys,
+  emailChange,
   openPassword = false,
   passwordAuth,
 }: SecuritySettingsProps) {
-  const router = useRouter();
   const { data: session, status: sessionStatus } = useSession();
   const copy = useProfileCopy();
+  const { mode, passkeysEnabled } = useDeployment();
   const tAuthForm = useTranslations("auth.form");
   const { toastCaptainError } = useCaptainErrorToast();
   const [profile, setProfile] = useState(initial);
-
-  const [emailSheetOpen, setEmailSheetOpen] = useState(false);
-  const [newEmail, setNewEmail] = useState(profile.email);
-  const [emailPassword, setEmailPassword] = useState("");
-  const [emailTotp, setEmailTotp] = useState("");
+  // The list below may gain its first passkey while this page is open.
+  const [canConfirm, setCanConfirm] = useState(passkeys.canConfirm);
 
   const [passwordSheetOpen, setPasswordSheetOpen] = useState(openPassword);
   const [passwordQuerySeen, setPasswordQuerySeen] = useState(openPassword);
@@ -229,11 +185,7 @@ export function SecuritySettings({
     setPasswordQuerySeen(true);
     setPasswordSheetOpen(true);
   }
-  const locationHash = useSyncExternalStore(
-    subscribeLocationHash,
-    readLocationHash,
-    readLocationHashServer,
-  );
+  const locationHash = useLocationHash();
   const [passwordHashSeen, setPasswordHashSeen] = useState(false);
   if (locationHash === "#profile-password" && !passwordHashSeen) {
     setPasswordHashSeen(true);
@@ -253,48 +205,13 @@ export function SecuritySettings({
   const offerMagicLinkStepUp =
     profile.hasPassword && !allowPasswordReplace && signInProvider === "email";
 
-  const [savingEmail, setSavingEmail] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
-
-  const saveEmail = useCallback(async () => {
-    await withBusy(setSavingEmail, async () => {
-      try {
-        const data = await captainFetchJson<{ email?: string }>(
-          "/api/settings/email",
-          {
-            method: "PATCH",
-            body: JSON.stringify({
-              newEmail: newEmail.trim(),
-              currentPassword: emailPassword,
-              ...(twoFactorEnabled && emailTotp.trim()
-                ? { totpCode: emailTotp.trim() }
-                : {}),
-            }),
-          },
-        );
-        const nextEmail = data.email ?? newEmail.trim();
-        setProfile((p) => ({ ...p, email: nextEmail }));
-        setNewEmail(nextEmail);
-        setEmailPassword("");
-        setEmailTotp("");
-        setEmailSheetOpen(false);
-        toast.success(copy.toasts.emailUpdated, {
-          description: copy.toasts.emailUpdatedDesc,
-        });
-        router.refresh();
-      } catch (err) {
-        toastCaptainError(copy.toasts.emailUpdateFailed, err);
-      }
-    });
-  }, [
-    copy.toasts,
-    emailPassword,
-    emailTotp,
-    newEmail,
-    router,
-    toastCaptainError,
-    twoFactorEnabled,
-  ]);
+  // A first password is a new way in. With an old sign-in the question "Is it
+  // you?" comes first, and then this sheet.
+  const [signInTooOld, setSignInTooOld] = useState(!emailChange.recentSignIn);
+  // The sheet was already filled in and sent when the server asked.
+  const [passwordWaits, setPasswordWaits] = useState(false);
+  const signInAgain = signInTooOld && !profile.hasPassword;
 
   const savePassword = useCallback(async () => {
     await withBusy(setSavingPassword, async () => {
@@ -323,12 +240,19 @@ export function SecuritySettings({
         setPasswordTotp("");
         setProfile((p) => ({ ...p, hasPassword: true }));
         setPasswordSheetOpen(false);
+        // The reminder after an emailed link has done its job.
+        writeForgotPasswordBanner("dismiss");
         toast.success(
           profile.hasPassword
             ? copy.toasts.passwordChanged
             : copy.toasts.passwordSet,
         );
       } catch (err) {
+        if (needsSignInAgain(err)) {
+          setSignInTooOld(true);
+          setPasswordWaits(true);
+          return;
+        }
         toastCaptainError(copy.toasts.passwordUpdateFailed, err);
       }
     });
@@ -344,23 +268,23 @@ export function SecuritySettings({
     twoFactorEnabled,
   ]);
 
-  const openEmailSheet = useCallback(() => {
-    setNewEmail(profile.email);
-    setEmailPassword("");
-    setEmailTotp("");
-    setEmailSheetOpen(true);
-  }, [profile.email]);
-
   const openPasswordSheet = useCallback(() => {
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
     setPasswordTotp("");
+    setPasswordWaits(false);
     setPasswordSheetOpen(true);
   }, []);
 
-  const emailDirty =
-    newEmail.trim().toLowerCase() !== profile.email.toLowerCase();
+  function passwordConfirmed() {
+    setSignInTooOld(false);
+    setPasswordSheetOpen(true);
+    if (!passwordWaits) return;
+    setPasswordWaits(false);
+    void savePassword();
+  }
+
   const passwordMismatch =
     confirmPassword.length > 0 && newPassword !== confirmPassword;
   const passwordTooShort = newPassword.length > 0 && newPassword.length < 10;
@@ -377,89 +301,50 @@ export function SecuritySettings({
         hint={copy.security.description}
         hintAria={copy.security.descriptionAria}
       >
-        <div className="px-4 py-3 sm:px-[var(--profile-row-px,1.125rem)]">
-          <ul
-            className="flex flex-wrap gap-2"
-            aria-label={copy.security.checklistAria}
-          >
-            <li>
-              <CaptainStatusPill
-                tone={profile.emailVerified ? "ok" : "warn"}
-                label={
-                  profile.emailVerified
-                    ? copy.security.emailVerified
-                    : copy.identity.emailUnverified
-                }
-              />
-            </li>
-            <li>
-              <CaptainStatusPill
-                tone={profile.hasPassword ? "ok" : "warn"}
-                label={
-                  profile.hasPassword
-                    ? copy.security.passwordSet
-                    : copy.security.passwordMissing
-                }
-              />
-            </li>
-            <li>
-              <CaptainStatusPill
-                tone={twoFactorEnabled ? "ok" : "warn"}
-                label={
-                  twoFactorEnabled
-                    ? copy.security.authenticatorOn
-                    : copy.security.authenticatorOff
-                }
-              />
-            </li>
-          </ul>
-        </div>
+        <SignInEmailSettings
+          email={initial.email}
+          verified={Boolean(profile.emailVerified)}
+          hasPassword={profile.hasPassword}
+          twoFactorEnabled={twoFactorEnabled}
+          change={emailChange}
+          canConfirm={canConfirm}
+        />
 
-        <ProfileSettingsRow
-          label={copy.email.current}
-          layout="stackOnMobile"
-          className="[&>div:last-child]:sm:max-w-[min(100%,28rem)]"
-        >
-          <div className="flex min-w-0 w-full flex-wrap items-center justify-start gap-x-2 gap-y-1.5 sm:flex-nowrap sm:justify-end">
-            <p
-              className="min-w-0 max-w-full flex-1 truncate text-left text-sm leading-snug text-foreground sm:flex-none sm:text-right"
-              title={profile.email}
-            >
-              {profile.email}
-            </p>
-            <button
-              type="button"
-              onClick={openEmailSheet}
-              className="profile-settings-link captain-touch captain-focus-ring captain-type-meta shrink-0 rounded-sm font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-foreground hover:underline"
-            >
-              {copy.email.expand}
-            </button>
-          </div>
-        </ProfileSettingsRow>
+        <PasskeysSettings
+          initial={passkeys}
+          onChange={(next) => setCanConfirm(next.canConfirm)}
+        />
 
-        <ProfileSettingsRow label={copy.password.changeTitle}>
-          <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1.5">
-            <CaptainStatusPill
-              tone={profile.hasPassword ? "ok" : "warn"}
-              label={
+        <ConnectedAccountsSettings canConfirm={canConfirm} />
+
+        <SecurityRow
+          icon={<LockKeyhole />}
+          title={copy.password.changeTitle}
+          detail={
+            profile.hasPassword
+              ? copy.security.passwordSet
+              : mode !== "saas"
+                ? copy.security.passwordMissing
+                : passkeysEnabled
+                  ? copy.password.optional
+                  : copy.password.optionalNoPasskey
+          }
+          long={!profile.hasPassword}
+          action={
+            <SecurityAction
+              aria-label={`${
                 profile.hasPassword
-                  ? copy.security.passwordSet
-                  : copy.security.passwordMissing
-              }
-            />
-            <button
-              type="button"
+                  ? copy.password.expand
+                  : copy.connectedAccounts.connect
+              }: ${copy.password.changeTitle}`}
               onClick={openPasswordSheet}
-              className="profile-settings-link captain-touch captain-focus-ring captain-type-meta rounded-sm font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-foreground hover:underline"
             >
               {profile.hasPassword
                 ? copy.password.expand
-                : copy.password.setTitle}
-            </button>
-          </div>
-        </ProfileSettingsRow>
-
-        <ConnectedAccountsSettings />
+                : copy.connectedAccounts.connect}
+            </SecurityAction>
+          }
+        />
       </ProfileSettingsGroup>
 
       <TwoFactorSettings initial={twoFactor} />
@@ -479,81 +364,7 @@ export function SecuritySettings({
       />
 
       <BudgetSheet
-        open={emailSheetOpen}
-        onOpenChange={setEmailSheetOpen}
-        dismiss="drag"
-        fit
-      >
-        <BudgetSheetHeader
-          title={copy.email.title}
-          subtitle={copy.email.description}
-        />
-        <BudgetSheetBody className="flex-none">
-          <div className="space-y-2">
-            <Label htmlFor="profile-new-email">{copy.email.new}</Label>
-            <Input
-              id="profile-new-email"
-              name="email"
-              type="email"
-              value={newEmail}
-              onChange={(e) => setNewEmail(e.target.value)}
-              autoComplete="email"
-              spellCheck={false}
-              placeholder={copy.email.newPlaceholder}
-              className={SECURITY_SHEET_FIELD}
-            />
-          </div>
-          <PasswordField
-            id="profile-email-password"
-            label={copy.email.currentPassword}
-            value={emailPassword}
-            onChange={setEmailPassword}
-            autoComplete="current-password"
-            placeholder={copy.password.currentPlaceholder}
-            showLabel={copy.password.show}
-            hideLabel={copy.password.hide}
-          />
-          {twoFactorEnabled ? (
-            <div className="space-y-2">
-              <Label htmlFor="profile-email-totp">
-                {copy.twoFactor.totpStepUp}
-              </Label>
-              <Input
-                id="profile-email-totp"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                value={emailTotp}
-                onChange={(e) => setEmailTotp(e.target.value)}
-                className={SECURITY_SHEET_FIELD}
-                maxLength={6}
-              />
-            </div>
-          ) : null}
-          {!profile.hasPassword ? (
-            <p className="captain-type-meta text-muted-foreground">
-              {copy.email.needPassword}
-            </p>
-          ) : null}
-        </BudgetSheetBody>
-        <BudgetSheetFooter>
-          <SecuritySheetActions
-            cancelLabel={copy.common.cancel}
-            onCancel={() => setEmailSheetOpen(false)}
-            submitLabel={savingEmail ? copy.common.updating : copy.email.update}
-            onSubmit={() => void saveEmail()}
-            disabled={
-              !profile.hasPassword ||
-              !emailDirty ||
-              !emailPassword ||
-              savingEmail ||
-              (twoFactorEnabled && emailTotp.trim().length < 6)
-            }
-          />
-        </BudgetSheetFooter>
-      </BudgetSheet>
-
-      <BudgetSheet
-        open={passwordSheetOpen}
+        open={passwordSheetOpen && !signInAgain}
         onOpenChange={setPasswordSheetOpen}
         dismiss="drag"
         fit
@@ -675,6 +486,13 @@ export function SecuritySettings({
           />
         </BudgetSheetFooter>
       </BudgetSheet>
+      <SignInAgainDialog
+        open={passwordSheetOpen && signInAgain}
+        onOpenChange={setPasswordSheetOpen}
+        backTo="/settings/security?password=1"
+        canConfirm={canConfirm}
+        onConfirmed={passwordConfirmed}
+      />
     </CaptainMotionStagger>
   );
 }

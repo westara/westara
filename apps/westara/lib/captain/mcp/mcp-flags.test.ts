@@ -19,6 +19,12 @@ describe("mcp connector effective state", () => {
     );
   });
 
+  it("the Ops flag cannot turn it on without the env", () => {
+    for (const envRaw of [undefined, null, ""]) {
+      expect(resolveMcpConnectorEnabled({ envRaw, dbValue: true })).toBe(false);
+    }
+  });
+
   it("the env hard-off beats the Ops flag", () => {
     expect(resolveMcpConnectorEnabled({ envRaw: "false", dbValue: true })).toBe(
       false,

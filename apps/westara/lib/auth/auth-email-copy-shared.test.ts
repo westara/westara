@@ -12,6 +12,7 @@ import {
   buildAuthEmailText,
   captainMailGreetingName,
 } from "@/lib/auth/auth-email-copy-shared";
+import { emailCodeCopy } from "@/lib/auth/email-code-copy-shared";
 import type { AppRequestLocale } from "@/lib/i18n/app-request-locale-shared";
 import { APP_REQUEST_LOCALES } from "@/lib/i18n/app-request-locale-shared";
 
@@ -70,7 +71,7 @@ describe("auth email copy", () => {
     expect(de.ctaLabel).toBe("Jetzt anmelden");
     expect(de.expiresHtml).toMatch(/24 Stunden/);
     expect(de.expiresHtml).toMatch(/einmal/);
-    expect(de.ignoreHtml).toMatch(/nicht angefordert/);
+    expect(de.ignoreHtml).toMatch(/nicht angefordert/i);
     expect(de.introHtml).toContain("{email}");
 
     const en = authMagicLinkEmailCopy("en");
@@ -149,5 +150,40 @@ describe("auth email copy", () => {
     expect(applyAuthMailAddress("Confirm {email}.", "a&b@x.test", "text")).toBe(
       "Confirm a&b@x.test.",
     );
+  });
+
+  it("puts the code beside the button in every locale, never in the preview", () => {
+    for (const locale of APP_REQUEST_LOCALES) {
+      const code = { ...emailCodeCopy(locale), code: "482913" };
+      const letter = authMagicLinkEmailCopy(locale);
+      expect(letter.subject).not.toContain("482913");
+      expect(code.note).toContain("10");
+      expect(code.note).toContain("Westara");
+
+      const text = buildAuthEmailText({
+        intro: "Hi",
+        verifyUrl: "https://app.example.com/auth/confirm?token=x",
+        ctaLabel: letter.ctaLabel,
+        expires: letter.expiresHtml,
+        code,
+      });
+      expect(text).toContain(`${code.intro}\n482913\n${code.note}`);
+
+      const html = buildAuthEmailHtml({
+        assetOrigin: "https://app.example.com",
+        introHtml: letter.introHtml,
+        ctaHtml: "<b>button</b>",
+        expiresHtml: letter.expiresHtml,
+        ignoreHtml: letter.ignoreHtml,
+        code,
+      });
+      // Two short lines of small print, not three paragraphs.
+      expect(html).toContain(`${letter.expiresHtml} ${letter.ignoreHtml}`);
+      expect(html.split(letter.ignoreHtml)).toHaveLength(2);
+      // The first text of a letter is what the inbox shows as preview.
+      const plain = html.replace(/<style[\s\S]*?<\/style>|<[^>]+>/g, "");
+      expect(plain.match(/482913/g)).toHaveLength(1);
+      expect(html.indexOf("482")).toBeGreaterThan(html.indexOf("button</b>"));
+    }
   });
 });

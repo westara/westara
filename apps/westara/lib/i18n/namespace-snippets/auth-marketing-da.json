@@ -11,7 +11,6 @@
       "footerContact": "Kontakt",
       "footerSecurity": "Sikkerhed",
       "footerAria": "Sidefod",
-      "cookieSettings": "Cookieindstillinger",
       "footerPrivacy": "Privatliv",
       "footerImprint": "Juridiske oplysninger",
       "footerTerms": "Vilkår",
@@ -59,7 +58,7 @@
       "turnstileFailed": "Det virkede ikke. Prøv igen."
     },
     "login": {
-      "forgotPassword": "Glemt din adgangskode?",
+      "forgotPassword": "Glemt eller ingen endnu?",
       "magicIntro": "Vi sender dig et loginlink. Et klik logger dig ind, uden adgangskode.",
       "sendMagicLink": "Send loginlink",
       "forgotSent": "Vi har sendt et link til {maskedEmail}. Et klik logger dig ind, uden adgangskode. Bagefter kan du vælge en ny adgangskode.",
@@ -108,7 +107,15 @@
       "newHere": "Ny her?",
       "createAnAccount": "Opret en konto",
       "needAccount": "Brug for en konto?",
-      "createOne": "Opret en"
+      "createOne": "Opret en",
+      "passkeyOffer": {
+        "text": "Log ind næste gang med ansigt, fingeraftryk eller enhedens pinkode.",
+        "action": "Tilføj adgangsnøgle",
+        "decline": "Nej, spørg ikke igen",
+        "password": "eller angiv en adgangskode",
+        "cancelled": "Der blev ikke tilføjet en adgangsnøgle. Du kan altid prøve igen.",
+        "anotherDevice": "Vil du også tilføje en adgangsnøgle til denne enhed?"
+      }
     },
     "marketing": {
       "brand": {
@@ -268,7 +275,6 @@
       "missingEmail": "Linket er ufuldstændigt. Åbn det igen fra e-mailen.",
       "missingEmailHint": "Intet link ved hånden? Gå tilbage til log ind, eller opret en konto, hvis du ikke er tilmeldt endnu",
       "goSignUp": "Opret en konto",
-      "confirmCta": "Bekræft e-mail",
       "steps": {
         "confirmLink": "Åbn beskeden, vi sendte til denne adresse",
         "signIn": "Log ind på din konto",
@@ -321,7 +327,7 @@
           },
           "2": {
             "title": "Du vælger, hvad AI ser",
-            "description": "Chathjælp er valgfri; indbyggede tips virker uden den. Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
+            "description": "Chathjælp er valgfri; indbyggede tips virker uden den. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
           }
         },
         "helpLink": "Sådan beskytter vi dine data",
@@ -447,7 +453,7 @@
         },
         "privacy": {
           "q": "Hvem kan se mine økonomiske data?",
-          "a": "Vi sælger ikke dine data. Vi bruger ikke dine økonomiske data til reklame – hverken vores egen eller andres. Produktnyheder på e-mail får du kun, hvis du siger ja til det. Andre husstande ser aldrig dine tal. Personer, du inviterer på Familie, ser kun det, du deler med dem. Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
+          "a": "Vi sælger ikke dine data. Vi bruger ikke dine økonomiske data til reklame – hverken vores egen eller andres. Produktnyheder på e-mail får du kun, hvis du siger ja til det. Andre husstande ser aldrig dine tal. Personer, du inviterer på Familie, ser kun det, du deler med dem. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
         },
         "proOrFamily": {
           "q": "Solo eller Familie — hvad passer til mig?",
@@ -483,7 +489,7 @@
       "trustLine": "Bag dit login",
       "sovereignLine": "Samme fulde app derhjemme — uden abonnement.",
       "sovereignBlockTitle": "Din egen server",
-      "sovereignBlockBody": "Selvhosting fra kildekoden (teknisk opsætning); et klar-til-brug Docker-image og Start9 er under udvikling. Samme fulde app, uden betalingsmur. Ikke air-gap: standardkurser kalder stadig Yahoo og CoinGecko, når boksen har clearnet; live AIS deler stadig rå linjer med AISP. Valgfrie donationer støtter projektet. Hjælp har den ærlige installationsvej.",
+      "sovereignBlockBody": "Selvhosting fra kildekoden (teknisk opsætning). Det klar-til-brug Docker-image er tilgængeligt. Samme fulde app, uden betalingsmur. Ikke air-gap: standardkurser kalder stadig Yahoo og CoinGecko, når boksen har clearnet; bankforbindelsen (AIS) er endnu ikke generelt tilgængelig og ville dele rå linjer med AISP. Valgfrie donationer støtter projektet. Hjælp har den ærlige installationsvej.",
       "brokerLine": "eToro og CSV-import fra mæglere",
       "comparisonTitle": "Sammenlign priser",
       "comparisonIncluded": "Ja",
@@ -494,7 +500,7 @@
       "comparisonSolo": "Én person",
       "comparisonMembers": "Op til {count} personer",
       "comparisonAiMessages": "{count} / måned",
-      "footnote": "Hjemmeserverudgaver inkluderer alle funktioner med valgfrie donationer. Betalte abonnementer administrerer du på din konto.",
+      "footnote": "Versioner til din egen server kører uden abonnement, med valgfrie donationer. Betalte abonnementer administrerer du på din konto.",
       "plans": {
         "free": {
           "label": "Gratis",
@@ -571,8 +577,8 @@
     },
     "grokPrivacy": {
       "title": "Hvad Spørg Westara sender",
-      "summary": "Chathjælp (AI) er inkluderet i Solo og Familie, ikke i Gratis. Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik.",
-      "dpaLine": "Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik.",
+      "summary": "Chathjælp (AI) er inkluderet i Solo og Familie, ikke i Gratis. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik.",
+      "dpaLine": "Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik.",
       "bullets": {
         "equities": "Spørg Westara bruger tal, der allerede er på skærmen — positioner, forbrug, likvider efter kontonavn. Westara lægger aldrig nøgler eller et udtræk af boksen i indholdet af en AI-forespørgsel. Det, du selv skriver eller indsætter, går uændret til AI-udbyderen. IBAN'er, vi genkender, fjerner vi først; det lykkes ikke i alle tilfælde",
         "budget": "Samme Mig / person / Alle-filter som på dine pengesider. Intet skrives til dit regnskab uden Bekræft",
@@ -623,55 +629,122 @@
     },
     "stage": {
       "offer": {
-        "aria": "Det får du",
-        "headline": "{days} dage <em>gratis.</em>",
-        "lead": "Uden betalingsoplysninger. Stopper af sig selv.",
-        "todayTitle": "I dag",
-        "todayBody": "Solo er åbent: formue, husholdningsbudget, kontrakter og AI.",
-        "endTitle": "Efter {days} dage",
-        "endBody": "Du fortsætter automatisk med Gratis: 0 €, uden abonnement.",
-        "anytimeTitle": "Når som helst",
-        "anytimeBody": "Eksportér dine data, eller slet kontoen."
+        "aria": "What you get with your account",
+        "headline": "Your wealth. <em>Under control.</em>",
+        "lead": "Your household’s accounts and portfolio in one number.",
+        "leadPhone": "Your household’s accounts and portfolio in one number.",
+        "todayLabel": "Today",
+        "todayTitle": "{days} days of Solo free",
+        "todayBody": "No card, no payment details.",
+        "endLabel": "After {days} days",
+        "endTitle": "Automatically on the Free plan",
+        "endBody": "€0, no subscription.",
+        "anytimeLabel": "Any time",
+        "anytimeTitle": "Export your data or delete your account yourself",
+        "anytimeBody": "Under your control.",
+        "trustLine": "Læse, ikke overføre. · Finansieret udelukkende af abonnementer – ingen reklamer, ingen produktprovisioner, intet salg af dine data."
       },
       "brand": {
         "aria": "Om Westara",
-        "headline": "Vid, hvor du <em>står.</em>",
-        "lead": "Formue og husholdningsbudget ét sted.",
+        "headline": "Når din økonomi er klar, får hovedet <em>ro.</em>",
+        "lead": "Vid, hvor du står – selvbestemt, privat og lige til sagen. Din formue, din husholdning, dit overblik.",
         "netWorth": "Nettoformue",
         "sample": "Eksempeldata"
       },
       "signUp": {
         "sub": "Kun din e-mail. Ingen adgangskode nødvendig.",
-        "terms": "Når du opretter en konto, accepterer du vores <terms>vilkår</terms>. Hvordan vi behandler data, står i <privacy>privatlivspolitikken</privacy>.",
+        "familyNote": "Den gratis prøveperiode gælder Solo. Du kan vælge Familie senere under fakturering.",
+        "terms": "Når du opretter en konto, accepterer du vores <terms>vilkår</terms>. <privacyRow>Hvordan vi behandler data, står i <privacy>privatlivspolitikken</privacy>.</privacyRow>",
         "inviteCode": "Indtast invitationskode"
       },
       "inbox": {
         "title": "Tjek din <em>indbakke.</em>",
-        "sent": "Vi har sendt dig et link. Ét klik, og du er inde.",
+        "sent": "Vi har sendt dig et link og en kode. Brug det, der er lettest.",
         "setPassword": "Derefter kan du vælge en ny adgangskode.",
         "spam": "Ikke modtaget noget? Kig i spammappen.",
         "openProvider": "Åbn {provider}",
         "changeEmail": "Brug en anden e-mail",
         "resend": "Send igen",
-        "resendIn": "Send igen om {seconds} s"
+        "resendIn": "Send igen om {seconds} s",
+        "codeLabel": "Kode fra mailen",
+        "codeInvalid": "Koden er forkert eller udløbet. Brug den fra den nyeste mail.",
+        "codeBlocked": "For mange forsøg. Brug linket i mailen.",
+        "codeFailed": "Det virkede ikke. Prøv igen.",
+        "codeContinue": "Fortsæt",
+        "codeChecking": "Koden tjekkes …",
+        "noPassword": "Du behøver ingen adgangskode. Du kan senere tilføje en adgangsnøgle eller adgangskode under Sikkerhed.",
+        "noPasswordNoPasskey": "Du behøver ingen adgangskode. Du kan tilføje en senere under Sikkerhed."
       },
       "login": {
         "title": "Velkommen <em>tilbage.</em>",
         "linkInstead": "Få et link på e-mail i stedet",
         "linkTitle": "Log ind med et <em>link.</em>",
         "linkSub": "Vi sender dig et link. Ét klik, og du er inde.",
-        "forgotTitle": "Glemt din <em>adgangskode?</em>",
-        "forgotSub": "Vi sender dig et link. Derefter kan du vælge en ny adgangskode.",
+        "forgotTitle": "Vælg din <em>adgangskode</em>",
+        "forgotSub": "Vi sender dig et link. Derefter kan du vælge din adgangskode.",
         "sendLink": "Send link",
         "usePassword": "Log ind med adgangskode",
         "noEmailRecoveryHint": "E-mail er ikke konfigureret på denne server. Kontakt serveradministratoren eller brug gendannelseshandlingen for at nulstille en adgangskode.",
-        "adminCreatesAccounts": "Ingen konto endnu? Serveradministratoren opretter konti på denne server."
+        "adminCreatesAccounts": "Ingen konto endnu? Serveradministratoren opretter konti på denne server.",
+        "passkey": "Log ind med adgangsnøgle",
+        "passkeyFailed": "Vi kunne ikke bekræfte denne adgangsnøgle. Prøv igen, eller log ind med din e-mail og tilføj en ny under Indstillinger.",
+        "passkeyUnchecked": "Vi kan ikke kontrollere adgangsnøgler lige nu. Log ind med din e-mail.",
+        "passkeyHint": "Med ansigt, fingeraftryk eller enhedens pinkode.",
+        "passkeyCancelled": "Ingen adgangsnøgle brugt. Du kan stadig logge ind med din e-mail."
       },
       "confirm": {
         "newTitle": "Næsten <em>i mål.</em>",
         "newCta": "Åbn min konto",
         "invalidTitle": "Linket <em>virker ikke længere.</em>",
         "newLink": "Send et nyt link"
+      },
+      "confirmEmail": {
+        "passwordMissing": "Indtast din adgangskode.",
+        "wrongPassword": "Adgangskoden er ikke rigtig. Prøv igen.",
+        "confirmAndSignIn": "Bekræft og log ind",
+        "signupSub": "Indtast adgangskoden til denne konto. Den viser, at kontoen er din.",
+        "noPassword": "Jeg kender ikke adgangskoden",
+        "noPasswordHint": "Så fjerner vi adgangskoden, og du logger ind med en kode via e-mail.",
+        "changeTitle": "Bekræft din <em>nye e-mail.</em>",
+        "changeSub": "Derefter logger du ind med denne adresse. På dine andre enheder skal du logge ind igen.",
+        "changePasswordSub": "Indtast adgangskoden til din konto. Den viser, at kontoen er din.",
+        "changeCta": "Brug denne adresse",
+        "doneTitle": "Din nye e-mail <em>gælder nu.</em>",
+        "doneSub": "Fra nu af logger du ind med denne adresse.",
+        "invalidSub": "Det er over 24 timer gammelt eller allerede brugt. Du kan starte ændringen igen under Sikkerhed.",
+        "taken": "Adressen hører allerede til en anden Westara-konto. Vælg en anden under Sikkerhed.",
+        "toSecurity": "Gå til Sikkerhed",
+        "signInFirstSub": "Log først ind med din nuværende e-mail. Derefter bekræfter du den nye her.",
+        "otherWay": "Log ind på en anden måde"
+      },
+      "aiClient": {
+        "aria": "AI client connection",
+        "headline": "Your AI client. <em>Connected read-only.</em>",
+        "lead": "Connect your AI tool via MCP to the Westara data you grant.",
+        "step1Label": "Connect",
+        "step1Title": "Read-only access (MCP)",
+        "step1Body": "Reads what you grant – cannot move money, trade, or edit bookings.",
+        "step2Label": "Scope",
+        "step2Title": "{days} days of Solo free, then Free",
+        "step2Body": "No card. Readable on the Free plan: net worth, budget, and savings goals.",
+        "step3Label": "Any time",
+        "step3Title": "Revoke access or export your data",
+        "step3Body": "End signed-in sessions, export your data, or delete your account yourself."
+      },
+      "selfHosted": {
+        "aria": "Self-hosted Westara",
+        "headline": "Westara on <em>your own server.</em>",
+        "lead": "The same open-source app (AGPL-3.0) – no subscription on this install.",
+        "step1Label": "Your server",
+        "step1Title": "Your own keys, no subscription",
+        "step1Body": "Market data and broker connections run on your own keys.",
+        "step2Label": "AI clients (MCP)",
+        "step2Title": "No built-in AI",
+        "step2Body": "Connect your own AI client via MCP (read-only) to this install.",
+        "step2BodyMcpOff": "For AI help, you can connect your own AI client via MCP (read-only) if the operator turns on the MCP connector.",
+        "step3Label": "Any time",
+        "step3Title": "Export your data or delete your account yourself",
+        "step3Body": "Ready-to-run Docker image and published source code (AGPL-3.0)."
       }
     }
   }

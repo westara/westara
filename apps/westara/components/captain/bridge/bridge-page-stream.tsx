@@ -112,11 +112,13 @@ export async function BridgeStreamAccountCard({
   model,
   person,
   cashRow,
+  bitcoinWatchOnly,
 }: {
   promise: Promise<BridgeLoanDetail>;
   model: BridgeAccountCardModel;
   person: string | null;
   cashRow: AccountCashRow;
+  bitcoinWatchOnly: boolean;
 }) {
   const detail = await promise;
   const rows = bridgeAccountCardSlotRows(model);
@@ -131,6 +133,7 @@ export async function BridgeStreamAccountCard({
         financingTip={detail.financingTip}
         person={person}
         cashRow={cashRow}
+        bitcoinWatchOnly={bitcoinWatchOnly}
       />
     </div>
   );

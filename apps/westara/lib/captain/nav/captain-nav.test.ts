@@ -1,11 +1,11 @@
 import {
-  ChartColumnIncreasing,
-  HandCoins,
+  ArrowDownUp,
+  ChartNoAxesColumn,
+  FileSignature,
+  Gem,
   Landmark,
-  ListFilter,
-  NotebookText,
-  Package,
-  Repeat,
+  ListChecks,
+  ReceiptText,
   Wallet,
 } from "lucide-react";
 import { describe, expect, it } from "vitest";
@@ -244,21 +244,21 @@ describe("captainNavGroups", () => {
       Landmark,
     );
     expect(portfolio?.items.find((item) => item.href === "/log")?.icon).toBe(
-      NotebookText,
+      ArrowDownUp,
     );
     expect(
       portfolio?.items.find((item) => item.href === "/accounts?view=illiquid")
         ?.icon,
-    ).toBe(Package);
+    ).toBe(Gem);
     expect(
       household?.items.find((item) => item.href === "/budget/contracts")?.icon,
-    ).toBe(Repeat);
+    ).toBe(FileSignature);
     expect(
       household?.items.find((item) => item.href === "/budget/rules")?.icon,
-    ).toBe(ListFilter);
+    ).toBe(ListChecks);
     expect(
       household?.items.find((item) => item.href === "/budget/spend")?.icon,
-    ).toBe(HandCoins);
+    ).toBe(ReceiptText);
     expect(household?.items.find((item) => item.href === "/cash")?.icon).toBe(
       Wallet,
     );
@@ -281,7 +281,7 @@ describe("captainNavGroups", () => {
         ?.items.find((item) => item.href === "/cash")?.label,
     ).toBe("Portemonnaie");
     const reports = portfolio?.items.find((item) => item.href === "/reports");
-    expect(reports?.icon).toBe(ChartColumnIncreasing);
+    expect(reports?.icon).toBe(ChartNoAxesColumn);
     expect(reports?.label).toBe(enMessages.nav.items.reports);
     expect(
       buildCaptainNavGroups(createCaptainNavTranslator(deMessages.nav))
@@ -312,7 +312,7 @@ describe("captainMobileNav", () => {
     ).toBe(Landmark);
     expect(
       captainMobileNav.find((item) => item.href === "/budget/spend")?.icon,
-    ).toBe(HandCoins);
+    ).toBe(ReceiptText);
   });
 
   it("uses short German tab labels", () => {

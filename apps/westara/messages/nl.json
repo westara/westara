@@ -98,7 +98,7 @@
       "/budget/rules": "Terugkerende uitgaven automatisch categoriseren",
       "/ops": "Beheerdersconsole voor medewerkers",
       "/accounts?view=illiquid": "Vastgoed, goud en andere bezittingen",
-      "/reports": "Gerealiseerd, gesloten posities, dividend, jaareinde"
+      "/reports": "Alle rapporten als pdf, plus winst, dividend en jaareinde"
     },
     "userMenu": {
       "accountMenuAria": "Accountmenu van {name}",
@@ -107,9 +107,10 @@
       "settings": "Instellingen",
       "signOut": "Afmelden",
       "language": "Taal",
-      "sovereignDeployment": "Sovereign",
+      "sovereignDeployment": "Uw eigen server",
       "appFocus": "App-focus",
-      "helpSupport": "Hulp en ondersteuning",
+      "helpSupport": "Hulp",
+      "support": "Ondersteuning",
       "helpCenter": "Helpcentrum",
       "sendFeedback": "Feedback versturen",
       "aboutWestara": "Over Westara",
@@ -145,7 +146,7 @@
       "reportIssue": "Probleem melden",
       "sovereignBanner": {
         "title": "Zelfgehoste modus",
-        "body": "Draait op je eigen server. Je administratie blijft in je eigen database.",
+        "body": "Je administratie blijft in je eigen database.",
         "supportLink": "Steun Westara GbR",
         "dismissAria": "Banner voor zelfgehoste modus sluiten"
       }
@@ -224,7 +225,12 @@
       "needPassword": "Stel eerst een wachtwoord in voordat u uw e-mail wijzigt",
       "descriptionAria": "Over aanmeld-e-mail",
       "newPlaceholder": "Nieuw e-mailadres invoeren…",
-      "changeOnSecurity": "Uw aanmeldadres. Wijzig het onder Beveiliging"
+      "changeOnSecurity": "Uw aanmeldadres. Wijzig het onder Beveiliging",
+      "linkDescription": "We sturen een link naar het nieuwe adres. Uw huidige e-mail blijft werken tot u de link opent.",
+      "sendLink": "Link sturen",
+      "pending": "Nog niet bevestigd: {email}. Open de link die we daarheen hebben gestuurd.",
+      "resend": "Opnieuw sturen",
+      "cancelChange": "Wijziging annuleren"
     },
     "password": {
       "changeTitle": "Wachtwoord",
@@ -257,7 +263,9 @@
       "confirmPlaceholder": "Nieuw wachtwoord bevestigen…",
       "magicLinkDescription": "Ingelogd via een link. Kies een nieuw wachtwoord",
       "stepUpHint": "Deze aanmelding is te oud om het huidige wachtwoord over te slaan.",
-      "stepUpLink": "Inloglink aanvragen"
+      "stepUpLink": "Inloglink aanvragen",
+      "optional": "U hebt er geen nodig. Voeg hier een wachtwoord of passkey toe wanneer u wilt.",
+      "optionalNoPasskey": "U hebt er geen nodig. Voeg hier een wachtwoord toe wanneer u wilt."
     },
     "offlineEdits": {
       "title": "Offline wijzigingen",
@@ -265,11 +273,9 @@
       "descriptionAria": "Over offline begrotingswijzigingen"
     },
     "security": {
-      "title": "Aanmelden",
-      "description": "E-mail, wachtwoord en Google of Apple",
-      "checklistAria": "Beveiligingschecklist",
-      "passwordSet": "Wachtwoord ingesteld",
-      "emailVerified": "E-mail geverifieerd",
+      "title": "Manieren om aan te melden",
+      "description": "Elke manier die u instelt, opent uw account.",
+      "passwordSet": "Ingesteld",
       "alertEmailsOn": "Meldingsmails aan",
       "alertEmailsTitle": "Meldingsmails van Volgen",
       "alertEmailsDesc": "Ontvang geactiveerde meldingen op {email}",
@@ -284,9 +290,7 @@
       "notesEmailsPending": "Controleer uw inbox om dit adres te bevestigen",
       "notesEmailsDescAria": "Over berichten van Westara",
       "notesEmailsToggle": "Berichten van Westara in- of uitschakelen",
-      "passwordMissing": "Nog geen wachtwoord",
-      "authenticatorOn": "Authenticator aan",
-      "authenticatorOff": "Authenticator uit"
+      "passwordMissing": "Nog geen wachtwoord"
     },
     "timezone": {
       "hint": "IANA-tijdzone voor uw profiel. Markturen en rapporten gebruiken nog Europe/Berlin tot de koppeling volledig is.",
@@ -346,7 +350,9 @@
       "notesOn": "Berichten ingeschakeld",
       "notesPending": "Bevestig de verzonden link",
       "notesOff": "Berichten uit",
-      "notesUpdateFailed": "Berichten bijwerken niet gelukt"
+      "notesUpdateFailed": "Berichten bijwerken niet gelukt",
+      "emailLinkSent": "Link gestuurd",
+      "emailChangeCancelled": "Wijziging geannuleerd. Uw e-mail blijft hetzelfde."
     },
     "defaultCategories": {
       "title": "Eigen categorieën",
@@ -403,10 +409,11 @@
       "paletteDefault": "Standaard",
       "paletteNames": {
         "espresso": "Espresso",
-        "kakaobohne": "Cacaoboon",
+        "chocolate": "Chocolate",
         "rose": "Rosé",
-        "blau": "Blauw",
-        "graphit": "Grafiet"
+        "deep-ocean": "Deep Ocean",
+        "graphit": "Grafiet",
+        "salbei": "Salbei"
       }
     },
     "advanced": {
@@ -560,7 +567,7 @@
       "descriptionAria": "Over aanmelden met Google en Apple",
       "google": "Google",
       "apple": "Apple",
-      "connected": "Actief",
+      "connected": "Gekoppeld",
       "connect": "Toevoegen",
       "disconnect": "Verwijderen",
       "connecting": "Toevoegen…",
@@ -574,7 +581,8 @@
       "confirmUnlinkTitle": "{provider}-aanmelding verwijderen?",
       "confirmUnlinkDesc": "U kunt nog aanmelden met uw andere methoden.",
       "confirmUnlink": "Verwijderen",
-      "googleHint": "Alleen als dit e-mailadres een Google-account is"
+      "googleHint": "Alleen als dit e-mailadres een Google-account is",
+      "notConnected": "Niet gekoppeld"
     },
     "sessions": {
       "title": "Actieve sessies",
@@ -592,13 +600,12 @@
       "revokeCancel": "Annuleren",
       "empty": "Nieuwe aanmeldingen verschijnen hier. Sessies van vóór deze update blijven geldig tot ze verlopen.",
       "loading": "Sessies laden…",
-      "loadFailed": "Sessies konden niet worden geladen.",
+      "loadFailed": "Sessies konden niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.",
       "revoked": "Sessie afgemeld.",
       "revokeFailed": "Afmelden is mislukt.",
       "othersRevoked": "Alle andere apparaten zijn afgemeld.",
       "revokeOthers": "Alle andere apparaten afmelden",
       "rateLimited": "Te veel pogingen. Wacht even en probeer het opnieuw.",
-      "revokeOthersLabel": "Andere apparaten",
       "revokeOthersTitle": "Alle andere apparaten afmelden?",
       "revokeOthersDesc": "Op alle andere apparaten is daarna een nieuwe aanmelding nodig. Dit apparaat blijft aangemeld.",
       "revokeOthersConfirm": "Andere afmelden",
@@ -606,9 +613,9 @@
     },
     "twoFactor": {
       "title": "Tweestapsverificatie",
-      "hint": "Extra bewijs bij inloggen",
+      "hint": "Een extra code na uw wachtwoord, e-maillink of Google/Apple. Met een passkey is die niet nodig",
       "hintAria": "Over tweestapsverificatie",
-      "description": "Na uw wachtwoord, e-maillink of Google/Apple vraagt Westara om een code uit een authenticator-app",
+      "description": "Code na e-mail, Google, Apple of wachtwoord. Niet nodig met een passkey.",
       "enable": "Inschakelen",
       "enableDesc": "Google Authenticator, Microsoft Authenticator of 1Password",
       "enabled": "Aan",
@@ -643,7 +650,60 @@
       "useTotp": "Authenticator-code gebruiken",
       "sessionRefreshHint": "Codes bewaard. Log opnieuw in met uw authenticator-app",
       "totpStepUp": "Authenticator-code",
-      "authenticator": "Authenticator-app"
+      "authenticator": "Authenticator-app",
+      "off": "Uit. Optionele extra code na e-mail, Google, Apple of wachtwoord. Niet nodig met een passkey.",
+      "newCodes": "Nieuwe codes"
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "hint": "Een manier om aan te melden zonder wachtwoord of e-maillink: met uw gezicht, vingerafdruk of apparaatpincode. Het apparaat controleert dat u het bent, daarom vragen we geen authenticator-code. Via e-mail kunt u altijd aanmelden.",
+      "hintAria": "Over passkeys",
+      "neverUsed": "Nog niet gebruikt",
+      "addedAt": "Toegevoegd {when}",
+      "lastUsed": "Laatst gebruikt {when}",
+      "add": "Passkey toevoegen",
+      "unsupported": "Deze browser kan geen passkeys maken. Open Westara in Safari of Chrome, of blijf u aanmelden met uw e-mail.",
+      "edit": "Bewerken",
+      "addTitle": "Een passkey toevoegen",
+      "addDesc": "Uw apparaat vraagt om uw gezicht, vingerafdruk of pincode. Met een naam herkent u de passkey later.",
+      "name": "Naam",
+      "namePlaceholder": "bijv. Mijn telefoon",
+      "continue": "Doorgaan",
+      "save": "Opslaan",
+      "editTitle": "Passkey bewerken",
+      "delete": "Passkey verwijderen",
+      "deleteTitle": "Deze passkey verwijderen?",
+      "deleteDesc": "Hiermee kan niet meer worden aangemeld bij uw account. Op uw apparaat kan de passkey zichtbaar blijven tot u hem ook daar verwijdert.",
+      "deleteConfirm": "Verwijderen",
+      "reauthTitle": "Meld u opnieuw aan",
+      "reauthDesc": "Hiervoor mag uw aanmelding hooguit 15 minuten oud zijn. We melden u hier af en na het aanmelden bent u terug op deze pagina.",
+      "reauthConfirm": "Opnieuw aanmelden",
+      "toasts": {
+        "added": "Passkey toegevoegd",
+        "saved": "Naam opgeslagen",
+        "deleted": "Passkey verwijderd",
+        "addFailed": "De passkey kon niet worden toegevoegd. Probeer het opnieuw.",
+        "saveFailed": "De naam kon niet worden opgeslagen. Probeer het opnieuw.",
+        "deleteFailed": "De passkey kon niet worden verwijderd. Probeer het opnieuw.",
+        "exists": "Dit apparaat heeft al een passkey voor uw account.",
+        "wrongCode": "De code klopt niet. Probeer het opnieuw.",
+        "rateLimited": "Te veel pogingen. Wacht even en probeer het opnieuw.",
+        "limit": "U hebt de limiet van 20 passkeys bereikt. Verwijder er eerst een."
+      },
+      "nameOptional": "Naam (optioneel)",
+      "paused": "Passkeys staan voorlopig uit. Die van u blijven bewaard en u kunt via e-mail aanmelden.",
+      "cancelled": "Er is geen passkey toegevoegd. U kunt het opnieuw proberen.",
+      "count": "{count, plural, one {# passkey} other {# passkeys}}",
+      "none": "Uw gezicht, vingerafdruk of apparaatpincode",
+      "manage": "Beheren",
+      "close": "Sluiten",
+      "confirmTitle": "Bent u het?",
+      "confirmDesc": "U bent langer dan 15 minuten geleden aangemeld. Bevestig met uw passkey om hier verder te gaan. Meldt u zich liever opnieuw aan, dan melden we u af en brengen we u terug naar deze pagina.",
+      "confirmAction": "Bevestigen met passkey",
+      "confirmRefused": "Deze passkey kon niet worden bevestigd. Probeer het opnieuw met een passkey van dit account of meld u opnieuw aan.",
+      "confirmRateLimited": "Te veel pogingen. Wacht 15 minuten of meld u opnieuw aan.",
+      "confirmNoAnswer": "De passkey kon nu niet worden gecontroleerd. Controleer uw verbinding en probeer het opnieuw, of meld u opnieuw aan.",
+      "confirmUnavailable": "Bevestigen met een passkey is nu niet mogelijk."
     }
   },
   "planUpgradeRescue": {
@@ -658,13 +718,11 @@
     "maybeLater": "Misschien later",
     "maybeLaterAria": "Upgradevoorstel sluiten",
     "trialLine": "Gratis proberen — geen creditcard nodig",
-    "benefitOpenBanking": "Solo en Gezin omvatten een live bankkoppeling — bestandimport blijft beschikbaar"
+    "benefitOpenBanking": "Bankkoppeling (alleen-lezen) – beperkt beschikbaar op Solo en Gezin. Bestandimport blijft beschikbaar"
   },
   "familyWealth": {
     "bridgeEmptyTitle": "Nog geen beleggingen",
     "bridgeEmptyDescription": "Leg een transactie vast of importeer een brokerbestand",
-    "bridgeEmptyTitleHousehold": "Huishoudweergave",
-    "bridgeEmptyDescriptionHousehold": "Leg een eerste uitgave vast of koppel liquide middelen",
     "envelopeReadyLabel": "Geld nog toe te wijzen",
     "envelopeHintLink": "Koppel liquide middelen in Posities → Liquide middelen om te zien wat uw gezin deze maand nog kan begroten",
     "envelopeExplainer": "Nog toe te wijzen komt van uw gekoppelde liquide rekeningen in Posities → Liquide middelen, minus wat uw gezin deze maand al heeft toegewezen",
@@ -672,7 +730,7 @@
     "reconcileAllClear": "Alle transacties afgestemd",
     "reconcileReviewCta": "Duplicaten controleren",
     "forecastDriftLabel": "Deze maand",
-    "householdSnapshotExport": "PDF downloaden",
+    "householdSnapshotExport": "PDF-rapport downloaden",
     "householdSnapshotExportSubtle": "Momentopname gezin downloaden",
     "householdSnapshotExporting": "PDF voorbereiden…",
     "householdSnapshotExportDone": "Momentopname gezin gedownload — klaar om met uw partner te delen",
@@ -718,8 +776,6 @@
     "snapshotPdfPageFooter": "Pagina {page} van {total}",
     "budgetPageDescription": "Jaarplan — inkomen, rekeningen en uitgaven per maand",
     "actualsPageDescription": "Werkelijke uitgaven en inkomsten deze maand",
-    "budgetWelcomeTitle": "Uitgaven, overzichtelijk",
-    "budgetWelcomeBody": "Wat binnenkwam, wat uitging, en wat overblijft",
     "actualsOnboarding": "Leg uitgaven vast met +, of importeer bankgegevens",
     "budgetEmptyTitle": "Nog geen plan",
     "budgetEmptyDescription": "Leg uitgaven vast in Inkomsten en uitgaven, of maak een jaarplan",
@@ -734,7 +790,6 @@
     "rulesEmptyDescription": "Onthoud een begunstigde nadat u een bankregel categoriseert",
     "rulesToastRemoved": "Regel verwijderd",
     "rulesToastPriority": "Volgorde bijgewerkt",
-    "rulesToastNoMatch": "Nog geen recente gezinsuitgaven die bij dit item passen",
     "ruleSavedToast": "Onthouden voor uw huishouden",
     "ruleSavedToastDescription": "Bij import en snel vastleggen categoriseren we passende begunstigden automatisch",
     "savingsVsInvestingPrompt": "Hoe staan we deze maand met sparen versus beleggen?",
@@ -845,7 +900,6 @@
     "reconcileUnclearedSingular": "{count} mogelijk duplicaat",
     "reconcileUnclearedPlural": "{count} mogelijke duplicaten",
     "bridgeLoadingPhase": "Laden…",
-    "budgetWelcomeForMonth": "Voor {monthLabel}:",
     "householdSnapshotExportError": "Momentopname kon niet worden voorbereid — probeer het zo opnieuw.",
     "explainMyNumbersLabel": "Uitleggen",
     "explainMyNumbersInstructions": "Gebruik heldere, eenvoudige taal in 3–4 korte punten: wat dit cijfer betekent, hoe Westara het uit mijn gegevens berekent, en één concreet volgend stapje als dat helpt. Geen financieel advies — help me vertrouwen te hebben in de rekensom.",
@@ -962,7 +1016,7 @@
     "activationPlanBadgeFamily": "Gezin",
     "activationUpgradeCta": "Tarieven bekijken",
     "activationStepInviteFamilyPlanDesc": "Nodig anderen uit met een eigen login — beschikbaar op Gezin",
-    "activationStepOpenBankingPlanDesc": "Live bankkoppeling — beschikbaar op Solo en Gezin",
+    "activationStepOpenBankingPlanDesc": "Bankkoppeling (alleen-lezen) – beperkt beschikbaar op Solo en Gezin",
     "activationNavTooltip": "Instelling {completed} van {total} klaar",
     "activationStepHouseholdNameTitle": "Huishoudnaam instellen",
     "activationStepHouseholdNameDesc": "Zichtbaar op uitnodigingen en gedeelde weergaven — standaard is uw e-mailnaam",
@@ -980,7 +1034,7 @@
     "activationUpgradeCtaFamily": "Upgraden naar Gezin",
     "activationStepAccountsTitle": "Rekeningen inrichten",
     "activationStepAccountsDesc": "Betaalrekening, spaarrekening en contant. Het overzicht telt ze op tot één totaal.",
-    "activationStepAccountsCta": "Rekeningen openen",
+    "activationStepAccountsCta": "Rekening toevoegen",
     "activationStepAccountsDoneTitle": "Rekeningen aangemaakt",
     "activationStepAccountsDoneDesc": "Aangemaakt bij de start. U kunt ze altijd hernoemen.",
     "activationStepAccountsReviewCta": "Rekeningen bekijken",
@@ -1086,7 +1140,7 @@
     "snapshotPdfMomBetterTemplate": "{amount} beter dan vorige maand",
     "snapshotPdfHoldingsOther": "Overig",
     "snapshotPdfOfPlan": "{pct} van plan",
-    "snapshotPdfCashflowTrend": "Kasstroom 6 maanden",
+    "snapshotPdfCashflowTrend": "Nettokasstroom per maand",
     "snapshotPdfColActivity": "Post",
     "explainSheetAskCta": "Vraag Westara hierover",
     "explainAskPrefillSavingsRate": "Leg mijn spaarquote van {rate} uit (laatste {days} dagen).",
@@ -1099,8 +1153,7 @@
     "explainMonthWealthChangePeriodLabel": "Vermogenswijziging {period}",
     "activationHouseholdNameDefault": "Huishouden van {name}",
     "activationHouseholdNameUnnamed": "Huishouden",
-    "activationGoal": "Nog {k} stappen, dan toont het Overzicht uw echte cijfers.",
-    "activationGoalOne": "Nog 1 stap, dan toont het Overzicht uw echte cijfers.",
+    "activationGoal": "Eén saldo is genoeg voor uw eerste cijfer",
     "activationLater": "Later",
     "activationOptionalGroup": "Optioneel",
     "activationOptionalCount": "Optioneel · {count}",
@@ -1135,13 +1188,9 @@
     "firstNetWorthStepOpen": "open",
     "firstNetWorthCelebrateTitle": "Uw nettovermogen",
     "firstNetWorthCelebrateBody": "Dit totaal is van u",
-    "firstNetWorthCelebrateClose": "Verder",
-    "firstNetWorthDismiss": "Voortgang verbergen",
     "firstNetWorthSubtitle": "Eén rekening is genoeg. Uw totaal verschijnt hier.",
-    "activationFetchHandCta": "Voeg één saldo met de hand toe",
+    "activationFetchHandCta": "Een mutatie met de hand invoeren",
     "activationBankHintUpgrade": "Bank koppelen zit in Solo.",
-    "activationGoalLater": "Nog {k}.",
-    "activationGoalLaterOne": "Nog 1.",
     "bridgeNetWorthBaselineStart": "Start · {date}",
     "bridgeNetWorthBaselineTitle": "Eerste ijkpunt vastgelegd",
     "bridgeNetWorthBaselineBody": "Elke dag bouwt je verloop op — importeer je historie om de lijn direct te zien",
@@ -1149,8 +1198,14 @@
     "bridgeNetWorthBaselineAccountsCta": "Rekening toevoegen",
     "bridgeEmptyTitleWealthHousehold": "Nog geen vermogen vastgelegd",
     "bridgeEmptyDescriptionWealthHousehold": "Voeg je betaalrekening, spaargeld, contant geld of een woning toe. Hier zie je dan alles samen.",
-    "bridgeEmptyWealthAccountsCta": "Rekeningen toevoegen",
-    "bridgeEmptyWealthHouseholdLink": "Naar Huishouden"
+    "bridgeEmptyWealthHouseholdLink": "Naar Huishouden",
+    "activationGoalBooking": "Eén mutatie is genoeg voor uw eerste maand",
+    "activationGoalCount": "{done} van {total} klaar",
+    "activationThen": "Daarna",
+    "activationFirstBalanceTitle": "Hoeveel staat er vandaag op uw betaalrekening?",
+    "activationFirstBalanceDesc": "Daarna staat hier uw vermogen. U kunt het bedrag altijd wijzigen",
+    "activationFirstBalanceName": "Betaalrekening",
+    "activationFirstBalanceOther": "Andere rekening"
   },
   "common": {
     "error": {
@@ -1384,7 +1439,17 @@
         "accountCurrencyMismatch": "De doelrekening heeft een andere valuta. Er is niets verplaatst.",
         "inviteEmailOff": "Uitnodigingen worden per e-mail verstuurd, en e-mail is op deze installatie nog niet ingesteld.",
         "inviteEmailFailed": "De uitnodigingsmail kon niet worden verstuurd, dus er is geen uitnodiging opgeslagen. Probeer het zo opnieuw.",
-        "inviteEmailFailedPending": "De uitnodigingsmail kon niet worden verstuurd. Trek de openstaande uitnodiging in via Instellingen → Huishouden en probeer het opnieuw."
+        "inviteEmailFailedPending": "De uitnodigingsmail kon niet worden verstuurd. Trek de openstaande uitnodiging in via Instellingen → Huishouden en probeer het opnieuw.",
+        "bankAccountCurrency": "De rekening bij de bank heeft een andere valuta. Kies een andere rekening of maak een nieuwe aan.",
+        "categorizeRowsNotWritable": "Sommige geselecteerde boekingen kunnen niet worden gewijzigd (van een ander lid of niet meer aanwezig). Er is niets gewijzigd.",
+        "categorizeTooMany": "Stel de categorie in voor maximaal 500 boekingen tegelijk.",
+        "walletUsePage": "U bewerkt portemonneeboekingen op de pagina Portemonnee.",
+        "walletOpeningExists": "Deze portemonnee heeft al een beginsaldo. Bewerk dat saldo.",
+        "walletEntryLocked": "Deze boeking komt uit een opname of een import.",
+        "walletDateFuture": "Kies vandaag of een eerdere dag.",
+        "walletOpeningAfterEntry": "Het beginsaldo moet vóór de eerste boeking in deze portemonnee liggen.",
+        "walletNoRate": "Voor deze dag is er nog geen wisselkoers. Probeer het zo opnieuw.",
+        "breachedPassword": "Dit wachtwoord komt voor in een bekend datalek. Kies een ander wachtwoord."
       },
       "support": {
         "addressCopied": "{label}-adres gekopieerd.",
@@ -1608,7 +1673,7 @@
         },
         "portfolio": {
           "title": "Vermogen",
-          "description": "Portfolio's, liquide middelen en Bitcoin"
+          "description": "Portefeuilles, ETF’s, fondsen en cash"
         }
       }
     },
@@ -2022,7 +2087,7 @@
       "disabledNote": "Deze link staat uit. Zet hem weer aan, dan werkt de gedeelde link weer.",
       "error": "Dat is niet gelukt. Probeer het opnieuw.",
       "inviteLabel": "Uitnodigingscode",
-      "inviteHint": "Met de uitnodigingscode weet de persoon die u heeft uitgenodigd alleen dat iemand zich via de link heeft aangemeld, niet wie. U kunt het veld leegmaken.",
+      "inviteHint": "Wie uitnodigt, ziet dat iemand meedoet, niet wie.",
       "benefits": {
         "title": "Dit krijgen jullie allebei",
         "youTitle": "Jij krijgt",
@@ -2357,7 +2422,6 @@
       "addShort": "Contract",
       "actionsAria": "Meer contractacties",
       "found": {
-        "title": "{count, plural, one {# vaste betaling gevonden} other {# vaste betalingen gevonden}}",
         "perMonth": "per maand",
         "rowPerMonth": "{amount} per maand",
         "hint": "Open een regel als er iets niet klopt",
@@ -2379,8 +2443,26 @@
         "evidence": "{cadence, select, weekly {Westara heeft {count} afschrijvingen gevonden met telkens een week ertussen.} monthly {Westara heeft {count} afschrijvingen gevonden met telkens een maand ertussen.} quarterly {Westara heeft {count} afschrijvingen gevonden met telkens drie maanden ertussen.} yearly {Westara heeft {count} afschrijvingen gevonden met telkens een jaar ertussen.} other {Westara heeft {count} afschrijvingen gevonden die bij elkaar passen.}}",
         "rejectHint": "‘Geen contract’ haalt {name} uit de lijst. De boekingen blijven.",
         "reject": "Geen contract",
-        "edit": "Naam of bedrag wijzigen"
-      }
+        "edit": "Naam of bedrag wijzigen",
+        "ask": "{count, plural, one {Is dit een contract?} other {Zijn dit # contracten?}}",
+        "review": "Bekijken"
+      },
+      "priceDecreaseBadge": "Goedkoper",
+      "priceChanged": "Prijs gewijzigd",
+      "priceChangedSince": "{to} in plaats van {from} sinds {date}",
+      "priceUpdate": "Prijs bijwerken",
+      "priceSeparate": "Eigen contract",
+      "priceFormer": "Eerder: {amount} tot {date}",
+      "looksCadence": {
+        "monthly": "Lijkt maandelijks",
+        "quarterly": "Lijkt per kwartaal",
+        "yearly": "Lijkt jaarlijks"
+      },
+      "looksCadenceDetail": "Hier ingesteld: {cadence}. Afschrijvingen: {dates}",
+      "noDebitSince": "Geen afschrijving sinds {date}",
+      "noDebitDetail": "De volgende werd rond {date} verwacht. Is het contract beëindigd?",
+      "setTo": "Zet op ‘{value}’",
+      "sortByAmount": "Sorteren op bedrag"
     },
     "savingsGoals": {
       "title": "Spaardoelen",
@@ -2398,10 +2480,10 @@
       "amount": "Doelbedrag",
       "date": "Doeldatum",
       "dateOptional": "Optioneel. Daaruit komt het maandbedrag.",
-      "accounts": "Spaarrekeningen",
-      "accountsHint": "De ring gebruikt het huidige saldo. Eén rekening kan in meerdere doelen meetellen.",
-      "noAccounts": "Markeer eerst een spaarrekening onder Rekeningen.",
-      "accountsLink": "Rekeningen openen",
+      "accounts": "Kies een rekening",
+      "accountsHint": "Kies een of meer rekeningen. Het saldo telt mee voor het doel.",
+      "noAccounts": "U hebt nog geen betaal- of spaarrekening.",
+      "accountsLink": "Rekening aanmaken",
       "ofTarget": "van {amount}",
       "currentOfTarget": "{current} van {target}",
       "perMonth": "Nog {amount} per maand tot {month}",
@@ -2409,7 +2491,7 @@
       "remaining": "Nog {amount}",
       "reached": "Doel gehaald",
       "datePassed": "Datum voorbij",
-      "shared": "Eén rekening telt mee in {count} doelen",
+      "shared": "{count, plural, =1 {Dit geld telt ook mee voor het doel „{goal}”} other {Dit geld telt ook mee voor # andere doelen}}",
       "incomplete": "Een saldo ontbreekt in de som",
       "doesNotMove": "Westara verplaatst geen geld.",
       "empty": "Nog geen spaardoel",
@@ -2422,10 +2504,12 @@
       "cap": "20 spaardoelen is de grens.",
       "budgetLink": "Saldo tegen een bedrag",
       "close": "Sluiten",
-      "invalid": "Naam, bedrag en een spaarrekening ontbreken.",
+      "invalid": "Naam of bedrag ontbreekt.",
       "ringLabel": "{name}, {percent} procent",
-      "emptyBody": "Noem een bedrag en een spaarrekening. De ring toont hoeveel er al is.",
-      "addShort": "Spaardoel"
+      "emptyBody": "Noem een bedrag en een rekening. De ring toont hoeveel er al is.",
+      "addShort": "Spaardoel",
+      "sharedPart": "{count, plural, =1 {Een deel hiervan telt ook mee voor het doel „{goal}”} other {Een deel hiervan telt ook mee voor # andere doelen}}",
+      "accountsRequired": "Kies minstens één rekening."
     },
     "settingsSecurity": {
       "title": "Beveiliging",
@@ -2508,7 +2592,9 @@
       "topicsSummary": "{answers} gidsen · {topics} onderwerpen",
       "noMatchesTitle": "Geen gids gevonden",
       "noMatchesHint": "Gebruik woorden uit een gids, of schrijf support",
-      "resourcesHeading": "Meer hulp en contact",
+      "starterHeading": "Goed om mee te beginnen",
+      "contactHeading": "Geen antwoord gevonden?",
+      "contactCta": "Schrijf ons",
       "header": {
         "eyebrow": "Leren",
         "title": "Help",
@@ -2517,7 +2603,6 @@
       "allTopicsLabel": "Alle onderwerpen",
       "topicsNavAria": "Leeronderwerpen",
       "emptyOpenHome": "Overzicht openen",
-      "resourcesLead": "Verdieping, privacy, import — en een korte notitie als u een persoon nodig hebt",
       "depthNavAria": "Diepgang van gidsen",
       "depthEveryday": "Dagelijks",
       "depthAdvanced": "Gevorderd",
@@ -2534,7 +2619,7 @@
       "openInApp": "In de app openen",
       "searchResultsHeading": "Zoekresultaten",
       "browseCollections": "Onderwerpen bekijken",
-      "homeLead": "Handleidingen en korte uitleg — hoe Westara met uw geld werkt. Kopieer een gids als Markdown om in uw eigen AI-chat te plakken.",
+      "homeLead": "Gebruikt u uw eigen AI-chat? Kopieer één gids of allemaal en plak ze daar.",
       "articleMinRead": "{minutes} min lezen",
       "usefulPrompt": "Was dit nuttig?",
       "usefulYes": "Ja",
@@ -2753,16 +2838,16 @@
       "spendRate": "Aandeel van het uitgavenplan gebruikt"
     },
     "categories": {
-      "rent": "Huur",
+      "rent": "Huur & wonen",
       "groceries": "Boodschappen",
       "utilities": "Nutsvoorzieningen",
       "childcareSchool": "Kinderopvang & school",
       "transport": "Vervoer",
       "insurance": "Verzekering",
-      "healthMedical": "Gezondheid & zorg",
+      "healthMedical": "Arts & apotheek",
       "donations": "Donaties",
       "entertainment": "Vrije tijd & sport",
-      "restaurants": "Restaurants",
+      "restaurants": "Restaurants & cafés",
       "subscriptions": "Abonnementen",
       "traveling": "Reizen",
       "clothing": "Kleding",
@@ -2783,7 +2868,8 @@
       "transfersIn": "Ontvangen overboekingen",
       "assetSaleProceeds": "Opbrengst verkoop",
       "refunds": "Terugbetalingen",
-      "capitalReturns": "Kapitaalopbrengsten"
+      "capitalReturns": "Kapitaalopbrengsten",
+      "personalCare": "Persoonlijke verzorging"
     },
     "categoryHints": {
       "rent": "Uw huur — meestal elke maand hetzelfde",
@@ -2792,7 +2878,7 @@
       "childcareSchool": "Kinderopvang, school of buitenschoolse opvang — vaak een vast contract",
       "transport": "Brandstof, parkeren en ov — flexibel van maand tot maand",
       "insurance": "Auto, inboedel of WA — plan een vast maandelijks bedrag; kies jaarlijks als u één keer per jaar betaalt",
-      "healthMedical": "Arts, apotheek en eigen bijdragen — flexibel van maand tot maand",
+      "healthMedical": "Arts, tandarts, apotheek, hulpmiddelen en aanvullende verzekering",
       "donations": "Giften die u elke maand zelf kiest — kerk, goede doelen, sponsoring",
       "entertainment": "Bioscoop, sport, hobby’s — flexibel",
       "restaurants": "Uit eten en cafés — apart van supermarktboodschappen",
@@ -2806,7 +2892,7 @@
       "projects": "Grotere eenmalige klussen — verbouwing, spullen, aannemer",
       "fees": "Bankkosten en rekeningkosten — geen creditcardaflossingen",
       "accountTransfer": "Creditcardafrekeningen, interne overboekingen en familie-SEPA — geen echte uitgaven of inkomsten",
-      "miscellaneous": "Kleine posten — kapper, porto enz.",
+      "miscellaneous": "Kleine posten: huisdieren, porto en kleinigheden",
       "other": "Nog niet ingedeeld — laatste redmiddel als niets anders past",
       "salaryFullTime": "Nettoloon van de hoofdbaan — meestal elke maand hetzelfde",
       "salaryPartTime": "Nettoloon van een baan met minder uren",
@@ -2816,7 +2902,8 @@
       "assetSaleProceeds": "Opbrengst van de verkoop van aandelen, fondsen of bezittingen",
       "refunds": "Terugbetalingen van winkels, belastingteruggave of storneringen",
       "capitalReturns": "Ongelijke beleggingsinkomsten — handelswinsten, onregelmatige uitkeringen",
-      "governmentBenefits": "Kinderbijslag, pensioen, WW, huurtoeslag en andere overheidssteun"
+      "governmentBenefits": "Kinderbijslag, pensioen, WW, huurtoeslag en andere overheidssteun",
+      "personalCare": "Drogist, huidverzorging, cosmetica, kapper en spa"
     },
     "recentActivity": "Overzicht",
     "toast": {
@@ -2875,7 +2962,7 @@
         "hintAria": "Over regelanalyse",
         "hitRateLabel": "Trefferpercentage",
         "hitRateHint": "{matched} van {total} auto-gecategoriseerd",
-        "hitRateEmpty": "Uitgaven vastleggen of importeren",
+        "hitRateEmpty": "Boekingen vastleggen of importeren",
         "topPayees": "Meest auto-gesorteerde ontvangers",
         "noMatches": "Nog geen treffers deze maand",
         "encouragingStrongLead": "Regels actief —",
@@ -2885,7 +2972,7 @@
         "autoSortedLabel": "Auto-gesorteerd",
         "autoSortedHelp": "Aandeel posten met een passende regel",
         "autoSortedHint": "van de posten deze maand",
-        "autoSortedEmpty": "Uitgaven vastleggen of importeren",
+        "autoSortedEmpty": "Boekingen vastleggen of importeren",
         "linesHandledLabel": "Afgehandeld",
         "linesHandledHelp": "Posten die regels hebben gecategoriseerd",
         "linesHandledHint": "van {total} deze maand",
@@ -2926,7 +3013,6 @@
         "amountRangeToggle": "Alleen een bepaald bedragbereik (optioneel)",
         "minAmount": "Minimumbedrag",
         "maxAmount": "Maximumbedrag",
-        "anyPlaceholder": "0",
         "priorityHint": "Hogere items in de lijst winnen als twee bij dezelfde ontvanger passen. Sleep aan de greep om te herschikken",
         "priorityHintAria": "Over regelprioriteit",
         "saveCreate": "Regel maken",
@@ -2945,12 +3031,12 @@
         "matchPreviewEmpty": "Nog geen eerdere treffers — toch nuttig voor toekomstige imports",
         "matchPreviewLoading": "Eerdere transacties controleren…",
         "applyPastLabel": "Ook toepassen op {count} passende eerdere transacties",
-        "applyPastHint": "Standaard uit. Indien aan, worden passende Uitgaven bijgewerkt",
+        "applyPastHint": "Standaard uit. Indien aan, worden passende boekingen bijgewerkt",
         "displayPayeeLabel": "Boeking hernoemen",
         "displayPayeePlaceholder": "bijv. Apple",
-        "displayPayeeHint": "Zo heet die in Uitgaven. De regel zoekt nog naar de tekst in de bankboeking.",
+        "displayPayeeHint": "Zo heet die in uw boekingen. De regel zoekt nog naar de tekst in de bankboeking.",
         "displayPayeePreview": "{before} → {after}",
-        "displayPayeeHintPayee": "Zo heet die in Uitgaven. De regel zoekt nog naar de tekst „{payee}” in de bankboeking.",
+        "displayPayeeHintPayee": "Zo heet die in uw boekingen. De regel zoekt nog naar de tekst „{payee}” in de bankboeking.",
         "sourceUser": "Door jou aangemaakt",
         "sourceStarter": "Automatisch aangemaakt",
         "sourceAiAsk": "Voorgesteld door AI",
@@ -2983,16 +3069,16 @@
         "existingRule": "Deze regel: {pattern} → {category}",
         "similarNew": "Nieuw voor {category} · vergelijkbaar “{pattern}”",
         "applyScopeLegend": "Toepassen op",
-        "applyAlsoLegend": "Passende uitgaven ook toewijzen",
-        "applyExistingLegend": "Passende uitgaven toewijzen",
+        "applyAlsoLegend": "Passende boekingen ook toewijzen",
+        "applyExistingLegend": "Passende boekingen toewijzen",
         "applyThisMonth": "Deze maand",
         "applyThisYear": "Dit jaar",
         "applyThisBooking": "Deze boeking",
         "applyThisBookingAria": "Alleen deze boeking opslaan",
-        "applyThisMonthAria": "Toepassen op passende uitgaven deze maand",
-        "applyThisYearAria": "Toepassen op passende uitgaven dit jaar",
-        "rememberApplyThisMonthAria": "Onthouden en toepassen op passende uitgaven deze maand",
-        "rememberApplyThisYearAria": "Onthouden en toepassen op passende uitgaven dit jaar"
+        "applyThisMonthAria": "Toepassen op passende boekingen deze maand",
+        "applyThisYearAria": "Toepassen op passende boekingen dit jaar",
+        "rememberApplyThisMonthAria": "Onthouden en toepassen op passende boekingen deze maand",
+        "rememberApplyThisYearAria": "Onthouden en toepassen op passende boekingen dit jaar"
       },
       "toast": {
         "refreshFailed": "Regels konden niet worden vernieuwd.",
@@ -3149,7 +3235,7 @@
         "needleLabel": "Ontvanger bevat",
         "categoryLabel": "Categorie",
         "applyPastLabel": "Ook toepassen op eerdere ongecategoriseerde transacties",
-        "applyPastHint": "Werkt Uitgaven bij die bij de nieuwe regels passen",
+        "applyPastHint": "Werkt boekingen bij die bij de nieuwe regels passen",
         "cancel": "Nu niet",
         "accept": "{count} accepteren",
         "acceptZero": "Selecteer regels om te accepteren",
@@ -3406,7 +3492,7 @@
     "forecastGrid": {
       "nearTermPlan": "Plan korte termijn · {period}",
       "yearForecast": "Jaarprognose {year}",
-      "emptyBuildPlan": "{count, plural, one {# bijgehouden maand} other {# bijgehouden maanden}} op Werkelijk — maak een {year}-prognose",
+      "emptyBuildPlan": "Uw boekingen kunnen een plan voor {year} worden.",
       "emptyNoLines": "Geen regels voor {year} — leg uitgaven vast of voeg een regel toe",
       "buildYearPlan": "Jaarplan maken",
       "category": "Categorie",
@@ -3434,7 +3520,10 @@
         "showFullYear": "Heel jaar tonen",
         "showNext3Months": "Komende 3 maanden tonen",
         "ariaFullYear": "Overschakelen naar jaarprognose",
-        "ariaNext3Months": "Overschakelen naar komende 3 maanden"
+        "ariaNext3Months": "Overschakelen naar komende 3 maanden",
+        "focusOption": "3 maanden",
+        "yearOption": "Hele jaar",
+        "ariaGroup": "Kies periode"
       },
       "now": "Nu",
       "monthlyPlanAria": "Maandplan {category}",
@@ -3485,13 +3574,20 @@
         "hideAria": "Totalen verbergen",
         "showAria": "Totalen tonen",
         "hideTitle": "Totalen verbergen",
-        "showTitle": "Totalen tonen"
+        "showTitle": "Totalen tonen",
+        "label": "Totalen"
       },
-      "steadyPerMonth": "{amount} per maand"
+      "steadyPerMonth": "{amount} per maand",
+      "fullscreen": {
+        "open": "Volledig scherm",
+        "close": "Sluiten",
+        "allMonths": "Alle 12"
+      },
+      "perMonthAvg": "Gem. {amount}/mnd"
     },
     "draftFromActuals": {
       "title": "Plan voor {year}",
-      "sheetDescription": "Bijgehouden maanden kopiëren en de rest van het jaar schatten",
+      "sheetDescription": "Bijgehouden maanden behouden en de rest schatten uit de laatste 12 maanden",
       "scopeLabel": "Bereik",
       "scopeAria": "Conceptbereik",
       "scopeFullYearHint": "Vult jan–dec. Lege maanden gebruiken de prognosemethode hieronder.",
@@ -3552,7 +3648,6 @@
         "plannedIncome": "Geplande inkomsten",
         "plannedSpending": "Geplande uitgaven",
         "linesToWrite": "Te schrijven regels",
-        "sparseBasis": "De meeste categorieën zijn gebaseerd op slechts één bijgehouden maand — controleer de prognoses voordat u toepast",
         "coverage": "Dekking: {coverage}",
         "byCategory": "Per categorie",
         "linesBadge": "{count} regels",
@@ -3562,16 +3657,23 @@
         "chipActual": "Van vastgelegde werkelijke bedragen — {amount}",
         "chipEstimated": "Geschat — {amount}"
       },
-      "sheetDescriptionNextYear": "Neem de vastgelegde maanden van dit jaar over in het plan voor volgend jaar",
+      "sheetDescriptionNextYear": "Uit uw laatste 12 maanden",
       "yearLabel": "Jaar",
       "yearAria": "Planjaar",
       "yearThisYear": "Dit jaar",
       "yearNextYear": "Volgend jaar",
-      "nextYearScopeHint": "Volgend jaar heeft nog geen vastgelegde maanden — het hele jaar uit Werkelijk van dit jaar",
+      "nextYearScopeHint": "Het hele jaar komt uit uw laatste 12 maanden.",
       "clearYear": "Plan {year} legen…",
       "clearYearTitle": "Plan {year} legen?",
       "clearYearDescription": "Verwijdert alle geplande bedragen voor {year} (elke categorie, elke maand). Vastgelegde boekingen in Werkelijk blijven. Dit kan niet ongedaan worden gemaakt.",
-      "clearYearConfirm": "Plan {year} legen"
+      "clearYearConfirm": "Plan {year} legen",
+      "basis": {
+        "some": "Basis: {count} van 12 maanden",
+        "full": "Basis: een volledig jaar",
+        "none": "Basis: alleen de lopende maand",
+        "hint": "Jaarlijkse kosten zoals verzekeringen of vakantie kunnen nog ontbreken.",
+        "importOlder": "Oudere afschriften importeren"
+      }
     },
     "recentActivityHint": "Overzicht van begrotingsregels (gepland + werkelijk). “Auto”-markeringen betekenen dat het werkelijke bedrag uit transacties in de inbox komt (automatisch bijgewerkt). Tik op een rij om te bewerken.",
     "recentActivityHintAria": "Over het begrotingsoverzicht",
@@ -3584,7 +3686,7 @@
       "kpiPlanUsedLabel": "Van plan",
       "kpiPlannedHint": "U had {amount} gepland",
       "kpiCategoryLinesHint": "{count} regels deze maand",
-      "exportCsv": "CSV exporteren",
+      "exportCsv": "CSV downloaden",
       "importBankCsv": "Bankafschrift importeren",
       "clearFilter": "Filter wissen",
       "transactionsTitle": "Boekingen in {month}",
@@ -3594,8 +3696,6 @@
       "transactionsAddFirst": "Eerste boeking toevoegen",
       "quickBarAdd": "Boeking toevoegen",
       "quickBarAddAria": "Boeking toevoegen",
-      "welcomeDismissAria": "Welkomsttip sluiten",
-      "welcomeAria": "Welkomsttip voor de pagina Werkelijk",
       "tableDate": "Dag",
       "tablePayee": "Ontvanger",
       "tablePayer": "Van",
@@ -3640,7 +3740,7 @@
       "noMatchFilter": "Niets past bij dit filter",
       "noMatchClear": "Filters wissen",
       "tableImportNoteHint": "Rekening waarop de boeking staat · aanwijzen voor Bank/CSV en tijdstempel",
-      "exportPdf": "PDF-rapport",
+      "exportPdf": "PDF-rapport downloaden",
       "exportPdfAria": "Werkelijke bedragen downloaden als PDF",
       "exportPdfPreparing": "PDF voorbereiden…",
       "transactionsProvenanceBank": "{count} Bank",
@@ -3782,7 +3882,8 @@
       "listAria": "Transacties",
       "swipeMarkContract": "Contract",
       "swipeOpenContract": "Openen",
-      "partsWhisper": "{count} parts"
+      "partsWhisper": "{count} parts",
+      "bankDetailsAria": "Bankgegevens van {name}"
     },
     "miniSheet": {
       "createTitle": "Boeking vastleggen",
@@ -3796,7 +3897,7 @@
       "dateLabel": "Datum",
       "save": "Opslaan",
       "update": "Wijzigingen opslaan",
-      "undoCreateLabel": "{flow} {name}",
+      "undoCreateLabel": "{flow} · {name}",
       "undoEditLabel": "{name} bewerken",
       "toastInvalidAmount": "Voer een bedrag groter dan nul in",
       "toastQueued": "Transactie in wachtrij",
@@ -3823,8 +3924,8 @@
       "toastAccountRequired": "Kies een rekening voor liquide middelen voor deze regel",
       "unlinkedHint": "Staat niet op een rekening voor liquide middelen — categorie wordt toch opgeslagen. Kies er een als deze regel bij een kas hoort",
       "connectedAccountHint": "Gekoppelde rekening",
-      "bankMemoLabel": "Bankmededeling",
-      "originalPayeeLabel": "Bankbegunstigde",
+      "bankMemoLabel": "Omschrijving",
+      "originalPayeeLabel": "Naam volgens de bank",
       "splitAction": "Splitsen",
       "splitAddPart": "Add part",
       "splitRemovePart": "Deel verwijderen",
@@ -3947,7 +4048,7 @@
       "addLine": "Regel toevoegen",
       "addLineShort": "+",
       "addLineAria": "Nieuwe planregel voor het jaar toevoegen",
-      "exportPdf": "PDF-rapport",
+      "exportPdf": "PDF-rapport downloaden",
       "exportPdfAria": "Begrotingsplan {year} downloaden als PDF",
       "exportPdfPreparing": "PDF voorbereiden…",
       "sharePdf": "PDF delen",
@@ -3988,12 +4089,6 @@
       "legend": "Geld in of uit",
       "incomeHint": "Salaris, uitkeringen",
       "expenseHint": "Huur, eten, lasten"
-    },
-    "offlineExplainer": {
-      "title": "Offlinemodus staat aan (Sovereign)",
-      "body": "Begrotingswijzigingen worden eerst op dit apparaat opgeslagen. Wanneer u weer online bent, synchroniseren ze automatisch — u hoeft niets extra te doen. Bekijk Help altijd voor de status van de wachtrij.",
-      "helpLink": "Hoe offlinemodus werkt",
-      "dismissAria": "Offline-uitleg sluiten"
     },
     "deleteMonth": {
       "title": "Plan voor {period} verwijderen?",
@@ -4126,7 +4221,7 @@
       "colFlow": "Stroom",
       "colPlanned": "Gepland",
       "colActual": "Werkelijk",
-      "colVariance": "Δ",
+      "colVariance": "Verschil",
       "colShare": "Aandeel",
       "flowIncome": "Inkomsten",
       "flowExpense": "Uitgaven",
@@ -4248,7 +4343,6 @@
       "feesFines": "Boetes",
       "groceriesSupermarket": "Supermarkt",
       "groceriesMarket": "Bakker en markt",
-      "groceriesDrugstore": "Drogisterij",
       "restaurantsDining": "Restaurant",
       "restaurantsCafe": "Café en bar",
       "restaurantsDelivery": "Bezorging",
@@ -4286,7 +4380,6 @@
       "debtCard": "Creditcard",
       "debtPrivate": "Privélening",
       "miscPets": "Huisdieren",
-      "miscGrooming": "Kapper en verzorging",
       "miscPostage": "Porto en kleinigheden",
       "salaryPay": "Salaris",
       "salaryBonus": "Bonus en extra uitkering",
@@ -4308,12 +4401,15 @@
       "refundTax": "Belastingteruggave",
       "refundMerchant": "Winkel",
       "refundInsurance": "Verzekering",
-      "refundHealth": "Zorgverzekeraar"
+      "refundHealth": "Zorgverzekeraar",
+      "personalCareDrugstore": "Drogist en cosmetica",
+      "personalCareGrooming": "Kapper en lichaamsverzorging",
+      "personalCareWellness": "Spa, massage en wellness"
     },
     "bulkDelete": {
       "selectToggle": "Selecteren",
-      "barRegionAria": "Selectie voor bulkverwijdering",
-      "nothingSelected": "Vink boekingen aan om ze samen te verwijderen.",
+      "barRegionAria": "Acties voor de geselecteerde boekingen",
+      "nothingSelected": "Vink boekingen aan om hun categorie in te stellen, de rekening te wijzigen of ze te verwijderen.",
       "selectedSummary": "{count, plural, one {# boeking geselecteerd} other {# boekingen geselecteerd}} · {sum}",
       "clearSelection": "Selectie wissen",
       "deleteSelected": "Geselecteerde verwijderen",
@@ -4374,6 +4470,41 @@
       "moveDefaultError": "Verplaatsen is niet gelukt. Probeer het opnieuw.",
       "moveNoAccounts": "Geen andere rekening kan deze boekingen ontvangen. Voeg eerst een rekening toe.",
       "moveBack": "Andere rekening kiezen"
+    },
+    "review": {
+      "viewAria": "Categorieën of boekingen",
+      "listAria": "Welke boekingen tonen",
+      "toReview": "Zonder categorie",
+      "toReviewCount": "{count} zonder categorie",
+      "all": "Alle",
+      "choose": "Categorie kiezen",
+      "rowAria": "Categorie voor {label}: {category}",
+      "doneTitle": "Alles klaar",
+      "doneBody": "Elke boeking hier heeft een categorie.",
+      "showAll": "Alle boekingen tonen",
+      "bulkSet": "Categorie instellen",
+      "bulkMixed": "Selecteer alleen inkomsten of alleen uitgaven om één categorie in te stellen.",
+      "bulkTooMany": "Selecteer maximaal 500 boekingen om hun categorie in te stellen.",
+      "bulkDone": "{count, plural, one {# boeking} other {# boekingen}} · {category}",
+      "bulkSyncing": "Sommige geselecteerde boekingen worden nog gesynchroniseerd. Probeer het zo opnieuw.",
+      "summary": "{count, plural, one {# boeking heeft nog een categorie nodig} other {# boekingen hebben nog een categorie nodig}}",
+      "undo": "Ongedaan maken",
+      "undoAria": "Categorie voor {label} ongedaan maken",
+      "always": "Altijd zo",
+      "alwaysAria": "{label} altijd boeken als {category}",
+      "alwaysOn": "Regel ingesteld",
+      "alwaysLoading": "Een moment …",
+      "alwaysFailed": "De regel kon niet worden geladen. Probeer het zo opnieuw.",
+      "alwaysExists": "Er is al een regel voor deze naam.",
+      "alwaysOpen": "Regel openen",
+      "alwaysTitle": "Voortaan altijd boeken als {category}?",
+      "alwaysName": "Voor elke nieuwe boeking met deze naam:",
+      "alwaysSave": "Regel opslaan",
+      "alwaysSaved": "Regel opgeslagen",
+      "alwaysOlder": "{count, plural, one {Ook # oudere boeking wijzigen in {category}?} other {Ook # oudere boekingen wijzigen in {category}?}}",
+      "alwaysKeep": "Zo laten",
+      "alwaysChange": "Wijzigen",
+      "alwaysOther": "Een regel boekt deze naam als {current}. Wijzigen in {category}?"
     }
   },
   "bridge": {
@@ -4567,7 +4698,7 @@
       "needsFeedBadge": "{count} zonder koers",
       "reviewNeedsFeed": "Controleren in Posities",
       "showUnpricedOnly": "Alleen deze tonen",
-      "allocationLine": "{equities} Beleggingen · {cash} {cashLabel} · {btc} Bitcoin BTC",
+      "allocationLine": "{equities} Beleggingen · {cash} {cashLabel} · {btc} Bitcoin",
       "noFleetDataDetail": "Geen positiesgegevens"
     },
     "charts": {
@@ -4625,7 +4756,7 @@
       "cashflowPaceClosedUnderPlan": "Onder het plan",
       "cashflowPaceClosedOnPlan": "Op het plan",
       "cashflowPaceClosedOverPlan": "Boven het plan",
-      "cashflowEmptyWithLast": "Niets deze maand — wissel van periode of bekijk de boekingen",
+      "cashflowEmptyWithLast": "Nog geen boekingen deze maand",
       "cashflowEmptyLast": "Vorige maand niets vastgelegd",
       "cashflowPlanUsed": "Van het plan",
       "cashflowTrendLabel": "Netto {count} mnd",
@@ -4751,7 +4882,14 @@
       "goalsEmptyCta": "Spaardoel toevoegen",
       "cashflowLoanPromptText": "Vul het leenbedrag in, dan zie je hier hoeveel al is afgelost.",
       "cashflowLoanPromptCta": "Leenbedrag invullen",
-      "cashflowLoanMoreCta": "Leenbedrag voor meer leningen invullen"
+      "cashflowLoanMoreCta": "Leenbedrag voor meer leningen invullen",
+      "change7dAria": "7-dagenverandering {pct}",
+      "change90dAria": "90-dagenverandering {pct}",
+      "change7dShort": "7 d",
+      "change90dShort": "90 d",
+      "changeWindowSwitchAria": "Periode {current}, klik om te wisselen tussen 7, 30 en 90 dagen",
+      "recentTradesFilterAria": "Filter recente transacties: orders of alles",
+      "recentTradesFilterTrades": "Orders"
     },
     "householdOverview": {
       "readyToAssign": "Nog toe te wijzen",
@@ -4783,6 +4921,21 @@
       "hints": {
         "open": "{n, plural, one {# open notitie} other {# open notities}}"
       }
+    },
+    "preview": {
+      "heading": "Wat hier komt te staan",
+      "householdTitle": "Nog geen boekingen",
+      "householdText": "Importeer een bankafschrift of voer één uitgave in. Je ziet wat er binnenkwam, wat eruit ging en wat overblijft.",
+      "accounts": "Elke rekening met het saldo",
+      "allocation": "Hoe je geld verdeeld is",
+      "trades": "Aankopen, verkopen en dividenden",
+      "categories": "Waar je het aan uitgeeft",
+      "bookings": "Wat binnenkwam en eruit ging, nieuwste eerst",
+      "cash": "Briefjes en munten op zak",
+      "month": "Wat er van je inkomen overblijft",
+      "spending": "Wat je elke dag uitgeeft",
+      "monthEmpty": "Met de eerste boeking zie je hier wat er overblijft",
+      "example": "Voorbeeld"
     }
   },
   "radar": {
@@ -5376,8 +5529,8 @@
     "export": {
       "export": "Exporteren",
       "exportAria": "Posities exporteren als CSV of PDF-rapport",
-      "csv": "Tabel als CSV",
-      "pdfReport": "Posities als PDF",
+      "csv": "CSV downloaden",
+      "pdfReport": "PDF-rapport downloaden",
       "pdfPreparing": "PDF voorbereiden…"
     },
     "pdf": {
@@ -5624,8 +5777,6 @@
       "connectionDisconnectedAria": "Open Banking ontkoppeld",
       "statementClosing": "Eindsaldo {amount} · per {date}",
       "statementClosingAmount": "Eindsaldo {amount}",
-      "statementGapLine": "Bankafschrift {period}: verschil {delta} — begin + transacties ≠ eindsaldo",
-      "statementGapHint": "Beginsaldo plus geïmporteerde regels komen niet overeen met het eindsaldo van het afschrift. Ontbrekende regels, een onvolledige export of de verkeerde periode kunnen dit veroorzaken. Controleer het bankbestand bij Werkelijk als u opnieuw wilt importeren.",
       "connectionErrorBtc": "Chainkoppeling controleren",
       "connectionConnectedAriaBtc": "Gekoppelde rekening · alleen-volgen",
       "connectionErrorAriaBtc": "Chainkoppeling vraagt aandacht",
@@ -5662,8 +5813,8 @@
       "import": "Importeren",
       "viewAria": "Rekeningindeling",
       "viewList": "Lijst",
-      "viewByOwner": "Per eigenaar",
-      "viewByBank": "Per bank"
+      "viewByOwner": "Eigenaar",
+      "viewByBank": "Bank"
     },
     "empty": {
       "title": "Nog geen rekeningen",
@@ -5967,8 +6118,8 @@
     "export": {
       "export": "Exporteren",
       "exportAria": "Rekeningen exporteren als CSV of PDF-rapport",
-      "csv": "CSV",
-      "pdfReport": "PDF-rapport",
+      "csv": "CSV downloaden",
+      "pdfReport": "PDF-rapport downloaden",
       "pdfPreparing": "PDF voorbereiden…",
       "menuAria": "Opties Rekeningen",
       "actionsSection": "Toevoegen",
@@ -6106,6 +6257,11 @@
         "jewelry": "Sieraad",
         "machinery": "Machine",
         "other": "Iets anders"
+      },
+      "planGate": {
+        "title": "Woning, auto en waardevolle spullen horen bij {solo} en {family}",
+        "body": "Woning, auto en waardevolle spullen horen bij {solo} en {family}. Stapt u over naar Gratis, dan worden ze verborgen en tellen ze niet meer mee in uw vermogen; uw invoer blijft bewaard en komt terug wanneer u upgradet. Exporteren werkt nog steeds.",
+        "selfHostBody": "Op uw eigen server zijn woning, auto en waardevolle spullen momenteel verborgen en tellen ze niet mee in uw vermogen; bestaande invoer blijft bewaard. Exporteren werkt nog steeds. Op uw eigen server momenteel niet beschikbaar."
       }
     },
     "netWorthBand": {
@@ -6329,7 +6485,30 @@
       "wealthUnknownBody": "{count, plural, one {Er is één boeking, het saldo ontbreekt} other {Er zijn # boekingen, het saldo ontbreekt}}",
       "wealthWithout": "{count, plural, one {Zonder {name}, daar ontbreekt het saldo} other {Zonder # rekeningen, daar ontbreekt het saldo}}",
       "rowMeta": "{count, plural, one {# boeking, {date}} other {# boekingen tot en met {date}}}",
-      "asOf": "{count, plural, one {# rekening, stand {date}} other {# rekeningen, stand {date}}}"
+      "asOf": "{count, plural, one {# rekening, stand {date}} other {# rekeningen, stand {date}}}",
+      "checkTitle": "{count, plural, one {Klopt uw saldo nog?} other {Kloppen uw saldi nog?}}",
+      "checkOne": "{name}: {amount}, stand {date}",
+      "checkOneHidden": "{name}, stand {date}",
+      "checkMany": "{count, plural, one {# rekening, stand {date}} other {# rekeningen, de oudste stand is van {date}}}",
+      "checkYes": "Klopt nog",
+      "checkChange": "Wijzigen",
+      "checkReview": "{count, plural, one {Saldo controleren} other {Saldi controleren}}",
+      "checkLater": "Overslaan",
+      "checkSame": "Bevestigd, stand vandaag",
+      "checkDelta": "{delta} sinds {date}",
+      "checkSheetTitle": "{count, plural, one {Wat staat er vandaag op de rekening?} other {Wat staat er vandaag op uw rekeningen?}}",
+      "checkSheetHint": "Laat staan wat nog klopt",
+      "checkRowAsOf": "Laatst op {date}",
+      "checkSave": "{count, plural, one {Saldo opslaan} other {Saldi opslaan}}",
+      "checkLaterHint": "Vraagt het over een maand opnieuw"
+    },
+    "statementGap": {
+      "more": "Westara toont op {date} {delta} meer dan je bank",
+      "less": "Westara toont op {date} {delta} minder dan je bank",
+      "file": "Het bankafschrift {period} klopt niet, {delta} is niet verklaard",
+      "hint": "Vergelijkt je laatste bankafschrift met deze rekening. Wijkt het saldo af, neem dan dat van de bank over. Klopt het afschrift zelf niet, dan ontbreken er misschien boekingen in het bestand: exporteer de hele periode opnieuw en importeer die.",
+      "useBank": "Saldo van de bank overnemen",
+      "useBankFor": "Saldo van de bank overnemen: {name}"
     }
   },
   "logbook": {
@@ -6489,8 +6668,6 @@
         "fiatPriceHint": "Totaalbedrag in {code} voor deze boeking",
         "btcAmount": "Bitcoin BTC-bedrag",
         "amountUnit": "Bedrag ({unit})",
-        "totalPaidPlaceholder": "Totaal betaald, bijv. 27.500,00",
-        "zeroPlaceholder": "0,00",
         "pricePerBtc": "Prijs per Bitcoin BTC ({code})",
         "pricePerXbt": "Prijs per Bitcoin XBT ({code})",
         "totalPaid": "Totaal betaald ({code})",
@@ -6508,9 +6685,7 @@
       },
       "split": {
         "intro": "Voer het aantal aandelen voor en na de split in. Posities werkt uw positie bij op basis van de ratio — geen cashwijzigingen.",
-        "previewFooter": "Posities bouwt het aantal opnieuw op uit de splitratio bij opslaan",
-        "placeholderBefore": "bijv. 5",
-        "placeholderAfter": "bijv. 125"
+        "previewFooter": "Posities bouwt het aantal opnieuw op uit de splitratio bij opslaan"
       },
       "preview": {
         "summary": "Samenvatting",
@@ -6875,7 +7050,7 @@
     "lockedDemoLink": "Tarieven bekijken",
     "lockedExamplesLabel": "Voorbeelden die u op Solo kunt stellen",
     "firstUseTitle": "Wat Vraag Westara kan zien",
-    "firstUseBody": "Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring. Niets wordt geschreven zonder uw Bevestigen.",
+    "firstUseBody": "Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring. Niets wordt geschreven zonder uw Bevestigen.",
     "firstUseAdvice": "Geen financieel advies",
     "firstUseAck": "Begrepen",
     "firstUseLearnMore": "Meer informatie",
@@ -7080,6 +7255,11 @@
           "q": "Welke contracten hebben een einddatum in de komende 90 dagen?"
         }
       ]
+    },
+    "setupStarters": {
+      "account": "Hoe voeg ik mijn eerste rekening toe?",
+      "import": "Hoe importeer ik een afschrift als CSV of CAMT?",
+      "order": "Wat stel ik als eerste in?"
     }
   },
   "grokHub": {
@@ -7241,7 +7421,7 @@
     },
     "autoInsights": {
       "label": "Automatische AI-inzichten",
-      "help": "Westara formuleert de notities „Nieuw voor u” op Overzicht automatisch met AI (aanbieder: xAI, VS). Uitgeschakeld tonen we de notities nog steeds, maar alleen als vaste tekst, en sturen we er niets voor naar de AI. Dit geldt ook voor uw cijfers in de weergave „Alle” van andere huishoudleden. Deze schakelaar geldt alleen voor deze notities. Andere automatische AI-functies, zoals het sorteren van nieuwe banktransacties of de watchlist-samenvatting, zijn één instelling voor het hele huishouden: mail naar legal@westara.io, dan zetten we ze uit voor uw huishouden.",
+      "help": "Als dit uit staat, gebruikt Westara geen AI voor automatische verwerking. Daaronder vallen het formuleren van de notities „Nieuw voor u” op Overzicht, het categoriseren van resterende banktransacties na een CSV-import, resterende titels uit Amazon-bonnen en de suggestie bij het koppelen van verbonden bankrekeningen. De notities „Nieuw voor u” blijven zichtbaar, als vaste tekst. Dit geldt ook voor uw cijfers in de weergave „Alle” van andere huishoudleden. AI-functies die u zelf start, zoals Westara vragen, sturen nog steeds de gegevens die voor die taak nodig zijn naar de AI-aanbieder (xAI, VS) wanneer u ze gebruikt.",
       "learnMore": "Meer informatie",
       "saveFailed": "Instelling niet opgeslagen"
     }
@@ -7253,6 +7433,12 @@
       "primaryLabel": "Grok-status"
     },
     "noKey": {
+      "selfHosted": {
+        "title": "Geen xAI-API-sleutel ingesteld",
+        "message": "{captainName}, uw eigen server heeft geen ingebouwde AI.",
+        "steps": [],
+        "primaryLabel": "AI-status controleren"
+      },
       "included": {
         "title": "Inbegrepen bij uw tarief",
         "message": "{captainName}, chathulp is inbegrepen bij Solo en Gezin — u hebt geen persoonlijke API-sleutel nodig. Wanneer u chathulp gebruikt op een betaald tarief, stuurt Westara gerichte context namens u naar onze AI-partner onder onze verwerkersovereenkomst.",
@@ -7557,7 +7743,7 @@
     "reviewStepLabel": "Controleren",
     "saveStepLabel": "Opslaan",
     "emptyWaiting": "Sleep uw bankexport hierheen, of kies een bestand",
-    "supportedFormatsLink": "Ondersteunde formaten",
+    "supportedFormatsLink": "Welk bestand heb ik nodig?",
     "supportedFormatsAria": "Ondersteunde bankafschriftformaten",
     "uploadAria": "Bankafschrift uploaden",
     "dragDropHint": "Sleep een bankexport hierheen",
@@ -7874,7 +8060,6 @@
       "openingLabel": "Beginsaldo",
       "closingLabel": "Eindsaldo",
       "manualBalancesHint": "Optioneel — vul beide in om dezelfde afschriftcontrole te doen als saldi in het bestand ontbreken. Blokkeert opslaan nooit.",
-      "gapPlainLine": "Bankafschrift {period}: verschil {delta} — begin + transacties ≠ eindsaldo",
       "printedLabel": "Saldo volgens de bank",
       "printedOn": "op {date}"
     },
@@ -8005,7 +8190,8 @@
       "recurringFound": "{count} gevonden",
       "recurringNone": "Nog geen",
       "recurringNeeds": "Daarvoor heeft Westara boekingen van minstens 3 maanden nodig"
-    }
+    },
+    "historyTip": "Tip: download bij uw bank meteen 12 maanden. Dan klopt ook het budgetontwerp beter."
   },
   "aiCopy": {
     "defaultSuccess": "Gekopieerd",
@@ -8176,7 +8362,6 @@
       "footerContact": "Contact",
       "footerSecurity": "Beveiliging",
       "footerAria": "Voettekst",
-      "cookieSettings": "Cookie-instellingen",
       "footerHome": "Overzicht",
       "legalLinksNewTabHint": "Opent in een nieuw tabblad"
     },
@@ -8304,7 +8489,7 @@
         "signOut": "Ander account gebruiken",
         "rateLimited": "Te veel pogingen. Wacht een paar minuten"
       },
-      "forgotPassword": "Wachtwoord vergeten?",
+      "forgotPassword": "Vergeten of nog geen?",
       "forgotSent": "We hebben een link naar {maskedEmail} gestuurd. Eén klik meldt u aan, zonder wachtwoord. Daarna kunt u een nieuw wachtwoord instellen.",
       "forgotSentGeneric": "We hebben u een aanmeldlink gestuurd. Eén klik meldt u aan, zonder wachtwoord. Daarna kunt u een nieuw wachtwoord instellen.",
       "forgotSpamHint": "Niets aangekomen? Kijk in de map met ongewenste e-mail.",
@@ -8312,7 +8497,15 @@
       "resendSignInLinkIn": "Opnieuw versturen over {seconds}s",
       "setPasswordBanner": "Nieuw wachtwoord instellen?",
       "setPasswordAction": "Wachtwoord instellen",
-      "dismissSetPassword": "Sluiten"
+      "dismissSetPassword": "Sluiten",
+      "passkeyOffer": {
+        "text": "Meld u volgende keer aan met uw gezicht, vingerafdruk of apparaatpincode.",
+        "action": "Passkey toevoegen",
+        "decline": "Nee, niet meer vragen",
+        "password": "of stel een wachtwoord in",
+        "cancelled": "Er is geen passkey toegevoegd. U kunt het altijd opnieuw proberen.",
+        "anotherDevice": "Ook voor dit apparaat een passkey toevoegen?"
+      }
     },
     "signUp": {
       "title": "Account aanmaken",
@@ -8351,8 +8544,7 @@
       "resendFailed": "Versturen lukt nu niet. Wacht even en probeer het opnieuw.",
       "missingEmail": "Deze link is onvolledig. Open hem opnieuw vanuit de e-mail.",
       "missingEmailHint": "Geen link bij de hand? Ga terug naar inloggen, of maak een account aan als u zich nog niet hebt geregistreerd",
-      "goSignUp": "Account aanmaken",
-      "confirmCta": "E-mail bevestigen"
+      "goSignUp": "Account aanmaken"
     },
     "inviteOnly": {
       "line": "Nieuwe accounts alleen op uitnodiging. Al toegang? Log hieronder in.",
@@ -8361,7 +8553,7 @@
     "pricing": {
       "title": "Tarieven in één oogopslag",
       "subtitle": "Gratis starten. Solo: gratis proberen — geen creditcard.",
-      "footnote": "Versies voor de thuisserver bevatten alle functies met optionele donaties. Betaalde tarieven beheert u in uw account.",
+      "footnote": "Versies voor uw eigen server draaien zonder abonnement, met optionele donaties. Betaalde tarieven beheert u in uw account.",
       "plans": {
         "free": {
           "label": "Gratis",
@@ -8452,15 +8644,15 @@
       "trialLine": "",
       "sovereignLine": "Dezelfde volledige app thuis — zonder abonnement.",
       "sovereignBlockTitle": "Uw eigen server",
-      "sovereignBlockBody": "Zelf hosten vanaf de broncode (technische installatie); kant-en-klaar Docker-image en Start9 in de maak. Dezelfde volledige app, zonder betaalmuur. Geen air-gap: standaardkoersen bellen nog Yahoo en CoinGecko als de box clearnet heeft; live AIS deelt nog steeds ruwe regels met de AISP. Optionele donaties steunen het project. Help heeft het eerlijke installatiepad.",
+      "sovereignBlockBody": "Zelf hosten vanaf de broncode (technische installatie). Het kant-en-klare Docker-image is beschikbaar. Dezelfde volledige app, zonder betaalmuur. Geen air-gap: standaardkoersen bellen nog Yahoo en CoinGecko als de box clearnet heeft; de bankkoppeling (AIS) is nog niet algemeen beschikbaar en zou ruwe regels met de AISP delen. Optionele donaties steunen het project. Help heeft het eerlijke installatiepad.",
       "comparisonAiMessages": "{count} / maand",
       "trustLine": "Achter uw inlog",
       "comparisonLimited": "Beperkt beschikbaar"
     },
     "grokPrivacy": {
       "title": "Wat Vraag Westara verstuurt",
-      "summary": "Chathulp (AI) is inbegrepen bij Solo en Gezin, niet bij Gratis. Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring.",
-      "dpaLine": "Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring.",
+      "summary": "Chathulp (AI) is inbegrepen bij Solo en Gezin, niet bij Gratis. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring.",
+      "dpaLine": "Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring.",
       "bullets": {
         "equities": "Vraag Westara gebruikt cijfers die al op het scherm staan — posities, uitgaven, liquide middelen per rekeningsnaam. Westara zet nooit sleutels of een export van de kluis in de inhoud van een AI-verzoek. Wat u zelf typt of plakt, gaat ongewijzigd naar de AI-aanbieder. IBAN’s die we herkennen, verwijderen we vooraf; dat lukt niet in alle gevallen",
         "budget": "Hetzelfde filter Ik / persoon / Alle als op uw geldpagina's. Niets wordt in uw boeken geschreven zonder Bevestigen",
@@ -8616,7 +8808,7 @@
           },
           "2": {
             "title": "U kiest wat AI ziet",
-            "description": "AI-chathulp is optioneel; ingebouwde tips werken zonder. Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
+            "description": "AI-chathulp is optioneel; ingebouwde tips werken zonder. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
           }
         },
         "helpLink": "Hoe we uw gegevens beschermen",
@@ -8667,7 +8859,7 @@
         },
         "privacy": {
           "q": "Wie kan mijn financiële gegevens zien?",
-          "a": "Wij verkopen uw gegevens niet. Wij gebruiken uw financiële gegevens niet voor reclame, niet voor die van ons en niet voor die van anderen. Productnieuws per e-mail ontvangt u alleen als u daarmee instemt. Andere huishoudens zien uw cijfers nooit. Mensen die u uitnodigt op tarief Gezin zien alleen wat u met hen deelt. Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
+          "a": "Wij verkopen uw gegevens niet. Wij gebruiken uw financiële gegevens niet voor reclame, niet voor die van ons en niet voor die van anderen. Productnieuws per e-mail ontvangt u alleen als u daarmee instemt. Andere huishoudens zien uw cijfers nooit. Mensen die u uitnodigt op tarief Gezin zien alleen wat u met hen deelt. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
         }
       },
       "helpLink": "Meer antwoorden in Help"
@@ -8777,55 +8969,122 @@
     },
     "stage": {
       "offer": {
-        "aria": "Dit krijgt u",
-        "headline": "{days} dagen <em>gratis.</em>",
-        "lead": "Zonder betaalgegevens. Stopt vanzelf.",
-        "todayTitle": "Vandaag",
-        "todayBody": "Solo is open: vermogen, huishoudboekje, contracten en AI.",
-        "endTitle": "Na {days} dagen",
-        "endBody": "U gaat automatisch verder met Gratis: € 0, zonder abonnement.",
-        "anytimeTitle": "Altijd",
-        "anytimeBody": "Uw gegevens exporteren of het account verwijderen."
+        "aria": "What you get with your account",
+        "headline": "Your wealth. <em>Under control.</em>",
+        "lead": "Your household’s accounts and portfolio in one number.",
+        "todayTitle": "{days} days of Solo free",
+        "todayBody": "No card, no payment details.",
+        "endTitle": "Automatically on the Free plan",
+        "endBody": "€0, no subscription.",
+        "anytimeTitle": "Export your data or delete your account yourself",
+        "anytimeBody": "Under your control.",
+        "leadPhone": "Your household’s accounts and portfolio in one number.",
+        "todayLabel": "Today",
+        "endLabel": "After {days} days",
+        "anytimeLabel": "Any time",
+        "trustLine": "Lezen, niet overboeken. · Volledig gefinancierd door abonnementen – geen advertenties, geen productcommissies, geen verkoop van uw gegevens."
       },
       "brand": {
         "aria": "Over Westara",
-        "headline": "Weten waar u <em>staat.</em>",
-        "lead": "Vermogen en huishoudboekje op één plek.",
+        "headline": "Als uw financiën helder zijn, wordt uw hoofd <em>rustig.</em>",
+        "lead": "Weten waar u staat – zelfverzekerd, privé en direct ter zake. Uw vermogen, uw huishouden, uw overzicht.",
         "netWorth": "Nettowaarde",
         "sample": "Voorbeeldgegevens"
       },
       "signUp": {
         "sub": "Alleen uw e-mail. Geen wachtwoord nodig.",
-        "terms": "Als u een account aanmaakt, gaat u akkoord met onze <terms>voorwaarden</terms>. Hoe wij gegevens verwerken, staat in het <privacy>privacybeleid</privacy>.",
-        "inviteCode": "Uitnodigingscode invoeren"
+        "terms": "Als u een account aanmaakt, gaat u akkoord met onze <terms>voorwaarden</terms>. <privacyRow>Hoe wij gegevens verwerken, staat in het <privacy>privacybeleid</privacy>.</privacyRow>",
+        "inviteCode": "Uitnodigingscode invoeren",
+        "familyNote": "De gratis proefperiode geldt voor Solo. Gezin kunt u later kiezen bij de facturering."
       },
       "inbox": {
         "title": "Kijk in uw <em>inbox.</em>",
-        "sent": "We hebben u een link gestuurd. Eén klik en u bent binnen.",
+        "sent": "We hebben u een link en een code gestuurd. Gebruik wat u het makkelijkst vindt.",
         "setPassword": "Daarna kunt u een nieuw wachtwoord kiezen.",
         "spam": "Niets ontvangen? Kijk in de spammap.",
         "openProvider": "{provider} openen",
         "changeEmail": "Ander e-mailadres",
         "resend": "Opnieuw sturen",
-        "resendIn": "Opnieuw sturen over {seconds} s"
+        "resendIn": "Opnieuw sturen over {seconds} s",
+        "codeLabel": "Code uit de e-mail",
+        "codeInvalid": "De code klopt niet of is verlopen. Gebruik die uit de nieuwste e-mail.",
+        "codeBlocked": "Te veel pogingen. Gebruik de link in de e-mail.",
+        "codeFailed": "Dat is niet gelukt. Probeer het opnieuw.",
+        "codeChecking": "Code wordt gecontroleerd…",
+        "noPassword": "U hebt geen wachtwoord nodig. Later kunt u onder Beveiliging een passkey of wachtwoord toevoegen.",
+        "noPasswordNoPasskey": "U hebt geen wachtwoord nodig. Later kunt u er onder Beveiliging een toevoegen.",
+        "codeContinue": "Doorgaan"
       },
       "login": {
         "title": "Welkom <em>terug.</em>",
         "linkInstead": "Link per e-mail in plaats van wachtwoord",
         "linkTitle": "Inloggen met een <em>link.</em>",
         "linkSub": "We sturen u een link. Eén klik en u bent binnen.",
-        "forgotTitle": "Wachtwoord <em>vergeten?</em>",
-        "forgotSub": "We sturen u een link. Daarna kunt u een nieuw wachtwoord kiezen.",
+        "forgotTitle": "Kies uw <em>wachtwoord</em>",
+        "forgotSub": "We sturen u een link. Daarna kunt u uw wachtwoord kiezen.",
         "sendLink": "Link sturen",
         "usePassword": "Inloggen met wachtwoord",
         "noEmailRecoveryHint": "E-mailverzending is niet ingesteld op deze server. Neem contact op met de serverbeheerder of gebruik de herstelactie om een wachtwoord te resetten.",
-        "adminCreatesAccounts": "Nog geen account? De serverbeheerder maakt accounts op deze server aan."
+        "adminCreatesAccounts": "Nog geen account? De serverbeheerder maakt accounts op deze server aan.",
+        "passkey": "Aanmelden met een passkey",
+        "passkeyFailed": "We konden deze passkey niet bevestigen. Probeer het nog eens, of meld u aan met uw e-mail en voeg een nieuwe toe bij Instellingen.",
+        "passkeyHint": "Met uw gezicht, vingerafdruk of apparaatpincode.",
+        "passkeyCancelled": "Geen passkey gebruikt. U kunt zich nog steeds aanmelden met uw e-mail.",
+        "passkeyUnchecked": "We kunnen passkeys op dit moment niet controleren. Meld u aan met uw e-mail."
       },
       "confirm": {
         "newTitle": "Bijna <em>klaar.</em>",
         "newCta": "Mijn account openen",
         "invalidTitle": "Deze link <em>werkt niet meer.</em>",
         "newLink": "Nieuwe link sturen"
+      },
+      "confirmEmail": {
+        "passwordMissing": "Voer uw wachtwoord in.",
+        "wrongPassword": "Dat wachtwoord klopt niet. Probeer het opnieuw.",
+        "confirmAndSignIn": "Bevestigen en aanmelden",
+        "signupSub": "Voer het wachtwoord van dit account in. Zo weten we dat het account van u is.",
+        "noPassword": "Ik weet het wachtwoord niet",
+        "noPasswordHint": "Het wachtwoord wordt dan verwijderd en u meldt u aan met een code per e-mail.",
+        "changeTitle": "Bevestig uw <em>nieuwe e-mail.</em>",
+        "changeSub": "Daarna meldt u zich aan met dit adres. Op uw andere apparaten meldt u zich opnieuw aan.",
+        "changePasswordSub": "Voer het wachtwoord van uw account in. Zo weten we dat het account van u is.",
+        "changeCta": "Dit adres gebruiken",
+        "doneTitle": "Uw nieuwe e-mail <em>is actief.</em>",
+        "doneSub": "Vanaf nu meldt u zich aan met dit adres.",
+        "invalidSub": "De link is ouder dan 24 uur of al gebruikt. Onder Beveiliging kunt u de wijziging opnieuw starten.",
+        "taken": "Dit adres hoort al bij een ander Westara-account. Kies een ander adres onder Beveiliging.",
+        "toSecurity": "Naar Beveiliging",
+        "signInFirstSub": "Meld u eerst aan met uw huidige e-mail. Daarna bevestigt u hier de nieuwe.",
+        "otherWay": "Op een andere manier aanmelden"
+      },
+      "aiClient": {
+        "aria": "AI client connection",
+        "headline": "Your AI client. <em>Connected read-only.</em>",
+        "lead": "Connect your AI tool via MCP to the Westara data you grant.",
+        "step1Label": "Connect",
+        "step1Title": "Read-only access (MCP)",
+        "step1Body": "Reads what you grant – cannot move money, trade, or edit bookings.",
+        "step2Label": "Scope",
+        "step2Title": "{days} days of Solo free, then Free",
+        "step2Body": "No card. Readable on the Free plan: net worth, budget, and savings goals.",
+        "step3Label": "Any time",
+        "step3Title": "Revoke access or export your data",
+        "step3Body": "End signed-in sessions, export your data, or delete your account yourself."
+      },
+      "selfHosted": {
+        "aria": "Self-hosted Westara",
+        "headline": "Westara on <em>your own server.</em>",
+        "lead": "The same open-source app (AGPL-3.0) – no subscription on this install.",
+        "step1Label": "Your server",
+        "step1Title": "Your own keys, no subscription",
+        "step1Body": "Market data and broker connections run on your own keys.",
+        "step2Label": "AI clients (MCP)",
+        "step2Title": "No built-in AI",
+        "step2Body": "Connect your own AI client via MCP (read-only) to this install.",
+        "step2BodyMcpOff": "For AI help, you can connect your own AI client via MCP (read-only) if the operator turns on the MCP connector.",
+        "step3Label": "Any time",
+        "step3Title": "Export your data or delete your account yourself",
+        "step3Body": "Ready-to-run Docker image and published source code (AGPL-3.0)."
       }
     }
   },
@@ -9219,8 +9478,8 @@
         "ambiguousDetail": "Kon {fileName} niet automatisch herkennen. Kies hoe je het wilt openen:",
         "openAsBroker": "Brokeractiviteit",
         "openAsBank": "Rekeningafschrift",
-        "unsupportedPdfTitle": "PDF-bestanden kunnen niet direct worden geïmporteerd",
-        "unsupportedPdfDetail": "Exporteer transacties in plaats daarvan als CSV of CAMT (XML) bij je bank of broker.",
+        "unsupportedPdfTitle": "PDF-bestanden worden niet ondersteund",
+        "unsupportedPdfDetail": "Exporteer je transacties als CSV of CAMT (XML). Je kunt een saldo ook met de hand invullen onder Rekeningen.",
         "unsupportedSheetTitle": "Sla spreadsheets eerst op als CSV",
         "unsupportedSheetDetail": "Open {fileName} in Excel of Numbers, exporteer als CSV en sleep het bestand hierheen.",
         "unsupportedOtherTitle": "Dit bestandstype wordt niet ondersteund",
@@ -9261,7 +9520,6 @@
       "description": "Alleen het kassaldo voor het overzicht — geen uitgavengeschiedenis",
       "accountLabel": "Rekening",
       "balanceLabel": "Saldo (€)",
-      "balancePlaceholder": "12.450,00",
       "dateLabel": "Peildatum",
       "saving": "Opslaan…",
       "saveBalance": "Saldo opslaan",
@@ -9593,6 +9851,10 @@
     "nav": {
       "ariaLabel": "Rapportonderdelen",
       "tabs": {
+        "all": {
+          "label": "Alle",
+          "ariaLabel": "Alle rapporten"
+        },
         "aum": {
           "label": "Jaareinde",
           "ariaLabel": "AUM jaareinde"
@@ -9610,14 +9872,14 @@
           "ariaLabel": "Dividenden"
         },
         "benchmarks": {
-          "label": "Index",
+          "label": "Indexvergelijking",
           "ariaLabel": "Indexvergelijking: je vermogen naast een index-ETF"
         }
       }
     },
     "common": {
       "export": "Exporteren",
-      "csv": "CSV",
+      "csv": "CSV downloaden",
       "columns": "Kolommen",
       "optional": "Optioneel",
       "delete": "Verwijderen",
@@ -9647,7 +9909,7 @@
       "withholding": "Bronbelasting",
       "searchPlaceholder": "Positie of symbool zoeken…",
       "columnPresetAria": "Kolomvoorinstelling",
-      "pdfReport": "PDF-rapport",
+      "pdfReport": "PDF-rapport downloaden",
       "registry": "Archief",
       "import": "Importeren",
       "yearTotal": "Totaal {year}",
@@ -9769,7 +10031,6 @@
         "cashEur": "Liquide middelen (EUR)",
         "taxRefundEur": "Belastingteruggave (EUR)",
         "btcWeightPct": "BTC-gewicht %",
-        "btcWeightPlaceholder": "bijv. 12,5",
         "notes": "Notities",
         "notesPlaceholder": "Bron, aannames of herinneringen…",
         "cancel": "Annuleren",
@@ -9851,6 +10112,69 @@
         "exactDec31": "31 december {year}"
       },
       "emptyDescription": "Voeg een jaartotaal toe of upload meerjarige historie"
+    },
+    "hub": {
+      "title": "Rapporten",
+      "description": "Alle rapporten als pdf",
+      "planNote": "Pdf's voor je eigen administratie, je partner of je belastingadviseur.",
+      "pdf": "PDF",
+      "downloadPdf": "Pdf downloaden",
+      "preparing": "Pdf wordt voorbereid…",
+      "done": "Pdf gedownload",
+      "empty": "Er is niets te tonen voor deze keuze.",
+      "failed": "De pdf is niet gelukt. Probeer het opnieuw.",
+      "year": "Jaar",
+      "account": "Rekening",
+      "period": "Periode",
+      "budgetPlan": "Plan",
+      "budgetActuals": "Werkelijk",
+      "startAnalysis": "Analyse starten",
+      "sections": {
+        "household": "Huishouden",
+        "portfolio": "Beleggingen en belasting"
+      },
+      "cards": {
+        "snapshot": {
+          "title": "Huishoudoverzicht",
+          "description": "Vermogen, geld en deze maand in één oogopslag"
+        },
+        "yearEnd": {
+          "title": "Vermogen aan het jaareinde",
+          "description": "Je totalen op 31 december, jaar na jaar"
+        },
+        "accounts": {
+          "title": "Rekeningoverzicht",
+          "description": "Alle rekeningen met saldo en aandeel"
+        },
+        "statement": {
+          "title": "Rekeningafschrift",
+          "description": "Boekingen en saldo van één rekening"
+        },
+        "budget": {
+          "title": "Budget",
+          "description": "Het jaarplan of wat echt is uitgegeven"
+        },
+        "holdings": {
+          "title": "Posities",
+          "description": "Waarde, winst en gewicht van elke positie"
+        },
+        "closed": {
+          "title": "Gesloten posities",
+          "description": "Alles wat je in een jaar volledig hebt verkocht"
+        },
+        "dividends": {
+          "title": "Dividend",
+          "description": "Uitkeringen en ingehouden belasting van een jaar"
+        },
+        "realized": {
+          "title": "Gerealiseerde winst",
+          "description": "Winst en verlies uit verkopen, jaar na jaar"
+        },
+        "ai": {
+          "title": "AI-analyse",
+          "description": "Je laatst opgeslagen aandelenanalyses"
+        }
+      }
     },
     "closed": {
       "kpiAria": "Samenvatting gesloten posities. Uitklappen voor de volledige uitsplitsing.",
@@ -10084,19 +10408,19 @@
       "cta": "Tarieven bekijken"
     },
     "benchmarks": {
-      "intro": "Je vermogen nacht na nacht, naast hetzelfde geld in een index-ETF. Op de eerste dag van de periode gaan je posities in de ETF. Daarna gaat elke euro die je in je posities stak of eruit haalde op dezelfde dag de ETF in of uit.",
       "controls": {
         "indexAria": "Vergelijken met",
         "scopeAria": "Lijn",
         "windowAria": "Periode"
       },
       "indexes": {
-        "msciWorld": "MSCI World",
-        "sp500": "S&P 500",
-        "dax": "DAX"
+        "msciWorld": "MSCI World-ETF",
+        "sp500": "S&P 500-ETF",
+        "dax": "DAX-ETF"
       },
       "scopes": {
-        "wealth": "Vermogen",
+        "wealth": "Vermogen zonder fysieke bezittingen",
+        "wealthHint": "Zonder woningen, voertuigen en waardevolle spullen.",
         "invested": "Posities"
       },
       "windows": {
@@ -10107,16 +10431,16 @@
       "chart": {
         "aria": "{yours} op {to}: {yoursEnd}. {index}: {indexEnd}. Periode vanaf {from}.",
         "yours": {
-          "wealth": "Je vermogen",
+          "wealth": "Je vermogen zonder fysieke bezittingen",
           "invested": "Je posities"
         },
         "index": "Met de {index}",
         "difference": "Verschil"
       },
-      "source": "Indexkant: de ETF {ticker} op Xetra, slotkoersen {from} – {to}",
+      "source": "ETF {ticker} op Xetra, slotkoersen {from} – {to}. Hij volgt de index, maar is niet de index.",
       "kpis": {
         "yours": "Je posities",
-        "yoursHint": "Marktverandering sinds {date}. Geld erin en eruit telt niet mee.",
+        "yoursHint": "Marktverandering sinds {date}",
         "index": "Hetzelfde geld in de {index}",
         "indexHint": "Begint met je {amount} op {date}",
         "difference": "Verschil",
@@ -10124,18 +10448,20 @@
         "behind": "De {index} ligt voor op je posities.",
         "level": "Gelijk met de {index}."
       },
-      "flows": "In deze periode stak je {in} in je posities en haalde je {out} eruit. De ETF-kant bewoog dezelfde euro’s op dezelfde dagen. Uitgekeerd dividend telt als geld eruit, omdat de ETF zijn eigen dividend herbelegt. Overboekingen tussen je eigen rekeningen tellen niet mee.",
+      "flows": "In deze periode stak je {in} in je posities en haalde je {out} eruit.",
+      "flowsHint": "Uitgekeerd dividend telt als geld eruit, omdat de ETF zijn eigen dividend herbelegt. Overboekingen tussen je eigen rekeningen tellen niet mee.",
+      "flowsHintAria": "Wat telt als geld erin en eruit",
       "notes": {
         "shortfall": "Op sommige dagen ging er meer uit dan de ETF-kant had: {amount} kon er niet uit.",
-        "unvalued": "Overboekingen zonder waarde in Activiteit, niet overgenomen aan de ETF-kant: {count}",
-        "indexBehind": "De indexkoersen stoppen op {date}. Latere dagen gebruiken die laatste koers, dus de indexlijn blijft daarna vlak."
+        "unvalued": "Overboekingen zonder waarde in Bewegingen, niet overgenomen aan de ETF-kant: {count}",
+        "indexBehind": "De ETF-koersen stoppen op {date}. Latere dagen gebruiken die laatste koers, dus de ETF-lijn blijft daarna vlak."
       },
       "states": {
         "noWealth": "Nog geen vermogensverloop. Westara slaat je vermogen elke nacht op; de grafiek begint na de tweede nacht.",
-        "noIndex": "De indexkoersen worden nog geladen. Kom over een paar minuten terug.",
-        "currency": "De vergelijking werkt voorlopig alleen in EUR-boeken, omdat de index-ETF’s in EUR noteren. Je rapportagevaluta is {currency}."
+        "noIndex": "De ETF-koersen worden nog geladen. Kom over een paar minuten terug.",
+        "currency": "De vergelijking werkt voorlopig alleen in EUR-boeken, omdat de index-ETF’s in EUR noteren. Je basisvaluta is {currency}."
       },
-      "disclaimer": "Een blik terug: wat hetzelfde geld in de ETF was geworden. Geen voorspelling en geen beleggingsadvies. Kosten en belastingen van je transacties tellen mee; de lopende kosten van de ETF zitten al in de koers. Contant geld, woning en leningen zijn op beide lijnen gelijk."
+      "disclaimer": "Een blik terug: wat hetzelfde geld in de ETF was geworden. Geen voorspelling en geen beleggings-, belasting- of juridisch advies. Resultaten uit het verleden zijn geen betrouwbare indicator voor toekomstige resultaten. Kosten en belastingen van je aankopen en verkopen tellen mee; de lopende kosten van de ETF zitten al in de koers. De ETF-kant beweegt dezelfde euro’s op dezelfde dagen, zonder eigen aan- en verkoopkosten of belastingen. Contant geld, woning en leningen zijn op beide lijnen gelijk. MSCI World, S&P 500 en DAX zijn merken van hun respectieve eigenaren. Westara is niet aan hen verbonden en wordt door hen niet gesponsord of ondersteund."
     }
   },
   "calculators": {
@@ -10484,7 +10810,7 @@
     },
     "overview": {
       "title": "Overzicht huishouden",
-      "sovereignDesc": "Sovereign-modus — alle functies ingeschakeld op uw privéserver",
+      "sovereignDesc": "Zelf gehost – draait op uw eigen server",
       "planDesc": "{plan}-tarief — leden en uitnodigingen voor uw huishouden beheren",
       "nameLabel": "Naam huishouden",
       "saveName": "Naam opslaan",
@@ -10541,10 +10867,12 @@
       "linkOnceHint": "Wordt één keer getoond. Deel hem privé. De ontvanger kan direct een wachtwoord instellen en deelnemen.",
       "copyLink": "Link kopiëren",
       "linkCopied": "Gekopieerd",
-      "selfHostedHint": "Op deze zelf gehoste server zijn er geen e-mailuitnodigingen. Vraag de serverbeheerder om een lid toe te voegen (add-household-member)."
+      "selfHostedHint": "Op deze zelf gehoste server zijn er geen e-mailuitnodigingen. Vraag de serverbeheerder om een lid toe te voegen (add-household-member).",
+      "yourName": "Hoe mogen we u noemen?",
+      "yourNameHint": "Uw naam staat in de uitnodiging. Optioneel."
     },
     "usage": {
-      "sovereign": "Alle functies zijn ingeschakeld in Sovereign-modus"
+      "sovereign": "Deze installatie draait op uw eigen server."
     },
     "danger": {
       "title": "Gevarenzone",
@@ -10700,9 +11028,7 @@
       "downgradeConfirmBody": "Solo is alleen voor één persoon — verwijder extra leden voordat u overstapt. Ongebruikte Gezin-tijd wordt tegoed op de volgende factuur — uw kaart wordt niet terugbetaald",
       "downgradeConfirmCancel": "Gezin behouden",
       "payWithCard": "Kaart (Stripe)",
-      "payWithCardHint": "Credit- of debitkaart — Stripe Checkout",
       "payWithBitcoin": "Bitcoin / Lightning",
-      "payWithBitcoinHint": "Betalen met Lightning of on-chain Bitcoin",
       "waitingForBitcoin": "Wachten op Bitcoin-betaling…",
       "waitingForBitcoinBody": "Rond de betaling af met uw wallet. Deze pagina wordt bijgewerkt wanneer de factuur is vereffend.",
       "bitcoinPaymentFailed": "Bitcoin-factuur verlopen of ongeldig. U kunt het opnieuw proberen.",
@@ -10725,12 +11051,11 @@
       "metricsRetry": "Opnieuw proberen",
       "withdrawalConsentCombined": "Ik verzoek uitdrukkelijk dat Westara de digitale dienst start vóór het einde van de herroepingstermijn van 14 dagen, en ik erken dat ik mijn herroepingsrecht verlies zodra de uitvoering is begonnen (§ 356 lid 5 BGB) — {terms} · {privacy}",
       "reviewTitle": "Controleren en betalen",
-      "reviewBody": "Bevestig {plan} en ga daarna door naar betaling. Uw tarief wordt actief wanneer de betaling is bevestigd.",
+      "reviewBody": "Uw tarief wordt actief wanneer de betaling is bevestigd.",
       "continueToPayment": "Doorgaan naar betaling",
       "continueInApp": "Tariefwijziging bevestigen",
       "reviewBodyInApp": "{plan} gaat nu in. Ongebruikte tijd van uw huidige tarief wordt verrekend met de resterende kosten van deze periode",
       "reviewBodyInAppEndsTrial": "{plan} gaat nu in en uw gratis proefperiode stopt vandaag — {plan} heeft geen proefperiode. U betaalt vanaf vandaag de volle prijs van {plan}; er wordt niets verrekend omdat de proef gratis was",
-      "reviewPlanMeta": "{plan} · {price}",
       "legalLinksNewTabHint": "Opent in een nieuw tabblad",
       "paymentRail": "Betaling:",
       "policy": {
@@ -10759,6 +11084,7 @@
       "payBitcoinLightning": "Lightning",
       "payBitcoinOnchain": "On-chain",
       "payBitcoinPayInWallet": "Betalen in wallet",
+      "payBitcoinNoWallet": "Er is geen wallet geopend. Scan de QR-code met uw telefoon of kopieer de gegevens hierboven naar uw wallet.",
       "payBitcoinCopyAddress": "Adres kopiëren",
       "payBitcoinCopyInvoice": "Factuur kopiëren",
       "payBitcoinCopied": "Gekopieerd",
@@ -10835,11 +11161,12 @@
         ]
       },
       "signupTrialPayNow": "Nu betalen beëindigt de rest van uw proefperiode. De volledige prijs van het gekozen abonnement is vandaag verschuldigd.",
-      "reviewBodySignupTrial": "Betalen voor {plan} beëindigt direct de rest van uw gratis proefperiode. De volledige getoonde prijs is vandaag verschuldigd. Zonder betaling loopt uw proefperiode door.",
+      "reviewBodySignupTrial": "De volledige prijs is vandaag verschuldigd. Uw gratis proefperiode eindigt zodra u betaalt.",
       "checkoutConnectionError": "De verbinding met de betaling is onderbroken.",
       "checkoutRedirectHelp": "Als de doorverwijzing niet werkte, opent u hier dezelfde betaling. Er wordt geen nieuwe betaling aangemaakt.",
       "checkoutStatusUnknown": "We konden niet bevestigen of de betaling is geopend. Controleer uw abonnement en eventuele open betalingstabbladen voordat u opnieuw begint.",
-      "checkoutCheckStatus": "Abonnement controleren"
+      "checkoutCheckStatus": "Abonnement controleren",
+      "trialDaysLeft": "Solo-test · {days, plural, =0 {laatste dag} one {nog # dag} other {nog # dagen}}"
     },
     "links": {
       "profile": "Profiel",
@@ -11087,7 +11414,7 @@
     "refresh": "Vernieuwen",
     "loading": "Bankkoppeling laden…",
     "notConfigured": "Live banksynchronisatie is nog niet beschikbaar. Bestandsimport blijft beschikbaar",
-    "notEntitled": "Live banksynchronisatie zit in Solo en Gezin. Bestandsimport blijft in het tarief Gratis",
+    "notEntitled": "Bankkoppeling (alleen-lezen) – beperkt beschikbaar op Solo en Gezin. Bestandsimport blijft in het tarief Gratis",
     "country": "Land",
     "loadBanks": "Banken laden",
     "sandboxHint": "Sandbox-bank",
@@ -11404,7 +11731,9 @@
     "toastEarlierNone": "De bank stuurde geen boekingen ouder dan 90 dagen. Importeer een bestand voor een langere historie.",
     "banksapiDirectHint": "U kiest de bank op de volgende pagina.",
     "progressReopen": "Voortgang tonen",
-    "continueWithBroker": "Doorgaan met {broker}"
+    "continueWithBroker": "Doorgaan met {broker}",
+    "mapTypedLinked": "Door u ingevoerd. Het saldo komt nu van de bank",
+    "mapTypedAsk": "Staat deze rekening al in Westara? Kies haar of maak een nieuwe aan"
   },
   "instrumentSetup": {
     "sheetTitle": "Notering zoeken",
@@ -11740,14 +12069,10 @@
       "title": "Bitcoinprijs is actueel",
       "sentence": "Het saldo komt van het volgadres en de prijs is de koers van vandaag."
     },
-    "etoro": {
-      "title": "eToro leest alleen",
-      "sentence": "De sleutel heeft leesrechten en Westara weigert schrijfrechten."
-    },
     "family": {
       "title": "Familie deelt het overzicht",
       "sentence": "Tot zes eigen logins delen het ochtendoverzicht, en Solo blijft één persoon.",
-      "link": "Open de tarieven"
+      "link": "Bekijk abonnementen"
     },
     "file": {
       "title": "Bestand is gelezen",
@@ -11761,7 +12086,7 @@
     "uncategorizedBacklog": {
       "title": "Boekingen categoriseren",
       "sentence": "{count} uitgavenregels zijn nog Overig of zonder categorie.",
-      "link": "Controleren in uitgaven"
+      "link": "Boekingen bekijken"
     },
     "staleBookings": {
       "title": "Uitgaven vernieuwen",
@@ -11772,6 +12097,17 @@
       "title": "Nieuwe terugkerende tegenpartij",
       "sentence": "{payee} komt dit kwartaal meerdere keren voor.",
       "link": "Boekingen bekijken"
+    },
+    "trialEnding": {
+      "title": "Uw Solo-test eindigt op {date}",
+      "sentence": "Daarna gaat uw huishouden automatisch verder met Gratis.",
+      "link": "Bekijk abonnementen"
+    },
+    "namePrompt": {
+      "label": "Hoe mogen we u noemen?",
+      "save": "Opslaan",
+      "decline": "Niet meer vragen",
+      "failed": "Uw naam kon niet worden opgeslagen. Probeer het opnieuw."
     }
   },
   "overviewInsights": {
@@ -11903,7 +12239,12 @@
       "depositOpen": "Storting {amount} · uit welke portemonnee?",
       "fxOnlyEur": "Alleen portemonnees in EUR tellen mee in het vermogen.",
       "fxBadge": "Niet in vermogen",
-      "yourStand": "Jouw saldo"
+      "yourStand": "Jouw saldo",
+      "addExpense": "Contante uitgave toevoegen",
+      "recentAria": "Laatste contante uitgaven",
+      "menuAria": "Opties voor de portemonnee",
+      "hide": "Voorlopig verbergen",
+      "hiddenToast": "Portemonnee verborgen. U kunt deze onder Portemonnee weer inschakelen."
     },
     "empty": {
       "foundOne": "{count} opname gevonden. Portemonnee aanmaken?",
@@ -11992,6 +12333,10 @@
       "texts": {
         "idle": "Telt als uitgave.",
         "armed": "Gaat naar de portemonnee."
+      },
+      "home": {
+        "title": "Tonen in het overzicht",
+        "body": "De portemonneekaart in uw overzicht, op dit apparaat. Uw boekingen blijven zoals ze zijn."
       }
     },
     "page": {
@@ -12153,6 +12498,21 @@
     },
     "partner": {
       "ownOnly": "Hier komen alleen opnames van uw eigen rekeningen."
+    },
+    "opening": {
+      "add": "Beginsaldo invoeren",
+      "hint": "Zoveel zat er aan het einde van die dag in. Uitgaven vanaf de dag erna gaan eraf.",
+      "standAfter": "Saldo daarna: {amount}",
+      "future": "Kies vandaag of een eerdere dag.",
+      "deleted": "Boeking verwijderd."
+    },
+    "created": {
+      "hintEmpty": "Vul in hoeveel contant geld er nu in zit, dan klopt het saldo.",
+      "hintReady": "Uw portemonnee is klaar. Hij telt nu mee in uw vermogen.",
+      "name": "Naam",
+      "stand": "Saldo",
+      "firstExpense": "Eerste uitgave toevoegen",
+      "open": "Portemonnee openen"
     }
   },
   "cashLegacy": {
@@ -12468,7 +12828,7 @@
   },
   "mcp": {
     "title": "Verbonden apps",
-    "description": "Koppel je favoriete AI-chatapp — zoals ChatGPT, Claude of Grok — om vragen te stellen over je Westara-gegevens. Alleen lezen; jij kiest wat je deelt.",
+    "description": "Koppel uw favoriete AI-chatapp – zoals ChatGPT, Claude of Grok – om vragen te stellen over uw Westara-gegevens. Alleen lezen; u kiest wat u deelt.",
     "connected": "Actief",
     "revoke": "Verwijderen",
     "never": "nooit",
@@ -12642,5 +13002,110 @@
   },
   "demo": {
     "bannerLabel": "Demo · Fictieve gegevens"
+  },
+  "calmOnboarding": {
+    "back": "Terug",
+    "continue": "Doorgaan",
+    "skip": "Overslaan",
+    "retry": "Opnieuw proberen",
+    "progress": "Stap {current} van {total}",
+    "saving": "Bezig met instellen",
+    "savingSub": "Dit duurt even.",
+    "failed": "Dat is niet gelukt. Uw antwoorden staan er nog. Probeer het opnieuw.",
+    "name": {
+      "title": "Hoe mogen we <em>u noemen?</em>",
+      "sub": "Uw voornaam is genoeg. U kunt dit later wijzigen.",
+      "label": "Voornaam",
+      "placeholder": "bijv. Alex"
+    },
+    "assistant": {
+      "title": "Gebruikt u een <em>AI-assistent?</em>",
+      "sub": "Uw eigen AI-client die u via MCP koppelt, leest alleen de gegevens die u toestaat.",
+      "none": "Ik gebruik geen AI voor financiën",
+      "noneHint": "Dit stopt de automatische AI-verwerking. AI-functies die u zelf start, zoals Westara vragen, sturen nog steeds de gegevens die voor die taak nodig zijn naar de AI-aanbieder wanneer u ze gebruikt.",
+      "builtin": "Ingebouwde AI-assistent",
+      "mcp": "Uw eigen AI-client koppelen via MCP",
+      "builtinHint": "Stel vragen over uw financiën direct in de app.",
+      "mcpHint": "Koppel uw eigen AI alleen-lezen – uitleg volgt direct na de start."
+    },
+    "data": {
+      "title": "Waar wilt u <em>beginnen?</em>",
+      "sub": "U bent in goede handen en houdt altijd de regie.",
+      "import": "Bankbestand uploaden",
+      "importHint": "CSV of CAMT van uw bank.",
+      "account": "Eén rekening toevoegen",
+      "accountHint": "Vul een naam en het saldo van vandaag in.",
+      "sample": "Voorbeeld bekijken",
+      "sampleHint": "Verzonnen cijfers, alleen om rond te kijken.",
+      "later": "Later instellen",
+      "openBanking": "Open Banking koppelen",
+      "openBankingSoonBadge": "Binnenkort",
+      "openBankingSoonHint": "Synchroniseer uw bankrekeningen automatisch.",
+      "openBankingCloudBadge": "Westara Cloud",
+      "openBankingCloudHint": "Directe bankkoppeling is alleen beschikbaar in Westara Cloud."
+    },
+    "sample": {
+      "title": "Dit is een voorbeeld",
+      "sub": "De cijfers zijn verzonnen. Niets hiervan staat in uw account.",
+      "badge": "Voorbeeld",
+      "exit": "Beginnen met mijn eigen gegevens"
+    },
+    "assistantCard": {
+      "title": "AI-client koppelen",
+      "body": "De assistent leest wat u toestaat en kan geen geld verplaatsen of boekingen wijzigen.",
+      "cta": "Koppelen",
+      "dismiss": "Verbergen"
+    },
+    "menu": {
+      "upgrade": "Tarief wijzigen",
+      "invite": "Partner uitnodigen",
+      "members": "{count, plural, one {# lid} other {# leden}}"
+    },
+    "focus": {
+      "sub": "Wij raden ‘Alles’ aan. U kunt het later wijzigen.",
+      "title": "Waar wilt u Westara <em>voor gebruiken?</em>"
+    }
+  },
+  "noBuiltInAi": {
+    "notice": {
+      "self_hosted": {
+        "title": "Geen ingebouwde AI op deze server",
+        "body": "Deze eigen serverinstallatie heeft geen ingebouwde AI, dus Westara stuurt uw gegevens niet naar een AI-dienst."
+      },
+      "free": {
+        "title": "Geen ingebouwde AI in het Gratis-pakket",
+        "body": "Het Gratis-pakket heeft geen ingebouwde AI, dus Westara stuurt uw gegevens niet naar een AI-dienst. In Gratis voor nettovermogen, budget en spaardoelen.",
+        "scope": "In Gratis voor nettovermogen, budget en spaardoelen."
+      },
+      "no_ai": {
+        "title": "Automatische AI-verwerking staat uit",
+        "body": "Westara slaat automatische AI-verwerking voor u over. AI-functies die u zelf start, zoals Vraag Westara, sturen nog steeds de voor die taak benodigde gegevens naar de AI-aanbieder wanneer u ze gebruikt. U kunt ook uw eigen AI-client koppelen via de Westara MCP-connector."
+      },
+      "benefit": "Met MCP kiest u zelf de AI-client en kiest u welke leestoegang u toestaat (alleen-lezen, alleen eigen en gezamenlijke rekeningen).",
+      "howToConnect": "Zo koppelt u deze",
+      "mcpCaveat": "Als u uw eigen AI-client via de Westara MCP-connector koppelt (alleen-lezen), ontvangt die client de gegevens die u hem laat lezen.",
+      "freeUpgrade": "Of stap over op Solo of Gezin voor ingebouwde AI"
+    },
+    "hints": {
+      "self_hosted": {
+        "import_rows": "Sommige regels hebben nog een categorie nodig – Ingebouwde AI is hier niet beschikbaar.",
+        "receipt_leftovers": "Sommige bonregels konden niet automatisch worden gekoppeld – Ingebouwde AI is hier niet beschikbaar.",
+        "account_mapping": "Rekeningvoorstellen zijn alleen lokaal – Ingebouwde AI is hier niet beschikbaar.",
+        "new_for_you": "Weergegeven in standaardtekst – Ingebouwde AI is hier niet beschikbaar."
+      },
+      "free": {
+        "import_rows": "Sommige regels hebben nog een categorie nodig – Ingebouwde AI is hier niet beschikbaar.",
+        "receipt_leftovers": "Sommige bonregels konden niet automatisch worden gekoppeld – Ingebouwde AI is hier niet beschikbaar.",
+        "account_mapping": "Rekeningvoorstellen zijn alleen lokaal – Ingebouwde AI is hier niet beschikbaar.",
+        "new_for_you": "Weergegeven in standaardtekst – Ingebouwde AI is hier niet beschikbaar."
+      },
+      "no_ai": {
+        "import_rows": "Sommige regels hebben nog een categorie nodig – Automatische AI-verwerking staat uit.",
+        "receipt_leftovers": "Sommige bonregels konden niet automatisch worden gekoppeld – Automatische AI-verwerking staat uit.",
+        "account_mapping": "Rekeningvoorstellen zijn alleen lokaal – Automatische AI-verwerking staat uit.",
+        "new_for_you": "Weergegeven in standaardtekst – Automatische AI-verwerking staat uit."
+      },
+      "learnMore": "Waarom?"
+    }
   }
 }

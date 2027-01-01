@@ -28,7 +28,7 @@ const DEPARTMENT_CATEGORY: Record<string, string> = {
   "tools and home improvement": "Home & Repairs",
   "lawn and patio": "Home & Repairs",
   werkzeug: "Home & Repairs",
-  "health and beauty": "Health & Medical",
+  "health and beauty": "Personal Care",
   sports: "Entertainment & Sport",
   apparel: "Clothing",
   shoes: "Clothing",

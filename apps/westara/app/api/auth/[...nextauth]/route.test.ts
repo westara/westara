@@ -5,13 +5,20 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { peekAuthEmailLink } from "@/lib/auth/auth-request-context";
+import {
+  peekAppleName,
+  peekAuthEmailLink,
+  peekEmailCodeBrowserKey,
+} from "@/lib/auth/auth-request-context";
+import { EMAIL_CODE_BROWSER_COOKIE } from "@/lib/auth/email-code";
 import { EMAIL_LINK_BROWSER_COOKIE } from "@/lib/auth/email-link-browser";
 import type { EmailLinkRequest } from "@/lib/auth/email-link-handoff-shared";
 
 const seen = vi.hoisted(() => ({
   body: "",
   link: undefined as unknown,
+  appleName: undefined as string | null | undefined,
+  codeKey: undefined as string | undefined,
   answer: null as Response | null,
 }));
 const bindReferralOauthTicket = vi.hoisted(() =>
@@ -23,6 +30,8 @@ vi.mock("next-auth", () => ({
   default: () => async (req: Request) => {
     seen.body = req.method === "POST" ? await req.text() : "";
     seen.link = peekAuthEmailLink();
+    seen.appleName = peekAppleName();
+    seen.codeKey = peekEmailCodeBrowserKey();
     return (
       seen.answer ??
       Response.json({ url: "https://app.example.com/login?sent=1" })
@@ -40,16 +49,48 @@ const ORIGIN = "https://app.example.com";
 const INVITE = `/invite?token=${"f".repeat(64)}`;
 const context = {} as Parameters<typeof GET>[1];
 
-function signIn(provider: string, fields: Record<string, string>) {
+function signIn(provider: string, fields: Record<string, string>, cookie = "") {
   return POST(
     new NextRequest(`${ORIGIN}/api/auth/signin/${provider}`, {
       method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+        ...(cookie ? { cookie } : {}),
+      },
       body: new URLSearchParams(fields).toString(),
     }),
     context,
   );
 }
+
+describe("Apple's answer through the sign-in route", () => {
+  const answer = (fields: Record<string, string>) =>
+    POST(
+      new NextRequest(`${ORIGIN}/api/auth/callback/apple`, {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(fields).toString(),
+      }),
+      context,
+    );
+
+  it("reads the name Apple sends once and passes the form on unchanged", async () => {
+    const fields = {
+      code: "c1",
+      state: "s1",
+      user: JSON.stringify({ name: { firstName: "Mia", lastName: "Berg" } }),
+    };
+    await answer(fields);
+    expect(seen.appleName).toBe("Mia Berg");
+    expect(seen.body).toBe(new URLSearchParams(fields).toString());
+  });
+
+  it("carries on without a name on later sign-ins", async () => {
+    await answer({ code: "c1", state: "s1" });
+    expect(seen.appleName).toBeFalsy();
+    expect(seen.body).toBe("code=c1&state=s1");
+  });
+});
 
 describe("emailed link through the sign-in route", () => {
   beforeEach(() => {
@@ -83,6 +124,36 @@ describe("emailed link through the sign-in route", () => {
     expect(res.headers.get("set-cookie") ?? "").not.toContain(
       EMAIL_LINK_BROWSER_COOKIE,
     );
+  });
+
+  it("ties the code in the letter to the browser that asked", async () => {
+    const res = await signIn("email", { email: "mia@example.com" });
+    const cookie = res.headers
+      .getSetCookie()
+      .find((value) => value.startsWith(EMAIL_CODE_BROWSER_COOKIE));
+    expect(seen.codeKey).toMatch(/^[\w-]{43}$/);
+    expect(cookie).toContain(`=${seen.codeKey};`);
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).toContain("SameSite=Strict");
+
+    // Asking again keeps the key, so a code that is still open keeps working.
+    const first = seen.codeKey;
+    await signIn(
+      "email",
+      { email: "mia@example.com" },
+      `${EMAIL_CODE_BROWSER_COOKIE}=${first}`,
+    );
+    expect(seen.codeKey).toBe(first);
+    // A made-up value is not taken over.
+    await signIn(
+      "email",
+      { email: "mia@example.com" },
+      `${EMAIL_CODE_BROWSER_COOKIE}=x`,
+    );
+    expect(seen.codeKey).toMatch(/^[\w-]{43}$/);
+
+    await signIn("google", {});
+    expect(seen.codeKey).toBeUndefined();
   });
 
   it("reads the invite from the link itself, not from a cookie", async () => {

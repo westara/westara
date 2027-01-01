@@ -58,8 +58,16 @@ export type SavingsGoalCard = {
    * Several pots include each balance. Absent on older fixtures.
    */
   pots?: SavingsGoalPotLine[];
-  sharedCount: number | null;
+  /** Other goals counting the same money. */
+  sharing: SavingsGoalSharing | null;
   balanceIncomplete: boolean;
+};
+
+export type SavingsGoalSharing = {
+  count: number;
+  /** Name of the first other goal, shown when it is the only one. */
+  goal: string;
+  whole: boolean;
 };
 
 export type SavingsGoalPotLine = {
@@ -83,6 +91,8 @@ export type SavingsGoalPotSource = {
 export type SavingsGoalPotOption = {
   id: string;
   name: string;
+  /** Home-currency balance. Null when it is not known. */
+  balance: number | null;
 };
 
 export type SavingsGoalProgress = {
@@ -157,13 +167,15 @@ export function savingsGoalLimitReason(limit: number): "upgrade" | "cap" {
 }
 
 /**
- * Cash or depot the captain flagged, or a name/product that already reads as
- * a savings pot. A plain depot is not a holiday pot.
+ * Every cash account can carry a goal: the savings mark belongs to the savings
+ * rate, not here. A depot only when the captain flagged it or its name reads
+ * as a savings pot.
  */
 export function isSavingsGoalPot(account: SavingsGoalPotInput): boolean {
   if (account.isActive === false) return false;
   const type = account.accountType ?? "";
   if (!POT_TYPES.has(type)) return false;
+  if (type === "bank_cash") return true;
   if (account.savingsAccount === false) return false;
   if (account.savingsAccount === true) return true;
   return savingsPotNameMatch(account);
@@ -407,20 +419,26 @@ export function pickBridgeSavingsGoal(
   };
 }
 
-/** Highest "this account is also in N goals" count, or null when every link is unique. */
-export function sharedAccountCount(
-  goals: readonly { accountIds: readonly string[] }[],
-  accountIds: readonly string[],
-): number | null {
-  const counts = new Map<string, number>();
-  for (const goal of goals) {
-    for (const id of new Set(goal.accountIds)) {
-      counts.set(id, (counts.get(id) ?? 0) + 1);
-    }
-  }
-  let max = 1;
-  for (const id of accountIds) {
-    max = Math.max(max, counts.get(id) ?? 0);
-  }
-  return max >= 2 ? max : null;
+/**
+ * Other goals that use the same accounts, or null when there are none.
+ * `whole`: every one of them counts all accounts of this goal, not just some.
+ */
+export function savingsGoalSharing(
+  goals: readonly { id: string; name: string; accountIds: readonly string[] }[],
+  goal: { id: string; accountIds: readonly string[] },
+): SavingsGoalSharing | null {
+  const others = goals.filter(
+    (other) =>
+      other.id !== goal.id &&
+      goal.accountIds.some((id) => other.accountIds.includes(id)),
+  );
+  const first = others[0];
+  if (!first) return null;
+  return {
+    count: others.length,
+    goal: first.name,
+    whole: others.every((other) =>
+      goal.accountIds.every((id) => other.accountIds.includes(id)),
+    ),
+  };
 }

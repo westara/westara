@@ -75,12 +75,21 @@ describe("household AI auto ops copy", () => {
 });
 
 describe("automatic xAI call sites", () => {
-  const automatic = [
+  /**
+   * Automatic paths behind the full no-AI guard (`skipAutomaticGrok` →
+   * `skipAutomaticAiInsights`): household switch, own opt-out, members in view.
+   * A new automatic caller that only checks the household flag must fail here.
+   */
+  const automaticGuarded = [
     "lib/captain/ai/bank-csv-analyze.ts",
-    "lib/captain/budget/budget-rules-suggest-grok.ts",
     "lib/captain/bank-ais/bank-ais-map-suggest-grok.ts",
     "lib/captain/budget/budget-receipt-leftover.ts",
     "lib/captain/radar/watchlist-pulse-cron.ts",
+  ];
+  /** Household-only: rule suggestions are asked for in the rules screen. */
+  const automatic = [
+    "lib/captain/budget/budget-rules-suggest-grok.ts",
+    ...automaticGuarded,
   ];
   /**
    * Automatic paths behind the P2 objection gate, which runs the household
@@ -98,10 +107,21 @@ describe("automatic xAI call sites", () => {
   ];
 
   it("gates every automatic path through one helper", () => {
-    for (const rel of automatic) {
+    const household = readFileSync(
+      path.join(appRoot, "lib/captain/budget/budget-rules-suggest-grok.ts"),
+      "utf8",
+    );
+    expect(household).toContain("skipHouseholdAutomaticAi");
+    for (const rel of automaticGuarded) {
       const source = readFileSync(path.join(appRoot, rel), "utf8");
-      expect(source, rel).toContain("skipHouseholdAutomaticAi");
+      expect(source, rel).toContain("await skipAutomaticGrok(");
+      expect(source, rel).not.toContain("skipHouseholdAutomaticAi");
     }
+    const wrapper = readFileSync(
+      path.join(appRoot, "lib/captain/ai/skip-automatic-grok.ts"),
+      "utf8",
+    );
+    expect(wrapper).toContain("return skipAutomaticAiInsights(");
     const gate = readFileSync(
       path.join(appRoot, "lib/captain/ai/ai-auto-insights-gate.ts"),
       "utf8",

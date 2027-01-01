@@ -332,7 +332,7 @@ const VARIABLE_PAYEES: Record<
     { payee: "EDEKA", accountKey: "joint" },
     { payee: "ALDI", accountKey: "joint" },
     { payee: "LIDL", accountKey: "joint" },
-    { payee: "dm", accountKey: "joint" },
+    { payee: "Hofladen Neuberg", accountKey: "joint" },
     { payee: "Bäckerei Lindner", accountKey: "wallet" },
   ],
   Restaurants: [
@@ -360,7 +360,7 @@ const VARIABLE_PAYEES: Record<
   ],
   "Health & Medical": [
     { payee: "Apotheke am Lindenplatz", accountKey: "joint" },
-    { payee: "dm", accountKey: "joint" },
+    { payee: "Optik Neuberg", accountKey: "joint" },
   ],
   "Entertainment & Sport": [
     { payee: "Amazon", accountKey: "card" },
@@ -384,7 +384,12 @@ const VARIABLE_PAYEES: Record<
   Miscellaneous: [
     { payee: "Amazon", accountKey: "card" },
     { payee: "MediaMarkt", accountKey: "card" },
+    { payee: "Tierbedarf Neuberg", accountKey: "joint" },
+  ],
+  "Personal Care": [
     { payee: "dm", accountKey: "joint" },
+    { payee: "Rossmann", accountKey: "joint" },
+    { payee: "Friseur Haarwerk", accountKey: "joint" },
   ],
 };
 
@@ -427,6 +432,8 @@ const MONTHLY_CATEGORY_WEIGHTS: Record<string, readonly number[]> = {
   Donations: [0, 0, 2.0, 0, 0, 2.0, 0, 0, 2.0, 0, 0, 6.0],
   // Miscellaneous: irregular one-offs, skips 3 months
   Miscellaneous: [0.8, 0, 1.35, 0.9, 1.6, 0, 1.1, 1.4, 0, 1.75, 1.5, 1.6],
+  // Personal Care: drugstore every month, haircuts in between
+  "Personal Care": [0.9, 0.8, 1.1, 0.9, 1.2, 0.9, 1.1, 0.8, 1.1, 0.9, 1.0, 1.3],
 };
 
 function hashSeed(key: string): number {
@@ -478,11 +485,11 @@ export function bookVariable(
     const rand = mulberry32(hashSeed(`var:${month.key}:${category}`));
 
     // Lumpy, realistic German family ticket counts:
-    // - Groceries: 4-5 weekly supermarket runs (80-180 EUR) + 1-2 smaller dm/bakery runs
+    // - Groceries: 4-5 weekly supermarket runs (80-180 EUR) + 1-2 smaller farm shop/bakery runs
     // - Discretionary categories: lumpy 1-3 larger bookings on irregular days so month shapes differ clearly.
     let txCount: number;
     if (category === "Groceries") {
-      txCount = 5 + Math.floor(rand() * 3); // 5..7 runs (~80-180 EUR weekly shop + smaller dm/bakery)
+      txCount = 5 + Math.floor(rand() * 3); // 5..7 runs (~80-180 EUR weekly shop + smaller farm shop/bakery)
     } else if (category === "Transport") {
       txCount = Math.max(2, Math.min(5, Math.round(total / 8_500))); // ~65-110 EUR fuel/DB
     } else if (category === "Restaurants") {
@@ -503,13 +510,17 @@ export function bookVariable(
       month.month * 17 + catIndex * 11 + Math.floor(rand() * 23),
     );
 
-    // Match merchant to ticket size (e.g. small receipts to bakery/café/dm, larger to supermarkets/restaurants).
+    // Match merchant to ticket size (e.g. small receipts to bakery/café/drugstore, larger to supermarkets/restaurants).
     const smallPayees = new Set([
       "Bäckerei Lindner",
       "Café Sonnenschein",
       "Bistro Stadtpark",
       "Parkhaus Mitte",
+      "Hofladen Neuberg",
+      "Optik Neuberg",
+      "Tierbedarf Neuberg",
       "dm",
+      "Rossmann",
     ]);
     const minIdx = parts.indexOf(Math.min(...parts));
     const pickPayee = (amountCents: number, index: number) => {

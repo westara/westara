@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -25,7 +26,7 @@ import { cn } from "@/lib/utils";
 type Wallet = { id: string; name: string; balance: number };
 
 const WALLET_ROW_CLASS =
-  "cash-deposit-wallet flex min-h-11 items-center gap-3 border-b border-border py-2 text-left last:border-b-0";
+  "cash-deposit-wallet flex min-h-12 items-center gap-3 px-4 py-2.5 text-left transition-colors md:px-1";
 
 function DepositWalletRow({
   row,
@@ -46,7 +47,7 @@ function DepositWalletRow({
     </span>
   );
   const stand = (
-    <span className="shrink-0 text-base sm:text-sm">
+    <span className="shrink-0 font-mono text-base sm:text-sm">
       <FormattedNumericText text={balance} />
     </span>
   );
@@ -59,14 +60,32 @@ function DepositWalletRow({
     );
   }
   return (
-    <label className={cn(WALLET_ROW_CLASS, "cursor-pointer")}>
+    <label
+      className={cn(
+        WALLET_ROW_CLASS,
+        "cursor-pointer",
+        selected ? "bg-[var(--captain-gold)]/8" : "hover:bg-muted/30",
+      )}
+    >
       <input
         type="radio"
         name="cash-deposit-wallet"
         value={row.id}
         checked={selected}
         onChange={onSelect}
+        className="sr-only"
       />
+      <span
+        aria-hidden
+        className={cn(
+          "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+          selected
+            ? "border-[var(--captain-gold)] bg-[var(--captain-gold)] text-[#1c1813]"
+            : "border-border/80 bg-transparent",
+        )}
+      >
+        {selected ? <Check className="size-3 stroke-[2.75]" /> : null}
+      </span>
       {name}
       {stand}
     </label>
@@ -135,24 +154,23 @@ export function CashDepositSheet({
     >
       <BudgetSheetHeader
         title={t("deposit.title")}
-        subtitle={
-          <FormattedNumericText
-            text={t("deposit.subtitle", {
-              date: formatCashCardFullDate(deposit.date, formatLocale),
-              amount: money(deposit.amount),
-            })}
-          />
-        }
+        subtitle={formatCashCardFullDate(deposit.date, formatLocale)}
       />
-      <BudgetSheetBody className="gap-4">
-        <p className="captain-type-meta text-muted-foreground">
-          {t("deposit.helper")}
-        </p>
+      <BudgetSheetBody className="gap-4 px-4 py-4 md:px-6 md:py-5">
+        <div className="flex flex-col items-center gap-2 pt-1 pb-2">
+          <p className="border-b border-border/70 px-2 pb-1 font-mono text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <FormattedNumericText text={money(deposit.amount)} />
+          </p>
+          <p className="max-w-xs text-center captain-type-meta text-pretty text-muted-foreground">
+            {t("deposit.helper")}
+          </p>
+        </div>
+
         <fieldset className="cash-deposit-wallets min-w-0">
-          <legend className="mb-1 text-base font-medium sm:text-sm">
+          <legend className="mb-2 px-1 text-xs font-medium text-muted-foreground md:px-0">
             {choose ? t("deposit.pickWallet") : t("walletLabel")}
           </legend>
-          <div className="flex flex-col">
+          <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/70 md:rounded-none md:border-x-0 md:border-t md:border-b-0 md:bg-transparent">
             {wallets.map((row) => (
               <DepositWalletRow
                 key={row.id}
@@ -165,21 +183,25 @@ export function CashDepositSheet({
             ))}
           </div>
         </fieldset>
-      </BudgetSheetBody>
-      <BudgetSheetFooter className="gap-3">
+
         {overspend != null ? (
-          <p className="text-sm text-[var(--captain-crimson)]" role="alert">
+          <p
+            className="rounded-xl bg-[var(--captain-crimson)]/10 px-3.5 py-2.5 text-sm font-medium text-[var(--captain-crimson)]"
+            role="alert"
+          >
             <FormattedNumericText
               text={t("deposit.overspend", { amount: money(overspend) })}
             />
           </p>
         ) : after != null ? (
-          <p className="text-base font-semibold sm:text-sm">
+          <p className="rounded-xl bg-emerald-500/10 px-3.5 py-2.5 text-sm font-medium text-emerald-700 dark:text-emerald-300">
             <FormattedNumericText
               text={t("deposit.after", { amount: money(after) })}
             />
           </p>
         ) : null}
+      </BudgetSheetBody>
+      <BudgetSheetFooter>
         <CaptainDecisionRow>
           <Button
             type="button"

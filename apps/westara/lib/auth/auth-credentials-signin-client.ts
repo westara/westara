@@ -119,6 +119,42 @@ export async function getOrFetchCsrfToken(options?: {
 export async function signInWithCredentials(
   input: CredentialsSignInInput,
 ): Promise<CredentialsSignInOutcome> {
+  return signInWithCallback({
+    provider: "credentials",
+    fields: {
+      email: input.email,
+      password: input.password,
+      ...(input.turnstileToken !== undefined
+        ? { turnstileToken: input.turnstileToken }
+        : {}),
+    },
+    callbackUrl: input.callbackUrl,
+    surface: input.surface,
+  });
+}
+
+/** One-time token from `/api/auth/passkey/verify`. Same retry and checks. */
+export async function signInWithPasskeyToken(input: {
+  token: string;
+  callbackUrl: string;
+}): Promise<CredentialsSignInOutcome> {
+  return signInWithCallback({
+    provider: "passkey",
+    fields: { token: input.token },
+    callbackUrl: input.callbackUrl,
+  });
+}
+
+type CallbackSignInInput = {
+  provider: "credentials" | "passkey";
+  fields: Record<string, string>;
+  callbackUrl: string;
+  surface?: AuthConversionSurface;
+};
+
+async function signInWithCallback(
+  input: CallbackSignInInput,
+): Promise<CredentialsSignInOutcome> {
   const origin =
     typeof window !== "undefined" ? window.location.origin : undefined;
   const surface = input.surface ?? "login";
@@ -216,22 +252,18 @@ export function navigateAfterCredentialsSignIn(callbackUrl: string): void {
 }
 
 async function postCredentialsCallback(
-  input: CredentialsSignInInput,
+  input: CallbackSignInInput,
   options?: { freshCsrf?: boolean },
 ): Promise<CredentialsCallbackResult> {
   const csrfToken = await getOrFetchCsrfToken({ fresh: options?.freshCsrf });
   const body = new URLSearchParams({
+    ...input.fields,
     csrfToken,
-    email: input.email,
-    password: input.password,
     callbackUrl: input.callbackUrl,
     json: "true",
   });
-  if (input.turnstileToken !== undefined) {
-    body.set("turnstileToken", input.turnstileToken);
-  }
 
-  const res = await fetch("/api/auth/callback/credentials", {
+  const res = await fetch(`/api/auth/callback/${input.provider}`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body,

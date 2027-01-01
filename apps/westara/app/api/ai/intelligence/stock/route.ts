@@ -14,8 +14,10 @@ import {
   StockIntelligenceGenerateError,
 } from "@/lib/captain/ai/ai-intelligence-stock";
 import { classifyAiStreamError } from "@/lib/captain/ai/ai-stream-error";
+import { sovereignAiDisabledJson } from "@/lib/captain/ai/sovereign-ai-guard";
 import type { XaiErrorKind } from "@/lib/captain/integrations/xai-integration-shared";
 import { radarPreviewForbiddenResponse } from "@/lib/captain/radar/radar-preview-access";
+import { isSovereign } from "@/lib/deployment/mode";
 import { EntitlementError } from "@/lib/entitlements/access";
 import {
   assertStockIntelligenceFeature,
@@ -74,6 +76,7 @@ export async function POST(req: Request) {
   const requestId = resolveRequestId(req);
   const userId = await getApiUserId();
   if (!userId) return unauthorizedJson(requestId);
+  if (isSovereign()) return sovereignAiDisabledJson(requestId);
 
   // War Room is Radar staff-preview only while the surface is coming soon.
   const forbidden = await radarPreviewForbiddenResponse(userId, requestId);

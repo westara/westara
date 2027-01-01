@@ -92,6 +92,9 @@ vi.mock("@/lib/captain/ai/ai-tools", () => ({
 vi.mock("@/lib/captain/contracts/contracts-ask", () => ({
   buildContractsAskSystemBlock: vi.fn(async () => ""),
 }));
+vi.mock("@/lib/captain/ai/skip-automatic-grok", () => ({
+  skipAutomaticGrok: vi.fn(async () => false),
+}));
 vi.mock("@/lib/captain/ai/household-ai-auto", () => ({
   skipHouseholdAutomaticAi: vi.fn(async () => false),
 }));

@@ -46,6 +46,12 @@ export type OpsCockpitAuthControls = {
     appleSecrets: boolean;
     preview: boolean;
   };
+  passkeys: {
+    enabled: boolean;
+  };
+  calmOnboarding: {
+    enabled: boolean;
+  };
 };
 
 export type OpsCockpitStackTile = {

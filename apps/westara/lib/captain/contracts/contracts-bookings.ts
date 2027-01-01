@@ -1,6 +1,16 @@
 import "server-only";
 
-import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  lte,
+  max,
+  sql,
+} from "drizzle-orm";
 import { DomainError } from "@/lib/api/domain-error-shared";
 import { isLoanEligibleOther } from "@/lib/captain/accounts/illiquid-shared";
 import { isBudgetAccountTransferCategory } from "@/lib/captain/budget/budget-categories-shared";
@@ -20,9 +30,11 @@ import {
   pickLiveContractForBooking,
   type UnlinkedBookingForContract,
 } from "@/lib/captain/contracts/contracts-evidence-shared";
+import { linkDebitsByRhythm } from "@/lib/captain/contracts/contracts-link-rhythm-shared";
 import { contractDisplayNameFromPayee } from "@/lib/captain/contracts/contracts-scan-shared";
 import {
   type ContractEvidenceBooking,
+  coerceStoredContractCadence,
   coerceStoredContractStatus,
   isContractKind,
   isContractPaymentAccountType,
@@ -234,6 +246,57 @@ export async function evidenceBookingsByContractIds(
   return map;
 }
 
+/**
+ * How far the account that paid each contract's last debit is booked. A
+ * debit is only missing when that account has newer bookings. A booking
+ * dated ahead says nothing about the days before it. Bookings without an
+ * account count together, per book.
+ */
+export async function accountBookedUntilByContractIds(
+  db: CaptainDb,
+  ids: string[],
+  todayIso = isoDaysAgo(0),
+): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const lastDebits = await db
+    .selectDistinctOn([budgetTransactions.contractId], {
+      contractId: budgetTransactions.contractId,
+      userId: budgetTransactions.userId,
+      accountId: budgetTransactions.accountId,
+    })
+    .from(budgetTransactions)
+    .where(inArray(budgetTransactions.contractId, ids))
+    .orderBy(budgetTransactions.contractId, desc(budgetTransactions.date));
+  if (lastDebits.length === 0) return new Map();
+  const accountRows = await db
+    .select({
+      userId: budgetTransactions.userId,
+      accountId: budgetTransactions.accountId,
+      until: max(budgetTransactions.date),
+    })
+    .from(budgetTransactions)
+    .where(
+      and(
+        inArray(budgetTransactions.userId, [
+          ...new Set(lastDebits.map((row) => row.userId)),
+        ]),
+        lte(budgetTransactions.date, todayIso),
+      ),
+    )
+    .groupBy(budgetTransactions.userId, budgetTransactions.accountId);
+  const key = (row: { userId: string; accountId: string | null }) =>
+    `${row.userId}|${row.accountId ?? ""}`;
+  const until = new Map(accountRows.map((row) => [key(row), row.until]));
+  return new Map(
+    lastDebits.flatMap((row) => {
+      const date = until.get(key(row));
+      return row.contractId && date
+        ? [[row.contractId, String(date).slice(0, 10)] as const]
+        : [];
+    }),
+  );
+}
+
 async function linkedPayeeCoresByContractIds(
   db: CaptainDb,
   ids: string[],
@@ -262,7 +325,8 @@ async function linkedPayeeCoresByContractIds(
 }
 
 /**
- * Attach later same-title Actuals to suggested / active / paused rows.
+ * Attach later same-title Actuals to suggested / active / paused rows. What
+ * payee and price cannot place, the rhythm may (`linkDebitsByRhythm`).
  * Fills an empty contract amount from evidence. Never replaces a set amount.
  */
 export async function reconcileLiveContractEvidence(
@@ -277,6 +341,7 @@ export async function reconcileLiveContractEvidence(
       category: householdContracts.category,
       kind: householdContracts.kind,
       status: householdContracts.status,
+      cadence: householdContracts.cadence,
     })
     .from(householdContracts)
     .where(
@@ -295,6 +360,7 @@ export async function reconcileLiveContractEvidence(
     db
       .select({
         id: budgetTransactions.id,
+        date: budgetTransactions.date,
         payee: budgetTransactions.payee,
         bankPayee: budgetTransactions.bankPayee,
         accountId: budgetTransactions.accountId,
@@ -317,45 +383,59 @@ export async function reconcileLiveContractEvidence(
       ),
   ]);
   const revealedUnlinked = await revealContractBookingPayees(unlinked);
-  const assigned = assignUnlinkedBookingsToContracts({
-    contracts: live.map((row) => ({
-      id: row.id,
-      status: coerceStoredContractStatus(row.status),
-      displayName: visibleContractName(row.displayName, ""),
-      lastAmount: budgetTxNum(row.lastAmount),
-      kind: row.kind && isContractKind(row.kind) ? row.kind : null,
-      category: row.category,
-      linkedPayeeCores: linkedCores.get(row.id) ?? [],
-    })),
-    bookings: revealedUnlinked.map((row) => ({
-      id: row.id,
-      payee: row.payee ?? "",
-      bankPayee: row.bankPayee,
-      amount: budgetTxNum(row.amount) ?? 0,
-      flow: row.flow === "income" ? "income" : "expense",
-      category: row.category,
-      transferPairId: row.transferPairId,
-    })),
-  });
+  const contracts = live.map((row) => ({
+    id: row.id,
+    status: coerceStoredContractStatus(row.status),
+    displayName: visibleContractName(row.displayName, ""),
+    lastAmount: budgetTxNum(row.lastAmount),
+    kind: row.kind && isContractKind(row.kind) ? row.kind : null,
+    category: row.category,
+    cadence: coerceStoredContractCadence(row.cadence),
+    linkedPayeeCores: linkedCores.get(row.id) ?? [],
+  }));
+  const bookings = revealedUnlinked.map((row) => ({
+    id: row.id,
+    date: String(row.date).slice(0, 10),
+    payee: row.payee ?? "",
+    bankPayee: row.bankPayee,
+    amount: budgetTxNum(row.amount) ?? 0,
+    flow: row.flow === "income" ? ("income" as const) : ("expense" as const),
+    category: row.category,
+    transferPairId: row.transferPairId,
+  }));
 
   let attached = 0;
   const now = new Date();
-  for (const [contractId, ids] of assigned) {
-    if (ids.length === 0) continue;
-    await db
-      .update(budgetTransactions)
-      .set({ contractId, updatedAt: now })
-      .where(
-        and(
-          eq(budgetTransactions.userId, writeUserId),
-          isNull(budgetTransactions.contractId),
-          inArray(budgetTransactions.id, ids),
-        ),
-      );
-    attached += ids.length;
-  }
+  const attach = async (links: ReadonlyMap<string, string[]>) => {
+    for (const [contractId, ids] of links) {
+      if (ids.length === 0) continue;
+      await db
+        .update(budgetTransactions)
+        .set({ contractId, updatedAt: now })
+        .where(
+          and(
+            eq(budgetTransactions.userId, writeUserId),
+            isNull(budgetTransactions.contractId),
+            inArray(budgetTransactions.id, ids),
+          ),
+        );
+      attached += ids.length;
+    }
+  };
+  const assigned = assignUnlinkedBookingsToContracts({ contracts, bookings });
+  await attach(assigned);
 
   const evidence = await evidenceBookingsByContractIds(db, liveIds);
+  const taken = new Set([...assigned.values()].flat());
+  await attach(
+    linkDebitsByRhythm({
+      contracts: contracts.map((row) => ({
+        ...row,
+        linked: evidence.get(row.id) ?? [],
+      })),
+      bookings: bookings.filter((row) => !taken.has(row.id)),
+    }),
+  );
   for (const row of live) {
     const next = contractAmountAfterEvidence({
       stored: budgetTxNum(row.lastAmount),

@@ -23,6 +23,7 @@ import {
   fullIbanRemovalPatch,
   isCardAccount,
   isCashOnHandAccount,
+  isInternalAccountExternalRef,
   mapAccountType,
   normalizeAccountColor,
   slugifyAccountName,
@@ -914,5 +915,17 @@ describe("Remove IBAN (manual accounts only)", () => {
         hasStoredFullIban: true,
       }),
     ).toBe(false);
+  });
+});
+
+describe("isInternalAccountExternalRef", () => {
+  it("hides Day-0 atomic first-balance idempotency markers while keeping user refs", () => {
+    expect(isInternalAccountExternalRef("first-balance:abc12345")).toBe(true);
+    expect(isInternalAccountExternalRef("  first-balance:abc12345  ")).toBe(
+      true,
+    );
+    expect(isInternalAccountExternalRef("DEPOT-42")).toBe(false);
+    expect(isInternalAccountExternalRef(null)).toBe(false);
+    expect(isInternalAccountExternalRef(undefined)).toBe(false);
   });
 });

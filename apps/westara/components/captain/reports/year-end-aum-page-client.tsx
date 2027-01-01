@@ -24,7 +24,6 @@ type YearEndAumPageClientProps = {
   chartSeries: YearEndChartPoint[];
   liveSnapshot: LivePortfolioSnapshot;
   snapshotYear: number;
-  captainName: string;
   baseCurrency?: string;
 };
 
@@ -34,7 +33,6 @@ export function YearEndAumPageClient({
   chartSeries,
   liveSnapshot,
   snapshotYear,
-  captainName,
   baseCurrency = "EUR",
 }: YearEndAumPageClientProps) {
   return (
@@ -49,10 +47,8 @@ export function YearEndAumPageClient({
       <YearEndAumPanel
         rows={rows}
         summary={summary}
-        chartSeries={chartSeries}
         liveSnapshot={liveSnapshot}
         snapshotYear={snapshotYear}
-        captainName={captainName}
         baseCurrency={baseCurrency}
       />
     </div>

@@ -18,6 +18,7 @@ import {
   FormattedAmount,
   FormattedDate,
 } from "@/components/ui/formatted-amount";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useBridgeWealthAmountsHidden } from "@/hooks/use-bridge-wealth-privacy";
 import { useFamilyWealthCopy } from "@/hooks/use-family-wealth-copy";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
@@ -48,6 +49,7 @@ import {
   subscribeBridgeNetWorthWindow,
   writeBridgeNetWorthWindow,
 } from "@/lib/captain/bridge/family-wealth-shared";
+import { netWorthChartLabels } from "@/lib/captain/bridge/net-worth-chart-labels-shared";
 import {
   buildSmoothedNetWorthPaths,
   buildSmoothedNetWorthSeries,
@@ -64,13 +66,15 @@ import {
 } from "@/lib/captain/bridge/uebersicht-header-shared";
 import { formatFamilyWealthMessage } from "@/lib/captain/core/family-wealth-copy-loader";
 import { FAMILY_WEALTH_ACCOUNTS_HREF } from "@/lib/captain/core/family-wealth-onboarding-shared";
-import { formatDate } from "@/lib/captain/core/formatters";
+import {
+  formatDate,
+  formatMoney,
+  formatSignedDeltaPct,
+} from "@/lib/captain/core/formatters";
 import { cn } from "@/lib/utils";
 
 type BridgeNetWorthTrendProps = {
   trend: BridgeNetWorthTrend | null;
-  /** Wealth-chapter Explain — sits with the range chips, not on Gesamt. */
-  explain?: ReactNode;
   /** Hide “Vermögen” — the gold total above already names the series. */
   hideTitle?: boolean;
   /**
@@ -104,6 +108,7 @@ function BridgeNetWorthTrendSeries({
   drawKey,
   smooth = null,
   chartLabel = null,
+  formatPrice = null,
 }: {
   trend: BridgeNetWorthTrend;
   hoverIndex: number | null;
@@ -119,18 +124,29 @@ function BridgeNetWorthTrendSeries({
   smooth?: SmoothedNetWorthSeries | null;
   /** Übersicht: `role="img"` name (range, start → end, %). */
   chartLabel?: string | null;
+  /**
+   * Übersicht: prints the high, low and average on the plot. Null while
+   * amounts are hidden.
+   */
+  formatPrice?: ((value: number) => string) | null;
 }) {
   const fillUid = useId();
   const fillId = `bridge-nw-fill-${fillUid.replace(/:/g, "")}`;
-  const [seriesWidth, setSeriesWidth] = useState(0);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const seriesWidth = size.width;
   const seriesObserver = useRef<ResizeObserver | null>(null);
   const bindSeries = useCallback((node: HTMLDivElement | null) => {
     seriesObserver.current?.disconnect();
     seriesObserver.current = null;
     if (!node) return;
     const measure = () => {
-      const width = node.getBoundingClientRect().width;
-      setSeriesWidth((prev) => (Math.abs(prev - width) < 0.5 ? prev : width));
+      const { width, height } = node.getBoundingClientRect();
+      setSize((prev) =>
+        Math.abs(prev.width - width) < 0.5 &&
+        Math.abs(prev.height - height) < 0.5
+          ? prev
+          : { width, height },
+      );
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -203,6 +219,12 @@ function BridgeNetWorthTrendSeries({
         ? { x: stroke.x, y: stroke.y }
         : null
       : active;
+
+  const showPrices = smooth != null && formatPrice != null;
+  const priceLabels = useMemo(
+    () => (smooth && showPrices ? netWorthChartLabels(smooth, size) : []),
+    [showPrices, size, smooth],
+  );
 
   const handlePointerMove = useCallback(
     (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -317,12 +339,42 @@ function BridgeNetWorthTrendSeries({
           aria-hidden
         />
       ) : null}
+      {/* The chart's own name says the range; these repeat it for the eye. */}
+      {formatPrice && priceLabels.length > 0 ? (
+        <div
+          className="bridge-net-worth-trend__prices"
+          data-scrub={active ? "1" : undefined}
+          aria-hidden
+        >
+          {priceLabels.map((label) => (
+            <span
+              key={label.kind}
+              className="bridge-net-worth-trend__price"
+              data-kind={label.kind}
+              data-align={label.align}
+              data-side={label.side}
+              style={{
+                left: `${(label.x / BRIDGE_NET_WORTH_SERIES_VIEW_W) * 100}%`,
+                top: `${(label.y / BRIDGE_NET_WORTH_SERIES_VIEW_H) * 100}%`,
+              }}
+            >
+              {label.kind === "mean" ? (
+                <span className="bridge-net-worth-trend__price-mean">Ø</span>
+              ) : null}
+              <FormattedAmount
+                text={formatPrice(label.value)}
+                announce={false}
+              />
+            </span>
+          ))}
+        </div>
+      ) : null}
       {scrub && active ? (
         <span
           className="bridge-net-worth-trend__tip"
           aria-hidden
           style={{
-            left: `clamp(3.25rem, ${(active.x / BRIDGE_NET_WORTH_SERIES_VIEW_W) * 100}%, calc(100% - 3.25rem))`,
+            left: `clamp(6.25rem, ${(active.x / BRIDGE_NET_WORTH_SERIES_VIEW_W) * 100}%, calc(100% - 6.25rem))`,
           }}
         >
           {scrub}
@@ -501,13 +553,12 @@ function BridgeNetWorthBaselineHorizon({
 
 /**
  * Wealth series. On Übersicht (`hideTitle`) the window control is a segment
- * under the line and the window % sits in the active segment. Scrub still
+ * on the card and the window % sits in the active segment. Scrub still
  * shows the point; the resting date · amount pair does not.
  * Domain loads a trailing year; the client slices without a second fetch.
  */
 export function BridgeNetWorthTrendStrip({
   trend,
-  explain = null,
   hideTitle = false,
   showEmptyBaseline = false,
 }: BridgeNetWorthTrendProps) {
@@ -537,7 +588,7 @@ export function BridgeNetWorthTrendStrip({
   const windowId = resolveBridgeNetWorthWindow(trend, storedWindow, todayYmd);
   const visible = sliceBridgeNetWorthTrend(trend, windowId, todayYmd);
   const recordStart = bridgeNetWorthRecordStartDate(trend, windowId, todayYmd);
-  // Same `uebersicht.range.since` string as header line 1, sentence-cased.
+  // Same `uebersicht.range.since` string as the line beside the total.
   const recordStartLabel = recordStart
     ? formatUebersichtSinceChip(
         uebersicht,
@@ -597,6 +648,17 @@ export function BridgeNetWorthTrendStrip({
       : null;
   const hoverValue =
     activeHoverIndex != null ? (plotValues[activeHoverIndex] ?? null) : null;
+  const hoverRangePct =
+    startValue != null &&
+    startValue > 0 &&
+    hoverValue != null &&
+    Number.isFinite(hoverValue)
+      ? ((hoverValue - startValue) / startValue) * 100
+      : null;
+  const hoverRangePctLabel =
+    hoverRangePct != null && Number.isFinite(hoverRangePct)
+      ? formatSignedDeltaPct(hoverRangePct, formatLocale)
+      : null;
   const hover =
     activeHoverIndex != null && hoverValue != null
       ? formatBridgeNetWorthTrendHover({
@@ -645,7 +707,6 @@ export function BridgeNetWorthTrendStrip({
     recordStartLabel != null ? `${ariaBase}. ${recordStartLabel}` : ariaBase;
   const availableWindows = listBridgeNetWorthWindows(trend, todayYmd);
   const showWindowToggle = availableWindows.length > 1;
-  // Übersicht has no % here: the range % is header line 2 (value map §3).
   const pctFigure =
     hasPct && amountsHidden ? (
       <BridgePrivacyDots text={pctLabel} dots="•••" />
@@ -668,37 +729,25 @@ export function BridgeNetWorthTrendStrip({
     </p>
   );
   const windowsEl = showWindowToggle ? (
-    <fieldset className="bridge-net-worth-trend__windows">
-      <legend className="sr-only">{copy.bridgeNetWorthTrendWindowAria}</legend>
-      {availableWindows.map((id) => {
-        const active = id === windowId;
-        return (
-          <button
-            key={id}
-            type="button"
-            className={cn(
-              "bridge-net-worth-trend__window captain-focus-ring",
-              active && "bridge-net-worth-trend__window--active",
-            )}
-            aria-pressed={active}
-            onClick={() => {
-              if (!active) {
-                setHoverIndex(null);
-                writeBridgeNetWorthWindow(id);
-              }
-            }}
-          >
-            {formatBridgeNetWorthTrendRangeChip(
-              id,
-              sliceBridgeNetWorthTrend(trend, id, todayYmd).trendValues.length,
-              copy,
-              active ? recordStartLabel : null,
-            )}
-          </button>
-        );
-      })}
-    </fieldset>
-  ) : (
+    <SegmentedControl
+      size="compact"
+      aria-label={copy.bridgeNetWorthTrendWindowAria}
+      value={windowId}
+      options={availableWindows.map((id) => ({
+        value: id,
+        label: formatBridgeNetWorthTrendRangeChip(
+          id,
+          sliceBridgeNetWorthTrend(trend, id, todayYmd).trendValues.length,
+          copy,
+        ),
+      }))}
+      onChange={(id) => {
+        if (id === windowId) return;
+        setHoverIndex(null);
+        writeBridgeNetWorthWindow(id);
+      }}
+    />
+  ) : hideTitle ? null : (
     <p className="bridge-net-worth-trend__label" aria-hidden>
       {formatBridgeNetWorthTrendRangeChip(
         windowId,
@@ -729,10 +778,7 @@ export function BridgeNetWorthTrendStrip({
             {copy.bridgeNetWorthTrendTitle}
           </p>
           {pctEl}
-          <div className="bridge-net-worth-trend__tools">
-            {explain}
-            {windowsEl}
-          </div>
+          <div className="bridge-net-worth-trend__tools">{windowsEl}</div>
         </div>
       )}
 
@@ -747,6 +793,11 @@ export function BridgeNetWorthTrendStrip({
         onHoverIndexChange={setHoverIndex}
         smooth={smooth}
         chartLabel={chartLabel}
+        formatPrice={
+          hideTitle && !amountsHidden
+            ? (value) => formatMoney(value, currency, false, formatLocale)
+            : null
+        }
         scrub={
           hideTitle && hover ? (
             <>
@@ -761,15 +812,23 @@ export function BridgeNetWorthTrendStrip({
               ) : (
                 <FormattedAmount text={hover.valueLabel} announce={false} />
               )}
+              {hoverRangePctLabel ? (
+                <>
+                  <span className="bridge-net-worth-trend__hover-sep">·</span>
+                  <span className="bridge-net-worth-trend__tip-pct">
+                    <FormattedAmount
+                      text={hoverRangePctLabel}
+                      announce={false}
+                    />
+                  </span>
+                </>
+              ) : null}
             </>
           ) : null
         }
       />
-      {hideTitle ? (
-        <div className="bridge-net-worth-trend__range">
-          {windowsEl}
-          {explain}
-        </div>
+      {hideTitle && windowsEl ? (
+        <div className="bridge-net-worth-trend__range">{windowsEl}</div>
       ) : null}
       {hover && !hideTitle ? (
         <p className="bridge-net-worth-trend__hover" aria-hidden>

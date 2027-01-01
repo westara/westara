@@ -1,6 +1,11 @@
 /** Map useReportsCopy → PDF label bags (client-safe pure mapping). */
 
+import type { useAccountsCopy } from "@/hooks/use-accounts-copy";
+import type { useBudgetCopy } from "@/hooks/use-budget-copy";
 import type { ReportsCopy } from "@/hooks/use-reports-copy";
+import type { AccountStatementPdfLabels } from "@/lib/captain/accounts/account-statement-pdf";
+import type { AccountsReportPdfLabels } from "@/lib/captain/accounts/accounts-report-pdf";
+import type { BudgetReportPdfLabels } from "@/lib/captain/budget/budget-report-pdf";
 import type { ClosedReportPdfLabels } from "@/lib/captain/reports/closed-report-pdf";
 import type { DividendsReportPdfLabels } from "@/lib/captain/reports/dividends-report-pdf";
 import type { ReportPdfChromeLabels } from "@/lib/captain/reports/pdf/report-pdf-shared";
@@ -119,4 +124,97 @@ export function realizedReportPdfLabelsFromCopy(
     colAvgHold: copy.realized.summary.avgHold,
     daysUnit: copy.common.days,
   };
+}
+
+type AccountsCopy = ReturnType<typeof useAccountsCopy>;
+
+export function accountsReportPdfLabelsFromCopy(
+  copy: AccountsCopy,
+): AccountsReportPdfLabels {
+  const p = copy.pdf;
+  return {
+    brand: p.brand,
+    confidential: p.confidential,
+    personalData: p.personalData,
+    generatedTemplate: p.generatedTemplate,
+    footer: p.footer,
+    footerSecondary: p.footerSecondary,
+    pageOf: p.pageOf,
+    showingOf: p.showingOf,
+    truncatedCsvHint: p.truncatedCsvHint,
+    refTemplate: p.refTemplate,
+    title: p.title,
+    heroLabel: p.heroLabel,
+    accounts: p.accounts,
+    holdings: p.holdings,
+    events: p.events,
+    cash: p.cash,
+    equities: p.equities,
+    btc: p.btc,
+    compositionTitle: p.compositionTitle,
+    detailTitle: p.detailTitle,
+    colAccount: copy.table.account,
+    colType: copy.table.type,
+    colOwner: copy.table.owner,
+    colHoldings: copy.table.holdings,
+    colEvents: copy.table.events,
+    colValue: copy.table.value,
+    colCurrency: p.colCurrency,
+  };
+}
+
+export function accountStatementPdfLabelsFromCopy(
+  copy: AccountsCopy,
+): AccountStatementPdfLabels {
+  const { pdf } = copy.statement;
+  return {
+    brand: pdf.brand,
+    confidential: pdf.confidential,
+    personalData: pdf.personalData,
+    generatedTemplate: pdf.generated,
+    footer: pdf.footer,
+    footerSecondary: pdf.footerSecondary,
+    pageOf: pdf.pageOf,
+    showingOf: pdf.showingOf,
+    truncatedCsvHint: pdf.truncatedCsv,
+    refTemplate: pdf.ref,
+    title: pdf.title,
+    opening: pdf.opening,
+    closing: pdf.closing,
+    inflow: pdf.inflow,
+    outflow: pdf.outflow,
+    net: pdf.net,
+    movements: pdf.movements,
+    colDate: pdf.colDate,
+    colText: pdf.colText,
+    colAmount: pdf.colAmount,
+    colBalance: pdf.colBalance,
+    empty: pdf.empty,
+    snapshotNote: pdf.snapshotNote,
+    importedNote: pdf.importedNote,
+    loanPrincipal: pdf.loanPrincipal,
+    loanPrincipalHint: pdf.loanPrincipalHint,
+  };
+}
+
+type BudgetCopy = ReturnType<typeof useBudgetCopy>;
+
+export function budgetPlanPdfLabelsFromCopy(
+  copy: BudgetCopy,
+): BudgetReportPdfLabels {
+  return copy.pdf;
+}
+
+/** Category slug → name, for the lines of one budget year. */
+export function budgetPdfCategoryLabels(
+  copy: BudgetCopy,
+  rows: readonly { year: number; category: string }[],
+  year: number,
+): Record<string, string> {
+  const labels: Record<string, string> = {};
+  for (const row of rows) {
+    if (row.year !== year) continue;
+    labels[row.category] ??= copy.categoryLabel(row.category);
+  }
+  return labels;
 }

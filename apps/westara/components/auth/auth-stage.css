@@ -8,15 +8,6 @@
  * Unlayered on purpose: these rules have to win over Tailwind utilities that
  * the shared inputs carry.
  */
-@font-face {
-  /* Same metrics as the website fallback, so the headline does not rewrap. */
-  font-family: "Auth Display Fallback";
-  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Times");
-  size-adjust: 99%;
-  ascent-override: 104.65%;
-  descent-override: 33.84%;
-  line-gap-override: 0%;
-}
 
 body:has(.auth-stage) {
   background: var(--site-canvas);
@@ -27,6 +18,9 @@ body:has(.auth-stage) {
   --background: var(--site-canvas);
   --foreground: var(--site-ink);
   --card: var(--site-card);
+  --card-foreground: var(--site-ink);
+  --popover: var(--site-card);
+  --popover-foreground: var(--site-ink);
   --muted-foreground: var(--site-ink-soft);
   --border: var(--site-line);
   --captain-gold-dim: var(--site-gold-ink);
@@ -63,18 +57,23 @@ body:has(.auth-stage) {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.4rem;
   border-radius: 0.75rem;
   color: var(--site-on-brand);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 1.25rem;
 }
 
 .auth-stage__tools {
   --foreground: var(--site-on-brand);
   --muted-foreground: var(--site-on-brand-muted);
   color: var(--site-on-brand);
+}
+
+/* Menus rendered inside the dark mobile header sit on a card surface, so they keep card ink. */
+.auth-stage__tools :is(.captain-locale-menu, [role="listbox"], [role="menu"]) {
+  --foreground: var(--site-ink);
+  --muted-foreground: var(--site-ink-soft);
+  color: var(--site-ink);
 }
 
 /* —— Panel ——————————————————————————————————————————————————————————— */
@@ -95,10 +94,18 @@ body:has(.auth-stage) {
   height: 70%;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--site-champagne) 16%, transparent),
+    color-mix(in srgb, var(--site-champagne) 14%, transparent),
     transparent
   );
   pointer-events: none;
+}
+
+html.dark .auth-stage__panel::before {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--site-champagne) 11%, transparent),
+    transparent
+  );
 }
 
 .auth-stage__panel-inner {
@@ -139,6 +146,15 @@ body:has(.auth-stage) {
   text-wrap: pretty;
 }
 
+/* The offer in one line, small enough for a 375px phone. */
+.auth-stage__lead--phone {
+  font-size: 0.875rem;
+}
+
+.auth-stage__lead--wide {
+  display: none;
+}
+
 /* What happens when: today, after the trial, any time. */
 .auth-stage__timeline {
   display: none;
@@ -152,7 +168,7 @@ body:has(.auth-stage) {
   display: grid;
   grid-template-columns: 1.75rem 1fr;
   gap: 1rem;
-  padding-bottom: 1.625rem;
+  padding-bottom: 1.5rem;
 }
 
 .auth-stage__timeline li:last-child {
@@ -164,9 +180,9 @@ body:has(.auth-stage) {
   position: absolute;
   top: 1.75rem;
   bottom: 0;
-  left: 0.8125rem;
-  width: 2px;
-  background: color-mix(in srgb, var(--site-champagne) 38%, transparent);
+  left: 0.84375rem;
+  width: 1.5px;
+  background: color-mix(in srgb, var(--site-on-brand-emphasis) 28%, transparent);
 }
 
 .auth-stage__dot {
@@ -176,72 +192,100 @@ body:has(.auth-stage) {
   place-items: center;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1.5px
-    color-mix(in srgb, var(--site-champagne) 60%, transparent);
-  color: var(--site-champagne);
+    color-mix(in srgb, var(--site-on-brand-emphasis) 65%, transparent);
+  color: var(--site-on-brand-emphasis);
 }
 
 .auth-stage__timeline li:first-child .auth-stage__dot {
-  background: var(--site-growth);
+  background: var(--site-champagne);
   box-shadow: none;
-  color: var(--site-on-growth);
+  color: var(--site-on-champagne);
 }
 
+.auth-stage__step-label {
+  display: block;
+  color: var(--site-on-brand-muted);
+  font-size: 0.78125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.auth-stage__step-title,
 .auth-stage__timeline strong {
   display: block;
-  font-size: 1rem;
+  margin-top: 0.125rem;
+  color: var(--site-on-brand);
+  font-size: 1.03125rem;
   font-weight: 600;
-  line-height: 1.75rem;
+  line-height: 1.35;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .auth-stage__timeline span.auth-stage__step {
   display: block;
+  margin-top: 0.25rem;
   color: var(--site-on-brand-muted);
   font-size: 0.90625rem;
+  font-weight: 400;
+  line-height: 1.45;
+  font-variant-numeric: lining-nums tabular-nums;
   text-wrap: pretty;
 }
 
-/* Sample figure beside the login. */
-.auth-stage__worth {
+.auth-stage__trust {
   display: none;
-  margin-top: 2.5rem;
-  padding: 1.375rem 1.5rem;
-  border-radius: 1.25rem;
-  background: color-mix(in srgb, var(--site-on-brand) 7%, transparent);
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--site-on-brand) 12%, transparent);
-}
-
-.auth-stage__worth-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--site-on-brand) 12%, transparent);
   color: var(--site-on-brand-muted);
   font-size: 0.8125rem;
-  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
-.auth-stage__worth-value {
-  display: block;
-  margin: 0.5rem 0 0.375rem;
-  font-family: var(--auth-font-display), "Auth Display Fallback", Georgia, serif;
-  font-size: 2.625rem;
-  font-variant-numeric: lining-nums tabular-nums;
-  font-weight: 600;
-  line-height: 1.1;
+.auth-stage__trust {
+  align-items: flex-start;
+  gap: 0.5rem;
 }
 
-.auth-stage__worth svg {
-  display: block;
-  width: 100%;
-  height: 4.625rem;
-  overflow: visible;
+.auth-stage__trust-icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+  color: var(--site-on-brand-muted);
 }
 
-.auth-stage__worth path {
-  fill: none;
-  stroke: var(--site-growth);
-  stroke-linecap: round;
-  stroke-width: 2.5;
+/* Warm sanctuary art for the login brand panel (desktop only). */
+.auth-stage__sanctuary-art {
+  display: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.auth-stage__panel--brand::after {
+  content: "";
+  position: absolute;
+  inset: auto -18% -24% auto;
+  width: 78%;
+  height: 62%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--site-champagne) 16%, transparent),
+    color-mix(in srgb, var(--site-on-brand-emphasis) 5%, transparent) 52%,
+    transparent 76%
+  );
+  pointer-events: none;
+}
+
+html.dark .auth-stage__panel--brand::after {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--site-champagne) 13%, transparent),
+    color-mix(in srgb, var(--site-on-brand-emphasis) 4%, transparent) 52%,
+    transparent 76%
+  );
 }
 
 /* —— Form ———————————————————————————————————————————————————————————— */
@@ -284,12 +328,16 @@ body:has(.auth-stage) {
 }
 
 .auth-stage__body {
-  margin-top: 1.5rem;
+  margin-top: 1.75rem;
 }
 
 .auth-stage__stack {
   display: grid;
   gap: 1rem;
+}
+
+.auth-stage__stack > .auth-btn--main {
+  margin-top: 0.25rem;
 }
 
 .auth-stage__address {
@@ -300,56 +348,82 @@ body:has(.auth-stage) {
   font-weight: 600;
 }
 
-/* Buttons: one filled action per screen, everything else stays quieter. */
+/* Came for Familie: the trial is Solo. Between the title and the form. */
+.auth-stage__plan-note {
+  margin: 1rem 0 0;
+  padding-inline-start: 0.875rem;
+  border-inline-start: 2px solid var(--site-line);
+  color: var(--site-ink-soft);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+
+/* Buttons: one filled action per screen, outline for the other ways in. */
 .auth-btn {
   display: inline-flex;
   width: 100%;
-  min-height: 3.25rem;
+  min-height: var(--site-control-height);
   align-items: center;
   justify-content: center;
-  gap: 0.625rem;
-  padding: 0.75rem 1.25rem;
-  border: 0;
+  gap: 0.5rem;
+  padding: 0.25rem 1rem;
+  border: 1px solid transparent;
   border-radius: 999px;
   cursor: pointer;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 0.875rem;
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
   touch-action: manipulation;
   transition:
     background-color 200ms ease,
-    box-shadow 200ms ease,
+    border-color 200ms ease,
     transform 160ms ease;
 }
 
 .auth-btn:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.985);
 }
 
 .auth-btn:disabled {
-  cursor: default;
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.auth-btn--main:disabled {
+  opacity: 0.48;
+}
+
+/* Sent before the page was ready (auth-early-input): same look as sending. */
+html[data-auth-early-submit] .auth-btn[type="submit"],
+.auth-btn[aria-busy="true"] {
+  cursor: progress;
   opacity: 0.7;
 }
 
 .auth-btn--main {
-  background: var(--site-cta);
-  color: var(--site-cta-ink);
+  padding-inline: 1.5rem;
+  border-color: var(--site-action-line);
+  background: var(--site-action);
+  color: var(--site-action-ink);
+  font-size: 0.9375rem;
+  font-weight: var(--site-action-weight);
 }
 
 .auth-btn--main:hover:not(:disabled) {
-  background: var(--site-cta-hover);
+  background: var(--site-action-hover);
 }
 
 .auth-btn--plain {
-  background: var(--site-card);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--site-ink) 22%, transparent);
+  border-color: var(--site-outline);
+  background: transparent;
   color: var(--site-ink);
+  font-weight: var(--site-outline-weight);
 }
 
 .auth-btn--plain:hover:not(:disabled) {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--site-ink) 42%, transparent);
+  border-color: var(--site-outline-hover);
+  background: var(--site-outline-tint);
 }
 
 .auth-link {
@@ -361,7 +435,7 @@ body:has(.auth-stage) {
   background: none;
   color: var(--site-gold-ink);
   cursor: pointer;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 600;
   text-align: start;
   text-decoration: none;
@@ -369,26 +443,32 @@ body:has(.auth-stage) {
 }
 
 .auth-link:hover:not(:disabled) {
+  color: var(--site-ink);
   text-decoration: underline;
 }
 
 .auth-link:disabled {
   color: var(--site-ink-soft);
-  cursor: default;
+  cursor: not-allowed;
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
 
-.auth-stage :is(.auth-btn, .auth-link, .auth-stage__brand, a):focus-visible {
+.auth-stage :is(.auth-btn, .auth-stage__brand, a):focus-visible {
   outline: 2px solid var(--site-focus);
   outline-offset: 3px;
+}
+
+.auth-stage .auth-link:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 2px;
 }
 
 .auth-stage__or {
   display: flex;
   align-items: center;
   gap: 0.875rem;
-  margin: 1.25rem 0 1rem;
+  margin: 2.25rem 0 1rem;
   color: var(--site-ink-soft);
   font-size: 0.8125rem;
 }
@@ -399,6 +479,29 @@ body:has(.auth-stage) {
   flex: 1;
   height: 1px;
   background: var(--site-line);
+}
+
+/* The other ways in, below the form: one column on a phone. */
+.auth-stage__secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.auth-stage__secondary > .auth-stage__or {
+  flex: 1 0 100%;
+  margin-bottom: 0.375rem;
+}
+
+/* Its button joins the row, its hint takes the line below. */
+.auth-passkey {
+  display: contents;
+}
+
+.auth-passkey > .auth-stage__fine--under {
+  flex: 1 0 100%;
+  margin-top: -0.125rem;
+  font-size: 0.78125rem;
 }
 
 /* Fields */
@@ -415,11 +518,42 @@ body:has(.auth-stage) {
   line-height: 1.3;
 }
 
+.auth-stage__code {
+  margin-bottom: 1rem;
+}
+
+/* The code field opens on the card that asked for the address. */
+.auth-stage__on-card {
+  margin-top: 1rem;
+}
+
+.auth-stage__on-card .auth-stage__code {
+  margin-bottom: 0;
+}
+
+.auth-stage__on-card .auth-btn {
+  margin-top: 0.5625rem;
+}
+
+.auth-stage__on-card .auth-stage__links {
+  justify-content: center;
+  margin-top: 0.25rem;
+}
+
+.auth-stage__on-card > .auth-stage__fine {
+  text-align: center;
+}
+
+.auth-stage__code .auth-conversion-input {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2em;
+}
+
 .auth-stage .auth-conversion-input {
   width: 100%;
-  height: 3.125rem;
+  height: var(--site-control-height);
   padding-inline: 1rem;
-  border: 1px solid color-mix(in srgb, var(--site-ink) 26%, transparent);
+  border: 1px solid var(--site-outline);
   border-radius: 0.75rem;
   background: var(--site-card);
   color: var(--site-ink);
@@ -434,10 +568,14 @@ body:has(.auth-stage) {
   color: color-mix(in srgb, var(--site-ink-soft) 80%, transparent);
 }
 
+.auth-stage .auth-conversion-input:hover:not(:focus-visible):not(:disabled):not([aria-invalid="true"]) {
+  border-color: var(--site-outline-hover);
+}
+
 .auth-stage .auth-conversion-input:focus-visible {
-  border-color: var(--site-gold);
-  outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--site-gold) 28%, transparent);
+  outline: 2px solid var(--site-focus);
+  outline-offset: 3px;
+  box-shadow: none;
 }
 
 .auth-stage .auth-conversion-input[aria-invalid="true"] {
@@ -453,12 +591,17 @@ body:has(.auth-stage) {
   position: absolute;
   top: -0.875rem;
   right: 0;
-  font-size: 0.875rem;
-  font-weight: 500;
+  color: var(--site-ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.auth-field__aside:hover:not(:disabled) {
+  color: var(--site-ink);
 }
 
 .auth-stage__fine {
-  margin: 1rem 0 0;
+  margin: 0.875rem 0 0;
   color: var(--site-ink-soft);
   font-size: 0.8125rem;
   text-wrap: pretty;
@@ -473,6 +616,11 @@ body:has(.auth-stage) {
 .auth-stage__switch {
   margin: 0.75rem 0 0;
   color: var(--site-ink-soft);
+  font-size: 0.875rem;
+}
+
+.auth-stage__switch + .auth-link {
+  margin-top: 0.5rem;
 }
 
 /* Second choice under the form. */
@@ -488,8 +636,7 @@ body:has(.auth-stage) {
 }
 
 .auth-link--quiet {
-  color: var(--site-ink-soft);
-  font-size: 0.8125rem;
+  color: var(--site-ink-muted);
   font-weight: 500;
 }
 
@@ -502,6 +649,13 @@ body:has(.auth-stage) {
 
 .auth-stage__fine--tight {
   margin: 0;
+}
+
+/* One line that explains the button right above it. */
+.auth-stage__fine--under {
+  margin: 0.375rem 0 0;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .auth-stage__wait {
@@ -562,15 +716,28 @@ body:has(.auth-stage) {
   }
 }
 
+/* The foot of the page, so the form is all there is to read above it. */
+.auth-stage__foot {
+  display: contents;
+}
+
 .auth-stage__legal {
-  margin: 1.5rem 0 0;
+  margin: auto 0 0;
+  padding-top: 2rem;
   color: var(--site-ink-soft);
-  font-size: 0.78125rem;
-  line-height: 1.9;
+  font-size: 0.75rem;
+  line-height: 2;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .auth-stage__legal a {
   white-space: nowrap;
+}
+
+/* The two lines of the terms sentence in the calm sign-up. */
+.auth-stage__legal-row {
+  display: block;
 }
 
 .auth-stage__note {
@@ -609,6 +776,189 @@ body:has(.auth-stage) {
   }
 }
 
+/* From 600px: lower controls, the other ways in side by side. */
+
+@media (min-width: 600px) {
+  .auth-btn {
+    font-size: 0.84375rem;
+  }
+
+  .auth-btn--main {
+    font-size: 0.90625rem;
+  }
+
+  .auth-link {
+    min-height: 2rem;
+  }
+
+  .auth-field__aside {
+    top: -0.4375rem;
+  }
+
+  .auth-stage__secondary {
+    gap: 0.75rem;
+  }
+
+  .auth-stage__secondary > .auth-stage__or {
+    margin-bottom: 0.25rem;
+  }
+
+  .auth-passkey > .auth-stage__fine--under {
+    margin-top: -0.25rem;
+  }
+
+  /* Two halves. A long label takes more, and a line of its own if it must. */
+  .auth-stage__secondary .auth-btn {
+    width: auto;
+    min-width: fit-content;
+    flex: 1 1 calc(50% - 1.25rem);
+    padding-inline: 0.75rem;
+    white-space: nowrap;
+  }
+}
+
+/* Tablets keep 16px: they zoom into smaller fields as phones do. */
+@media (min-width: 600px) and (pointer: fine) {
+  .auth-stage .auth-conversion-input {
+    font-size: 0.90625rem;
+  }
+}
+
+/* —— Phone compact cap & adaptive 2/3-up secondary pills ———————————— */
+
+.auth-stage__phone-cap {
+  display: none;
+}
+
+.auth-stage__secondary-grid {
+  display: grid;
+  flex: 1 0 100%;
+  width: 100%;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.auth-stage__secondary-grid .auth-passkey {
+  display: contents;
+}
+
+.auth-stage__secondary-grid .auth-passkey .auth-stage__fine--under {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.auth-stage__secondary-grid .auth-btn[data-short-label] {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 0.5rem;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.auth-stage__secondary-grid .auth-btn[data-short-label] .auth-btn__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.auth-stage__secondary-grid .auth-btn[data-short-label]::after {
+  content: attr(data-short-label);
+  white-space: nowrap;
+}
+
+@media (min-width: 600px) {
+  .auth-stage__secondary-grid {
+    gap: 0.625rem;
+  }
+
+  .auth-stage__secondary-grid .auth-btn[data-short-label] {
+    font-size: 0.84375rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .auth-stage--phone-cap .auth-stage__panel {
+    padding: calc(max(0.75rem, env(safe-area-inset-top, 0px)) + 3.5rem)
+      var(--stage-pad) 2.25rem;
+  }
+
+  .auth-stage--phone-cap .auth-stage__panel-inner {
+    display: none;
+  }
+
+  .auth-stage--phone-cap .auth-stage__phone-cap {
+    position: relative;
+    display: block;
+    margin: 0 auto;
+    max-width: 24rem;
+    text-align: center;
+  }
+
+  .auth-stage--phone-cap .auth-stage__phone-title {
+    margin: 0;
+    font-family: var(--auth-font-display), "Auth Display Fallback", Georgia,
+      serif;
+    font-optical-sizing: auto;
+    font-size: clamp(1.625rem, 7vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    text-wrap: balance;
+    color: var(--site-on-brand);
+  }
+
+  .auth-stage--phone-cap .auth-stage__phone-sub {
+    margin: 0.45rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+    color: var(--site-on-brand-muted);
+  }
+
+  .auth-stage--phone-cap .auth-stage__phone-title em {
+    font-weight: 450;
+    font-style: italic;
+    color: var(--site-on-brand-emphasis);
+  }
+
+  /* Keep the semantic H1 in the DOM for focus & screen readers; visually shown in the cap. */
+  .auth-stage--phone-cap .auth-stage__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .auth-stage--phone-cap .auth-stage__form {
+    padding-top: 1.375rem;
+  }
+
+  .auth-stage--phone-cap .auth-stage__body {
+    margin-top: 0;
+  }
+
+  .auth-stage--phone-cap .auth-stage__sub {
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+}
+
 /* —— Desktop: two columns ———————————————————————————————————————————— */
 
 @media (min-width: 900px) {
@@ -631,7 +981,9 @@ body:has(.auth-stage) {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 6rem clamp(2.25rem, 5.5vw, 5.25rem) 3.5rem;
+    padding: 6rem clamp(2.5rem, 5vw, 4.75rem) 3.25rem;
+    border-right: 1px solid
+      color-mix(in srgb, var(--site-on-brand) 8%, transparent);
   }
 
   .auth-stage__panel-inner {
@@ -641,24 +993,71 @@ body:has(.auth-stage) {
   }
 
   .auth-stage__headline {
-    font-size: clamp(2.375rem, 3.7vw, 3.375rem);
+    font-size: clamp(2.375rem, 3.2vw, 2.875rem);
+    line-height: 1.08;
   }
 
   .auth-stage__lead {
-    margin-top: 1rem;
+    margin-top: 0.75rem;
+    max-width: 25rem;
     font-size: 1.0625rem;
+    line-height: 1.5;
   }
 
-  .auth-stage__timeline,
-  .auth-stage__worth {
+  .auth-stage__lead--phone {
+    display: none;
+  }
+
+  .auth-stage__lead--wide,
+  .auth-stage__timeline {
     display: block;
   }
 
+  .auth-stage__sanctuary-art {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+  }
+
+  .auth-stage__sanctuary-arcs {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--site-champagne);
+  }
+
+  .auth-stage__sanctuary-mark {
+    position: absolute;
+    right: -3.5rem;
+    bottom: -3.5rem;
+    width: clamp(16rem, 26vw, 22rem);
+    height: auto;
+    opacity: 0.085;
+    filter: saturate(0.85);
+  }
+
+  .auth-stage__panel--brand .auth-stage__headline {
+    font-size: clamp(2.5rem, 3.4vw, 3.125rem);
+  }
+
+  .auth-stage__trust {
+    display: flex;
+  }
+
   .auth-stage__form {
-    justify-content: center;
     margin-top: 0;
-    padding: 5.5rem 2rem 2.5rem;
+    padding: 5.5rem 2rem 1.5rem;
     border-radius: 0;
+  }
+
+  .auth-stage__inner {
+    margin-block: auto;
+  }
+
+  .auth-stage__legal {
+    margin-top: 0;
   }
 
   .auth-stage__title {
@@ -670,63 +1069,36 @@ body:has(.auth-stage) {
   }
 }
 
-/* —— Cookie choice ——————————————————————————————————————————————————— */
-
-/*
- * Never on top of the form: a card in the corner of the brand panel on wide
- * screens, and room to scroll past it on phones.
- */
-body:has(.auth-stage) .captain-cookie-consent {
-  --background: var(--site-card);
-  --foreground: var(--site-ink);
-  --muted-foreground: var(--site-ink-soft);
-  --border: var(--site-line);
-  background: var(--site-card);
-}
-
-body:has(.auth-stage) .captain-cookie-consent a {
-  text-decoration: underline;
-}
-
-/* Both answers look the same. The gold button belongs to the form. */
-body:has(.auth-stage) .captain-cookie-consent button {
-  flex: 1;
-  min-height: 2.75rem;
-  border: 1px solid color-mix(in srgb, var(--site-ink) 26%, transparent);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--site-ink);
-  font-weight: 600;
-}
-
-body:has(.auth-stage) .captain-cookie-consent button:hover {
-  background: color-mix(in srgb, var(--site-ink) 6%, transparent);
-}
-
-html:not([data-captain-consent="stored"])
-  body:has(.captain-cookie-consent)
-  .auth-stage__form {
-  padding-bottom: 14rem;
-}
-
-@media (min-width: 900px) {
-  body:has(.auth-stage) .captain-cookie-consent {
-    inset: auto auto 1.25rem 1.25rem;
-    width: min(26rem, calc(46vw - 2.5rem));
-    padding: 1rem 1.125rem;
-    border: 1px solid var(--site-line);
-    border-radius: 1.125rem;
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  @keyframes auth-panel-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
 
-  body:has(.auth-stage) .captain-cookie-consent > div {
-    flex-direction: column;
-    align-items: stretch;
+  .auth-stage__panel-inner .auth-stage__headline {
+    animation: auth-panel-rise 280ms ease-out 0ms both;
   }
 
-  html:not([data-captain-consent="stored"])
-    body:has(.captain-cookie-consent)
-    .auth-stage__form {
-    padding-bottom: 2.5rem;
+  .auth-stage__panel-inner .auth-stage__lead {
+    animation: auth-panel-rise 280ms ease-out 50ms both;
+  }
+
+  .auth-stage__timeline li:nth-child(1) {
+    animation: auth-panel-rise 280ms ease-out 100ms both;
+  }
+
+  .auth-stage__timeline li:nth-child(2) {
+    animation: auth-panel-rise 280ms ease-out 150ms both;
+  }
+
+  .auth-stage__timeline li:nth-child(3) {
+    animation: auth-panel-rise 280ms ease-out 200ms both;
+  }
+
+  .auth-stage__trust {
+    animation: auth-panel-rise 280ms ease-out 200ms both;
   }
 }
 

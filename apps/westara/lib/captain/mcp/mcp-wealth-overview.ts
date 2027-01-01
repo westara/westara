@@ -284,8 +284,12 @@ export async function mcpListAccounts(context: McpWealthCall): Promise<{
     currency: loaded.currency,
     unmaskOwn: context.includeArt9,
     limit: MCP_TOOL_ROW_CAP,
+    illiquidEnabled: loaded.illiquidOn,
     accounts: loaded.accounts.flatMap((row) => {
       if (!row.userId) return [];
+      if (!loaded.illiquidOn && isIlliquidAccountType(row.accountType)) {
+        return [];
+      }
       const listed = listedBalance(row, loaded.currency);
       return [
         {

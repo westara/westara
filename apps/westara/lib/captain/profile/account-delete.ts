@@ -3,6 +3,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { deletePosthogPersonsForAccount } from "@/lib/analytics/posthog-person-delete";
 import { verifyPasswordSafe } from "@/lib/auth/password";
+import { deleteAccountVerificationTokens } from "@/lib/auth/verification-token-cleanup";
 import {
   archiveHouseholdBillingSnapshot,
   purgeOperationalHouseholdBilling,
@@ -173,6 +174,7 @@ async function purgeCaptainUserAccount(userId: string): Promise<void> {
 
   await withOwnerDb(async (db) => {
     await releaseNotesConsentProofForAccountDelete(db, userId);
+    await deleteAccountVerificationTokens(db, userId);
     await db.delete(users).where(eq(users.id, userId));
   });
 

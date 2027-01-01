@@ -2,16 +2,14 @@
 
 import { useEffect } from "react";
 
+import { useAppThemePalette } from "@/lib/captain/theme/app-palette-client";
+import type { AppThemePaletteId } from "@/lib/captain/theme/app-palette-shared";
 import {
-  CAPTAIN_THEME_COLOR_DARK,
-  CAPTAIN_THEME_COLOR_LIGHT,
   CAPTAIN_THEME_COLOR_META_ATTR,
   resolveCaptainThemeColor,
 } from "@/lib/captain/theme/theme-color-shared";
 import type { CaptainResolvedTheme } from "@/lib/captain/theme/theme-preference-shared";
 import { useCaptainThemeContext } from "@/providers/captain-theme-context";
-
-export { CAPTAIN_THEME_COLOR_DARK, CAPTAIN_THEME_COLOR_LIGHT };
 
 /**
  * Inserts a fresh unconditional `<meta name="theme-color">` node ahead of any
@@ -25,6 +23,7 @@ export { CAPTAIN_THEME_COLOR_DARK, CAPTAIN_THEME_COLOR_LIGHT };
 export function syncCaptainThemeColorMeta(
   doc: Document,
   resolvedTheme: CaptainResolvedTheme,
+  palette: AppThemePaletteId,
 ): HTMLMetaElement | null {
   const head = doc.head;
   if (!head) return null;
@@ -37,7 +36,7 @@ export function syncCaptainThemeColorMeta(
 
   const meta = doc.createElement("meta");
   meta.name = "theme-color";
-  meta.content = resolveCaptainThemeColor(resolvedTheme);
+  meta.content = resolveCaptainThemeColor(resolvedTheme, palette);
   meta.setAttribute(CAPTAIN_THEME_COLOR_META_ATTR, "true");
 
   const firstExisting = head.querySelector<HTMLMetaElement>(
@@ -52,17 +51,18 @@ export function syncCaptainThemeColorMeta(
   return meta;
 }
 
-/** Keeps `meta[name=theme-color]` in sync with the resolved captain theme. */
+/** Keeps `meta[name=theme-color]` in sync with the resolved theme and palette. */
 export function CaptainThemeColorMeta() {
   const { resolvedTheme, mounted } = useCaptainThemeContext();
+  const palette = useAppThemePalette();
 
   useEffect(() => {
     if (!mounted) return;
-    const meta = syncCaptainThemeColorMeta(document, resolvedTheme);
+    const meta = syncCaptainThemeColorMeta(document, resolvedTheme, palette);
     return () => {
       meta?.remove();
     };
-  }, [mounted, resolvedTheme]);
+  }, [mounted, resolvedTheme, palette]);
 
   return null;
 }

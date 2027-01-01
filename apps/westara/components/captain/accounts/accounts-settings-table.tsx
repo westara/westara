@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useLocale } from "next-intl";
 import {
   Suspense,
   useCallback,
@@ -22,6 +21,7 @@ import { AccountsSliceFilter } from "@/components/captain/accounts/accounts-slic
 import { computeAccountsStats } from "@/components/captain/accounts/accounts-summary-stats";
 import { AccountsTableUtilityBar } from "@/components/captain/accounts/accounts-table-utility-bar";
 import { IlliquidInventoryStrip } from "@/components/captain/accounts/illiquid-inventory-strip";
+import { IlliquidPlanGate } from "@/components/captain/accounts/illiquid-plan-gate";
 import { ReceivablesSurface } from "@/components/captain/accounts/receivables-surface";
 import {
   ACCOUNT_SORT_DEFAULT,
@@ -40,6 +40,7 @@ import { toggleTableSort } from "@/components/captain/table-sort-head";
 import { useAccountsCopy } from "@/hooks/use-accounts-copy";
 import { useAccountsRefresh } from "@/hooks/use-accounts-refresh";
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
+import { useCashCreatedSheet } from "@/hooks/use-cash-created-sheet";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { useOpenAccountMerges } from "@/hooks/use-open-account-merges";
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
@@ -66,13 +67,12 @@ import {
   type AccountsSurfaceView,
   accountsRowsForSurface,
   ILLIQUID_HELP_HREF,
+  openAccountsCreateFromLink,
   readAccountsListView,
   resolveAccountsListView,
   subscribeAccountsListView,
   writeAccountsListView,
 } from "@/lib/captain/accounts/accounts-page-shared";
-import type { AccountsReportPdfLabels } from "@/lib/captain/accounts/accounts-report-pdf";
-import { loadAccountsReportPdf } from "@/lib/captain/accounts/accounts-report-pdf-lazy";
 import {
   ACCOUNT_TYPE_VALUES,
   type AccountSettingsRow,
@@ -105,12 +105,10 @@ import { bridgeNetWorthScopeForFocus } from "@/lib/captain/bridge/family-wealth-
 import type { AccountStatementRow } from "@/lib/captain/budget/budget-statement-shared";
 import { accountsRowsToCsv, downloadCsv } from "@/lib/captain/core/csv-export";
 import { isReceivableAccountType } from "@/lib/captain/receivables/receivable-types-shared";
-import { reportPdfToastForResult } from "@/lib/captain/reports/pdf/report-pdf-ui-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import { withHouseholdPersonQuery } from "@/lib/household/ledger-scope-shared";
 
-import { toCaptainUiLocale } from "@/lib/i18n/app-request-locale-shared";
-import { withBusy, withBusySet } from "@/lib/react/with-busy-shared";
+import { withBusySet } from "@/lib/react/with-busy-shared";
 import { useCaptainFocus } from "@/providers/captain-focus-provider";
 
 type AccountsSettingsTableProps = {
@@ -126,6 +124,7 @@ type AccountsSettingsTableProps = {
     description?: string;
   };
   surfaceView?: AccountsSurfaceView;
+  illiquidEntitled?: boolean;
   illiquidEnabled?: boolean;
   /** Übersicht FX book. The ring uses it for the market leg and the focus sleeves. */
   marketBook?: AccountsNetWorthMarketBook;
@@ -135,8 +134,6 @@ type AccountsSettingsTableProps = {
   openBankingEntitled: boolean;
   /** SSR AIS snapshot — toolbar gold Bank verbinden must not pop in after fetch. */
   initialAis?: BankAisPlatformStatus | null;
-  /** Data-scope household. The eToro hint snooze is per household. */
-  householdId: string | null;
   /** Create-list Portemonnaie row. Hidden when the flag is off. */
   portemonnaieEnabled?: boolean;
   /** Ledger write user for this person filter. */
@@ -158,12 +155,12 @@ export function AccountsSettingsTable({
   baseCurrency = "EUR",
   pageChrome,
   surfaceView = "registry",
+  illiquidEntitled = true,
   illiquidEnabled = false,
   marketBook,
   openBankingConfigured,
   openBankingEntitled,
   initialAis = null,
-  householdId,
   portemonnaieEnabled = false,
   portemonnaieWriteUserId = "",
   portemonnaieSubjectIsViewer = true,
@@ -174,7 +171,6 @@ export function AccountsSettingsTable({
   const router = useRouter();
   const { focus } = useCaptainFocus();
   const wealthScope = bridgeNetWorthScopeForFocus(focus);
-  const locale = toCaptainUiLocale(useLocale());
   const formatLocale = useFormatLocale();
   const [rows, setRows] = useState(initialRows);
   const openMerges = useOpenAccountMerges();
@@ -246,7 +242,6 @@ export function AccountsSettingsTable({
   const [ringGroup, setRingGroup] = useState<AccountsNetWorthGroup | null>(
     null,
   );
-  const [exportingPdf, setExportingPdf] = useState(false);
   const listView = useSyncExternalStore(
     subscribeAccountsListView,
     readAccountsListView,
@@ -271,6 +266,7 @@ export function AccountsSettingsTable({
     void refreshAis(true);
     return refreshAccountsBase();
   }, [refreshAccountsBase, refreshAis]);
+  const { confirmWallet, walletSheet } = useCashCreatedSheet(refreshAccounts);
 
   useEffect(() => {
     if (initialAis != null) return;
@@ -294,39 +290,6 @@ export function AccountsSettingsTable({
     return map;
   }, [copy]);
 
-  const pdfLabels = useMemo((): AccountsReportPdfLabels => {
-    const p = copy.pdf;
-    return {
-      brand: p.brand,
-      confidential: p.confidential,
-      personalData: p.personalData,
-      generatedTemplate: p.generatedTemplate,
-      footer: p.footer,
-      footerSecondary: p.footerSecondary,
-      pageOf: p.pageOf,
-      showingOf: p.showingOf,
-      truncatedCsvHint: p.truncatedCsvHint,
-      refTemplate: p.refTemplate,
-      title: p.title,
-      heroLabel: p.heroLabel,
-      accounts: p.accounts,
-      holdings: p.holdings,
-      events: p.events,
-      cash: p.cash,
-      equities: p.equities,
-      btc: p.btc,
-      compositionTitle: p.compositionTitle,
-      detailTitle: p.detailTitle,
-      colAccount: copy.table.account,
-      colType: copy.table.type,
-      colOwner: copy.table.owner,
-      colHoldings: copy.table.holdings,
-      colEvents: copy.table.events,
-      colValue: copy.table.value,
-      colCurrency: copy.pdf.colCurrency,
-    };
-  }, [copy]);
-
   const exportCsv = useCallback(() => {
     if (surfaceRows.length === 0) {
       toast.error(copy.toast.nothingToExport);
@@ -341,34 +304,6 @@ export function AccountsSettingsTable({
       description: copy.toast.csvExportedDescription(surfaceRows.length),
     });
   }, [copy.toast, surfaceRows, surfaceView, typeLabels]);
-
-  const exportPdf = useCallback(async () => {
-    if (surfaceRows.length === 0) {
-      toast.error(copy.toast.nothingToExport);
-      return;
-    }
-    await withBusy(setExportingPdf, async () => {
-      try {
-        const { exportAccountsReportPdf } = await loadAccountsReportPdf();
-        const result = await exportAccountsReportPdf({
-          rows: surfaceRows,
-          typeLabels,
-          locale,
-          baseCurrency,
-          labels: pdfLabels,
-        });
-        const toastMsg = reportPdfToastForResult(result, {
-          nothingToExport: copy.toast.nothingToExport,
-          pdfDownloaded: copy.toast.pdfDownloaded,
-          pdfFailed: copy.toast.pdfFailed,
-        });
-        if (toastMsg.type === "success") toast.success(toastMsg.message);
-        else toast.error(toastMsg.message);
-      } catch {
-        toast.error(copy.toast.pdfFailed);
-      }
-    });
-  }, [baseCurrency, copy.toast, locale, pdfLabels, surfaceRows, typeLabels]);
 
   function openCreateSheet() {
     setSheetMode("create");
@@ -399,6 +334,7 @@ export function AccountsSettingsTable({
       setSheetOpen(true);
     };
     window.addEventListener(ACCOUNTS_OPEN_CREATE_EVENT, handler);
+    openAccountsCreateFromLink();
     return () =>
       window.removeEventListener(ACCOUNTS_OPEN_CREATE_EVENT, handler);
   }, []);
@@ -680,6 +616,24 @@ export function AccountsSettingsTable({
     );
   }
 
+  if (surfaceView === "illiquid" && !illiquidEntitled) {
+    return (
+      <CaptainPageShell
+        className="sachwerte-page"
+        eyebrow={pageChrome.eyebrow}
+        title={pageChrome.title}
+        description={pageChrome.description}
+        wide
+        compact
+        showDescription={false}
+      >
+        <div className="accounts-page-calm fleet-stagger">
+          <IlliquidPlanGate variant="empty" />
+        </div>
+      </CaptainPageShell>
+    );
+  }
+
   return (
     <CaptainPageShell
       className={
@@ -703,9 +657,7 @@ export function AccountsSettingsTable({
       }
       actions={
         <AccountsPageToolbar
-          exportingPdf={exportingPdf}
           exportEnabled={surfaceRows.length > 0}
-          onExportPdf={() => void exportPdf()}
           onExportCsv={exportCsv}
           illiquidMode={surfaceView === "illiquid"}
           initialAis={initialAis}
@@ -717,7 +669,6 @@ export function AccountsSettingsTable({
           <AccountsPageNotices
             rows={rows}
             connections={ais?.connections ?? []}
-            householdId={householdId}
             onOpenAccount={(accountId) => {
               const row = rows.find((item) => item.id === accountId);
               if (row) openDetailSheet(row);
@@ -929,7 +880,7 @@ export function AccountsSettingsTable({
             void refreshAccounts();
           }}
         />
-
+        {walletSheet}
         <AccountFormSheet
           key={
             sheetOpen ? `${sheetMode}-${editingAccount?.id ?? "new"}` : "closed"
@@ -971,6 +922,7 @@ export function AccountsSettingsTable({
           }}
           onCreated={(account) => {
             setRows((prev) => [...prev, account]);
+            confirmWallet(account);
             void refreshAccounts();
           }}
           onUpdated={(account) => {

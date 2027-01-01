@@ -5,6 +5,7 @@ import { jsonApiError } from "@/lib/api/map-api-error";
 import { resolveRequestId } from "@/lib/api/request-id-shared";
 import { unauthorizedJson } from "@/lib/auth/api-response";
 import { getApiUserId } from "@/lib/auth/session";
+import { captainNeedsName } from "@/lib/captain/profile/name-prompt";
 import {
   mapHouseholdInviteRouteError,
   mapHouseholdMemberRouteError,
@@ -14,6 +15,7 @@ import {
   getHouseholdOverview,
   updateHouseholdName,
 } from "@/lib/household/overview";
+import { logger } from "@/lib/logger";
 import {
   deleteHouseholdSchema,
   householdNameSchema,
@@ -32,7 +34,17 @@ export async function GET(request: Request) {
     );
   }
 
-  return NextResponse.json({ ok: true, overview });
+  // The invite says who it is from, so the form asks for a missing name.
+  const needsName =
+    overview.canInvite &&
+    (await captainNeedsName(userId).catch((error: unknown) => {
+      logger.warn("settings.household.name_check_failed", {
+        userId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return false;
+    }));
+  return NextResponse.json({ ok: true, overview, needsName });
 }
 
 export async function PATCH(request: Request) {

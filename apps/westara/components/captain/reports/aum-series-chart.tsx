@@ -11,19 +11,15 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useReportsCopy } from "@/hooks/use-reports-copy";
 import { formatCashTreasuryLabel } from "@/lib/captain/bridge/treasury-shared";
 import { CHART_CAPTAIN_GOLD } from "@/lib/captain/core/chart-colors-shared";
 import { formatEurAxisTick } from "@/lib/captain/core/formatters";
-import {
-  CAPTAIN_FILTER_CHIP_ACTIVE_CLASS,
-  CAPTAIN_FILTER_CHIP_IDLE_CLASS,
-} from "@/lib/captain/core/ui-classes-shared";
 import type { YearEndChartPoint } from "@/lib/captain/reports/aum-report-shared";
 import { REPORTS_CHART_SHELL_CLASS } from "@/lib/captain/reports/reports-ui-shared";
-import { cn } from "@/lib/utils";
 
 type AumSeriesChartProps = {
   yearEndSeries: YearEndChartPoint[];
@@ -127,29 +123,17 @@ export function AumSeriesChart({
           </p>
         </div>
         {yearEndHasBreakdown ? (
-          <div
-            className="inline-flex rounded-lg border border-border/60 bg-muted/20 p-0.5"
-            role="tablist"
+          <SegmentedControl
+            size="compact"
+            className="captain-segmented--calm shrink-0"
             aria-label={copy.charts.aum.viewAria}
-          >
-            {(["total", "breakdown"] as const).map((view) => (
-              <button
-                key={view}
-                type="button"
-                role="tab"
-                aria-selected={yearEndView === view}
-                onClick={() => setYearEndView(view)}
-                className={cn(
-                  "rounded-md px-2.5 py-1 font-mono text-sm font-semibold capitalize transition-colors md:text-xs",
-                  yearEndView === view
-                    ? CAPTAIN_FILTER_CHIP_ACTIVE_CLASS
-                    : CAPTAIN_FILTER_CHIP_IDLE_CLASS,
-                )}
-              >
-                {copy.charts.aum.views[view]}
-              </button>
-            ))}
-          </div>
+            options={(["total", "breakdown"] as const).map((option) => ({
+              value: option,
+              label: copy.charts.aum.views[option],
+            }))}
+            value={yearEndView}
+            onChange={setYearEndView}
+          />
         ) : null}
       </div>
 

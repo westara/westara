@@ -3,12 +3,14 @@ import { PLACEHOLDER_DISPLAY_NAME } from "@/lib/captain/profile/placeholder-name
 
 import { ONBOARDING_HANDOFF_PATH } from "@/lib/onboarding/onboarding-handoff-shared";
 import {
+  buildParkedDashboardEntry,
   buildParkedPreferenceCompletion,
   isParkedOnboardingHandoff,
   isPreferenceWizardEnabled,
   PARKED_CAPTAIN_ENTRY,
   parkedPreferenceDisplayName,
   resolveParkedCaptainEntry,
+  stripOnboardingFromQuery,
 } from "@/lib/onboarding/preference-wizard-shared";
 
 describe("preference wizard park", () => {
@@ -80,5 +82,44 @@ describe("preference wizard park", () => {
     });
     expect(chf.profile.baseCurrency).toBe("CHF");
     expect(chf.captainFocus).toBe("unified");
+  });
+
+  it("resolves one-hop parked dashboard entry and preserves query params", () => {
+    expect(buildParkedDashboardEntry("/bridge/wealth")).toBe(
+      "/bridge/wealth?setup=1&from=onboarding",
+    );
+    expect(
+      resolveParkedCaptainEntry("/bridge?person=anna", "/bridge/wealth"),
+    ).toBe("/bridge/wealth?person=anna&setup=1&from=onboarding");
+    expect(resolveParkedCaptainEntry("/onboarding", "/bridge/household")).toBe(
+      "/bridge/household?setup=1&from=onboarding",
+    );
+    // Already on target dashboard with setup=1&from=onboarding -> no redirect.
+    expect(
+      resolveParkedCaptainEntry(
+        "/bridge/wealth?setup=1&from=onboarding",
+        "/bridge/wealth",
+      ),
+    ).toBe(null);
+    // On /bridge (not dashboard) even with setup=1&from=onboarding -> hops directly to dashboard.
+    expect(
+      resolveParkedCaptainEntry(
+        "/bridge?setup=1&from=onboarding",
+        "/bridge/wealth",
+      ),
+    ).toBe("/bridge/wealth?setup=1&from=onboarding");
+  });
+
+  it("strips only from=onboarding in place while keeping setup=1 and other params", () => {
+    expect(
+      stripOnboardingFromQuery(
+        "/bridge/wealth",
+        "?setup=1&from=onboarding&person=anna",
+        "#top",
+      ),
+    ).toBe("/bridge/wealth?setup=1&person=anna#top");
+    expect(
+      stripOnboardingFromQuery("/bridge/wealth", "?setup=1&from=onboarding"),
+    ).toBe("/bridge/wealth?setup=1");
   });
 });

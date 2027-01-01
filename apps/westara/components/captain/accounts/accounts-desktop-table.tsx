@@ -32,6 +32,7 @@ import {
 import { useAccountDisplayName } from "@/hooks/use-account-display-name";
 import { useAccountsCopy } from "@/hooks/use-accounts-copy";
 import { useFormatLocale } from "@/hooks/use-format-locale";
+import { useStatementGapCopy } from "@/hooks/use-statement-gap-copy";
 import { accountListNativeCurrencyCue } from "@/lib/captain/accounts/account-currency-shared";
 import {
   accountListTitleName,
@@ -68,6 +69,7 @@ import {
 } from "@/lib/captain/budget/budget-statement-shared";
 import { formatDate, formatMoney } from "@/lib/captain/core/formatters";
 import { DEFAULT_PORTFOLIO_BASE } from "@/lib/captain/fx/fx-shared";
+import { numberFormatLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 function accountsDesktopColumnCount({
@@ -156,6 +158,7 @@ export function AccountsDesktopTable({
   onOpenLinkedLoan,
 }: AccountsDesktopTableProps) {
   const copy = useAccountsCopy();
+  const gapCopy = useStatementGapCopy();
   const formatLocale = useFormatLocale();
   const mixedSources = accountsListHasMixedSources(rows);
   const loans = useMemo(
@@ -204,16 +207,10 @@ export function AccountsDesktopTable({
   function statementGapLine(row: AccountSettingsRow): string | null {
     const statement = statementByAccountId[row.id];
     if (!statement) return null;
-    return buildAccountStatementGapLine(
-      statement,
-      formatLocale,
-      copy.table.statementGapLine,
-      undefined,
-      {
-        asOfDate: row.cashOpeningAsOf,
-        updatedAt: row.cashOpeningUpdatedAt,
-      },
-    );
+    return buildAccountStatementGapLine(statement, formatLocale, gapCopy, {
+      asOfDate: row.cashOpeningAsOf,
+      updatedAt: row.cashOpeningUpdatedAt,
+    });
   }
 
   function shouldIgnoreAccountRowNavigation(target: EventTarget | null) {
@@ -650,6 +647,7 @@ function AccountDesktopDataRow({
   drag,
 }: AccountDesktopDataRowProps) {
   const copy = useAccountsCopy();
+  const gapCopy = useStatementGapCopy();
   const accountDisplayName = useAccountDisplayName();
   const titleName = accountDisplayName(
     accountListTitleName(row.name, hideOwner, row.ibanLast4),
@@ -766,12 +764,12 @@ function AccountDesktopDataRow({
             </span>
           ) : null}
           {illiquidLayout || !statementGapLine ? null : (
-            <span className="col-start-2 mt-0.5 flex max-w-full items-start gap-1 text-xs leading-snug text-amber-700/90 dark:text-amber-400/90">
+            <span className="col-start-2 mt-0.5 flex max-w-full items-start gap-1 text-xs leading-snug text-amber-700 dark:text-amber-400">
               <span className="min-w-0 truncate">{statementGapLine}</span>
               <span data-account-row-interactive>
                 <CaptainInfoTip
-                  text={copy.table.statementGapHint}
-                  ariaLabel={copy.table.statementGapHint}
+                  text={gapCopy.hint}
+                  ariaLabel={gapCopy.hint}
                   className="mt-0.5 shrink-0"
                 />
               </span>
@@ -807,7 +805,7 @@ function AccountDesktopDataRow({
         <TableCell className="align-middle text-right">
           {eventsCount > 0 ? (
             <span className="captain-type-meta font-mono tabular-nums text-muted-foreground">
-              {eventsCount.toLocaleString(formatLocale)}
+              {eventsCount.toLocaleString(numberFormatLocale(formatLocale))}
             </span>
           ) : (
             <span className="captain-type-meta text-muted-foreground/50">

@@ -6,12 +6,14 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  CAPTAIN_THEME_COLOR_DARK,
-  CAPTAIN_THEME_COLOR_LIGHT,
   CaptainThemeColorMeta,
   syncCaptainThemeColorMeta,
 } from "@/components/captain/theme-color-meta";
-import { CAPTAIN_THEME_COLOR_META_ATTR } from "@/lib/captain/theme/theme-color-shared";
+import { applyAppThemePalette } from "@/lib/captain/theme/app-palette-client";
+import {
+  CAPTAIN_THEME_COLOR_META_ATTR,
+  CAPTAIN_THEME_COLORS,
+} from "@/lib/captain/theme/theme-color-shared";
 import type { CaptainResolvedTheme } from "@/lib/captain/theme/theme-preference-shared";
 
 (
@@ -73,14 +75,14 @@ describe("syncCaptainThemeColorMeta", () => {
   it("inserts an unconditional meta before SSR media tags without mutating or removing them", () => {
     const ssrLight = addSsrMediaMeta(
       "(prefers-color-scheme: light)",
-      CAPTAIN_THEME_COLOR_LIGHT,
+      CAPTAIN_THEME_COLORS.espresso.light,
     );
     const ssrDark = addSsrMediaMeta(
       "(prefers-color-scheme: dark)",
-      CAPTAIN_THEME_COLOR_DARK,
+      CAPTAIN_THEME_COLORS.espresso.dark,
     );
 
-    const inserted = syncCaptainThemeColorMeta(document, "dark");
+    const inserted = syncCaptainThemeColorMeta(document, "dark", "espresso");
     const metas = Array.from(
       document.head.querySelectorAll<HTMLMetaElement>(
         'meta[name="theme-color"]',
@@ -89,7 +91,7 @@ describe("syncCaptainThemeColorMeta", () => {
 
     expect(metas).toHaveLength(3);
     expect(metas[0]).toBe(inserted);
-    expect(metas[0]?.content).toBe(CAPTAIN_THEME_COLOR_DARK);
+    expect(metas[0]?.content).toBe(CAPTAIN_THEME_COLORS.espresso.dark);
     expect(metas[0]?.hasAttribute("media")).toBe(false);
     expect(metas[0]?.getAttribute(CAPTAIN_THEME_COLOR_META_ATTR)).toBe("true");
     // SSR tags remain untouched so React/Next reconciliation never loses them.
@@ -98,15 +100,18 @@ describe("syncCaptainThemeColorMeta", () => {
   });
 
   it("replaces the managed meta node with a fresh element so Safari repaints", () => {
-    addSsrMediaMeta("(prefers-color-scheme: light)", CAPTAIN_THEME_COLOR_LIGHT);
+    addSsrMediaMeta(
+      "(prefers-color-scheme: light)",
+      CAPTAIN_THEME_COLORS.espresso.light,
+    );
 
-    const first = syncCaptainThemeColorMeta(document, "dark");
-    const second = syncCaptainThemeColorMeta(document, "light");
+    const first = syncCaptainThemeColorMeta(document, "dark", "espresso");
+    const second = syncCaptainThemeColorMeta(document, "light", "espresso");
 
     expect(second).not.toBe(first);
     expect(first?.isConnected).toBe(false);
     expect(second?.isConnected).toBe(true);
-    expect(second?.content).toBe(CAPTAIN_THEME_COLOR_LIGHT);
+    expect(second?.content).toBe(CAPTAIN_THEME_COLORS.espresso.light);
 
     const managed = document.head.querySelectorAll(
       `meta[name="theme-color"][${CAPTAIN_THEME_COLOR_META_ATTR}="true"]`,
@@ -115,8 +120,8 @@ describe("syncCaptainThemeColorMeta", () => {
   });
 
   it("appends cleanly when no SSR theme-color meta exists yet", () => {
-    const inserted = syncCaptainThemeColorMeta(document, "light");
-    expect(inserted?.content).toBe(CAPTAIN_THEME_COLOR_LIGHT);
+    const inserted = syncCaptainThemeColorMeta(document, "light", "espresso");
+    expect(inserted?.content).toBe(CAPTAIN_THEME_COLORS.espresso.light);
     expect(document.head.querySelector('meta[name="theme-color"]')).toBe(
       inserted,
     );
@@ -134,10 +139,23 @@ describe("CaptainThemeColorMeta", () => {
     ).toHaveLength(0);
   });
 
+  it("follows a palette change at once", async () => {
+    await act(async () => {
+      root.render(createElement(CaptainThemeColorMeta));
+    });
+    act(() => applyAppThemePalette("deep-ocean"));
+    const content = () =>
+      document.head.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+        ?.content;
+    expect(content()).toBe(CAPTAIN_THEME_COLORS["deep-ocean"].dark);
+    act(() => applyAppThemePalette("espresso"));
+    expect(content()).toBe(CAPTAIN_THEME_COLORS.espresso.dark);
+  });
+
   it("updates the active meta when resolvedTheme toggles and cleans up on unmount", async () => {
     const ssrLight = addSsrMediaMeta(
       "(prefers-color-scheme: light)",
-      CAPTAIN_THEME_COLOR_LIGHT,
+      CAPTAIN_THEME_COLORS.espresso.light,
     );
 
     mockThemeState = { resolvedTheme: "dark", mounted: true };
@@ -148,7 +166,7 @@ describe("CaptainThemeColorMeta", () => {
     const firstMeta = document.head.querySelector<HTMLMetaElement>(
       'meta[name="theme-color"]',
     );
-    expect(firstMeta?.content).toBe(CAPTAIN_THEME_COLOR_DARK);
+    expect(firstMeta?.content).toBe(CAPTAIN_THEME_COLORS.espresso.dark);
 
     mockThemeState = { resolvedTheme: "light", mounted: true };
     await act(async () => {
@@ -158,7 +176,7 @@ describe("CaptainThemeColorMeta", () => {
     const secondMeta = document.head.querySelector<HTMLMetaElement>(
       'meta[name="theme-color"]',
     );
-    expect(secondMeta?.content).toBe(CAPTAIN_THEME_COLOR_LIGHT);
+    expect(secondMeta?.content).toBe(CAPTAIN_THEME_COLORS.espresso.light);
     expect(secondMeta).not.toBe(firstMeta);
 
     act(() => root.unmount());

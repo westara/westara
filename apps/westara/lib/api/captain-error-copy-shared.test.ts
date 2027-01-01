@@ -66,6 +66,21 @@ describe("captainErrorCopyKey", () => {
     ).toBe("vendorPaymentRequired");
   });
 
+  it("keeps the bank's currency apart from a refused move", () => {
+    expect(
+      captainErrorCopyKey({
+        message: "The account at the bank is in another currency.",
+        code: "BANK_ACCOUNT_CURRENCY_MISMATCH",
+      }),
+    ).toBe("bankAccountCurrency");
+    expect(
+      captainErrorCopyKey({
+        message: "The target account has another currency. Nothing was moved.",
+        code: "ACCOUNT_CURRENCY_MISMATCH",
+      }),
+    ).toBe("accountCurrencyMismatch");
+  });
+
   it("maps an unknown machine token", () => {
     expect(captainErrorCopyKey({ message: "INTERNAL_BOOM" })).toBe(
       "unexpected",
@@ -166,6 +181,19 @@ describe("captainErrorCopyKey", () => {
         ).toEqual(expect.any(String));
       }
     }
+  });
+
+  it("maps the breached-password sentence and code", () => {
+    expect(
+      captainErrorCopyKey({
+        message:
+          "This password has appeared in a known data breach. Choose a different password.",
+        code: "BREACHED_PASSWORD",
+      }),
+    ).toBe("breachedPassword");
+    expect(captainErrorCopyKey({ code: "BREACHED_PASSWORD" })).toBe(
+      "breachedPassword",
+    );
   });
 
   it("keeps a specific account sentence over the account-not-found code", () => {

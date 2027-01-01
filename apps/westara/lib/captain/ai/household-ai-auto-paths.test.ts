@@ -12,6 +12,20 @@ vi.mock("ai", () => ({
   isStepCount: vi.fn(() => () => false),
   Output: { object: (value: unknown) => value },
 }));
+vi.mock("@/lib/captain/ai/skip-automatic-grok", async () => {
+  const { skipHouseholdAutomaticAi } = await import(
+    "@/lib/captain/ai/household-ai-auto"
+  );
+  return {
+    skipAutomaticGrok: vi.fn(
+      async (input: { actorUserId: string }) =>
+        await skipHouseholdAutomaticAi(input.actorUserId),
+    ),
+  };
+});
+vi.mock("@/lib/captain/radar/radar-preview-access", () => ({
+  canAccessRadarPreviewServer: vi.fn(async () => true),
+}));
 vi.mock("@/lib/captain/ai/household-ai-auto", () => ({
   skipHouseholdAutomaticAi: vi.fn(async () => true),
 }));

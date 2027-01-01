@@ -5,6 +5,7 @@ import {
   DEFAULT_CAPTAIN_LOCALE,
   formatLocaleForUiLocale,
   normalizeCaptainLocale,
+  numberFormatLocale,
 } from "@/lib/i18n/config";
 import { formatMessage } from "@/lib/i18n/message-format";
 import { productMessagesForLocale } from "@/lib/i18n/product-messages-shared";
@@ -69,7 +70,7 @@ export function formatLogbookBulkPatchTooManyForLocale(
   const captainLocale = resolveCaptainLocale(locale);
   const formatLocale = formatLocaleForUiLocale(captainLocale);
   return formatMessage(getLogbookMessage(locale, "bulk.patchTooMany"), {
-    resolved: resolved.toLocaleString(formatLocale),
-    max: max.toLocaleString(formatLocale),
+    resolved: resolved.toLocaleString(numberFormatLocale(formatLocale)),
+    max: max.toLocaleString(numberFormatLocale(formatLocale)),
   });
 }

@@ -1,9 +1,8 @@
 /**
- * Soft client-side auth funnel events (consent-gated Vercel track + dev logs).
+ * Client-side auth funnel events (dev console only).
  *
  * **Ops source of truth** is server outcomes in `auth_funnel_daily`
  * (`lib/analytics/auth-funnel-outcomes.ts`) — login/signup/verify counts, no PII.
- * Client events are optional product telemetry only.
  */
 
 export const AUTH_CONVERSION_LAYOUT = "v3-offer-email" as const;
@@ -52,7 +51,7 @@ export function clampAuthConversionDurationMs(
   return Math.min(Math.round(ms), AUTH_CONVERSION_DURATION_MAX_MS);
 }
 
-/** Whitelist-only props for Vercel track (no free-form PII). */
+/** Whitelist-only props (no free-form PII). */
 export function buildAuthConversionTrackPayload(
   props: AuthConversionEventProps,
   durationMs?: number,

@@ -27,7 +27,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
-import { useCaptainLocale } from "@/hooks/use-captain-locale";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useReportsCopy } from "@/hooks/use-reports-copy";
@@ -47,11 +46,8 @@ import {
   type LivePortfolioSnapshot,
   type YearEndAumRow,
   type YearEndAumSummary,
-  type YearEndChartPoint,
   yearEndLeftOutNote,
 } from "@/lib/captain/reports/aum-report-shared";
-import { yearEndAumPdfLabelsFromCopy } from "@/lib/captain/reports/pdf/report-pdf-labels-from-copy";
-import { reportPdfToastForResult } from "@/lib/captain/reports/pdf/report-pdf-ui-shared";
 import {
   REPORTS_AUM_KPI_CARD_CLASS,
   REPORTS_AUM_KPI_STRIP_CLASS,
@@ -60,7 +56,6 @@ import {
   REPORTS_TABLE_HEAD_CLASS,
   REPORTS_TABLE_HEAD_RIGHT_CLASS,
 } from "@/lib/captain/reports/reports-ui-shared";
-import { loadYearEndAumExport } from "@/lib/captain/reports/year-end-aum-export-lazy";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import { withHouseholdPersonQuery } from "@/lib/household/ledger-scope-shared";
 import { withBusy } from "@/lib/react/with-busy-shared";
@@ -69,10 +64,8 @@ import { cn } from "@/lib/utils";
 type YearEndAumPanelProps = {
   rows: YearEndAumRow[];
   summary: YearEndAumSummary;
-  chartSeries: YearEndChartPoint[];
   liveSnapshot: LivePortfolioSnapshot;
   snapshotYear: number;
-  captainName: string;
   /** Portfolio base — year-end cash amounts are reported in this currency. */
   baseCurrency?: string;
 };
@@ -167,22 +160,17 @@ function yoyClass(value: number | null | undefined) {
 export function YearEndAumPanel({
   rows,
   summary,
-  chartSeries,
   liveSnapshot,
   snapshotYear,
-  captainName,
   baseCurrency = "EUR",
 }: YearEndAumPanelProps) {
   const copy = useReportsCopy();
-  const { locale } = useCaptainLocale();
   const { money, signed, formatLocale } = useFormatBaseMoney();
-  const pdfLabels = useMemo(() => yearEndAumPdfLabelsFromCopy(copy), [copy]);
   const router = useRouter();
   const isMobile = useIsMobile();
   const { toastCaptainError } = useCaptainErrorToast();
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [exportingPdf, setExportingPdf] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [editingYear, setEditingYear] = useState<number | "new" | null>(null);
@@ -407,48 +395,6 @@ export function YearEndAumPanel({
     toast.success(copy.aum.toasts.exportedRows(tableRows.length));
   }, [baseCurrency, copy.aum.toasts, tableRows]);
 
-  const exportPdf = useCallback(async () => {
-    if (tableRows.length === 0) {
-      toast.error(copy.aum.toasts.nothingToExport);
-      return;
-    }
-    await withBusy(setExportingPdf, async () => {
-      try {
-        const { exportYearEndAumPdf } = await loadYearEndAumExport();
-        const result = await exportYearEndAumPdf({
-          rows: tableRows,
-          summary,
-          chartSeries,
-          captainName,
-          cashLabel,
-          baseCurrency,
-          locale,
-          labels: pdfLabels,
-        });
-        const toastMsg = reportPdfToastForResult(result, {
-          nothingToExport: copy.aum.toasts.nothingToExport,
-          pdfDownloaded: copy.aum.toasts.pdfDownloaded,
-          pdfFailed: copy.aum.errors.pdfExportFailed,
-        });
-        if (toastMsg.type === "success") toast.success(toastMsg.message);
-        else toast.error(toastMsg.message);
-      } catch {
-        toast.error(copy.aum.errors.pdfExportFailed);
-      }
-    });
-  }, [
-    baseCurrency,
-    captainName,
-    cashLabel,
-    chartSeries,
-    copy.aum.errors.pdfExportFailed,
-    copy.aum.toasts,
-    locale,
-    pdfLabels,
-    summary,
-    tableRows,
-  ]);
-
   const registryEmpty = rows.length === 0;
   const canSnapshot = snapshotExists || liveSnapshot.hasData;
   // Entry sheet replaces empty state; upload sheet is a portal over it.
@@ -457,12 +403,8 @@ export function YearEndAumPanel({
   useRegisterReportsExport({
     testIdPrefix: "aum",
     menuAria: copy.aum.exportAria,
-    exportingPdf,
     exportEnabled: rows.length > 0,
     onExportCsv: exportCsv,
-    onExportPdf: () => {
-      void exportPdf();
-    },
     onAdd: openNew,
     addLabel: registryEmpty ? copy.aum.addFirstYear : copy.aum.addYear,
     onImport: openUploadHistory,

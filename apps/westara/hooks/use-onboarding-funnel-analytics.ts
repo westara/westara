@@ -7,15 +7,13 @@ import {
   buildAbandonedPayload,
   buildStepCompletedPayload,
   createOnboardingFunnelTimer,
+  type OnboardingFunnelStep,
   type OnboardingFunnelTimer,
 } from "@/lib/onboarding/onboarding-funnel-analytics-shared";
-import type {
-  OnboardingPortfolioChoice,
-  OnboardingStep,
-} from "@/lib/onboarding/onboarding-shared";
+import type { OnboardingPortfolioChoice } from "@/lib/onboarding/onboarding-shared";
 
 type FunnelContext = {
-  step: OnboardingStep;
+  step: OnboardingFunnelStep;
   captainFocus: CaptainFocus;
   portfolioChoice: OnboardingPortfolioChoice;
 };
@@ -30,7 +28,7 @@ export function useOnboardingFunnelAnalytics() {
   }, []);
 
   const trackStepCompleted = useCallback(
-    (step: OnboardingStep, context: FunnelContext) => {
+    (step: OnboardingFunnelStep, context: FunnelContext) => {
       trackOnboardingFunnelEvent(
         buildStepCompletedPayload({
           step,

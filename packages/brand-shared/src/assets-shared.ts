@@ -13,11 +13,11 @@ const ACTIVE_SITE_PALETTE = SITE_PALETTES[WEBSITE_PALETTE];
  * code tokens and `scripts/brand/apply-brand-palette.py` in lockstep.
  */
 export const WESTARA_BRAND = {
-  /** Legacy Blau navy (kept for Blau optional palette & contrast tests) */
-  navy: SITE_PALETTES.blau.light.brand,
+  /** Legacy Deep Ocean navy (kept for Deep Ocean optional palette & contrast tests) */
+  navy: SITE_PALETTES["deep-ocean"].light.brand,
   navyRgb: "10, 37, 64",
-  /** Kakaobohne dark cacao */
-  cacao: SITE_PALETTES.kakaobohne.light.brand,
+  /** Chocolate dark cacao */
+  cacao: SITE_PALETTES.chocolate.light.brand,
   cacaoRgb: "43, 27, 16",
   /** Active dark brand plate (PWA/install/OG/splash) — follows WEBSITE_PALETTE */
   plateDark: ACTIVE_SITE_PALETTE.light.brand,
@@ -60,11 +60,11 @@ export function westaraPwaIconSrc(path: string): string {
 
 /** Public paths for static Westara brand tiles (under `public/`). */
 export const WESTARA_BRAND_ASSETS = {
-  /** Full-bleed navy app icon (legacy store-style) */
+  /** Full-bleed cacao app icon (legacy store-style) */
   icon: "/brand/westara-icon.png",
-  /** Dark PWA-aligned tile — gold on navy (install family) */
+  /** Dark PWA-aligned tile — gold on dark cacao (install family) */
   iconDark: "/brand/westara-icon-dark.png",
-  /** Light trial tile — gold on cream (brand-lab; not install default) */
+  /** Light trial tile - gold on cream (trial only; not install default) */
   iconLight: "/brand/westara-icon-light.png",
   /**
    * Header / in-app chrome mark — solid metal crane on transparent.
@@ -77,8 +77,8 @@ export const WESTARA_BRAND_ASSETS = {
   mark256: "/brand/westara-mark-256.png",
   /** Full-res 800×800 mark for schema/OG masters and rare high-res surfaces */
   markFull: "/brand/westara-mark.png",
-  /** Navy-plate mark kept for rare badge contexts */
-  markNavy: "/brand/westara-mark-navy.png",
+  /** Cacao-plate mark for rare badge contexts. */
+  markCacao: "/brand/westara-mark-cacao.png",
   appleTouch: "/brand/apple-touch-icon.png",
   /**
    * Browser tab — 64×64 transparent gold crane.

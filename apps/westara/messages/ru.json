@@ -98,7 +98,7 @@
       "/budget/rules": "Автокатегории для повторяющихся трат",
       "/ops": "Консоль оператора",
       "/accounts?view=illiquid": "Недвижимость, золото и другие ценности",
-      "/reports": "Реализованная прибыль, закрытые позиции, дивиденды, конец года"
+      "/reports": "Все отчёты в PDF, а также прибыль, дивиденды и конец года"
     },
     "userMenu": {
       "accountMenuAria": "Меню пользователя {name}",
@@ -109,7 +109,8 @@
       "language": "Язык",
       "sovereignDeployment": "Свой сервер",
       "appFocus": "Фокус приложения",
-      "helpSupport": "Помощь и поддержка",
+      "helpSupport": "Помощь",
+      "support": "Поддержка",
       "helpCenter": "Справочный центр",
       "sendFeedback": "Отправить отзыв",
       "aboutWestara": "О Westara",
@@ -145,7 +146,7 @@
       "reportIssue": "Сообщить о проблеме",
       "sovereignBanner": {
         "title": "Автономный режим",
-        "body": "Работает на вашем сервере. Ваши книги остаются в вашей собственной базе данных.",
+        "body": "Ваши книги остаются в вашей собственной базе данных.",
         "supportLink": "Поддержать Westara GbR",
         "dismissAria": "Закрыть баннер автономного режима"
       }
@@ -224,7 +225,12 @@
       "needPassword": "Сначала задайте пароль, затем меняйте почту",
       "descriptionAria": "О почте для входа",
       "newPlaceholder": "Введите новую почту…",
-      "changeOnSecurity": "Адрес для входа. Изменить его можно в разделе «Безопасность»"
+      "changeOnSecurity": "Адрес для входа. Изменить его можно в разделе «Безопасность»",
+      "linkDescription": "Мы отправим ссылку на новый адрес. Пока вы её не откроете, работает прежний адрес.",
+      "sendLink": "Отправить ссылку",
+      "pending": "Ещё не подтверждён: {email}. Откройте ссылку, которую мы туда отправили.",
+      "resend": "Отправить ещё раз",
+      "cancelChange": "Отменить смену"
     },
     "password": {
       "changeTitle": "Пароль",
@@ -257,7 +263,9 @@
       "confirmPlaceholder": "Повторите новый пароль…",
       "magicLinkDescription": "Вход по ссылке. Выберите новый пароль",
       "stepUpHint": "Этот вход слишком старый, чтобы пропустить текущий пароль.",
-      "stepUpLink": "Запросить ссылку для входа"
+      "stepUpLink": "Запросить ссылку для входа",
+      "optional": "Он не обязателен. Пароль или ключ доступа можно добавить здесь в любое время.",
+      "optionalNoPasskey": "Он не обязателен. Пароль можно добавить здесь в любое время."
     },
     "offlineEdits": {
       "title": "Правки офлайн",
@@ -265,11 +273,9 @@
       "descriptionAria": "О правках бюджета офлайн"
     },
     "security": {
-      "title": "Вход",
-      "description": "Почта, пароль и Google или Apple",
-      "checklistAria": "Чек-лист безопасности",
-      "passwordSet": "Пароль задан",
-      "emailVerified": "Почта подтверждена",
+      "title": "Способы входа",
+      "description": "Каждый настроенный способ открывает ваш аккаунт.",
+      "passwordSet": "Задан",
       "alertEmailsOn": "Оповещения на почту включены",
       "alertEmailsTitle": "Письма оповещений Radar",
       "alertEmailsDesc": "Получать сработавшие оповещения на {email}",
@@ -284,9 +290,7 @@
       "notesEmailsPending": "Проверьте почту, чтобы подтвердить адрес",
       "notesEmailsDescAria": "О письмах от Westara",
       "notesEmailsToggle": "Переключить письма от Westara",
-      "passwordMissing": "Пароль ещё не задан",
-      "authenticatorOn": "Аутентификатор включён",
-      "authenticatorOff": "Аутентификатор выключен"
+      "passwordMissing": "Пароль ещё не задан"
     },
     "timezone": {
       "hint": "Часовой пояс IANA для профиля. Часы рынка и отчёты пока идут по Europe/Berlin.",
@@ -346,7 +350,9 @@
       "notesOn": "Письма включены",
       "notesPending": "Подтвердите ссылку, которую мы отправили",
       "notesOff": "Письма выключены",
-      "notesUpdateFailed": "Не удалось обновить письма"
+      "notesUpdateFailed": "Не удалось обновить письма",
+      "emailLinkSent": "Ссылка отправлена",
+      "emailChangeCancelled": "Смена отменена. Почта остаётся прежней."
     },
     "defaultCategories": {
       "title": "Свои категории",
@@ -403,10 +409,11 @@
       "paletteDefault": "Стандарт",
       "paletteNames": {
         "espresso": "Эспрессо",
-        "kakaobohne": "Какао-бобы",
+        "chocolate": "Chocolate",
         "rose": "Розе",
-        "blau": "Синий",
-        "graphit": "Графит"
+        "deep-ocean": "Deep Ocean",
+        "graphit": "Графит",
+        "salbei": "Salbei"
       }
     },
     "advanced": {
@@ -560,7 +567,7 @@
       "descriptionAria": "О входе через Google и Apple",
       "google": "Google",
       "apple": "Apple",
-      "connected": "Активно",
+      "connected": "Подключено",
       "connect": "Добавить",
       "disconnect": "Убрать",
       "connecting": "Добавление…",
@@ -574,7 +581,8 @@
       "confirmUnlinkTitle": "Убрать вход через {provider}?",
       "confirmUnlinkDesc": "Вы по-прежнему можете входить другими способами.",
       "confirmUnlink": "Убрать",
-      "googleHint": "Только если эта почта — аккаунт Google"
+      "googleHint": "Только если эта почта — аккаунт Google",
+      "notConnected": "Не подключено"
     },
     "sessions": {
       "title": "Активные сеансы",
@@ -592,13 +600,12 @@
       "revokeCancel": "Отмена",
       "empty": "Новые входы появятся здесь. Сеансы до этого обновления остаются действительными, пока не истекут.",
       "loading": "Загрузка сеансов…",
-      "loadFailed": "Не удалось загрузить сеансы.",
+      "loadFailed": "Не удалось загрузить сеансы. Обновите страницу, чтобы попробовать ещё раз.",
       "revoked": "Сеанс завершён.",
       "revokeFailed": "Не удалось завершить сеанс.",
       "othersRevoked": "Сеансы на всех других устройствах завершены.",
       "revokeOthers": "Завершить сеансы на других устройствах",
       "rateLimited": "Слишком много попыток. Подождите немного и попробуйте снова.",
-      "revokeOthersLabel": "Другие устройства",
       "revokeOthersTitle": "Завершить сеансы на всех других устройствах?",
       "revokeOthersDesc": "На других устройствах снова понадобится войти. Это устройство остаётся в сети.",
       "revokeOthersConfirm": "Завершить другие",
@@ -606,9 +613,9 @@
     },
     "twoFactor": {
       "title": "Двухфакторная аутентификация",
-      "hint": "Дополнительная проверка при входе",
+      "hint": "Дополнительный код после пароля, ссылки из письма или Google/Apple. С ключом доступа он не нужен",
       "hintAria": "О двухфакторной аутентификации",
-      "description": "После пароля, ссылки из письма или Google/Apple Westara запросит код из приложения-аутентификатора",
+      "description": "Код после почты, Google, Apple или пароля. С ключом доступа не нужен.",
       "enable": "Включить",
       "enableDesc": "Google Authenticator, Microsoft Authenticator или 1Password",
       "enabled": "Вкл.",
@@ -643,7 +650,60 @@
       "useTotp": "Использовать код из аутентификатора",
       "sessionRefreshHint": "Коды сохранены. Войдите снова с аутентификатором",
       "totpStepUp": "Код из аутентификатора",
-      "authenticator": "Аутентификатор"
+      "authenticator": "Аутентификатор",
+      "off": "Отключено. Необязательный дополнительный код после почты, Google, Apple или пароля. С ключом доступа не нужен.",
+      "newCodes": "Новые коды"
+    },
+    "passkeys": {
+      "title": "Ключи доступа",
+      "hint": "Способ войти без пароля и ссылки из письма: по лицу, отпечатку пальца или PIN-коду устройства. Устройство проверяет, что это вы, поэтому код из аутентификатора не нужен. Вход по почте остаётся всегда.",
+      "hintAria": "О ключах доступа",
+      "neverUsed": "Ещё не использовался",
+      "addedAt": "Добавлен {when}",
+      "lastUsed": "Последнее использование {when}",
+      "add": "Добавить ключ доступа",
+      "unsupported": "Этот браузер не может создавать ключи доступа. Откройте Westara в Safari или Chrome или продолжайте входить по электронной почте.",
+      "edit": "Изменить",
+      "addTitle": "Добавить ключ доступа",
+      "addDesc": "Устройство попросит лицо, отпечаток пальца или PIN-код. По названию вы потом узнаете этот ключ.",
+      "name": "Название",
+      "namePlaceholder": "например, Мой телефон",
+      "continue": "Продолжить",
+      "save": "Сохранить",
+      "editTitle": "Изменить ключ доступа",
+      "delete": "Удалить ключ доступа",
+      "deleteTitle": "Удалить этот ключ доступа?",
+      "deleteDesc": "С ним больше нельзя будет войти в ваш аккаунт. На устройстве он может оставаться в списке, пока вы не удалите его и там.",
+      "deleteConfirm": "Удалить",
+      "reauthTitle": "Войдите ещё раз",
+      "reauthDesc": "Для этого нужно войти не более 15 минут назад. Мы завершим сеанс здесь, а после входа вы вернётесь на эту страницу.",
+      "reauthConfirm": "Войти ещё раз",
+      "toasts": {
+        "added": "Ключ доступа добавлен",
+        "saved": "Название сохранено",
+        "deleted": "Ключ доступа удалён",
+        "addFailed": "Не удалось добавить ключ доступа. Попробуйте ещё раз.",
+        "saveFailed": "Не удалось сохранить название. Попробуйте ещё раз.",
+        "deleteFailed": "Не удалось удалить ключ доступа. Попробуйте ещё раз.",
+        "exists": "На этом устройстве уже есть ключ доступа для вашего аккаунта.",
+        "wrongCode": "Код неверный. Попробуйте ещё раз.",
+        "rateLimited": "Слишком много попыток. Подождите немного и попробуйте снова.",
+        "limit": "Достигнут предел: 20 ключей доступа. Сначала удалите один."
+      },
+      "nameOptional": "Название (необязательно)",
+      "paused": "Ключи доступа пока отключены. Ваши сохранены, а войти можно по почте.",
+      "cancelled": "Ключ доступа не добавлен. Можно попробовать ещё раз.",
+      "count": "{count, plural, one {# ключ доступа} few {# ключа доступа} many {# ключей доступа} other {# ключа доступа}}",
+      "none": "Лицо, отпечаток пальца или PIN-код устройства",
+      "manage": "Управлять",
+      "close": "Закрыть",
+      "confirmTitle": "Это вы?",
+      "confirmDesc": "Вы вошли больше 15 минут назад. Подтвердите ключом доступа, чтобы продолжить здесь. Если вы решите войти ещё раз, мы завершим сеанс, а после входа вы вернётесь на эту страницу.",
+      "confirmAction": "Подтвердить ключом доступа",
+      "confirmRefused": "Не удалось подтвердить этот ключ доступа. Попробуйте ещё раз с ключом доступа этого аккаунта или войдите ещё раз.",
+      "confirmRateLimited": "Слишком много попыток. Подождите 15 минут или войдите ещё раз.",
+      "confirmNoAnswer": "Сейчас не удалось проверить ключ доступа. Проверьте подключение и попробуйте снова или войдите ещё раз.",
+      "confirmUnavailable": "Сейчас нельзя подтвердить ключом доступа."
     }
   },
   "planUpgradeRescue": {
@@ -658,13 +718,11 @@
     "maybeLater": "Не сейчас",
     "maybeLaterAria": "Скрыть предложение расширить тариф",
     "trialLine": "Бесплатный пробный период — карта не нужна",
-    "benefitOpenBanking": "Solo и «Семья» включают живую связь с банком — файловый импорт остаётся"
+    "benefitOpenBanking": "Подключение к банку (только чтение) – ограниченная доступность на Solo и «Семье». Файловый импорт остаётся"
   },
   "familyWealth": {
     "bridgeEmptyTitle": "Инвестиций пока нет",
     "bridgeEmptyDescription": "Запишите сделку или импортируйте файл брокера",
-    "bridgeEmptyTitleHousehold": "Домашний вид",
-    "bridgeEmptyDescriptionHousehold": "Запишите первый расход или свяжите деньги",
     "envelopeReadyLabel": "Деньги к распределению",
     "envelopeHintLink": "Свяжите деньги в Позиции → Деньги, чтобы видеть, что ещё можно запланировать в этом месяце",
     "envelopeExplainer": "«К распределению» — связанные денежные счета в Позиции → Деньги минус то, что уже назначено в этом месяце",
@@ -672,7 +730,7 @@
     "reconcileAllClear": "Все операции сверены",
     "reconcileReviewCta": "Проверить дубли",
     "forecastDriftLabel": "Этот месяц",
-    "householdSnapshotExport": "Скачать PDF",
+    "householdSnapshotExport": "Скачать PDF-отчёт",
     "householdSnapshotExportSubtle": "Скачать семейный снимок",
     "householdSnapshotExporting": "Готовим PDF…",
     "householdSnapshotExportDone": "Семейный снимок скачан — можно показать партнёру",
@@ -718,8 +776,6 @@
     "snapshotPdfPageFooter": "Страница {page} из {total}",
     "budgetPageDescription": "Годовой план — доходы, счета и траты по месяцам",
     "actualsPageDescription": "Фактические траты и доходы в этом месяце",
-    "budgetWelcomeTitle": "Расходы — просто",
-    "budgetWelcomeBody": "Что пришло, что ушло и что осталось",
     "actualsOnboarding": "Запишите траты через + или импортируйте банк",
     "budgetEmptyTitle": "Плана пока нет",
     "budgetEmptyDescription": "Запишите траты в Доходы и расходы или соберите годовой план",
@@ -734,7 +790,6 @@
     "rulesEmptyDescription": "Запомните получателя, когда отнесёте банковскую строку к категории",
     "rulesToastRemoved": "Убрано из автопилота",
     "rulesToastPriority": "Порядок обновлён",
-    "rulesToastNoMatch": "Недавних семейных трат под эту запись пока нет",
     "ruleSavedToast": "Запомнено для вашего дома",
     "ruleSavedToastDescription": "Совпадающих получателей отнесём к категории сами при импорте и быстрых записях",
     "savingsVsInvestingPrompt": "Как в этом месяце с накоплениями и инвестициями?",
@@ -845,7 +900,6 @@
     "reconcileUnclearedSingular": "{count} возможный дубликат",
     "reconcileUnclearedPlural": "Возможных дубликатов: {count}",
     "bridgeLoadingPhase": "Загрузка…",
-    "budgetWelcomeForMonth": "За {monthLabel}:",
     "householdSnapshotExportError": "Не удалось подготовить снимок. Попробуйте чуть позже.",
     "explainMyNumbersLabel": "Объяснить",
     "explainMyNumbersInstructions": "Простым языком в 3–4 коротких пунктах: что значит эта цифра, как Westara считает её из моих данных, и один конкретный следующий шаг, если уместно. Не финансовая консультация.",
@@ -962,7 +1016,7 @@
     "activationPlanBadgeFamily": "Семья",
     "activationUpgradeCta": "Смотреть тарифы",
     "activationStepInviteFamilyPlanDesc": "Пригласите других со своим входом — на тарифе «Семья»",
-    "activationStepOpenBankingPlanDesc": "Живая связь с банком — на Solo и «Семья»",
+    "activationStepOpenBankingPlanDesc": "Подключение к банку (только чтение) – ограниченная доступность на Solo и «Семье»",
     "activationNavTooltip": "Настройка {completed} из {total} готова",
     "activationStepHouseholdNameTitle": "Задать название дома",
     "activationStepHouseholdNameDesc": "Видно в приглашениях и общих видах — по умолчанию имя из почты",
@@ -980,7 +1034,7 @@
     "activationUpgradeCtaFamily": "Перейти на «Семья»",
     "activationStepAccountsTitle": "Завести счета",
     "activationStepAccountsDesc": "Текущий счёт, накопления и наличные. Обзор складывает их в одну сумму.",
-    "activationStepAccountsCta": "Открыть счета",
+    "activationStepAccountsCta": "Добавить счёт",
     "activationStepAccountsDoneTitle": "Счета созданы",
     "activationStepAccountsDoneDesc": "Созданы в начале. Вы можете переименовать их в любой момент.",
     "activationStepAccountsReviewCta": "Смотреть счета",
@@ -1086,7 +1140,7 @@
     "snapshotPdfMomBetterTemplate": "{amount} лучше, чем в прошлом месяце",
     "snapshotPdfHoldingsOther": "Прочее",
     "snapshotPdfOfPlan": "{pct} от плана",
-    "snapshotPdfCashflowTrend": "Денежный поток 6 месяцев",
+    "snapshotPdfCashflowTrend": "Чистый денежный поток по месяцам",
     "snapshotPdfColActivity": "Операция",
     "explainSheetAskCta": "Спросите Westara об этом",
     "explainAskPrefillSavingsRate": "Объясните мне мою норму сбережений {rate} (последние {days} дн.).",
@@ -1099,8 +1153,7 @@
     "explainMonthWealthChangePeriodLabel": "Изменение капитала {period}",
     "activationHouseholdNameDefault": "Домохозяйство {name}",
     "activationHouseholdNameUnnamed": "Домохозяйство",
-    "activationGoal": "Ещё {k} шага, и Обзор покажет ваши настоящие цифры.",
-    "activationGoalOne": "Ещё 1 шаг, и Обзор покажет ваши настоящие цифры.",
+    "activationGoal": "Одного остатка достаточно для первой цифры",
     "activationLater": "Позже",
     "activationOptionalGroup": "Необязательно",
     "activationOptionalCount": "Необязательно · {count}",
@@ -1135,13 +1188,9 @@
     "firstNetWorthStepOpen": "открыт",
     "firstNetWorthCelebrateTitle": "Ваши чистые активы",
     "firstNetWorthCelebrateBody": "Это ваше",
-    "firstNetWorthCelebrateClose": "Далее",
-    "firstNetWorthDismiss": "Скрыть прогресс",
     "firstNetWorthSubtitle": "Достаточно одного счёта. Ваша сумма появится здесь.",
-    "activationFetchHandCta": "Добавить один остаток вручную",
+    "activationFetchHandCta": "Внести операцию вручную",
     "activationBankHintUpgrade": "Подключение банка есть в Solo.",
-    "activationGoalLater": "Осталось {k}.",
-    "activationGoalLaterOne": "Остался 1.",
     "bridgeNetWorthBaselineStart": "Старт · {date}",
     "bridgeNetWorthBaselineTitle": "Первая точка зафиксирована",
     "bridgeNetWorthBaselineBody": "Каждый день дополняет динамику — импортируйте историю, чтобы увидеть график сразу",
@@ -1149,8 +1198,14 @@
     "bridgeNetWorthBaselineAccountsCta": "Добавить счёт",
     "bridgeEmptyTitleWealthHousehold": "Капитал пока не учтён",
     "bridgeEmptyDescriptionWealthHousehold": "Добавьте текущий счёт, сбережения, наличные или недвижимость. Здесь вы увидите всё вместе.",
-    "bridgeEmptyWealthAccountsCta": "Добавить счета",
-    "bridgeEmptyWealthHouseholdLink": "К разделу «Дом»"
+    "bridgeEmptyWealthHouseholdLink": "К разделу «Дом»",
+    "activationGoalBooking": "Одной операции достаточно для первого месяца",
+    "activationGoalCount": "Готово: {done} из {total}",
+    "activationThen": "Затем",
+    "activationFirstBalanceTitle": "Сколько сегодня на вашем текущем счёте?",
+    "activationFirstBalanceDesc": "После этого здесь появится ваш капитал. Сумму можно изменить в любое время",
+    "activationFirstBalanceName": "Текущий счёт",
+    "activationFirstBalanceOther": "Другой счёт"
   },
   "common": {
     "error": {
@@ -1384,7 +1439,17 @@
         "accountCurrencyMismatch": "У целевого счёта другая валюта. Ничего не перенесено.",
         "inviteEmailOff": "Приглашения отправляются по электронной почте, а почта в этой установке ещё не настроена.",
         "inviteEmailFailed": "Не удалось отправить письмо с приглашением, поэтому приглашение не сохранено. Повторите попытку чуть позже.",
-        "inviteEmailFailedPending": "Не удалось отправить письмо с приглашением. Отзовите ожидающее приглашение в разделе «Настройки» → «Домохозяйство» и повторите попытку."
+        "inviteEmailFailedPending": "Не удалось отправить письмо с приглашением. Отзовите ожидающее приглашение в разделе «Настройки» → «Домохозяйство» и повторите попытку.",
+        "bankAccountCurrency": "Счёт в банке ведётся в другой валюте. Выберите другой счёт или создайте новый.",
+        "categorizeRowsNotWritable": "Некоторые выбранные операции нельзя изменить (они принадлежат другому участнику или уже удалены). Ничего не изменено.",
+        "categorizeTooMany": "Задавайте категорию не более чем для 500 операций за раз.",
+        "walletUsePage": "Записи кошелька редактируются на странице «Кошелёк».",
+        "walletOpeningExists": "У этого кошелька уже есть начальный остаток. Измените его.",
+        "walletEntryLocked": "Эта запись создана снятием наличных или импортом.",
+        "walletDateFuture": "Выберите сегодняшний или более ранний день.",
+        "walletOpeningAfterEntry": "Начальный остаток должен быть раньше первой записи в этом кошельке.",
+        "walletNoRate": "Для этого дня ещё нет обменного курса. Повторите попытку чуть позже.",
+        "breachedPassword": "Этот пароль встречается в известной утечке данных. Выберите другой пароль."
       },
       "support": {
         "addressCopied": "Адрес {label} скопирован.",
@@ -1608,7 +1673,7 @@
         },
         "portfolio": {
           "title": "Капитал",
-          "description": "Портфели, деньги и Bitcoin"
+          "description": "Портфели, ETF, фонды и наличные"
         }
       }
     },
@@ -2022,7 +2087,7 @@
       "disabledNote": "Эта ссылка отключена. Включите её снова, и ссылка, которой вы поделились, снова заработает.",
       "error": "Не получилось. Попробуйте ещё раз.",
       "inviteLabel": "Код приглашения",
-      "inviteHint": "С кодом приглашения человек, который вас пригласил, узнаёт только, что кто-то зарегистрировался по ссылке, но не кто. Поле можно очистить.",
+      "inviteHint": "Пригласивший видит, что кто-то пришёл, но не кто.",
       "benefits": {
         "title": "Что получаете вы оба",
         "youTitle": "Вы получаете",
@@ -2357,7 +2422,6 @@
       "addShort": "Договор",
       "actionsAria": "Другие действия с договорами",
       "found": {
-        "title": "{count, plural, one {Найден # регулярный платёж} few {Найдено # регулярных платежа} many {Найдено # регулярных платежей} other {Найдено # регулярного платежа}}",
         "perMonth": "в месяц",
         "rowPerMonth": "{amount} в месяц",
         "hint": "Откройте строку, если что-то не так",
@@ -2379,8 +2443,26 @@
         "evidence": "{cadence, select, weekly {Westara нашла {count, plural, one {# списание} few {# списания} many {# списаний} other {# списания}} с интервалом в неделю.} monthly {Westara нашла {count, plural, one {# списание} few {# списания} many {# списаний} other {# списания}} с интервалом в месяц.} quarterly {Westara нашла {count, plural, one {# списание} few {# списания} many {# списаний} other {# списания}} с интервалом в три месяца.} yearly {Westara нашла {count, plural, one {# списание} few {# списания} many {# списаний} other {# списания}} с интервалом в год.} other {Westara нашла {count, plural, one {# подходящее списание} few {# подходящих списания} many {# подходящих списаний} other {# подходящего списания}}.}}",
         "rejectHint": "«Не договор» убирает из списка: {name}. Операции остаются.",
         "reject": "Не договор",
-        "edit": "Изменить название или сумму"
-      }
+        "edit": "Изменить название или сумму",
+        "ask": "{count, plural, =1 {Это договор?} one {Это # договор?} few {Это # договора?} many {Это # договоров?} other {Это # договора?}}",
+        "review": "Проверить"
+      },
+      "priceDecreaseBadge": "Дешевле",
+      "priceChanged": "Цена изменилась",
+      "priceChangedSince": "{to} вместо {from} с {date}",
+      "priceUpdate": "Обновить цену",
+      "priceSeparate": "Отдельный договор",
+      "priceFormer": "Раньше: {amount} до {date}",
+      "looksCadence": {
+        "monthly": "Похоже, ежемесячно",
+        "quarterly": "Похоже, ежеквартально",
+        "yearly": "Похоже, ежегодно"
+      },
+      "looksCadenceDetail": "Указано здесь: {cadence}. Списания: {dates}",
+      "noDebitSince": "Нет списаний с {date}",
+      "noDebitDetail": "Следующее ожидалось около {date}. Договор завершён?",
+      "setTo": "Установить «{value}»",
+      "sortByAmount": "Сортировать по сумме"
     },
     "savingsGoals": {
       "title": "Цели накоплений",
@@ -2398,10 +2480,10 @@
       "amount": "Сумма цели",
       "date": "Дата цели",
       "dateOptional": "Необязательно. Из неё считается сумма в месяц.",
-      "accounts": "Сберегательные счета",
-      "accountsHint": "Кольцо берёт текущий остаток. Один счёт может входить в несколько целей.",
-      "noAccounts": "Сначала отметь сберегательный счёт в Счетах.",
-      "accountsLink": "Открыть счета",
+      "accounts": "Выберите счёт",
+      "accountsHint": "Выберите один или несколько счетов. Их остаток учитывается в цели.",
+      "noAccounts": "У вас пока нет банковского счёта.",
+      "accountsLink": "Создать счёт",
       "ofTarget": "из {amount}",
       "currentOfTarget": "{current} из {target}",
       "perMonth": "Ещё {amount} в месяц до {month}",
@@ -2409,7 +2491,7 @@
       "remaining": "Ещё {amount}",
       "reached": "Цель достигнута",
       "datePassed": "Дата прошла",
-      "shared": "Один счёт входит в {count} цели",
+      "shared": "{count, plural, =1 {Эти деньги учтены и в цели «{goal}»} other {Эти деньги учтены и в других целях (#)}}",
       "incomplete": "В сумме не хватает остатка",
       "doesNotMove": "Westara не перемещает деньги.",
       "empty": "Цели пока нет",
@@ -2422,10 +2504,12 @@
       "cap": "20 целей накоплений — это предел.",
       "budgetLink": "Остаток к сумме",
       "close": "Закрыть",
-      "invalid": "Нужны название, сумма и сберегательный счёт.",
+      "invalid": "Не хватает названия или суммы.",
       "ringLabel": "{name}, {percent} процентов",
-      "emptyBody": "Укажи сумму и сберегательный счёт. Кольцо показывает, сколько уже есть.",
-      "addShort": "Цель"
+      "emptyBody": "Укажите сумму и счёт. Кольцо показывает, сколько уже есть.",
+      "addShort": "Цель",
+      "sharedPart": "{count, plural, =1 {Часть этих денег учтена и в цели «{goal}»} other {Часть этих денег учтена и в других целях (#)}}",
+      "accountsRequired": "Выберите хотя бы один счёт."
     },
     "settingsSecurity": {
       "title": "Безопасность",
@@ -2508,7 +2592,9 @@
       "topicsSummary": "{answers} руководств · {topics} тем",
       "noMatchesTitle": "Руководство не найдено",
       "noMatchesHint": "Возьмите слова из руководства или напишите в поддержку",
-      "resourcesHeading": "Ещё помощь и контакты",
+      "starterHeading": "С чего начать",
+      "contactHeading": "Не нашли ответ?",
+      "contactCta": "Напишите нам",
       "header": {
         "eyebrow": "Справка",
         "title": "Помощь и обучение",
@@ -2517,7 +2603,6 @@
       "allTopicsLabel": "Все подборки",
       "topicsNavAria": "Учебные подборки",
       "emptyOpenHome": "Открыть Обзор",
-      "resourcesLead": "Глубже, конфиденциальность, импорт — и короткая записка, если нужен человек",
       "depthNavAria": "Глубина руководства",
       "depthEveryday": "Повседневное",
       "depthAdvanced": "Дополнительно",
@@ -2534,7 +2619,7 @@
       "openInApp": "Открыть в приложении",
       "searchResultsHeading": "Результаты поиска",
       "browseCollections": "Смотреть темы",
-      "homeLead": "Руководства и короткие пояснения — как Westara работает с вашими деньгами. Скопируйте руководство как Markdown для своего ИИ-чата.",
+      "homeLead": "Пользуетесь своим ИИ-чатом? Скопируйте одно руководство или все и вставьте их туда.",
       "copyAsMarkdownAria": "Копировать как Markdown",
       "copyAsMarkdown": "Копировать как Markdown",
       "copyCopied": "Скопировано — вставьте в свой ИИ-чат",
@@ -2753,16 +2838,16 @@
       "spendRate": "Доля использованного плана трат"
     },
     "categories": {
-      "rent": "Аренда",
+      "rent": "Аренда и жильё",
       "groceries": "Продукты",
       "utilities": "Коммуналка",
       "childcareSchool": "Сад и школа",
       "transport": "Транспорт",
       "insurance": "Страховка",
-      "healthMedical": "Здоровье",
+      "healthMedical": "Врач и аптека",
       "donations": "Пожертвования",
       "entertainment": "Досуг и спорт",
-      "restaurants": "Рестораны",
+      "restaurants": "Кафе и рестораны",
       "subscriptions": "Подписки",
       "traveling": "Поездки",
       "clothing": "Одежда",
@@ -2783,7 +2868,8 @@
       "transfersIn": "Входящие переводы",
       "assetSaleProceeds": "Выручка от продажи активов",
       "refunds": "Возвраты",
-      "capitalReturns": "Возврат капитала"
+      "capitalReturns": "Возврат капитала",
+      "personalCare": "Красота и уход"
     },
     "categoryHints": {
       "rent": "Аренда — обычно одна и та же каждый месяц",
@@ -2792,7 +2878,7 @@
       "childcareSchool": "Детский сад, школа или присмотр — часто по договору",
       "transport": "Топливо, парковка и проезд — гибко от месяца к месяцу",
       "insurance": "Машина, дом или обязательство — планируйте ровный ежемесячный отложенный платёж; раз в год, если платите раз в год",
-      "healthMedical": "Врач, аптека и доплаты — гибко от месяца к месяцу",
+      "healthMedical": "Врач, стоматолог, аптека, медицинские изделия и допстрахование",
       "donations": "То, что отдаёте по выбору каждый месяц — церковь, благотворительность, спонсорство",
       "entertainment": "Кино, спорт, хобби — гибко",
       "restaurants": "Кафе и рестораны — отдельно от супермаркета",
@@ -2806,7 +2892,7 @@
       "projects": "Крупные разовые дела — ремонт, техника, подрядчик",
       "fees": "Банковские комиссии — не погашение карты",
       "accountTransfer": "Погашение карты, внутренние переводы и семейный SEPA — не настоящие траты и не доход",
-      "miscellaneous": "Мелочи — стрижка, почта и т. п.",
+      "miscellaneous": "Мелочи: питомцы, почта и прочее",
       "other": "Пока без категории — запасной вариант, если ничего не подходит",
       "salaryFullTime": "На руки с основной работы — обычно одна и та же каждый месяц",
       "salaryPartTime": "На руки с неполной занятости",
@@ -2816,7 +2902,8 @@
       "assetSaleProceeds": "Выручка от продажи акций, фондов или активов",
       "refunds": "Возвраты магазина, налоговые возвраты или опротестование по карте",
       "capitalReturns": "Нервный инвестиционный доход — торговля, нерегулярные выплаты",
-      "governmentBenefits": "Пособие на ребёнка, пенсия, безработица, жилищная помощь и другие выплаты"
+      "governmentBenefits": "Пособие на ребёнка, пенсия, безработица, жилищная помощь и другие выплаты",
+      "personalCare": "Косметика, уход за кожей, парикмахер и спа"
     },
     "recentActivity": "Недавняя активность",
     "toast": {
@@ -2875,7 +2962,7 @@
         "hintAria": "Об аналитике правил",
         "hitRateLabel": "Попадание",
         "hitRateHint": "Автокатегорий: {matched} из {total}",
-        "hitRateEmpty": "Запишите или импортируйте траты",
+        "hitRateEmpty": "Запишите или импортируйте операции",
         "topPayees": "Главные авторазобранные получатели",
         "noMatches": "В этом месяце совпадений ещё нет",
         "encouragingStrongLead": "Правила работают —",
@@ -2885,7 +2972,7 @@
         "autoSortedLabel": "Само разобрано",
         "autoSortedHelp": "Доля строк с подходящим правилом",
         "autoSortedHint": "строк в этом месяце",
-        "autoSortedEmpty": "Запишите или импортируйте траты",
+        "autoSortedEmpty": "Запишите или импортируйте операции",
         "linesHandledLabel": "Разобрано",
         "linesHandledHelp": "Строки, которые разобрали правила",
         "linesHandledHint": "из {total} в этом месяце",
@@ -2926,7 +3013,6 @@
         "amountRangeToggle": "Только в заданном диапазоне суммы (необязательно)",
         "minAmount": "Мин. сумма",
         "maxAmount": "Макс. сумма",
-        "anyPlaceholder": "0",
         "priorityHint": "Выше в списке побеждает, если оба подошли. Перетащите, чтобы поменять порядок",
         "priorityHintAria": "О приоритете правил",
         "saveCreate": "Создать правило",
@@ -2945,12 +3031,12 @@
         "matchPreviewEmpty": "Прошлых совпадений нет — для будущих импортов всё равно полезно",
         "matchPreviewLoading": "Смотрим прошлые операции…",
         "applyPastLabel": "Также применить к прошлым совпадениям: {count}",
-        "applyPastHint": "По умолчанию выключено. Если включить — обновит подходящие Траты",
+        "applyPastHint": "По умолчанию выключено. Если включить, обновит подходящие операции",
         "displayPayeeLabel": "Переименовать проводку",
         "displayPayeePlaceholder": "напр. Apple",
-        "displayPayeeHint": "Так она называется в Тратах. Правило по-прежнему ищет текст в банковской проводке.",
+        "displayPayeeHint": "Так она называется в ваших операциях. Правило по-прежнему ищет текст в банковской проводке.",
         "displayPayeePreview": "{before} → {after}",
-        "displayPayeeHintPayee": "Так она называется в Тратах. Правило по-прежнему ищет текст «{payee}» в банковской проводке.",
+        "displayPayeeHintPayee": "Так она называется в ваших операциях. Правило по-прежнему ищет текст «{payee}» в банковской проводке.",
         "sourceUser": "Создано вами",
         "sourceStarter": "Создано автоматически",
         "sourceAiAsk": "Предложено ИИ",
@@ -2983,16 +3069,16 @@
         "existingRule": "Это правило: {pattern} → {category}",
         "similarNew": "Новое для {category} · похоже «{pattern}»",
         "applyScopeLegend": "Применить к",
-        "applyAlsoLegend": "Также отнести подходящие траты",
-        "applyExistingLegend": "Отнести подходящие траты",
+        "applyAlsoLegend": "Также отнести подходящие операции",
+        "applyExistingLegend": "Отнести подходящие операции",
         "applyThisMonth": "Этот месяц",
         "applyThisYear": "Этот год",
         "applyThisBooking": "Эта операция",
         "applyThisBookingAria": "Сохранить только эту операцию",
-        "applyThisMonthAria": "Применить к подходящим тратам в этом месяце",
-        "applyThisYearAria": "Применить к подходящим тратам в этом году",
-        "rememberApplyThisMonthAria": "Запомнить и применить к подходящим тратам в этом месяце",
-        "rememberApplyThisYearAria": "Запомнить и применить к подходящим тратам в этом году"
+        "applyThisMonthAria": "Применить к подходящим операциям в этом месяце",
+        "applyThisYearAria": "Применить к подходящим операциям в этом году",
+        "rememberApplyThisMonthAria": "Запомнить и применить к подходящим операциям в этом месяце",
+        "rememberApplyThisYearAria": "Запомнить и применить к подходящим операциям в этом году"
       },
       "toast": {
         "refreshFailed": "Не удалось обновить правила.",
@@ -3149,7 +3235,7 @@
         "needleLabel": "В названии получателя",
         "categoryLabel": "Категория",
         "applyPastLabel": "Также применить к прошлым без категории",
-        "applyPastHint": "Обновит Траты, которые подходят под новые правила",
+        "applyPastHint": "Обновит операции, которые подходят под новые правила",
         "cancel": "Не сейчас",
         "accept": "Принять {count}",
         "acceptZero": "Выберите правила",
@@ -3406,7 +3492,7 @@
     "forecastGrid": {
       "nearTermPlan": "Ближний план · {period}",
       "yearForecast": "Прогноз года {year}",
-      "emptyBuildPlan": "В Факте {count, plural, one {# записанный месяц} few {# записанных месяца} many {# записанных месяцев} other {# записанных месяца}} — соберите прогноз {year}",
+      "emptyBuildPlan": "Из ваших операций может получиться план на {year} год.",
       "emptyNoLines": "Строк за {year} нет — запишите траты или добавьте строку",
       "buildYearPlan": "Собрать годовой план",
       "category": "Категория",
@@ -3434,7 +3520,10 @@
         "showFullYear": "Показать весь год",
         "showNext3Months": "Показать ближайшие 3 месяца",
         "ariaFullYear": "Перейти к прогнозу на год",
-        "ariaNext3Months": "Перейти к ближайшим 3 месяцам"
+        "ariaNext3Months": "Перейти к ближайшим 3 месяцам",
+        "focusOption": "3 месяца",
+        "yearOption": "Весь год",
+        "ariaGroup": "Выбрать период"
       },
       "now": "Сейчас",
       "monthlyPlanAria": "Месячный план «{category}»",
@@ -3485,13 +3574,20 @@
         "hideAria": "Скрыть итоги разделов",
         "showAria": "Показать итоги разделов",
         "hideTitle": "Скрыть итоги разделов",
-        "showTitle": "Показать итоги разделов"
+        "showTitle": "Показать итоги разделов",
+        "label": "Итоги"
       },
-      "steadyPerMonth": "{amount} в месяц"
+      "steadyPerMonth": "{amount} в месяц",
+      "fullscreen": {
+        "open": "На весь экран",
+        "close": "Закрыть",
+        "allMonths": "Все 12"
+      },
+      "perMonthAvg": "Сред. {amount}/мес."
     },
     "draftFromActuals": {
       "title": "План на {year}",
-      "sheetDescription": "Скопировать записанные месяцы и оценить остаток года",
+      "sheetDescription": "Сохранить записанные месяцы, остальное оценить по последним 12 месяцам",
       "scopeLabel": "Охват",
       "scopeAria": "Охват черновика",
       "scopeFullYearHint": "Заполняет янв.–дек. Пустые месяцы — методом проекции ниже.",
@@ -3552,7 +3648,6 @@
         "plannedIncome": "Плановые доходы",
         "plannedSpending": "Плановые траты",
         "linesToWrite": "Строк к записи",
-        "sparseBasis": "Большинство категорий опирается на один записанный месяц — проверьте проекции до применения",
         "coverage": "Покрытие: {coverage}",
         "byCategory": "По категориям",
         "linesBadge": "строк: {count}",
@@ -3562,16 +3657,23 @@
         "chipActual": "Из записанного факта — {amount}",
         "chipEstimated": "Оценка — {amount}"
       },
-      "sheetDescriptionNextYear": "Перенесите учтённые месяцы этого года в план на следующий год",
+      "sheetDescriptionNextYear": "По вашим последним 12 месяцам",
       "yearLabel": "Год",
       "yearAria": "Год плана",
       "yearThisYear": "Этот год",
       "yearNextYear": "Следующий год",
-      "nextYearScopeHint": "В следующем году ещё нет учтённых месяцев — весь год из Факта этого года",
+      "nextYearScopeHint": "Весь год строится по вашим последним 12 месяцам.",
       "clearYear": "Очистить план {year}…",
       "clearYearTitle": "Очистить план {year}?",
       "clearYearDescription": "Удаляет все запланированные суммы за {year} (каждая категория, каждый месяц). Учтённые операции в Факте остаются. Это нельзя отменить.",
-      "clearYearConfirm": "Очистить план {year}"
+      "clearYearConfirm": "Очистить план {year}",
+      "basis": {
+        "some": "Основа: {count} из 12 месяцев",
+        "full": "Основа: целый год",
+        "none": "Основа: только текущий месяц",
+        "hint": "Годовых расходов, например на страховку или отпуск, может ещё не хватать.",
+        "importOlder": "Импортировать старые выписки"
+      }
     },
     "recentActivityHint": "Обзор строк бюджета (план + факт). Метка «Авто» значит, что факт пришёл из входящих операций (обновляется сам). Нажмите строку, чтобы править.",
     "recentActivityHintAria": "Об обзоре бюджета",
@@ -3584,7 +3686,7 @@
       "kpiPlanUsedLabel": "Использовано",
       "kpiPlannedHint": "Вы запланировали {amount}",
       "kpiCategoryLinesHint": "строк в этом месяце: {count}",
-      "exportCsv": "Экспорт CSV",
+      "exportCsv": "Скачать CSV",
       "importBankCsv": "Импорт выписки",
       "clearFilter": "Сбросить фильтр",
       "transactionsTitle": "Операции за {month}",
@@ -3603,8 +3705,6 @@
       "transactionsAddFirst": "Добавить первую операцию",
       "quickBarAdd": "Добавить операцию",
       "quickBarAddAria": "Добавить операцию",
-      "welcomeDismissAria": "Скрыть подсказку",
-      "welcomeAria": "Подсказка на странице Факта",
       "tableDate": "День",
       "tablePayee": "Получатель",
       "tablePayer": "От",
@@ -3649,7 +3749,7 @@
       "noMatchFilter": "Ничего не совпадает с этим фильтром",
       "noMatchClear": "Сбросить фильтры",
       "tableImportNoteHint": "Денежный счёт банка и метка импорта, если строка из выписки",
-      "exportPdf": "PDF-отчёт",
+      "exportPdf": "Скачать PDF-отчёт",
       "exportPdfAria": "Скачать факт в PDF",
       "exportPdfPreparing": "Готовим PDF…",
       "reviewDuplicates": "Проверить дубли",
@@ -3782,7 +3882,8 @@
       "listAria": "Операции",
       "swipeMarkContract": "Договор",
       "swipeOpenContract": "Открыть",
-      "partsWhisper": "{count} parts"
+      "partsWhisper": "{count} parts",
+      "bankDetailsAria": "Данные банка: {name}"
     },
     "miniSheet": {
       "createTitle": "Добавить проводку",
@@ -3792,12 +3893,12 @@
       "payeeLabel": "Получатель",
       "payerLabel": "От",
       "payeePlaceholder": "REWE, Netflix…",
-      "bankMemoLabel": "Банковская пометка",
+      "bankMemoLabel": "Назначение платежа",
       "categoryLabel": "Категория",
       "dateLabel": "Дата",
       "save": "Сохранить",
       "update": "Сохранить изменения",
-      "undoCreateLabel": "{flow} {name}",
+      "undoCreateLabel": "{flow} · {name}",
       "undoEditLabel": "Править {name}",
       "toastInvalidAmount": "Введите сумму больше нуля",
       "toastQueued": "Операция в очереди",
@@ -3824,7 +3925,7 @@
       "toastAccountRequired": "Выберите денежный счёт для этой строки",
       "unlinkedHint": "Строка без денежного счёта — категория всё равно сохранится. Выберите счёт, если это банковская операция.",
       "connectedAccountHint": "Подключённый счёт",
-      "originalPayeeLabel": "Банковский получатель",
+      "originalPayeeLabel": "Название по данным банка",
       "splitAction": "Разделить",
       "splitAddPart": "Add part",
       "splitRemovePart": "Удалить часть",
@@ -3947,7 +4048,7 @@
       "addLine": "Добавить строку",
       "addLineShort": "+",
       "addLineAria": "Добавить строку плана на год",
-      "exportPdf": "PDF-отчёт",
+      "exportPdf": "Скачать PDF-отчёт",
       "exportPdfAria": "Скачать план бюджета {year} в PDF",
       "exportPdfPreparing": "Готовим PDF…",
       "sharePdf": "Поделиться PDF",
@@ -3988,12 +4089,6 @@
       "legend": "Деньги приход или расход",
       "incomeHint": "Зарплата, выплаты",
       "expenseHint": "Аренда, еда, счета"
-    },
-    "offlineExplainer": {
-      "title": "Режим офлайн включён (Sovereign)",
-      "body": "Правки бюджета сначала сохраняются на этом устройстве. Когда связь вернётся, синхронизируются сами — ничего дополнительно делать не нужно. Статус очереди — в Помощи.",
-      "helpLink": "Как устроен режим офлайн",
-      "dismissAria": "Скрыть пояснение об офлайн"
     },
     "deleteMonth": {
       "title": "Убрать план на {period}?",
@@ -4126,7 +4221,7 @@
       "colFlow": "Поток",
       "colPlanned": "План",
       "colActual": "Факт",
-      "colVariance": "Δ",
+      "colVariance": "Отклонение",
       "colShare": "Доля",
       "flowIncome": "Доходы",
       "flowExpense": "Расход",
@@ -4248,7 +4343,6 @@
       "feesFines": "Штрафы",
       "groceriesSupermarket": "Супермаркет",
       "groceriesMarket": "Пекарня и рынок",
-      "groceriesDrugstore": "Дрогери",
       "restaurantsDining": "Ресторан",
       "restaurantsCafe": "Кафе и бар",
       "restaurantsDelivery": "Доставка",
@@ -4286,7 +4380,6 @@
       "debtCard": "Кредитная карта",
       "debtPrivate": "Частный заём",
       "miscPets": "Питомцы",
-      "miscGrooming": "Парикмахер и уход",
       "miscPostage": "Почта и мелочи",
       "salaryPay": "Зарплата",
       "salaryBonus": "Премия и доплата",
@@ -4308,12 +4401,15 @@
       "refundTax": "Возврат налога",
       "refundMerchant": "Магазин",
       "refundInsurance": "Страховка",
-      "refundHealth": "Больничная касса"
+      "refundHealth": "Больничная касса",
+      "personalCareDrugstore": "Косметика и средства ухода",
+      "personalCareGrooming": "Парикмахер и уход за телом",
+      "personalCareWellness": "Спа, массаж и велнес"
     },
     "bulkDelete": {
       "selectToggle": "Выбрать",
-      "barRegionAria": "Выбор для группового удаления",
-      "nothingSelected": "Отметьте операции, чтобы удалить их вместе.",
+      "barRegionAria": "Действия с выбранными операциями",
+      "nothingSelected": "Отметьте операции, чтобы задать категорию, сменить счёт или удалить их.",
       "selectedSummary": "{count, plural, one {Выбрана # операция} few {Выбраны # операции} many {Выбрано # операций} other {Выбрано # операции}} · {sum}",
       "clearSelection": "Снять выбор",
       "deleteSelected": "Удалить выбранные",
@@ -4374,6 +4470,41 @@
       "moveDefaultError": "Перенести не удалось. Попробуйте ещё раз.",
       "moveNoAccounts": "Ни один другой счёт не может принять эти операции. Сначала добавьте счёт.",
       "moveBack": "Выбрать другой счёт"
+    },
+    "review": {
+      "viewAria": "Категории или операции",
+      "listAria": "Какие операции показать",
+      "toReview": "Без категории",
+      "toReviewCount": "{count} без категории",
+      "all": "Все",
+      "choose": "Выбрать категорию",
+      "rowAria": "Категория для {label}: {category}",
+      "doneTitle": "Всё готово",
+      "doneBody": "У каждой операции в этом списке есть категория.",
+      "showAll": "Показать все операции",
+      "bulkSet": "Задать категорию",
+      "bulkMixed": "Выберите только доходы или только расходы, чтобы задать одну категорию.",
+      "bulkTooMany": "Выберите не более 500 операций, чтобы задать их категорию.",
+      "bulkDone": "{count, plural, one {# операция} few {# операции} many {# операций} other {# операции}} · {category}",
+      "bulkSyncing": "Некоторые выбранные операции ещё синхронизируются. Повторите попытку чуть позже.",
+      "summary": "{count, plural, one {# операции ещё нужна категория} few {# операциям ещё нужна категория} many {# операциям ещё нужна категория} other {# операции ещё нужна категория}}",
+      "undo": "Отменить",
+      "undoAria": "Отменить категорию для {label}",
+      "always": "Всегда так",
+      "alwaysAria": "Всегда относить {label} к категории {category}",
+      "alwaysOn": "Правило создано",
+      "alwaysLoading": "Минуту …",
+      "alwaysFailed": "Не удалось загрузить правило. Попробуйте ещё раз чуть позже.",
+      "alwaysExists": "Для этого имени уже есть правило.",
+      "alwaysOpen": "Открыть правило",
+      "alwaysTitle": "Всегда относить к категории {category}?",
+      "alwaysName": "Для каждой новой проводки с этим именем:",
+      "alwaysSave": "Сохранить правило",
+      "alwaysSaved": "Правило сохранено",
+      "alwaysOlder": "{count, plural, one {Изменить и # более раннюю проводку на {category}?} few {Изменить и # более ранние проводки на {category}?} many {Изменить и # более ранних проводок на {category}?} other {Изменить и # более ранней проводки на {category}?}}",
+      "alwaysKeep": "Оставить",
+      "alwaysChange": "Изменить",
+      "alwaysOther": "Правило относит это имя к категории {current}. Изменить на {category}?"
     }
   },
   "bridge": {
@@ -4567,7 +4698,7 @@
       "needsFeedBadge": "{count} без ленты",
       "reviewNeedsFeed": "Проверить в Позициях",
       "showUnpricedOnly": "Показать только эти",
-      "allocationLine": "{equities} Инвестиции · {cash} {cashLabel} · {btc} Bitcoin BTC",
+      "allocationLine": "{equities} Инвестиции · {cash} {cashLabel} · {btc} Bitcoin",
       "noFleetDataDetail": "Нет данных по позициям"
     },
     "charts": {
@@ -4625,7 +4756,7 @@
       "cashflowPaceClosedUnderPlan": "Ниже плана",
       "cashflowPaceClosedOnPlan": "По плану",
       "cashflowPaceClosedOverPlan": "Выше плана",
-      "cashflowEmptyWithLast": "В этом месяце пусто — смените период или посмотрите проводки",
+      "cashflowEmptyWithLast": "В этом месяце проводок пока нет",
       "cashflowEmptyLast": "В прошлом месяце ничего не записано",
       "cashflowPlanUsed": "От плана",
       "cashflowTrendLabel": "Нетто {count} мес.",
@@ -4751,7 +4882,14 @@
       "goalsEmptyCta": "Добавить цель накоплений",
       "cashflowLoanPromptText": "Укажите сумму кредита, и здесь будет видно, сколько уже погашено.",
       "cashflowLoanPromptCta": "Указать сумму кредита",
-      "cashflowLoanMoreCta": "Указать сумму других кредитов"
+      "cashflowLoanMoreCta": "Указать сумму других кредитов",
+      "change7dAria": "Изменение за 7 дней {pct}",
+      "change90dAria": "Изменение за 90 дней {pct}",
+      "change7dShort": "7 д",
+      "change90dShort": "90 д",
+      "changeWindowSwitchAria": "Период {current}, нажмите для переключения между 7, 30 и 90 днями",
+      "recentTradesFilterAria": "Фильтр последних операций: сделки или все",
+      "recentTradesFilterTrades": "Сделки"
     },
     "householdOverview": {
       "readyToAssign": "К распределению",
@@ -4783,6 +4921,21 @@
       "hints": {
         "open": "{n, plural, one {# открытая заметка} few {# открытые заметки} many {# открытых заметок} other {# открытой заметки}}"
       }
+    },
+    "preview": {
+      "heading": "Что здесь появится",
+      "householdTitle": "Проводок пока нет",
+      "householdText": "Импортируйте банковскую выписку или запишите один расход. Вы увидите, что пришло, что ушло и что осталось.",
+      "accounts": "Каждый счёт с его остатком",
+      "allocation": "Как распределены ваши деньги",
+      "trades": "Покупки, продажи и дивиденды",
+      "categories": "На что вы их тратите",
+      "bookings": "Поступления и расходы, сначала новые",
+      "cash": "Купюры и монеты в кармане",
+      "month": "Что остаётся от дохода",
+      "spending": "Сколько вы тратите каждый день",
+      "monthEmpty": "После первой проводки вы увидите здесь, что остаётся",
+      "example": "Пример"
     }
   },
   "radar": {
@@ -5376,8 +5529,8 @@
     "export": {
       "export": "Экспорт",
       "exportAria": "Выгрузить позиции в CSV или PDF",
-      "csv": "Таблица как CSV",
-      "pdfReport": "Позиции как PDF",
+      "csv": "Скачать CSV",
+      "pdfReport": "Скачать PDF-отчёт",
       "pdfPreparing": "Готовим PDF…"
     },
     "pdf": {
@@ -5628,8 +5781,6 @@
       "connectionDisconnectedAria": "Open Banking отключён",
       "statementClosing": "Исходящий {amount} · на {date}",
       "statementClosingAmount": "Исходящий {amount}",
-      "statementGapLine": "Выписка {period}: расхождение {delta} — входящий + проводки ≠ исходящий",
-      "statementGapHint": "Входящий остаток плюс импортированные строки не сходятся с исходящим остатком выписки. Так бывает из-за пропущенных строк, неполной выгрузки или неверного периода. Проверьте файл банка в Факте, если нужно импортировать заново.",
       "connectionErrorBtc": "Проверить связь с цепью",
       "connectionConnectedAriaBtc": "Связанный счёт · только просмотр",
       "connectionErrorAriaBtc": "Связи с цепью нужно внимание",
@@ -5662,8 +5813,8 @@
       "import": "Импорт",
       "viewAria": "Вид счетов",
       "viewList": "Список",
-      "viewByOwner": "По владельцу",
-      "viewByBank": "По банку"
+      "viewByOwner": "Владелец",
+      "viewByBank": "Банк"
     },
     "empty": {
       "title": "Счетов пока нет",
@@ -5967,8 +6118,8 @@
     "export": {
       "export": "Экспорт",
       "exportAria": "Выгрузить счета в CSV или PDF",
-      "csv": "CSV",
-      "pdfReport": "PDF-отчёт",
+      "csv": "Скачать CSV",
+      "pdfReport": "Скачать PDF-отчёт",
       "pdfPreparing": "Готовим PDF…",
       "menuAria": "Параметры Счетов",
       "actionsSection": "Вручную",
@@ -6106,6 +6257,11 @@
         "jewelry": "Украшение",
         "machinery": "Техника",
         "other": "Другое"
+      },
+      "planGate": {
+        "title": "Жильё, машина и ценности входят в {solo} и «{family}»",
+        "body": "Жильё, машина и ценности входят в {solo} и «{family}». При переходе на тариф «Бесплатно» имущество скрывается и больше не учитывается в вашем капитале; ваши записи сохраняются и снова появляются после перехода на платный тариф. Экспорт по-прежнему работает.",
+        "selfHostBody": "На своём сервере имущество сейчас скрыто и не учитывается в вашем капитале; существующие записи сохраняются. Экспорт по-прежнему работает. На своём сервере сейчас недоступно."
       }
     },
     "netWorthBand": {
@@ -6329,7 +6485,30 @@
       "wealthUnknownBody": "{count, plural, one {Есть # проводка, не хватает остатка на счёте} few {Есть # проводки, не хватает остатка на счёте} many {Есть # проводок, не хватает остатка на счёте} other {Есть # проводки, не хватает остатка на счёте}}",
       "wealthWithout": "{count, plural, one {Без счёта {name}, остаток не указан} few {Без # счетов, остаток не указан} many {Без # счетов, остаток не указан} other {Без # счёта, остаток не указан}}",
       "rowMeta": "{count, plural, one {# проводка, {date}} few {# проводки по {date}} many {# проводок по {date}} other {# проводки по {date}}}",
-      "asOf": "{count, plural, one {# счёт, на {date}} few {# счёта, на {date}} many {# счетов, на {date}} other {# счёта, на {date}}}"
+      "asOf": "{count, plural, one {# счёт, на {date}} few {# счёта, на {date}} many {# счетов, на {date}} other {# счёта, на {date}}}",
+      "checkTitle": "{count, plural, one {Остаток всё ещё верный?} few {Остатки всё ещё верные?} many {Остатки всё ещё верные?} other {Остатки всё ещё верные?}}",
+      "checkOne": "{name}: {amount}, на {date}",
+      "checkOneHidden": "{name}, на {date}",
+      "checkMany": "{count, plural, one {# счёт, на {date}} few {# счёта, самый давний остаток на {date}} many {# счетов, самый давний остаток на {date}} other {# счёта, самый давний остаток на {date}}}",
+      "checkYes": "Всё верно",
+      "checkChange": "Изменить",
+      "checkReview": "{count, plural, one {Проверить остаток} few {Проверить остатки} many {Проверить остатки} other {Проверить остатки}}",
+      "checkLater": "Пропустить",
+      "checkSame": "Подтверждено на сегодня",
+      "checkDelta": "{delta} с {date}",
+      "checkSheetTitle": "{count, plural, one {Сколько сегодня на счёте?} few {Сколько сегодня на ваших счетах?} many {Сколько сегодня на ваших счетах?} other {Сколько сегодня на ваших счетах?}}",
+      "checkSheetHint": "Оставьте без изменений то, что верно",
+      "checkRowAsOf": "Последний раз {date}",
+      "checkSave": "{count, plural, one {Сохранить остаток} few {Сохранить остатки} many {Сохранить остатки} other {Сохранить остатки}}",
+      "checkLaterHint": "Спросит снова через месяц"
+    },
+    "statementGap": {
+      "more": "Westara показывает на {delta} больше, чем банк, по состоянию на {date}",
+      "less": "Westara показывает на {delta} меньше, чем банк, по состоянию на {date}",
+      "file": "Выписка {period} не сходится, не объяснено {delta}",
+      "hint": "Сравнивает последнюю банковскую выписку с этим счётом. Если остаток отличается, возьмите остаток банка. Если не сходится сама выписка, в файле могут отсутствовать операции: выгрузите весь период заново и импортируйте его.",
+      "useBank": "Взять остаток банка",
+      "useBankFor": "Взять остаток банка: {name}"
     }
   },
   "logbook": {
@@ -6489,8 +6668,6 @@
         "fiatPriceHint": "Общая сумма в {code} для этой записи",
         "btcAmount": "Сумма Bitcoin BTC",
         "amountUnit": "Сумма ({unit})",
-        "totalPaidPlaceholder": "Всего уплачено, напр. 27.500,00",
-        "zeroPlaceholder": "0,00",
         "pricePerBtc": "Цена за Bitcoin BTC ({code})",
         "pricePerXbt": "Цена за Bitcoin XBT ({code})",
         "totalPaid": "Уплачено ({code})",
@@ -6508,9 +6685,7 @@
       },
       "split": {
         "intro": "Введите число бумаг до и после сплита. Позиции обновятся по коэффициенту — деньги не меняются.",
-        "previewFooter": "При сохранении позиции пересчитают количество по коэффициенту сплита",
-        "placeholderBefore": "напр. 5",
-        "placeholderAfter": "напр. 125"
+        "previewFooter": "При сохранении позиции пересчитают количество по коэффициенту сплита"
       },
       "preview": {
         "summary": "Сводка",
@@ -6802,7 +6977,7 @@
     },
     "title": "Спросите Westara",
     "firstUseTitle": "Что видит «Спросите Westara»",
-    "firstUseBody": "Ваши данные мы храним в ЕС. Когда вы задаёте вопрос в чате, а также автоматически для некоторых функций ИИ (например, при распределении новых банковских операций по категориям или для ежедневной сводки по списку наблюдения), мы передаём нужные для этого данные поставщику ИИ в США. Подробности — в нашей политике конфиденциальности. Ничего не записывается без вашего «Подтвердить».",
+    "firstUseBody": "Когда вы задаёте вопрос в чате, а также автоматически для некоторых функций ИИ (например, при распределении новых банковских операций по категориям или для ежедневной сводки по списку наблюдения), мы передаём нужные для этого данные поставщику ИИ в США. Подробности — в нашей политике конфиденциальности. Ничего не записывается без вашего «Подтвердить».",
     "firstUseAdvice": "Это не финансовая консультация",
     "firstUseAck": "Понятно",
     "firstUseLearnMore": "Подробнее",
@@ -7080,6 +7255,11 @@
           "q": "У каких договоров срок окончания в ближайшие 90 дней?"
         }
       ]
+    },
+    "setupStarters": {
+      "account": "Как добавить первый счёт?",
+      "import": "Как импортировать выписку в CSV или CAMT?",
+      "order": "С чего начать настройку?"
     }
   },
   "grokHub": {
@@ -7241,7 +7421,7 @@
     },
     "autoInsights": {
       "label": "Автоматические ИИ-подсказки",
-      "help": "Westara автоматически формулирует с помощью ИИ заметки «Новое для вас» в Обзоре (поставщик: xAI, США). Если выключено, мы по-прежнему показываем заметки, но только как готовый текст, и ничего не отправляем ИИ. Это касается и ваших цифр в представлении «Все» у других членов домохозяйства. Этот переключатель касается только этих заметок. Другие автоматические функции ИИ, например сортировка новых банковских операций или сводка по списку наблюдения, — одна настройка для всего домохозяйства: напишите на legal@westara.io, и мы отключим их для вашего домохозяйства.",
+      "help": "Когда это выключено, Westara не использует ИИ для автоматической обработки. Сюда входят формулировка заметок «Новое для вас» в Обзоре, распределение по категориям оставшихся банковских операций после импорта CSV, оставшиеся названия из чеков Amazon и предложение при сопоставлении подключённых банковских счетов. Заметки «Новое для вас» по-прежнему отображаются, как готовый текст. Это касается и ваших цифр в представлении «Все» у других членов домохозяйства. Функции ИИ, которые вы запускаете сами, например «Спросить Westara», по-прежнему отправляют поставщику ИИ (xAI, США) данные, нужные для этой задачи, когда вы ими пользуетесь.",
       "learnMore": "Подробнее",
       "saveFailed": "Настройка не сохранена"
     }
@@ -7253,6 +7433,12 @@
       "primaryLabel": "Статус Grok"
     },
     "noKey": {
+      "selfHosted": {
+        "title": "Ключ API xAI не настроен",
+        "message": "{captainName}, на Вашем собственном сервере нет встроенного ИИ.",
+        "steps": [],
+        "primaryLabel": "Проверить статус ИИ"
+      },
       "included": {
         "title": "Входит в тариф",
         "message": "{captainName}, помощь в чате включена в Solo и «Семья» — личный ключ API не нужен. Когда вы пользуетесь чатом на платном тарифе, Westara передаёт партнёру по ИИ только нужный контекст — по договору обработки данных.",
@@ -7557,7 +7743,7 @@
     "reviewStepLabel": "Проверить",
     "saveStepLabel": "Сохранить",
     "emptyWaiting": "Перетащите выгрузку банка сюда или выберите файл",
-    "supportedFormatsLink": "Поддерживаемые форматы",
+    "supportedFormatsLink": "Какой файл мне нужен?",
     "supportedFormatsAria": "Поддерживаемые форматы выписок",
     "uploadAria": "Загрузить выписку",
     "dragDropHint": "Перетащите выгрузку банка сюда",
@@ -7874,7 +8060,6 @@
       "openingLabel": "Входящий остаток",
       "closingLabel": "Исходящий остаток",
       "manualBalancesHint": "Необязательно — введите оба остатка, чтобы провести ту же сверку, если их нет в файле. Сохранение не блокирует.",
-      "gapPlainLine": "Выписка {period}: расхождение {delta} — входящий + проводки ≠ исходящий",
       "printedLabel": "Остаток по данным банка",
       "printedOn": "на {date}"
     },
@@ -8005,7 +8190,8 @@
       "recurringFound": "Найдено: {count}",
       "recurringNone": "Пока нет",
       "recurringNeeds": "Для этого Westara нужны операции минимум за 3 месяца"
-    }
+    },
+    "historyTip": "Совет: скачайте в банке сразу 12 месяцев. Тогда и черновик бюджета будет точнее."
   },
   "aiCopy": {
     "defaultSuccess": "Скопировано",
@@ -8176,7 +8362,6 @@
       "footerContact": "Контакты",
       "footerSecurity": "Безопасность",
       "footerAria": "Подвал сайта",
-      "cookieSettings": "Настройки cookie",
       "footerHome": "Обзор",
       "legalLinksNewTabHint": "Открывается в новой вкладке"
     },
@@ -8304,7 +8489,7 @@
         "signOut": "Войти в другой аккаунт",
         "rateLimited": "Слишком много попыток. Подождите несколько минут"
       },
-      "forgotPassword": "Забыли пароль?",
+      "forgotPassword": "Забыли или ещё нет пароля?",
       "forgotSent": "Мы отправили ссылку на {maskedEmail}. Один щелчок входит без пароля. После этого вы можете задать новый пароль.",
       "forgotSentGeneric": "Мы отправили вам ссылку для входа. Один щелчок входит без пароля. После этого вы можете задать новый пароль.",
       "forgotSpamHint": "Ничего не пришло? Проверьте папку «Спам».",
@@ -8312,7 +8497,15 @@
       "resendSignInLinkIn": "Отправить снова через {seconds} с",
       "setPasswordBanner": "Задать новый пароль?",
       "setPasswordAction": "Задать пароль",
-      "dismissSetPassword": "Закрыть"
+      "dismissSetPassword": "Закрыть",
+      "passkeyOffer": {
+        "text": "В следующий раз входите по лицу, отпечатку пальца или PIN-коду устройства.",
+        "action": "Добавить ключ доступа",
+        "decline": "Нет, больше не спрашивать",
+        "password": "или задать пароль",
+        "cancelled": "Ключ доступа не добавлен. Попробовать ещё раз можно в любое время.",
+        "anotherDevice": "Добавить ключ доступа и для этого устройства?"
+      }
     },
     "signUp": {
       "title": "Создайте аккаунт",
@@ -8351,8 +8544,7 @@
       "resendFailed": "Сейчас отправить не удалось. Подождите и попробуйте снова.",
       "missingEmail": "Ссылка неполная. Откройте её ещё раз из письма.",
       "missingEmailHint": "Нет ссылки? Вернитесь ко входу или создайте аккаунт, если ещё не регистрировались.",
-      "goSignUp": "Создать аккаунт",
-      "confirmCta": "Подтвердить эл. почту"
+      "goSignUp": "Создать аккаунт"
     },
     "inviteOnly": {
       "line": "Новые аккаунты на этом сервере только по приглашению. Уже есть доступ? Войдите ниже.",
@@ -8361,7 +8553,7 @@
     "pricing": {
       "title": "Тарифы одним взглядом",
       "subtitle": "Начните бесплатно. Solo: бесплатный пробный период — карта не нужна.",
-      "footnote": "Версии для домашнего сервера включают все функции; пожертвования по желанию. Платный тариф настраиваете в аккаунте.",
+      "footnote": "Версии для вашего собственного сервера работают без подписки, с пожертвованиями по желанию. Платный тариф настраиваете в аккаунте.",
       "plans": {
         "free": {
           "label": "Бесплатно",
@@ -8452,15 +8644,15 @@
       "trialLine": "",
       "sovereignLine": "То же полное приложение дома — без подписки.",
       "sovereignBlockTitle": "Свой сервер",
-      "sovereignBlockBody": "Самостоятельный хостинг из исходного кода (техническая настройка); готовый Docker-образ и Start9 в разработке. То же полное приложение, без оплаты. Это не air-gap: котировки по умолчанию по-прежнему обращаются к Yahoo и CoinGecko, когда есть clearnet; живой AIS по-прежнему передаёт сырые проводки AISP. Добровольные пожертвования поддерживают проект. Справка содержит честный путь установки.",
+      "sovereignBlockBody": "Самостоятельный хостинг из исходного кода (техническая настройка). Готовый Docker-образ доступен. То же полное приложение, без оплаты. Это не air-gap: котировки по умолчанию по-прежнему обращаются к Yahoo и CoinGecko, когда есть clearnet; подключение к банку (AIS) пока не общедоступно и передавало бы сырые проводки AISP. Добровольные пожертвования поддерживают проект. Справка содержит честный путь установки.",
       "comparisonAiMessages": "{count} / мес.",
       "trustLine": "За вашим входом",
       "comparisonLimited": "Ограниченная доступность"
     },
     "grokPrivacy": {
       "title": "Что отправляет «Спросите Westara»",
-      "summary": "Помощь в чате (ИИ) входит в Solo и «Семья», но не в «Бесплатно». Ваши данные мы храним в ЕС. Когда вы задаёте вопрос в чате, а также автоматически для некоторых функций ИИ (например, при распределении новых банковских операций по категориям или для ежедневной сводки по списку наблюдения), мы передаём нужные для этого данные поставщику ИИ в США. Подробности — в нашей политике конфиденциальности.",
-      "dpaLine": "Ваши данные мы храним в ЕС. Когда вы задаёте вопрос в чате, а также автоматически для некоторых функций ИИ (например, при распределении новых банковских операций по категориям или для ежедневной сводки по списку наблюдения), мы передаём нужные для этого данные поставщику ИИ в США. Подробности — в нашей политике конфиденциальности.",
+      "summary": "Помощь в чате (ИИ) входит в Solo и «Семья», но не в «Бесплатно». Когда вы задаёте вопрос в чате, а также автоматически для некоторых функций ИИ (например, при распределении новых банковских операций по категориям или для ежедневной сводки по списку наблюдения), мы передаём нужные для этого данные поставщику ИИ в США. Подробности — в нашей политике конфиденциальности.",
+      "dpaLine": "Когда вы задаёте вопрос в чате, а также автоматически для некоторых функций ИИ (например, при распределении новых банковских операций по категориям или для ежедневной сводки по списку наблюдения), мы передаём нужные для этого данные поставщику ИИ в США. Подробности — в нашей политике конфиденциальности.",
       "bullets": {
         "equities": "«Спросите Westara» берёт цифры, которые уже на экране — позиции, траты, деньги по имени счёта. Westara никогда не добавляет ключи или выгрузку хранилища в содержимое запроса к ИИ. То, что вы сами вводите или вставляете, уходит провайдеру ИИ в том виде, в каком вы это написали. Распознанные IBAN мы предварительно удаляем; это удаётся не во всех случаях",
         "budget": "Тот же фильтр Я / человек / Все, что и на денежных страницах. В учёт ничего не пишется без «Подтвердить»",
@@ -8616,7 +8808,7 @@
           },
           "2": {
             "title": "ИИ — только если вы включите",
-            "description": "Помощь в чате — по желанию; встроенные подсказки работают и без неё. Ваши данные мы храним в ЕС. Когда вы задаёте вопрос в чате, а также автоматически для некоторых функций ИИ (например, при распределении новых банковских операций по категориям или для ежедневной сводки по списку наблюдения), мы передаём нужные для этого данные поставщику ИИ в США. Подробности — в нашей политике конфиденциальности."
+            "description": "Помощь в чате — по желанию; встроенные подсказки работают и без неё. Когда вы задаёте вопрос в чате, а также автоматически для некоторых функций ИИ (например, при распределении новых банковских операций по категориям или для ежедневной сводки по списку наблюдения), мы передаём нужные для этого данные поставщику ИИ в США. Подробности — в нашей политике конфиденциальности."
           }
         },
         "helpLink": "Как мы защищаем ваши данные",
@@ -8667,7 +8859,7 @@
         },
         "privacy": {
           "q": "Кто может видеть мои финансовые данные?",
-          "a": "Мы не продаём ваши данные. Мы не используем ваши финансовые данные для рекламы — ни своей, ни чужой. Новости о продукте по электронной почте вы получаете, только если дали согласие. Чужие аккаунты ваши цифры не видят. На тарифе «Семья» приглашённые видят только то, чем вы поделились. Ваши данные мы храним в ЕС. Когда вы задаёте вопрос в чате, а также автоматически для некоторых функций ИИ (например, при распределении новых банковских операций по категориям или для ежедневной сводки по списку наблюдения), мы передаём нужные для этого данные поставщику ИИ в США. Подробности — в нашей политике конфиденциальности."
+          "a": "Мы не продаём ваши данные. Мы не используем ваши финансовые данные для рекламы — ни своей, ни чужой. Новости о продукте по электронной почте вы получаете, только если дали согласие. Чужие аккаунты ваши цифры не видят. На тарифе «Семья» приглашённые видят только то, чем вы поделились. Когда вы задаёте вопрос в чате, а также автоматически для некоторых функций ИИ (например, при распределении новых банковских операций по категориям или для ежедневной сводки по списку наблюдения), мы передаём нужные для этого данные поставщику ИИ в США. Подробности — в нашей политике конфиденциальности."
         }
       },
       "helpLink": "Больше ответов в Помощи"
@@ -8777,55 +8969,122 @@
     },
     "stage": {
       "offer": {
-        "aria": "Что вы получаете",
-        "headline": "{days, plural, one {# день} few {# дня} many {# дней} other {# дня}} <em>бесплатно.</em>",
-        "lead": "Без платёжных данных. Закончится само.",
-        "todayTitle": "Сегодня",
-        "todayBody": "Solo открыт: капитал, семейный бюджет, договоры и ИИ.",
-        "endTitle": "Через {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
-        "endBody": "Вы автоматически продолжите на тарифе «Бесплатно»: 0 €, без подписки.",
-        "anytimeTitle": "В любой момент",
-        "anytimeBody": "Экспортируйте данные или удалите аккаунт."
+        "aria": "What you get with your account",
+        "headline": "Your wealth. <em>Under control.</em>",
+        "lead": "Your household’s accounts and portfolio in one number.",
+        "todayTitle": "{days} days of Solo free",
+        "todayBody": "No card, no payment details.",
+        "endTitle": "Automatically on the Free plan",
+        "endBody": "€0, no subscription.",
+        "anytimeTitle": "Export your data or delete your account yourself",
+        "anytimeBody": "Under your control.",
+        "leadPhone": "Your household’s accounts and portfolio in one number.",
+        "todayLabel": "Today",
+        "endLabel": "After {days} days",
+        "anytimeLabel": "Any time",
+        "trustLine": "Читать, не переводить средства. · Финансируется только за счёт подписок – без рекламы, без комиссий за продукты, без продажи ваших данных."
       },
       "brand": {
         "aria": "О Westara",
-        "headline": "Знать, где вы <em>сейчас.</em>",
-        "lead": "Капитал и семейный бюджет в одном месте.",
+        "headline": "Когда в финансах ясность, голова <em>свободна.</em>",
+        "lead": "Знать, где вы сейчас: уверенно, приватно и по делу. Ваш капитал, ваш бюджет, ваш обзор.",
         "netWorth": "Чистый капитал",
         "sample": "Пример данных"
       },
       "signUp": {
         "sub": "Только ваш e-mail. Пароль не нужен.",
-        "terms": "Создавая аккаунт, вы принимаете наши <terms>условия</terms>. Как мы обрабатываем данные, описано в <privacy>политике конфиденциальности</privacy>.",
-        "inviteCode": "Ввести код приглашения"
+        "terms": "Создавая аккаунт, вы принимаете наши <terms>условия</terms>. <privacyRow>Как мы обрабатываем данные, описано в <privacy>политике конфиденциальности</privacy>.</privacyRow>",
+        "inviteCode": "Ввести код приглашения",
+        "familyNote": "Бесплатный тест действует для Solo. Тариф «Семья» можно выбрать позже в разделе оплаты."
       },
       "inbox": {
         "title": "Проверьте <em>почту.</em>",
-        "sent": "Мы отправили вам ссылку. Один клик, и вы внутри.",
+        "sent": "Мы отправили вам ссылку и код. Используйте то, что удобнее.",
         "setPassword": "После этого вы сможете задать новый пароль.",
         "spam": "Ничего не пришло? Проверьте папку «Спам».",
         "openProvider": "Открыть {provider}",
         "changeEmail": "Другой адрес e-mail",
         "resend": "Отправить ещё раз",
-        "resendIn": "Отправить ещё раз через {seconds} с"
+        "resendIn": "Отправить ещё раз через {seconds} с",
+        "codeLabel": "Код из письма",
+        "codeInvalid": "Код неверный или устарел. Введите код из последнего письма.",
+        "codeBlocked": "Слишком много попыток. Воспользуйтесь ссылкой в письме.",
+        "codeFailed": "Не получилось. Попробуйте ещё раз.",
+        "codeChecking": "Проверяем код…",
+        "noPassword": "Пароль не нужен. Ключ доступа или пароль можно добавить позже в разделе «Безопасность».",
+        "noPasswordNoPasskey": "Пароль не нужен. Его можно добавить позже в разделе «Безопасность».",
+        "codeContinue": "Продолжить"
       },
       "login": {
         "title": "С <em>возвращением.</em>",
         "linkInstead": "Прислать ссылку вместо пароля",
         "linkTitle": "Вход по <em>ссылке.</em>",
         "linkSub": "Мы отправим вам ссылку. Один клик, и вы внутри.",
-        "forgotTitle": "Забыли <em>пароль?</em>",
-        "forgotSub": "Мы отправим вам ссылку. После этого вы сможете задать новый пароль.",
+        "forgotTitle": "Задайте <em>пароль</em>",
+        "forgotSub": "Мы отправим вам ссылку. После этого вы сможете задать пароль.",
         "sendLink": "Отправить ссылку",
         "usePassword": "Войти с паролем",
         "noEmailRecoveryHint": "Отправка почты на этом сервере не настроена. Чтобы сбросить пароль, обратитесь к администратору сервера или используйте действие восстановления пароля.",
-        "adminCreatesAccounts": "Ещё нет аккаунта? Аккаунты на этом сервере создаёт администратор сервера."
+        "adminCreatesAccounts": "Ещё нет аккаунта? Аккаунты на этом сервере создаёт администратор сервера.",
+        "passkey": "Войти с ключом доступа",
+        "passkeyFailed": "Нам не удалось подтвердить этот ключ доступа. Попробуйте ещё раз или войдите по электронной почте и добавьте новый ключ в настройках.",
+        "passkeyHint": "По лицу, отпечатку пальца или PIN-коду устройства.",
+        "passkeyCancelled": "Ключ доступа не использован. Вы по-прежнему можете войти по электронной почте.",
+        "passkeyUnchecked": "Сейчас мы не можем проверить ключи доступа. Войдите по электронной почте."
       },
       "confirm": {
         "newTitle": "Почти <em>готово.</em>",
         "newCta": "Открыть мой аккаунт",
         "invalidTitle": "Эта ссылка <em>больше не действует.</em>",
         "newLink": "Отправить новую ссылку"
+      },
+      "confirmEmail": {
+        "passwordMissing": "Введите пароль.",
+        "wrongPassword": "Пароль неверный. Попробуйте ещё раз.",
+        "confirmAndSignIn": "Подтвердить и войти",
+        "signupSub": "Введите пароль этого аккаунта. Он показывает, что аккаунт ваш.",
+        "noPassword": "Я не знаю пароль",
+        "noPasswordHint": "Тогда мы удалим пароль, и вы войдёте по коду из письма.",
+        "changeTitle": "Подтвердите <em>новый адрес.</em>",
+        "changeSub": "После этого вы входите с этим адресом. На других устройствах нужно будет войти снова.",
+        "changePasswordSub": "Введите пароль своего аккаунта. Он показывает, что аккаунт ваш.",
+        "changeCta": "Использовать этот адрес",
+        "doneTitle": "Новый адрес <em>уже действует.</em>",
+        "doneSub": "Теперь входите с этим адресом.",
+        "invalidSub": "Ей больше 24 часов, или её уже использовали. Начать смену заново можно в разделе «Безопасность».",
+        "taken": "Этот адрес уже принадлежит другому аккаунту Westara. Выберите другой в разделе «Безопасность».",
+        "toSecurity": "К разделу «Безопасность»",
+        "signInFirstSub": "Сначала войдите с прежним адресом. Затем вы подтвердите здесь новый.",
+        "otherWay": "Войти другим способом"
+      },
+      "aiClient": {
+        "aria": "AI client connection",
+        "headline": "Your AI client. <em>Connected read-only.</em>",
+        "lead": "Connect your AI tool via MCP to the Westara data you grant.",
+        "step1Label": "Connect",
+        "step1Title": "Read-only access (MCP)",
+        "step1Body": "Reads what you grant – cannot move money, trade, or edit bookings.",
+        "step2Label": "Scope",
+        "step2Title": "{days} days of Solo free, then Free",
+        "step2Body": "No card. Readable on the Free plan: net worth, budget, and savings goals.",
+        "step3Label": "Any time",
+        "step3Title": "Revoke access or export your data",
+        "step3Body": "End signed-in sessions, export your data, or delete your account yourself."
+      },
+      "selfHosted": {
+        "aria": "Self-hosted Westara",
+        "headline": "Westara on <em>your own server.</em>",
+        "lead": "The same open-source app (AGPL-3.0) – no subscription on this install.",
+        "step1Label": "Your server",
+        "step1Title": "Your own keys, no subscription",
+        "step1Body": "Market data and broker connections run on your own keys.",
+        "step2Label": "AI clients (MCP)",
+        "step2Title": "No built-in AI",
+        "step2Body": "Connect your own AI client via MCP (read-only) to this install.",
+        "step2BodyMcpOff": "For AI help, you can connect your own AI client via MCP (read-only) if the operator turns on the MCP connector.",
+        "step3Label": "Any time",
+        "step3Title": "Export your data or delete your account yourself",
+        "step3Body": "Ready-to-run Docker image and published source code (AGPL-3.0)."
       }
     }
   },
@@ -9219,8 +9478,8 @@
         "ambiguousDetail": "Не удалось автоматически определить {fileName}. Выберите, как его открыть:",
         "openAsBroker": "Брокерские операции",
         "openAsBank": "Банковская выписка",
-        "unsupportedPdfTitle": "PDF-файлы нельзя импортировать напрямую",
-        "unsupportedPdfDetail": "Вместо этого экспортируйте операции в CSV или CAMT (XML) в банке или у брокера.",
+        "unsupportedPdfTitle": "Файлы PDF не поддерживаются",
+        "unsupportedPdfDetail": "Экспортируйте операции в CSV или CAMT (XML). Остаток также можно ввести вручную в разделе «Счета».",
         "unsupportedSheetTitle": "Сначала сохраните таблицу как CSV",
         "unsupportedSheetDetail": "Откройте {fileName} в Excel или Numbers, экспортируйте как CSV и перетащите сюда.",
         "unsupportedOtherTitle": "Этот тип файла не поддерживается",
@@ -9261,7 +9520,6 @@
       "description": "Только итог казны — без истории трат",
       "accountLabel": "Счёт",
       "balanceLabel": "Остаток (€)",
-      "balancePlaceholder": "12.450,00",
       "dateLabel": "На дату",
       "saving": "Сохраняем…",
       "saveBalance": "Сохранить остаток",
@@ -9593,6 +9851,10 @@
     "nav": {
       "ariaLabel": "Разделы отчётов",
       "tabs": {
+        "all": {
+          "label": "Все",
+          "ariaLabel": "Все отчёты"
+        },
         "aum": {
           "label": "Конец года",
           "ariaLabel": "Капитал на конец года"
@@ -9610,14 +9872,14 @@
           "ariaLabel": "Дивиденды"
         },
         "benchmarks": {
-          "label": "Индекс",
+          "label": "Сравнение с индексом",
           "ariaLabel": "Сравнение с индексом: ваш капитал рядом с индексным ETF"
         }
       }
     },
     "common": {
       "export": "Экспорт",
-      "csv": "CSV",
+      "csv": "Скачать CSV",
       "columns": "Колонки",
       "optional": "Необязательно",
       "delete": "Удалить",
@@ -9647,7 +9909,7 @@
       "withholding": "Удержание",
       "searchPlaceholder": "Поиск позиции или тикера…",
       "columnPresetAria": "Набор колонок",
-      "pdfReport": "PDF-отчёт",
+      "pdfReport": "Скачать PDF-отчёт",
       "registry": "Реестр",
       "import": "Импорт",
       "yearTotal": "Итого {year}",
@@ -9769,7 +10031,6 @@
         "cashEur": "Деньги (EUR)",
         "taxRefundEur": "Налоговый возврат (EUR)",
         "btcWeightPct": "Доля BTC %",
-        "btcWeightPlaceholder": "напр. 12,5",
         "notes": "Заметки",
         "notesPlaceholder": "Источник, допущения или напоминания…",
         "cancel": "Отмена",
@@ -9851,6 +10112,69 @@
         "exactDec31": "31 дек. {year}"
       },
       "emptyDescription": "Добавьте итог года или загрузите историю за несколько лет"
+    },
+    "hub": {
+      "title": "Отчёты",
+      "description": "Все отчёты в PDF",
+      "planNote": "PDF для своего архива, для партнёра или налогового консультанта.",
+      "pdf": "PDF",
+      "downloadPdf": "Скачать PDF",
+      "preparing": "PDF готовится…",
+      "done": "PDF скачан",
+      "empty": "Для этого выбора нечего показать.",
+      "failed": "PDF не получился. Попробуйте ещё раз.",
+      "year": "Год",
+      "account": "Счёт",
+      "period": "Период",
+      "budgetPlan": "План",
+      "budgetActuals": "Факт",
+      "startAnalysis": "Запустить анализ",
+      "sections": {
+        "household": "Дом",
+        "portfolio": "Инвестиции и налоги"
+      },
+      "cards": {
+        "snapshot": {
+          "title": "Сводка по дому",
+          "description": "Капитал, деньги и этот месяц одним взглядом"
+        },
+        "yearEnd": {
+          "title": "Капитал на конец года",
+          "description": "Ваши итоги на 31 декабря, год за годом"
+        },
+        "accounts": {
+          "title": "Обзор счетов",
+          "description": "Все счета с остатком и долей"
+        },
+        "statement": {
+          "title": "Выписка по счёту",
+          "description": "Операции и остаток одного счёта"
+        },
+        "budget": {
+          "title": "Бюджет",
+          "description": "План на год или реальные расходы"
+        },
+        "holdings": {
+          "title": "Позиции",
+          "description": "Стоимость, прибыль и вес каждой позиции"
+        },
+        "closed": {
+          "title": "Закрытые позиции",
+          "description": "Всё, что полностью продано за год"
+        },
+        "dividends": {
+          "title": "Дивиденды",
+          "description": "Выплаты и удержанный налог за год"
+        },
+        "realized": {
+          "title": "Реализованная прибыль",
+          "description": "Прибыль и убытки от продаж, год за годом"
+        },
+        "ai": {
+          "title": "Анализ ИИ",
+          "description": "Ваши последние сохранённые анализы акций"
+        }
+      }
     },
     "closed": {
       "kpiAria": "Сводка закрытых позиций. Разверните для полной разбивки.",
@@ -10084,19 +10408,19 @@
       "cta": "Смотреть тарифы"
     },
     "benchmarks": {
-      "intro": "Ваш капитал ночь за ночью рядом с теми же деньгами в индексном ETF. В первый день периода ваши позиции переходят в ETF. Дальше каждый евро, который вы вложили в позиции или вывели, входит в ETF или выходит из него в тот же день.",
       "controls": {
         "indexAria": "Сравнить с",
         "scopeAria": "Линия",
         "windowAria": "Период"
       },
       "indexes": {
-        "msciWorld": "MSCI World",
-        "sp500": "S&P 500",
-        "dax": "DAX"
+        "msciWorld": "ETF MSCI World",
+        "sp500": "ETF S&P 500",
+        "dax": "ETF DAX"
       },
       "scopes": {
-        "wealth": "Капитал",
+        "wealth": "Капитал без материальных активов",
+        "wealthHint": "Без недвижимости, транспорта и ценных вещей.",
         "invested": "Позиции"
       },
       "windows": {
@@ -10107,16 +10431,16 @@
       "chart": {
         "aria": "{yours} на {to}: {yoursEnd}. {index}: {indexEnd}. Период с {from}.",
         "yours": {
-          "wealth": "Ваш капитал",
+          "wealth": "Ваш капитал без материальных активов",
           "invested": "Ваши позиции"
         },
         "index": "С {index}",
         "difference": "Разница"
       },
-      "source": "Сторона индекса: ETF {ticker} на Xetra, цены закрытия {from} – {to}",
+      "source": "ETF {ticker} на Xetra, цены закрытия {from} – {to}. Он повторяет индекс, но не является индексом.",
       "kpis": {
         "yours": "Ваши позиции",
-        "yoursHint": "Изменение рынка с {date}. Без внесённых и выведенных денег.",
+        "yoursHint": "Изменение рынка с {date}",
         "index": "Те же деньги в {index}",
         "indexHint": "Начинает с ваших {amount} на {date}",
         "difference": "Разница",
@@ -10124,18 +10448,20 @@
         "behind": "{index} опережает ваши позиции.",
         "level": "Наравне с {index}."
       },
-      "flows": "За этот период вы вложили {in} в позиции и вывели {out}. Сторона ETF переместила те же евро в те же дни. Полученные дивиденды считаются выводом, потому что ETF реинвестирует свои. Переводы между вашими собственными счетами не учитываются.",
+      "flows": "За этот период вы вложили {in} в позиции и вывели {out}.",
+      "flowsHint": "Полученные дивиденды считаются выводом, потому что ETF реинвестирует свои. Переводы между вашими собственными счетами не учитываются.",
+      "flowsHintAria": "Что считается вложением и выводом",
       "notes": {
         "shortfall": "В некоторые дни выводилось больше, чем было на стороне ETF: {amount} не удалось вывести.",
-        "unvalued": "Переводы без стоимости в Активности, не перенесённые на сторону ETF: {count}",
-        "indexBehind": "Котировки индекса заканчиваются {date}. Последующие дни используют эту последнюю цену, поэтому линия индекса дальше остаётся ровной."
+        "unvalued": "Переводы без стоимости в Журнале, не перенесённые на сторону ETF: {count}",
+        "indexBehind": "Цены ETF заканчиваются {date}. Последующие дни используют эту последнюю цену, поэтому линия ETF дальше остаётся ровной."
       },
       "states": {
         "noWealth": "Истории капитала пока нет. Westara сохраняет ваш капитал каждую ночь; график начнётся после второй ночи.",
-        "noIndex": "Цены индекса ещё загружаются. Загляните через несколько минут.",
-        "currency": "Пока сравнение работает только в книгах в EUR, потому что индексные ETF торгуются в EUR. Ваша валюта отчётов — {currency}."
+        "noIndex": "Цены ETF ещё загружаются. Загляните через несколько минут.",
+        "currency": "Пока сравнение работает только в книгах в EUR, потому что индексные ETF торгуются в EUR. Ваша базовая валюта: {currency}."
       },
-      "disclaimer": "Взгляд назад: во что превратились бы те же деньги в ETF. Это не прогноз и не инвестиционная рекомендация. Комиссии и налоги по вашим сделкам учитываются; текущие расходы ETF уже в его цене. Наличные, жильё и кредиты одинаковы на обеих линиях."
+      "disclaimer": "Взгляд назад: во что превратились бы те же деньги в ETF. Это не прогноз и не инвестиционная, налоговая или юридическая рекомендация. Доходность в прошлом не является надёжным показателем будущей доходности. Комиссии и налоги по вашим покупкам и продажам учитываются; текущие расходы ETF уже в его цене. Сторона ETF перемещает те же евро в те же дни, без собственных расходов на покупку и продажу и без налогов. Наличные, жильё и кредиты одинаковы на обеих линиях. MSCI World, S&P 500 и DAX являются товарными знаками их правообладателей. Westara не связана с ними, не спонсируется и не поддерживается ими."
     }
   },
   "calculators": {
@@ -10489,7 +10815,7 @@
     },
     "overview": {
       "title": "Обзор дома",
-      "sovereignDesc": "Режим Sovereign — все функции на вашем сервере",
+      "sovereignDesc": "На своём сервере – работает на вашем сервере",
       "planDesc": "Тариф {plan} — участники и приглашения вашего дома",
       "nameLabel": "Название дома",
       "saveName": "Сохранить имя",
@@ -10546,10 +10872,12 @@
       "linkOnceHint": "Показывается один раз. Отправьте её лично: получатель сможет задать пароль и сразу присоединиться.",
       "copyLink": "Копировать ссылку",
       "linkCopied": "Скопировано",
-      "selfHostedHint": "На этом самостоятельно размещённом сервере нет приглашений по почте. Попросите администратора сервера добавить участника (add-household-member)."
+      "selfHostedHint": "На этом самостоятельно размещённом сервере нет приглашений по почте. Попросите администратора сервера добавить участника (add-household-member).",
+      "yourName": "Как к вам обращаться?",
+      "yourNameHint": "Ваше имя будет в приглашении. Необязательно."
     },
     "usage": {
-      "sovereign": "В режиме Sovereign включены все функции"
+      "sovereign": "Эта установка работает на вашем сервере."
     },
     "danger": {
       "title": "Опасная зона",
@@ -10714,9 +11042,7 @@
       "downgradeConfirmBody": "Solo только для одного — уберите лишних участников до перехода. Неиспользованное время «Семья» станет зачётом на следующем счёте — на карту не вернём",
       "downgradeConfirmCancel": "Оставить «Семью»",
       "payWithCard": "Карта (Stripe)",
-      "payWithCardHint": "Кредитная или дебетовая карта — Stripe Checkout",
       "payWithBitcoin": "Bitcoin / Lightning",
-      "payWithBitcoinHint": "Lightning или Bitcoin в сети",
       "waitingForBitcoin": "Ждём платёж Bitcoin…",
       "waitingForBitcoinBody": "Завершите оплату в кошельке. Страница обновится, когда счёт закроется.",
       "payBitcoinBack": "Назад к тарифам",
@@ -10725,6 +11051,7 @@
       "payBitcoinLightning": "Lightning",
       "payBitcoinOnchain": "On-chain",
       "payBitcoinPayInWallet": "Оплатить в кошельке",
+      "payBitcoinNoWallet": "Кошелёк не открылся. Отсканируйте QR телефоном или скопируйте данные выше в свой кошелёк.",
       "payBitcoinCopyAddress": "Копировать адрес",
       "payBitcoinCopyInvoice": "Копировать счёт",
       "payBitcoinCopied": "Скопировано",
@@ -10757,12 +11084,11 @@
       "metricsRetry": "Повторить",
       "withdrawalConsentCombined": "Я прямо прошу начать оказание цифровой услуги Westara до истечения 14-дневного срока отказа и признаю, что теряю право отказа после начала исполнения (§ 356(5) BGB) — {terms} · {privacy}",
       "reviewTitle": "Проверить и оплатить",
-      "reviewBody": "Подтвердите {plan} и перейдите к оплате. Тариф включится, когда платёж подтвердят.",
+      "reviewBody": "Тариф включится, когда платёж подтвердят.",
       "continueToPayment": "Перейти к оплате",
       "continueInApp": "Подтвердить смену тарифа",
       "reviewBodyInApp": "{plan} начинается сейчас. Неиспользованное время текущего тарифа зачтём в оставшуюся сумму этого периода",
       "reviewBodyInAppEndsTrial": "{plan} начинается сейчас, а ваш бесплатный пробный период заканчивается сегодня — для {plan} пробного периода нет. Вы платите полную цену {plan} с сегодняшнего дня; ничего не зачитывается, потому что пробный период был бесплатным",
-      "reviewPlanMeta": "{plan} · {price}",
       "reviewStarts": "Начинается {date}",
       "reviewStartsThenBilled": "Начинается {date} · списание с {billedFrom}",
       "reviewStartsOnPayment": "Начинается {date}, когда подтвердят платёж",
@@ -10848,11 +11174,12 @@
         ]
       },
       "signupTrialPayNow": "Оплата сейчас завершит оставшийся пробный период. Полная стоимость выбранного тарифа подлежит оплате сегодня.",
-      "reviewBodySignupTrial": "Оплата {plan} сразу завершит оставшийся бесплатный пробный период. Полная указанная стоимость подлежит оплате сегодня. Без оплаты пробный период продолжится.",
+      "reviewBodySignupTrial": "Полная стоимость подлежит оплате сегодня. Бесплатный пробный период завершится после оплаты.",
       "checkoutConnectionError": "Соединение со страницей оплаты прервано.",
       "checkoutRedirectHelp": "Если переход не сработал, откройте ту же страницу оплаты здесь. Новая оплата не создаётся.",
       "checkoutStatusUnknown": "Не удалось подтвердить открытие оплаты. Проверьте подписку и открытые вкладки оплаты, прежде чем начинать снова.",
-      "checkoutCheckStatus": "Проверить подписку"
+      "checkoutCheckStatus": "Проверить подписку",
+      "trialDaysLeft": "Тест Solo · {days, plural, =0 {последний день} one {остался # день} few {осталось # дня} many {осталось # дней} other {осталось # дня}}"
     },
     "links": {
       "profile": "Профиль",
@@ -11087,7 +11414,7 @@
     "refresh": "Обновить",
     "loading": "Загружаем связь с банком…",
     "notConfigured": "Живая синхронизация с банком пока недоступна. Файловый импорт остаётся",
-    "notEntitled": "Живая синхронизация входит в Solo и «Семья». На бесплатном тарифе остаётся файловый импорт",
+    "notEntitled": "Подключение к банку (только чтение) – ограниченная доступность на Solo и «Семье». На бесплатном тарифе остаётся файловый импорт",
     "country": "Страна",
     "loadBanks": "Загрузить банки",
     "sandboxHint": "Песочница банка",
@@ -11404,7 +11731,9 @@
     "toastEarlierNone": "Банк не прислал проводок старше 90 дней. Импортируйте файл для более длинной истории.",
     "banksapiDirectHint": "Вы выбираете банк на следующей странице.",
     "progressReopen": "Показать ход",
-    "continueWithBroker": "Продолжить с {broker}"
+    "continueWithBroker": "Продолжить с {broker}",
+    "mapTypedLinked": "Добавлен вами. Остаток теперь приходит из банка",
+    "mapTypedAsk": "Этот счёт уже есть в Westara? Выберите его или создайте новый"
   },
   "instrumentSetup": {
     "sheetTitle": "Найти листинг цены",
@@ -11740,10 +12069,6 @@
       "title": "Курс биткоина актуален",
       "sentence": "Остаток берётся с адреса наблюдения, а цена — это курс на сегодня."
     },
-    "etoro": {
-      "title": "eToro только читает",
-      "sentence": "У ключа есть право чтения, а Westara отказывает в записи."
-    },
     "family": {
       "title": "Семья делит обзор",
       "sentence": "До шести своих входов делят утренний обзор, а Solo остаётся одним человеком.",
@@ -11761,7 +12086,7 @@
     "uncategorizedBacklog": {
       "title": "Категоризировать записи",
       "sentence": "{count} строк расходов всё ещё «Прочее» или без категории.",
-      "link": "Проверить в расходах"
+      "link": "Смотреть операции"
     },
     "staleBookings": {
       "title": "Обновить расходы",
@@ -11772,6 +12097,17 @@
       "title": "Новый повторяющийся контрагент",
       "sentence": "{payee} встречается несколько раз в этом квартале.",
       "link": "Показать операции"
+    },
+    "trialEnding": {
+      "title": "Ваш тест Solo заканчивается {date}",
+      "sentence": "Затем ваше домохозяйство автоматически перейдёт на тариф «Бесплатно».",
+      "link": "Откройте тарифы"
+    },
+    "namePrompt": {
+      "label": "Как к вам обращаться?",
+      "save": "Сохранить",
+      "decline": "Больше не спрашивать",
+      "failed": "Не удалось сохранить имя. Попробуйте ещё раз."
     }
   },
   "overviewInsights": {
@@ -11903,7 +12239,12 @@
       "depositOpen": "Пополнение счёта {amount} · из какого кошелька?",
       "fxOnlyEur": "В капитале учитываются только кошельки в EUR.",
       "fxBadge": "Не в капитале",
-      "yourStand": "Твой остаток"
+      "yourStand": "Ваш остаток",
+      "addExpense": "Добавить расход наличными",
+      "recentAria": "Последние расходы наличными",
+      "menuAria": "Параметры кошелька",
+      "hide": "Скрыть пока",
+      "hiddenToast": "Кошелёк скрыт. Его можно снова включить в разделе «Кошелёк»."
     },
     "empty": {
       "foundOne": "Найдено снятий: {count}. Создать кошелёк?",
@@ -11992,6 +12333,10 @@
       "texts": {
         "idle": "Считается тратой.",
         "armed": "Идёт в кошелёк."
+      },
+      "home": {
+        "title": "Показывать в обзоре",
+        "body": "Карточка кошелька в Вашем обзоре, на этом устройстве. Ваши операции не меняются."
       }
     },
     "page": {
@@ -12153,6 +12498,21 @@
     },
     "partner": {
       "ownOnly": "Здесь только снятия с ваших собственных счетов."
+    },
+    "opening": {
+      "add": "Указать начальный остаток",
+      "hint": "Столько было в кошельке в конце этого дня. Расходы со следующего дня вычитаются.",
+      "standAfter": "Остаток после: {amount}",
+      "future": "Выберите сегодняшний или более ранний день.",
+      "deleted": "Запись удалена."
+    },
+    "created": {
+      "hintEmpty": "Укажите, сколько наличных сейчас в кошельке, чтобы остаток был верным.",
+      "hintReady": "Кошелёк готов. Теперь он учитывается в вашем капитале.",
+      "name": "Название",
+      "stand": "Остаток",
+      "firstExpense": "Добавить первый расход",
+      "open": "Открыть кошелёк"
     }
   },
   "cashLegacy": {
@@ -12468,7 +12828,7 @@
   },
   "mcp": {
     "title": "Подключённые приложения",
-    "description": "Подключите любимый ИИ-чат — например, ChatGPT, Claude или Grok — чтобы задавать вопросы о своих данных в Westara. Только чтение; вы сами выбираете, чем делиться.",
+    "description": "Подключите любимый ИИ-чат – например, ChatGPT, Claude или Grok – чтобы задавать вопросы о своих данных в Westara. Только чтение; вы сами выбираете, чем делиться.",
     "connected": "Активно",
     "revoke": "Отключить",
     "never": "никогда",
@@ -12642,5 +13002,110 @@
   },
   "demo": {
     "bannerLabel": "Демо · Вымышленные данные"
+  },
+  "calmOnboarding": {
+    "back": "Назад",
+    "continue": "Продолжить",
+    "skip": "Пропустить",
+    "retry": "Попробовать снова",
+    "progress": "Шаг {current} из {total}",
+    "saving": "Идёт настройка",
+    "savingSub": "Это займёт немного времени.",
+    "failed": "Не получилось. Ваши ответы сохранены. Попробуйте ещё раз.",
+    "name": {
+      "title": "Как к вам <em>обращаться?</em>",
+      "sub": "Достаточно имени. Его можно изменить позже.",
+      "label": "Имя",
+      "placeholder": "например, Алекс"
+    },
+    "assistant": {
+      "title": "Вы пользуетесь <em>ИИ-ассистентом?</em>",
+      "sub": "Ваш собственный ИИ-клиент, подключённый через MCP, читает только те данные, которые вы разрешите.",
+      "none": "Я не использую ИИ для финансов",
+      "noneHint": "Это останавливает автоматическую обработку с помощью ИИ. Функции ИИ, которые вы запускаете сами, например «Спросить Westara», по-прежнему отправляют поставщику ИИ данные, нужные для этой задачи, когда вы ими пользуетесь.",
+      "builtin": "Встроенный ИИ-ассистент",
+      "mcp": "Подключить свой ИИ-клиент через MCP",
+      "builtinHint": "Задавайте вопросы о своих финансах прямо в приложении.",
+      "mcpHint": "Подключите свой ИИ только для чтения. Инструкция появится сразу после старта."
+    },
+    "data": {
+      "title": "С чего вы хотите <em>начать?</em>",
+      "sub": "Вы в надёжных руках, и контроль всегда у вас.",
+      "import": "Загрузить файл из банка",
+      "importHint": "CSV или CAMT из вашего банка.",
+      "account": "Добавить один счёт",
+      "accountHint": "Укажите название и остаток на сегодня.",
+      "sample": "Посмотреть пример",
+      "sampleHint": "Вымышленные цифры, просто чтобы осмотреться.",
+      "later": "Настроить позже",
+      "openBanking": "Подключить Open Banking",
+      "openBankingSoonBadge": "Скоро",
+      "openBankingSoonHint": "Автоматическая синхронизация банковских счетов.",
+      "openBankingCloudBadge": "Westara Cloud",
+      "openBankingCloudHint": "Прямое подключение банков доступно только в Westara Cloud."
+    },
+    "sample": {
+      "title": "Это пример",
+      "sub": "Цифры вымышленные. Ни одной из них нет в вашем аккаунте.",
+      "badge": "Пример",
+      "exit": "Начать со своих данных"
+    },
+    "assistantCard": {
+      "title": "Подключить ИИ-клиент",
+      "body": "Он читает то, что вы разрешите. Он не может переводить деньги или менять операции.",
+      "cta": "Подключить",
+      "dismiss": "Скрыть"
+    },
+    "menu": {
+      "upgrade": "Сменить тариф",
+      "invite": "Пригласить партнёра",
+      "members": "{count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}"
+    },
+    "focus": {
+      "sub": "Рекомендуем «Всё». Позже это можно изменить.",
+      "title": "Для чего вам <em>Westara?</em>"
+    }
+  },
+  "noBuiltInAi": {
+    "notice": {
+      "self_hosted": {
+        "title": "На этом сервере нет встроенного ИИ",
+        "body": "В этой установке на собственном сервере нет встроенного ИИ, поэтому Westara не отправляет Ваши данные ни в какой сервис ИИ."
+      },
+      "free": {
+        "title": "На тарифе Бесплатный нет встроенного ИИ",
+        "body": "На тарифе Бесплатный нет встроенного ИИ, поэтому Westara не отправляет Ваши данные ни в какой сервис ИИ. На тарифе Бесплатный доступны чистый капитал, бюджет и цели накоплений.",
+        "scope": "На тарифе Бесплатный доступны чистый капитал, бюджет и цели накоплений."
+      },
+      "no_ai": {
+        "title": "Автоматическая обработка ИИ отключена",
+        "body": "Westara пропускает автоматическую обработку ИИ для Вас. Функции ИИ, которые Вы запускаете вручную – например, «Спросить Westara» – по-прежнему отправляют необходимые для этой задачи данные провайдеру ИИ, когда Вы ими пользуетесь. Вы также можете подключить собственный ИИ-клиент через MCP-коннектор Westara."
+      },
+      "benefit": "Через MCP Вы сами выбираете ИИ-клиент и выбираете, какие права на чтение разрешить (только чтение, только свои и общие счета).",
+      "howToConnect": "Как подключить",
+      "mcpCaveat": "Если Вы подключите собственный ИИ-клиент через MCP-коннектор Westara (только чтение), этот клиент получит данные, которые Вы разрешите ему читать.",
+      "freeUpgrade": "Или перейдите на Solo или Семья со встроенным ИИ"
+    },
+    "hints": {
+      "self_hosted": {
+        "import_rows": "Для некоторых строк всё ещё нужна категория – Встроенный ИИ здесь недоступен.",
+        "receipt_leftovers": "Некоторые позиции чека не сопоставлены автоматически – Встроенный ИИ здесь недоступен.",
+        "account_mapping": "Подсказки по счетам только локальные – Встроенный ИИ здесь недоступен.",
+        "new_for_you": "Обычная формулировка – Встроенный ИИ здесь недоступен."
+      },
+      "free": {
+        "import_rows": "Для некоторых строк всё ещё нужна категория – Встроенный ИИ здесь недоступен.",
+        "receipt_leftovers": "Некоторые позиции чека не сопоставлены автоматически – Встроенный ИИ здесь недоступен.",
+        "account_mapping": "Подсказки по счетам только локальные – Встроенный ИИ здесь недоступен.",
+        "new_for_you": "Обычная формулировка – Встроенный ИИ здесь недоступен."
+      },
+      "no_ai": {
+        "import_rows": "Для некоторых строк всё ещё нужна категория – Автоматическая обработка ИИ отключена.",
+        "receipt_leftovers": "Некоторые позиции чека не сопоставлены автоматически – Автоматическая обработка ИИ отключена.",
+        "account_mapping": "Подсказки по счетам только локальные – Автоматическая обработка ИИ отключена.",
+        "new_for_you": "Обычная формулировка – Автоматическая обработка ИИ отключена."
+      },
+      "learnMore": "Почему?"
+    }
   }
 }

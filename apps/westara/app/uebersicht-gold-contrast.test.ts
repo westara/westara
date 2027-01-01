@@ -35,9 +35,32 @@ function over(fg: Rgb, alpha: number, bg: Rgb): Rgb {
   return fg.map((c, i) => c * alpha + (bg[i] ?? 0) * (1 - alpha)) as Rgb;
 }
 
+/** `oklch(L C H)` as sRGB, the way the browser paints it. */
+function oklch(value: string): Rgb {
+  const [l = 0, c = 0, h = 0] = (value.match(/[\d.]+/g) ?? []).map(Number);
+  const a = c * Math.cos((h * Math.PI) / 180);
+  const b = c * Math.sin((h * Math.PI) / 180);
+  const x = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const y = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const z = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z,
+    -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z,
+    -0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z,
+  ].map((v) => {
+    const on = Math.min(1, Math.max(0, v));
+    const s = on <= 0.0031308 ? on * 12.92 : 1.055 * on ** (1 / 2.4) - 0.055;
+    return s * 255;
+  }) as Rgb;
+}
+
 /** `name` from the first top-level `selector {` block that declares it. */
-function token(selector: string, name: string): string {
-  const re = new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`);
+function token(
+  selector: string,
+  name: string,
+  value = "#[0-9a-fA-F]{6}",
+): string {
+  const re = new RegExp(`${name}:\\s*(${value})`);
   let at = css.indexOf(`\n${selector} {`);
   while (at >= 0) {
     const body = css.slice(at, css.indexOf("\n}", at + 1));
@@ -98,6 +121,15 @@ describe("Übersicht gold tokens meet WCAG (PREMIUM-PASS §4)", () => {
           4.5,
         );
       }
+    }
+  });
+
+  it("small gold text ≥4.5:1 on the light page and the pills on it", () => {
+    for (const name of ["--background", "--card", "--muted"]) {
+      const bg = oklch(token(":root", name, "oklch\\([^)]+\\)"));
+      expect(ratio(light.goldText, bg), name).toBeGreaterThanOrEqual(4.5);
+      // The hero gold is for large text only.
+      expect(ratio(LIGHT_GOLD, bg), name).toBeLessThan(4.5);
     }
   });
 

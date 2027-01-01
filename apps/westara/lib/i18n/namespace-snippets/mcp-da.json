@@ -1,7 +1,7 @@
 {
   "mcp": {
     "title": "Tilsluttede apps",
-    "description": "Forbind din foretrukne AI-chatapp — som ChatGPT, Claude eller Grok — for at stille spørgsmål om dine Westara-data. Kun læsning; du vælger, hvad du deler.",
+    "description": "Forbind din foretrukne AI-chatapp – som ChatGPT, Claude eller Grok – for at stille spørgsmål om dine Westara-data. Kun læsning; du vælger, hvad du deler.",
     "connected": "Aktiv",
     "revoke": "Fjern",
     "never": "aldrig",

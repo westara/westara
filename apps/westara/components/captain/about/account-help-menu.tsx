@@ -2,10 +2,12 @@
 
 import {
   CircleHelp,
+  Download,
   ExternalLink,
   Info,
   LifeBuoy,
   ListChecks,
+  Mail,
   MessageCircle,
   Newspaper,
 } from "lucide-react";
@@ -19,6 +21,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useDataExportDownload } from "@/hooks/use-data-export-download";
 import { useFamilyWealthCopy } from "@/hooks/use-family-wealth-copy";
 import {
   WESTARA_HELP_LEARN_HREF,
@@ -70,7 +73,8 @@ const SHEET_SECTION_LABEL = cn(
 const ROW_ICON = "size-[1.125rem] shrink-0 text-muted-foreground";
 
 /**
- * Hilfe & Support. Desktop is a flyout to the right. Phone is three rows,
+ * Support. Desktop is a flyout to the right, without Help & learn and
+ * Feedback: the sidebar beside it shows both. Phone is plain rows with them,
  * no nested menu.
  */
 export function AccountHelpMenu({
@@ -86,6 +90,9 @@ export function AccountHelpMenu({
   const familyWealth = useFamilyWealthCopy();
   const runtime = useOptionalDeploymentRuntime();
   const isSovereign = runtime?.mode === "sovereign";
+  const calm = runtime?.calmOnboardingEnabled === true;
+  const tExport = useTranslations("household.export");
+  const downloadExport = useDataExportDownload();
   const showWhatsNew = !isSovereign;
   const showContact = !isSovereign;
   const unread = useChangelogUnread();
@@ -196,6 +203,19 @@ export function AccountHelpMenu({
               </button>
             )}
           </li>
+          {calm ? (
+            <li>
+              <button
+                type="button"
+                className={SHEET_ITEM}
+                data-testid="calm-help-export"
+                onClick={downloadExport}
+              >
+                <Download className={ROW_ICON} aria-hidden />
+                <span>{tExport("download")}</span>
+              </button>
+            </li>
+          ) : null}
           <li>
             <button
               type="button"
@@ -218,8 +238,8 @@ export function AccountHelpMenu({
         className={cn(MENU_ITEM, "w-full")}
         data-testid="captain-account-menu-help"
       >
-        <CircleHelp className="size-4 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 flex-1">{t("helpSupport")}</span>
+        <LifeBuoy className="size-4 shrink-0 text-muted-foreground" />
+        <span className="min-w-0 flex-1">{t("support")}</span>
         {showDot ? <UnreadDot label={t("whatsNewUnread")} /> : null}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent
@@ -251,21 +271,13 @@ export function AccountHelpMenu({
             {showDot ? <UnreadDot label={t("whatsNewUnread")} /> : null}
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem
-          className={MENU_ITEM}
-          data-testid="captain-account-menu-help-learn"
-          render={<Link href={WESTARA_HELP_LEARN_HREF} />}
-        >
-          <CircleHelp className="size-4 shrink-0 text-muted-foreground" />
-          {tItems("helpFaq")}
-        </DropdownMenuItem>
         {showContact ? (
           <DropdownMenuItem
             className={MENU_ITEM}
             data-testid="captain-account-menu-help-contact"
             render={<Link href="/settings/kontakt" />}
           >
-            <LifeBuoy className="size-4 shrink-0 text-muted-foreground" />
+            <Mail className="size-4 shrink-0 text-muted-foreground" />
             {tItems("helpContact")}
           </DropdownMenuItem>
         ) : null}
@@ -288,16 +300,7 @@ export function AccountHelpMenu({
               aria-hidden
             />
           </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem
-            className={MENU_ITEM}
-            data-testid="captain-account-menu-feedback"
-            onClick={onFeedback}
-          >
-            <MessageCircle className="size-4 shrink-0 text-muted-foreground" />
-            {t("sendFeedback")}
-          </DropdownMenuItem>
-        )}
+        ) : null}
         <DropdownMenuItem
           className={MENU_ITEM}
           data-testid="captain-account-menu-about"

@@ -95,6 +95,35 @@ export function summarizeBudgetActualsForPdf(
   };
 }
 
+/** One category can appear per direction and kind; this tells them apart. */
+export function actualsRowKey(
+  row: Pick<BudgetActualsPdfCategoryRow, "category" | "flow" | "entryKind">,
+): string {
+  return `${row.flow}|${row.entryKind}|${row.category.trim()}`;
+}
+
+/** The year view holds one entry per month: add them up to one line each. */
+function mergeMonths(
+  rows: BudgetActualsPdfCategoryRow[],
+): BudgetActualsPdfCategoryRow[] {
+  const cents = (value: number) => Math.round(value * 100) / 100;
+  const merged = new Map<string, BudgetActualsPdfCategoryRow>();
+  const totals = new Map<BudgetFlow, number>();
+  for (const row of rows) {
+    const key = actualsRowKey(row);
+    const sum = merged.get(key) ?? { ...row, planned: 0, actual: 0 };
+    sum.planned = cents(sum.planned + row.planned);
+    sum.actual = cents(sum.actual + row.actual);
+    sum.variance = cents(sum.actual - sum.planned);
+    merged.set(key, sum);
+    totals.set(row.flow, (totals.get(row.flow) ?? 0) + row.actual);
+  }
+  return [...merged.values()].map((row) => {
+    const total = totals.get(row.flow) ?? 0;
+    return { ...row, sharePct: total > 0 ? (row.actual / total) * 100 : 0 };
+  });
+}
+
 function paintSavingsCategoryLine(
   rows: BudgetActualsPdfCategoryRow[],
   parts: SavingsActualParts | null | undefined,
@@ -145,7 +174,10 @@ export function rankBudgetActualsCategoriesForPdf(
       sharePct: row.sharePct,
     });
   }
-  const painted = paintSavingsCategoryLine(ranked, savingsParts);
+  const painted = paintSavingsCategoryLine(
+    period.month == null ? mergeMonths(ranked) : ranked,
+    savingsParts,
+  );
   painted.sort(
     (a, b) =>
       Math.abs(b.actual) - Math.abs(a.actual) ||

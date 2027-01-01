@@ -110,13 +110,33 @@ export function buildBridgeChartsCopy(t: BridgeTranslator) {
           ),
           { pct },
         ),
+      change7dAria: (pct: string) =>
+        formatMessage(safeRaw(t, "charts.change7dAria", "7-day change {pct}"), {
+          pct,
+        }),
       change30dAria: (pct: string) =>
         formatMessage(
           safeRaw(t, "charts.change30dAria", "30-day change {pct}"),
           { pct },
         ),
-      /** Column header above the 30-day delta — short "30 T" / "30 d". */
+      change90dAria: (pct: string) =>
+        formatMessage(
+          safeRaw(t, "charts.change90dAria", "90-day change {pct}"),
+          { pct },
+        ),
+      /** Column headers above the allocation delta — short "7 T" / "30 T" / "90 T". */
+      change7dShort: safeT(t, "charts.change7dShort", "7 d"),
       change30dShort: safeT(t, "charts.change30dShort", "30 d"),
+      change90dShort: safeT(t, "charts.change90dShort", "90 d"),
+      changeWindowSwitchAria: (current: string) =>
+        formatMessage(
+          safeRaw(
+            t,
+            "charts.changeWindowSwitchAria",
+            "Return period {current}, click to switch between 7, 30, and 90 days",
+          ),
+          { current },
+        ),
       factBtcShareHigh: (name: string, pct: string, months: number) =>
         formatMessage(
           safeRaw(
@@ -651,6 +671,16 @@ export function buildBridgeChartsCopy(t: BridgeTranslator) {
         t,
         "charts.recentTradesEmpty",
         "No transactions yet",
+      ),
+      recentTradesFilterAria: safeT(
+        t,
+        "charts.recentTradesFilterAria",
+        "Filter recent activity: trades or all",
+      ),
+      recentTradesFilterTrades: safeT(
+        t,
+        "charts.recentTradesFilterTrades",
+        "Trades",
       ),
       recentActivitySourceActuals: safeT(
         t,

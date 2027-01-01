@@ -9,9 +9,8 @@ import { Geist_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
-import { ConsentAnalytics } from "@/components/captain/consent-analytics";
-import { CookieConsentBar } from "@/components/captain/cookie-consent-bar";
 import { CaptainInlineScript } from "@/components/captain/inline-script";
 import { PwaChunkRecovery } from "@/components/captain/pwa-chunk-recovery";
 import { SplashB } from "@/components/captain/splash-b";
@@ -21,13 +20,13 @@ import { UmamiTracker } from "@/components/captain/umami-tracker";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
+  AUTH_CANVAS_CSS,
+  AUTH_CANVAS_SCRIPT,
+} from "@/lib/auth/auth-canvas-shared";
+import {
   WESTARA_BRAND_ASSETS,
   westaraPwaIconSrc,
 } from "@/lib/captain/brand/captain-mark-tokens";
-import {
-  CAPTAIN_CONSENT_BOOTSTRAP_SCRIPT,
-  CAPTAIN_CONSENT_CLICK_SCRIPT,
-} from "@/lib/captain/cookie-consent-bootstrap-script";
 import { PWA_DEV_PURGE_SCRIPT } from "@/lib/captain/core/pwa-dev-shared";
 import { CAPTAIN_PWA_DISPLAY_BOOTSTRAP_SCRIPT } from "@/lib/captain/core/pwa-display-shared";
 import { CAPTAIN_PWA_BIP_BOOTSTRAP_SCRIPT } from "@/lib/captain/core/pwa-install-shared";
@@ -38,8 +37,9 @@ import { getShellHtmlSnapshot } from "@/lib/captain/theme/shell-html-props";
 import { CAPTAIN_SIDEBAR_BOOTSTRAP_SCRIPT } from "@/lib/captain/theme/sidebar-bootstrap-script";
 import { CAPTAIN_THEME_BOOTSTRAP_SCRIPT } from "@/lib/captain/theme/theme-bootstrap-script";
 import { buildCaptainViewportThemeColor } from "@/lib/captain/theme/theme-color-shared";
+import { getDeploymentMode } from "@/lib/deployment/mode";
 import { buildDeploymentRuntime } from "@/lib/deployment/runtime";
-import { fontSans } from "@/lib/fonts";
+import { fontSans, fontWordmark } from "@/lib/fonts";
 import { rootClientMessages } from "@/lib/i18n/client-messages-shared";
 import { CAPTAIN_LOCALE_BOOTSTRAP_SCRIPT } from "@/lib/i18n/locale-bootstrap-script";
 import { PRODUCT_PAGE_ROBOTS } from "@/lib/seo/product-robots-shared";
@@ -151,8 +151,39 @@ export async function generateViewport(): Promise<Viewport> {
     initialScale: 1,
     viewportFit: "cover",
     interactiveWidget: "resizes-content",
-    themeColor: buildCaptainViewportThemeColor(shell.themePreference),
+    themeColor: buildCaptainViewportThemeColor(
+      shell.themePreference,
+      shell.palette,
+    ),
   };
+}
+
+async function RootDeploymentShell({
+  locale,
+  clientMessages,
+  children,
+}: {
+  locale: string;
+  clientMessages: ReturnType<typeof rootClientMessages>;
+  children: React.ReactNode;
+}) {
+  const deploymentRuntime = await buildDeploymentRuntime({
+    locale: locale === "de" ? "de" : "en",
+  });
+
+  return (
+    <DeploymentProvider runtime={deploymentRuntime}>
+      <AuthSessionProvider>
+        <QueryProvider>
+          <NextIntlClientProvider locale={locale} messages={clientMessages}>
+            <TooltipProvider>{children}</TooltipProvider>
+            <PwaChunkRecovery />
+            <Toaster />
+          </NextIntlClientProvider>
+        </QueryProvider>
+      </AuthSessionProvider>
+    </DeploymentProvider>
+  );
 }
 
 export default async function RootLayout({
@@ -166,9 +197,7 @@ export default async function RootLayout({
     getShellHtmlSnapshot(),
     getMessages(),
   ]);
-  const deploymentRuntime = await buildDeploymentRuntime({
-    locale: locale === "de" ? "de" : "en",
-  });
+  const deploymentMode = getDeploymentMode();
   const clientMessages = rootClientMessages(messages);
   const umami = isUmamiTrackerEnabled({
     websiteId: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID,
@@ -189,6 +218,7 @@ export default async function RootLayout({
       className={cn(
         fontSans.variable,
         geistMono.variable,
+        fontWordmark.variable,
         "h-full antialiased",
         shell.themeClass,
       )}
@@ -198,7 +228,7 @@ export default async function RootLayout({
       {...(shell.sidebarCollapsed
         ? { "data-captain-sidebar-collapsed": shell.sidebarCollapsed }
         : {})}
-      {...(deploymentRuntime.mode === "sovereign"
+      {...(deploymentMode === "sovereign"
         ? { "data-captain-deployment": "sovereign" }
         : {})}
       style={{ colorScheme: shell.themeClass }}
@@ -216,13 +246,6 @@ export default async function RootLayout({
           id="captain-sidebar-bootstrap"
           html={CAPTAIN_SIDEBAR_BOOTSTRAP_SCRIPT}
         />
-        {/* Read-only: hides the SSR cookie banner for a stored choice (SaaS only). */}
-        {deploymentRuntime.mode !== "sovereign" ? (
-          <CaptainInlineScript
-            id="captain-consent-bootstrap"
-            html={CAPTAIN_CONSENT_BOOTSTRAP_SCRIPT}
-          />
-        ) : null}
         <CaptainInlineScript
           id="captain-pwa-display-bootstrap"
           html={CAPTAIN_PWA_DISPLAY_BOOTSTRAP_SCRIPT}
@@ -235,6 +258,9 @@ export default async function RootLayout({
           id="wst-splash-gate"
           html={buildSplashGateScript()}
         />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static inline CSS */}
+        <style dangerouslySetInnerHTML={{ __html: AUTH_CANVAS_CSS }} />
+        <CaptainInlineScript id="auth-canvas-gate" html={AUTH_CANVAS_SCRIPT} />
         {process.env.NODE_ENV !== "production" ? (
           <CaptainInlineScript
             id="captain-pwa-dev-purge"
@@ -243,13 +269,6 @@ export default async function RootLayout({
         ) : null}
       </head>
       <body className="min-h-full flex flex-col font-sans">
-        {/* Banner buttons work before hydration; writes only on a choice (SaaS only). */}
-        {deploymentRuntime.mode !== "sovereign" ? (
-          <CaptainInlineScript
-            id="captain-consent-click"
-            html={CAPTAIN_CONSENT_CLICK_SCRIPT}
-          />
-        ) : null}
         <SplashB />
         <ThemeProvider
           initialSnapshot={{
@@ -259,29 +278,21 @@ export default async function RootLayout({
         >
           <ThemeQueryHandoff />
           <CaptainThemeColorMeta />
-          <DeploymentProvider runtime={deploymentRuntime}>
-            <AuthSessionProvider>
-              <QueryProvider>
-                <NextIntlClientProvider
-                  locale={locale}
-                  messages={clientMessages}
-                >
-                  <TooltipProvider>{children}</TooltipProvider>
-                  <PwaChunkRecovery />
-                  <Toaster />
-                  {deploymentRuntime.mode !== "sovereign" ? (
-                    <CookieConsentBar />
-                  ) : null}
-                </NextIntlClientProvider>
-              </QueryProvider>
-            </AuthSessionProvider>
-          </DeploymentProvider>
+          {/* Stream runtime/DB lookups below SplashB so the crane paints in the first HTML chunk. */}
+          <Suspense fallback={null}>
+            <RootDeploymentShell
+              locale={locale}
+              clientMessages={clientMessages}
+            >
+              {children}
+            </RootDeploymentShell>
+          </Suspense>
         </ThemeProvider>
-        {/* Web Analytics + Speed Insights only after optional cookie consent (SaaS only). */}
-        {deploymentRuntime.mode !== "sovereign" ? <ConsentAnalytics /> : null}
         {/*
-          Cookieless Umami. The website id is NEXT_PUBLIC_UMAMI_WEBSITE_ID
-          (confirm it in the Umami UI). Preview and other hosts stay off.
+          Cookieless Umami is the only measurement here, so the app has no
+          cookie banner. A tool that stores something on the device needs one.
+          The website id is NEXT_PUBLIC_UMAMI_WEBSITE_ID (confirm it in the
+          Umami UI). Preview and other hosts stay off.
         */}
         {umami ? (
           <UmamiTracker

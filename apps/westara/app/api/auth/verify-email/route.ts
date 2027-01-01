@@ -1,20 +1,34 @@
+import type { z } from "zod";
+
 import { resolveRequestId } from "@/lib/api/request-id-shared";
 import { jsonError, jsonOk } from "@/lib/auth/api-response";
 import { verifyEmailToken } from "@/lib/auth/email-verification";
 import {
   AuthRateLimitError,
-  assertWithinAuthRateLimit,
-  recordAuthAttempt,
+  consumeAuthRateLimit,
   retryAfterMinutes,
 } from "@/lib/auth/throttle";
 import { getClientIp } from "@/lib/request-ip";
+import { verifyEmailSchema } from "@/lib/validations/onboarding";
 
 export async function POST(request: Request) {
   const requestId = resolveRequestId(request);
   const ip = getClientIp(request.headers) ?? "unknown";
 
+  let body: z.infer<typeof verifyEmailSchema>;
   try {
-    await assertWithinAuthRateLimit("verify_email", ip);
+    body = verifyEmailSchema.parse(await request.json());
+  } catch {
+    return jsonError("Invalid verification link", 400, { requestId });
+  }
+
+  try {
+    await consumeAuthRateLimit("verify_email", ip);
+    // The same budget as a password sign-in, so the link is no second way to
+    // try passwords. Counted before the try: many at once must not pass.
+    if (body.password) {
+      await consumeAuthRateLimit("login_account", body.email);
+    }
   } catch (error) {
     if (error instanceof AuthRateLimitError) {
       return jsonError(
@@ -26,30 +40,29 @@ export async function POST(request: Request) {
     throw error;
   }
 
-  let email: string | undefined;
-  let token: string | undefined;
-  try {
-    const body = (await request.json()) as { email?: string; token?: string };
-    email = body.email?.trim();
-    token = body.token?.trim();
-  } catch {
-    return jsonError("Invalid verification link", 400, { requestId });
+  const outcome = await verifyEmailToken(body.email, body.token, {
+    password: body.password,
+    withoutPassword: body.withoutPassword,
+  });
+
+  switch (outcome) {
+    case "confirmed":
+      return jsonOk({ ok: true, verified: true }, requestId);
+    case "password_required":
+      return jsonError("Enter the password of this account.", 400, {
+        requestId,
+        code: "PASSWORD_REQUIRED",
+      });
+    case "wrong_password":
+      return jsonError("That password is not right.", 400, {
+        requestId,
+        code: "WRONG_PASSWORD",
+      });
+    case "invalid":
+      return jsonError(
+        "Link expired or invalid. Request a new verification email.",
+        400,
+        { requestId },
+      );
   }
-
-  if (!email || !token) {
-    return jsonError("Invalid verification link", 400, { requestId });
-  }
-
-  await recordAuthAttempt("verify_email", ip);
-
-  const ok = await verifyEmailToken(email, token);
-  if (!ok) {
-    return jsonError(
-      "Link expired or invalid. Request a new verification email.",
-      400,
-      { requestId },
-    );
-  }
-
-  return jsonOk({ ok: true, verified: true }, requestId);
 }

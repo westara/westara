@@ -6,6 +6,7 @@ import { Check, Copy, Crown, Loader2, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { HouseholdIlliquidSettingsBody } from "@/components/captain/accounts/illiquid-plan-gate";
 import { BudgetDefaultCategoriesEditor } from "@/components/captain/budget-default-categories-editor";
 import { CaptainConfirmDialog } from "@/components/captain/captain-confirm-dialog";
 import { SettingsContentSkeleton } from "@/components/captain/captain-loading-skeletons";
@@ -15,7 +16,6 @@ import {
   ProfileSettingsGroup,
   ProfileSettingsRow,
 } from "@/components/captain/profile-section-card";
-import { ProfileToggleSwitch } from "@/components/captain/profile-toggle-switch";
 import { SettingsCrossNav } from "@/components/captain/settings/settings-cross-nav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,12 @@ import { Input } from "@/components/ui/input";
 import type { BridgeSetupProgressPayload } from "@/hooks/use-bridge-setup-progress";
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
 import { useDeployment } from "@/hooks/use-deployment";
+import { useHasFeature } from "@/hooks/use-entitlements";
 import { useHouseholdCopy } from "@/hooks/use-household-copy";
+import {
+  DISPLAY_NAME_MAX_LENGTH,
+  useSaveDisplayName,
+} from "@/hooks/use-save-display-name";
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
 import { invalidateCaptainBarStats } from "@/lib/captain/bridge/bar-stats-query-shared";
 import {
@@ -31,6 +36,7 @@ import {
   invalidateBridgeSetupProgress,
   withFamilyInviteSent,
 } from "@/lib/captain/bridge/setup-progress-query-shared";
+import { shouldHideInvestmentNav } from "@/lib/captain/core/captain-focus-shared";
 import { isUserSetHouseholdName } from "@/lib/captain/core/household-name-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import { isUnlimitedQuota } from "@/lib/entitlements/catalog-shared";
@@ -49,6 +55,7 @@ import {
   type InviteRole,
 } from "@/lib/household/roles-shared";
 import { withBusy, withBusyKey } from "@/lib/react/with-busy-shared";
+import { useCaptainFocus } from "@/providers/captain-focus-provider";
 import { useCaptainIlliquid } from "@/providers/captain-illiquid-provider";
 
 /** Role pills — light + dark pairs (pale *-200 text fails on light cards). */
@@ -76,6 +83,8 @@ export function HouseholdSettings() {
   const selfHosted = useDeployment().mode === "sovereign";
   const queryClient = useQueryClient();
   const { toastCaptainError } = useCaptainErrorToast();
+  const { focus } = useCaptainFocus();
+  const illiquidEntitled = useHasFeature("illiquid_assets");
   const { illiquidEnabled, setIlliquidEnabled } = useCaptainIlliquid();
   const [savingIlliquid, setSavingIlliquid] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -85,6 +94,9 @@ export function HouseholdSettings() {
   const [householdName, setHouseholdName] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
+  const [needsName, setNeedsName] = useState(false);
+  const [yourName, setYourName] = useState("");
+  const saveDisplayName = useSaveDisplayName();
   const [inviteRole, setInviteRole] = useState<InviteRole>("member");
   const [sendingInvite, setSendingInvite] = useState(false);
   const [createdInviteLink, setCreatedInviteLink] = useState<{
@@ -123,6 +135,7 @@ export function HouseholdSettings() {
 
     const overviewData = (await overviewRes.json()) as {
       overview: HouseholdOverview;
+      needsName?: boolean;
     };
     const membersData = (await membersRes.json()) as {
       members: HouseholdMemberRow[];
@@ -136,6 +149,7 @@ export function HouseholdSettings() {
     }
 
     setOverview(overviewData.overview);
+    setNeedsName(overviewData.needsName === true);
     setHouseholdName(overviewData.overview.name);
     setMembers(membersData.members);
     // Runs after every member change here: the person filters re-read too.
@@ -232,6 +246,11 @@ export function HouseholdSettings() {
             body: JSON.stringify({ name: nextName }),
           });
           if (named.overview) setOverview(named.overview);
+        }
+        // Before the invite, so the email says who it is from.
+        if (needsName && yourName.trim()) {
+          await saveDisplayName(yourName);
+          setNeedsName(false);
         }
         const submittedEmail = inviteEmail.trim();
         const data = await captainFetchJson<{
@@ -661,6 +680,24 @@ export function HouseholdSettings() {
                   />
                 </ProfileSettingsRow>
               ) : null}
+              {needsName ? (
+                <ProfileSettingsRow
+                  label={tHousehold("invites.yourName")}
+                  description={tHousehold("invites.yourNameHint")}
+                  htmlFor="invite-your-name"
+                  align="start"
+                >
+                  <Input
+                    id="invite-your-name"
+                    name="displayName"
+                    autoComplete="name"
+                    value={yourName}
+                    onChange={(e) => setYourName(e.target.value)}
+                    maxLength={DISPLAY_NAME_MAX_LENGTH}
+                    className="captain-input h-10 w-full sm:w-[16rem]"
+                  />
+                </ProfileSettingsRow>
+              ) : null}
               <ProfileSettingsRow
                 label={h.invites.emailLabel}
                 htmlFor="invite-email"
@@ -850,24 +887,24 @@ export function HouseholdSettings() {
         </ProfileSettingsGroup>
       ) : null}
 
-      {/* What you track: after the people, before the danger zone. */}
-      <ProfileSettingsGroup
-        id="household-illiquid"
-        title={h.illiquid.title}
-        hint={h.illiquid.hint}
-        hintAria={h.illiquid.hint}
-      >
-        <ProfileSettingsRow
-          label={h.illiquid.label}
-          htmlFor="household-illiquid-enabled"
-          description={h.illiquid.description}
+      {/*
+        What you track: after the people, before the danger zone. Household
+        focus hides Sachwerte, so its switch would change nothing on screen.
+      */}
+      {selfHosted || shouldHideInvestmentNav(focus) ? null : (
+        <ProfileSettingsGroup
+          id="household-illiquid"
+          title={h.illiquid.title}
+          hint={h.illiquid.hint}
+          hintAria={h.illiquid.hint}
         >
-          <ProfileToggleSwitch
-            id="household-illiquid-enabled"
-            checked={illiquidEnabled}
-            disabled={savingIlliquid || overview.actorRole === "viewer"}
-            ariaLabel={h.illiquid.toggleAria}
-            onCheckedChange={(enabled) => {
+          <HouseholdIlliquidSettingsBody
+            entitled={illiquidEntitled}
+            enabled={illiquidEnabled}
+            saving={savingIlliquid}
+            readOnly={overview.actorRole === "viewer"}
+            copy={h.illiquid}
+            onToggle={(enabled) => {
               void withBusy(setSavingIlliquid, async () => {
                 try {
                   await captainFetchJson("/api/settings/illiquid", {
@@ -883,19 +920,8 @@ export function HouseholdSettings() {
               });
             }}
           />
-        </ProfileSettingsRow>
-        {illiquidEnabled ? (
-          <ProfileSettingsRow label={h.illiquid.listLabel}>
-            <Link
-              href="/accounts?view=illiquid"
-              data-testid="household-illiquid-open"
-              className="profile-settings-link captain-touch captain-focus-ring captain-type-meta rounded-sm font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-foreground hover:underline"
-            >
-              {h.illiquid.open}
-            </Link>
-          </ProfileSettingsRow>
-        ) : null}
-      </ProfileSettingsGroup>
+        </ProfileSettingsGroup>
+      )}
 
       <BudgetDefaultCategoriesEditor />
 

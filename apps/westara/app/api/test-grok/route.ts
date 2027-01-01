@@ -5,10 +5,12 @@ import { jsonApiError, mapApiError } from "@/lib/api/map-api-error";
 import { resolveRequestId } from "@/lib/api/request-id-shared";
 import { unauthorizedJson } from "@/lib/auth/api-response";
 import { getApiUserId } from "@/lib/auth/session";
+import { sovereignAiDisabledJson } from "@/lib/captain/ai/sovereign-ai-guard";
 import {
   getXaiIntegrationStatus,
   testXaiConnection,
 } from "@/lib/captain/integrations/xai-integration";
+import { isSovereign } from "@/lib/deployment/mode";
 import { consumeUserRateLimit } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
@@ -20,6 +22,7 @@ export async function POST(request: Request) {
   const requestId = resolveRequestId(request);
   const userId = await getApiUserId();
   if (!userId) return unauthorizedJson(requestId);
+  if (isSovereign()) return sovereignAiDisabledJson(requestId);
 
   try {
     await consumeUserRateLimit(userId, "grok_test");

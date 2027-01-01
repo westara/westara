@@ -3,9 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw, Save } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useMemo, useState } from "react";
 import { BudgetCategoryTile } from "@/components/captain/budget/budget-category-tile";
 import { OpsBudgetSubcategoryPreview } from "@/components/ops/budget-subcategory-preview";
+import { OpsBudgetTaxonomyColorsPanel } from "@/components/ops/budget-taxonomy-colors-panel";
+import { OpsPageTabs } from "@/components/ops/ops-detail-sheet";
 import { OpsErrorCard } from "@/components/ops/ops-error-card";
 import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { OpsSelect } from "@/components/ops/ops-select";
@@ -56,6 +59,15 @@ import {
   type OpsTaxonomyLabelLocale,
   opsTaxonomyUiLabel,
 } from "@/lib/ops/ops-taxonomy-labels-shared";
+import {
+  type OpsTaxonomyTab,
+  parseOpsTaxonomyTab,
+} from "@/lib/ops/ops-taxonomy-tabs-shared";
+
+const TAXONOMY_TAB_OPTIONS: readonly { id: OpsTaxonomyTab; label: string }[] = [
+  { id: "categories", label: "Categories" },
+  { id: "colors", label: "Colors" },
+];
 
 type OpsBudgetTaxonomySettings = {
   overrides: BudgetPlatformCategoryOverride[];
@@ -237,7 +249,10 @@ function TaxonomyEditorCard({
                   >
                     <TableCell>
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <BudgetCategoryTile category={option.value} />
+                        <BudgetCategoryTile
+                          category={option.value}
+                          flow={flow}
+                        />
                         <div className="min-w-0">
                           <p className="font-medium">{option.value}</p>
                           <p className="captain-type-chrome text-[var(--ops-muted)]">
@@ -374,7 +389,22 @@ export function OpsBudgetTaxonomyPanel({
   initialOverrides = [],
   initialRollout = "off",
 }: OpsBudgetTaxonomyPanelProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeTab = parseOpsTaxonomyTab(searchParams.get("tab"));
   const queryClient = useQueryClient();
+
+  const setActiveTab = useCallback(
+    (next: OpsTaxonomyTab) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (next === "categories") params.delete("tab");
+      else params.set("tab", next);
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
   const normalizedInitial = useMemo(
     (): OpsBudgetTaxonomySettings => ({
       overrides: normalizeBudgetPlatformOverrides(initialOverrides),
@@ -488,76 +518,94 @@ export function OpsBudgetTaxonomyPanel({
                 </Button>
               ))}
             </fieldset>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={query.isFetching || saveMutation.isPending}
-              onClick={() => void query.refetch()}
-            >
-              <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
-              Refresh
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!dirty || saveMutation.isPending}
-              onClick={handleReset}
-            >
-              Discard
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              disabled={!dirty || saveMutation.isPending}
-              onClick={() => saveMutation.mutate(drafts)}
-            >
-              <Save className="mr-1.5 size-3.5" aria-hidden />
-              Save overrides
-            </Button>
+            {activeTab === "categories" ? (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={query.isFetching || saveMutation.isPending}
+                  onClick={() => void query.refetch()}
+                >
+                  <RefreshCw className="mr-1.5 size-3.5" aria-hidden />
+                  Refresh
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={!dirty || saveMutation.isPending}
+                  onClick={handleReset}
+                >
+                  Discard
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={!dirty || saveMutation.isPending}
+                  onClick={() => saveMutation.mutate(drafts)}
+                >
+                  <Save className="mr-1.5 size-3.5" aria-hidden />
+                  Save overrides
+                </Button>
+              </>
+            ) : null}
           </div>
         }
       />
-      {query.error ? (
-        <div className="mb-6">
-          <OpsErrorCard
-            title="Could not load taxonomy"
-            message={
-              query.error instanceof Error
-                ? query.error.message
-                : "Refresh failed — showing last known overrides."
-            }
-            onRetry={() => void query.refetch()}
-            retrying={query.isFetching}
-          />
-        </div>
-      ) : null}
-      <div className="space-y-6">
-        <TaxonomyEditorCard
-          flow="income"
-          options={BUDGET_INCOME_CATEGORY_OPTIONS}
-          drafts={drafts}
-          onChange={handleDraftChange}
-          labelLocale={labelLocale}
-        />
-        <TaxonomyEditorCard
-          flow="expense"
-          options={BUDGET_EXPENSE_CATEGORY_OPTIONS}
-          drafts={drafts}
-          onChange={handleDraftChange}
-          labelLocale={labelLocale}
-        />
-        <OpsBudgetSubcategoryPreview
-          labelLocale={labelLocale}
-          rollout={rollout}
-          dirty={rolloutDirty}
-          saving={saveRolloutMutation.isPending}
-          onRolloutChange={handleRolloutChange}
-          onSave={() => saveRolloutMutation.mutate(rollout)}
-          onDiscard={() => setLocalRollout(null)}
+      <div className="mb-5">
+        <OpsPageTabs
+          aria-label="Taxonomy workspace"
+          tabs={TAXONOMY_TAB_OPTIONS}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
         />
       </div>
+      {activeTab === "colors" ? (
+        <OpsBudgetTaxonomyColorsPanel labelLocale={labelLocale} />
+      ) : (
+        <>
+          {query.error ? (
+            <div className="mb-6">
+              <OpsErrorCard
+                title="Could not load taxonomy"
+                message={
+                  query.error instanceof Error
+                    ? query.error.message
+                    : "Refresh failed — showing last known overrides."
+                }
+                onRetry={() => void query.refetch()}
+                retrying={query.isFetching}
+              />
+            </div>
+          ) : null}
+          <div className="space-y-6">
+            <TaxonomyEditorCard
+              flow="income"
+              options={BUDGET_INCOME_CATEGORY_OPTIONS}
+              drafts={drafts}
+              onChange={handleDraftChange}
+              labelLocale={labelLocale}
+            />
+            <TaxonomyEditorCard
+              flow="expense"
+              options={BUDGET_EXPENSE_CATEGORY_OPTIONS}
+              drafts={drafts}
+              onChange={handleDraftChange}
+              labelLocale={labelLocale}
+            />
+            <OpsBudgetSubcategoryPreview
+              labelLocale={labelLocale}
+              rollout={rollout}
+              dirty={rolloutDirty}
+              saving={saveRolloutMutation.isPending}
+              onRolloutChange={handleRolloutChange}
+              onSave={() => saveRolloutMutation.mutate(rollout)}
+              onDiscard={() => setLocalRollout(null)}
+            />
+          </div>
+        </>
+      )}
     </>
   );
 }

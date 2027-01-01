@@ -31,6 +31,7 @@ type AccountFormBookFieldsProps = {
   isIlliquid: boolean;
   flaggedTin: boolean;
   showTypeList: boolean;
+  showOwner?: boolean;
   /** Set when the ending-value mark cannot change. */
   statementBookLock?: "activity" | "keep" | "connected" | null;
   onChange: (patch: Partial<AccountFormValues>) => void;
@@ -49,6 +50,7 @@ export function AccountFormBookFields({
   isIlliquid,
   flaggedTin,
   showTypeList,
+  showOwner = true,
   statementBookLock = null,
   onChange,
 }: AccountFormBookFieldsProps) {
@@ -122,18 +124,20 @@ export function AccountFormBookFields({
         </div>
       )}
 
-      <div className={FIELD}>
-        <Label htmlFor={`${formId}-owner`}>{copy.form.fields.owner}</Label>
-        <Input
-          id={`${formId}-owner`}
-          value={values.ownerLabel}
-          onChange={(event) => onChange({ ownerLabel: event.target.value })}
-          placeholder={copy.form.fields.ownerPlaceholder}
-          maxLength={64}
-          disabled={saving}
-          className={FORM_CONTROL}
-        />
-      </div>
+      {showOwner ? (
+        <div className={FIELD}>
+          <Label htmlFor={`${formId}-owner`}>{copy.form.fields.owner}</Label>
+          <Input
+            id={`${formId}-owner`}
+            value={values.ownerLabel}
+            onChange={(event) => onChange({ ownerLabel: event.target.value })}
+            placeholder={copy.form.fields.ownerPlaceholder}
+            maxLength={64}
+            disabled={saving}
+            className={FORM_CONTROL}
+          />
+        </div>
+      ) : null}
 
       {values.accountType === "bank_portfolio" ? (
         <label

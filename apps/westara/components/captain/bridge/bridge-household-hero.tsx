@@ -3,7 +3,13 @@
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useId } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useId,
+  useSyncExternalStore,
+} from "react";
 
 import { BridgePrivacyDots } from "@/components/captain/bridge/bridge-privacy-figure";
 import { CaptainHelpInfotip } from "@/components/captain/captain-help-infotip";
@@ -15,6 +21,13 @@ import {
   bridgeHouseholdHeroModel,
   bridgeHouseholdNetTone,
 } from "@/lib/captain/bridge/bridge-household-hero-shared";
+import {
+  readBridgeHouseholdCategoryHighlight,
+  resolveHouseholdTachoCategoryTint,
+  subscribeBridgeHouseholdCategoryHighlight,
+  summarizeHouseholdTachoSegment,
+  writeBridgeHouseholdCategoryHighlight,
+} from "@/lib/captain/bridge/bridge-household-highlight-shared";
 import type { BridgePlanGauge as BridgePlanGaugeData } from "@/lib/captain/bridge/bridge-plan-gauge-shared";
 import { formatPercentPoints } from "@/lib/captain/core/formatters";
 import { formatMessage } from "@/lib/i18n/message-format";
@@ -95,7 +108,7 @@ export function BridgeHouseholdHero({
    * hidden here with nothing to tap to show them again.
    */
   onAmountsHiddenChange?: (hidden: boolean) => void;
-  /** „Was steckt dahinter?“ beside the label. */
+  /** „Was steckt dahinter?“ inside the ⓘ: one help spot, not two icons. */
   explain?: ReactNode;
   /** The week's hint lines under the answer. */
   footer?: ReactNode;
@@ -105,15 +118,16 @@ export function BridgeHouseholdHero({
   const tCommon = useTranslations("common");
   const about = (label: string) =>
     formatMessage(tCommon.raw("aboutLabel") as string, { label });
-  const help = (label: string, text: string) => (
+  const help = (label: string, text: string, footer: ReactNode = null) => (
     <CaptainHelpInfotip
       ariaLabel={about(label)}
       help={text}
       side="bottom"
       align="start"
       triggerClassName="bridge-hh-help captain-touch"
-      iconClassName="size-3.5"
+      iconClassName="size-4"
       contentClassName="max-w-[17rem]"
+      footer={footer}
     />
   );
   const netTone = bridgeHouseholdNetTone({ net, monthClosed, amountsHidden });
@@ -151,6 +165,48 @@ export function BridgeHouseholdHero({
       : null;
   const keyParts =
     arcs?.parts.filter((part) => part.key !== "__spend").slice(0, 5) ?? [];
+  const hoveredCategoryKey = useSyncExternalStore(
+    subscribeBridgeHouseholdCategoryHighlight,
+    readBridgeHouseholdCategoryHighlight,
+    () => null,
+  );
+  useEffect(() => {
+    if (amountsHidden) {
+      writeBridgeHouseholdCategoryHighlight(null);
+    }
+  }, [amountsHidden]);
+  const clearIfActive = (key: string) => {
+    if (
+      readBridgeHouseholdCategoryHighlight()?.toLowerCase() ===
+      key.toLowerCase()
+    ) {
+      writeBridgeHouseholdCategoryHighlight(null);
+    }
+  };
+  const activePart =
+    !amountsHidden && hoveredCategoryKey && arcs
+      ? (arcs.parts.find(
+          (part) =>
+            part.key !== "__spend" &&
+            part.key.trim().toLowerCase() ===
+              hoveredCategoryKey.trim().toLowerCase(),
+        ) ?? null)
+      : null;
+  const totalArcLength =
+    arcs?.parts.reduce((sum, part) => sum + part.length, 0) ?? 0;
+  const activeReadout =
+    activePart != null
+      ? summarizeHouseholdTachoSegment({
+          partLength: activePart.length,
+          totalLength: totalArcLength,
+          spend,
+          exactAmount: activePart.amount,
+        })
+      : null;
+  const activeHoverTint =
+    activePart != null
+      ? resolveHouseholdTachoCategoryTint(activePart.key)
+      : null;
   const planPctText =
     plan != null ? formatPercentPoints(plan.share * 100, formatLocale, 0) : "";
   const tickInner = plan != null ? arcPoint(plan.planMark, 72) : null;
@@ -173,41 +229,41 @@ export function BridgeHouseholdHero({
           {asOfLabel ? (
             <span className="bridge-hh-hero__asof">· {asOfLabel}</span>
           ) : null}
-          {onAmountsHiddenChange ? (
-            <button
-              type="button"
-              className="bridge-wealth-hero__eye bridge-hh-hero__eye captain-focus-ring"
-              aria-pressed={amountsHidden}
-              aria-label={
-                amountsHidden
-                  ? bridgeCopy.kpi.showAmount
-                  : bridgeCopy.kpi.hideAmount
-              }
-              onClick={() => onAmountsHiddenChange(!amountsHidden)}
-            >
-              {amountsHidden ? (
-                <EyeOff className="size-4" aria-hidden />
-              ) : (
-                <Eye className="size-4" aria-hidden />
-              )}
-            </button>
-          ) : null}
-          {help(charts.cashflowNet, charts.heroNetHelp)}
-          {explain}
+          <span className="bridge-hh-hero__tools">
+            {onAmountsHiddenChange ? (
+              <button
+                type="button"
+                className="bridge-wealth-hero__eye bridge-hh-hero__eye captain-focus-ring"
+                aria-pressed={amountsHidden}
+                aria-label={
+                  amountsHidden
+                    ? bridgeCopy.kpi.showAmount
+                    : bridgeCopy.kpi.hideAmount
+                }
+                onClick={() => onAmountsHiddenChange(!amountsHidden)}
+              >
+                {amountsHidden ? (
+                  <EyeOff className="size-4" aria-hidden />
+                ) : (
+                  <Eye className="size-4" aria-hidden />
+                )}
+              </button>
+            ) : null}
+            {help(charts.cashflowNet, charts.heroNetHelp, explain)}
+          </span>
         </p>
         <p className="bridge-hh-hero__net" data-tone={netTone}>
           <Link
             href={netHref}
             className="bridge-hh-hero__net-link captain-focus-ring"
           >
-            {figure(netText)}
+            {amountsHidden ? (
+              <BridgePrivacyDots text={netText} />
+            ) : (
+              <FormattedAmount text={netText} surface="hero" zero="figure" />
+            )}
           </Link>
         </p>
-        {amountsHidden ? null : (
-          <p className="bridge-hh-hero__sentence">
-            {charts.heroFlow(incomeText, spendText)}
-          </p>
-        )}
         <div className="bridge-hh-hero__flow">
           {(
             [
@@ -253,6 +309,10 @@ export function BridgeHouseholdHero({
           <div
             className="bridge-hh-hero__plan"
             data-bridge-plan-state={plan.over > 0 ? "over" : "within"}
+            data-tacho-hover={activePart ? "1" : undefined}
+            onPointerLeave={() => {
+              writeBridgeHouseholdCategoryHighlight(null);
+            }}
           >
             <div className="bridge-hh-hero__gauge">
               <svg viewBox="0 0 220 118" aria-hidden="true" focusable="false">
@@ -276,24 +336,53 @@ export function BridgeHouseholdHero({
                 <path className="bridge-hh-hero__track" d={ARC} />
                 {amountsHidden || arcs == null ? null : (
                   <>
-                    {arcs.parts.map((part, index) => (
-                      <path
-                        key={part.key}
-                        className="bridge-hh-hero__seg"
-                        data-tone={part.tone}
-                        d={ARC}
-                        pathLength={1}
-                        strokeDasharray={dash(
-                          index < arcs.parts.length - 1
-                            ? part.length - GAP
-                            : part.length,
-                        )}
-                        strokeDashoffset={-part.start}
-                      />
-                    ))}
+                    {arcs.parts.map((part, index) => {
+                      const isActive = activePart?.key === part.key;
+                      const isDimmed = activePart != null && !isActive;
+                      const interactive = part.key !== "__spend";
+                      return (
+                        <path
+                          key={part.key}
+                          className="bridge-hh-hero__seg"
+                          data-tone={part.tone}
+                          data-active={isActive ? "1" : undefined}
+                          data-dimmed={isDimmed ? "1" : undefined}
+                          style={
+                            isActive
+                              ? ({
+                                  "--hh-seg-hover-color":
+                                    resolveHouseholdTachoCategoryTint(part.key),
+                                } as CSSProperties)
+                              : undefined
+                          }
+                          d={ARC}
+                          pathLength={1}
+                          strokeDasharray={dash(
+                            index < arcs.parts.length - 1
+                              ? part.length - GAP
+                              : part.length,
+                          )}
+                          strokeDashoffset={-part.start}
+                          onPointerEnter={
+                            interactive
+                              ? () =>
+                                  writeBridgeHouseholdCategoryHighlight(
+                                    part.key,
+                                  )
+                              : undefined
+                          }
+                          onPointerLeave={
+                            interactive
+                              ? () => clearIfActive(part.key)
+                              : undefined
+                          }
+                        />
+                      );
+                    })}
                     {arcs.room ? (
                       <path
                         className="bridge-hh-hero__room"
+                        data-dimmed={activePart != null ? "1" : undefined}
                         d={ARC}
                         pathLength={1}
                         strokeDasharray={dash(arcs.room.length - GAP)}
@@ -303,6 +392,7 @@ export function BridgeHouseholdHero({
                     {arcs.over ? (
                       <path
                         className="bridge-hh-hero__over"
+                        data-dimmed={activePart != null ? "1" : undefined}
                         d={ARC}
                         pathLength={1}
                         stroke={`url(#${hatchId})`}
@@ -322,13 +412,38 @@ export function BridgeHouseholdHero({
                   />
                 ) : null}
               </svg>
-              <span className="bridge-hh-hero__pct">
-                {amountsHidden ? (
-                  <BridgePrivacyDots text={planPctText} dots="•••" />
-                ) : (
-                  <FormattedAmount text={planPctText} />
-                )}
-              </span>
+              {activePart && activeReadout && !amountsHidden ? (
+                <span className="bridge-hh-hero__pct bridge-hh-hero__pct--active">
+                  <span className="bridge-hh-hero__pct-name">
+                    {partLabel(activePart.key)}
+                  </span>
+                  <span className="bridge-hh-hero__pct-val">
+                    <FormattedAmount text={money(activeReadout.amount)} />
+                  </span>
+                  <span
+                    className="bridge-hh-hero__pct-share"
+                    style={
+                      activeHoverTint
+                        ? ({ color: activeHoverTint } as CSSProperties)
+                        : undefined
+                    }
+                  >
+                    {formatPercentPoints(
+                      activeReadout.sharePct,
+                      formatLocale,
+                      0,
+                    )}
+                  </span>
+                </span>
+              ) : (
+                <span className="bridge-hh-hero__pct">
+                  {amountsHidden ? (
+                    <BridgePrivacyDots text={planPctText} dots="•••" />
+                  ) : (
+                    <FormattedAmount text={planPctText} />
+                  )}
+                </span>
+              )}
             </div>
             <div className="bridge-hh-hero__plan-text">
               <p className="bridge-hh-hero__label">
@@ -358,18 +473,64 @@ export function BridgeHouseholdHero({
                   {charts.cashflowPlanRoom(money(plan.room))}
                 </span>
               ) : null}
-              {/* Names the shades; Kategorien has the amounts. */}
+              {/* Names the shades; hover lights the category in its real tint. */}
               {amountsHidden || keyParts.length < 2 ? null : (
-                <ul className="bridge-hh-hero__key" aria-hidden="true">
-                  {keyParts.map((part) => (
-                    <li key={part.key}>
-                      <span
-                        className="bridge-plan-gauge__swatch"
-                        data-tone={part.tone}
-                      />
-                      {partLabel(part.key)}
-                    </li>
-                  ))}
+                <ul className="bridge-hh-hero__key">
+                  {keyParts.map((part) => {
+                    const isActive = activePart?.key === part.key;
+                    const isDimmed = activePart != null && !isActive;
+                    const hoverTint = resolveHouseholdTachoCategoryTint(
+                      part.key,
+                    );
+                    const partSummary = summarizeHouseholdTachoSegment({
+                      partLength: part.length,
+                      totalLength: totalArcLength,
+                      spend,
+                      exactAmount: part.amount,
+                    });
+                    const label = partLabel(part.key);
+                    const spoken = `${label}: ${money(partSummary.amount)}, ${formatPercentPoints(partSummary.sharePct, formatLocale, 0)}`;
+                    return (
+                      <li
+                        key={part.key}
+                        data-active={isActive ? "1" : undefined}
+                        data-dimmed={isDimmed ? "1" : undefined}
+                      >
+                        <button
+                          type="button"
+                          className="bridge-hh-hero__key-btn captain-focus-ring"
+                          aria-label={spoken}
+                          aria-pressed={isActive}
+                          onClick={() =>
+                            writeBridgeHouseholdCategoryHighlight(
+                              isActive ? null : part.key,
+                            )
+                          }
+                          onPointerEnter={() =>
+                            writeBridgeHouseholdCategoryHighlight(part.key)
+                          }
+                          onPointerLeave={() => clearIfActive(part.key)}
+                          onFocus={() =>
+                            writeBridgeHouseholdCategoryHighlight(part.key)
+                          }
+                          onBlur={() => clearIfActive(part.key)}
+                        >
+                          <span
+                            className="bridge-plan-gauge__swatch"
+                            data-tone={part.tone}
+                            style={
+                              isActive
+                                ? ({
+                                    backgroundColor: hoverTint,
+                                  } as CSSProperties)
+                                : undefined
+                            }
+                          />
+                          <span>{label}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>

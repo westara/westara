@@ -1,5 +1,5 @@
 /**
- * JSX tile for brand-lab previews.
+ * JSX tile for brand previews.
  * Production uses the shipped Westara crane PNG tiles; lab variants use SVG.
  */
 

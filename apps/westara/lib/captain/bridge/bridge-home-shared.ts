@@ -40,11 +40,18 @@ export function parseBridgeHomeChoice(
   return parseBridgeDashboard(value) ?? "last";
 }
 
-/** Both dashboards exist except in portfolio focus (no Haushalt there). */
+/** A single focus has its own dashboard only; „Alles“ has both. */
 export function bridgeDashboardsForFocus(
   focus: CaptainFocus,
 ): readonly BridgeDashboard[] {
-  return focus === "portfolio" ? ["wealth"] : ["wealth", "household"];
+  if (focus === "portfolio") return ["wealth"];
+  if (focus === "household") return ["household"];
+  return ["wealth", "household"];
+}
+
+/** Two dashboards: the phone switch and the Startseite setting make sense. */
+export function hasBothBridgeDashboards(focus: CaptainFocus): boolean {
+  return bridgeDashboardsForFocus(focus).length > 1;
 }
 
 /**
@@ -57,8 +64,8 @@ export function resolveBridgeHome(input: {
   pinned?: string | null;
   last?: string | null;
 }): BridgeDashboard {
-  if (input.focus === "portfolio") return "wealth";
-  if (input.focus === "household") return "household";
+  const [only, other] = bridgeDashboardsForFocus(input.focus);
+  if (only && !other) return only;
   const pinned = parseBridgeDashboard(input.pinned);
   if (pinned) return pinned;
   return parseBridgeDashboard(input.last) ?? "wealth";
@@ -141,10 +148,7 @@ export function bridgeHomeLinkHref(input: {
   person?: string | null;
 }): string {
   const query = input.person ? { person: input.person } : {};
-  /** As in `resolveBridgeHome`: only these focuses decide on their own. */
-  const focusDecides =
-    input.focus === "portfolio" || input.focus === "household";
-  if (input.cookie == null && !focusDecides) {
+  if (input.cookie == null && hasBothBridgeDashboards(input.focus)) {
     return input.person
       ? `/bridge?${new URLSearchParams({ person: input.person }).toString()}`
       : "/bridge";
@@ -162,8 +166,8 @@ function isUnderPath(pathname: string, path: string): boolean {
 
 /**
  * The dashboard whose skeleton Übersicht's loading state draws: the one in
- * the address, else the one `/bridge` is about to open. Haushalt in
- * portfolio focus leaves for Vermögen, so it draws Vermögen.
+ * the address, else the one `/bridge` is about to open. A dashboard the
+ * focus hides leaves for the other one, so that one is drawn.
  */
 export function bridgeLoadingDashboard(input: {
   pathname: string | null;
@@ -171,11 +175,14 @@ export function bridgeLoadingDashboard(input: {
   cookie: string | null;
 }): BridgeDashboard {
   const pathname = input.pathname ?? "";
-  if (isUnderPath(pathname, BRIDGE_WEALTH_DASHBOARD_PATH)) return "wealth";
-  if (isUnderPath(pathname, BRIDGE_HOUSEHOLD_DASHBOARD_PATH)) {
-    return bridgeDashboardsForFocus(input.focus).includes("household")
-      ? "household"
-      : "wealth";
+  const shown = bridgeDashboardsForFocus(input.focus);
+  for (const dashboard of ["wealth", "household"] as const) {
+    if (
+      isUnderPath(pathname, bridgeDashboardPath(dashboard)) &&
+      shown.includes(dashboard)
+    ) {
+      return dashboard;
+    }
   }
   return resolveBridgeHome({
     focus: input.focus,

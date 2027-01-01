@@ -8,6 +8,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/captain/ai/skip-automatic-grok", () => ({
+  skipAutomaticGrok: vi.fn(async () => false),
+}));
 vi.mock("@/lib/captain/ai/household-ai-auto", () => ({
   skipHouseholdAutomaticAi: vi.fn(async () => false),
 }));
@@ -55,7 +58,10 @@ vi.mock("@/lib/captain/pricing/yahoo-search-client", () => ({
 vi.mock("@/lib/captain/profile/user-settings", () => ({
   getXaiIntegrationSettings: vi.fn(async () => ({})),
 }));
-vi.mock("@/lib/deployment/mode", () => ({ isSaaS: () => false }));
+vi.mock("@/lib/deployment/mode", () => ({
+  isSaaS: () => false,
+  isSovereign: () => false,
+}));
 vi.mock("@/lib/entitlements/resolve", () => ({
   getEntitlementsForUser: vi.fn(async () => null),
 }));

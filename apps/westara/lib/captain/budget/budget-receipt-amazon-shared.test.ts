@@ -132,7 +132,7 @@ describe("amazonReceiptCategoryFromDepartment", () => {
       "Home & Repairs",
     );
     expect(amazonReceiptCategoryFromDepartment("Health and Beauty")).toBe(
-      "Health & Medical",
+      "Personal Care",
     );
     expect(amazonReceiptCategoryFromDepartment("Sports")).toBe(
       "Entertainment & Sport",

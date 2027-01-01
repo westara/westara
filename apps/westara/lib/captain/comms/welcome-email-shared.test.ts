@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { FUNNEL_TRIAL_DAYS } from "@/lib/analytics/funnel-shared";
+import { APP_REQUEST_LOCALES } from "@/lib/i18n/app-request-locale-shared";
 
 import {
   buildWelcomeE0Email,
@@ -94,6 +95,27 @@ describe("E0 welcome mail", () => {
     expect(mail.text).toContain("3. Alles auf einen Blick.");
     expect(mail.text).toContain(`Erstes Konto anlegen: ${ORIGIN}/accounts`);
     expect(mail.text.trim().endsWith("Legal footer")).toBe(true);
+  });
+
+  it("closes with the reason line and no storage or encryption claim", () => {
+    for (const locale of APP_REQUEST_LOCALES) {
+      const mail = buildWelcomeE0Email({
+        appOrigin: ORIGIN,
+        locale,
+        trial: true,
+      });
+      const { reason } = welcomeE0Copy(locale);
+      expect(mail.text.endsWith(`\n\n${reason}`)).toBe(true);
+      expect(mail.html).not.toContain(`${reason}<br`);
+      for (const body of [mail.html, mail.text]) {
+        expect(body).not.toMatch(
+          /frankfurt|francfort|fráncfort|francoforte|φρανκφούρτη|франкфурт/i,
+        );
+        expect(body).not.toMatch(
+          /encrypt|verschlüsselt|chiffré|cifrado|crittograf|versleuteld|encriptado|zaszyfrowan|krypteret|κρυπτογραφ|зашифрован/i,
+        );
+      }
+    }
   });
 
   it("sets html lang from the locale", () => {

@@ -411,6 +411,14 @@ export async function signInCaptainViaUiForE2e(
   await page.goto("/login", { waitUntil: "domcontentloaded" });
   const signInEmail = page.locator("#signin-email");
   const signInPassword = page.locator("#signin-password");
+  await page
+    .locator('#signin-email, [data-testid="login-use-password"]')
+    .first()
+    .waitFor({ state: "visible", timeout: 10_000 });
+  if (!(await signInEmail.isVisible())) {
+    await page.getByTestId("login-use-password").click();
+  }
+  await signInEmail.waitFor({ state: "visible", timeout: 10_000 });
   await signInEmail.click();
   await signInEmail.fill(email);
   await expect(signInEmail).toHaveValue(email, { timeout: 5_000 });

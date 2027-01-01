@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildBridgeAllocationFact } from "@/lib/captain/bridge/bridge-allocation-insight-shared";
 import {
+  allocationChangeForWindow,
   allocationChangeIsNotable,
   allocationClassLabel,
   allocationHasChangeColumn,
@@ -243,7 +244,7 @@ describe("Vermögen Allokation, lean (mockup F)", () => {
     change30dPct: 1,
   });
 
-  it("keeps five positions and folds the rest into „Sonstige“", () => {
+  it("keeps eight positions and folds the rest into „Sonstige“", () => {
     const rows = [
       row("btc", 300, "btc"),
       row("amzn", 200),
@@ -252,7 +253,9 @@ describe("Vermögen Allokation, lean (mockup F)", () => {
       row("cash", 60, "cash"),
       row("sofi", 50),
       row("goog", 40),
-      row("other", 140, "other", 7),
+      row("nvda", 30),
+      row("sap", 20),
+      row("other", 90, "other", 7),
     ];
     const lean = leanAllocationHoldings(rows);
     expect(lean.map((r) => r.key)).toEqual([
@@ -261,25 +264,58 @@ describe("Vermögen Allokation, lean (mockup F)", () => {
       "toi",
       "bkng",
       "cash",
+      "sofi",
+      "goog",
+      "nvda",
       "other",
     ]);
     const rest = lean.at(-1);
-    expect(rest).toMatchObject({ kind: "other", otherCount: 9, value: 230 });
-    expect(rest?.pct).toBeCloseTo(23, 9);
+    expect(rest).toMatchObject({ kind: "other", otherCount: 8, value: 110 });
+    expect(rest?.pct).toBeCloseTo(11, 9);
+    expect(rest?.change7dPct).toBeNull();
     expect(rest?.change30dPct).toBeNull();
+    expect(rest?.change90dPct).toBeNull();
   });
 
-  it("leaves five or fewer positions alone", () => {
+  it("leaves eight or fewer positions alone", () => {
     const rows = [row("a", 3), row("b", 2), row("other", 1, "other", 2)];
     expect(leanAllocationHoldings(rows)).toEqual(rows);
   });
 
-  it("marks a 30-day move from ±10 % as notable", () => {
+  it("keeps nine positions uncollapsed instead of creating Sonstige (1) and defaults folded href to /fleet", () => {
+    const nine = Array.from({ length: 9 }, (_, i) => row(`p${i}`, 10 - i));
+    expect(leanAllocationHoldings(nine)).toEqual(nine);
+
+    const ten = Array.from({ length: 10 }, (_, i) => row(`p${i}`, 20 - i));
+    const folded = leanAllocationHoldings(ten);
+    expect(folded).toHaveLength(9);
+    expect(folded.at(-1)).toMatchObject({
+      kind: "other",
+      otherCount: 2,
+      href: "/fleet",
+    });
+  });
+
+  it("marks notable moves at ±5 % for 7d/30d and ±10 % for 90d", () => {
     expect(allocationChangeIsNotable(-21.6)).toBe(true);
-    expect(allocationChangeIsNotable(10)).toBe(true);
-    expect(allocationChangeIsNotable(9.9)).toBe(false);
+    expect(allocationChangeIsNotable(5)).toBe(true);
+    expect(allocationChangeIsNotable(4.9)).toBe(false);
+    expect(allocationChangeIsNotable(5, "7d")).toBe(true);
+    expect(allocationChangeIsNotable(9.9, "90d")).toBe(false);
+    expect(allocationChangeIsNotable(10, "90d")).toBe(true);
     expect(allocationChangeIsNotable(null)).toBe(false);
     expect(allocationChangeIsNotable(Number.NaN)).toBe(false);
+  });
+
+  it("reads the active period change for 7d, 30d, and 90d", () => {
+    const sample = { change7dPct: 1.5, change30dPct: -6.2, change90dPct: 14.1 };
+    expect(allocationChangeForWindow(sample, "7d")).toBe(1.5);
+    expect(allocationChangeForWindow(sample, "30d")).toBe(-6.2);
+    expect(allocationChangeForWindow(sample, "90d")).toBe(14.1);
+    expect(allocationHasChangeColumn([sample], "7d")).toBe(true);
+    expect(allocationHasChangeColumn([{ change7dPct: null }], "7d")).toBe(
+      false,
+    );
   });
 });
 

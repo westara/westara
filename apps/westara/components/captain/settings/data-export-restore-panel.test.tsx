@@ -237,7 +237,7 @@ describe("DataExportRestorePanel", () => {
     expect(summary?.textContent).toContain("westara-export.zip");
     // Localized, ordered parts; skipped and updated sections are not counted.
     expect(summary?.textContent).toContain(
-      "sections.accounts|3 · sections.budgetTransactions|1.204 · sections.other|3",
+      "sections.accounts|3 · sections.budgetTransactions|1,204 · sections.other|3",
     );
     expect(summary?.textContent).toContain("householdHasData");
     expect(summary?.textContent).toContain("updatedNote");

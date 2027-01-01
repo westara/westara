@@ -1,6 +1,11 @@
 {
   "cash": {
     "card": {
+      "addExpense": "Barausgabe eintragen",
+      "recentAria": "Letzte Barausgaben",
+      "menuAria": "Optionen für das Portemonnaie",
+      "hide": "Vorerst ausblenden",
+      "hiddenToast": "Portemonnaie ausgeblendet. Unter Portemonnaie kannst du es wieder einschalten.",
       "title": "Geld",
       "openOther": "{count} Abhebungen offen · {amount}",
       "split": "Aufteilen",
@@ -73,6 +78,10 @@
     },
     "categoryName": "Bargeld ausgegeben",
     "settings": {
+      "home": {
+        "title": "In der Übersicht zeigen",
+        "body": "Die Portemonnaie-Karte in deiner Übersicht, auf diesem Gerät. Deine Buchungen bleiben, wie sie sind."
+      },
       "autoCategory": {
         "label": "Abhebungen automatisch als „{category}“ buchen",
         "helper": "Gilt nur für offene, noch nicht aufgeteilte Abhebungen. Der Betrag wird vom Portemonnaie abgezogen und zählt nicht doppelt.",
@@ -273,6 +282,21 @@
     },
     "partner": {
       "ownOnly": "Hier landen nur Abhebungen von deinen eigenen Konten."
+    },
+    "opening": {
+      "add": "Anfangsbestand eintragen",
+      "hint": "So viel war am Ende dieses Tages drin. Ausgaben ab dem Tag danach werden abgezogen.",
+      "standAfter": "Stand danach: {amount}",
+      "future": "Wähle heute oder einen früheren Tag.",
+      "deleted": "Eintrag gelöscht."
+    },
+    "created": {
+      "hintEmpty": "Trag ein, wie viel Bargeld gerade drin ist. Dann stimmt der Stand.",
+      "hintReady": "Dein Portemonnaie ist bereit. Es zählt ab jetzt im Vermögen mit.",
+      "name": "Name",
+      "stand": "Stand",
+      "firstExpense": "Erste Ausgabe eintragen",
+      "open": "Portemonnaie öffnen"
     }
   }
 }

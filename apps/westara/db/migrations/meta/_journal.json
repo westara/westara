@@ -1478,6 +1478,27 @@
       "when": 1797638400000,
       "tag": "0210_account_original_principal",
       "breakpoints": true
+    },
+    {
+      "idx": 211,
+      "version": "7",
+      "when": 1798243200000,
+      "tag": "0211_price_cache_market_time",
+      "breakpoints": true
+    },
+    {
+      "idx": 212,
+      "version": "7",
+      "when": 1798372800000,
+      "tag": "0212_onboarding_trial_reminder_setup_skips",
+      "breakpoints": true
+    },
+    {
+      "idx": 213,
+      "version": "7",
+      "when": 1798399500000,
+      "tag": "0213_captain_passkeys",
+      "breakpoints": true
     }
   ]
 }

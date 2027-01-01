@@ -107,11 +107,11 @@ export function BankStatementImportSheet({
           isBottom && "rounded-t-2xl",
         )}
       >
-        <SheetHeader className="shrink-0 space-y-1 border-b border-border/30 px-6 py-5 pr-12 md:px-7">
-          <SheetTitle className="truncate font-[family-name:var(--font-captain-display)] text-base font-semibold tracking-tight sm:text-lg">
+        <SheetHeader className="shrink-0 space-y-1.5 border-b border-border/30 px-6 py-5 pr-12 md:px-7">
+          <SheetTitle className="truncate font-[family-name:var(--font-captain-display)] text-lg font-semibold tracking-tight sm:text-xl">
             {footerChrome?.heading?.title ?? copy.importSheet.title}
           </SheetTitle>
-          <SheetDescription className="captain-type-meta text-muted-foreground text-pretty">
+          <SheetDescription className="text-sm text-muted-foreground text-pretty">
             {footerChrome?.heading?.sub ?? copy.importSheet.description}
           </SheetDescription>
           {open && sourceFileName && !saved ? (
@@ -124,7 +124,7 @@ export function BankStatementImportSheet({
           ) : null}
         </SheetHeader>
 
-        <div className="budget-form-body flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain px-4 py-4 sm:px-5">
+        <div className="budget-form-body flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain px-6 py-6 md:px-7">
           {open ? (
             <BankCsvSupercharger
               key={
@@ -144,7 +144,7 @@ export function BankStatementImportSheet({
           ) : null}
         </div>
 
-        <div className="shrink-0 space-y-2.5 border-t border-border/30 bg-card px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5">
+        <div className="shrink-0 space-y-2.5 border-t border-border/30 bg-card px-6 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] md:px-7">
           {showPrimarySave && footerChrome ? (
             <div className="space-y-2">
               {footerChrome.summary ? (
@@ -202,7 +202,7 @@ export function BankStatementImportSheet({
                     handleClose();
                     dispatchBankAisConnect({ returnTo: "actuals" });
                   }}
-                  className="captain-touch rounded-md px-3 py-1.5 text-sm font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-foreground hover:underline"
+                  className="captain-touch rounded-full px-3 py-1.5 text-sm font-medium text-[var(--captain-gold-dim)] underline-offset-2 hover:text-foreground hover:underline"
                 >
                   {copy.importSheet.connectBank}
                 </button>
@@ -210,7 +210,7 @@ export function BankStatementImportSheet({
               <button
                 type="button"
                 onClick={handleClose}
-                className="captain-touch rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+                className="captain-touch rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
               >
                 {copy.importSheet.close}
               </button>

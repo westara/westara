@@ -6,8 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useState } from "react";
 
-import { AuthFieldError } from "@/components/auth/auth-field-error";
 import {
+  AuthInboxOnCard,
   AuthInboxStep,
   EmailLinkCheck,
 } from "@/components/auth/auth-inbox-step";
@@ -20,13 +20,9 @@ import {
 import {
   StageButton,
   StageEmailField,
+  StageSecondary,
 } from "@/components/auth/auth-stage-controls";
-import { LoginPasswordInput } from "@/components/auth/login-password-input";
 import { OauthButtons } from "@/components/auth/oauth-buttons";
-import {
-  PASSWORD_REQUIREMENTS_LIST_ID,
-  PasswordRequirementsChecklist,
-} from "@/components/auth/password-requirements-checklist";
 import { Input } from "@/components/ui/input";
 import { useAuthCopy } from "@/hooks/use-auth-copy";
 import { useDeployment, useShowsWestaraLegal } from "@/hooks/use-deployment";
@@ -34,24 +30,13 @@ import { useEmailLink } from "@/hooks/use-email-link";
 import { useMarketingLegalHrefs } from "@/hooks/use-marketing-legal-hrefs";
 import { trackAuthConversionEvent } from "@/lib/analytics/auth-conversion-funnel-client";
 import {
-  CaptainFetchError,
-  captainFetchJson,
-} from "@/lib/api/captain-fetch-shared";
-import {
   appendCallbackQuery,
   safeAuthCallbackPath,
 } from "@/lib/auth/auth-callback-shared";
-import {
-  navigateAfterCredentialsSignIn,
-  signInWithCredentials,
-  warmCredentialsCsrf,
-} from "@/lib/auth/auth-credentials-signin-client";
+import { warmCredentialsCsrf } from "@/lib/auth/auth-credentials-signin-client";
+import type { AuthPanelVariant } from "@/lib/auth/auth-panel-variant-shared";
 import { serializeEmailLinkSignup } from "@/lib/auth/email-link-handoff-shared";
 import { normalizeAuthEmailParam } from "@/lib/auth/email-verification-shared";
-import {
-  firstUnmetPasswordRequirement,
-  passwordRequirementsAllMet,
-} from "@/lib/auth/password";
 import {
   parseSignupAttribution,
   signupAttributionToPayload,
@@ -68,11 +53,11 @@ import {
   clearSignupIntent,
   writeSignupIntent,
 } from "@/lib/onboarding/signup-intent-shared";
-import { withBusy } from "@/lib/react/with-busy-shared";
 
 type SignUpScreenProps = {
   /** Days of free Solo a new account gets. 0 hides the offer. */
   trialDays?: number;
+  panelVariant?: AuthPanelVariant;
   privacyHref?: string;
   siteHomeHref?: string;
   /** Invited mailbox — lock the email field to this address. */
@@ -82,11 +67,13 @@ type SignUpScreenProps = {
 };
 
 /**
- * SaaS: Google, or one email field and one button (emailed link).
- * Sovereign: password registration (works without outbound email delivery).
+ * SaaS sign-up: one email field and one button (emailed link), or Google /
+ * Apple below it. `/sign-up` returns 404 on self-hosted installs, so no
+ * password registration branch is rendered here.
  */
 export function SignUpScreen({
   trialDays = 0,
+  panelVariant,
   privacyHref,
   siteHomeHref,
   lockedEmail,
@@ -121,15 +108,7 @@ export function SignUpScreen({
       })
     : appendCallbackQuery("/login", callbackPath || undefined);
 
-  const passwordFlow = runtime.mode === "sovereign";
-
   const [email, setEmail] = useState(locked || emailFromQuery);
-  const [displayName, setDisplayName] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [emailError, setEmailError] = useState("");
   const referralFromLink = normalizeReferralCode(searchParams.get("ref")) ?? "";
   const [invitationCode, setInvitationCode] = useState(referralFromLink);
@@ -144,12 +123,40 @@ export function SignUpScreen({
     warmCredentialsCsrf();
   }, []);
 
+  const fromLink = parseSignupAttribution(searchParams);
   const attribution = signupAttributionToPayload(
-    signupAttributionWithoutReferralCode(parseSignupAttribution(searchParams)),
+    signupAttributionWithoutReferralCode(fromLink),
   );
+  const offerDays = inviteToken ? 0 : trialDays;
+  const showFamilyNote = offerDays > 0 && fromLink.plan === "family";
+
+  // Calm sign-up (Ops switch): the code field opens on this card.
+  const calm = runtime.calmOnboardingEnabled === true;
+  const waiting = calm && Boolean(link.sent?.email);
+  const showsForm = !link.sent || waiting;
+  const terms = showsLegal
+    ? t.rich("terms", {
+        terms: (chunks) => (
+          <AuthLegalLink href={legal.termsHref}>{chunks}</AuthLegalLink>
+        ),
+        privacy: (chunks) => (
+          <AuthLegalLink href={privacyHref ?? legal.privacyHref}>
+            {chunks}
+          </AuthLegalLink>
+        ),
+        privacyRow: (chunks) =>
+          calm ? (
+            <span className="auth-stage__legal-row">{chunks}</span>
+          ) : (
+            chunks
+          ),
+      })
+    : null;
 
   async function onSubmitEmailLink(event: FormEvent) {
     event.preventDefault();
+    // Return in the locked address must not send another letter.
+    if (waiting) return;
     setEmailError("");
     const parsed = auth.magicLinkSchema.safeParse({
       email: (locked || email).trim(),
@@ -176,232 +183,103 @@ export function SignUpScreen({
     });
   }
 
-  async function onSubmitPassword(event: FormEvent) {
-    event.preventDefault();
-    setFormError(null);
-    setFieldErrors({});
-
-    const parsed = auth.signUpSchema.safeParse({
-      displayName,
-      email: (locked || email).trim(),
-      password,
-    });
-    if (!parsed.success) {
-      const errors: Record<string, string> = {};
-      for (const issue of parsed.error.issues) {
-        const key = String(issue.path[0] ?? "");
-        if (key && !errors[key]) errors[key] = issue.message;
-      }
-      setFieldErrors(errors);
-      return;
-    }
-
-    const unmet = firstUnmetPasswordRequirement(parsed.data.password, {
-      email: parsed.data.email,
-    });
-    if (unmet) {
-      setFieldErrors({ password: auth.form.passwordReqs[unmet] });
-      return;
-    }
-
-    const address = parsed.data.email.trim().toLowerCase();
-    await withBusy(setSubmitting, async () => {
-      try {
-        await captainFetchJson("/api/auth/register", {
-          method: "POST",
-          body: JSON.stringify({
-            email: address,
-            password: parsed.data.password,
-            displayName: parsed.data.displayName.trim(),
-            ...(inviteToken ? { householdInviteToken: inviteToken } : {}),
-          }),
-        });
-
-        const outcome = await signInWithCredentials({
-          email: address,
-          password: parsed.data.password,
-          callbackUrl,
-          surface: "login",
-        });
-
-        if (!outcome.ok) {
-          setFormError(auth.authError(outcome.errorCode));
-          return;
-        }
-
-        navigateAfterCredentialsSignIn(callbackUrl);
-      } catch (err) {
-        setFormError(
-          err instanceof CaptainFetchError && err.message.trim()
-            ? err.message
-            : auth.errors.couldNotCreateAccount,
-        );
-      }
-    });
-  }
-
-  const nameErrorId = fieldErrors.displayName ? "signup-name-error" : undefined;
+  const resolvedPanelVariant: AuthPanelVariant =
+    inviteToken && panelVariant === "signupOffer"
+      ? "brand"
+      : (panelVariant ?? (offerDays > 0 ? "signupOffer" : "brand"));
 
   return (
     <AuthStage
-      trialDays={inviteToken ? 0 : trialDays}
+      trialDays={offerDays}
+      panelVariant={resolvedPanelVariant}
       siteHomeHref={siteHomeHref}
       privacyHref={privacyHref}
-      termsInForm={!link.sent}
+      termsInForm={showsForm}
     >
-      {link.sent ? (
+      {link.sent && !waiting ? (
         <AuthInboxStep link={link} addressLocked={Boolean(locked)} />
       ) : (
         <>
-          <AuthStageHeader
-            title={auth.signUp.title}
-            sub={passwordFlow ? auth.login.cardSubtitleRegister : t("sub")}
-          />
+          <AuthStageHeader title={auth.signUp.title} sub={t("sub")} />
+          {showFamilyNote ? (
+            <p className="auth-stage__plan-note">{t("familyNote")}</p>
+          ) : null}
           <div className="auth-stage__body">
-            {formError || link.error ? (
-              <AuthStageNote tone="error">
-                {formError ?? link.error}
-              </AuthStageNote>
+            {link.error ? (
+              <AuthStageNote tone="error">{link.error}</AuthStageNote>
             ) : null}
-            <OauthButtons
-              googleEnabled={runtime.googleLoginEnabled}
-              appleEnabled={runtime.appleLoginEnabled && !inviteToken}
-              callbackUrl={callbackUrl}
-              attribution={attribution}
-              referralCode={code || null}
-              labels={auth.oauth}
-              onError={(errorCode) => link.setError(auth.authError(errorCode))}
-            />
-            {passwordFlow ? (
-              <form
-                onSubmit={(event) => void onSubmitPassword(event)}
-                className="auth-stage__stack"
-                noValidate
-              >
+            <form
+              onSubmit={(event) => void onSubmitEmailLink(event)}
+              className="auth-stage__stack"
+              noValidate
+            >
+              <StageEmailField
+                id="signup-email"
+                value={email}
+                onChange={setEmail}
+                error={emailError}
+                readOnly={waiting || Boolean(locked)}
+                onChangeAddress={waiting && !locked ? link.restart : undefined}
+              />
+              {takesCode && codeOpen && !waiting ? (
                 <div className="auth-field">
-                  <label htmlFor="signup-name">{auth.form.displayName}</label>
+                  <label htmlFor="signup-invitation-code">
+                    {recommend("inviteLabel")}
+                  </label>
                   <Input
-                    id="signup-name"
-                    autoComplete="name"
+                    id="signup-invitation-code"
                     className="auth-conversion-input"
-                    value={displayName}
-                    onChange={(event) => setDisplayName(event.target.value)}
-                    placeholder={auth.form.namePlaceholder}
-                    aria-invalid={fieldErrors.displayName ? true : undefined}
-                    aria-describedby={nameErrorId}
+                    value={invitationCode}
+                    maxLength={8}
+                    autoComplete="off"
+                    spellCheck={false}
+                    onChange={(event) =>
+                      setInvitationCode(event.target.value.toUpperCase())
+                    }
+                    aria-describedby="signup-invitation-hint"
                   />
-                  <AuthFieldError id={nameErrorId}>
-                    {fieldErrors.displayName}
-                  </AuthFieldError>
+                  <p
+                    id="signup-invitation-hint"
+                    className="auth-stage__fine auth-stage__fine--tight"
+                  >
+                    {recommend("inviteHint")}
+                  </p>
                 </div>
-                <StageEmailField
-                  id="signup-email"
-                  value={email}
-                  onChange={setEmail}
-                  error={fieldErrors.email}
-                  readOnly={Boolean(locked)}
-                />
-                <LoginPasswordInput
-                  id="signup-password"
-                  label={auth.form.password}
-                  value={password}
-                  onChange={setPassword}
-                  showPassword={showPassword}
-                  onToggleShowPassword={() => setShowPassword((v) => !v)}
-                  showLabel={auth.form.showPassword}
-                  hideLabel={auth.form.hidePassword}
-                  autoComplete="new-password"
-                  error={fieldErrors.password}
-                  describedBy={
-                    password ? PASSWORD_REQUIREMENTS_LIST_ID : undefined
+              ) : null}
+              {waiting ? null : (
+                <>
+                  <EmailLinkCheck link={link} />
+                  <StageButton type="submit" busy={link.sending}>
+                    {auth.site.headerCta}
+                  </StageButton>
+                </>
+              )}
+            </form>
+            {waiting ? <AuthInboxOnCard link={link} /> : null}
+            {runtime.googleLoginEnabled ||
+            (runtime.appleLoginEnabled && !inviteToken) ? (
+              <StageSecondary divider={auth.oauth.divider} compactRow>
+                <OauthButtons
+                  googleEnabled={runtime.googleLoginEnabled}
+                  appleEnabled={runtime.appleLoginEnabled && !inviteToken}
+                  callbackUrl={callbackUrl}
+                  attribution={attribution}
+                  referralCode={code || null}
+                  labels={auth.oauth}
+                  onError={(errorCode) =>
+                    link.setError(auth.authError(errorCode))
                   }
                 />
-                <PasswordRequirementsChecklist
-                  password={password}
-                  email={locked || email}
-                  ariaLabel={auth.form.passwordReqsAria}
-                  labels={auth.form.passwordReqs}
-                />
-                <StageButton
-                  type="submit"
-                  busy={submitting}
-                  disabled={
-                    password.length > 0 &&
-                    !passwordRequirementsAllMet(password, {
-                      email: locked || email,
-                    })
-                  }
-                >
-                  {auth.login.createAccount}
-                </StageButton>
-              </form>
-            ) : (
-              <form
-                onSubmit={(event) => void onSubmitEmailLink(event)}
-                className="auth-stage__stack"
-                noValidate
-              >
-                <StageEmailField
-                  id="signup-email"
-                  value={email}
-                  onChange={setEmail}
-                  error={emailError}
-                  readOnly={Boolean(locked)}
-                />
-                {takesCode && codeOpen ? (
-                  <div className="auth-field">
-                    <label htmlFor="signup-invitation-code">
-                      {recommend("inviteLabel")}
-                    </label>
-                    <Input
-                      id="signup-invitation-code"
-                      className="auth-conversion-input"
-                      value={invitationCode}
-                      maxLength={8}
-                      autoComplete="off"
-                      spellCheck={false}
-                      onChange={(event) =>
-                        setInvitationCode(event.target.value.toUpperCase())
-                      }
-                      aria-describedby="signup-invitation-hint"
-                    />
-                    <p
-                      id="signup-invitation-hint"
-                      className="auth-stage__fine auth-stage__fine--tight"
-                    >
-                      {recommend("inviteHint")}
-                    </p>
-                  </div>
-                ) : null}
-                <EmailLinkCheck link={link} />
-                <StageButton type="submit" busy={link.sending}>
-                  {auth.site.headerCta}
-                </StageButton>
-              </form>
-            )}
-            {showsLegal ? (
-              <p className="auth-stage__fine">
-                {t.rich("terms", {
-                  terms: (chunks) => (
-                    <AuthLegalLink href={legal.termsHref}>
-                      {chunks}
-                    </AuthLegalLink>
-                  ),
-                  privacy: (chunks) => (
-                    <AuthLegalLink href={privacyHref ?? legal.privacyHref}>
-                      {chunks}
-                    </AuthLegalLink>
-                  ),
-                })}
-              </p>
+              </StageSecondary>
             ) : null}
+            {terms ? <p className="auth-stage__fine">{terms}</p> : null}
             <p className="auth-stage__switch">
               {auth.signUp.alreadyHaveAccount}{" "}
               <Link href={loginHref} className="auth-link">
                 {auth.site.signIn}
               </Link>
             </p>
-            {takesCode && !codeOpen ? (
+            {takesCode && !codeOpen && !waiting ? (
               <button
                 type="button"
                 className="auth-link auth-link--quiet"

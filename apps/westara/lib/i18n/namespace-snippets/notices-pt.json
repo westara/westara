@@ -54,14 +54,15 @@
       "title": "Preço Bitcoin em direto",
       "sentence": "O saldo vem do endereço de observação e o preço é a cotação de hoje."
     },
-    "etoro": {
-      "title": "eToro só lê",
-      "sentence": "A chave tem permissão de leitura e a Westara recusa a escrita."
+    "trialEnding": {
+      "title": "Teste Solo termina a {date}",
+      "sentence": "Depois, o seu agregado continua automaticamente no plano Grátis.",
+      "link": "Ver os planos"
     },
     "family": {
       "title": "Família partilha o resumo",
       "sentence": "Até seis inícios de sessão próprios partilham o resumo da manhã, e o Solo fica uma pessoa.",
-      "link": "Abra as tarifas"
+      "link": "Ver os planos"
     },
     "file": {
       "title": "Ficheiro lido",
@@ -75,7 +76,7 @@
     "uncategorizedBacklog": {
       "title": "Categorizar lançamentos",
       "sentence": "{count} linhas de despesa ainda estão em Outros ou sem categoria.",
-      "link": "Rever em despesas"
+      "link": "Ver lançamentos"
     },
     "staleBookings": {
       "title": "Atualizar despesas",
@@ -86,6 +87,12 @@
       "title": "Novo beneficiário recorrente",
       "sentence": "{payee} aparece várias vezes neste trimestre.",
       "link": "Ver movimentos"
+    },
+    "namePrompt": {
+      "label": "Que nome devemos usar?",
+      "save": "Guardar",
+      "decline": "Não voltar a perguntar",
+      "failed": "Não foi possível guardar o seu nome. Tente novamente."
     }
   }
 }

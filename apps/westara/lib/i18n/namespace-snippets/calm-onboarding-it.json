@@ -1,0 +1,65 @@
+{
+  "calmOnboarding": {
+    "back": "Indietro",
+    "continue": "Continua",
+    "skip": "Salta",
+    "retry": "Riprova",
+    "progress": "Passaggio {current} di {total}",
+    "saving": "Preparazione in corso",
+    "savingSub": "Ci vuole un momento.",
+    "failed": "Non ha funzionato. Le Sue risposte sono ancora qui. Riprovi.",
+    "name": {
+      "title": "Come dobbiamo <em>chiamarla?</em>",
+      "sub": "Basta il nome. Potrà cambiarlo più tardi.",
+      "label": "Nome",
+      "placeholder": "ad es. Alex"
+    },
+    "focus": {
+      "title": "Per cosa vuole <em>usare Westara?</em>",
+      "sub": "Consigliamo «Tutto». Potrà cambiarlo più tardi."
+    },
+    "assistant": {
+      "title": "Usa un <em>assistente IA?</em>",
+      "sub": "Il Suo client IA collegato tramite MCP legge solo i dati che Lei consente.",
+      "none": "Non uso l’IA per le finanze",
+      "noneHint": "Questo interrompe l’elaborazione automatica con IA. Le funzioni di IA che avvia Lei, come Chiedi a Westara, continuano a inviare al fornitore di IA i dati necessari per quel compito quando le usa.",
+      "builtin": "Assistente IA integrato",
+      "mcp": "Collegare il proprio client IA tramite MCP",
+      "builtinHint": "Ponga domande sulle Sue finanze direttamente nell’app.",
+      "mcpHint": "Colleghi la Sua IA in sola lettura – le istruzioni seguono subito dopo."
+    },
+    "data": {
+      "title": "Da dove vuole <em>iniziare?</em>",
+      "sub": "È in buone mani e ha sempre il controllo.",
+      "import": "Carica un file della banca",
+      "importHint": "CSV o CAMT della Sua banca.",
+      "account": "Aggiungi un conto",
+      "accountHint": "Inserisca un nome e il saldo di oggi.",
+      "sample": "Guarda un esempio",
+      "sampleHint": "Cifre inventate, solo per dare un’occhiata.",
+      "later": "Configura più tardi",
+      "openBanking": "Collega Open Banking",
+      "openBankingSoonBadge": "In arrivo",
+      "openBankingSoonHint": "Sincronizzi i Suoi conti bancari automaticamente.",
+      "openBankingCloudBadge": "Westara Cloud",
+      "openBankingCloudHint": "Il collegamento bancario diretto è disponibile solo in Westara Cloud."
+    },
+    "sample": {
+      "title": "Questo è un esempio",
+      "sub": "Le cifre sono inventate. Nessuna è nel Suo account.",
+      "badge": "Esempio",
+      "exit": "Inizia con i miei dati"
+    },
+    "assistantCard": {
+      "title": "Collegare il client IA",
+      "body": "Può leggere ciò che Lei consente. Non può spostare denaro né modificare movimenti.",
+      "cta": "Collega",
+      "dismiss": "Nascondi"
+    },
+    "menu": {
+      "upgrade": "Cambiare tariffa",
+      "invite": "Invitare il partner",
+      "members": "{count, plural, one {# membro} other {# membri}}"
+    }
+  }
+}

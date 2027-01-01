@@ -54,14 +54,15 @@
       "title": "Kurs bitcoina na żywo",
       "sentence": "Stan pochodzi z adresu obserwacji, a cena to kurs na dziś."
     },
-    "etoro": {
-      "title": "eToro tylko czyta",
-      "sentence": "Klucz ma prawo odczytu, a Westara odmawia zapisu."
+    "trialEnding": {
+      "title": "Test Solo kończy się {date}",
+      "sentence": "Potem Twoje gospodarstwo domowe automatycznie przechodzi na plan Za darmo.",
+      "link": "Zobacz plany"
     },
     "family": {
       "title": "Rodzina dzieli przegląd",
       "sentence": "Do sześciu własnych loginów dzieli poranny przegląd, a Solo zostaje jedną osobą.",
-      "link": "Otwórz taryfy"
+      "link": "Zobacz plany"
     },
     "file": {
       "title": "Plik odczytany",
@@ -75,7 +76,7 @@
     "uncategorizedBacklog": {
       "title": "Kategoryzuj zapisy",
       "sentence": "{count} linii wydatków to nadal Inne lub bez kategorii.",
-      "link": "Sprawdź w wydatkach"
+      "link": "Zobacz wpisy"
     },
     "staleBookings": {
       "title": "Odśwież wydatki",
@@ -86,6 +87,12 @@
       "title": "Nowy powtarzalny kontrahent",
       "sentence": "{payee} pojawia się wielokrotnie w tym kwartale.",
       "link": "Zobacz transakcje"
+    },
+    "namePrompt": {
+      "label": "Jak mamy się do Ciebie zwracać?",
+      "save": "Zapisz",
+      "decline": "Nie pytaj więcej",
+      "failed": "Nie udało się zapisać imienia. Spróbuj ponownie."
     }
   }
 }

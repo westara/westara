@@ -49,8 +49,6 @@ const COPY_KEYS = [
   "firstNetWorthStepTotalBody",
   "firstNetWorthCelebrateTitle",
   "firstNetWorthCelebrateBody",
-  "firstNetWorthCelebrateClose",
-  "firstNetWorthDismiss",
 ] as const;
 
 function row(
@@ -306,7 +304,6 @@ describe("first net-worth progress", () => {
     expect(card).not.toMatch(
       /connect=bank|dispatchBankAisConnect|Portemonnaie|open-banking|bank verbinden/i,
     );
-    expect(card).toContain("bridge-activation-panel");
     expect(card).toContain('data-testid="first-net-worth-progress"');
     expect(card).toContain('data-testid="first-net-worth-total"');
   });
@@ -400,7 +397,6 @@ describe("first net-worth progress", () => {
     expect(enSnippet.firstNetWorthStepAccountManual).toBe(
       "Add one balance by hand",
     );
-    expect(enSnippet.firstNetWorthDismiss).toBe("Hide progress");
     expect(enSnippet.firstNetWorthStepDone).toBe("done");
     expect(enSnippet.firstNetWorthStepOpen).toBe("open");
 
@@ -414,7 +410,6 @@ describe("first net-worth progress", () => {
     expect(de.firstNetWorthStepAccountManual).toBe(
       "Einen Saldo von Hand hinzufügen",
     );
-    expect(de.firstNetWorthDismiss).toBe("Fortschritt ausblenden");
     expect(de.firstNetWorthStepDone).toBe("erledigt");
     expect(de.firstNetWorthStepOpen).toBe("offen");
     expect(de.firstNetWorthStepCashTitle).toBe("Bargeld-Konto oder Sachwert");

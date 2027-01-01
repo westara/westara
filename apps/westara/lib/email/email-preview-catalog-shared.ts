@@ -18,6 +18,7 @@ import {
   buildAuthCtaButtonHtml,
   buildAuthEmailHtml,
 } from "@/lib/auth/auth-email-copy-shared";
+import { emailCodeCopy } from "@/lib/auth/email-code-copy-shared";
 import { buildLoginWithEmailUrl } from "@/lib/auth/email-verification-shared";
 import { householdInviteRoleLabel } from "@/lib/auth/household-invite-email-copy-shared";
 import {
@@ -400,6 +401,7 @@ export function renderEmailPreview(input: {
         greeting: authEmailGreeting(locale, "Max"),
         introHtml: applyAuthMailAddress(copy.introHtml, PREVIEW_EMAIL, "html"),
         ctaHtml: buildAuthCtaButtonHtml(href, copy.ctaLabel),
+        code: { ...emailCodeCopy(locale), code: "123456" },
         expiresHtml: copy.expiresHtml,
         ignoreHtml: copy.ignoreHtml,
         legalFooterHtml,

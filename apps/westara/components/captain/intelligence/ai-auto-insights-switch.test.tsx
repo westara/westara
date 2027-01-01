@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+import deMessages from "@/messages/de.json";
+import enMessages from "@/messages/en.json";
+
 const messages: Record<string, string> = {
   "autoInsights.label": "Automatische KI-Einblicke",
   "autoInsights.help":
@@ -106,5 +109,20 @@ describe("autoInsightsOffFromResponse", () => {
     );
     expect(autoInsightsOffFromResponse({ ok: true }, false)).toBe(false);
     expect(autoInsightsOffFromResponse(null, true)).toBe(true);
+  });
+
+  it("says in the help that automatic processing stops and self-started AI still sends data", () => {
+    const en = enMessages.grokHub.autoInsights.help;
+    const de = deMessages.grokHub.autoInsights.help;
+    expect(en.startsWith("When this is off, Westara does not use AI")).toBe(
+      true,
+    );
+    expect(en).toContain("such as Ask Westara, still send the data needed");
+    expect(en).not.toContain("only covers these notes");
+    expect(de.startsWith("Ist der Schalter aus, nutzt Westara keine KI")).toBe(
+      true,
+    );
+    expect(de).toContain("etwa Westara fragen, senden weiterhin");
+    expect(de).not.toContain("gilt nur für diese Hinweise");
   });
 });

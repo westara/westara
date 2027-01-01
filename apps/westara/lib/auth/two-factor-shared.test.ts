@@ -83,4 +83,13 @@ describe("jwt claims from status", () => {
       twoFactorSatisfied: true,
     });
   });
+
+  it("asks a passkey sign-in for no code, and keeps the real status", () => {
+    for (const status of [true, false, "unknown"] as const) {
+      expect(captainTwoFactorJwtClaimsFromStatus(status, true)).toEqual({
+        twoFactorEnabled: status !== false,
+        twoFactorSatisfied: true,
+      });
+    }
+  });
 });

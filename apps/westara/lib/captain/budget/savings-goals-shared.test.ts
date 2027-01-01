@@ -16,7 +16,7 @@ import {
   savingsGoalPaceTick,
   savingsGoalPotLines,
   savingsGoalProgress,
-  sharedAccountCount,
+  savingsGoalSharing,
   wholeMonthsLeft,
 } from "@/lib/captain/budget/savings-goals-shared";
 
@@ -167,7 +167,7 @@ describe("savingsGoalProgress", () => {
 });
 
 describe("savings goal pots, filter, and cap", () => {
-  it("links a named or flagged savings pot and not a plain depot", () => {
+  it("offers every cash account, and a depot only when it is for saving", () => {
     expect(
       isSavingsGoalPot({
         accountType: "bank_cash",
@@ -193,7 +193,21 @@ describe("savings goal pots, filter, and cap", () => {
     expect(
       isSavingsGoalPot({
         accountType: "bank_cash",
-        name: "Tagesgeld",
+        name: "Girokonto",
+        savingsAccount: false,
+      }),
+    ).toBe(true);
+    expect(
+      isSavingsGoalPot({
+        accountType: "bank_cash",
+        name: "Girokonto",
+        isActive: false,
+      }),
+    ).toBe(false);
+    expect(
+      isSavingsGoalPot({
+        accountType: "bank_portfolio",
+        name: "Sparbuch Depot",
         savingsAccount: false,
       }),
     ).toBe(false);
@@ -230,13 +244,31 @@ describe("savings goal pots, filter, and cap", () => {
     ).toBe(true);
   });
 
-  it("counts a shared account without splitting the balance", () => {
+  it("names the other goal that counts the same money", () => {
+    const iceland = { id: "1", name: "iceland", accountIds: ["giro"] };
+    const uk = { id: "2", name: "uk", accountIds: ["giro"] };
+    const car = { id: "3", name: "car", accountIds: ["fest"] };
+    const goals = [iceland, uk, car];
+    expect(savingsGoalSharing(goals, iceland)).toEqual({
+      count: 1,
+      goal: "uk",
+      whole: true,
+    });
+    expect(savingsGoalSharing(goals, car)).toBeNull();
+  });
+
+  it("says part of the money when only some accounts are shared", () => {
+    const home = { id: "1", name: "home", accountIds: ["giro", "tages"] };
     const goals = [
-      { accountIds: ["tagesgeld"] },
-      { accountIds: ["tagesgeld", "festgeld"] },
+      home,
+      { id: "2", name: "uk", accountIds: ["giro"] },
+      { id: "3", name: "car", accountIds: ["giro", "tages"] },
     ];
-    expect(sharedAccountCount(goals, ["tagesgeld"])).toBe(2);
-    expect(sharedAccountCount(goals, ["festgeld"])).toBeNull();
+    expect(savingsGoalSharing(goals, home)).toEqual({
+      count: 2,
+      goal: "uk",
+      whole: false,
+    });
   });
 
   it("caps Free at 1 and every other tarif at 20", () => {

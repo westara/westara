@@ -119,7 +119,7 @@ function ProductionMark({ gold, face, pupil }: GlyphProps) {
   );
 }
 
-/** Pre-polish mark — kept for brand-lab comparison only. */
+/** Pre-polish mark - kept for comparison only. */
 function LegacyMark({ gold, face, pupil }: GlyphProps) {
   return (
     <>

@@ -45,8 +45,6 @@ vi.mock("@/hooks/use-accounts-copy", () => ({
       actionsSection: "Add",
       exportSection: "Export",
       csv: "CSV",
-      pdfReport: "PDF report",
-      pdfPreparing: "Preparing PDF",
     },
   }),
 }));
@@ -105,7 +103,6 @@ describe("AccountsPageToolbar", () => {
       root.render(
         createElement(AccountsPageToolbar, {
           onExportCsv: vi.fn(),
-          onExportPdf: vi.fn(),
           initialAis: {
             configured: true,
             entitled: true,
@@ -165,7 +162,6 @@ describe("AccountsPageToolbar", () => {
       root.render(
         createElement(AccountsPageToolbar, {
           onExportCsv: vi.fn(),
-          onExportPdf: vi.fn(),
           initialAis: {
             configured: false,
             entitled: false,
@@ -191,7 +187,6 @@ describe("AccountsPageToolbar", () => {
       root.render(
         createElement(AccountsPageToolbar, {
           onExportCsv: vi.fn(),
-          onExportPdf: vi.fn(),
           illiquidMode: true,
           initialAis: {
             configured: true,

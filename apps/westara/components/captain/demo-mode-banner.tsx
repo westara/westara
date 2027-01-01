@@ -25,6 +25,7 @@ export function DemoModeBanner({ demoHousehold = false }: DemoModeBannerProps) {
       role="status"
       aria-label={label}
       data-testid="demo-mode-banner"
+      data-captain-toast-banner=""
     >
       <span className="inline-flex items-center rounded-full border border-[#74560C]/20 bg-[#F2E8D8] px-2.5 py-0.5 text-xs font-medium tracking-wide text-[#74560C] dark:border-[#E8D28A]/25 dark:bg-[#21170F] dark:text-[#E8D28A]">
         {label}

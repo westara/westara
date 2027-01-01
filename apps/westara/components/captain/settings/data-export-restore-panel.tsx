@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { toast } from "@/lib/captain/toast/captain-toast";
+import { numberFormatLocale } from "@/lib/i18n/config";
 import { useOptionalDeploymentRuntime } from "@/providers/deployment-provider";
 
 type RestorePreview = {
@@ -182,7 +183,7 @@ export function DataExportRestorePanel() {
     }
   }
 
-  const numberFormat = new Intl.NumberFormat(formatLocale);
+  const numberFormat = new Intl.NumberFormat(numberFormatLocale(formatLocale));
   const summaryParts = preview ? restorePreviewSummaryParts(preview) : [];
   const summary =
     summaryParts.length > 0

@@ -127,7 +127,7 @@
         {
           "id": "ai-choice",
           "title": "AI alleen wanneer u kiest",
-          "description": "Hulp via chat is optioneel. Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
+          "description": "Hulp via chat is optioneel. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
         }
       ],
       "helpLink": "Hoe we uw gegevens beschermen",
@@ -289,7 +289,7 @@
   "grokPrivacy": {
     "title": "Wat de chathulp ziet",
     "summary": "Chathulp (AI) is inbegrepen bij Solo en Gezin, niet bij Gratis.",
-    "dpaLine": "Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring.",
+    "dpaLine": "Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring.",
     "bullets": [
       "Vragen over beleggingen: welke aandelen u heeft en hoe ze presteren — niet uw totale vermogen, banksaldo of Bitcoin in de chat",
       "Vragen over uitgaven: plan en werkelijk alleen voor het geopende scherm",
@@ -345,7 +345,7 @@
     "footnote": "Eindprijzen. Er wordt geen btw in rekening gebracht op grond van § 19 van de Duitse btw-wet (UStG, kleineondernemersregeling). Thuis-serverversies bevatten alle functies; donaties zijn optioneel. Het betaalde tarief beheert u in uw account. Proefperiode, opzegging en herroeping: zie {terms}.",
     "sovereignLine": "Dezelfde volledige app thuis — zonder abonnement.",
     "sovereignBlockTitle": "Uw eigen server",
-    "sovereignBlockBody": "Zelf hosten vanaf de broncode (technische installatie); kant-en-klaar Docker-image en Start9 in de maak. Dezelfde volledige app, zonder betaalmuur. Geen air-gap: standaardkoersen bellen nog Yahoo en CoinGecko als de box clearnet heeft; live AIS deelt nog steeds ruwe regels met de AISP. Optionele donaties steunen het project. Help heeft het eerlijke installatiepad.",
+    "sovereignBlockBody": "Zelf hosten vanaf de broncode (technische installatie). Het kant-en-klare Docker-image is beschikbaar. Dezelfde volledige app, zonder betaalmuur. Geen air-gap: standaardkoersen bellen nog Yahoo en CoinGecko als de box clearnet heeft; de bankkoppeling (AIS) is nog niet algemeen beschikbaar en zou ruwe regels met de AISP delen. Optionele donaties steunen het project. Help heeft het eerlijke installatiepad.",
     "sovereignLink": "Zo host u zelf",
     "faqTitle": "Veelgestelde vragen",
     "helpLink": "Meer antwoorden in Hulp",
@@ -460,7 +460,7 @@
       {
         "id": "privacy",
         "question": "Wie kan mijn financiële gegevens zien?",
-        "answer": "Alleen u — met uw inloggegevens. Wij verkopen uw gegevens niet. Wij gebruiken uw financiële gegevens niet voor reclame, niet voor die van ons en niet voor die van anderen. Productnieuws per e-mail ontvangt u alleen als u daarmee instemt. Andere huishoudens zien uw cijfers nooit. Partners zien alleen wat u uitnodigt op Gezin. Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
+        "answer": "Alleen u — met uw inloggegevens. Wij verkopen uw gegevens niet. Wij gebruiken uw financiële gegevens niet voor reclame, niet voor die van ons en niet voor die van anderen. Productnieuws per e-mail ontvangt u alleen als u daarmee instemt. Andere huishoudens zien uw cijfers nooit. Partners zien alleen wat u uitnodigt op Gezin. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
       },
       {
         "id": "proOrFamily",
@@ -485,7 +485,7 @@
       {
         "id": "sovereign",
         "question": "Kan ik Westara zelf hosten?",
-        "answer": "Ja — zelf hosten vanaf de broncode (technische installatie); een kant-en-klaar Docker-image en Start9 zijn in de maak. Dezelfde volledige app, geen abonnement of limieten; donaties optioneel. Optionele uitgaande verbindingen (koersen, AIS, AI) kiest u zelf; live AIS op een thuisserver deelt nog steeds ruwe regels met de AISP. Cloud-SaaS blijft voor de meeste mensen het eenvoudigst."
+        "answer": "Ja, zelf hosten vanaf de broncode (technische installatie). Het kant-en-klare Docker-image is beschikbaar. Dezelfde volledige app, geen abonnement of limieten; donaties optioneel. Optionele uitgaande verbindingen (koersen, AIS, AI) kiest u zelf; de bankkoppeling (AIS) is nog niet algemeen beschikbaar en zou ook op een thuisserver ruwe regels met de AISP delen. Cloud-SaaS blijft voor de meeste mensen het eenvoudigst."
       }
     ],
     "comparisonAiMessages": "{count} / maand"

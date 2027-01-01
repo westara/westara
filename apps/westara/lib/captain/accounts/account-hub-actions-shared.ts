@@ -431,8 +431,9 @@ export type AccountHubPortemonnaieChromeInput = AccountHubNavActionInput & {
 /**
  * A designated Portemonnaie keeps the cash book and drops the bank shell.
  * Bank verbinden, the AIS error, the statement-import hint, the 90-day
- * chart, and Auszahlung erfassen stay off. Buchung, Auszug,
- * Eröffnungssaldo, the Bargeld link, and Konto bearbeiten stay.
+ * chart, Auszahlung erfassen, and Eröffnungssaldo stay off: the opening is
+ * edited on the Bargeld page. Buchung, Auszug, the Bargeld link, and Konto
+ * bearbeiten stay.
  * Same flag rule as `accountListIsPortemonnaie` (`bank_cash` plus the flag).
  */
 export function accountHubPortemonnaieChrome(
@@ -461,7 +462,7 @@ export function accountHubPortemonnaieChrome(
         action.id === "add_booking" || action.id === "enter_statement",
     ),
     showStatement: accountTypeFeedsActuals(input.accountType),
-    showOpeningBalance: opening,
+    showOpeningBalance: opening && !wallet,
     showEdit: true,
     showCashChart: !wallet,
     showWithdrawal: !wallet,

@@ -1,0 +1,65 @@
+{
+  "calmOnboarding": {
+    "back": "Terug",
+    "continue": "Doorgaan",
+    "skip": "Overslaan",
+    "retry": "Opnieuw proberen",
+    "progress": "Stap {current} van {total}",
+    "saving": "Bezig met instellen",
+    "savingSub": "Dit duurt even.",
+    "failed": "Dat is niet gelukt. Uw antwoorden staan er nog. Probeer het opnieuw.",
+    "name": {
+      "title": "Hoe mogen we <em>u noemen?</em>",
+      "sub": "Uw voornaam is genoeg. U kunt dit later wijzigen.",
+      "label": "Voornaam",
+      "placeholder": "bijv. Alex"
+    },
+    "focus": {
+      "title": "Waar wilt u Westara <em>voor gebruiken?</em>",
+      "sub": "Wij raden ‘Alles’ aan. U kunt het later wijzigen."
+    },
+    "assistant": {
+      "title": "Gebruikt u een <em>AI-assistent?</em>",
+      "sub": "Uw eigen AI-client die u via MCP koppelt, leest alleen de gegevens die u toestaat.",
+      "none": "Ik gebruik geen AI voor financiën",
+      "noneHint": "Dit stopt de automatische AI-verwerking. AI-functies die u zelf start, zoals Westara vragen, sturen nog steeds de gegevens die voor die taak nodig zijn naar de AI-aanbieder wanneer u ze gebruikt.",
+      "builtin": "Ingebouwde AI-assistent",
+      "mcp": "Uw eigen AI-client koppelen via MCP",
+      "builtinHint": "Stel vragen over uw financiën direct in de app.",
+      "mcpHint": "Koppel uw eigen AI alleen-lezen – uitleg volgt direct na de start."
+    },
+    "data": {
+      "title": "Waar wilt u <em>beginnen?</em>",
+      "sub": "U bent in goede handen en houdt altijd de regie.",
+      "import": "Bankbestand uploaden",
+      "importHint": "CSV of CAMT van uw bank.",
+      "account": "Eén rekening toevoegen",
+      "accountHint": "Vul een naam en het saldo van vandaag in.",
+      "sample": "Voorbeeld bekijken",
+      "sampleHint": "Verzonnen cijfers, alleen om rond te kijken.",
+      "later": "Later instellen",
+      "openBanking": "Open Banking koppelen",
+      "openBankingSoonBadge": "Binnenkort",
+      "openBankingSoonHint": "Synchroniseer uw bankrekeningen automatisch.",
+      "openBankingCloudBadge": "Westara Cloud",
+      "openBankingCloudHint": "Directe bankkoppeling is alleen beschikbaar in Westara Cloud."
+    },
+    "sample": {
+      "title": "Dit is een voorbeeld",
+      "sub": "De cijfers zijn verzonnen. Niets hiervan staat in uw account.",
+      "badge": "Voorbeeld",
+      "exit": "Beginnen met mijn eigen gegevens"
+    },
+    "assistantCard": {
+      "title": "AI-client koppelen",
+      "body": "De assistent leest wat u toestaat en kan geen geld verplaatsen of boekingen wijzigen.",
+      "cta": "Koppelen",
+      "dismiss": "Verbergen"
+    },
+    "menu": {
+      "upgrade": "Tarief wijzigen",
+      "invite": "Partner uitnodigen",
+      "members": "{count, plural, one {# lid} other {# leden}}"
+    }
+  }
+}

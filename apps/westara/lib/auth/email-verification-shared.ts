@@ -146,6 +146,22 @@ export function normalizeAuthEmailParam(
   return value;
 }
 
+/**
+ * NextAuth's own rules for the sign-in form, plus no colon. The rows in
+ * `verification_tokens` are told apart by prefixes such as `email-change:` and
+ * `code:`, so nobody may type an address that reads like one of them.
+ */
+export function normalizeSignInEmail(raw: unknown): string {
+  // First NFKC: it turns look-alikes such as a full-width colon into the sign.
+  const value = typeof raw === "string" ? raw.normalize("NFKC").trim() : "";
+  const [local, domain, ...more] = value.toLowerCase().split("@");
+  const host = domain?.split(",")[0] ?? "";
+  if (!local || !host.includes(".") || more.length > 0 || /[":]/.test(value)) {
+    throw new Error("Invalid email address format.");
+  }
+  return `${local}@${host}`;
+}
+
 export function writeDevVerifyPathToStorage(
   path: string | null | undefined,
 ): void {

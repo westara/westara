@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { withServiceDb } from "@/lib/db";
 import { profiles, users } from "@/lib/db/auth-schema";
 import { households } from "@/lib/db/domain-schema";
+import { isPreferenceWizardEnabled } from "@/lib/onboarding/preference-wizard-shared";
 import {
   isPreferenceWizardAlreadyRequired,
   OPS_FORCE_SETUP_STEP,
@@ -13,9 +14,9 @@ import {
 } from "@/lib/ops/tenant-onboarding-reopen-shared";
 
 export class OpsOnboardingReopenError extends Error {
-  readonly code: "NOT_FOUND";
+  readonly code: "NOT_FOUND" | "WIZARD_PARKED";
 
-  constructor(code: "NOT_FOUND", message: string) {
+  constructor(code: "NOT_FOUND" | "WIZARD_PARKED", message: string) {
     super(message);
     this.name = "OpsOnboardingReopenError";
     this.code = code;
@@ -144,6 +145,12 @@ export async function reopenOpsTenantOnboarding(
 export async function resetOpsTenantPreferenceWizard(
   householdId: string,
 ): Promise<OpsPreferenceWizardResetResult> {
+  if (!isPreferenceWizardEnabled()) {
+    throw new OpsOnboardingReopenError(
+      "WIZARD_PARKED",
+      "Preference wizard is parked. Use Reopen setup checklist instead so currency and timezone are not overwritten.",
+    );
+  }
   const row = await loadHouseholdOwnerOnboarding(householdId);
 
   const previousCompletedAt = row.onboardingCompletedAt?.toISOString() ?? null;

@@ -44,6 +44,16 @@ export type AuthThrottleScope =
   | "register"
   | "magic_link"
   | "magic_link_ip"
+  /** Six-digit code from the sign-in letter: per address, per day, per IP. */
+  | "email_code"
+  | "email_code_day"
+  | "email_code_ip"
+  /** Passkeys: challenges and answers per IP, changes per person. */
+  | "passkey_options_ip"
+  | "passkey_verify_ip"
+  | "passkey_manage"
+  /** "Confirm with passkey": challenges and answers per person. */
+  | "passkey_confirm"
   | "verify_email"
   | "verification_email_send"
   | "bank_ais_callback"
@@ -65,6 +75,16 @@ const AUTH_RATE_LIMITS: Record<AuthThrottleScope, ThrottleConfig> = {
   magic_link: { max: 5, windowMs: 15 * 60_000 },
   /** Per-IP cap so one client cannot probe many addresses. */
   magic_link_ip: { max: 5, windowMs: 15 * 60_000 },
+  /** Known and unknown addresses alike. When it is spent, the link still works. */
+  email_code: { max: 5, windowMs: 15 * 60_000 },
+  email_code_day: { max: 20, windowMs: 24 * 60 * 60_000 },
+  email_code_ip: { max: 20, windowMs: 15 * 60_000 },
+  /** The sign-in page asks for one on load, for the browser's own list. */
+  passkey_options_ip: { max: 60, windowMs: 15 * 60_000 },
+  passkey_verify_ip: { max: 20, windowMs: 15 * 60_000 },
+  passkey_manage: { max: 20, windowMs: 15 * 60_000 },
+  /** Two per confirmation. */
+  passkey_confirm: { max: 20, windowMs: 15 * 60_000 },
   verify_email: { max: 5, windowMs: 15 * 60_000 },
   /** Per-recipient cap on verification mails regardless of requesting IP. */
   verification_email_send: { max: 5, windowMs: 60 * 60_000 },
@@ -213,13 +233,12 @@ export async function consumeAuthAttemptBudget(
   identifier: string,
 ): Promise<boolean> {
   try {
-    await assertWithinAuthRateLimit(scope, identifier);
+    await consumeAuthRateLimit(scope, identifier);
+    return true;
   } catch (error) {
     if (error instanceof AuthRateLimitError) return false;
     throw error;
   }
-  await recordAuthAttempt(scope, identifier);
-  return true;
 }
 
 /** Clears the counter after a successful auth so legitimate users reset. */

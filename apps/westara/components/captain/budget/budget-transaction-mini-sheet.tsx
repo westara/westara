@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Copy, Trash2 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -17,7 +17,6 @@ import {
   BudgetSheetHeader,
 } from "@/components/captain/budget/budget-sheet-shell";
 import { BudgetTransactionAccountField } from "@/components/captain/budget/budget-transaction-account-field";
-import { BudgetTransactionAmountDateRow } from "@/components/captain/budget/budget-transaction-amount-date-row";
 import { BudgetTransactionContractActions } from "@/components/captain/budget/budget-transaction-contract-actions";
 import { BudgetTransactionIdentityFacts } from "@/components/captain/budget/budget-transaction-identity-facts";
 import { BudgetTransactionMiniSheetPayeeField } from "@/components/captain/budget/budget-transaction-mini-sheet-payee-field";
@@ -25,19 +24,24 @@ import {
   buildMiniSheetCreateInput,
   initialMiniSheetState,
   miniSheetKontoMovable,
+  miniSheetNonRollupSiblings,
 } from "@/components/captain/budget/budget-transaction-mini-sheet-state";
+import type { BudgetTransactionMiniSheetProps } from "@/components/captain/budget/budget-transaction-mini-sheet-types";
 import { BudgetTransactionNoteFields } from "@/components/captain/budget/budget-transaction-note-fields";
+import { BudgetTransactionRowActions } from "@/components/captain/budget/budget-transaction-row-actions";
 import {
   BudgetTransactionSplitEditor,
   BudgetTransactionSplitParkedWell,
 } from "@/components/captain/budget/budget-transaction-split-editor";
 import { BudgetTransactionSplitStartActions } from "@/components/captain/budget/budget-transaction-split-start-actions";
 import { BudgetWritableCategoryField } from "@/components/captain/budget/budget-writable-category-field";
-import { Button } from "@/components/ui/button";
+import { LocaleDateInput } from "@/components/ui/german-date-input";
+import { Label } from "@/components/ui/label";
 import { useBudgetAutopilotCopy } from "@/hooks/use-budget-autopilot-copy";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
 import { useBudgetCustomCategories } from "@/hooks/use-budget-custom-categories";
 import { useBudgetImmerSo } from "@/hooks/use-budget-immer-so";
+import { useBudgetMiniSheetCategory } from "@/hooks/use-budget-mini-sheet-category";
 import { useBudgetOutboxEnabled } from "@/hooks/use-budget-outbox";
 import { useBudgetPlatformOverrides } from "@/hooks/use-budget-platform-overrides";
 import { useBudgetTransactionDuplicate } from "@/hooks/use-budget-transaction-duplicate";
@@ -45,17 +49,19 @@ import { useBudgetTransactionSplit } from "@/hooks/use-budget-transaction-split"
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useFormatLocale } from "@/hooks/use-format-locale";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useSheetFieldAboveKeyboard } from "@/hooks/use-sheet-field-above-keyboard";
 import { useUndoStack } from "@/hooks/use-undo-stack";
 import { accountHubAisOwnsCash } from "@/lib/captain/accounts/account-hub-actions-shared";
 import { fetchAccountsSettingsClient } from "@/lib/captain/accounts/accounts-client-shared";
 import { accountOptionLabel } from "@/lib/captain/accounts/accounts-picker-client-shared";
 import type { AccountSettingsRow } from "@/lib/captain/accounts/accounts-settings-shared";
+import { invalidateCaptainBarStats } from "@/lib/captain/bridge/bar-stats-query-shared";
+import { invalidateBridgeSetupProgress } from "@/lib/captain/bridge/setup-progress-query-shared";
 import { bankBookingHeadline } from "@/lib/captain/budget/bank-booking-identity-shared";
 import { prepareBudgetBookingEditSave } from "@/lib/captain/budget/budget-booking-edit-shared";
 import type { BudgetFlow } from "@/lib/captain/budget/budget-categories-shared";
 import { BUDGET_ACTUALS_CATEGORY_ICON_STYLE } from "@/lib/captain/budget/budget-category-icons-shared";
-import { budgetCategoryOptionsWithCustom } from "@/lib/captain/budget/budget-custom-categories-shared";
 import {
   accountsForActualsPicker,
   defaultAccountIdFromOptions,
@@ -73,8 +79,6 @@ import {
   removeBudgetOutboxPatchForId,
 } from "@/lib/captain/budget/budget-outbox-client";
 import { parseBudgetPeriodFromIsoDate } from "@/lib/captain/budget/budget-period-shared";
-import { isBudgetTransactionRollupEntry } from "@/lib/captain/budget/budget-rollup-shared";
-import type { BudgetEntryRow } from "@/lib/captain/budget/budget-shared";
 import { budgetSplitSheetWorkKind } from "@/lib/captain/budget/budget-split-shared";
 import {
   canSubmitBudgetTransactionAccount,
@@ -85,10 +89,7 @@ import {
   deleteBudgetTransactionClient,
   patchBudgetTransactionClient,
 } from "@/lib/captain/budget/budget-transactions-client-shared";
-import {
-  type BudgetTransactionRow,
-  isBudgetTransactionTempId,
-} from "@/lib/captain/budget/budget-transactions-shared";
+import { isBudgetTransactionTempId } from "@/lib/captain/budget/budget-transactions-shared";
 import { BUDGET_ACTUALS_SPLIT_HELP_HREF } from "@/lib/captain/budget/budget-ui-shared";
 import { markActualsContractClient } from "@/lib/captain/contracts/contracts-api-client";
 import { flagActualsAsContract } from "@/lib/captain/contracts/contracts-flag-from-actuals-client";
@@ -101,29 +102,6 @@ import { withHouseholdPersonQuery } from "@/lib/household/ledger-scope-shared";
 import { withBusy } from "@/lib/react/with-busy-shared";
 import { useCaptainContracts } from "@/providers/captain-contracts-provider";
 
-type BudgetTransactionMiniSheetProps = {
-  open: boolean;
-  mode: "create" | "edit";
-  year: number;
-  month: number;
-  transaction?: BudgetTransactionRow | null;
-  defaultFlow?: BudgetFlow;
-  /** Prefill host when Actuals is scoped to one account. */
-  defaultAccountId?: string | null;
-  /** Optional list of current budget entries (for the year) to detect multiple plan lines for a category and show guidance. */
-  budgetEntries?: BudgetEntryRow[];
-  onOpenChange: (open: boolean) => void;
-  onSaved: (
-    row: BudgetTransactionRow,
-    group?: { legs: readonly BudgetTransactionRow[] },
-  ) => void;
-  onDeleted?: (id: string) => void;
-  /** Called for explicit delete from edit mode (parent handles undo/outbox/toast) */
-  onDelete?: (transaction: BudgetTransactionRow) => void;
-  /** Refresh Actuals after Merken rewrites other bookings in the window. */
-  onActualsChanged?: () => void;
-};
-
 function BudgetTransactionMiniSheetBody({
   mode,
   year,
@@ -133,12 +111,13 @@ function BudgetTransactionMiniSheetBody({
   defaultAccountId = null,
   budgetEntries = [],
   onOpenChange,
-  onSaved,
-  onDeleted,
+  onSaved: notifySaved,
+  onDeleted: notifyDeleted,
   onDelete,
   onActualsChanged,
 }: Omit<BudgetTransactionMiniSheetProps, "open">) {
   const budgetCopy = useBudgetCopy();
+  const isMobile = useIsMobile();
   const autopilotCopy = useBudgetAutopilotCopy();
   const contractsCopy = useTranslations("pages.budgetContracts");
   const { contractsEnabled } = useCaptainContracts();
@@ -146,6 +125,16 @@ function BudgetTransactionMiniSheetBody({
   const person = useSearchParams().get("person");
   const immerSo = useBudgetImmerSo(person);
   const router = useRouter();
+  const queryClient = useQueryClient();
+  /** The total in the top bar has its own copy and moves with each booking. */
+  const onSaved: typeof notifySaved = (row, group) => {
+    notifySaved(row, group);
+    invalidateCaptainBarStats(queryClient);
+  };
+  const onDeleted = (id: string) => {
+    notifyDeleted?.(id);
+    invalidateCaptainBarStats(queryClient);
+  };
   const [linkedOverride, setLinkedOverride] = useState<
     string | null | undefined
   >(undefined);
@@ -177,14 +166,26 @@ function BudgetTransactionMiniSheetBody({
   const [payee, setPayee] = useState(initial.payee);
   const [bankMemo] = useState(initial.bankMemo);
   const [amount, setAmount] = useState(initial.amount);
-  const [category, setCategory] = useState(initial.category);
+  const {
+    category,
+    categories,
+    setCategory,
+    pickCategory,
+    followPayee,
+    followFlow,
+  } = useBudgetMiniSheetCategory({
+    mode,
+    initialCategory: initial.category,
+    flow,
+    customCategories,
+    platformOverrides,
+  });
   const [date, setDate] = useState(initial.date);
   const [noteDraft, setNoteDraft] = useState(initial.note);
   const [accountId, setAccountId] = useState(initial.accountId);
   const [cashAccounts, setCashAccounts] = useState<AccountSettingsRow[]>([]);
   const [accountsLoaded, setAccountsLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState(false);
   const { duplicating, startDuplicate } = useBudgetTransactionDuplicate(
     formId,
     setDate,
@@ -234,7 +235,11 @@ function BudgetTransactionMiniSheetBody({
   const formLabelClass =
     "budget-form-label text-xs font-medium tracking-normal normal-case";
 
-  const periodLabel = budgetCopy.forecastCell.periodLabel(year, month);
+  const bookingPeriod = parseBudgetPeriodFromIsoDate(date) ?? { year, month };
+  const periodLabel = budgetCopy.forecastCell.periodLabel(
+    bookingPeriod.year,
+    bookingPeriod.month,
+  );
   const sheetSubtitle =
     mode === "edit"
       ? `${budgetCopy.flowLabel(flow)} · ${periodLabel}`
@@ -268,8 +273,6 @@ function BudgetTransactionMiniSheetBody({
       cancelled = true;
     };
   }, [initial.accountId]);
-
-  const bookingPeriod = parseBudgetPeriodFromIsoDate(date) ?? { year, month };
 
   async function commitMerken(
     savedId: string,
@@ -356,10 +359,15 @@ function BudgetTransactionMiniSheetBody({
           );
           const merken = await commitMerken(row.id, parsedAmount);
           onSaved(row);
+          // The first booking ticks "Buchungen holen".
+          void invalidateBridgeSetupProgress(queryClient);
           captainHapticPulse();
           push({
             id: crypto.randomUUID(),
-            label: mini.undoCreateLabel(flow, payee || category),
+            label: mini.undoCreateLabel(
+              budgetCopy.flowLabel(flow),
+              payee || budgetCopy.categoryLabel(category),
+            ),
             payload: row,
             undo: async () => {
               if (merken) await undoBudgetMerkenCommit(merken);
@@ -368,7 +376,8 @@ function BudgetTransactionMiniSheetBody({
               } else {
                 await deleteBudgetTransactionClient(row.id);
               }
-              onDeleted?.(row.id);
+              onDeleted(row.id);
+              void invalidateBridgeSetupProgress(queryClient);
             },
             redo: async () => {
               const recreated = await createBudgetTransactionClient({
@@ -382,6 +391,7 @@ function BudgetTransactionMiniSheetBody({
                 importNote: row.importNote,
               });
               onSaved(recreated);
+              void invalidateBridgeSetupProgress(queryClient);
               if (merken) await redoBudgetMerkenCommit(merken);
             },
           });
@@ -491,41 +501,21 @@ function BudgetTransactionMiniSheetBody({
     });
   }
 
-  const categories = useMemo(
-    () =>
-      budgetCategoryOptionsWithCustom(
-        flow,
-        customCategories,
-        platformOverrides,
-      ),
-    [customCategories, flow, platformOverrides],
-  );
-
   function handleFlowChange(nextFlow: BudgetFlow) {
     setFlow(nextFlow);
-    const nextCategories = budgetCategoryOptionsWithCustom(
-      nextFlow,
-      customCategories,
-      platformOverrides,
-    );
-    if (!nextCategories.some((option) => option.value === category)) {
-      setCategory(nextCategories[0]?.value ?? category);
-    }
+    followFlow(nextFlow, payee);
   }
 
-  // Show the guidance note only when there are 2+ non-rollup (i.e. actual planned) entries
-  // for the category+flow in this period.
-  const nonRollupSiblings = useMemo(() => {
-    if (!budgetEntries || budgetEntries.length === 0) return [];
-    return budgetEntries.filter(
-      (e) =>
-        e.year === year &&
-        e.month === month &&
-        e.category === category &&
-        e.flow === flow &&
-        !isBudgetTransactionRollupEntry(e),
-    );
-  }, [budgetEntries, year, month, category, flow]);
+  const nonRollupSiblings = useMemo(
+    () =>
+      miniSheetNonRollupSiblings(budgetEntries, {
+        year,
+        month,
+        category,
+        flow,
+      }),
+    [budgetEntries, year, month, category, flow],
+  );
 
   const showGuidance = nonRollupSiblings.length > 1;
 
@@ -570,10 +560,13 @@ function BudgetTransactionMiniSheetBody({
     mini,
     storedPayee: transaction?.payee,
     bankPayee: transaction?.bankPayee,
-    onPayeeChange: setPayee,
+    onPayeeChange: (next) => {
+      setPayee(next);
+      followPayee(next);
+    },
     onFocus: fieldAboveKeyboard.onFocus,
     onBlur: fieldAboveKeyboard.onBlur,
-    autoFocus: mode === "create" && !duplicating,
+    autoFocus: !isMobile && mode === "create" && !duplicating,
   });
 
   const showContractActions =
@@ -637,7 +630,7 @@ function BudgetTransactionMiniSheetBody({
       ariaLabel={mini.categoryLabel}
       className="budget-form-select captain-touch h-11 w-full"
       category={category}
-      onCategoryChange={setCategory}
+      onCategoryChange={pickCategory}
       options={categories}
       copy={budgetCopy}
       flow={flow}
@@ -651,19 +644,74 @@ function BudgetTransactionMiniSheetBody({
     />
   );
 
-  const amountDateRow = (
-    <BudgetTransactionAmountDateRow
-      formId={formId}
-      formLabelClass={formLabelClass}
-      mini={mini}
-      currencyCode={budgetCopy.form.amountCurrency}
-      currencySymbol={budgetCopy.form.amountCurrencySymbol || "€"}
-      amount={amount}
-      onAmountChange={setAmount}
-      date={date}
-      onDateChange={setDate}
-      disabled={fieldsFrozen}
-    />
+  const currencySymbol = budgetCopy.form.amountCurrencySymbol || "€";
+
+  const heroAmountBlock = (
+    <div className="flex flex-col items-center gap-2.5 pt-1 pb-0.5">
+      {isCreate ? (
+        <BudgetFlowSwitch
+          label={autopilotCopy.form.typeLabel}
+          labelClassName="sr-only"
+          value={flow}
+          onChange={handleFlowChange}
+        />
+      ) : null}
+      <label
+        htmlFor={`${formId}-amount`}
+        className="inline-flex cursor-text items-baseline justify-center gap-1.5 border-b border-transparent pb-0.5 transition-colors focus-within:border-[var(--captain-gold)]/55"
+      >
+        <span
+          aria-hidden
+          className={
+            flow === "income"
+              ? "font-mono text-2xl font-medium text-[var(--captain-growth)]"
+              : "font-mono text-2xl font-medium text-muted-foreground/70"
+          }
+        >
+          {flow === "income" ? "+" : "−"}
+        </span>
+        <input
+          id={`${formId}-amount`}
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          aria-label={mini.amountAria}
+          value={amount}
+          disabled={fieldsFrozen}
+          placeholder="0,00"
+          onChange={(event) => setAmount(event.target.value)}
+          onFocus={fieldAboveKeyboard.onFocus}
+          onBlur={fieldAboveKeyboard.onBlur}
+          className="w-44 bg-transparent text-center font-mono text-4xl font-semibold tracking-tight text-foreground placeholder:text-placeholder outline-none disabled:opacity-50"
+        />
+        <span
+          aria-hidden
+          className="font-mono text-2xl font-medium text-muted-foreground/70"
+        >
+          {currencySymbol}
+        </span>
+      </label>
+    </div>
+  );
+
+  const dateRow = (
+    <div className="flex min-h-11 items-center justify-between gap-3 px-4 py-1.5 md:px-0">
+      <Label
+        htmlFor={`${formId}-date`}
+        className="shrink-0 text-xs font-medium text-muted-foreground"
+      >
+        {mini.dateLabel}
+      </Label>
+      <LocaleDateInput
+        id={`${formId}-date`}
+        value={date}
+        onChange={setDate}
+        formatLocale={formatLocale}
+        disabled={fieldsFrozen}
+        wrapperClassName="w-[10.5rem] shrink-0"
+        className="budget-form-input budget-form-date h-9 w-full py-0 font-mono text-sm"
+      />
+    </div>
   );
 
   const accountField = (
@@ -681,6 +729,7 @@ function BudgetTransactionMiniSheetBody({
       onAccountIdChange={setAccountId}
       selectedAccountIsConnected={selectedAccountIsConnected}
       imported={movable}
+      layout="row"
       moveHint={
         movable && accountId !== initial.accountId
           ? mini.accountMoveHint
@@ -709,11 +758,11 @@ function BudgetTransactionMiniSheetBody({
         id={formId}
         noValidate
         inert={immerSo.view != null}
-        className="budget-sheet-form budget-form-body flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain px-6 py-4 md:px-7 md:py-5"
+        className="budget-sheet-form budget-form-body flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain px-4 py-4 md:px-6 md:py-5"
         onSubmit={handleSubmit}
       >
-        {/* What you decide, in order: who, how much and when, where it belongs. */}
-        <div className="budget-form-stack space-y-5">
+        {/* Option 2: Hero Amount + Grouped Hairline Card for zero-scroll entry. */}
+        <div className="budget-form-stack space-y-4">
           {mode === "edit" && lockIdentityFields ? (
             <BudgetTransactionIdentityFacts
               amountText={flowActual(identityAmount, flow)}
@@ -728,57 +777,70 @@ function BudgetTransactionMiniSheetBody({
                 selectedAccountIsConnected ? mini.connectedAccountHint : null
               }
             />
-          ) : null}
-          {payeeField}
-          {mode === "edit" && lockIdentityFields ? null : (
-            <>
-              {amountDateRow}
-              {accountField}
-            </>
+          ) : (
+            heroAmountBlock
           )}
 
           {mode === "edit" && splitWorkKind === "split-editor" ? (
-            <BudgetTransactionSplitEditor
-              formId={formId}
-              copy={budgetCopy}
-              title={mini.splitSection}
-              helpHref={BUDGET_ACTUALS_SPLIT_HELP_HREF}
-              helpLabel={budgetCopy.spendPage.helpLinkLabel}
-              helpAria={mini.splitHelpAria}
-              leaveLabel={alreadySplit ? mini.splitUnsplit : mini.splitLeave}
-              leaveTestId={
-                alreadySplit ? "budget-tx-unsplit" : "budget-tx-split-leave"
-              }
-              onLeave={() => {
-                if (alreadySplit) void handleUnsplit();
-                else leaveSplitMode();
-              }}
-              parts={splitParts}
-              setParts={setSplitParts}
-              remainderCategory={remainderCategory}
-              remainderDisplay={
-                remainderEuros == null ? null : money(remainderEuros)
-              }
-              remainderNegative={remainderEuros == null}
-              transferBlocked={splitTransferBlocked}
-              cashRemainder={allowTransferRemainder}
-              categories={categories}
-              onAddPart={handleAddPart}
-              onEqualSplit={handleEqualSplit}
-              onRemainderCategoryChange={setRemainderCategory}
-            />
+            <>
+              {payeeField}
+              {duplicating ? null : bankProvenance}
+              <BudgetTransactionSplitEditor
+                formId={formId}
+                copy={budgetCopy}
+                title={mini.splitSection}
+                helpHref={BUDGET_ACTUALS_SPLIT_HELP_HREF}
+                helpLabel={budgetCopy.spendPage.helpLinkLabel}
+                helpAria={mini.splitHelpAria}
+                leaveLabel={alreadySplit ? mini.splitUnsplit : mini.splitLeave}
+                leaveTestId={
+                  alreadySplit ? "budget-tx-unsplit" : "budget-tx-split-leave"
+                }
+                onLeave={() => {
+                  if (alreadySplit) void handleUnsplit();
+                  else leaveSplitMode();
+                }}
+                parts={splitParts}
+                setParts={setSplitParts}
+                remainderCategory={remainderCategory}
+                remainderDisplay={
+                  remainderEuros == null ? null : money(remainderEuros)
+                }
+                remainderNegative={remainderEuros == null}
+                transferBlocked={splitTransferBlocked}
+                cashRemainder={allowTransferRemainder}
+                categories={categories}
+                onAddPart={handleAddPart}
+                onEqualSplit={handleEqualSplit}
+                onRemainderCategoryChange={setRemainderCategory}
+              />
+            </>
           ) : mode === "edit" &&
             (splitWorkKind === "split-hydrate" ||
               splitWorkKind === "unsplit-only") ? (
-            <BudgetTransactionSplitParkedWell
-              hint={mini.splitFrozenHint}
-              unsplitLabel={mini.splitUnsplit}
-              disabled={savingSplit}
-              onUnsplit={handleUnsplit}
-            />
-          ) : (
             <>
-              <div className="budget-form-section">
+              {payeeField}
+              {duplicating ? null : bankProvenance}
+              <BudgetTransactionSplitParkedWell
+                hint={mini.splitFrozenHint}
+                unsplitLabel={mini.splitUnsplit}
+                disabled={savingSplit}
+                onUnsplit={handleUnsplit}
+              />
+            </>
+          ) : (
+            <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/70 md:rounded-none md:border-x-0 md:border-t md:border-b-0 md:bg-transparent">
+              <div className="px-4 py-2.5 md:px-0 md:py-3">
+                {payeeField}
+                {duplicating ? null : bankProvenance}
+              </div>
+              {mode === "edit" && lockIdentityFields ? null : (
+                <>
+                  {dateRow}
+                  {accountField}
+                </>
+              )}
+              <div className="px-4 py-2.5 md:px-0 md:py-3">
                 {categoryField}
                 {canStartSplit && !duplicating ? (
                   <BudgetTransactionSplitStartActions
@@ -790,58 +852,32 @@ function BudgetTransactionMiniSheetBody({
                   />
                 ) : null}
               </div>
-              {/* Type: a small switch for a new booking, the subtitle says it when editing. */}
-              {isCreate ? (
-                <BudgetFlowSwitch
-                  label={autopilotCopy.form.typeLabel}
-                  labelClassName={formLabelClass}
-                  value={flow}
-                  onChange={handleFlowChange}
-                />
-              ) : null}
-              {merkenButton}
-            </>
-          )}
-
-          <details
-            className="budget-form-advanced captain-disclosure group"
-            open={showAdvanced}
-            onToggle={(e) =>
-              setShowAdvanced((e.target as HTMLDetailsElement).open)
-            }
-          >
-            <summary className="captain-touch captain-type-meta flex min-h-11 cursor-pointer list-none items-center gap-1.5 py-2 font-medium text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/35 sm:min-h-10 [&::-webkit-details-marker]:hidden">
-              <ChevronDown
-                className="size-3.5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
-                aria-hidden
+              <BudgetTransactionNoteFields
+                formId={formId}
+                labelClassName={formLabelClass}
+                importLabel={duplicating ? null : transaction?.importNote}
+                storedNotes={
+                  mode === "edit" && !duplicating ? transaction?.notes : null
+                }
+                draft={noteDraft}
+                onDraftChange={setNoteDraft}
+                onFocus={fieldAboveKeyboard.onFocus}
+                onBlur={fieldAboveKeyboard.onBlur}
+                copy={mini}
+                layout="row"
               />
-              <span className="min-w-0 truncate">
-                {mini.advanced}
-                {!showAdvanced && noteDraft.trim()
-                  ? ` · ${noteDraft.trim()}`
-                  : null}
-              </span>
-            </summary>
-            <div className="captain-disclosure__panel">
-              <div className="budget-form-advanced__body">
-                {duplicating ? null : bankProvenance}
-                {duplicating ? null : contractActions}
-                <BudgetTransactionNoteFields
-                  formId={formId}
-                  labelClassName={formLabelClass}
-                  importLabel={duplicating ? null : transaction?.importNote}
-                  storedNotes={
-                    mode === "edit" && !duplicating ? transaction?.notes : null
-                  }
-                  draft={noteDraft}
-                  onDraftChange={setNoteDraft}
-                  onFocus={fieldAboveKeyboard.onFocus}
-                  onBlur={fieldAboveKeyboard.onBlur}
-                  copy={mini}
-                />
-              </div>
+              {merkenButton ? (
+                <div className="px-4 py-2 md:px-0 md:py-2.5">
+                  {merkenButton}
+                </div>
+              ) : null}
+              {!duplicating && contractActions ? (
+                <div className="px-4 py-2.5 md:px-0 md:py-3">
+                  {contractActions}
+                </div>
+              ) : null}
             </div>
-          </details>
+          )}
         </div>
       </form>
 
@@ -871,46 +907,23 @@ function BudgetTransactionMiniSheetBody({
         </BudgetSheetFooter>
       ) : (
         <BudgetSheetFooter>
-          {canDuplicate ||
-          (mode === "edit" && !duplicating && transaction && onDelete) ? (
-            <div
-              className={`flex w-full items-center gap-3${canDuplicate && onDelete ? " justify-between" : ""}`}
-            >
-              {canDuplicate ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="captain-touch h-11 justify-start gap-1.5 px-0 text-muted-foreground hover:bg-transparent hover:text-foreground sm:h-9"
-                  data-testid="budget-tx-duplicate"
-                  aria-label={mini.duplicateAria}
-                  onClick={startDuplicate}
-                >
-                  <Copy className="size-3.5" aria-hidden />
-                  {mini.duplicateAction}
-                </Button>
-              ) : null}
-              {mode === "edit" && !duplicating && transaction && onDelete ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="captain-touch h-11 justify-start gap-1.5 px-0 text-[var(--captain-crimson)] hover:bg-transparent hover:text-[var(--captain-crimson)] sm:h-9"
-                  data-testid="budget-tx-delete"
-                  aria-label={budgetCopy.inbox.deleteRowAria(
-                    payee.trim() || budgetCopy.categoryLabel(category),
-                  )}
-                  onClick={() => {
+          <BudgetTransactionRowActions
+            duplicateLabel={mini.duplicateAction}
+            duplicateAria={mini.duplicateAria}
+            deleteLabel={mini.deleteAction}
+            deleteAria={budgetCopy.inbox.deleteRowAria(
+              payee.trim() || budgetCopy.categoryLabel(category),
+            )}
+            onDuplicate={canDuplicate ? startDuplicate : undefined}
+            onDelete={
+              mode === "edit" && !duplicating && transaction && onDelete
+                ? () => {
                     onDelete(transaction);
                     onOpenChange(false);
-                  }}
-                >
-                  <Trash2 className="size-3.5" aria-hidden />
-                  {mini.deleteAction}
-                </Button>
-              ) : null}
-            </div>
-          ) : null}
+                  }
+                : undefined
+            }
+          />
           <BudgetSheetFooterSplit
             cancelLabel={
               draftingSplit ? budgetCopy.form.back : budgetCopy.form.cancel
@@ -935,6 +948,7 @@ function BudgetTransactionMiniSheetBody({
             }
             formId={formId}
             submitTestId="budget-tx-save"
+            keepFooterOnMobile={draftingSplit}
           />
         </BudgetSheetFooter>
       )}

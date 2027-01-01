@@ -31,7 +31,15 @@ export function isReportsHref(href: string): boolean {
   );
 }
 
-/** Drop report items (and a group left empty by that) when not entitled. */
+/**
+ * The Berichte page itself opens on every plan: Free sees what is there and a
+ * calm plan note. The single report pages stay locked.
+ */
+function isLockedReportHref(href: string): boolean {
+  return isReportsHref(href) && href !== REPORTS_HREF_PREFIX;
+}
+
+/** Drop locked report pages (and a group left empty by that). */
 export function filterReportsNavGroups<T extends { items: { href: string }[] }>(
   groups: T[],
   allowed: boolean,
@@ -40,7 +48,7 @@ export function filterReportsNavGroups<T extends { items: { href: string }[] }>(
   return groups
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => !isReportsHref(item.href)),
+      items: group.items.filter((item) => !isLockedReportHref(item.href)),
     }))
     .filter(
       (group, index) =>
@@ -53,5 +61,5 @@ export function filterReportsNavItems<T extends { href: string }>(
   allowed: boolean,
 ): T[] {
   if (allowed) return items;
-  return items.filter((item) => !isReportsHref(item.href));
+  return items.filter((item) => !isLockedReportHref(item.href));
 }

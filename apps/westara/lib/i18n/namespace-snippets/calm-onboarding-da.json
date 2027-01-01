@@ -1,0 +1,65 @@
+{
+  "calmOnboarding": {
+    "back": "Tilbage",
+    "continue": "Fortsæt",
+    "skip": "Spring over",
+    "retry": "Prøv igen",
+    "progress": "Trin {current} af {total}",
+    "saving": "Vi gør klar",
+    "savingSub": "Det tager et øjeblik.",
+    "failed": "Det lykkedes ikke. Dine svar er her stadig. Prøv igen.",
+    "name": {
+      "title": "Hvad skal vi <em>kalde dig?</em>",
+      "sub": "Dit fornavn er nok. Du kan ændre det senere.",
+      "label": "Fornavn",
+      "placeholder": "f.eks. Alex"
+    },
+    "focus": {
+      "title": "Hvad vil du bruge <em>Westara til?</em>",
+      "sub": "Vi anbefaler »Alt«. Du kan ændre det senere."
+    },
+    "assistant": {
+      "title": "Bruger du en <em>AI-assistent?</em>",
+      "sub": "Din egen AI-klient, som du forbinder via MCP, læser kun de data, du giver adgang til.",
+      "none": "Jeg bruger ikke AI til økonomi",
+      "noneHint": "Dette stopper den automatiske AI-behandling. AI-funktioner, som du selv starter, f.eks. Spørg Westara, sender stadig de data, opgaven kræver, til AI-udbyderen, når du bruger dem.",
+      "builtin": "Indbygget AI-assistent",
+      "mcp": "Forbind din egen AI-klient via MCP",
+      "builtinHint": "Stil spørgsmål om din økonomi direkte i appen.",
+      "mcpHint": "Forbind din egen AI kun med læseadgang – opsætningsvejledning følger lige efter."
+    },
+    "data": {
+      "title": "Hvor vil du <em>begynde?</em>",
+      "sub": "Du er i gode hænder og har altid kontrollen.",
+      "import": "Upload en bankfil",
+      "importHint": "CSV eller CAMT fra din bank.",
+      "account": "Tilføj en konto",
+      "accountHint": "Skriv et navn og dagens saldo.",
+      "sample": "Se et eksempel",
+      "sampleHint": "Opdigtede tal, bare til at se sig omkring.",
+      "later": "Sæt op senere",
+      "openBanking": "Forbind Open Banking",
+      "openBankingSoonBadge": "Kommer snart",
+      "openBankingSoonHint": "Synkronisér dine bankkonti automatisk.",
+      "openBankingCloudBadge": "Westara Cloud",
+      "openBankingCloudHint": "Direkte bankforbindelse fås kun i Westara Cloud."
+    },
+    "sample": {
+      "title": "Dette er et eksempel",
+      "sub": "Tallene er opdigtede. Ingen af dem ligger på din konto.",
+      "badge": "Eksempel",
+      "exit": "Begynd med mine egne data"
+    },
+    "assistantCard": {
+      "title": "Forbind din AI-klient",
+      "body": "Den kan læse det, du giver adgang til. Den kan ikke flytte penge eller ændre posteringer.",
+      "cta": "Forbind",
+      "dismiss": "Skjul"
+    },
+    "menu": {
+      "upgrade": "Skift abonnement",
+      "invite": "Inviter partner",
+      "members": "{count, plural, one {# medlem} other {# medlemmer}}"
+    }
+  }
+}

@@ -164,6 +164,11 @@ vi.mock("@/lib/db/asset-class-compat", () => ({
   assetClassForDbWrite: async (_db: unknown, assetClass: string) => assetClass,
   assetClassFromDbRow: (assetClass: string) => assetClass,
 }));
+// The stand-in database ignores `where`, so every account would look like one.
+vi.mock("@/lib/captain/reports/logbook-portemonnaie", async (original) => ({
+  ...(await original<object>()),
+  assertNotPortemonnaieLogbookWrite: async () => undefined,
+}));
 vi.mock("@/lib/db/deadlock-retry", () => ({
   withDeadlockRetry: (fn: () => unknown) => fn(),
 }));

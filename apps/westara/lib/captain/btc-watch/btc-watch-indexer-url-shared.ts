@@ -157,13 +157,47 @@ const METADATA_BLOCKED_HOSTNAMES = new Set([
   "metadata",
 ]);
 
+/**
+ * True for an IP literal that reaches cloud metadata or link-local space:
+ * 169.254.0.0/16 (also IPv4-mapped), IPv6 link-local fe80::/10, and the
+ * AWS IPv6 metadata address fd00:ec2::254. Blocked even when a self-hosted
+ * operator allows private LAN hosts. Non-IP strings return false.
+ */
+export function isMetadataIpAddress(ip: string): boolean {
+  const h = stripBrackets(ip.trim().toLowerCase());
+  const v4 = parseIpv4Octets(h);
+  if (v4) return v4[0] === 169 && v4[1] === 254;
+  const v6 = parseIpv6Hextets(h);
+  if (!v6) return false;
+  const [h0 = 0, h1 = 0, h2 = 0, h3 = 0, h4 = 0, h5 = 0, h6 = 0, h7 = 0] = v6;
+  if ((h0 & 0xffc0) === 0xfe80) return true;
+  if (
+    h0 === 0xfd00 &&
+    h1 === 0x0ec2 &&
+    h2 === 0 &&
+    h3 === 0 &&
+    h4 === 0 &&
+    h5 === 0 &&
+    h6 === 0 &&
+    h7 === 0x254
+  ) {
+    return true;
+  }
+  if (h0 === 0 && h1 === 0 && h2 === 0 && h3 === 0 && h4 === 0) {
+    if (h5 === 0xffff || h5 === 0) {
+      const [a, b] = embeddedIpv4(h6, h7);
+      return a === 169 && b === 254;
+    }
+  }
+  return false;
+}
+
 function isMetadataHost(hostname: string): boolean {
   const h = stripBrackets(hostname.toLowerCase().replace(/\.$/, ""));
   if (METADATA_BLOCKED_HOSTNAMES.has(h) || h.includes("metadata.google")) {
     return true;
   }
-  const v4 = parseIpv4Octets(h);
-  return Boolean(v4 && v4[0] === 169 && v4[1] === 254);
+  return isMetadataIpAddress(h);
 }
 
 function isBlockedHost(hostname: string, allowPrivateHosts = false): boolean {
@@ -186,8 +220,10 @@ function isBlockedHost(hostname: string, allowPrivateHosts = false): boolean {
 /**
  * Parse and validate a custom Esplora HTTP base URL.
  * Production default: https only + public hosts only.
- * Operator-controlled env on sovereign/local may pass `allowHttp` and
- * `allowPrivateHosts` to reach a LAN / Start9 / Umbrel Esplora node.
+ * Operator-controlled env on sovereign/local, and the custom Esplora URL a
+ * self-hosted admin enters, may pass `allowHttp` and `allowPrivateHosts` to
+ * reach a LAN / Start9 / Umbrel Esplora node. Metadata hosts, malformed IP
+ * literals, credentials, and other schemes stay blocked either way.
  */
 export function parseBtcEsploraBaseUrl(
   input: string,

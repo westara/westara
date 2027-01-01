@@ -324,12 +324,12 @@ const SEED_SPECS: readonly SeedSpec[] = [
   { locale: "de", name: "O2", domain: "o2.de", category: "Utilities" },
   { locale: "de", name: "Zalando", domain: "zalando.de", category: "Clothing" },
   { locale: "de", name: "Otto", domain: "otto.de", category: "Clothing" },
-  { locale: "de", name: "dm", domain: "dm.de", category: "Health & Medical" },
+  { locale: "de", name: "dm", domain: "dm.de", category: "Personal Care" },
   {
     locale: "de",
     name: "Rossmann",
     domain: "rossmann.de",
-    category: "Health & Medical",
+    category: "Personal Care",
   },
   { locale: "de", name: "Norma", domain: "norma.de", category: "Groceries" },
   { locale: "de", name: "Tegut", domain: "tegut.com", category: "Groceries" },
@@ -352,7 +352,7 @@ const SEED_SPECS: readonly SeedSpec[] = [
     locale: "de",
     name: "Müller",
     domain: "mueller.de",
-    category: "Health & Medical",
+    category: "Personal Care",
   },
   { locale: "de", name: "Jet", domain: "jet.de", category: "Transport" },
   { locale: "de", name: "Star", domain: "star.de", category: "Transport" },
@@ -512,7 +512,7 @@ const SEED_SPECS: readonly SeedSpec[] = [
     locale: "en",
     name: "Superdrug",
     domain: "superdrug.com",
-    category: "Health & Medical",
+    category: "Personal Care",
   },
 
   {
@@ -720,13 +720,13 @@ const SEED_SPECS: readonly SeedSpec[] = [
     locale: "nl",
     name: "Etos",
     domain: "etos.nl",
-    category: "Health & Medical",
+    category: "Personal Care",
   },
   {
     locale: "nl",
     name: "Kruidvat",
     domain: "kruidvat.nl",
-    category: "Health & Medical",
+    category: "Personal Care",
   },
 
   {
@@ -749,7 +749,7 @@ const SEED_SPECS: readonly SeedSpec[] = [
     locale: "pl",
     name: "Rossmann",
     domain: "rossmann.pl",
-    category: "Health & Medical",
+    category: "Personal Care",
   },
   { locale: "pl", name: "Żabka", domain: "zabka.pl", category: "Groceries" },
   {
@@ -766,7 +766,7 @@ const SEED_SPECS: readonly SeedSpec[] = [
     locale: "pl",
     name: "Hebe",
     domain: "hebe.pl",
-    category: "Health & Medical",
+    category: "Personal Care",
   },
 
   {

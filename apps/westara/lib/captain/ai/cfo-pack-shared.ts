@@ -98,6 +98,8 @@ export type CfoPackOutput = {
   runwayMonths: number | null;
   /** Trailing-3m consumption as a monthly burn. */
   burn: number;
+  /** Days from the first spending in the 90-day window to `asOf`. */
+  spendingDays?: number;
   income90: number;
   consumption90: number;
   savingsRate: CfoPackSavingsRate;
@@ -372,6 +374,7 @@ export function buildCfoPack(input: CfoPackInput): CfoPackOutput {
     cashOnHand: round1(cash),
     runwayMonths,
     burn: round1(monthlyBurn),
+    spendingDays: windowSpendingDays(input.actuals, asOf, 90),
     income90: round1(income90),
     consumption90: round1(consumption90),
     savingsRate,
@@ -632,6 +635,22 @@ function windowConsumption(
     consumption += row.amount;
   }
   return consumption;
+}
+
+function windowSpendingDays(
+  actuals: readonly CfoPackActual[],
+  asOf: string,
+  days: number,
+): number {
+  const start = shiftIsoDate(asOf, -(days - 1));
+  let first: string | null = null;
+  for (const row of actuals) {
+    if (!isCfoConsumption(row)) continue;
+    if (row.date < start || row.date > asOf) continue;
+    if (first == null || row.date < first) first = row.date;
+  }
+  if (first == null) return 0;
+  return Math.round((Date.parse(asOf) - Date.parse(first)) / 86_400_000) + 1;
 }
 
 function median(values: readonly number[]): number | null {

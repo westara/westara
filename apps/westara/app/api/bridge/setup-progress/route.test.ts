@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   getEntitlementsForUser: vi.fn(),
   getSetupChecklistPrefs: vi.fn(),
   recordSetupCoreComplete: vi.fn(),
+  applySetupChecklistAction: vi.fn(),
   allResolved: { value: false },
 }));
 
@@ -31,7 +32,7 @@ vi.mock("@/lib/entitlements/resolve", () => ({
   getEntitlementsForUser: mocks.getEntitlementsForUser,
 }));
 vi.mock("@/lib/captain/bridge/setup-checklist-prefs", () => ({
-  applySetupChecklistAction: vi.fn(),
+  applySetupChecklistAction: mocks.applySetupChecklistAction,
   getSetupChecklistPrefs: mocks.getSetupChecklistPrefs,
   recordSetupCoreComplete: mocks.recordSetupCoreComplete,
 }));
@@ -51,7 +52,7 @@ vi.mock(
   },
 );
 
-import { GET } from "@/app/api/bridge/setup-progress/route";
+import { GET, POST } from "@/app/api/bridge/setup-progress/route";
 
 const prefs = (coreCompletedAt: string | null) => ({
   dismissed: false,
@@ -60,6 +61,7 @@ const prefs = (coreCompletedAt: string | null) => ({
   reopenCount: 0,
   ctaSteps: [],
   coreCompletedAt,
+  skippedSteps: null,
 });
 
 beforeEach(() => {
@@ -134,5 +136,47 @@ describe("GET /api/bridge/setup-progress", () => {
     mocks.getSetupChecklistPrefs.mockRejectedValue(new Error("db down"));
     const res = await GET();
     expect(res.status).toBe(500);
+  });
+});
+
+describe("POST /api/bridge/setup-progress", () => {
+  const post = (body: unknown) =>
+    POST(
+      new Request("http://localhost/api/bridge/setup-progress", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    );
+
+  it.each([
+    { action: "skip", stepId: "plan-budget" },
+    { action: "unskip", stepId: "plan-budget" },
+    { action: "adopt-skips", stepIds: ["plan-budget", "btc-watch"] },
+  ])("stores $action for the signed-in captain", async (body) => {
+    const res = await post(body);
+    expect(res.status).toBe(200);
+    expect(mocks.applySetupChecklistAction).toHaveBeenCalledWith(
+      "user-1",
+      body,
+    );
+  });
+
+  it.each([
+    { action: "skip" },
+    { action: "skip", stepId: "nope" },
+    { action: "adopt-skips", stepIds: [] },
+    { action: "adopt-skips", stepIds: ["nope"] },
+  ])("refuses %j", async (body) => {
+    const res = await post(body);
+    expect(res.status).toBe(400);
+    expect(mocks.applySetupChecklistAction).not.toHaveBeenCalled();
+  });
+
+  it("needs a signed-in captain", async () => {
+    mocks.getApiUserId.mockResolvedValue(null);
+    const res = await post({ action: "skip", stepId: "plan-budget" });
+    expect(res.status).toBe(401);
+    expect(mocks.applySetupChecklistAction).not.toHaveBeenCalled();
   });
 });

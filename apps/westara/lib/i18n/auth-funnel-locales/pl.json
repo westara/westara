@@ -3,10 +3,10 @@
     "marketing": {
       "signUp": {
         "badge": "Witamy",
-        "subtitle": "Start jest darmowy · chronione w Niemczech.",
+        "subtitle": "Start jest darmowy.",
         "bullets": {
           "freePlan": "Za darmo: poranny przegląd — portfel (w tym Bitcoin), sumy w wielu walutach i budżet domowy.",
-          "euVault": "Chronione w Niemczech — tylko z Twoim logowaniem; nie sprzedawane ani udostępniane",
+          "euVault": "Tylko z Twoim logowaniem; nie sprzedawane ani udostępniane",
           "familyPlan": "Pakiet Rodzina, gdy chcesz dzielić dostęp z innymi"
         }
       },

@@ -54,6 +54,7 @@ import {
   type RadarScanRow,
 } from "@/lib/captain/radar/radar-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
+import { numberFormatLocale } from "@/lib/i18n/config";
 import { withBusy } from "@/lib/react/with-busy-shared";
 import { cn } from "@/lib/utils";
 
@@ -179,7 +180,7 @@ export function RadarScanTable({
     if (signalFilter !== "all")
       parts.push(radarCopy.scan.signalLabel(signalFilter));
     return radarCopy.scan.filterSummary(
-      filteredRows.length.toLocaleString(formatLocale),
+      filteredRows.length.toLocaleString(numberFormatLocale(formatLocale)),
       parts.join(" · "),
     );
   }, [

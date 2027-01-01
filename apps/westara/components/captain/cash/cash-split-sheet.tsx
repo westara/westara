@@ -4,7 +4,6 @@ import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
 
-import { BudgetMoneyAmountField } from "@/components/captain/budget/budget-money-amount-field";
 import {
   BudgetSheetBody,
   BudgetSheetFooter,
@@ -273,113 +272,168 @@ export function CashSplitSheet({
       />
 
       {step === 1 ? (
-        <BudgetSheetBody>
-          <div className="budget-form-stack" data-cash-split-lines>
+        <BudgetSheetBody className="gap-4 px-4 py-4 md:px-6 md:py-5">
+          {/* North Star live Hero Remaining countdown */}
+          <div
+            className="flex flex-col items-center gap-2 pt-1 pb-2"
+            aria-live="polite"
+            data-cash-remaining
+          >
+            <p
+              className={cn(
+                "border-b px-2 pb-1 font-mono text-3xl font-semibold tracking-tight sm:text-4xl",
+                state.tooMuch
+                  ? "border-[var(--captain-crimson)]/60 text-[var(--captain-crimson)]"
+                  : "border-border/70 text-foreground",
+              )}
+            >
+              <FormattedNumericText
+                text={t("split.remaining", {
+                  amount: formatCashSigned(state.remaining, money),
+                })}
+                zero="figure"
+              />
+            </p>
+            <span className="rounded-full bg-muted/45 px-3 py-1 text-center text-xs font-medium text-muted-foreground">
+              {remainderInWallet
+                ? t("split.restStays")
+                : t("split.remainingHelper")}
+            </span>
+            {state.tooMuch ? (
+              <p
+                role="alert"
+                className="text-center text-sm font-medium text-[var(--captain-crimson)]"
+              >
+                {t("split.tooMuch")}
+              </p>
+            ) : null}
+          </div>
+
+          <div
+            className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/70 md:rounded-none md:border-x-0 md:border-t md:border-b-0 md:bg-transparent"
+            data-cash-split-lines
+          >
             {lines.map((line, index) => (
               <div
                 key={line.key}
-                className={cn(
-                  "flex flex-col gap-3",
-                  index < lines.length - 1 && "border-b border-border/30 pb-3",
-                )}
+                className="flex flex-col gap-2.5 px-4 py-3 md:px-0"
               >
-                <BudgetMoneyAmountField
-                  id={`cash-split-amount-${line.key}`}
-                  label={
-                    lines.length > 1
-                      ? `${mini.amountLabel} ${index + 1}`
-                      : mini.amountLabel
-                  }
-                  currencyCode={currencyCode}
-                  currencySymbol={currencySymbol}
-                  value={line.raw}
-                  onChange={(value) => updateLine(line.key, { raw: value })}
-                  format="money"
-                  autoFocus={index === 0}
-                  aria-invalid={state.tooMuch}
-                  className="min-w-0"
-                />
-                <BudgetWritableCategoryField
-                  id={`cash-split-category-${line.key}`}
-                  fieldClassName="budget-form-field min-w-0"
-                  label={mini.categoryLabel}
-                  ariaLabel={mini.categoryLabel}
-                  className="budget-form-select captain-touch h-11 w-full"
-                  category={line.category}
-                  onCategoryChange={(value) =>
-                    updateLine(line.key, { category: value })
-                  }
-                  options={categoryOptions}
-                  copy={budgetCopy}
-                  flow="expense"
-                  iconStyle={BUDGET_ACTUALS_CATEGORY_ICON_STYLE}
-                  hint={budgetCopy.categoryHint(line.category)}
-                  suggestionValue={suggestionValue}
-                />
-                {lines.length > 1 ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="captain-touch h-11 justify-start px-0 text-muted-foreground hover:bg-transparent hover:text-foreground sm:h-10"
-                    disabled={saving}
-                    onClick={() =>
-                      setLines((all) =>
-                        all.filter((row) => row.key !== line.key),
-                      )
-                    }
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor={`cash-split-amount-${line.key}`}
+                    className="text-xs font-medium text-muted-foreground"
                   >
-                    {mini.splitRemovePart}
-                  </Button>
-                ) : null}
+                    {lines.length > 1
+                      ? `${mini.amountLabel} ${index + 1}`
+                      : mini.amountLabel}
+                  </label>
+                  {lines.length > 1 ? (
+                    <button
+                      type="button"
+                      className="captain-focus-ring text-xs font-medium text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+                      disabled={saving}
+                      onClick={() =>
+                        setLines((all) =>
+                          all.filter((row) => row.key !== line.key),
+                        )
+                      }
+                    >
+                      {mini.splitRemovePart}
+                    </button>
+                  ) : null}
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_8.5rem] sm:items-start">
+                  <BudgetWritableCategoryField
+                    id={`cash-split-category-${line.key}`}
+                    fieldClassName="budget-form-field min-w-0"
+                    label={mini.categoryLabel}
+                    ariaLabel={mini.categoryLabel}
+                    className="budget-form-select captain-touch h-11 w-full"
+                    category={line.category}
+                    onCategoryChange={(value) =>
+                      updateLine(line.key, { category: value })
+                    }
+                    options={categoryOptions}
+                    copy={budgetCopy}
+                    flow="expense"
+                    iconStyle={BUDGET_ACTUALS_CATEGORY_ICON_STYLE}
+                    hint={budgetCopy.categoryHint(line.category)}
+                    suggestionValue={suggestionValue}
+                  />
+                  <div className="flex h-11 items-center gap-1 rounded-xl border border-border/70 bg-background/75 px-3 transition-colors focus-within:border-[var(--captain-gold)]/60">
+                    <input
+                      id={`cash-split-amount-${line.key}`}
+                      type="text"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      aria-label={
+                        lines.length > 1
+                          ? `${mini.amountLabel} ${index + 1} · ${currencyCode}`
+                          : `${mini.amountLabel} · ${currencyCode}`
+                      }
+                      aria-invalid={state.tooMuch}
+                      value={line.raw}
+                      placeholder="0,00"
+                      onChange={(event) =>
+                        updateLine(line.key, { raw: event.target.value })
+                      }
+                      className="h-full w-full bg-transparent text-right font-mono text-base font-medium text-foreground placeholder:text-placeholder outline-none sm:text-sm"
+                    />
+                    <span
+                      aria-hidden
+                      className="shrink-0 font-mono text-sm text-muted-foreground"
+                    >
+                      {currencySymbol}
+                    </span>
+                  </div>
+                </div>
               </div>
             ))}
-
-            {lines.length >= 2 || canAdd ? (
-              <div className="flex items-center gap-3">
-                {lines.length >= 2 ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="captain-touch captain-type-meta h-11 px-0 font-medium text-muted-foreground hover:bg-transparent hover:text-foreground sm:h-10"
-                    disabled={saving}
-                    onClick={equalSplit}
-                  >
-                    {mini.splitEqual}
-                  </Button>
-                ) : null}
-                {canAdd ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className={cn(
-                      "captain-touch captain-type-meta h-11 gap-1.5 px-0 font-medium text-muted-foreground hover:bg-transparent hover:text-foreground sm:h-10",
-                      lines.length >= 2 && "ml-auto",
-                    )}
-                    disabled={saving}
-                    onClick={addLine}
-                  >
-                    <Plus className="size-3.5" aria-hidden />
-                    {t("split.addLine")}
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
           </div>
+
+          {lines.length >= 2 || canAdd ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {lines.length >= 2 ? (
+                <button
+                  type="button"
+                  className="captain-touch captain-focus-ring rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:text-foreground disabled:opacity-50"
+                  disabled={saving}
+                  onClick={equalSplit}
+                >
+                  {mini.splitEqual}
+                </button>
+              ) : null}
+              {canAdd ? (
+                <button
+                  type="button"
+                  className={cn(
+                    "captain-touch captain-focus-ring inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/30 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:text-foreground disabled:opacity-50",
+                    lines.length >= 2 && "ml-auto",
+                  )}
+                  disabled={saving}
+                  onClick={addLine}
+                >
+                  <Plus className="size-3.5" aria-hidden />
+                  {t("split.addLine")}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </BudgetSheetBody>
       ) : (
-        <BudgetSheetBody data-cash-split-result>
-          <p className="text-sm">
+        <BudgetSheetBody
+          className="gap-4 px-4 py-4 md:px-6 md:py-5"
+          data-cash-split-result
+        >
+          <p className="text-sm font-medium">
             {t("split.doneToast", { amount: money(state.total) })}
           </p>
-          <ul className="flex flex-col divide-y divide-border/60 text-sm">
+          <ul className="flex flex-col divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/70 text-sm md:rounded-none md:border-x-0 md:border-t md:border-b-0 md:bg-transparent">
             {booked.map((line, index) => (
               <li
                 // biome-ignore lint/suspicious/noArrayIndexKey: result is static
                 key={index}
-                className="flex justify-between py-2"
+                className="flex justify-between px-4 py-2.5 md:px-0"
               >
                 <span>{budgetCopy.categoryLabel(line.category)}</span>
                 <FormattedAmount
@@ -388,7 +442,7 @@ export function CashSplitSheet({
               </li>
             ))}
             {state.remaining > 0 ? (
-              <li className="flex justify-between py-2 text-muted-foreground">
+              <li className="flex justify-between px-4 py-2.5 text-muted-foreground md:px-0">
                 <span>
                   {remainderInWallet
                     ? budgetCopy.categoryLabel(savedRemainder)
@@ -429,40 +483,7 @@ export function CashSplitSheet({
         </BudgetSheetBody>
       )}
 
-      <BudgetSheetFooter className="gap-3">
-        {step === 1 ? (
-          <div
-            className="flex flex-col gap-1"
-            aria-live="polite"
-            data-cash-remaining
-          >
-            <span
-              className={cn(
-                "text-base font-semibold sm:text-sm",
-                state.tooMuch
-                  ? "text-[var(--captain-crimson)]"
-                  : "text-foreground",
-              )}
-            >
-              <FormattedNumericText
-                text={t("split.remaining", {
-                  amount: formatCashSigned(state.remaining, money),
-                })}
-                zero="figure"
-              />
-            </span>
-            <span className="captain-type-meta text-muted-foreground">
-              {remainderInWallet
-                ? t("split.restStays")
-                : t("split.remainingHelper")}
-            </span>
-            {state.tooMuch ? (
-              <p role="alert" className="text-sm text-[var(--captain-crimson)]">
-                {t("split.tooMuch")}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
+      <BudgetSheetFooter>
         <CaptainDecisionRow>
           {step === 1 ? (
             <Button

@@ -67,17 +67,20 @@ export function defaultMonthForForecastCreate(args: {
   return resolveForecastAnchorMonth(args);
 }
 
-/** Up to three months from anchor through December. */
+/**
+ * Three-month focus window within the year.
+ * In November or December, backs up to Oct–Dec so the "3 months" view
+ * always shows three full months instead of collapsing to 1–2 columns.
+ */
 export function buildFocusMonths(anchorMonth: number): number[] {
-  const months: number[] = [];
-  for (
-    let month = anchorMonth;
-    month <= 12 && months.length < FORECAST_FOCUS_MONTH_COUNT;
-    month += 1
-  ) {
-    months.push(month);
-  }
-  return months;
+  const start = Math.max(
+    1,
+    Math.min(anchorMonth, 12 - FORECAST_FOCUS_MONTH_COUNT + 1),
+  );
+  return Array.from(
+    { length: FORECAST_FOCUS_MONTH_COUNT },
+    (_, index) => start + index,
+  );
 }
 
 export function buildForecastVisibleMonths(
@@ -88,11 +91,15 @@ export function buildForecastVisibleMonths(
   return Array.from({ length: 12 }, (_, index) => index + 1);
 }
 
-export function focusPeriodLabel(year: number, months: number[]): string {
+export function focusPeriodLabel(
+  year: number,
+  months: number[],
+  locale?: string,
+): string {
   if (months.length === 0) return String(year);
-  if (months.length === 1) return periodLabel(year, months[0] ?? 1);
-  const first = monthLabel(months[0] ?? 1);
-  const last = monthLabel(months[months.length - 1] ?? 1);
+  if (months.length === 1) return periodLabel(year, months[0] ?? 1, locale);
+  const first = monthLabel(months[0] ?? 1, locale);
+  const last = monthLabel(months[months.length - 1] ?? 1, locale);
   return `${first}–${last} ${year}`;
 }
 

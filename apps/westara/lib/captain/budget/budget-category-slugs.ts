@@ -8,6 +8,7 @@ export const BUDGET_CATEGORY_SLUGS: Record<string, string> = {
   Transport: "transport",
   Insurance: "insurance",
   "Health & Medical": "healthMedical",
+  "Personal Care": "personalCare",
   Donations: "donations",
   "Entertainment & Sport": "entertainment",
   Entertainment: "entertainment",

@@ -64,6 +64,7 @@ type BudgetCategorySelectProps = {
   className?: string;
   ariaLabel: string;
   required?: boolean;
+  disabled?: boolean;
   trailingOptions?: readonly BudgetCategoryTrailingOption[];
   /** Blank row, such as a contract with no category yet. */
   emptyOption?: BudgetCategoryEmptyOption;
@@ -71,8 +72,10 @@ type BudgetCategorySelectProps = {
   suggestionValue?: string | null;
   /** Override closed trigger label (e.g. custom-category sentinel). */
   triggerLabel?: string;
-  /** @deprecated Wash tile is the product mark; glyph pack is ignored. */
+  /** @deprecated Solid tile is the product mark; glyph pack is ignored. */
   iconStyle?: BudgetCategoryIconStyle;
+  /** Open the list at once: a row mounts the picker on its first click. */
+  defaultOpen?: boolean;
   /** Income vs expense — drives classification meta copy (not “Flexibles Ausgeben” on income). */
   flow?: BudgetFlow;
 };
@@ -112,11 +115,13 @@ export function BudgetCategorySelectView({
   className,
   ariaLabel,
   required = false,
+  disabled = false,
   trailingOptions = [],
   emptyOption,
   suggestionValue,
   flow = "expense",
   triggerLabel,
+  defaultOpen = false,
   labels,
 }: BudgetCategorySelectProps & {
   labels: BudgetCategoryPickerLabels & {
@@ -131,7 +136,7 @@ export function BudgetCategorySelectView({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const keepQueryOnOpen = useRef(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const recents = useSyncExternalStore(
@@ -297,6 +302,7 @@ export function BudgetCategorySelectView({
       ref={triggerRef}
       id={id}
       type="button"
+      disabled={disabled}
       role={open ? undefined : "combobox"}
       aria-label={ariaLabel}
       aria-required={required || undefined}
@@ -312,7 +318,7 @@ export function BudgetCategorySelectView({
     >
       <span className="flex min-w-0 flex-1 items-center gap-2 font-medium text-foreground">
         {closedCategoryKey ? (
-          <BudgetCategoryTile category={closedCategoryKey} />
+          <BudgetCategoryTile category={closedCategoryKey} flow={flow} />
         ) : null}
         <span className="min-w-0 truncate">{closedText}</span>
       </span>
@@ -335,6 +341,7 @@ export function BudgetCategorySelectView({
       listLabel={ariaLabel}
       inputRef={inputRef}
       compact={!isMobile}
+      flow={flow}
       onHighlight={setActiveIndex}
       onSelect={choose}
       onInputKeyDown={onInputKeyDown}

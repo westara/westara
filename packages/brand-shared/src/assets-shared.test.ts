@@ -61,6 +61,19 @@ describe("westaraBrandAbsoluteUrl", () => {
   });
 });
 
+describe("public kit colours", () => {
+  it.each(["en", "de", "es", "fr", "it", "pt", "nl", "da", "pl", "el", "ru"])(
+    "lists Chocolate cacao, not Deep Navy, as the primary (%s)",
+    (code) => {
+      const kit = getWestaraPublicKitCopy(code);
+      expect(kit.colors[0]?.hex).toBe("#2B1B10");
+      expect(kit.colors.map((c) => c.hex)).not.toContain("#0A2540");
+      expect(kit.colors[0]?.name).toMatch(/Chocolate/);
+      expect(kit.doItems.join(" ")).not.toMatch(/\bInter\b/);
+    },
+  );
+});
+
 describe("public kit locale parity", () => {
   it("every marketing kit locale keeps do/dont length and native title", () => {
     const en = getWestaraPublicKitCopy("en");

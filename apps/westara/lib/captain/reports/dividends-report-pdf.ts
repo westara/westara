@@ -2,18 +2,38 @@
 
 import type { DividendRow } from "@/lib/captain/reports/dividends-shared";
 import {
-  reportPdfAutoTable,
-  reportPdfBlobFromDoc,
-  reportPdfContentWidth,
-  reportPdfDrawFooters,
-  reportPdfDrawHeader,
-  reportPdfDrawHero,
-  reportPdfDrawKpiStrip,
-  reportPdfDrawRankBars,
-  reportPdfDrawSectionTitle,
-  reportPdfHairline,
-  reportPdfSetRgb,
-} from "@/lib/captain/reports/pdf/report-pdf-chrome";
+  drawRankBars,
+  drawSignedColumns,
+  PDF_BAR_ROW,
+} from "@/lib/captain/reports/pdf/design/pdf-charts";
+import {
+  composeReportPdf,
+  drawChartBlock,
+  drawHero,
+  drawHighlights,
+  drawKpiStrip,
+  drawTable,
+  drawTruncationNote,
+  drawVerdict,
+  type PdfTableCell,
+  pdfToneOf,
+  type ReportPdfFrame,
+} from "@/lib/captain/reports/pdf/design/pdf-components";
+import {
+  fillPdfCopy,
+  loadReportPdfCopy,
+} from "@/lib/captain/reports/pdf/design/pdf-copy";
+import {
+  createPdfFormat,
+  dividendsInsights,
+  pdfMonthlySums,
+  pdfShareOf,
+} from "@/lib/captain/reports/pdf/design/pdf-insights";
+import {
+  PDF_FILL_LOSS,
+  PDF_FILL_OTHER,
+  pdfSeriesFill,
+} from "@/lib/captain/reports/pdf/design/pdf-tokens";
 import {
   exportReportPdfBuild,
   reportPdfAttachDebugMeta,
@@ -21,15 +41,10 @@ import {
 } from "@/lib/captain/reports/pdf/report-pdf-pipeline";
 import type { ReportPdfResult } from "@/lib/captain/reports/pdf/report-pdf-result-shared";
 import {
-  REPORT_PDF_MARGIN,
-  REPORT_PDF_MUTED,
   type ReportPdfBuild,
   type ReportPdfChromeLabels,
-  type ReportPdfKpiItem,
   rankDividendRowsForPdf,
-  reportPdfFormatEur,
-  reportPdfFormatPct,
-  reportPdfFormatShowingOf,
+  reportPdfSafeText,
   summarizeDividendsForPdf,
 } from "@/lib/captain/reports/pdf/report-pdf-shared";
 import {
@@ -61,6 +76,8 @@ export type DividendsReportPdfLabels = ReportPdfChromeLabels & {
 export type DividendsReportPdfInput = {
   rows: DividendRow[];
   year: number;
+  /** Net dividends of the year before, when both years are complete. */
+  previousYearNetEur?: number | null;
   captainName?: string | null;
   generatedAt?: Date;
   locale: CaptainLocale;
@@ -118,146 +135,169 @@ async function renderDividendsReportPdf(
   input: DividendsReportPdfInput,
   ranked: ReturnType<typeof rankDividendRowsForPdf>,
 ): Promise<ReportPdfBuild> {
-  const { jsPDF } = await import("jspdf");
   const generatedAt = input.generatedAt ?? new Date();
-  const locale = input.locale;
-  const ccy = input.baseCurrency ?? "EUR";
-  const labels = input.labels;
+  const { locale, labels, year } = input;
+  const fmt = createPdfFormat(locale, input.baseCurrency);
+  const copy = await loadReportPdfCopy(locale);
   const summary = summarizeDividendsForPdf(input.rows);
-  const money = (value: number | null | undefined, precise = false) =>
-    reportPdfFormatEur(value, locale, precise, ccy);
+  const previousNet = input.previousYearNetEur ?? null;
+  const months = pdfMonthlySums(
+    input.rows,
+    year,
+    (row) => row.paymentDate,
+    (row) => row.netEur,
+  );
 
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const contentWidth = reportPdfContentWidth(doc);
-
-  let y = await reportPdfDrawHeader(doc, {
+  const frame: ReportPdfFrame = {
     title: labels.title,
-    periodLabel: String(input.year),
-    captainName: input.captainName,
-    documentRef: `dividends-${input.year}`,
+    periodLabel: String(year),
+    context: [input.captainName],
+    documentRef: `dividends-${year}`,
     generatedAt,
     locale,
     labels,
-  });
-
-  y = reportPdfDrawHero(
-    doc,
-    y,
-    labels.heroLabel,
-    money(summary.netEur, true),
-    reportPdfFormatShowingOf(
-      ranked.rows.length,
-      ranked.total,
-      labels.showingOf,
-    ),
-    summary.netEur,
-  );
-
-  const kpis: ReportPdfKpiItem[] = [
-    {
-      label: labels.gross,
-      value: money(summary.grossEur, true),
-    },
-    {
-      label: labels.withholding,
-      value: money(summary.withholdingEur, true),
-    },
-    {
-      label: labels.taxRate,
-      value:
-        summary.withholdingPct != null
-          ? reportPdfFormatPct(summary.withholdingPct, locale, 1).replace(
-              /^\+/,
-              "",
-            )
-          : "—",
-    },
-    {
-      label: labels.payers,
-      value: String(summary.uniqueSymbols),
-      hint: String(summary.count),
-    },
-  ];
-  y = reportPdfDrawKpiStrip(doc, y, kpis);
-
-  if (summary.topPayers.length > 0) {
-    y = reportPdfDrawSectionTitle(doc, labels.topPayers, REPORT_PDF_MARGIN, y);
-    reportPdfHairline(
-      doc,
-      REPORT_PDF_MARGIN,
-      y,
-      REPORT_PDF_MARGIN + contentWidth,
-    );
-    y += 4;
-    y = reportPdfDrawRankBars(
-      doc,
-      y,
-      summary.topPayers.map((p) => ({
-        label: p.symbol,
-        valueLabel: money(p.netEur, true),
-        weight: p.netEur,
-      })),
-    );
-  }
-
-  y = reportPdfDrawSectionTitle(doc, labels.detailTitle, REPORT_PDF_MARGIN, y);
-  reportPdfHairline(
-    doc,
-    REPORT_PDF_MARGIN,
-    y,
-    REPORT_PDF_MARGIN + contentWidth,
-  );
-  y += 3;
-
-  y = await reportPdfAutoTable(doc, {
-    startY: y,
-    head: [
-      [
-        labels.colDate,
-        labels.colSymbol,
-        labels.colAccount,
-        labels.colGross,
-        labels.colTax,
-        labels.colNet,
-      ],
-    ],
-    body: ranked.rows.map((row) => [
-      row.paymentDate,
-      row.symbol,
-      row.accountName.slice(0, 18),
-      money(row.amountEur, true),
-      money(row.withholdingTax, true),
-      money(row.netEur, true),
-    ]),
-    columnStyles: {
-      0: { halign: "left" },
-      1: { halign: "left" },
-      2: { halign: "left" },
-      3: { halign: "right" },
-      4: { halign: "right" },
-      5: { halign: "right" },
-    },
-  });
-
-  if (ranked.truncated) {
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    reportPdfSetRgb(doc, "text", REPORT_PDF_MUTED);
-    doc.text(
-      `${reportPdfFormatShowingOf(ranked.rows.length, ranked.total, labels.showingOf)} · ${labels.truncatedCsvHint}`,
-      REPORT_PDF_MARGIN,
-      Math.min(y + 2, 270),
-      { maxWidth: contentWidth },
-    );
-  }
-
-  reportPdfDrawFooters(doc, labels);
-  const built = reportPdfBlobFromDoc(doc, `dividends-${input.year}.pdf`);
-  return {
-    blob: built.blob,
-    filename: built.filename,
-    byteLength: built.byteLength,
   };
+  return composeReportPdf(frame, `dividends-${year}.pdf`, async (layout) => {
+    const [topPayer] = summary.topPayers;
+    const insights = dividendsInsights(copy.dividends, fmt, {
+      year,
+      net: summary.netEur,
+      previousNet,
+      topPayer: topPayer
+        ? { symbol: reportPdfSafeText(topPayer.symbol), net: topPayer.netEur }
+        : null,
+      months,
+    });
+    drawVerdict(layout, insights.verdict);
+    const gap = previousNet == null ? null : summary.netEur - previousNet;
+    drawHero(layout, {
+      label: labels.heroLabel,
+      value: fmt.money(summary.netEur, true),
+      delta:
+        gap == null
+          ? null
+          : {
+              text:
+                previousNet != null && previousNet > 0
+                  ? `${fmt.signed(gap, true)} (${fmt.change((gap / previousNet) * 100)})`
+                  : fmt.signed(gap, true),
+              tone: pdfToneOf(gap),
+              basis: fillPdfCopy(copy.common.vsYear, { year: year - 1 }),
+            },
+    });
+    drawKpiStrip(layout, [
+      { label: labels.gross, value: fmt.money(summary.grossEur, true) },
+      {
+        label: labels.withholding,
+        value: fmt.money(summary.withholdingEur, true),
+      },
+      { label: labels.taxRate, value: fmt.share(summary.withholdingPct) },
+      { label: labels.payers, value: String(summary.uniqueSymbols) },
+    ]);
+    drawHighlights(layout, copy.common.highlights, insights.takeaways);
+
+    if (months.some((value) => value !== 0)) {
+      drawChartBlock(layout, copy.dividends.monthlyTitle, 46, (area) =>
+        drawSignedColumns(layout.doc, area, {
+          categories: months.map((_, index) => fmt.month(index + 1)),
+          values: months,
+          axisFormat: fmt.axis,
+          valueFormat: (value) => fmt.money(value),
+          fill: pdfSeriesFill(0),
+        }),
+      );
+    }
+    const payers = summary.topPayers.filter((payer) => payer.netEur > 0);
+    if (payers.length > 0) {
+      drawChartBlock(
+        layout,
+        labels.topPayers,
+        payers.length * PDF_BAR_ROW,
+        (area) =>
+          drawRankBars(
+            layout.doc,
+            area,
+            payers.map((payer) => ({
+              label: reportPdfSafeText(payer.symbol),
+              value: payer.netEur,
+              valueLabel: fmt.money(payer.netEur, true),
+              shareLabel: fmt.share(pdfShareOf(payer.netEur, summary.netEur)),
+            })),
+            pdfSeriesFill(0),
+          ),
+      );
+    }
+    if (summary.withholdingEur > 0) {
+      const steps = [
+        { label: labels.gross, value: summary.grossEur, fill: PDF_FILL_OTHER },
+        {
+          label: copy.dividends.withheldRow,
+          value: summary.withholdingEur,
+          fill: PDF_FILL_LOSS,
+        },
+        { label: labels.colNet, value: summary.netEur, fill: pdfSeriesFill(0) },
+      ];
+      drawChartBlock(
+        layout,
+        copy.dividends.withholdingTitle,
+        steps.length * PDF_BAR_ROW,
+        (area) =>
+          drawRankBars(
+            layout.doc,
+            area,
+            steps.map((step) => ({
+              ...step,
+              valueLabel: fmt.money(step.value, true),
+              shareLabel: fmt.share(pdfShareOf(step.value, summary.grossEur)),
+            })),
+            pdfSeriesFill(0),
+          ),
+      );
+    }
+
+    const amounts = (rows: DividendRow[]) => {
+      const sum = (pick: (row: DividendRow) => number) =>
+        fmt.money(
+          rows.reduce((total, row) => total + pick(row), 0),
+          true,
+        );
+      return [
+        sum((row) => row.amountEur),
+        sum((row) => row.withholdingTax),
+        sum((row) => row.netEur),
+      ];
+    };
+    const rows: PdfTableCell[][] = ranked.rows.map((row) => [
+      fmt.day(row.paymentDate),
+      reportPdfSafeText(row.symbol),
+      reportPdfSafeText(row.accountName),
+      ...amounts([row]),
+    ]);
+    if (ranked.truncated) {
+      const listed = new Set(ranked.rows.map((row) => row.id));
+      const others = input.rows.filter((row) => !listed.has(row.id));
+      rows.push([
+        "",
+        fillPdfCopy(copy.common.otherRows, { count: others.length }),
+        "",
+        ...amounts(others),
+      ]);
+    }
+    await drawTable(layout, {
+      title: labels.detailTitle,
+      columns: [
+        { title: labels.colDate, kind: "text", narrow: true },
+        { title: labels.colSymbol, kind: "text" },
+        { title: labels.colAccount, kind: "text" },
+        { title: labels.colGross, kind: "number" },
+        { title: labels.colTax, kind: "number" },
+        { title: labels.colNet, kind: "number" },
+      ],
+      rows,
+      totals: [copy.common.total, "", "", ...amounts(input.rows)],
+    });
+    drawTruncationNote(layout, ranked, labels);
+  });
 }
 
 export async function exportDividendsReportPdf(

@@ -39,7 +39,7 @@
     },
     "autoInsights": {
       "label": "Automatiske AI-indsigter",
-      "help": "Westara formulerer noterne „Nyt for dig“ i Overblik automatisk med AI (udbyder: xAI, USA). Slået fra viser vi stadig noterne, men kun som fast tekst, og sender intet til AI'en for dem. Det gælder også dine tal i visningen „Alle“ hos andre husstandsmedlemmer. Denne kontakt gælder kun disse noter. Andre automatiske AI-funktioner, f.eks. sortering af nye banktransaktioner eller watchlist-opsummeringen, er én indstilling for hele husstanden: Skriv til legal@westara.io, så slår vi dem fra for din husstand.",
+      "help": "Når dette er slået fra, bruger Westara ikke AI til automatisk behandling. Det omfatter formuleringen af noterne „Nyt for dig“ i Overblik, kategorisering af resterende banktransaktioner efter en CSV-import, resterende titler fra Amazon-kvitteringer og forslaget ved matchning af forbundne bankkonti. Noterne „Nyt for dig“ vises stadig, som fast tekst. Det gælder også dine tal i visningen „Alle“ hos andre husstandsmedlemmer. AI-funktioner, som du selv starter, f.eks. Spørg Westara, sender stadig de data, opgaven kræver, til AI-udbyderen (xAI, USA), når du bruger dem.",
       "learnMore": "Læs mere",
       "saveFailed": "Indstillingen blev ikke gemt"
     },
@@ -172,6 +172,7 @@
         "accessRefused": "Banken afviste denne adgang. Forny den, og prøv igen.",
         "accountName": "Kontonavnet skal indeholde bogstaver eller tal.",
         "accountNotFound": "Den konto blev ikke fundet.",
+        "bankAccountCurrency": "Kontoen i banken er i en anden valuta. Vælg en anden konto, eller opret en ny.",
         "aiCreditsUsed": "Denne måneds AI-credits er brugt op.",
         "alreadyImported": "Denne transaktion er allerede importeret.",
         "alreadyMember": "Denne person er allerede i din husstand.",
@@ -369,6 +370,7 @@
         "vendorRejected": "Banken accepterede ikke den anmodning. Prøv en anden produkttype, eller forny adgangen.",
         "vendorUnavailable": "Banken svarede ikke. Prøv igen, eller forny adgangen.",
         "warRoomOff": "War Room er ikke tilgængelig.",
+        "breachedPassword": "Denne adgangskode findes i et kendt datalæk. Vælg en anden adgangskode.",
         "weakPassword": "Adgangskoden skal være mindst 10 tegn og svær at gætte.",
         "wipeConfirm": "Skriv banknavnet for at bekræfte.",
         "wipeExpired": "De importerede rækker kan ikke længere gendannes.",
@@ -384,11 +386,19 @@
         "walletExists": "Denne person har allerede en pung.",
         "walletNotCash": "Vælg en kontantkonto, der ikke er en bankbog og ikke er forbundet med open banking.",
         "walletKeep": "Denne pung bliver. Du skifter den under kontantindstillinger.",
+        "walletUsePage": "Du redigerer pungens poster på siden Pung.",
+        "walletOpeningExists": "Pungen har allerede en startsaldo. Rediger den.",
+        "walletOpeningAfterEntry": "Startsaldoen skal ligge før den første postering i denne pung.",
+        "walletNoRate": "Der er endnu ingen valutakurs for denne dag. Prøv igen om lidt.",
+        "walletEntryLocked": "Posten kommer fra en hævning eller en import.",
+        "walletDateFuture": "Vælg i dag eller en tidligere dag.",
         "searchCursorMismatch": "That search page is out of date. Search again.",
         "cashRuleLocked": "Denne kontantregel bliver. Du kan stadig ændre teksten.",
         "inviteEmailOff": "Invitationer sendes via e-mail, og e-mail er endnu ikke sat op på denne installation.",
         "inviteEmailFailed": "Invitationsmailen kunne ikke sendes, så ingen invitation blev gemt. Prøv igen om lidt.",
-        "inviteEmailFailedPending": "Invitationsmailen kunne ikke sendes. Tilbagekald den ventende invitation under Indstillinger → Husstand, og prøv så igen."
+        "inviteEmailFailedPending": "Invitationsmailen kunne ikke sendes. Tilbagekald den ventende invitation under Indstillinger → Husstand, og prøv så igen.",
+        "categorizeRowsNotWritable": "Nogle valgte posteringer kan ikke ændres (de tilhører et andet medlem eller findes ikke længere). Intet blev ændret.",
+        "categorizeTooMany": "Angiv kategorien for højst 500 posteringer ad gangen."
       },
       "support": {
         "addressCopied": "{label}-adresse kopieret.",
@@ -582,10 +592,11 @@
       "amount": "Målbeløb",
       "date": "Måldato",
       "dateOptional": "Valgfri. Heraf kommer månedsbeløbet.",
-      "accounts": "Opsparingskonti",
-      "accountsHint": "Ringen bruger den aktuelle saldo. En konto kan tælle i flere mål.",
-      "noAccounts": "Markér først en opsparingskonto under Konti.",
-      "accountsLink": "Åbn konti",
+      "accounts": "Vælg en konto",
+      "accountsHint": "Vælg en eller flere konti. Deres saldo tæller med i målet.",
+      "accountsRequired": "Vælg mindst én konto.",
+      "noAccounts": "Du har endnu ingen løn- eller opsparingskonto.",
+      "accountsLink": "Opret konto",
       "ofTarget": "af {amount}",
       "currentOfTarget": "{current} af {target}",
       "perMonth": "Stadig {amount} om måneden indtil {month}",
@@ -593,11 +604,12 @@
       "remaining": "Stadig {amount}",
       "reached": "Mål nået",
       "datePassed": "Datoen er passeret",
-      "shared": "En konto tæller i {count} mål",
+      "shared": "{count, plural, =1 {Pengene tæller også med i målet „{goal}“} other {Pengene tæller også med i # andre mål}}",
+      "sharedPart": "{count, plural, =1 {En del af dem tæller også med i målet „{goal}“} other {En del af dem tæller også med i # andre mål}}",
       "incomplete": "En saldo mangler i summen",
       "doesNotMove": "Westara flytter ingen penge.",
       "empty": "Intet opsparingsmål endnu",
-      "emptyBody": "Angiv et beløb og en opsparingskonto. Ringen viser, hvor meget der allerede er.",
+      "emptyBody": "Angiv et beløb og en konto. Ringen viser, hvor meget der allerede er.",
       "saved": "Mål gemt",
       "deleted": "Mål slettet",
       "saveError": "Målet kunne ikke gemmes",
@@ -607,7 +619,7 @@
       "cap": "20 opsparingsmål er grænsen.",
       "budgetLink": "Saldo mod et beløb",
       "close": "Luk",
-      "invalid": "Navn, beløb og en opsparingskonto mangler.",
+      "invalid": "Navn eller beløb mangler.",
       "ringLabel": "{name}, {percent} procent"
     },
     "budgetContracts": {
@@ -620,6 +632,22 @@
       "evidenceCount": "{count, plural, one {# postering} other {# posteringer}}",
       "perYearSuffix": "/år",
       "priceIncreaseBadge": "Dyrere",
+      "priceDecreaseBadge": "Billigere",
+      "priceChanged": "Prisen er ændret",
+      "priceChangedSince": "{to} i stedet for {from} siden {date}",
+      "priceUpdate": "Opdater pris",
+      "priceSeparate": "Egen kontrakt",
+      "priceFormer": "Før: {amount} indtil {date}",
+      "sortByAmount": "Sortér efter beløb",
+      "looksCadence": {
+        "monthly": "Ser månedlig ud",
+        "quarterly": "Ser kvartalsvis ud",
+        "yearly": "Ser årlig ud"
+      },
+      "looksCadenceDetail": "Valgt her: {cadence}. Træk: {dates}",
+      "noDebitSince": "Intet træk siden {date}",
+      "noDebitDetail": "Det næste var ventet omkring {date}. Er kontrakten afsluttet?",
+      "setTo": "Sæt til “{value}”",
       "lastAmount": "Beløb",
       "amountStays": "Posteringer ændrer ikke dette beløb",
       "newestBooking": "Nyeste postering",
@@ -765,7 +793,8 @@
       "customerNumberHint": "Gemt — indtast et nyt nummer for at erstatte",
       "invalidAmount": "Indtast et gyldigt beløb.",
       "found": {
-        "title": "{count, plural, one {# fast betaling fundet} other {# faste betalinger fundet}}",
+        "ask": "{count, plural, one {Er det en kontrakt?} other {Er det # kontrakter?}}",
+        "review": "Gennemse",
         "perMonth": "om måneden",
         "rowPerMonth": "{amount} om måneden",
         "hint": "Åbn en linje, hvis noget ikke passer",
@@ -1129,7 +1158,7 @@
       "disabledNote": "Dette link er slået fra. Slå det til igen, så virker det delte link igen.",
       "error": "Det lykkedes ikke. Prøv igen.",
       "inviteLabel": "Inviterkode",
-      "inviteHint": "Med inviterkoden får den person, der har inviteret Dem, kun at vide, at nogen har tilmeldt sig via linket, ikke hvem. De kan tømme feltet.",
+      "inviteHint": "Den, der inviterer, ser en tilmelding, ikke hvem.",
       "dealLine": "I får begge én måned krediteret, når den første betaling kommer.",
       "linkRow": "Henvisningslink",
       "copyCode": "Kopiér kode",
@@ -1313,11 +1342,12 @@
       "/budget/spend": "Faktisk forbrug — registrér her",
       "/budget/intelligence": "Grok som budgetanalytiker og planscenarier",
       "/budget/rules": "Kategorisér tilbagevendende forbrug automatisk",
-      "/reports": "Realiseret, lukkede positioner, udbytte, årsslut",
+      "/reports": "Alle rapporter som PDF samt gevinster, udbytte og årsslut",
       "/ops": "Operatørkonsol til personale"
     },
     "userMenu": {
-      "helpSupport": "Hjælp og støtte",
+      "helpSupport": "Hjælp",
+      "support": "Support",
       "helpCenter": "Hjælpecenter",
       "sendFeedback": "Giv feedback",
       "aboutWestara": "Om Westara",
@@ -1357,11 +1387,11 @@
       "settings": "Indstillinger",
       "signOut": "Log ud",
       "language": "Sprog",
-      "sovereignDeployment": "Sovereign",
+      "sovereignDeployment": "Din egen server",
       "reportIssue": "Rapportér et problem",
       "sovereignBanner": {
         "title": "Selvhostet tilstand",
-        "body": "Kører på din egen server. Dine regnskaber bliver i din egen database.",
+        "body": "Dine regnskaber bliver i din egen database.",
         "supportLink": "Støt Westara GbR",
         "dismissAria": "Luk banner for selvhostet tilstand"
       }
@@ -1531,6 +1561,11 @@
     "errorTitle": "Det lykkedes ikke lige nu.",
     "errorBody": "Westara kunne ikke læse dataene i denne visning lige nu. Prøv igen om lidt.",
     "retry": "Prøv igen",
+    "setupStarters": {
+      "account": "Hvordan tilføjer jeg min første konto?",
+      "import": "Hvordan importerer jeg et kontoudtog som CSV eller CAMT?",
+      "order": "Hvad skal jeg sætte op først?"
+    },
     "starters": {
       "bridge": [
         {
@@ -1625,7 +1660,7 @@
     },
     "title": "Spørg Westara",
     "firstUseTitle": "Hvad Spørg Westara kan se",
-    "firstUseBody": "Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik. Intet skrives uden din Bekræft.",
+    "firstUseBody": "Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik. Intet skrives uden din Bekræft.",
     "firstUseAdvice": "Ikke finansiel rådgivning",
     "firstUseAck": "Forstået",
     "firstUseLearnMore": "Læs mere",
@@ -2130,7 +2165,9 @@
       "topicsSummary": "{answers} guides · {topics} samlinger",
       "noMatchesTitle": "Ingen guide fundet",
       "noMatchesHint": "Prøv ord fra en guide, eller skriv til support",
-      "resourcesHeading": "Mere hjælp og kontakt",
+      "starterHeading": "Gode steder at starte",
+      "contactHeading": "Fandt du ikke svaret?",
+      "contactCta": "Skriv til os",
       "header": {
         "eyebrow": "Lær",
         "title": "Hjælp",
@@ -2139,7 +2176,6 @@
       "allTopicsLabel": "Alle samlinger",
       "topicsNavAria": "Læringssamlinger",
       "emptyOpenHome": "Åbn Overblik",
-      "resourcesLead": "Dybdegående artikler, privatliv, import — og en kort besked, hvis du har brug for et menneske",
       "collectionsHeading": "Gennemse efter emne",
       "collectionsNavAria": "Gennemse emner",
       "guidesCount": "{count, plural, one {# guide} other {# guides}}",
@@ -2149,7 +2185,7 @@
       "openInApp": "Åbn i appen",
       "searchResultsHeading": "Søgeresultater",
       "browseCollections": "Gennemse emner",
-      "homeLead": "Guides og korte forklaringer — sådan arbejder Westara med dine penge. Kopiér en guide som Markdown, og indsæt den i din egen AI-chat.",
+      "homeLead": "Bruger du din egen AI-chat? Kopiér én guide eller dem alle, og indsæt dem der.",
       "copyAsMarkdownAria": "Kopiér som Markdown",
       "copyAsMarkdown": "Kopiér som Markdown",
       "copyCopied": "Kopieret — indsæt i din AI-chat",
@@ -2217,6 +2253,15 @@
       "primaryLabel": "Grok-status"
     },
     "noKey": {
+      "selfHosted": {
+        "title": "Ingen xAI API-nøgle konfigureret",
+        "message": "{captainName}, denne selvhostede installation bruger xAI API-nøglen fra serverkonfigurationen. Angiv XAI_API_KEY i installationens .env-fil, og genstart appen.",
+        "steps": [
+          "Angiv XAI_API_KEY i .env-filen på serveren",
+          "Genstart appen, så den indlæser den nye nøgle"
+        ],
+        "primaryLabel": "Tjek AI-status"
+      },
       "included": {
         "title": "Følger med dit abonnement",
         "message": "{captainName}, chathjælp følger med Solo og Familie — du behøver ikke en personlig API-nøgle. Når du bruger chathjælp på et betalt abonnement, sender Westara afgrænset kontekst til vores AI-partner på dine vegne under vores databehandleraftale.",

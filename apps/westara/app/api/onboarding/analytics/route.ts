@@ -52,7 +52,9 @@ export async function POST(request: Request) {
         portfolioMode: payload.portfolioChoice,
         durationMs: payload.durationMs,
       });
-      await persistOnboardingStep(userId, payload.step);
+      if (payload.step !== "assistant") {
+        await persistOnboardingStep(userId, payload.step);
+      }
     } else {
       logOnboardingAnalytics("onboarding.abandoned", {
         userId,

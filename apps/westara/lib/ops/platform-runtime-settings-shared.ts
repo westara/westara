@@ -60,6 +60,16 @@ export type PlatformRuntimeFlags = {
   /** SaaS Apple button. Null inherits `socialLoginEnabled`. */
   appleLoginEnabled: boolean | null;
   /**
+   * Passkey sign-in, adding one and the offer after an emailed sign-in.
+   * Null = on (default). False refuses all three. Saved passkeys stay.
+   */
+  passkeysEnabled: boolean | null;
+  /**
+   * Calm sign-up and first screens (one auth card, then up to four questions).
+   * Null = on for the hosted app, off for self-hosted. False = the earlier flow.
+   */
+  calmOnboardingEnabled: boolean | null;
+  /**
    * Übersicht "Neu für dich": automatic model phrasing of the computed facts.
    * Null / false = templates only (default). Switch on only after the privacy
    * §6/§10 entry is published.
@@ -131,6 +141,8 @@ export const EMPTY_PLATFORM_RUNTIME_FLAGS: PlatformRuntimeFlags = {
   socialLoginEnabled: null,
   googleLoginEnabled: null,
   appleLoginEnabled: null,
+  passkeysEnabled: null,
+  calmOnboardingEnabled: null,
   overviewInsightsPhrasing: null,
   dataExportRestore: null,
 };
@@ -240,6 +252,8 @@ export function normalizePlatformRuntimeFlags(
     socialLoginEnabled: asNullableBoolean(o.socialLoginEnabled),
     googleLoginEnabled: asNullableBoolean(o.googleLoginEnabled),
     appleLoginEnabled: asNullableBoolean(o.appleLoginEnabled),
+    passkeysEnabled: asNullableBoolean(o.passkeysEnabled),
+    calmOnboardingEnabled: asNullableBoolean(o.calmOnboardingEnabled),
     overviewInsightsPhrasing: asNullableBoolean(o.overviewInsightsPhrasing),
     dataExportRestore: asNullableBoolean(o.dataExportRestore),
   };
@@ -661,18 +675,14 @@ export function resolvePlatformGrokEnabled(input: {
 /**
  * MCP connector effective state.
  *
- * `envRaw = false` is the deploy hard-off. The DB flag is the Ops soft
- * pause. Default off — the connector ships dark.
+ * Off unless the env says true — the connector ships dark. The DB flag is
+ * the Ops soft pause: it can only turn the connector off.
  */
 export function resolveMcpConnectorEnabled(input: {
   envRaw?: string | null;
   dbValue: boolean | null | undefined;
 }): boolean {
-  return resolveSoftBooleanFlag({
-    envRaw: input.envRaw,
-    dbValue: input.dbValue,
-    defaultValue: false,
-  });
+  return parseTriStateFlag(input.envRaw) === true && input.dbValue !== false;
 }
 
 export function resolveBtcpayEnabled(input: {

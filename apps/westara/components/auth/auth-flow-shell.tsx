@@ -9,19 +9,22 @@ export function AuthFlowUtilities({
   className,
   /** Login/sign-up: EN|DE + single theme icon (not Dunkel/Hell/Auto bar). */
   compact = false,
+  globe = false,
 }: {
   className?: string;
   compact?: boolean;
+  /** A globe before the language code. */
+  globe?: boolean;
 }) {
   return (
     <div
       className={cn(
         "marketing-header-utilities flex shrink-0 items-center gap-1.5",
-        compact && "marketing-header-utilities--compact gap-0.5",
+        compact && "marketing-header-utilities--compact gap-2",
         className,
       )}
     >
-      <LanguageToggle variant="marketing" />
+      <LanguageToggle variant="marketing" globe={globe} />
       {/* Icon cycle dark → light → system — ghost icon, no bordered plate. */}
       <ThemeToggle
         variant="icon"

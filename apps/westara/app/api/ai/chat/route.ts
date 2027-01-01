@@ -6,6 +6,8 @@ import { unauthorizedResponse } from "@/lib/auth/api-response";
 import { getApiUserId } from "@/lib/auth/session";
 import { aiChatJsonError } from "@/lib/captain/ai/ai-chat-api-errors";
 import { startAiChatStream } from "@/lib/captain/ai/ai-chat-stream";
+import { sovereignAiDisabledChatResponse } from "@/lib/captain/ai/sovereign-ai-guard";
+import { isSovereign } from "@/lib/deployment/mode";
 import { resolveRequestLocale } from "@/lib/i18n/resolve-locale";
 import { reportException } from "@/lib/observability/report-exception";
 import {
@@ -24,6 +26,7 @@ export async function POST(req: Request) {
   const requestId = resolveRequestId(req);
   const userId = await getApiUserId();
   if (!userId) return unauthorizedResponse(requestId);
+  if (isSovereign()) return sovereignAiDisabledChatResponse(requestId);
 
   let body: z.infer<typeof aiChatRequestBodySchema>;
   try {

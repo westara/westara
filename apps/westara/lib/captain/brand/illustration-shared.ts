@@ -1,6 +1,8 @@
 /**
  * Decorative app illustrations. One gold accent, no words in the file.
  * Light and dark are separate SVGs so the strokes stay on the contrast table.
+ * Each paper tone is `var(--art-…, #brown)`: `app/globals.css` sets them for the
+ * palettes that are not brown.
  */
 
 export const ILLUSTRATION_GROUPS = ["empty", "learn", "notify"] as const;
@@ -80,6 +82,9 @@ export const ILLUSTRATION_GROUP: Record<IllustrationName, IllustrationGroup> = {
   security: "notify",
   "sync-problem": "notify",
 };
+
+/** The `id` every file carries, so a page can draw it with `<use>`. */
+export const ILLUSTRATION_ROOT_ID = "art";
 
 export function illustrationSrc(
   name: IllustrationName,

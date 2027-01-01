@@ -24,7 +24,7 @@
     "trust": {
       "readOnly": "Sola lettura",
       "revocable": "Staccabile in qualsiasi momento",
-      "booksInFrankfurt": "Dietro il suo accesso"
+      "booksInFrankfurt": "Dietro il Suo accesso"
     },
     "status": {
       "lastSync": "Ultima sincronizzazione {when}",

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 import { LoginScreen } from "@/components/auth/login-screen";
-import { Skeleton } from "@/components/ui/skeleton";
 import { safeAuthCallbackPath } from "@/lib/auth/auth-callback-shared";
+import { resolveAuthPanelVariant } from "@/lib/auth/auth-panel-variant-shared";
 import { getSession } from "@/lib/auth/session";
 import { isCaptainTwoFactorPendingSession } from "@/lib/auth/two-factor-shared";
+import { getSaasTrialDays } from "@/lib/billing/config";
 import { getAuthChromeHrefs } from "@/lib/deployment/auth-chrome-hrefs";
 import { isSaaS, isSovereign } from "@/lib/deployment/mode";
 import { resolveRegistrationEnabled } from "@/lib/deployment/registration";
@@ -21,14 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title"), description: t("description") };
 }
 
-function LoginFallback() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-6">
-      <Skeleton className="h-[480px] w-full max-w-[420px] rounded-2xl" />
-    </div>
-  );
-}
-
 function firstSearchParam(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return value[0]?.trim() ?? "";
   return value?.trim() ?? "";
@@ -38,6 +30,7 @@ type LoginPageProps = {
   searchParams?: Promise<{
     callbackUrl?: string | string[];
     inviteToken?: string | string[];
+    via?: string | string[];
   }>;
 };
 
@@ -48,6 +41,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         {} as {
           callbackUrl?: string | string[];
           inviteToken?: string | string[];
+          via?: string | string[];
         },
       ),
     getSession(),
@@ -72,19 +66,28 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const saas = isSaaS();
   const showSignUpLink = saas && allowRegistration;
   const inviteOnly = saas && !allowRegistration;
+  const trialDays = saas ? getSaasTrialDays() : 0;
+  const panelVariant = resolveAuthPanelVariant({
+    isSaas: saas,
+    isSignUpPage: false,
+    trialDays,
+    callbackUrl: callbackRaw,
+    via: firstSearchParam(params.via),
+  });
 
+  // No Suspense around the screen: nothing in it waits, and React would send
+  // the placeholder first, which is an empty page in the app's black.
   return (
-    <Suspense fallback={<LoginFallback />}>
-      <LoginScreen
-        allowRegistration={allowRegistration}
-        showSignUpLink={showSignUpLink}
-        inviteOnly={inviteOnly}
-        liveInviteJoin={liveInviteJoin}
-        privacyHref={chrome.privacyHref}
-        siteHomeHref={chrome.siteHomeHref}
-        twoFactorPending={twoFactorPending}
-        sovereignAdminAccounts={isSovereign()}
-      />
-    </Suspense>
+    <LoginScreen
+      showSignUpLink={showSignUpLink}
+      inviteOnly={inviteOnly}
+      liveInviteJoin={liveInviteJoin}
+      privacyHref={chrome.privacyHref}
+      siteHomeHref={chrome.siteHomeHref}
+      twoFactorPending={twoFactorPending}
+      sovereignAdminAccounts={isSovereign()}
+      panelVariant={panelVariant}
+      trialDays={trialDays}
+    />
   );
 }

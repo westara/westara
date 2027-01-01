@@ -1,4 +1,5 @@
 import { LOGBOOK_RECONCILE_QTY_EPSILON } from "@/lib/captain/reports/logbook-shared";
+import { numberFormatLocale } from "@/lib/i18n/config";
 
 export type FleetReconcileQuantityHintTranslator = (
   key: "reconcile.noLogbookEvents" | "reconcile.quantityMismatch",
@@ -29,8 +30,12 @@ export function fleetReconcileQuantityHint(
   return {
     tone: "warn",
     message: translate("reconcile.quantityMismatch", {
-      fleetQuantity: fleetQuantity.toLocaleString(formatLocale),
-      logbookNetQuantity: logbookNetQuantity.toLocaleString(formatLocale),
+      fleetQuantity: fleetQuantity.toLocaleString(
+        numberFormatLocale(formatLocale),
+      ),
+      logbookNetQuantity: logbookNetQuantity.toLocaleString(
+        numberFormatLocale(formatLocale),
+      ),
     }),
   };
 }

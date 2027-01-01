@@ -247,7 +247,7 @@ describe("spend hero clarity", () => {
     expect(hero).toContain("spend.kpiNetLabelSoFar");
     expect(hero).toContain("spend.heroMetaResult(signed(net))");
     expect(hero).not.toContain("periodLabel");
-    expect(page).toContain("scope={periodScope}");
+    expect(page).toContain("<BudgetSpendPeriodStepper");
     expect(css).toMatch(/\.captain-page-header__scope \{[^}]*font-size: 1rem;/);
     expect(css).toMatch(
       /\.captain-page-header__scope \{[^}]*color: var\(--captain-gold\);/,

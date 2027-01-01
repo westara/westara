@@ -120,14 +120,48 @@ describe("resolveContractWindowForUser", () => {
     expect(retrieve).not.toHaveBeenCalledWith("sub_live");
   });
 
-  it("fails closed when the Stripe mode is missing and does not call Stripe", async () => {
+  it("returns unknown (200) for a Day-0 trial household without calling Stripe mode", async () => {
+    mode.value = "missing";
+    billingRow.value = {
+      planId: "saas_pro",
+      paymentMethod: null,
+      stripeSubscriptionId: null,
+      stripeSubscriptionIdSandbox: null,
+    };
+    const snapshot = await resolveContractWindowForUser("user_1");
+    expect(snapshot).toEqual({
+      hasPaidContract: false,
+      status: "unknown",
+      endsAt: null,
+    });
+    expect(getStripeClient).not.toHaveBeenCalled();
+    expect(retrieve).not.toHaveBeenCalled();
+  });
+
+  it("returns unknown (200) for a Free household without a contract", async () => {
+    mode.value = "missing";
+    billingRow.value = {
+      planId: "saas_free",
+      paymentMethod: null,
+      stripeSubscriptionId: null,
+      stripeSubscriptionIdSandbox: null,
+    };
+    const snapshot = await resolveContractWindowForUser("user_1");
+    expect(snapshot).toEqual({
+      hasPaidContract: false,
+      status: "unknown",
+      endsAt: null,
+    });
+    expect(getStripeClient).not.toHaveBeenCalled();
+  });
+
+  it("fails closed when a Stripe subscription exists, Stripe mode is missing, and does not call Stripe", async () => {
     mode.value = "missing";
     await expect(resolveContractWindowForUser("user_1")).rejects.toBeInstanceOf(
       StripeModeNotLoadedError,
     );
     expect(getStripeClient).not.toHaveBeenCalled();
     expect(retrieve).not.toHaveBeenCalled();
-    expect(withServiceDbMock).not.toHaveBeenCalled();
   });
 
   it("throws ContractWindowUnavailableError when a read fails", async () => {

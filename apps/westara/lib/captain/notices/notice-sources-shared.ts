@@ -24,7 +24,6 @@ import {
 
 export type NoticeSurface =
   | "accounts"
-  | "bridge"
   | "integrations"
   | "billing"
   | "import"
@@ -53,7 +52,6 @@ export type NoticeAccountRef = {
   id: string;
   institutionName: string | null;
   connectionStatus: string;
-  hasEtoroConnect?: boolean;
 };
 
 /** Dev screenshots. Ignored when NODE_ENV is production. */
@@ -141,11 +139,6 @@ export function noticeImportFileId(file: {
 }): string {
   const name = file.name.trim().replace(/[^\w.\- ()]+/gu, "_") || "file";
   return `${file.size}.${file.lastModified}.${name}`;
-}
-
-function noticeHouseholdScope(householdId: string | null | undefined): string {
-  const trimmed = householdId?.trim() ?? "";
-  return trimmed.length > 0 ? trimmed : "personal";
 }
 
 /**
@@ -382,28 +375,10 @@ function linkedConnectionIdForAccount(
   )?.id;
 }
 
-export function etoroHintDraft(
-  accounts: readonly Pick<NoticeAccountRef, "hasEtoroConnect">[],
-  householdId: string | null,
-): NoticeDraft | null {
-  if (!accounts.some((account) => account.hasEtoroConnect)) return null;
-  return draft({
-    id: `hint.etoro.${noticeHouseholdScope(householdId)}`,
-    kind: "hint",
-    priority: NOTICE_PRIORITY.etoro,
-    placement: "inline",
-    raisedAt: 0,
-    urgent: false,
-    icon: "key",
-    copyKey: "etoro",
-  });
-}
-
 export function accountsSurfaceNoticeDrafts(input: {
   connections: readonly NoticeBankConnection[];
   accounts: readonly NoticeAccountRef[];
   now: Date;
-  householdId: string | null;
 }): NoticeDraft[] {
   const bank: NoticeDraft[] = [];
   const draftedLoginKeys = new Set<string>();
@@ -429,27 +404,7 @@ export function accountsSurfaceNoticeDrafts(input: {
       ),
     )
     .filter((item): item is NoticeDraft => item != null);
-  const etoro = etoroHintDraft(input.accounts, input.householdId);
-  return [...bank, ...accountDrafts, ...(etoro ? [etoro] : [])];
-}
-
-export function bridgeNoticeDrafts(
-  hasWatchOnly: boolean,
-  householdId: string | null,
-): NoticeDraft[] {
-  if (!hasWatchOnly) return [];
-  return [
-    draft({
-      id: `hint.btc.${noticeHouseholdScope(householdId)}`,
-      kind: "hint",
-      priority: NOTICE_PRIORITY.btc,
-      placement: "slot",
-      raisedAt: 0,
-      urgent: false,
-      icon: "info",
-      copyKey: "btc",
-    }),
-  ];
+  return [...bank, ...accountDrafts];
 }
 
 export function billingNoticeDrafts(input: {
@@ -537,28 +492,6 @@ const FIXTURES: Record<NoticeSurface, readonly NoticeDraft[]> = {
       copyKey: "sync",
       name: "Beispielbank",
     }),
-    draft({
-      id: "fixture.accounts.etoro",
-      kind: "hint",
-      priority: NOTICE_PRIORITY.etoro,
-      placement: "inline",
-      raisedAt: 0,
-      urgent: false,
-      icon: "key",
-      copyKey: "etoro",
-    }),
-  ],
-  bridge: [
-    draft({
-      id: "fixture.bridge.btc",
-      kind: "hint",
-      priority: NOTICE_PRIORITY.btc,
-      placement: "slot",
-      raisedAt: 0,
-      urgent: false,
-      icon: "info",
-      copyKey: "btc",
-    }),
   ],
   integrations: [
     draft({
@@ -571,16 +504,6 @@ const FIXTURES: Record<NoticeSurface, readonly NoticeDraft[]> = {
       icon: "alert",
       copyKey: "reauth",
       name: "Beispielbank",
-    }),
-    draft({
-      id: "fixture.integrations.etoro",
-      kind: "hint",
-      priority: NOTICE_PRIORITY.etoro,
-      placement: "inline",
-      raisedAt: 0,
-      urgent: false,
-      icon: "key",
-      copyKey: "etoro",
     }),
   ],
   billing: [

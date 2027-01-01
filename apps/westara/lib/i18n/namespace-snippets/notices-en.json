@@ -54,14 +54,15 @@
       "title": "Bitcoin price is live",
       "sentence": "The balance comes from the watch-only address, and the price is the rate for today."
     },
-    "etoro": {
-      "title": "eToro reads only",
-      "sentence": "The key has read access, and Westara refuses write access."
+    "trialEnding": {
+      "title": "Solo trial ends on {date}",
+      "sentence": "After that, your household continues on the Free plan automatically.",
+      "link": "View plans"
     },
     "family": {
       "title": "Family shares the overview",
       "sentence": "Up to six own logins share the morning overview, and Solo stays one person.",
-      "link": "Open the tariffs"
+      "link": "View plans"
     },
     "file": {
       "title": "File is read",
@@ -75,7 +76,7 @@
     "uncategorizedBacklog": {
       "title": "Categorize bookings",
       "sentence": "{count} expense lines are still Other or uncategorized.",
-      "link": "Review in Actuals"
+      "link": "View bookings"
     },
     "staleBookings": {
       "title": "Refresh Actuals",
@@ -86,6 +87,12 @@
       "title": "New repeat payee",
       "sentence": "{payee} shows up repeatedly this quarter.",
       "link": "View bookings"
+    },
+    "namePrompt": {
+      "label": "What should we call you?",
+      "save": "Save",
+      "decline": "Don’t ask again",
+      "failed": "Your name could not be saved. Please try again."
     }
   }
 }

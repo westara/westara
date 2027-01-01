@@ -172,6 +172,9 @@ export type AllocationDeltaFxNeed = {
   date: string;
 };
 
+/** Calendar-day windows offered by the Allocation return column. */
+export const BRIDGE_ALLOCATION_DELTA_DAYS = [7, 30, 90] as const;
+
 /**
  * Endpoint dates for rows whose quote currency is not the display currency.
  * Same-currency rows and rows without a quote need no rate. Callers hide the
@@ -185,6 +188,7 @@ export function allocationDeltaFxNeeds(
     sparklineDates?: readonly string[];
   }[],
   displayCurrency: string,
+  windows: readonly number[] = BRIDGE_ALLOCATION_DELTA_DAYS,
 ): AllocationDeltaFxNeed[] {
   const display = displayCurrency.trim().toUpperCase();
   if (!display) return [];
@@ -194,15 +198,21 @@ export function allocationDeltaFxNeeds(
     if (row.marketValue != null && !(row.marketValue > 0)) continue;
     const quote = (row.quoteCurrency ?? "").trim().toUpperCase();
     if (!quote || quote === display) continue;
-    const ends = priceChangeEnds(row.sparklineCloses ?? [], row.sparklineDates);
-    if (!ends || !row.sparklineDates) continue;
-    for (const index of [ends.thenIndex, ends.nowIndex]) {
-      const date = row.sparklineDates[index];
-      if (!date) continue;
-      const key = `${quote}:${date}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      needs.push({ currency: quote, date });
+    for (const days of windows) {
+      const ends = priceChangeEnds(
+        row.sparklineCloses ?? [],
+        row.sparklineDates,
+        { days },
+      );
+      if (!ends || !row.sparklineDates) continue;
+      for (const index of [ends.thenIndex, ends.nowIndex]) {
+        const date = row.sparklineDates[index];
+        if (!date) continue;
+        const key = `${quote}:${date}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        needs.push({ currency: quote, date });
+      }
     }
   }
   return needs;

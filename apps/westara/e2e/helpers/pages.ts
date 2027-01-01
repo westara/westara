@@ -40,7 +40,7 @@ export function captainMobileBack(page: Page): Locator {
   return captainShell(page).getByTestId("captain-bar-mobile-back");
 }
 
-/** Reads the active year/month from spend URL or period chip strip. */
+/** Reads the active year/month from spend URL or the period picker. */
 export async function readBudgetSpendPeriod(page: Page): Promise<{
   year: number;
   month: number | "all";
@@ -61,29 +61,25 @@ export async function readBudgetSpendPeriod(page: Page): Promise<{
   }
 
   const main = captainMain(page);
-  const yearChip = main.locator(
-    '[data-budget-period-year][aria-pressed="true"]',
-  );
-  const monthChip = main.locator(
-    '[data-budget-period-month][aria-pressed="true"]',
-  );
-  await expect(yearChip).toBeVisible({ timeout: 30_000 });
-  await expect(monthChip).toBeVisible({ timeout: 30_000 });
-  const year = Number(await yearChip.getAttribute("data-budget-period-year"));
-  const monthAttr = await monthChip.getAttribute("data-budget-period-month");
+  const stepper = main.locator("[data-budget-period]").first();
+  await expect(stepper).toBeVisible({ timeout: 30_000 });
+  const [yearText, monthText] = (
+    (await stepper.getAttribute("data-budget-period")) ?? ""
+  ).split("-");
+  const year = Number(yearText);
   expect(Number.isInteger(year)).toBeTruthy();
-  if (monthAttr === "all") {
+  if (monthText === "all") {
     return { year, month: "all" };
   }
-  const month = Number(monthAttr);
+  const month = Number(monthText);
   expect(month).toBeGreaterThan(0);
   expect(month).toBeLessThanOrEqual(12);
   return { year, month };
 }
 
 /**
- * Click an Actuals month chip once, then wait for the URL.
- * Wait until the rail has hydrated — a click on the server HTML is lost.
+ * Pick an Actuals month once in the period picker, then wait for the URL.
+ * Wait until the picker has hydrated — a click on the server HTML is lost.
  * Do not re-click while year-All RSC is in flight — a retry aborts it and
  * leaves `month` on the calendar month.
  */
@@ -93,16 +89,19 @@ export async function selectBudgetSpendMonth(
   year?: number,
 ) {
   const main = captainMain(page);
-  const chip = main.locator(`[data-budget-period-month="${month}"]`);
-  await expect(chip).toBeVisible({ timeout: 15_000 });
-  await expect(main.locator("nav[data-budget-period-ready]")).toBeVisible({
-    timeout: 15_000,
-  });
+  const stepper = main.locator("[data-budget-period-ready]").first();
+  await expect(stepper).toBeVisible({ timeout: 15_000 });
 
   const current = await readBudgetSpendPeriod(page);
   const expectedYear = year ?? current.year;
   if (current.month === month && current.year === expectedYear) return;
 
+  await stepper.getByTestId("budget-period-trigger").click();
+  if (expectedYear !== current.year) {
+    await page.locator(`[data-budget-period-year="${expectedYear}"]`).click();
+  }
+  const chip = page.locator(`[data-budget-period-month="${month}"]`);
+  await expect(chip).toBeVisible({ timeout: 15_000 });
   await dispatchDomClick(chip);
   await page.waitForURL(
     (url) => {
@@ -151,6 +150,8 @@ export async function waitForSpendReady(page: Page) {
       .or(main.getByText("Your budget starts here"))
       .or(main.locator("#budget-trend-heading"))
       .or(main.getByRole("button", { name: /Show year trend|Jahres-Trend/i }))
+      // Categories and bookings are both in the page; one of them is shown.
+      .filter({ visible: true })
       .first(),
   ).toBeVisible({ timeout: 30_000 });
 }
@@ -275,7 +276,10 @@ export async function waitForAccountsReady(page: Page) {
   });
 }
 
-export async function waitForIntegrationsReady(page: Page) {
+export async function waitForIntegrationsReady(
+  page: Page,
+  options: { aiCard: boolean },
+) {
   const main = captainMain(page);
   await expect(
     main.getByRole("heading", { name: "Integrations", level: 1 }),
@@ -283,6 +287,7 @@ export async function waitForIntegrationsReady(page: Page) {
   await expect(
     main.getByRole("navigation", { name: "Integration status" }),
   ).toBeVisible({ timeout: 30_000 });
+  if (!options.aiCard) return;
   await expect(
     main.getByRole("heading", { name: /^(AI|Intelligence|KI-Plattform)$/ }),
   ).toBeVisible({

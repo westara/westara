@@ -85,6 +85,8 @@ export function BudgetActualsCategoryPanel({
         countTitle={summaryCopy.subtitle(periodName, categoryToolbarCount)}
         selectedCategory={activityCategoryFilter}
         onClearCategory={onClearCategory}
+        transferBookingCount={transferBookingCount}
+        onToggleTransfer={onToggleTransfer}
         layout={
           <div className="ml-auto">
             <SegmentedControl<CategoryBarLens>

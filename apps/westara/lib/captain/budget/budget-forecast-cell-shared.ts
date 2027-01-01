@@ -59,6 +59,7 @@ export type ForecastCategoryTooltipModel = {
   categoryKey: string;
   /** Localized display name. */
   category: string;
+  flow: BudgetFlow;
   schedule: string;
   hint: string | null;
   action: string | null;
@@ -304,6 +305,7 @@ export function buildCategoryTooltip(
   return {
     categoryKey: line.category,
     category: copy.categoryLabel(line.category),
+    flow: line.flow,
     schedule,
     hint: copy.categoryHint(line.category) ?? null,
     action: options?.includeAction ? copy.clickToEditLine : null,

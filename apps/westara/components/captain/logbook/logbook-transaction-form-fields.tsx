@@ -22,7 +22,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useLogbookCopy } from "@/hooks/use-logbook-copy";
 import { cashLedgerNeedsBaseAmountField } from "@/lib/captain/accounts/account-currency-shared";
 import {
-  isBtcWalletAccountType,
   isCashAccountType,
   isFiatLedgerAccountType,
 } from "@/lib/captain/accounts/logbook-defaults-shared";
@@ -312,11 +311,6 @@ export function LogbookTransactionFormFields(
                   }))
                 }
                 disabled={saving}
-                placeholder={
-                  isBtcWalletAccountType(selectedAccountType)
-                    ? logbookCopy.form.ledger.totalPaidPlaceholder
-                    : logbookCopy.form.ledger.zeroPlaceholder
-                }
               />
               <p
                 id={`${formId}-ledger-base-value-hint`}

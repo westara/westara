@@ -373,11 +373,21 @@ describe("mixBridgeRecentActivityRows", () => {
 });
 
 describe("bridgeTradeMark", () => {
-  it("marks bitcoin and keeps two different equity plates", () => {
+  it("marks bitcoin BTC, separates Bitcoin XBT, and keeps distinct equity plates", () => {
     expect(bridgeTradeMark("BTC.CFD")).toMatchObject({
       tone: "btc",
       letters: "BTC",
       tint: "var(--captain-btc)",
+    });
+    expect(bridgeTradeMark("XBT")).toMatchObject({
+      tone: "xbt",
+      letters: "XBT",
+      tint: "var(--captain-alloc-xbt)",
+    });
+    expect(bridgeTradeMark("BTCB2")).toMatchObject({
+      tone: "xbt",
+      letters: "XBT",
+      tint: "var(--captain-alloc-xbt)",
     });
     const bkng = bridgeTradeMark("BKNG");
     const qcom = bridgeTradeMark("QCOM");
@@ -386,6 +396,43 @@ describe("bridgeTradeMark", () => {
     expect(bkng.tint).not.toBe(qcom.tint);
     expect(bkng.tint).not.toContain("gold");
     expect(qcom.tint).not.toContain("crimson");
+  });
+
+  it("populates tradeExecutions without transfer_out / fee dust", () => {
+    const snap = buildBridgeRecentActivitySnapshot({
+      actuals: [],
+      logbook: [
+        {
+          id: "t1",
+          transactionDate: "2026-12-25",
+          transactionType: "transfer_out",
+          symbol: "XBT",
+          name: "Bitcoin XBT",
+          amountEur: -4.63,
+        },
+        {
+          id: "t2",
+          transactionDate: "2026-12-17",
+          transactionType: "sell",
+          symbol: "DN3",
+          name: "Metaplanet",
+          amountEur: 7500.86,
+        },
+        {
+          id: "t3",
+          transactionDate: "2026-12-16",
+          transactionType: "buy",
+          symbol: "AMZN",
+          name: "Amazon",
+          amountEur: -4200,
+        },
+      ],
+    });
+    expect(snap.trades.map((row) => row.sourceId)).toEqual(["t1", "t2", "t3"]);
+    expect(snap.tradeExecutions?.map((row) => row.sourceId)).toEqual([
+      "t2",
+      "t3",
+    ]);
   });
 });
 
@@ -544,7 +591,9 @@ describe("buildBridgeRecentActivitySnapshot", () => {
     });
     expect(snap.hasActuals).toBe(true);
     expect(snap.hasLogbook).toBe(false);
-    expect(snap.actualsHref).toBe("/budget/spend");
+    expect(snap.actualsHref).toBe(
+      "/budget/spend?view=bookings#budget-transactions-inbox",
+    );
     expect(snap.logbookHref).toBe("/log");
   });
 
@@ -583,7 +632,9 @@ describe("buildBridgeRecentActivitySnapshot", () => {
       ],
       personFilter: { kind: "me" },
     });
-    expect(me.actualsHref).toBe("/budget/spend?person=me");
+    expect(me.actualsHref).toBe(
+      "/budget/spend?view=bookings&person=me#budget-transactions-inbox",
+    );
     expect(me.logbookHref).toBe("/log?person=me");
     expect(me.hasActuals).toBe(true);
     expect(me.hasLogbook).toBe(true);

@@ -1,11 +1,17 @@
 import { NextRequest } from "next/server";
 import NextAuth from "next-auth";
 
+import { appleNameFromUserField } from "@/lib/auth/apple-name-shared";
 import {
   applyAuthFlowErrorToJsonResponse,
   runAuthRequestContext,
 } from "@/lib/auth/auth-request-context";
 import { getAuthOptions } from "@/lib/auth/config";
+import {
+  EMAIL_CODE_BROWSER_COOKIE,
+  emailCodeBrowserCookie,
+  emailCodeBrowserKey,
+} from "@/lib/auth/email-code";
 import { emailLinkBrowserCookie } from "@/lib/auth/email-link-browser";
 import {
   EMAIL_LINK_SIGNUP_PARAM,
@@ -47,20 +53,35 @@ type SignInRequest = {
   emailLink?: EmailLinkRequest;
   /** Address an emailed link was asked for. */
   linkAddress?: string;
+  appleName?: string;
 };
+
+/** Read the name Apple posts once. NextAuth gets the same form again. */
+async function prepareAppleCallback(req: NextRequest): Promise<SignInRequest> {
+  const body = await req.text();
+  const headers = new Headers(req.headers);
+  headers.delete("content-length");
+  return {
+    req: new NextRequest(req.url, { method: "POST", headers, body }),
+    appleName: appleNameFromUserField(new URLSearchParams(body).get("user")),
+  };
+}
 
 /**
  * Take our own fields out of the sign-in form before NextAuth reads it: the
  * invitation ticket (OAuth) and the sign-up details of an emailed link.
  */
 async function prepareSignInRequest(req: NextRequest): Promise<SignInRequest> {
-  if (req.method !== "POST" || !req.nextUrl.pathname.includes("/signin/")) {
-    return { req };
-  }
+  const { pathname } = req.nextUrl;
   const contentType = req.headers.get("content-type") ?? "";
-  if (!contentType.includes("application/x-www-form-urlencoded")) {
+  if (
+    req.method !== "POST" ||
+    !contentType.includes("application/x-www-form-urlencoded")
+  ) {
     return { req };
   }
+  if (pathname.endsWith("/callback/apple")) return prepareAppleCallback(req);
+  if (!pathname.includes("/signin/")) return { req };
 
   const params = new URLSearchParams(await req.text());
   const ticket = params.get("referralTicket");
@@ -112,15 +133,19 @@ function withEmailLinkRetry(res: Response, req: NextRequest): Response {
   return new Response(null, { status: res.status, headers });
 }
 
-/** Same cookie for a known and an unknown address: it reveals nothing. */
-function withLinkBrowserCookie(
+/** Same cookies for a known and an unknown address: they reveal nothing. */
+function withLinkBrowserCookies(
   res: Response,
   linkAddress: string | undefined,
+  codeBrowserKey: string | undefined,
 ): Response {
   const cookie = linkAddress ? emailLinkBrowserCookie(linkAddress) : null;
   if (!cookie) return res;
   const headers = new Headers(res.headers);
   headers.append("set-cookie", cookie);
+  if (codeBrowserKey) {
+    headers.append("set-cookie", emailCodeBrowserCookie(codeBrowserKey));
+  }
   return new Response(res.body, { status: res.status, headers });
 }
 
@@ -141,8 +166,12 @@ async function handler(req: NextRequest, context: RouteHandlerContext) {
     req: nextReq,
     emailLink,
     linkAddress,
+    appleName,
   } = await prepareSignInRequest(req);
   const turnstilePass = nextReq.cookies.get(TURNSTILE_PASS_COOKIE)?.value;
+  const codeBrowserKey = linkAddress
+    ? emailCodeBrowserKey(nextReq.cookies.get(EMAIL_CODE_BROWSER_COOKIE)?.value)
+    : undefined;
   return runAuthRequestContext(
     turnstilePass,
     async () => {
@@ -152,10 +181,12 @@ async function handler(req: NextRequest, context: RouteHandlerContext) {
         nextReq.nextUrl.origin,
       );
       return attachExpiredTurnstilePassCookie(
-        withLinkBrowserCookie(rewritten, linkAddress),
+        withLinkBrowserCookies(rewritten, linkAddress, codeBrowserKey),
       );
     },
     emailLink,
+    codeBrowserKey,
+    appleName,
   );
 }
 

@@ -5,6 +5,11 @@ import { fileURLToPath } from "node:url";
 import { config as loadEnv } from "dotenv";
 import { defineConfig } from "vitest/config";
 
+import {
+  blankRemoteDatabaseUrls,
+  remoteDatabaseNotice,
+} from "./lib/db/test-database-guard-shared";
+
 const appRoot = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(appRoot, "../..");
 
@@ -15,6 +20,9 @@ const envLocal = [
 if (envLocal) {
   loadEnv({ path: envLocal, quiet: true });
 }
+
+const blanked = blankRemoteDatabaseUrls();
+if (blanked.length > 0) console.warn(remoteDatabaseNotice(blanked));
 
 // Unit tests must not require a full .env.local. Integration suites that need
 // DATABASE_URL still skip via describe.skipIf when it is unset.

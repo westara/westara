@@ -1,14 +1,8 @@
 "use client";
 
-import { Eye, EyeOff, Info } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
-import {
-  Fragment,
-  type ReactNode,
-  useId,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { BridgePrivacyDots } from "@/components/captain/bridge/bridge-privacy-figure";
 import { BridgeTreasurySection } from "@/components/captain/bridge/bridge-treasury-section";
@@ -19,19 +13,16 @@ import { useFormatLocale } from "@/hooks/use-format-locale";
 import { useUebersichtCopy } from "@/hooks/use-uebersicht-copy";
 import { joinBridgeDayDriverSymbols } from "@/lib/captain/bridge/bridge-day-drivers-copy-shared";
 import {
+  highlightTargetForDriverSymbol,
+  readBridgeHighlightTarget,
+  writeBridgeHighlightTarget,
+} from "@/lib/captain/bridge/bridge-highlight-shared";
+import {
   type BridgeKpiData,
   quotedBridgeDayChange,
   resolveBridgeDayDriverItems,
 } from "@/lib/captain/bridge/bridge-shared";
 import type { CashSnapshotMove } from "@/lib/captain/bridge/cash-snapshot-move-shared";
-import {
-  BRIDGE_NET_WORTH_WINDOW_DEFAULT,
-  type BridgeNetWorthTrend,
-  bridgeNetWorthTodayYmd,
-  readBridgeNetWorthWindow,
-  resolveBridgeNetWorthWindow,
-  subscribeBridgeNetWorthWindow,
-} from "@/lib/captain/bridge/family-wealth-shared";
 import {
   type PendingSettlementSnapshot,
   pendingSettlementWhisperKind,
@@ -43,8 +34,6 @@ import {
   formatUebersichtDeltaAmount,
   formatUebersichtDeltaPct,
   formatUebersichtDriversLine,
-  formatUebersichtRangeLabel,
-  summarizeUebersichtRange,
   UEBERSICHT_DAY_DRIVERS_MAX,
   type UebersichtDeltaTone,
   uebersichtDeltaTone,
@@ -74,8 +63,12 @@ type BridgeKpiSectionProps = {
   pendingSettlement?: PendingSettlementSnapshot | null;
   /** Giro snapshot move. Does not change Tag. */
   cashSnapshotMove?: CashSnapshotMove | null;
-  /** Right under the total: an account it leaves out, or its day. */
+  /** Beside the total: its change over the range picked on the chart. */
+  valueAside?: ReactNode;
+  /** Under the total and its change: an account it leaves out, or its day. */
   underTotal?: ReactNode;
+  /** The card's last line, after the P&L. */
+  footer?: ReactNode;
   /** Book chart — sits directly under the wealth total. */
   afterHero?: ReactNode;
   /**
@@ -89,18 +82,13 @@ type BridgeKpiSectionProps = {
   showPnl?: boolean;
   /** Phone: snapshot menu shares the Vermögen line. Desktop keeps the page header. */
   labelEnd?: ReactNode;
-  /**
-   * Übersicht: the wealth series behind the range chips. Line 2 under the
-   * hero reads the selected range % (“▼5,4 % im Zeitraum”).
-   */
-  rangeTrend?: BridgeNetWorthTrend | null;
 };
 
 /** Small deltas: AA gold (--gold-text) up, muted brick (--loss-muted) down. */
 const DELTA_TONE_CLASS: Record<UebersichtDeltaTone, string> = {
   gain: "captain-text-gain",
   loss: "captain-text-loss",
-  flat: "bridge-wealth-hero__period-flat",
+  flat: "bridge-wealth-hero__delta-flat",
 };
 
 /**
@@ -177,23 +165,17 @@ export function BridgeKpiSection({
   className,
   pendingSettlement = null,
   cashSnapshotMove = null,
+  valueAside = null,
   underTotal = null,
+  footer = null,
   afterHero = null,
   showAmountToggle = false,
   eyebrow,
   showPnl = true,
   labelEnd = null,
-  rangeTrend = null,
 }: BridgeKpiSectionProps) {
   const copy = useBridgeCopy();
-  const [todayOpen, setTodayOpen] = useState(false);
-  const todayPanelId = `bridge-hero-today-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const uebersicht = useUebersichtCopy();
-  const storedWindow = useSyncExternalStore(
-    subscribeBridgeNetWorthWindow,
-    readBridgeNetWorthWindow,
-    () => BRIDGE_NET_WORTH_WINDOW_DEFAULT,
-  );
   const formatLocale = useFormatLocale();
   const [amountsHidden, setAmountsHidden] = useBridgeWealthAmountsHidden();
   const maskAmounts = showAmountToggle && amountsHidden;
@@ -271,23 +253,8 @@ export function BridgeKpiSection({
     ? formatSignedPct(quotedDay.dayChangePct, formatLocale)
     : null;
 
-  // Übersicht header (PREMIUM-PASS 19.11): Heute line as before, then the
-  // selected range % on its own small line. The range amount is not shown.
-  const todayYmd = bridgeNetWorthTodayYmd();
-  const rangeSummary =
-    showAmountToggle && rangeTrend
-      ? summarizeUebersichtRange(
-          rangeTrend,
-          resolveBridgeNetWorthWindow(rangeTrend, storedWindow, todayYmd),
-          todayYmd,
-        )
-      : null;
-  const rangePctText = rangeSummary
-    ? formatUebersichtDeltaPct(rangeSummary.pct, formatLocale)
-    : null;
-  const rangeTone = rangeSummary
-    ? uebersichtDeltaTone(rangeSummary.pct, rangeSummary.amount)
-    : "flat";
+  // Übersicht header: only Heute sits under the total. The selected range %
+  // is in its chip (BridgeNetWorthTrendStrip).
   const todayPctText = quotedDay
     ? formatUebersichtDeltaPct(quotedDay.dayChangePct, formatLocale)
     : null;
@@ -457,21 +424,24 @@ export function BridgeKpiSection({
               </button>
               {labelEnd}
             </div>
-            <p
-              className="bridge-wealth-hero__value font-mono font-semibold tabular-nums tracking-tight bridge-wealth-hero__value--gold"
-              translate="no"
-              title={maskAmounts ? undefined : totalAumText}
-            >
-              {maskAmounts ? (
-                <BridgePrivacyDots dots="••••••" />
-              ) : (
-                <FormattedAmount
-                  text={totalAumText}
-                  surface="hero"
-                  zero="figure"
-                />
-              )}
-            </p>
+            <div className="bridge-wealth-hero__figure">
+              <p
+                className="bridge-wealth-hero__value font-mono font-semibold tabular-nums tracking-tight bridge-wealth-hero__value--gold"
+                translate="no"
+                title={maskAmounts ? undefined : totalAumText}
+              >
+                {maskAmounts ? (
+                  <BridgePrivacyDots dots="••••••" />
+                ) : (
+                  <FormattedAmount
+                    text={totalAumText}
+                    surface="hero"
+                    zero="figure"
+                  />
+                )}
+              </p>
+              {valueAside}
+            </div>
           </>
         ) : untitled ? (
           <>
@@ -508,23 +478,17 @@ export function BridgeKpiSection({
             </p>
           </>
         )}
-        {underTotal}
         {/*
-          Vermögen dashboard (2026-12-21, mockup F): one change line
-          shows, the chip's window. „Heute“ waits behind the ⓘ on it and
-          opens on hover, tap or focus; screen readers still hear it.
+          Heute first, with the holdings behind it (back in the open since
+          2026-12-26). The change over the chart's range is beside the total.
         */}
-        <div
-          className="bridge-wealth-hero__deltas"
-          data-today-open={todayOpen ? "1" : undefined}
-        >
+        <div className="bridge-wealth-hero__deltas">
           {showAmountToggle &&
           showDayChange &&
           todayAmountText &&
           todayPctText ? (
             // Line 1 as before #330: `+362 € · ▲0,1 % Heute · AMZN · GOOG`.
             <p
-              id={todayPanelId}
               className={cn(
                 "bridge-wealth-hero__delta font-mono font-semibold tabular-nums tracking-tight",
                 DELTA_TONE_CLASS[todayTone],
@@ -571,6 +535,38 @@ export function BridgeKpiSection({
                           aria-label={copy.kpi.dayDriverOpenAria(
                             captainCoinTicker(item.symbol),
                           )}
+                          onPointerEnter={() =>
+                            writeBridgeHighlightTarget(
+                              highlightTargetForDriverSymbol(item.symbol),
+                            )
+                          }
+                          onPointerLeave={() => {
+                            const target = highlightTargetForDriverSymbol(
+                              item.symbol,
+                            );
+                            if (
+                              target &&
+                              readBridgeHighlightTarget() === target
+                            ) {
+                              writeBridgeHighlightTarget(null);
+                            }
+                          }}
+                          onFocus={() =>
+                            writeBridgeHighlightTarget(
+                              highlightTargetForDriverSymbol(item.symbol),
+                            )
+                          }
+                          onBlur={() => {
+                            const target = highlightTargetForDriverSymbol(
+                              item.symbol,
+                            );
+                            if (
+                              target &&
+                              readBridgeHighlightTarget() === target
+                            ) {
+                              writeBridgeHighlightTarget(null);
+                            }
+                          }}
                         >
                           {captainCoinTicker(item.symbol)}
                         </Link>
@@ -581,45 +577,8 @@ export function BridgeKpiSection({
               ) : null}
             </p>
           ) : null}
-          {showAmountToggle && rangeSummary && rangePctText ? (
-            // Line 2 (value map §3): `▼5,4 % im Zeitraum`. Follows the chip.
-            <p
-              className="bridge-wealth-hero__period font-mono"
-              translate="no"
-              data-uebersicht-delta="range"
-            >
-              {rangeTone === "flat" ? (
-                <span className="bridge-wealth-hero__period-flat captain-amount-copy">
-                  {rangePctText}
-                </span>
-              ) : (
-                <span className={DELTA_TONE_CLASS[rangeTone]}>
-                  <FormattedAmount text={rangePctText} zero="figure" />
-                </span>
-              )}
-              {/* Names the window the chips set: „30 Tage“, „seit 01.07.2026“. */}
-              <span className="bridge-wealth-hero__period-label font-sans">
-                {formatUebersichtRangeLabel(
-                  rangeSummary,
-                  uebersicht,
-                  formatLocale,
-                )}
-              </span>
-              {showDayChange && todayAmountText && todayPctText ? (
-                <button
-                  type="button"
-                  className="bridge-wealth-hero__today-toggle captain-focus-ring"
-                  aria-label={copy.kpi.today}
-                  aria-expanded={todayOpen}
-                  aria-controls={todayPanelId}
-                  onClick={() => setTodayOpen((open) => !open)}
-                >
-                  <Info className="size-3.5" aria-hidden />
-                </button>
-              ) : null}
-            </p>
-          ) : null}
         </div>
+        {underTotal}
         {!showAmountToggle && showDayChange && dayAmountLabel && dayPctLabel ? (
           <p
             className={cn(
@@ -831,6 +790,8 @@ export function BridgeKpiSection({
           />
         </div>
       ) : null}
+
+      {footer}
     </div>
   );
 }

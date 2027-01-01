@@ -111,9 +111,7 @@ describe("reports phone chrome", () => {
     expect(realizedChart).toContain(
       "allowEscapeViewBox={isMobile ? { x: false, y: false } : undefined}",
     );
-    expect(realizedChart).toContain(
-      "font-mono text-sm font-semibold capitalize transition-colors md:text-xs",
-    );
+    expect(realizedChart).toContain("<SegmentedControl");
     expect(kpiCard).toContain('hasLabelChrome && "pr-11 md:pr-9"');
   });
 

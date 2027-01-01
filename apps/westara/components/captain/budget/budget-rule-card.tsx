@@ -278,7 +278,7 @@ export function BudgetRuleCard({
             </span>
             {/* Under a category header the tile would repeat the header. */}
             {showCategory ? (
-              <BudgetCategoryTile category={rule.category} />
+              <BudgetCategoryTile category={rule.category} flow={rule.flow} />
             ) : null}
             <div className="min-w-0 flex-1">
               <p

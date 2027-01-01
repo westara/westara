@@ -1,13 +1,14 @@
 import "server-only";
 
 import type { NextAuthOptions } from "next-auth";
-import AppleProvider from "next-auth/providers/apple";
+import AppleProvider, { type AppleProfile } from "next-auth/providers/apple";
 import GoogleProvider from "next-auth/providers/google";
 
 import {
   appleOAuthSecretsPresent,
   defineAppleClientSecretGetter,
 } from "@/lib/auth/apple-client-secret";
+import { peekAppleName } from "@/lib/auth/auth-request-context";
 import { isSaaS } from "@/lib/deployment/mode";
 
 /** Vercel Preview must not use production Google/Apple client IDs. */
@@ -38,7 +39,17 @@ export function shouldRegisterAppleProvider(): boolean {
 
 function buildAppleProvider() {
   const clientId = process.env.APPLE_CLIENT_ID?.trim() ?? "";
-  const options = { clientId, clientSecret: "" };
+  const options = {
+    clientId,
+    clientSecret: "",
+    // As NextAuth does it, plus the name, which is never in the token.
+    profile: (profile: AppleProfile) => ({
+      id: profile.sub,
+      name: peekAppleName() ?? null,
+      email: profile.email,
+      image: null,
+    }),
+  };
   defineAppleClientSecretGetter(options);
   return AppleProvider(options);
 }

@@ -1,6 +1,11 @@
 {
   "cash": {
     "card": {
+      "addExpense": "Adicionar despesa em dinheiro",
+      "recentAria": "Últimas despesas em dinheiro",
+      "menuAria": "Opções da carteira",
+      "hide": "Ocultar por agora",
+      "hiddenToast": "Carteira oculta. Pode voltar a ativá-la em Carteira.",
       "title": "Dinheiro",
       "openOther": "{count} levantamentos em aberto · {amount}",
       "split": "Dividir",
@@ -73,6 +78,10 @@
     },
     "categoryName": "Dinheiro gasto",
     "settings": {
+      "home": {
+        "title": "Mostrar na visão geral",
+        "body": "O cartão da carteira na sua visão geral, neste dispositivo. Os seus movimentos ficam como estão."
+      },
       "autoCategory": {
         "label": "Registar automaticamente os levantamentos como «{category}»",
         "helper": "Só para levantamentos pendentes ainda não divididos. O valor é descontado da carteira e não conta duas vezes.",
@@ -273,6 +282,21 @@
     },
     "partner": {
       "ownOnly": "Aqui só aparecem levantamentos das suas próprias contas."
+    },
+    "opening": {
+      "add": "Introduzir saldo inicial",
+      "hint": "O que havia na carteira no fim desse dia. As despesas a partir do dia seguinte são descontadas.",
+      "standAfter": "Saldo depois: {amount}",
+      "future": "Escolha hoje ou um dia anterior.",
+      "deleted": "Entrada eliminada."
+    },
+    "created": {
+      "hintEmpty": "Indique quanto dinheiro há agora na carteira, para o saldo ficar certo.",
+      "hintReady": "A carteira está pronta. Já conta no seu património.",
+      "name": "Nome",
+      "stand": "Saldo",
+      "firstExpense": "Adicionar a primeira despesa",
+      "open": "Abrir carteira"
     }
   }
 }

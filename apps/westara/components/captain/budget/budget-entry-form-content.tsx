@@ -4,24 +4,22 @@ import { Pencil, RefreshCw } from "lucide-react";
 import { useId } from "react";
 import { BudgetCategorySelect } from "@/components/captain/budget/budget-category-select";
 import { BudgetCategoryTile } from "@/components/captain/budget/budget-category-tile";
-import { ApplyScopeOption } from "@/components/captain/budget/budget-entry-apply-scope-option";
 import { BudgetEntryClassificationFields } from "@/components/captain/budget/budget-entry-classification-fields";
 import { BudgetEntryFormAdvanced } from "@/components/captain/budget/budget-entry-form-advanced";
 import type { BudgetEntryFormSheetProps } from "@/components/captain/budget/budget-entry-form-values";
-import { BudgetFlowToggle } from "@/components/captain/budget/budget-flow-toggle";
-import { BudgetMoneyAmountField } from "@/components/captain/budget/budget-money-amount-field";
+import { BudgetFlowSwitch } from "@/components/captain/budget/budget-flow-switch";
 import {
   BudgetSheetFooter,
   BudgetSheetFooterSplit,
   BudgetSheetHeader,
-  BudgetSheetSecondaryRow,
 } from "@/components/captain/budget/budget-sheet-shell";
 import { useBudgetEntryFormSave } from "@/components/captain/budget/use-budget-entry-form-save";
 import { useBudgetEntryFormState } from "@/components/captain/budget/use-budget-entry-form-state";
 import { CaptainConfirmDialog } from "@/components/captain/captain-confirm-dialog";
-import { Button } from "@/components/ui/button";
+import { CaptainDeleteButton } from "@/components/captain/captain-delete-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useBudgetAutopilotCopy } from "@/hooks/use-budget-autopilot-copy";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
 import { useBudgetCustomCategories } from "@/hooks/use-budget-custom-categories";
 import { useBudgetPlatformOverrides } from "@/hooks/use-budget-platform-overrides";
@@ -39,6 +37,7 @@ import {
 } from "@/lib/captain/budget/budget-category-icons-shared";
 import { parseBudgetMoneyInput } from "@/lib/captain/budget/budget-money-input-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
+import { cn } from "@/lib/utils";
 
 export type {
   BudgetEntryFormSheetProps,
@@ -65,6 +64,7 @@ export function BudgetEntryFormContent({
   onReclassified,
 }: Omit<BudgetEntryFormSheetProps, "open">) {
   const copy = useBudgetCopy();
+  const autopilotCopy = useBudgetAutopilotCopy();
   const categoryIconStyle =
     focus === "spend"
       ? BUDGET_ACTUALS_CATEGORY_ICON_STYLE
@@ -122,7 +122,6 @@ export function BudgetEntryFormContent({
     hideLockedForecastIdentity,
     plannedLabel,
     plannedAria,
-    actualLabel,
     actualAria,
     anchorYear,
     anchorMonth,
@@ -311,7 +310,7 @@ export function BudgetEntryFormContent({
         <div className="budget-form-field">
           <Label className={formLabelClass}>{copy.form.category}</Label>
           <div className="flex h-11 items-center gap-2 rounded-md border bg-muted/30 px-3 text-sm font-medium">
-            <BudgetCategoryTile category={values.category} />
+            <BudgetCategoryTile category={values.category} flow={values.flow} />
             <span>{copy.categoryLabel(values.category)}</span>
           </div>
           <p className="budget-form-field__meta">
@@ -341,7 +340,6 @@ export function BudgetEntryFormContent({
               }));
             }}
             placeholder={copy.form.customCategoryPlaceholder}
-            autoFocus
           />
           <p className="budget-form-field__meta">
             {copy.form.customCategoryHint}
@@ -351,26 +349,80 @@ export function BudgetEntryFormContent({
     </>
   );
 
+  const currencySymbol = copy.form.amountCurrencySymbol || "€";
+  const heroFieldId =
+    focus === "spend" ? `${formId}-actual` : `${formId}-planned`;
+  const heroName = focus === "spend" ? "actual" : "planned";
+  const heroAria = focus === "spend" ? actualAria : plannedAria;
+  const heroValue = focus === "spend" ? values.actual : values.planned;
+
   return (
     <>
       <BudgetSheetHeader title={sheetTitle} subtitle={sheetSubtitle} />
 
       <form
         id={formId}
-        className="budget-sheet-form budget-form-body flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain px-6 py-5 md:px-7"
+        className="budget-sheet-form budget-form-body flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain px-4 py-4 md:px-6 md:py-5"
         onSubmit={handleSubmit}
       >
-        <div className="budget-form-stack">
-          {hideLockedForecastIdentity ? null : (
-            <BudgetFlowToggle
-              value={values.flow}
-              onChange={setFlow}
-              variant={mode === "edit" ? "readonly" : "compact"}
-            />
-          )}
+        <div className="budget-form-stack space-y-4">
+          {/* North Star Hero Amount + centered flow switch */}
+          <div className="flex flex-col items-center gap-3 pt-1 pb-2">
+            <label
+              htmlFor={heroFieldId}
+              className="inline-flex cursor-text items-baseline justify-center gap-1.5 border-b border-transparent pb-0.5 transition-colors focus-within:border-[var(--captain-gold)]/55"
+            >
+              <input
+                ref={focus === "spend" ? undefined : plannedRef}
+                id={heroFieldId}
+                name={heroName}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                aria-label={heroAria}
+                value={heroValue}
+                required={focus === "spend"}
+                disabled={focus === "spend" ? false : isReclassifying}
+                placeholder="0"
+                onChange={(event) => {
+                  const next = event.target.value;
+                  setValues((prev) =>
+                    focus === "spend"
+                      ? { ...prev, actual: next }
+                      : { ...prev, planned: next },
+                  );
+                }}
+                className="w-44 bg-transparent text-center font-mono text-3xl font-semibold tracking-tight text-foreground placeholder:text-placeholder outline-none disabled:opacity-50 sm:text-4xl"
+              />
+              <span
+                aria-hidden
+                className="font-mono text-xl font-medium text-muted-foreground/70 sm:text-2xl"
+              >
+                {currencySymbol}
+              </span>
+            </label>
 
-          {focus === "spend" && (
-            <div className="flex items-start gap-2 captain-type-meta leading-snug text-muted-foreground">
+            {hideLockedForecastIdentity ? null : (
+              <div className="flex justify-center [&>div]:min-h-0 [&>div]:justify-center">
+                <BudgetFlowSwitch
+                  label={autopilotCopy.form.typeLabel}
+                  labelClassName="sr-only"
+                  value={values.flow}
+                  onChange={setFlow}
+                  readOnly={mode === "edit"}
+                />
+              </div>
+            )}
+
+            {isReclassifying ? (
+              <p className="budget-form-field__meta text-center">
+                {copy.form.reclassCarryNote}
+              </p>
+            ) : null}
+          </div>
+
+          {focus === "spend" ? (
+            <div className="flex items-start gap-2 px-1 captain-type-meta leading-snug text-muted-foreground md:px-0">
               {isRollupRow ? (
                 <RefreshCw
                   className="mt-0.5 size-3.5 shrink-0 text-muted-foreground/70"
@@ -388,107 +440,122 @@ export function BudgetEntryFormContent({
                   : copy.form.actualManualNote}
               </span>
             </div>
-          )}
-
-          {reorderCategoryBeforePlanned && !hideLockedForecastIdentity
-            ? categoryFields
-            : null}
-
-          {focus === "spend" ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <BudgetMoneyAmountField
-                ref={plannedRef}
-                id={`${formId}-planned`}
-                name="planned"
-                label={plannedLabel}
-                currencyCode={copy.form.amountCurrency}
-                currencySymbol={copy.form.amountCurrencySymbol || "€"}
-                aria-label={plannedAria}
-                value={values.planned}
-                onChange={(planned) =>
-                  setValues((prev) => ({ ...prev, planned }))
-                }
-                disabled={isReclassifying}
-                format="planned"
-              />
-              <BudgetMoneyAmountField
-                id={`${formId}-actual`}
-                name="actual"
-                label={actualLabel}
-                currencyCode={copy.form.amountCurrency}
-                currencySymbol={copy.form.amountCurrencySymbol || "€"}
-                aria-label={actualAria}
-                value={values.actual}
-                onChange={(actual) =>
-                  setValues((prev) => ({ ...prev, actual }))
-                }
-                required
-                format="planned"
-              />
-            </div>
-          ) : (
-            <BudgetMoneyAmountField
-              ref={plannedRef}
-              id={`${formId}-planned`}
-              name="planned"
-              label={plannedLabel}
-              currencyCode={copy.form.amountCurrency}
-              currencySymbol={copy.form.amountCurrencySymbol || "€"}
-              aria-label={plannedAria}
-              value={values.planned}
-              onChange={(planned) =>
-                setValues((prev) => ({ ...prev, planned }))
-              }
-              disabled={isReclassifying}
-              format="planned"
-            />
-          )}
-
-          {isReclassifying ? (
-            <p className="budget-form-field__meta">
-              {copy.form.reclassCarryNote}
-            </p>
           ) : null}
 
-          {!reorderCategoryBeforePlanned ? categoryFields : null}
+          <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/70 md:rounded-none md:border-x-0 md:border-t md:border-b-0 md:bg-transparent">
+            {reorderCategoryBeforePlanned && !hideLockedForecastIdentity ? (
+              <div className="space-y-3 px-4 py-3 md:px-0">
+                {categoryFields}
+              </div>
+            ) : null}
 
-          {showApplyScope ? (
-            <div className="budget-form-apply">
-              <div id={`${formId}-apply-legend`} className={formLabelClass}>
-                {copy.form.applyScopeLegend}
-              </div>
-              <div
-                role="radiogroup"
-                aria-labelledby={`${formId}-apply-legend`}
-                className="budget-form-apply__options"
-              >
-                {scopeOptions.map((scope) => (
-                  <ApplyScopeOption
-                    key={scope}
-                    name={`${formId}-apply-scope`}
-                    checked={applyScope === scope}
-                    onSelect={() => setApplyScope(scope)}
+            {focus === "spend" ? (
+              <div className="flex min-h-12 items-center justify-between gap-3 px-4 py-2 md:px-0">
+                <Label
+                  htmlFor={`${formId}-planned`}
+                  className="shrink-0 text-xs font-medium text-muted-foreground"
+                >
+                  {plannedLabel}
+                </Label>
+                <div className="flex w-36 items-center gap-1 rounded-lg border border-border/60 bg-background/70 px-2.5 focus-within:border-[var(--captain-gold)]/60">
+                  <input
+                    ref={plannedRef}
+                    id={`${formId}-planned`}
+                    name="planned"
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    aria-label={plannedAria}
+                    value={values.planned}
+                    disabled={isReclassifying}
+                    placeholder="0"
+                    onChange={(event) =>
+                      setValues((prev) => ({
+                        ...prev,
+                        planned: event.target.value,
+                      }))
+                    }
+                    className="h-9 w-full bg-transparent text-right font-mono text-sm text-foreground placeholder:text-placeholder outline-none disabled:opacity-50"
+                  />
+                  <span
+                    aria-hidden
+                    className="font-mono text-xs text-muted-foreground"
                   >
-                    {copy.form.applyScopeOptionLabel(
-                      scope,
-                      anchorMonth,
-                      anchorYear,
-                    )}
-                  </ApplyScopeOption>
-                ))}
+                    {currencySymbol}
+                  </span>
+                </div>
               </div>
-              {mixedPlannedInScope ? (
-                <p className="budget-form-field__meta">
-                  {copy.form.applyScopeMixedHint}
-                </p>
-              ) : null}
-              {showMultiLineSuggestion && copy.form.pooledCategoryNote ? (
-                <p className="budget-form-field__meta">
-                  {copy.form.pooledCategoryNote}
-                </p>
-              ) : null}
-            </div>
-          ) : showMultiLineSuggestion && copy.form.pooledCategoryNote ? (
+            ) : null}
+
+            {!reorderCategoryBeforePlanned ? (
+              <div className="space-y-3 px-4 py-3 md:px-0">
+                {categoryFields}
+              </div>
+            ) : null}
+
+            {showApplyScope ? (
+              <div className="space-y-2 px-4 py-3 md:px-0">
+                <div
+                  id={`${formId}-apply-legend`}
+                  className="text-xs font-medium text-muted-foreground"
+                >
+                  {copy.form.applyScopeLegend}
+                </div>
+                <div
+                  role="radiogroup"
+                  aria-labelledby={`${formId}-apply-legend`}
+                  className="grid gap-1 rounded-xl bg-muted/45 p-1"
+                  style={{
+                    gridTemplateColumns: `repeat(${scopeOptions.length}, minmax(0, 1fr))`,
+                  }}
+                >
+                  {scopeOptions.map((scope) => {
+                    const checked = applyScope === scope;
+                    return (
+                      <label
+                        key={scope}
+                        className={cn(
+                          "captain-touch flex cursor-pointer items-center justify-center rounded-lg px-2 py-2 text-center text-xs leading-tight font-medium transition-colors",
+                          checked
+                            ? "bg-card text-foreground shadow-xs"
+                            : "text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name={`${formId}-apply-scope`}
+                          checked={checked}
+                          onChange={() => setApplyScope(scope)}
+                          className="sr-only"
+                        />
+                        <span className="text-pretty">
+                          {copy.form.applyScopeOptionLabel(
+                            scope,
+                            anchorMonth,
+                            anchorYear,
+                          )}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+                {mixedPlannedInScope ? (
+                  <p className="budget-form-field__meta">
+                    {copy.form.applyScopeMixedHint}
+                  </p>
+                ) : null}
+                {showMultiLineSuggestion && copy.form.pooledCategoryNote ? (
+                  <p className="budget-form-field__meta">
+                    {copy.form.pooledCategoryNote}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
+          {!showApplyScope &&
+          showMultiLineSuggestion &&
+          copy.form.pooledCategoryNote ? (
             <p className="budget-form-note">{copy.form.pooledCategoryNote}</p>
           ) : null}
 
@@ -511,25 +578,17 @@ export function BudgetEntryFormContent({
             values={values}
             setValues={setValues}
             monthOptions={monthOptions}
-            entry={entry}
-            setDeleteDialogOpen={setDeleteDialogOpen}
           />
         </div>
       </form>
 
       <BudgetSheetFooter>
-        {mode === "edit" && entry && focus === "forecast" ? (
-          <BudgetSheetSecondaryRow className="grid-cols-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="captain-touch h-11 justify-start px-0 text-[var(--captain-crimson)] hover:bg-transparent hover:text-[var(--captain-crimson)] sm:h-9"
-              onClick={() => setDeleteDialogOpen(true)}
-            >
-              {copy.form.clearMonthPlan}
-            </Button>
-          </BudgetSheetSecondaryRow>
+        {mode === "edit" && entry ? (
+          <CaptainDeleteButton onClick={() => setDeleteDialogOpen(true)}>
+            {focus === "forecast"
+              ? copy.form.clearMonthPlan
+              : copy.form.deleteLine}
+          </CaptainDeleteButton>
         ) : null}
         <BudgetSheetFooterSplit
           cancelLabel={copy.form.cancel}

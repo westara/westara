@@ -251,7 +251,7 @@ describe("Konten Portemonnaie row", () => {
       ),
       "utf8",
     );
-    expect(card).toContain("announcedByHitLink={cashLine}");
+    expect(card).toContain("announcedByHitLink={cashLine || helped}");
     expect(card).toContain("aria-hidden={announcedByHitLink || undefined}");
   });
 

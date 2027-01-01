@@ -6,7 +6,6 @@ import {
   CreditCard,
   FileText,
   Info,
-  KeyRound,
   List,
   RefreshCw,
   Users,
@@ -32,13 +31,12 @@ const ICONS: Record<
   rows: List,
   card: CreditCard,
   info: Info,
-  key: KeyRound,
   people: Users,
   file: FileText,
 };
 
 const ACTION_SHELL =
-  "captain-whisper-enter relative overflow-hidden rounded-[0.875rem] border border-indigo-800/40 bg-indigo-50 text-indigo-950 before:absolute before:inset-y-0 before:left-0 before:block before:w-1 before:bg-indigo-800 before:content-[''] dark:border-indigo-200/40 dark:bg-indigo-950 dark:text-indigo-50 dark:before:bg-indigo-200";
+  "captain-whisper-enter captain-action-card relative overflow-hidden text-foreground";
 
 const HINT_SHELL =
   "captain-whisper-enter relative rounded-[0.875rem] border border-border bg-muted text-foreground";
@@ -52,10 +50,10 @@ const HINT_ROW_SHELL =
   "captain-whisper-enter captain-hint-card relative text-foreground";
 
 const PILL =
-  "captain-focus-ring captain-touch inline-flex h-11 min-h-11 shrink-0 items-center justify-center rounded-full bg-indigo-900 px-4 text-sm font-semibold text-indigo-50 active:scale-[0.98] disabled:opacity-60 motion-reduce:active:scale-100 sm:h-10 sm:min-h-10 dark:bg-indigo-100 dark:text-indigo-950";
+  "captain-focus-ring captain-touch captain-action-card__pill inline-flex h-10 min-h-10 shrink-0 items-center justify-center rounded-full px-3.5 text-[0.8125rem] font-semibold active:scale-[0.98] disabled:opacity-60 motion-reduce:active:scale-100 sm:h-8 sm:min-h-8";
 
 const LATER =
-  "captain-focus-ring captain-touch inline-flex h-11 min-h-11 shrink-0 items-center justify-center rounded-full px-3 text-sm font-medium text-indigo-900 sm:h-10 sm:min-h-10 dark:text-indigo-100";
+  "captain-focus-ring captain-touch captain-action-card__later inline-flex h-10 min-h-10 shrink-0 items-center justify-center rounded-full px-2.5 text-[0.8125rem] font-medium active:scale-[0.98] motion-reduce:active:scale-100 sm:h-8 sm:min-h-8";
 
 // The app's text link (insight cards, Auffällig in 90 Tagen): gold, chevron,
 // underline only on hover.
@@ -113,6 +111,7 @@ export function NoticeView({
   const slot = placement === "slot";
   const toast = placement === "toast";
   const compactHint = kind === "hint" && !slot && !toast;
+  const inlineAction = kind === "action" && !slot && !toast;
   const className = cn(
     kind === "action"
       ? ACTION_SHELL
@@ -184,6 +183,48 @@ export function NoticeView({
         >
           <X className="size-4" strokeWidth={1.75} aria-hidden />
         </button>
+      ) : null}
+    </div>
+  ) : inlineAction ? (
+    <div className="captain-action-row" data-action-row>
+      <div className="captain-action-row__lead">
+        <NoticeLead icon={icon} art={art} kind={kind} compact />
+        <p className="captain-action-row__text">
+          <span className="sr-only">{eyebrow}: </span>
+          <span className="captain-action-row__title">{title}</span>
+          <span aria-hidden className="captain-action-row__sep">
+            {" · "}
+          </span>
+          <span className="captain-action-row__sentence">{sentence}</span>
+        </p>
+      </div>
+      {actionLabel && laterLabel ? (
+        <div className="captain-action-row__actions">
+          <button
+            type="button"
+            className={PILL}
+            onClick={onAction}
+            disabled={busy}
+            aria-busy={busy}
+          >
+            {actionLabel}
+          </button>
+          <button
+            type="button"
+            className={LATER}
+            onClick={onLater}
+            aria-label={laterAria}
+          >
+            {laterLabel}
+          </button>
+        </div>
+      ) : linkLabel && onLink ? (
+        <div className="captain-action-row__actions">
+          <button type="button" className={LINK} onClick={onLink}>
+            {linkLabel}
+            <ChevronRight aria-hidden />
+          </button>
+        </div>
       ) : null}
     </div>
   ) : (
@@ -277,18 +318,25 @@ function NoticeLead({
   art,
   kind,
   slot = false,
+  compact = false,
 }: {
   icon: NoticeIcon;
   art?: IllustrationName;
   kind: NoticeKind;
   slot?: boolean;
+  compact?: boolean;
 }) {
   if (art) {
-    return <Illustration name={art} className={slot ? "mt-1" : "mt-0.5"} />;
+    return (
+      <Illustration
+        name={art}
+        className={cn(compact ? "size-7 shrink-0" : slot ? "mt-1" : "mt-0.5")}
+      />
+    );
   }
   const Icon = ICONS[icon];
   return (
-    <IconTile kind={kind} slot={slot}>
+    <IconTile kind={kind} slot={slot} compact={compact}>
       <Icon className="size-4" strokeWidth={1.75} aria-hidden />
     </IconTile>
   );
@@ -297,19 +345,22 @@ function NoticeLead({
 function IconTile({
   kind,
   slot = false,
+  compact = false,
   children,
 }: {
   kind: NoticeKind;
   slot?: boolean;
+  compact?: boolean;
   children: ReactNode;
 }) {
   return (
     <span
       aria-hidden
       className={cn(
-        "mt-0.5 grid size-8 shrink-0 place-items-center border",
+        "grid size-8 shrink-0 place-items-center border",
+        !compact && "mt-0.5",
         kind === "action"
-          ? "rounded-md border-indigo-800 text-indigo-800 dark:border-indigo-200 dark:text-indigo-200"
+          ? "captain-action-card__icon rounded-lg"
           : "rounded-full border-current",
         slot && "mt-1",
       )}

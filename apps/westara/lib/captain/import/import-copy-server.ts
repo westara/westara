@@ -86,7 +86,7 @@ export function formatImportCashBalanceUpdatedForLocale(
   const t = createServerImportTranslator(loadImportMessages(locale));
   const formatLocale = formatLocaleForUiLocale(locale);
   return t("cash.balanceUpdatedMessage", {
-    amount: balanceEur.toLocaleString(formatLocale),
+    amount: balanceEur.toLocaleString(numberFormatLocale(formatLocale)),
   });
 }
 

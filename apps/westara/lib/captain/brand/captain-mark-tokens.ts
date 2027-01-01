@@ -43,7 +43,7 @@ export const CAPTAIN_MARK_VARIANT_LABELS: Record<
   },
 };
 
-/** Full tile palette for brand-lab art (SVG variants + framing). */
+/** Full tile palette for brand art (SVG variants + framing). */
 export type CaptainMarkPalette = {
   /** Page / tile background gradient */
   bgGradient: string;

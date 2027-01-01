@@ -3,6 +3,7 @@
  * Snippets are the source. Captains do not read these yet.
  */
 
+import { currentBudgetSubcategoryKey } from "@/lib/captain/budget/budget-subcategories-shared";
 import { CAPTAIN_LOCALES, type CaptainLocale } from "@/lib/i18n/config";
 import da from "@/lib/i18n/namespace-snippets/budget-subcategories-da.json";
 import de from "@/lib/i18n/namespace-snippets/budget-subcategories-de.json";
@@ -40,7 +41,8 @@ export function opsSubcategoryLabel(
   key: string,
   locale: CaptainLocale,
 ): string {
-  return BAGS[locale][key] ?? BAGS.en[key] ?? key;
+  const current = currentBudgetSubcategoryKey(key);
+  return BAGS[locale][current] ?? BAGS.en[current] ?? key;
 }
 
 export function opsSubcategoryLabelRows(

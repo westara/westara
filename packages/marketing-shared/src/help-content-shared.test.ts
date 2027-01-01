@@ -898,7 +898,7 @@ describe("help privacy honesty (EN/DE)", () => {
       /coingecko/,
       // Canon v1.4 names Start9 only as "package in progress"; any other
       // Start9 mention (one-click, Marketplace, "on Start9") stays banned.
-      /start9(?![^.\n]*?(?:in progress|in arbeit|under udvikling|σε εξέλιξη|en desarrollo|en préparation|in lavorazione|in de maak|w przygotowaniu|em preparação|в разработке))/,
+      /start9/,
       /seedsigner/,
       /sparrow/,
       /\bbull\b/,

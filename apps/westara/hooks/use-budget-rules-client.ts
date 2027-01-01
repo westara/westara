@@ -307,10 +307,7 @@ export function useBudgetRulesClient({
   }, [refresh]);
 
   const loadPreview = useCallback(
-    async (
-      rule: BudgetRuleRow,
-      options?: { announceEmpty?: boolean },
-    ): Promise<boolean> => {
+    async (rule: BudgetRuleRow): Promise<boolean> => {
       const switchingRule = previewRuleIdRef.current !== rule.id;
       setPreviewRuleId(rule.id);
       setPreviewTotalMatched(null);
@@ -328,9 +325,6 @@ export function useBudgetRulesClient({
           });
           setPreviewMatches(result.matches);
           setPreviewTotalMatched(result.totalMatched ?? result.matches.length);
-          if (options?.announceEmpty && result.matches.length === 0) {
-            toast.message(copy.rulesToastNoMatch);
-          }
           return true;
         } catch (err) {
           toastCaptainError(autopilotCopy.toast.testFailed, err);
@@ -340,7 +334,7 @@ export function useBudgetRulesClient({
         }
       });
     },
-    [autopilotCopy.toast.testFailed, copy.rulesToastNoMatch, toastCaptainError],
+    [autopilotCopy.toast.testFailed, toastCaptainError],
   );
 
   const registerApplyUndo = useCallback(
@@ -683,7 +677,7 @@ export function useBudgetRulesClient({
       closePreviewMatchSheet();
       return;
     }
-    await loadPreview(rule, { announceEmpty: true });
+    await loadPreview(rule);
   }
 
   function appliedToast(updated: number) {

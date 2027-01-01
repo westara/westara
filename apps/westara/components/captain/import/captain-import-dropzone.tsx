@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 /** Primary CTA on import drop surfaces — always `variant="gold"`. */
 const DROPZONE_PRIMARY_BTN =
-  "captain-focus-ring captain-touch h-11 min-h-11 w-full gap-2 px-4 font-cta sm:h-10 sm:min-h-10";
+  "captain-focus-ring captain-touch h-11 min-h-11 w-full gap-2 px-5 text-[0.9375rem] font-cta";
 
 export type CaptainImportDropzoneProps = {
   /** Visible H2-level title inside the drop surface. */
@@ -66,13 +66,13 @@ export function CaptainImportDropzone({
   className,
 }: CaptainImportDropzoneProps) {
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn("space-y-4", className)}>
       <section
         aria-label={ariaLabel}
         aria-describedby={subtitleId}
         aria-busy={busy || undefined}
         className={cn(
-          "rounded-xl border border-dashed border-border/60 bg-card/25 px-4 py-8 text-center transition-[border-color,background-color] duration-[var(--duration-captain-whisper)] ease-[var(--ease-captain-calm)] sm:px-6 sm:py-10",
+          "rounded-xl border border-dashed border-border/60 bg-card/25 px-5 py-10 text-center transition-[border-color,background-color] duration-[var(--duration-captain-whisper)] ease-[var(--ease-captain-calm)] sm:px-8 sm:py-14",
           dragOver &&
             "border-[var(--captain-gold)]/50 bg-[var(--captain-gold)]/[0.06]",
           busy && "pointer-events-none opacity-80",
@@ -89,7 +89,7 @@ export function CaptainImportDropzone({
       >
         <div
           className={cn(
-            "mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl border transition-colors duration-[var(--duration-captain-whisper)]",
+            "mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl border transition-colors duration-[var(--duration-captain-whisper)]",
             dragOver || busy
               ? "border-[var(--captain-gold)]/40 bg-[var(--captain-gold)]/10 text-[var(--captain-gold-dim)]"
               : "border-border/50 bg-muted/20 text-muted-foreground",
@@ -98,25 +98,25 @@ export function CaptainImportDropzone({
         >
           {busy ? (
             <Loader2
-              className="size-5 animate-spin text-[var(--captain-gold)] motion-reduce:animate-none"
+              className="size-6 animate-spin text-[var(--captain-gold)] motion-reduce:animate-none"
               aria-hidden
             />
           ) : (
-            <Icon className="size-5" strokeWidth={1.5} />
+            <Icon className="size-6" strokeWidth={1.5} />
           )}
         </div>
 
-        <h2 className="text-base font-semibold tracking-tight text-foreground text-pretty sm:text-lg">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground text-pretty sm:text-xl">
           {busy && busyLabel ? busyLabel : title}
         </h2>
         <p
           id={subtitleId}
-          className="mx-auto mt-1.5 max-w-sm captain-type-meta text-muted-foreground text-pretty"
+          className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground text-pretty sm:text-[0.9375rem]"
         >
           {subtitle}
         </p>
 
-        <div className="mx-auto mt-5 flex w-full max-w-xs flex-col items-stretch gap-3">
+        <div className="mx-auto mt-6 flex w-full max-w-xs flex-col items-stretch gap-3">
           <Button
             type="button"
             variant="gold"
@@ -131,9 +131,7 @@ export function CaptainImportDropzone({
           {secondaryAction}
         </div>
 
-        <p className="mt-4 captain-type-meta text-muted-foreground/90">
-          {formatLine}
-        </p>
+        <p className="mt-4 text-sm text-muted-foreground/90">{formatLine}</p>
       </section>
 
       {footer}

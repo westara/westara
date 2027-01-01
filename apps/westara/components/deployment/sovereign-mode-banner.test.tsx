@@ -28,6 +28,7 @@ function makeRuntime(
     registrationEnabled: false,
     googleLoginEnabled: false,
     appleLoginEnabled: false,
+    passkeysEnabled: true,
     turnstileEnforced: false,
     donationsEnabled: false,
     subscriptionsEnabled: false,
@@ -54,7 +55,7 @@ describe("SovereignModeBanner", () => {
     window.localStorage.clear();
   });
 
-  it("renders localized self-hosted wording with light-mode-safe contrast and no Start9 branding", () => {
+  it("says it in one quiet line, without Start9 branding", () => {
     const container = document.createElement("div");
     document.body.appendChild(container);
     act(() => {
@@ -72,7 +73,9 @@ describe("SovereignModeBanner", () => {
     expect(text).toContain("Self-hosted mode");
     expect(text).toContain("Your books stay in your own database.");
     expect(text).not.toMatch(/Start9/i);
-    expect(container.innerHTML).toContain("text-amber-950");
+    // One short line: "own server" would only repeat the title.
+    expect(text).not.toContain("Running on your own server");
+    expect(container.innerHTML).not.toContain("amber");
   });
 
   it("renders nothing when showSovereignBanner is false", () => {

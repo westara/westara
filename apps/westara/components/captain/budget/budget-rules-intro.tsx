@@ -263,19 +263,19 @@ export function BudgetRulesIntro({
               <ChevronRight className="size-4" aria-hidden />
             </button>
           </div>
-          {showCreate ? (
-            <Button
-              type="button"
-              variant="gold"
-              className={CAPTAIN_EMPTY_BTN_GOLD}
-              onClick={onCreate}
-              data-testid="budget-rules-empty-add"
-            >
-              {intro.cta}
-            </Button>
-          ) : null}
-          {children ? (
-            <div className="flex w-full flex-col items-center gap-2 md:items-start">
+          {showCreate || children ? (
+            <div className="flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-2 md:justify-start">
+              {showCreate ? (
+                <Button
+                  type="button"
+                  variant="gold"
+                  className={CAPTAIN_EMPTY_BTN_GOLD}
+                  onClick={onCreate}
+                  data-testid="budget-rules-empty-add"
+                >
+                  {intro.cta}
+                </Button>
+              ) : null}
               {children}
             </div>
           ) : null}

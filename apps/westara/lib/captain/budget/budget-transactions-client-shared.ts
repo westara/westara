@@ -8,6 +8,7 @@ import {
   type BudgetAccountCashFlow,
   parseBudgetAccountCashFlow,
 } from "@/lib/captain/budget/budget-actuals-account-filter-shared";
+import type { BudgetBulkCategoryItem } from "@/lib/captain/budget/budget-bulk-category-shared";
 import type { BudgetDuplicateListPair } from "@/lib/captain/budget/budget-duplicate-finder-shared";
 import type { ImportBalanceParityResult } from "@/lib/captain/budget/budget-import-balance-parity-shared";
 import { normalizeBudgetInboxSearchQuery } from "@/lib/captain/budget/budget-inbox-search-shared";
@@ -488,6 +489,21 @@ export async function listBudgetDuplicatePairsClient(input: {
     );
   } catch (err) {
     throw toBudgetTransactionApiError(err, "Could not list duplicates");
+  }
+}
+
+/** Set categories in one request: all bookings change, or none do. */
+export async function categorizeBudgetTransactionsClient(
+  items: readonly BudgetBulkCategoryItem[],
+): Promise<void> {
+  if (items.length === 0) return;
+  try {
+    await captainFetchJson(
+      withHouseholdPersonQuery("/api/budget/transactions/categorize"),
+      { method: "POST", body: JSON.stringify({ items }) },
+    );
+  } catch (err) {
+    throw toBudgetTransactionApiError(err, "Could not set the category");
   }
 }
 

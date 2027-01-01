@@ -957,8 +957,9 @@ export function capBankCsvImportRows<T>(
   };
 }
 
+/** The imported month, on its bookings: what still needs a category is first. */
 export function bankCsvSpendHref(period: BankTransactionPeriod): string {
-  return `/budget/spend?year=${period.year}&month=${period.month}`;
+  return `/budget/spend?year=${period.year}&month=${period.month}&view=bookings`;
 }
 
 export function formatBankCsvSavePlanSummary(plan: BankCsvSavePlan): string {

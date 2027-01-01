@@ -59,7 +59,6 @@ const SITE_FOOTER_FALLBACKS = {
     footerSecurity: "Security",
     footerCancelContracts: "Cancel contracts here",
     footerAria: "Footer",
-    cookieSettings: "Cookie settings",
     legalLinksNewTabHint: "Opens in a new tab",
   },
   de: {
@@ -71,7 +70,6 @@ const SITE_FOOTER_FALLBACKS = {
     footerSecurity: "Sicherheit",
     footerCancelContracts: "Verträge hier kündigen",
     footerAria: "Fußzeile",
-    cookieSettings: "Cookie-Einstellungen",
     legalLinksNewTabHint: "Öffnet in neuem Tab",
   },
   fr: {
@@ -83,7 +81,6 @@ const SITE_FOOTER_FALLBACKS = {
     footerSecurity: "Sécurité",
     footerCancelContracts: "Résilier les contrats ici",
     footerAria: "Pied de page",
-    cookieSettings: "Paramètres des cookies",
     legalLinksNewTabHint: "S’ouvre dans un nouvel onglet",
   },
   it: {
@@ -95,7 +92,6 @@ const SITE_FOOTER_FALLBACKS = {
     footerSecurity: "Sicurezza",
     footerCancelContracts: "Disdire i contratti qui",
     footerAria: "Piè di pagina",
-    cookieSettings: "Impostazioni cookie",
     legalLinksNewTabHint: "Si apre in una nuova scheda",
   },
   pt: {
@@ -107,7 +103,6 @@ const SITE_FOOTER_FALLBACKS = {
     footerSecurity: "Segurança",
     footerCancelContracts: "Cancelar contratos aqui",
     footerAria: "Rodapé",
-    cookieSettings: "Definições de cookies",
     legalLinksNewTabHint: "Abre num novo separador",
   },
   nl: {
@@ -119,7 +114,6 @@ const SITE_FOOTER_FALLBACKS = {
     footerSecurity: "Beveiliging",
     footerCancelContracts: "Contracten hier opzeggen",
     footerAria: "Voettekst",
-    cookieSettings: "Cookie-instellingen",
     legalLinksNewTabHint: "Opent in een nieuw tabblad",
   },
   da: {
@@ -131,7 +125,6 @@ const SITE_FOOTER_FALLBACKS = {
     footerSecurity: "Sikkerhed",
     footerCancelContracts: "Opsig aftaler her",
     footerAria: "Sidefod",
-    cookieSettings: "Cookieindstillinger",
     legalLinksNewTabHint: "Åbner i et nyt faneblad",
   },
   pl: {
@@ -143,7 +136,6 @@ const SITE_FOOTER_FALLBACKS = {
     footerSecurity: "Bezpieczeństwo",
     footerCancelContracts: "Wypowiedz umowy tutaj",
     footerAria: "Stopka",
-    cookieSettings: "Ustawienia plików cookie",
     legalLinksNewTabHint: "Otwiera się w nowej karcie",
   },
 } as const;
@@ -436,11 +428,6 @@ export function useAuthCopy() {
           footerFb.footerSecurity,
         ),
         footerAria: safeAuthT(t, "site.footerAria", footerFb.footerAria),
-        cookieSettings: safeAuthT(
-          t,
-          "site.cookieSettings",
-          footerFb.cookieSettings,
-        ),
         legalLinksNewTabHint: safeAuthT(
           t,
           "site.legalLinksNewTabHint",
@@ -778,7 +765,6 @@ export function useAuthCopy() {
         missingEmail: t("verifyEmail.missingEmail"),
         missingEmailHint: t("verifyEmail.missingEmailHint"),
         goSignUp: t("verifyEmail.goSignUp"),
-        confirmCta: t("verifyEmail.confirmCta"),
         steps: verifySteps,
       },
       inviteOnly: {
@@ -872,6 +858,8 @@ export function useAuthCopy() {
         turnstileRequired: t("errors.turnstileRequired"),
         turnstileFailed: t("errors.turnstileFailed"),
         emailNotVerifiedCta: t("errors.emailNotVerifiedCta"),
+        rateLimited: t("errors.rateLimited"),
+        configuration: t("errors.configuration"),
       },
     };
   }, [t, footerFb, locale]);

@@ -324,6 +324,44 @@ describe("product trial checkout", () => {
     expectSelectedInterval("year");
   });
 
+  it.each([
+    ["en", 14, "Solo trial · 14 days left"],
+    ["en", 1, "Solo trial · 1 day left"],
+    ["de", 14, "Solo-Test · noch 14 Tage"],
+  ] as const)(
+    "names the days left on the plan card during the signup trial (%s, %i)",
+    async (locale, days, label) => {
+      panel = snapshot({ signupTrialDaysRemaining: days });
+      await mount(locale);
+      const card = host.querySelector("#plan-card-saas_pro");
+      expect(card?.textContent).toContain(label);
+      expect(card?.textContent).not.toMatch(/Current|Aktuell/);
+      expect(
+        host.querySelector("#plan-card-saas_family")?.textContent,
+      ).not.toContain(label);
+    },
+  );
+
+  it.each([
+    ["en", "Current", "Solo trial"],
+    ["de", "Aktuell", "Solo-Test"],
+  ] as const)(
+    "keeps the plain word for a paid Solo (%s)",
+    async (locale, current, trial) => {
+      panel = snapshot({
+        hasActiveSubscription: true,
+        isSignupTrial: false,
+        signupTrialDaysRemaining: null,
+        subscriptionStatus: "active",
+        paymentMethod: "stripe",
+      });
+      await mount(locale);
+      const card = host.querySelector("#plan-card-saas_pro");
+      expect(card?.textContent).toContain(current);
+      expect(card?.textContent).not.toContain(trial);
+    },
+  );
+
   it("requires fresh explicit consent before any checkout request", async () => {
     await mount();
     act(() => state.startUpgrade("saas_pro", false));

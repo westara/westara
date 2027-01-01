@@ -35,6 +35,7 @@ const HOSTED_ONLY = [
   "/api/auth/signup-attribution-purge-cron",
   "/api/analytics/posthog-deletion-retry-cron",
   "/api/demo/showcase-replay-cron",
+  "/api/watchlist/pulse-cron",
 ];
 
 const pathname = (path: string) => path.split("?")[0] ?? "";

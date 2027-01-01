@@ -63,7 +63,7 @@ function TintChip({ category }: { category: string }) {
 function LeadingMark({ category }: { category: string }) {
   return (
     <span className="relative shrink-0">
-      <BudgetCategoryTile category={category} tone="wash" className="size-6" />
+      <BudgetCategoryTile category={category} className="size-6" />
     </span>
   );
 }
@@ -91,11 +91,7 @@ function CategoryPanel() {
             <span className="text-sm text-muted-foreground" aria-hidden>
               →
             </span>
-            <BudgetCategoryTile
-              category={row.category}
-              tone="wash"
-              className="size-6"
-            />
+            <BudgetCategoryTile category={row.category} className="size-6" />
           </div>
         ))}
       </div>
@@ -187,9 +183,7 @@ function BookingSheet({
             <SheetLine icon={<BankSymbol className="size-4" />} />
             <SheetLine
               framed={false}
-              icon={
-                <BudgetCategoryTile category="Subscriptions" tone="saturated" />
-              }
+              icon={<BudgetCategoryTile category="Subscriptions" />}
             />
           </div>
         </div>

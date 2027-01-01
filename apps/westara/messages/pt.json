@@ -98,7 +98,7 @@
       "/budget/rules": "Categorizar automaticamente despesas recorrentes",
       "/ops": "Consola de operadores",
       "/accounts?view=illiquid": "Imóveis, ouro e outros bens",
-      "/reports": "Mais-valias, posições encerradas, dividendos, fim de ano"
+      "/reports": "Todos os relatórios em PDF, com mais-valias, dividendos e fim de ano"
     },
     "userMenu": {
       "accountMenuAria": "Menu da conta de {name}",
@@ -107,9 +107,10 @@
       "settings": "Definições",
       "signOut": "Terminar sessão",
       "language": "Idioma",
-      "sovereignDeployment": "Sovereign",
+      "sovereignDeployment": "O seu próprio servidor",
       "appFocus": "Foco da aplicação",
-      "helpSupport": "Ajuda e suporte",
+      "helpSupport": "Ajuda",
+      "support": "Suporte",
       "helpCenter": "Centro de ajuda",
       "sendFeedback": "Enviar feedback",
       "aboutWestara": "Sobre a Westara",
@@ -145,7 +146,7 @@
       "reportIssue": "Reportar um problema",
       "sovereignBanner": {
         "title": "Modo autoalojado",
-        "body": "A correr no teu próprio servidor. Os teus registos ficam na tua própria base de dados.",
+        "body": "Os teus registos ficam na tua própria base de dados.",
         "supportLink": "Apoiar a Westara GbR",
         "dismissAria": "Fechar aviso do modo autoalojado"
       }
@@ -224,7 +225,12 @@
       "needPassword": "Defina primeiro uma palavra-passe antes de alterar o e-mail",
       "descriptionAria": "Sobre o e-mail de início de sessão",
       "newPlaceholder": "Introduza o novo e-mail…",
-      "changeOnSecurity": "O seu endereço de início de sessão. Altere-o em Segurança"
+      "changeOnSecurity": "O seu endereço de início de sessão. Altere-o em Segurança",
+      "linkDescription": "Enviamos uma ligação para o novo endereço. O e-mail atual continua a funcionar até a abrir.",
+      "sendLink": "Enviar ligação",
+      "pending": "Ainda por confirmar: {email}. Abra a ligação que enviámos para lá.",
+      "resend": "Enviar novamente",
+      "cancelChange": "Cancelar a alteração"
     },
     "password": {
       "changeTitle": "Palavra-passe",
@@ -257,7 +263,9 @@
       "confirmPlaceholder": "Confirme a nova palavra-passe…",
       "magicLinkDescription": "Entrou com um link. Escolha uma nova palavra-passe",
       "stepUpHint": "Este início de sessão é antigo demais para saltar a palavra-passe atual.",
-      "stepUpLink": "Pedir um link de acesso"
+      "stepUpLink": "Pedir um link de acesso",
+      "optional": "Não precisa. Adicione aqui uma palavra-passe ou uma passkey quando quiser.",
+      "optionalNoPasskey": "Não precisa. Adicione aqui uma palavra-passe quando quiser."
     },
     "offlineEdits": {
       "title": "Edições offline",
@@ -265,11 +273,9 @@
       "descriptionAria": "Sobre edições de orçamento offline"
     },
     "security": {
-      "title": "Início de sessão",
-      "description": "E-mail, palavra-passe e Google ou Apple",
-      "checklistAria": "Lista de verificação de segurança",
-      "passwordSet": "Palavra-passe definida",
-      "emailVerified": "E-mail verificado",
+      "title": "Formas de iniciar sessão",
+      "description": "Cada uma que configurar abre a sua conta.",
+      "passwordSet": "Definida",
       "alertEmailsOn": "E-mails de alerta ativos",
       "alertEmailsTitle": "E-mails de alerta da Monitorização",
       "alertEmailsDesc": "Receba alertas disparados em {email}",
@@ -284,9 +290,7 @@
       "notesEmailsPending": "Verifique a caixa de correio para confirmar este endereço",
       "notesEmailsDescAria": "Sobre as notas da Westara",
       "notesEmailsToggle": "Ativar ou desativar notas da Westara",
-      "passwordMissing": "Ainda sem palavra-passe",
-      "authenticatorOn": "Autenticador ligado",
-      "authenticatorOff": "Autenticador desligado"
+      "passwordMissing": "Ainda sem palavra-passe"
     },
     "timezone": {
       "hint": "Fuso horário IANA do seu perfil. Os horários de mercado e os relatórios ainda usam Europe/Berlin até estarem totalmente ligados.",
@@ -346,7 +350,9 @@
       "notesOn": "Notas ativadas",
       "notesPending": "Confirme a ligação que enviámos",
       "notesOff": "Notas desativadas",
-      "notesUpdateFailed": "Não foi possível atualizar as notas"
+      "notesUpdateFailed": "Não foi possível atualizar as notas",
+      "emailLinkSent": "Ligação enviada",
+      "emailChangeCancelled": "Alteração cancelada. O seu e-mail continua o mesmo."
     },
     "defaultCategories": {
       "title": "Categorias personalizadas",
@@ -403,10 +409,11 @@
       "paletteDefault": "Padrão",
       "paletteNames": {
         "espresso": "Espresso",
-        "kakaobohne": "Grão de cacau",
+        "chocolate": "Chocolate",
         "rose": "Rosé",
-        "blau": "Azul",
-        "graphit": "Grafite"
+        "deep-ocean": "Deep Ocean",
+        "graphit": "Grafite",
+        "salbei": "Salbei"
       }
     },
     "advanced": {
@@ -560,7 +567,7 @@
       "descriptionAria": "Sobre o início de sessão com Google e Apple",
       "google": "Google",
       "apple": "Apple",
-      "connected": "Ativo",
+      "connected": "Ligado",
       "connect": "Adicionar",
       "disconnect": "Remover",
       "connecting": "A adicionar…",
@@ -574,7 +581,8 @@
       "confirmUnlinkTitle": "Remover o início de sessão {provider}?",
       "confirmUnlinkDesc": "Pode continuar a entrar com os outros métodos.",
       "confirmUnlink": "Remover",
-      "googleHint": "Só se este e-mail for uma conta Google"
+      "googleHint": "Só se este e-mail for uma conta Google",
+      "notConnected": "Não ligado"
     },
     "sessions": {
       "title": "Sessões ativas",
@@ -592,13 +600,12 @@
       "revokeCancel": "Cancelar",
       "empty": "Novos inícios de sessão aparecem aqui. As sessões anteriores a esta atualização continuam válidas até expirarem.",
       "loading": "A carregar sessões…",
-      "loadFailed": "Não foi possível carregar as sessões.",
+      "loadFailed": "Não foi possível carregar as sessões. Recarregue a página para tentar de novo.",
       "revoked": "Sessão terminada.",
       "revokeFailed": "Não foi possível terminar a sessão.",
       "othersRevoked": "A sessão foi terminada nos outros dispositivos.",
       "revokeOthers": "Terminar sessão em todos os outros dispositivos",
       "rateLimited": "Demasiadas tentativas. Espere um momento e tente novamente.",
-      "revokeOthersLabel": "Outros dispositivos",
       "revokeOthersTitle": "Terminar sessão em todos os outros dispositivos?",
       "revokeOthersDesc": "Nos outros dispositivos será preciso iniciar sessão outra vez. Este dispositivo continua ligado.",
       "revokeOthersConfirm": "Terminar as outras",
@@ -606,9 +613,9 @@
     },
     "twoFactor": {
       "title": "Autenticação de dois fatores",
-      "hint": "Prova extra ao iniciar sessão",
+      "hint": "Um código extra depois da palavra-passe, da ligação de e-mail ou do Google/Apple. Com uma passkey não é pedido",
       "hintAria": "Sobre a autenticação de dois fatores",
-      "description": "Depois da palavra-passe, da ligação de e-mail ou do Google/Apple, o Westara pede um código de uma aplicação de autenticação",
+      "description": "Código após e-mail, Google, Apple ou palavra-passe. Com uma passkey não é necessário.",
       "enable": "Ativar",
       "enableDesc": "Google Authenticator, Microsoft Authenticator ou 1Password",
       "enabled": "Ativada",
@@ -643,7 +650,60 @@
       "useTotp": "Usar código da aplicação",
       "sessionRefreshHint": "Códigos guardados. Inicie sessão novamente com a aplicação de autenticação",
       "totpStepUp": "Código da aplicação de autenticação",
-      "authenticator": "Aplicação de autenticação"
+      "authenticator": "Aplicação de autenticação",
+      "off": "Desativada. Código adicional opcional após e-mail, Google, Apple ou palavra-passe. Com uma passkey não é necessário.",
+      "newCodes": "Novos códigos"
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "hint": "Uma forma de iniciar sessão sem palavra-passe nem ligação de e-mail: com o rosto, a impressão digital ou o PIN do dispositivo. O dispositivo confirma que é a própria pessoa, por isso não pedimos o código de autenticação. O e-mail continua sempre a ser uma forma de entrar.",
+      "hintAria": "Acerca das passkeys",
+      "neverUsed": "Ainda não usada",
+      "addedAt": "Adicionada {when}",
+      "lastUsed": "Última utilização {when}",
+      "add": "Adicionar passkey",
+      "unsupported": "Este navegador não consegue criar passkeys. Abra o Westara no Safari ou no Chrome, ou continue a iniciar sessão com o seu e-mail.",
+      "edit": "Editar",
+      "addTitle": "Adicionar uma passkey",
+      "addDesc": "O dispositivo vai pedir o rosto, a impressão digital ou o PIN. Pode dar-lhe um nome para a reconhecer mais tarde.",
+      "name": "Nome",
+      "namePlaceholder": "p. ex. O meu telemóvel",
+      "continue": "Continuar",
+      "save": "Guardar",
+      "editTitle": "Editar passkey",
+      "delete": "Eliminar passkey",
+      "deleteTitle": "Eliminar esta passkey?",
+      "deleteDesc": "Deixa de permitir iniciar sessão na sua conta. Pode continuar visível no seu dispositivo até a eliminar também aí.",
+      "deleteConfirm": "Eliminar",
+      "reauthTitle": "Inicie sessão novamente",
+      "reauthDesc": "Para isto, tem de ter iniciado sessão nos últimos 15 minutos. Terminamos a sessão aqui e, depois de a iniciar de novo, volta a esta página.",
+      "reauthConfirm": "Iniciar sessão novamente",
+      "toasts": {
+        "added": "Passkey adicionada",
+        "saved": "Nome guardado",
+        "deleted": "Passkey eliminada",
+        "addFailed": "Não foi possível adicionar a passkey. Tente novamente.",
+        "saveFailed": "Não foi possível guardar o nome. Tente novamente.",
+        "deleteFailed": "Não foi possível eliminar a passkey. Tente novamente.",
+        "exists": "Este dispositivo já tem uma passkey para a sua conta.",
+        "wrongCode": "O código não está certo. Tente novamente.",
+        "rateLimited": "Demasiadas tentativas. Espere um momento e tente novamente.",
+        "limit": "Atingiu o limite de 20 passkeys. Elimine uma primeiro."
+      },
+      "nameOptional": "Nome (opcional)",
+      "paused": "As passkeys estão desativadas por agora. As suas continuam guardadas e pode iniciar sessão por e-mail.",
+      "cancelled": "Nenhuma passkey foi adicionada. Pode tentar novamente.",
+      "count": "{count, plural, one {# passkey} other {# passkeys}}",
+      "none": "O rosto, a impressão digital ou o PIN do dispositivo",
+      "manage": "Gerir",
+      "close": "Fechar",
+      "confirmTitle": "Confirma que é o próprio?",
+      "confirmDesc": "Iniciou sessão há mais de 15 minutos. Confirme com a sua passkey para continuar aqui. Se preferir iniciar sessão novamente, terminamos a sessão e depois volta a esta página.",
+      "confirmAction": "Confirmar com passkey",
+      "confirmRefused": "Não foi possível confirmar esta passkey. Tente novamente com uma passkey desta conta ou inicie sessão novamente.",
+      "confirmRateLimited": "Demasiadas tentativas. Espere 15 minutos ou inicie sessão novamente.",
+      "confirmNoAnswer": "Não foi possível verificar a passkey neste momento. Verifique a ligação e tente novamente, ou inicie sessão novamente.",
+      "confirmUnavailable": "De momento, não é possível confirmar com uma passkey."
     }
   },
   "planUpgradeRescue": {
@@ -658,13 +718,11 @@
     "maybeLater": "Talvez mais tarde",
     "maybeLaterAria": "Dispensar sugestão de atualização",
     "trialLine": "Período experimental grátis — sem cartão de crédito",
-    "benefitOpenBanking": "O Solo e a Família incluem uma ligação bancária em tempo real — a importação por ficheiro continua disponível"
+    "benefitOpenBanking": "Ligação ao banco (só de leitura) – disponibilidade limitada no Solo e na Família. A importação por ficheiro continua disponível"
   },
   "familyWealth": {
     "bridgeEmptyTitle": "Ainda sem investimentos",
     "bridgeEmptyDescription": "Registe uma operação ou importe um ficheiro do corretor",
-    "bridgeEmptyTitleHousehold": "Vista da casa",
-    "bridgeEmptyDescriptionHousehold": "Registe uma primeira despesa ou ligue a liquidez",
     "envelopeReadyLabel": "Dinheiro por atribuir",
     "envelopeHintLink": "Ligue a liquidez em Posições → Liquidez para ver o que a sua família ainda pode orçamentar este mês",
     "envelopeExplainer": "Por atribuir vem das contas de liquidez ligadas em Posições → Liquidez, menos o que a sua família já atribuiu este mês",
@@ -672,7 +730,7 @@
     "reconcileAllClear": "Todos os movimentos conciliados",
     "reconcileReviewCta": "Rever duplicados",
     "forecastDriftLabel": "Este mês",
-    "householdSnapshotExport": "Descarregar PDF",
+    "householdSnapshotExport": "Descarregar relatório PDF",
     "householdSnapshotExportSubtle": "Descarregar instantâneo familiar",
     "householdSnapshotExporting": "A preparar o PDF…",
     "householdSnapshotExportDone": "Instantâneo familiar descarregado — pronto a partilhar com o seu parceiro",
@@ -718,8 +776,6 @@
     "snapshotPdfPageFooter": "Página {page} de {total}",
     "budgetPageDescription": "Plano anual — receitas, faturas e despesas por mês",
     "actualsPageDescription": "Despesas e receitas reais deste mês",
-    "budgetWelcomeTitle": "Despesas, sem complicações",
-    "budgetWelcomeBody": "O que entrou, o que saiu e o que resta",
     "actualsOnboarding": "Registe despesas com +, ou importe dados bancários",
     "budgetEmptyTitle": "Ainda sem plano",
     "budgetEmptyDescription": "Registe despesas em Receitas e despesas, ou crie um plano anual",
@@ -734,7 +790,6 @@
     "rulesEmptyDescription": "Memorize um beneficiário depois de categorizar um lançamento bancário",
     "rulesToastRemoved": "Regra removida",
     "rulesToastPriority": "Ordem atualizada",
-    "rulesToastNoMatch": "Ainda não há despesas familiares recentes que coincidam com esta entrada",
     "ruleSavedToast": "Memorizado para a sua casa",
     "ruleSavedToastDescription": "Vamos categorizar automaticamente os beneficiários coincidentes nas importações e nos registos rápidos",
     "savingsVsInvestingPrompt": "Como estamos este mês entre poupança e investimento?",
@@ -845,7 +900,6 @@
     "reconcileUnclearedSingular": "{count} possível duplicado",
     "reconcileUnclearedPlural": "{count} possíveis duplicados",
     "bridgeLoadingPhase": "A carregar…",
-    "budgetWelcomeForMonth": "Para {monthLabel}:",
     "householdSnapshotExportError": "Não foi possível preparar o instantâneo — tente novamente daqui a pouco.",
     "explainMyNumbersLabel": "Explicar",
     "explainMyNumbersInstructions": "Use linguagem simples e clara em 3–4 pontos curtos: o que este número significa, como a Westara o calcula a partir dos meus dados e, se fizer sentido, um próximo passo concreto. Não é aconselhamento financeiro — ajude-me a confiar nas contas.",
@@ -962,7 +1016,7 @@
     "activationPlanBadgeFamily": "Família",
     "activationUpgradeCta": "Ver tarifas",
     "activationStepInviteFamilyPlanDesc": "Convide outras pessoas com acesso próprio — disponível na Família",
-    "activationStepOpenBankingPlanDesc": "Ligação bancária em direto — disponível em Solo e Família",
+    "activationStepOpenBankingPlanDesc": "Ligação ao banco (só de leitura) – disponibilidade limitada no Solo e na Família",
     "activationNavTooltip": "Configuração {completed} de {total} feita",
     "activationStepHouseholdNameTitle": "Definir o nome do agregado",
     "activationStepHouseholdNameDesc": "Aparece nos convites e nas vistas partilhadas — por omissão, o nome do seu e-mail",
@@ -980,7 +1034,7 @@
     "activationUpgradeCtaFamily": "Passar para Família",
     "activationStepAccountsTitle": "Configurar contas",
     "activationStepAccountsDesc": "Conta, poupança e dinheiro. A visão soma tudo num total.",
-    "activationStepAccountsCta": "Abrir contas",
+    "activationStepAccountsCta": "Adicionar conta",
     "activationStepAccountsDoneTitle": "Contas criadas",
     "activationStepAccountsDoneDesc": "Criadas no início. Pode mudá-las de nome quando quiser.",
     "activationStepAccountsReviewCta": "Ver contas",
@@ -1086,7 +1140,7 @@
     "snapshotPdfMomBetterTemplate": "{amount} melhor do que no mês passado",
     "snapshotPdfHoldingsOther": "Outros",
     "snapshotPdfOfPlan": "{pct} do plano",
-    "snapshotPdfCashflowTrend": "Fluxo de caixa 6 meses",
+    "snapshotPdfCashflowTrend": "Fluxo de caixa líquido por mês",
     "snapshotPdfColActivity": "Operação",
     "explainSheetAskCta": "Pergunte à Westara sobre isto",
     "explainAskPrefillSavingsRate": "Explica-me a minha taxa de poupança de {rate} (últimos {days} dias).",
@@ -1099,8 +1153,7 @@
     "explainMonthWealthChangePeriodLabel": "Variação patrimonial {period}",
     "activationHouseholdNameDefault": "Agregado de {name}",
     "activationHouseholdNameUnnamed": "Agregado",
-    "activationGoal": "Faltam {k} passos e a Visão geral mostra os seus números reais.",
-    "activationGoalOne": "Falta 1 passo e a Visão geral mostra os seus números reais.",
+    "activationGoal": "Um saldo basta para o seu primeiro número",
     "activationLater": "Mais tarde",
     "activationOptionalGroup": "Opcional",
     "activationOptionalCount": "Opcional · {count}",
@@ -1135,13 +1188,9 @@
     "firstNetWorthStepOpen": "aberto",
     "firstNetWorthCelebrateTitle": "O seu património líquido",
     "firstNetWorthCelebrateBody": "Este total é seu",
-    "firstNetWorthCelebrateClose": "Continuar",
-    "firstNetWorthDismiss": "Ocultar o progresso",
     "firstNetWorthSubtitle": "Uma conta chega. O seu total aparece aqui.",
-    "activationFetchHandCta": "Adicionar um saldo à mão",
+    "activationFetchHandCta": "Registar um movimento à mão",
     "activationBankHintUpgrade": "Ligar o banco está no Solo.",
-    "activationGoalLater": "Faltam {k}.",
-    "activationGoalLaterOne": "Falta 1.",
     "bridgeNetWorthBaselineStart": "Início · {date}",
     "bridgeNetWorthBaselineTitle": "Primeiro marco registado",
     "bridgeNetWorthBaselineBody": "Cada dia acrescenta à tua evolução — importa o histórico para ver a curva hoje",
@@ -1149,8 +1198,14 @@
     "bridgeNetWorthBaselineAccountsCta": "Adicionar conta",
     "bridgeEmptyTitleWealthHousehold": "Ainda sem património registado",
     "bridgeEmptyDescriptionWealthHousehold": "Adicione conta à ordem, poupanças, numerário ou um imóvel. Aqui verá tudo junto.",
-    "bridgeEmptyWealthAccountsCta": "Adicionar contas",
-    "bridgeEmptyWealthHouseholdLink": "Ir para Agregado"
+    "bridgeEmptyWealthHouseholdLink": "Ir para Agregado",
+    "activationGoalBooking": "Um movimento basta para o seu primeiro mês",
+    "activationGoalCount": "{done} de {total} concluídos",
+    "activationThen": "Depois",
+    "activationFirstBalanceTitle": "Quanto está hoje na sua conta à ordem?",
+    "activationFirstBalanceDesc": "Depois vê aqui o seu património. Pode alterar o montante quando quiser",
+    "activationFirstBalanceName": "Conta à ordem",
+    "activationFirstBalanceOther": "Outra conta"
   },
   "common": {
     "error": {
@@ -1384,7 +1439,17 @@
         "accountCurrencyMismatch": "A conta de destino tem outra moeda. Nada foi movido.",
         "inviteEmailOff": "Os convites são enviados por e-mail, e o e-mail ainda não está configurado nesta instalação.",
         "inviteEmailFailed": "Não foi possível enviar o e-mail do convite, por isso nenhum convite foi guardado. Tente novamente daqui a pouco.",
-        "inviteEmailFailedPending": "Não foi possível enviar o e-mail do convite. Revogue o convite pendente em Definições → Agregado e tente novamente."
+        "inviteEmailFailedPending": "Não foi possível enviar o e-mail do convite. Revogue o convite pendente em Definições → Agregado e tente novamente.",
+        "bankAccountCurrency": "A conta no banco está noutra moeda. Escolha outra conta ou crie uma nova.",
+        "categorizeRowsNotWritable": "Alguns movimentos selecionados não podem ser alterados (são de outro membro ou já não existem). Nada foi alterado.",
+        "categorizeTooMany": "Defina a categoria de no máximo 500 movimentos de cada vez.",
+        "walletUsePage": "As entradas da carteira editam-se na página Carteira.",
+        "walletOpeningExists": "Esta carteira já tem um saldo inicial. Edite o existente.",
+        "walletEntryLocked": "Esta entrada vem de um levantamento ou de uma importação.",
+        "walletDateFuture": "Escolha hoje ou um dia anterior.",
+        "walletOpeningAfterEntry": "O saldo inicial tem de ser anterior ao primeiro movimento desta carteira.",
+        "walletNoRate": "Ainda não há taxa de câmbio para este dia. Tente novamente daqui a pouco.",
+        "breachedPassword": "Esta palavra-passe aparece numa fuga de dados conhecida. Escolha outra palavra-passe."
       },
       "support": {
         "addressCopied": "Endereço {label} copiado.",
@@ -1608,7 +1673,7 @@
         },
         "portfolio": {
           "title": "Património",
-          "description": "Carteiras, liquidez e Bitcoin"
+          "description": "Carteiras, ETF, fundos e liquidez"
         }
       }
     },
@@ -2022,7 +2087,7 @@
       "disabledNote": "Este link está desativado. Volte a ativá-lo e o link partilhado funciona outra vez.",
       "error": "Não funcionou. Tente outra vez.",
       "inviteLabel": "Código de convite",
-      "inviteHint": "Com o código de convite, a pessoa que o convidou fica só a saber que alguém se registou pelo link, não quem. Pode limpar o campo.",
+      "inviteHint": "Quem convida vê que alguém se registou, não quem.",
       "benefits": {
         "title": "O que ambos recebem",
         "youTitle": "Você recebe",
@@ -2357,7 +2422,6 @@
       "addShort": "Contrato",
       "actionsAria": "Mais ações de contratos",
       "found": {
-        "title": "{count, plural, one {# pagamento regular encontrado} other {# pagamentos regulares encontrados}}",
         "perMonth": "por mês",
         "rowPerMonth": "{amount} por mês",
         "hint": "Abra uma linha se algo não estiver certo",
@@ -2379,8 +2443,26 @@
         "evidence": "{cadence, select, weekly {O Westara encontrou {count} débitos com uma semana de intervalo.} monthly {O Westara encontrou {count} débitos com um mês de intervalo.} quarterly {O Westara encontrou {count} débitos com três meses de intervalo.} yearly {O Westara encontrou {count} débitos com um ano de intervalo.} other {O Westara encontrou {count} débitos correspondentes.}}",
         "rejectHint": "«Não é um contrato» retira {name} da lista. Os lançamentos mantêm-se.",
         "reject": "Não é um contrato",
-        "edit": "Alterar nome ou montante"
-      }
+        "edit": "Alterar nome ou montante",
+        "ask": "{count, plural, one {Isto é um contrato?} other {Estes são # contratos?}}",
+        "review": "Rever"
+      },
+      "priceDecreaseBadge": "Mais barato",
+      "priceChanged": "O preço mudou",
+      "priceChangedSince": "{to} em vez de {from} desde {date}",
+      "priceUpdate": "Atualizar preço",
+      "priceSeparate": "Contrato à parte",
+      "priceFormer": "Antes: {amount} até {date}",
+      "looksCadence": {
+        "monthly": "Parece mensal",
+        "quarterly": "Parece trimestral",
+        "yearly": "Parece anual"
+      },
+      "looksCadenceDetail": "Definido aqui: {cadence}. Débitos: {dates}",
+      "noDebitSince": "Sem débito desde {date}",
+      "noDebitDetail": "O seguinte era esperado por volta de {date}. O contrato terminou?",
+      "setTo": "Definir como «{value}»",
+      "sortByAmount": "Ordenar por montante"
     },
     "savingsGoals": {
       "title": "Objetivos de poupança",
@@ -2398,10 +2480,10 @@
       "amount": "Montante alvo",
       "date": "Data alvo",
       "dateOptional": "Opcional. Daqui sai o montante mensal.",
-      "accounts": "Contas de poupança",
-      "accountsHint": "O anel usa o saldo atual. Uma conta pode contar em vários objetivos.",
-      "noAccounts": "Marca primeiro uma conta de poupança em Contas.",
-      "accountsLink": "Abrir contas",
+      "accounts": "Escolha uma conta",
+      "accountsHint": "Escolha uma ou várias contas. O saldo conta para o objetivo.",
+      "noAccounts": "Ainda não tem nenhuma conta à ordem ou de poupança.",
+      "accountsLink": "Criar conta",
       "ofTarget": "de {amount}",
       "currentOfTarget": "{current} de {target}",
       "perMonth": "Ainda {amount} por mês até {month}",
@@ -2409,7 +2491,7 @@
       "remaining": "Ainda {amount}",
       "reached": "Objetivo atingido",
       "datePassed": "Data passou",
-      "shared": "Uma conta conta em {count} objetivos",
+      "shared": "{count, plural, =1 {Este dinheiro também conta para o objetivo «{goal}»} other {Este dinheiro também conta para outros # objetivos}}",
       "incomplete": "Falta um saldo na soma",
       "doesNotMove": "A Westara não move dinheiro.",
       "empty": "Ainda sem objetivo",
@@ -2422,10 +2504,12 @@
       "cap": "20 objetivos de poupança é o limite.",
       "budgetLink": "Saldo face a um montante",
       "close": "Fechar",
-      "invalid": "Faltam o nome, o montante e uma conta de poupança.",
+      "invalid": "Falta o nome ou o montante.",
       "ringLabel": "{name}, {percent} por cento",
-      "emptyBody": "Indica um valor e uma conta de poupança. O anel mostra quanto já está lá.",
-      "addShort": "Objetivo"
+      "emptyBody": "Indique um valor e uma conta. O anel mostra quanto já lá está.",
+      "addShort": "Objetivo",
+      "sharedPart": "{count, plural, =1 {Uma parte também conta para o objetivo «{goal}»} other {Uma parte também conta para outros # objetivos}}",
+      "accountsRequired": "Escolha pelo menos uma conta."
     },
     "settingsSecurity": {
       "title": "Segurança",
@@ -2508,7 +2592,9 @@
       "topicsSummary": "{answers} guias · {topics} coleções",
       "noMatchesTitle": "Nenhum guia encontrado",
       "noMatchesHint": "Tente palavras de um guia, ou escreva ao suporte",
-      "resourcesHeading": "Mais ajuda e contacto",
+      "starterHeading": "Por onde começar",
+      "contactHeading": "Não encontrou a resposta?",
+      "contactCta": "Escreva-nos",
       "header": {
         "eyebrow": "Aprender",
         "title": "Ajuda",
@@ -2517,7 +2603,6 @@
       "allTopicsLabel": "Todas as coleções",
       "topicsNavAria": "Coleções de aprendizagem",
       "emptyOpenHome": "Abrir Visão geral",
-      "resourcesLead": "Aprofundamentos, privacidade, importações — e uma nota curta se precisar de uma pessoa",
       "depthNavAria": "Nível do guia",
       "depthEveryday": "Do dia a dia",
       "depthAdvanced": "Avançado",
@@ -2534,7 +2619,7 @@
       "openInApp": "Abrir na aplicação",
       "searchResultsHeading": "Resultados da pesquisa",
       "browseCollections": "Explorar temas",
-      "homeLead": "Guias práticos e explicações curtas — como a Westara trabalha com o seu dinheiro. Copie um guia em Markdown para colar no seu próprio chat de IA.",
+      "homeLead": "Usa o seu próprio chat de IA? Copie um guia ou todos e cole-os lá.",
       "articleMinRead": "{minutes} min de leitura",
       "usefulPrompt": "Isto foi útil?",
       "usefulYes": "Sim",
@@ -2753,16 +2838,16 @@
       "spendRate": "Parte do plano de despesas usada"
     },
     "categories": {
-      "rent": "Renda",
+      "rent": "Renda e habitação",
       "groceries": "Alimentação",
       "utilities": "Água, luz e gás",
       "childcareSchool": "Creche e escola",
       "transport": "Transportes",
       "insurance": "Seguros",
-      "healthMedical": "Saúde",
+      "healthMedical": "Médico e farmácia",
       "donations": "Donativos",
       "entertainment": "Lazer e desporto",
-      "restaurants": "Restaurantes",
+      "restaurants": "Restaurantes e cafés",
       "subscriptions": "Subscrições",
       "traveling": "Viagens",
       "clothing": "Roupa",
@@ -2783,7 +2868,8 @@
       "transfersIn": "Transferências recebidas",
       "assetSaleProceeds": "Venda de ativos",
       "refunds": "Reembolsos",
-      "capitalReturns": "Rendimentos de capital"
+      "capitalReturns": "Rendimentos de capital",
+      "personalCare": "Cuidados pessoais"
     },
     "categoryHints": {
       "rent": "A renda — costuma ser a mesma todos os meses",
@@ -2792,7 +2878,7 @@
       "childcareSchool": "Creche, escola ou infantário — muitas vezes com contrato",
       "transport": "Combustível, estacionamento e transportes — flexível de mês para mês",
       "insurance": "Automóvel, habitação ou responsabilidade civil — preveja um valor mensal constante; use anual se pagar uma vez por ano",
-      "healthMedical": "Médico, farmácia e taxas moderadoras — flexível de mês para mês",
+      "healthMedical": "Médico, dentista, farmácia, ajudas técnicas e seguro complementar",
       "donations": "O que escolhe dar cada mês — igreja, solidariedade, apadrinhamento",
       "entertainment": "Cinema, desporto, passatempos — flexível",
       "restaurants": "Refeições fora e cafés — à parte do supermercado",
@@ -2806,7 +2892,7 @@
       "projects": "Obras maiores pontuais — renovação, equipamento, empreiteiro",
       "fees": "Comissões bancárias e manutenção de conta — não a liquidação do cartão",
       "accountTransfer": "Liquidações de cartão, movimentos internos e SEPA familiar — não são despesa nem rendimento reais",
-      "miscellaneous": "Pequenos gastos — cabeleireiro, correio, etc.",
+      "miscellaneous": "Pequenos gastos: animais, correio e miudezas",
       "other": "Ainda sem categoria — último recurso se nada mais servir",
       "salaryFullTime": "Ordenado líquido do emprego principal — costuma ser o mesmo todos os meses",
       "salaryPartTime": "Ordenado líquido de um emprego a tempo parcial",
@@ -2816,7 +2902,8 @@
       "assetSaleProceeds": "Receita da venda de ações, fundos ou outros ativos",
       "refunds": "Reembolsos de comerciantes, IRS ou estornos",
       "capitalReturns": "Rendimentos de investimento irregulares — ganhos de trading, pagamentos pontuais",
-      "governmentBenefits": "Abono de família, pensão, subsídio de desemprego, apoio à habitação e outros apoios do Estado"
+      "governmentBenefits": "Abono de família, pensão, subsídio de desemprego, apoio à habitação e outros apoios do Estado",
+      "personalCare": "Perfumaria, cuidados da pele, cosmética, cabeleireiro e spa"
     },
     "recentActivity": "Atividade recente",
     "toast": {
@@ -2875,7 +2962,7 @@
         "hintAria": "Sobre a análise das regras",
         "hitRateLabel": "Taxa de acerto",
         "hitRateHint": "{matched} de {total} auto-categorizadas",
-        "hitRateEmpty": "Registe ou importe despesas",
+        "hitRateEmpty": "Registe ou importe lançamentos",
         "topPayees": "Principais beneficiários auto-classificados",
         "noMatches": "Sem correspondências este mês",
         "encouragingStrongLead": "Regras a funcionar —",
@@ -2885,7 +2972,7 @@
         "autoSortedLabel": "Auto-classificado",
         "autoSortedHelp": "Parte das linhas com uma regra correspondente",
         "autoSortedHint": "das linhas este mês",
-        "autoSortedEmpty": "Registe ou importe despesas",
+        "autoSortedEmpty": "Registe ou importe lançamentos",
         "linesHandledLabel": "Tratadas",
         "linesHandledHelp": "Linhas categorizadas pelas regras",
         "linesHandledHint": "de {total} este mês",
@@ -2926,7 +3013,6 @@
         "amountRangeToggle": "Só corresponder a um intervalo de montante (opcional)",
         "minAmount": "Montante mín.",
         "maxAmount": "Montante máx.",
-        "anyPlaceholder": "0",
         "priorityHint": "As entradas mais acima na lista prevalecem quando duas correspondem ao mesmo beneficiário. Arraste a pega para reordenar",
         "priorityHintAria": "Sobre a prioridade das regras",
         "saveCreate": "Criar regra",
@@ -2945,12 +3031,12 @@
         "matchPreviewEmpty": "Ainda sem correspondências anteriores — mesmo assim útil para importações futuras",
         "matchPreviewLoading": "A verificar transações anteriores…",
         "applyPastLabel": "Aplicar também a {count} transações anteriores correspondentes",
-        "applyPastHint": "Desligado por predefinição. Quando ligado, atualiza as Despesas que correspondem a este padrão",
+        "applyPastHint": "Desligado por predefinição. Quando ligado, atualiza os lançamentos que correspondem a este padrão",
         "displayPayeeLabel": "Renomear o lançamento",
         "displayPayeePlaceholder": "p. ex. Apple",
-        "displayPayeeHint": "É o nome nas Despesas. A regra continua a procurar o texto no lançamento do banco.",
+        "displayPayeeHint": "É o nome nos seus lançamentos. A regra continua a procurar o texto no lançamento do banco.",
         "displayPayeePreview": "{before} → {after}",
-        "displayPayeeHintPayee": "É o nome nas Despesas. A regra continua a procurar o texto «{payee}» no lançamento do banco.",
+        "displayPayeeHintPayee": "É o nome nos seus lançamentos. A regra continua a procurar o texto «{payee}» no lançamento do banco.",
         "sourceUser": "Criada por ti",
         "sourceStarter": "Criada automaticamente",
         "sourceAiAsk": "Sugerida pela IA",
@@ -2983,16 +3069,16 @@
         "existingRule": "Esta regra: {pattern} → {category}",
         "similarNew": "Nova para {category} · semelhante a «{pattern}»",
         "applyScopeLegend": "Aplicar a",
-        "applyAlsoLegend": "Atribuir também as despesas correspondentes",
-        "applyExistingLegend": "Atribuir as despesas correspondentes",
+        "applyAlsoLegend": "Atribuir também os lançamentos correspondentes",
+        "applyExistingLegend": "Atribuir os lançamentos correspondentes",
         "applyThisMonth": "Este mês",
         "applyThisYear": "Este ano",
         "applyThisBooking": "Este lançamento",
         "applyThisBookingAria": "Guardar só este lançamento",
-        "applyThisMonthAria": "Aplicar às despesas correspondentes deste mês",
-        "applyThisYearAria": "Aplicar às despesas correspondentes deste ano",
-        "rememberApplyThisMonthAria": "Memorizar e aplicar às despesas correspondentes deste mês",
-        "rememberApplyThisYearAria": "Memorizar e aplicar às despesas correspondentes deste ano"
+        "applyThisMonthAria": "Aplicar aos lançamentos correspondentes deste mês",
+        "applyThisYearAria": "Aplicar aos lançamentos correspondentes deste ano",
+        "rememberApplyThisMonthAria": "Memorizar e aplicar aos lançamentos correspondentes deste mês",
+        "rememberApplyThisYearAria": "Memorizar e aplicar aos lançamentos correspondentes deste ano"
       },
       "toast": {
         "refreshFailed": "Não foi possível atualizar as regras",
@@ -3149,7 +3235,7 @@
         "needleLabel": "O beneficiário contém",
         "categoryLabel": "Categoria",
         "applyPastLabel": "Aplicar também a transações anteriores sem correspondência",
-        "applyPastHint": "Atualiza as Despesas que correspondem às novas regras",
+        "applyPastHint": "Atualiza os lançamentos que correspondem às novas regras",
         "cancel": "Agora não",
         "accept": "Aceitar {count}",
         "acceptZero": "Selecione regras para aceitar",
@@ -3406,7 +3492,7 @@
     "forecastGrid": {
       "nearTermPlan": "Plano próximo · {period}",
       "yearForecast": "Previsão do ano {year}",
-      "emptyBuildPlan": "{count, plural, one {# mês registado} other {# meses registados}} em Real — crie uma previsão de {year}",
+      "emptyBuildPlan": "Os seus movimentos podem tornar-se um plano para {year}.",
       "emptyNoLines": "Sem linhas para {year} — registe despesas ou adicione uma linha",
       "buildYearPlan": "Criar plano do ano",
       "category": "Categoria",
@@ -3434,7 +3520,10 @@
         "showFullYear": "Mostrar o ano inteiro",
         "showNext3Months": "Mostrar os próximos 3 meses",
         "ariaFullYear": "Mudar para a previsão do ano inteiro",
-        "ariaNext3Months": "Mudar para os próximos 3 meses"
+        "ariaNext3Months": "Mudar para os próximos 3 meses",
+        "focusOption": "3 meses",
+        "yearOption": "Ano inteiro",
+        "ariaGroup": "Escolher período"
       },
       "now": "Agora",
       "monthlyPlanAria": "Plano mensal de {category}",
@@ -3485,13 +3574,20 @@
         "hideAria": "Ocultar somas",
         "showAria": "Mostrar somas",
         "hideTitle": "Ocultar somas",
-        "showTitle": "Mostrar somas"
+        "showTitle": "Mostrar somas",
+        "label": "Totais"
       },
-      "steadyPerMonth": "{amount} por mês"
+      "steadyPerMonth": "{amount} por mês",
+      "fullscreen": {
+        "open": "Ecrã inteiro",
+        "close": "Fechar",
+        "allMonths": "Todos 12"
+      },
+      "perMonthAvg": "Média {amount}/mês"
     },
     "draftFromActuals": {
       "title": "Plano de {year}",
-      "sheetDescription": "Copiar os meses registados e estimar o resto do ano",
+      "sheetDescription": "Manter os meses registados e estimar o resto com os últimos 12 meses",
       "scopeLabel": "Âmbito",
       "scopeAria": "Âmbito do rascunho",
       "scopeFullYearHint": "Preenche jan.–dez. Os meses vazios usam o método de projeção abaixo.",
@@ -3552,7 +3648,6 @@
         "plannedIncome": "Rendimentos previstos",
         "plannedSpending": "Despesas previstas",
         "linesToWrite": "Linhas a escrever",
-        "sparseBasis": "A maioria das categorias baseia-se num só mês registado — reveja as projeções antes de aplicar",
         "coverage": "Cobertura: {coverage}",
         "byCategory": "Por categoria",
         "linesBadge": "{count} linhas",
@@ -3562,16 +3657,23 @@
         "chipActual": "Do real registado — {amount}",
         "chipEstimated": "Estimado — {amount}"
       },
-      "sheetDescriptionNextYear": "Passe os meses registados deste ano para o Plan do próximo ano",
+      "sheetDescriptionNextYear": "A partir dos seus últimos 12 meses",
       "yearLabel": "Ano",
       "yearAria": "Ano do plano",
       "yearThisYear": "Este ano",
       "yearNextYear": "Próximo ano",
-      "nextYearScopeHint": "O próximo ano ainda não tem meses registados — o ano inteiro a partir do Real deste ano",
+      "nextYearScopeHint": "O ano inteiro resulta dos seus últimos 12 meses.",
       "clearYear": "Esvaziar o Plan de {year}…",
       "clearYearTitle": "Esvaziar o Plan de {year}?",
       "clearYearDescription": "Elimina todos os montantes planeados para {year} (cada categoria, cada mês). Os lançamentos registados em Real mantêm-se. Isto não pode ser anulado.",
-      "clearYearConfirm": "Esvaziar o Plan de {year}"
+      "clearYearConfirm": "Esvaziar o Plan de {year}",
+      "basis": {
+        "some": "Base: {count} de 12 meses",
+        "full": "Base: um ano completo",
+        "none": "Base: só o mês em curso",
+        "hint": "Podem ainda faltar despesas anuais, como seguros ou férias.",
+        "importOlder": "Importar extratos mais antigos"
+      }
     },
     "recentActivityHint": "Vista das linhas de orçamento (previsto + real). Os marcadores «Auto» significam que o real vem das transações na caixa de entrada (atualizado automaticamente). Toque numa linha para editar.",
     "recentActivityHintAria": "Sobre a vista do orçamento",
@@ -3584,7 +3686,7 @@
       "kpiPlanUsedLabel": "Do plano",
       "kpiPlannedHint": "Previu {amount}",
       "kpiCategoryLinesHint": "{count} linhas este mês",
-      "exportCsv": "Exportar CSV",
+      "exportCsv": "Descarregar CSV",
       "importBankCsv": "Importar extrato bancário",
       "clearFilter": "Limpar filtro",
       "transactionsTitle": "Lançamentos em {month}",
@@ -3594,8 +3696,6 @@
       "transactionsAddFirst": "Adicionar o primeiro lançamento",
       "quickBarAdd": "Adicionar lançamento",
       "quickBarAddAria": "Adicionar lançamento",
-      "welcomeDismissAria": "Dispensar dica de boas-vindas",
-      "welcomeAria": "Dica de boas-vindas da página Real",
       "tableDate": "Dia",
       "tablePayee": "Beneficiário",
       "tablePayer": "De",
@@ -3640,7 +3740,7 @@
       "noMatchFilter": "Nada corresponde a este filtro",
       "noMatchClear": "Limpar filtros",
       "tableImportNoteHint": "Conta do lançamento · passe o rato para ver Banco/CSV e o carimbo da execução",
-      "exportPdf": "Relatório PDF",
+      "exportPdf": "Descarregar relatório PDF",
       "exportPdfAria": "Descarregar o real em PDF",
       "exportPdfPreparing": "A preparar o PDF…",
       "transactionsProvenanceBank": "{count} Banco",
@@ -3782,7 +3882,8 @@
       "listAria": "Transações",
       "swipeMarkContract": "Contrato",
       "swipeOpenContract": "Abrir",
-      "partsWhisper": "{count} parts"
+      "partsWhisper": "{count} parts",
+      "bankDetailsAria": "Dados do banco de {name}"
     },
     "miniSheet": {
       "createTitle": "Registar lançamento",
@@ -3796,7 +3897,7 @@
       "dateLabel": "Data",
       "save": "Guardar",
       "update": "Guardar alterações",
-      "undoCreateLabel": "{flow} {name}",
+      "undoCreateLabel": "{flow} · {name}",
       "undoEditLabel": "Editar {name}",
       "toastInvalidAmount": "Introduza um montante maior do que zero",
       "toastQueued": "Transação em fila",
@@ -3823,8 +3924,8 @@
       "toastAccountRequired": "Escolha uma conta de liquidez para esta linha",
       "unlinkedHint": "Não está numa conta de liquidez — a categoria guarda na mesma. Escolha uma se esta linha pertencer a uma caixa de liquidez",
       "connectedAccountHint": "Conta ligada",
-      "bankMemoLabel": "Memo do banco",
-      "originalPayeeLabel": "Beneficiário do banco",
+      "bankMemoLabel": "Descritivo do banco",
+      "originalPayeeLabel": "Nome segundo o banco",
       "splitAction": "Dividir",
       "splitAddPart": "Add part",
       "splitRemovePart": "Remover a parte",
@@ -3947,7 +4048,7 @@
       "addLine": "Adicionar linha",
       "addLineShort": "+",
       "addLineAria": "Adicionar uma linha de plano nova para o ano",
-      "exportPdf": "Relatório PDF",
+      "exportPdf": "Descarregar relatório PDF",
       "exportPdfAria": "Descarregar o plano de orçamento de {year} em PDF",
       "exportPdfPreparing": "A preparar o PDF…",
       "sharePdf": "Partilhar PDF",
@@ -3988,12 +4089,6 @@
       "legend": "Dinheiro a entrar ou a sair",
       "incomeHint": "Ordenado, prestações",
       "expenseHint": "Renda, alimentação, contas"
-    },
-    "offlineExplainer": {
-      "title": "O modo offline está ligado (Sovereign)",
-      "body": "As edições do orçamento guardam-se primeiro neste dispositivo. Quando voltar a estar online, sincronizam automaticamente — nada extra a fazer. Consulte Ajuda a qualquer momento para o estado da fila.",
-      "helpLink": "Como funciona o modo offline",
-      "dismissAria": "Dispensar o explicador offline"
     },
     "deleteMonth": {
       "title": "Remover o plano de {period}?",
@@ -4126,7 +4221,7 @@
       "colFlow": "Fluxo",
       "colPlanned": "Previsto",
       "colActual": "Real",
-      "colVariance": "Δ",
+      "colVariance": "Desvio",
       "colShare": "Quota",
       "flowIncome": "Rendimento",
       "flowExpense": "Despesa",
@@ -4248,7 +4343,6 @@
       "feesFines": "Multas",
       "groceriesSupermarket": "Supermercado",
       "groceriesMarket": "Padaria e mercado",
-      "groceriesDrugstore": "Drogaria",
       "restaurantsDining": "Restaurante",
       "restaurantsCafe": "Café e bar",
       "restaurantsDelivery": "Entrega",
@@ -4286,7 +4380,6 @@
       "debtCard": "Cartão de crédito",
       "debtPrivate": "Empréstimo privado",
       "miscPets": "Animais",
-      "miscGrooming": "Cabeleireiro e cuidado",
       "miscPostage": "Correio e miudezas",
       "salaryPay": "Ordenado",
       "salaryBonus": "Bónus e pagamento extra",
@@ -4308,12 +4401,15 @@
       "refundTax": "Reembolso de imposto",
       "refundMerchant": "Loja",
       "refundInsurance": "Seguro",
-      "refundHealth": "Seguro de saúde"
+      "refundHealth": "Seguro de saúde",
+      "personalCareDrugstore": "Perfumaria e cosmética",
+      "personalCareGrooming": "Cabeleireiro e cuidados do corpo",
+      "personalCareWellness": "Spa, massagem e bem-estar"
     },
     "bulkDelete": {
       "selectToggle": "Selecionar",
-      "barRegionAria": "Seleção para eliminação em massa",
-      "nothingSelected": "Assinalar lançamentos para os eliminar em conjunto.",
+      "barRegionAria": "Ações para os movimentos selecionados",
+      "nothingSelected": "Assinale movimentos para definir a categoria, mudar a conta ou eliminá-los.",
       "selectedSummary": "{count, plural, one {# lançamento selecionado} other {# lançamentos selecionados}} · {sum}",
       "clearSelection": "Limpar seleção",
       "deleteSelected": "Eliminar selecionados",
@@ -4374,6 +4470,41 @@
       "moveDefaultError": "Não foi possível mover. Tente novamente.",
       "moveNoAccounts": "Nenhuma outra conta pode receber estes lançamentos. Adicione primeiro uma conta.",
       "moveBack": "Escolher outra conta"
+    },
+    "review": {
+      "viewAria": "Categorias ou movimentos",
+      "listAria": "Que movimentos mostrar",
+      "toReview": "Sem categoria",
+      "toReviewCount": "{count} sem categoria",
+      "all": "Todos",
+      "choose": "Escolher categoria",
+      "rowAria": "Categoria de {label}: {category}",
+      "doneTitle": "Tudo pronto",
+      "doneBody": "Todos os movimentos desta lista têm categoria.",
+      "showAll": "Mostrar todos os movimentos",
+      "bulkSet": "Definir categoria",
+      "bulkMixed": "Selecione só receitas ou só despesas para definir uma categoria.",
+      "bulkTooMany": "Selecione no máximo 500 movimentos para definir a categoria.",
+      "bulkDone": "{count, plural, one {# movimento} other {# movimentos}} · {category}",
+      "bulkSyncing": "Alguns movimentos selecionados ainda estão a ser sincronizados. Tente novamente dentro de momentos.",
+      "summary": "{count, plural, one {# movimento ainda precisa de uma categoria} other {# movimentos ainda precisam de uma categoria}}",
+      "undo": "Anular",
+      "undoAria": "Anular a categoria de {label}",
+      "always": "Sempre assim",
+      "alwaysAria": "Registar sempre {label} como {category}",
+      "alwaysOn": "Regra criada",
+      "alwaysLoading": "Um momento …",
+      "alwaysFailed": "Não foi possível carregar a regra. Tente novamente dentro de momentos.",
+      "alwaysExists": "Já existe uma regra para este nome.",
+      "alwaysOpen": "Abrir a regra",
+      "alwaysTitle": "Registar sempre como {category} a partir de agora?",
+      "alwaysName": "Para cada novo lançamento com este nome:",
+      "alwaysSave": "Guardar regra",
+      "alwaysSaved": "Regra guardada",
+      "alwaysOlder": "{count, plural, one {Alterar também # lançamento anterior para {category}?} other {Alterar também # lançamentos anteriores para {category}?}}",
+      "alwaysKeep": "Deixar assim",
+      "alwaysChange": "Alterar",
+      "alwaysOther": "Uma regra regista este nome como {current}. Mudar para {category}?"
     }
   },
   "bridge": {
@@ -4567,7 +4698,7 @@
       "needsFeedBadge": "{count} sem cotação",
       "reviewNeedsFeed": "Rever em Posições",
       "showUnpricedOnly": "Mostrar só estas",
-      "allocationLine": "{equities} Investimentos · {cash} {cashLabel} · {btc} Bitcoin BTC",
+      "allocationLine": "{equities} Investimentos · {cash} {cashLabel} · {btc} Bitcoin",
       "noFleetDataDetail": "Sem dados de posições"
     },
     "charts": {
@@ -4625,7 +4756,7 @@
       "cashflowPaceClosedUnderPlan": "Abaixo do plano",
       "cashflowPaceClosedOnPlan": "No plano",
       "cashflowPaceClosedOverPlan": "Acima do plano",
-      "cashflowEmptyWithLast": "Nada este mês — mude de período ou veja os lançamentos",
+      "cashflowEmptyWithLast": "Ainda sem lançamentos este mês",
       "cashflowEmptyLast": "Nada registado no mês passado",
       "cashflowPlanUsed": "Do plano",
       "cashflowTrendLabel": "Líquido {count} meses",
@@ -4751,7 +4882,14 @@
       "goalsEmptyCta": "Adicionar objetivo de poupança",
       "cashflowLoanPromptText": "Indique o montante do empréstimo para ver aqui quanto já foi amortizado.",
       "cashflowLoanPromptCta": "Indicar montante do empréstimo",
-      "cashflowLoanMoreCta": "Indicar o montante de outros empréstimos"
+      "cashflowLoanMoreCta": "Indicar o montante de outros empréstimos",
+      "change7dAria": "Variação a 7 dias {pct}",
+      "change90dAria": "Variação a 90 dias {pct}",
+      "change7dShort": "7 d",
+      "change90dShort": "90 d",
+      "changeWindowSwitchAria": "Período {current}, clique para alternar entre 7, 30 e 90 dias",
+      "recentTradesFilterAria": "Filtrar transações recentes: negociações ou todas",
+      "recentTradesFilterTrades": "Negociações"
     },
     "householdOverview": {
       "readyToAssign": "Por atribuir",
@@ -4783,6 +4921,21 @@
       "hints": {
         "open": "{n, plural, one {# nota pendente} other {# notas pendentes}}"
       }
+    },
+    "preview": {
+      "heading": "O que vai aparecer aqui",
+      "householdTitle": "Ainda sem lançamentos",
+      "householdText": "Importe um extrato bancário ou registe uma despesa. Verá o que entrou, o que saiu e o que sobra.",
+      "accounts": "Cada conta com o seu saldo",
+      "allocation": "Como o seu dinheiro está distribuído",
+      "trades": "Compras, vendas e dividendos",
+      "categories": "Em que o gasta",
+      "bookings": "O que entrou e saiu, do mais recente ao mais antigo",
+      "cash": "Notas e moedas no seu bolso",
+      "month": "O que resta do seu rendimento",
+      "spending": "O que gasta em cada dia",
+      "monthEmpty": "Com o primeiro lançamento verá aqui o que resta",
+      "example": "Exemplo"
     }
   },
   "radar": {
@@ -5376,8 +5529,8 @@
     "export": {
       "export": "Exportar",
       "exportAria": "Exportar posições como CSV ou relatório PDF",
-      "csv": "Tabela como CSV",
-      "pdfReport": "Posições como PDF",
+      "csv": "Descarregar CSV",
+      "pdfReport": "Descarregar relatório PDF",
       "pdfPreparing": "A preparar o PDF…"
     },
     "pdf": {
@@ -5624,8 +5777,6 @@
       "connectionDisconnectedAria": "Open Banking desligado",
       "statementClosing": "Fecho {amount} · em {date}",
       "statementClosingAmount": "Fecho {amount}",
-      "statementGapLine": "Extrato {period}: desvio de {delta} — saldo inicial + transações ≠ fecho",
-      "statementGapHint": "O saldo inicial mais as linhas importadas não coincidem com o saldo de fecho do extrato. Linhas em falta, uma exportação parcial ou o período errado podem causar isto. Verifique o ficheiro bancário em Real se precisar de reimportar.",
       "connectionErrorBtc": "Verificar ligação à cadeia",
       "connectionConnectedAriaBtc": "Conta ligada · apenas monitorização",
       "connectionErrorAriaBtc": "A ligação à cadeia precisa de atenção",
@@ -5662,8 +5813,8 @@
       "import": "Importar",
       "viewAria": "Disposição das contas",
       "viewList": "Lista",
-      "viewByOwner": "Por titular",
-      "viewByBank": "Por banco"
+      "viewByOwner": "Titular",
+      "viewByBank": "Banco"
     },
     "empty": {
       "title": "Ainda não há contas",
@@ -5967,8 +6118,8 @@
     "export": {
       "export": "Exportar",
       "exportAria": "Exportar contas como CSV ou relatório PDF",
-      "csv": "CSV",
-      "pdfReport": "Relatório PDF",
+      "csv": "Descarregar CSV",
+      "pdfReport": "Descarregar relatório PDF",
       "pdfPreparing": "A preparar o PDF…",
       "menuAria": "Opções das contas",
       "actionsSection": "Adicionar",
@@ -6106,6 +6257,11 @@
         "jewelry": "Joia",
         "machinery": "Máquina",
         "other": "Outra coisa"
+      },
+      "planGate": {
+        "title": "Casa, carro e objetos de valor estão incluídos no {solo} e no {family}",
+        "body": "Casa, carro e objetos de valor fazem parte do {solo} e do {family}. Se passar para Grátis, os bens ficam ocultos e deixam de contar no seu património; os seus registos continuam guardados e voltam quando atualizar a tarifa. A exportação continua a funcionar.",
+        "selfHostBody": "No seu próprio servidor, os bens estão atualmente ocultos e não contam no seu património; os registos existentes continuam guardados. A exportação continua a funcionar. No seu próprio servidor, de momento não estão disponíveis."
       }
     },
     "netWorthBand": {
@@ -6239,7 +6395,7 @@
       "currency": "Moeda",
       "editTitle": "Valor emprestado",
       "addTitle": "Dinheiro emprestado",
-      "deleteConfirm": "Remover este valor?",
+      "deleteConfirm": "Apagar este valor?",
       "menu": "Mais ações",
       "timeline": "Pagamentos",
       "eventPayout": "Entregue",
@@ -6329,7 +6485,30 @@
       "wealthUnknownBody": "{count, plural, one {Há um lançamento, falta o saldo da conta} other {Há # lançamentos, falta o saldo da conta}}",
       "wealthWithout": "{count, plural, one {Sem {name}, falta o saldo} other {Sem # contas, falta o saldo}}",
       "rowMeta": "{count, plural, one {# lançamento, {date}} other {# lançamentos até {date}}}",
-      "asOf": "{count, plural, one {# conta, em {date}} other {# contas, em {date}}}"
+      "asOf": "{count, plural, one {# conta, em {date}} other {# contas, em {date}}}",
+      "checkTitle": "{count, plural, one {O seu saldo ainda está certo?} other {Os seus saldos ainda estão certos?}}",
+      "checkOne": "{name}: {amount}, em {date}",
+      "checkOneHidden": "{name}, em {date}",
+      "checkMany": "{count, plural, one {# conta, em {date}} other {# contas, a mais antiga em {date}}}",
+      "checkYes": "Ainda está certo",
+      "checkChange": "Alterar",
+      "checkReview": "{count, plural, one {Verificar saldo} other {Verificar saldos}}",
+      "checkLater": "Ignorar",
+      "checkSame": "Confirmado hoje",
+      "checkDelta": "{delta} desde {date}",
+      "checkSheetTitle": "{count, plural, one {Quanto há hoje na conta?} other {Quanto há hoje nas suas contas?}}",
+      "checkSheetHint": "Deixe como está o que ainda estiver certo",
+      "checkRowAsOf": "Última vez em {date}",
+      "checkSave": "{count, plural, one {Guardar saldo} other {Guardar saldos}}",
+      "checkLaterHint": "Volta a perguntar daqui a um mês"
+    },
+    "statementGap": {
+      "more": "A Westara mostra mais {delta} do que o seu banco em {date}",
+      "less": "A Westara mostra menos {delta} do que o seu banco em {date}",
+      "file": "O extrato {period} não bate certo, há {delta} por explicar",
+      "hint": "Compara o seu último extrato bancário com esta conta. Se o saldo for diferente, use o do banco. Se o próprio extrato não bater certo, podem faltar movimentos no ficheiro: exporte de novo todo o período e importe-o.",
+      "useBank": "Usar o saldo do banco",
+      "useBankFor": "Usar o saldo do banco: {name}"
     }
   },
   "logbook": {
@@ -6489,8 +6668,6 @@
         "fiatPriceHint": "Montante total em {code} deste lançamento",
         "btcAmount": "Montante Bitcoin BTC",
         "amountUnit": "Montante ({unit})",
-        "totalPaidPlaceholder": "Total pago, p. ex. 27.500,00",
-        "zeroPlaceholder": "0,00",
         "pricePerBtc": "Preço por Bitcoin BTC ({code})",
         "pricePerXbt": "Preço por Bitcoin XBT ({code})",
         "totalPaid": "Total pago ({code})",
@@ -6508,9 +6685,7 @@
       },
       "split": {
         "intro": "Introduza o número de ações antes e depois do split. As Posições atualizam a posição a partir do rácio — sem alterações de liquidez.",
-        "previewFooter": "As Posições reconstroem a quantidade a partir do rácio de split ao guardar",
-        "placeholderBefore": "p. ex. 5",
-        "placeholderAfter": "p. ex. 125"
+        "previewFooter": "As Posições reconstroem a quantidade a partir do rácio de split ao guardar"
       },
       "preview": {
         "summary": "Resumo",
@@ -6875,7 +7050,7 @@
     "lockedDemoLink": "Ver tarifas",
     "lockedExamplesLabel": "Exemplos que poderia perguntar com Solo",
     "firstUseTitle": "O que Perguntar à Westara pode ver",
-    "firstUseBody": "Guardamos os seus dados na UE. Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade. Nada é escrito sem o seu Confirmar.",
+    "firstUseBody": "Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade. Nada é escrito sem o seu Confirmar.",
     "firstUseAdvice": "Não constitui aconselhamento financeiro",
     "firstUseAck": "Compreendi",
     "firstUseLearnMore": "Saber mais",
@@ -7080,6 +7255,11 @@
           "q": "Que contratos terminam nos próximos 90 dias?"
         }
       ]
+    },
+    "setupStarters": {
+      "account": "Como adiciono a minha primeira conta?",
+      "import": "Como importo um extrato em CSV ou CAMT?",
+      "order": "O que devo configurar primeiro?"
     }
   },
   "grokHub": {
@@ -7241,7 +7421,7 @@
     },
     "autoInsights": {
       "label": "Análises de IA automáticas",
-      "help": "A Westara formula automaticamente com IA as notas «Novo para si» na Visão geral (fornecedor: xAI, EUA). Quando desativado, continuamos a mostrar as notas, mas apenas como texto fixo, e não enviamos nada à IA para isso. Isto também abrange os seus números na vista «Todos» de outros membros do agregado. Este interruptor abrange apenas estas notas. Outras funções automáticas de IA, como a classificação de novos movimentos bancários ou o resumo da lista de observação, são uma definição para todo o agregado: escreva para legal@westara.io e desativamo-las para o seu agregado.",
+      "help": "Quando isto está desativado, a Westara não usa IA para o processamento automático. Isto inclui a formulação das notas «Novo para si» na Visão geral, a categorização dos movimentos bancários restantes após uma importação CSV, os títulos restantes de recibos da Amazon e a sugestão ao associar contas bancárias ligadas. As notas «Novo para si» continuam a aparecer, como texto fixo. Isto também abrange os seus números na vista «Todos» de outros membros do agregado. As funções de IA que inicia, como Perguntar à Westara, continuam a enviar ao fornecedor de IA (xAI, EUA) os dados necessários para essa tarefa quando as usa.",
       "learnMore": "Saber mais",
       "saveFailed": "Definição não guardada"
     }
@@ -7253,6 +7433,12 @@
       "primaryLabel": "Estado do Grok"
     },
     "noKey": {
+      "selfHosted": {
+        "title": "Nenhuma chave de API xAI configurada",
+        "message": "{captainName}, o seu próprio servidor não tem IA integrada.",
+        "steps": [],
+        "primaryLabel": "Verificar estado da IA"
+      },
       "included": {
         "title": "Incluído na sua tarifa",
         "message": "{captainName}, a ajuda por chat está incluída em Solo e Família — não precisa de uma chave de API pessoal. Quando usa a ajuda por chat numa tarifa paga, a Westara envia em seu nome um contexto delimitado ao nosso parceiro de IA ao abrigo do nosso acordo de tratamento de dados.",
@@ -7557,7 +7743,7 @@
     "reviewStepLabel": "Rever",
     "saveStepLabel": "Guardar",
     "emptyWaiting": "Largue aqui a exportação do banco, ou escolha um ficheiro",
-    "supportedFormatsLink": "Formatos suportados",
+    "supportedFormatsLink": "De que ficheiro preciso?",
     "supportedFormatsAria": "Formatos de extrato bancário suportados",
     "uploadAria": "Carregar extrato bancário",
     "dragDropHint": "Arraste uma exportação bancária para aqui",
@@ -7874,7 +8060,6 @@
       "openingLabel": "Saldo inicial",
       "closingLabel": "Saldo de fecho",
       "manualBalancesHint": "Opcional — introduza os dois para a mesma verificação quando o ficheiro não traz saldos. Nunca bloqueia o guardar.",
-      "gapPlainLine": "Extrato bancário {period}: desvio de {delta} — saldo inicial + transações ≠ fecho",
       "printedLabel": "Saldo segundo o banco",
       "printedOn": "em {date}"
     },
@@ -8005,7 +8190,8 @@
       "recurringFound": "{count, plural, one {# encontrado} other {# encontrados}}",
       "recurringNone": "Ainda nenhum",
       "recurringNeeds": "O Westara precisa de lançamentos de, pelo menos, 3 meses"
-    }
+    },
+    "historyTip": "Dica: descarregue logo 12 meses do seu banco. Assim, o rascunho do orçamento também fica mais certo."
   },
   "aiCopy": {
     "defaultSuccess": "Copiado",
@@ -8176,7 +8362,6 @@
       "footerContact": "Contacto",
       "footerSecurity": "Segurança",
       "footerAria": "Rodapé",
-      "cookieSettings": "Definições de cookies",
       "footerHome": "Visão geral",
       "legalLinksNewTabHint": "Abre num novo separador"
     },
@@ -8304,7 +8489,7 @@
         "signOut": "Usar outra conta",
         "rateLimited": "Demasiadas tentativas. Aguarde alguns minutos"
       },
-      "forgotPassword": "Esqueceu-se da palavra-passe?",
+      "forgotPassword": "Esqueceu-se ou não tem?",
       "forgotSent": "Enviámos uma ligação para {maskedEmail}. Um clique inicia sessão, sem palavra-passe. Depois pode definir uma palavra-passe nova.",
       "forgotSentGeneric": "Enviámos uma ligação para iniciar sessão. Um clique inicia sessão, sem palavra-passe. Depois pode definir uma palavra-passe nova.",
       "forgotSpamHint": "Não chegou nada? Veja a pasta de spam.",
@@ -8312,7 +8497,15 @@
       "resendSignInLinkIn": "Enviar novamente em {seconds}s",
       "setPasswordBanner": "Definir uma palavra-passe nova?",
       "setPasswordAction": "Definir palavra-passe",
-      "dismissSetPassword": "Fechar"
+      "dismissSetPassword": "Fechar",
+      "passkeyOffer": {
+        "text": "Da próxima vez, inicie sessão com o rosto, a impressão digital ou o PIN do dispositivo.",
+        "action": "Adicionar passkey",
+        "decline": "Não, não voltar a perguntar",
+        "password": "ou definir uma palavra-passe",
+        "cancelled": "Nenhuma passkey foi adicionada. Pode tentar novamente quando quiser.",
+        "anotherDevice": "Adicionar também uma passkey para este dispositivo?"
+      }
     },
     "signUp": {
       "title": "Criar a sua conta",
@@ -8351,8 +8544,7 @@
       "resendFailed": "Não foi possível enviar agora. Aguarde um momento e tente novamente.",
       "missingEmail": "Esta ligação está incompleta. Abra-a de novo a partir do e-mail.",
       "missingEmailHint": "Sem ligação à mão? Volte a iniciar sessão, ou crie uma conta se ainda não se registou",
-      "goSignUp": "Criar uma conta",
-      "confirmCta": "Confirmar e-mail"
+      "goSignUp": "Criar uma conta"
     },
     "inviteOnly": {
       "line": "As novas contas são apenas por convite. Já tem acesso? Inicie sessão abaixo.",
@@ -8361,7 +8553,7 @@
     "pricing": {
       "title": "Tarifas de relance",
       "subtitle": "Comece grátis. Solo: teste grátis — sem cartão de crédito.",
-      "footnote": "As versões em servidor doméstico incluem todas as funções; os donativos são opcionais. As melhorias pagas gerem-se na sua conta.",
+      "footnote": "As versões para o seu próprio servidor funcionam sem subscrição, com donativos opcionais. As melhorias pagas gerem-se na sua conta.",
       "plans": {
         "free": {
           "label": "Grátis",
@@ -8452,15 +8644,15 @@
       "trialLine": "",
       "sovereignLine": "A mesma aplicação completa em casa — sem subscrição.",
       "sovereignBlockTitle": "O seu próprio servidor",
-      "sovereignBlockBody": "Alojamento próprio a partir do código-fonte (configuração técnica); imagem Docker pronta a usar e Start9 em preparação. A mesma aplicação completa, sem barreira de pagamento. Não é air-gap: as marcas por omissão ainda chamam Yahoo e CoinGecko quando há clearnet; o AIS em direto continua a partilhar as linhas em bruto com o AISP. Donativos opcionais. A Ajuda tem o caminho de instalação honesto.",
+      "sovereignBlockBody": "Alojamento próprio a partir do código-fonte (configuração técnica). A imagem Docker pronta a usar está disponível. A mesma aplicação completa, sem barreira de pagamento. Não é air-gap: as marcas por omissão ainda chamam Yahoo e CoinGecko quando há clearnet; a ligação ao banco (AIS) ainda não está disponível de forma geral e partilharia as linhas em bruto com o AISP. Donativos opcionais. A Ajuda tem o caminho de instalação honesto.",
       "comparisonAiMessages": "{count} / mês",
       "trustLine": "Por trás do seu início de sessão",
       "comparisonLimited": "disponibilidade limitada"
     },
     "grokPrivacy": {
       "title": "O que a Perguntar à Westara envia",
-      "summary": "A ajuda por conversa (IA) está incluída em Solo e Família, não em Grátis. Guardamos os seus dados na UE. Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade.",
-      "dpaLine": "Guardamos os seus dados na UE. Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade.",
+      "summary": "A ajuda por conversa (IA) está incluída em Solo e Família, não em Grátis. Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade.",
+      "dpaLine": "Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade.",
       "bullets": {
         "equities": "Perguntar à Westara usa as cifras já no ecrã — posições, despesas, liquidez por nome de conta. A Westara nunca coloca chaves nem uma exportação do cofre no conteúdo de um pedido à IA. O que escrever ou colar por si chega ao fornecedor de IA tal como está. Os IBAN que reconhecemos são removidos antes; isto não funciona em todos os casos",
         "budget": "O mesmo filtro Eu / pessoa / Todos das suas páginas de dinheiro. Nada é escrito nos seus livros sem Confirmar",
@@ -8616,7 +8808,7 @@
           },
           "2": {
             "title": "Escolhe o que a IA vê",
-            "description": "A ajuda por chat de IA é opcional; as dicas integradas funcionam sem ela. Guardamos os seus dados na UE. Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade."
+            "description": "A ajuda por chat de IA é opcional; as dicas integradas funcionam sem ela. Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade."
           }
         },
         "helpLink": "Como protegemos os seus dados",
@@ -8667,7 +8859,7 @@
         },
         "privacy": {
           "q": "Quem pode ver os meus dados financeiros?",
-          "a": "Não vendemos os seus dados. Não usamos os seus dados financeiros para publicidade, nossa ou de terceiros. Só recebe novidades do produto por e-mail se der o seu consentimento. Outros agregados nunca veem as suas cifras. As pessoas que convidar na tarifa Família só veem o que partilhar com elas. Guardamos os seus dados na UE. Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade."
+          "a": "Não vendemos os seus dados. Não usamos os seus dados financeiros para publicidade, nossa ou de terceiros. Só recebe novidades do produto por e-mail se der o seu consentimento. Outros agregados nunca veem as suas cifras. As pessoas que convidar na tarifa Família só veem o que partilhar com elas. Quando faz uma pergunta no chat, e automaticamente em algumas funções de IA (p. ex., ao categorizar novos movimentos bancários ou no resumo diário da lista de observação), enviamos os dados necessários para essa tarefa a um fornecedor de IA nos EUA. Os detalhes estão na nossa política de privacidade."
         }
       },
       "helpLink": "Mais respostas na Ajuda"
@@ -8777,55 +8969,122 @@
     },
     "stage": {
       "offer": {
-        "aria": "O que recebe",
-        "headline": "{days} dias <em>grátis.</em>",
-        "lead": "Sem dados de pagamento. Termina por si.",
-        "todayTitle": "Hoje",
-        "todayBody": "O Solo está aberto: património, orçamento familiar, contratos e IA.",
-        "endTitle": "Após {days} dias",
-        "endBody": "Continua automaticamente no plano Grátis: 0 €, sem subscrição.",
-        "anytimeTitle": "A qualquer momento",
-        "anytimeBody": "Exporte os seus dados ou elimine a conta."
+        "aria": "What you get with your account",
+        "headline": "Your wealth. <em>Under control.</em>",
+        "lead": "Your household’s accounts and portfolio in one number.",
+        "todayTitle": "{days} days of Solo free",
+        "todayBody": "No card, no payment details.",
+        "endTitle": "Automatically on the Free plan",
+        "endBody": "€0, no subscription.",
+        "anytimeTitle": "Export your data or delete your account yourself",
+        "anytimeBody": "Under your control.",
+        "leadPhone": "Your household’s accounts and portfolio in one number.",
+        "todayLabel": "Today",
+        "endLabel": "After {days} days",
+        "anytimeLabel": "Any time",
+        "trustLine": "Ler, não transferir. · Financiado apenas por subscrições – sem anúncios, sem comissões de produtos, sem venda dos seus dados."
       },
       "brand": {
         "aria": "Sobre a Westara",
-        "headline": "Saber em que ponto <em>está.</em>",
-        "lead": "Património e orçamento familiar num só lugar.",
+        "headline": "Quando as finanças estão claras, a mente fica <em>livre.</em>",
+        "lead": "Saber onde está – com confiança, privacidade e direto ao ponto. O seu património, o seu lar, a sua clareza.",
         "netWorth": "Património líquido",
         "sample": "Dados de exemplo"
       },
       "signUp": {
         "sub": "Só o seu e-mail. Sem palavra-passe.",
-        "terms": "Ao criar uma conta, aceita os nossos <terms>termos</terms>. A forma como tratamos os dados está explicada na <privacy>política de privacidade</privacy>.",
-        "inviteCode": "Introduzir código de convite"
+        "terms": "Ao criar uma conta, aceita os nossos <terms>termos</terms>. <privacyRow>A forma como tratamos os dados está explicada na <privacy>política de privacidade</privacy>.</privacyRow>",
+        "inviteCode": "Introduzir código de convite",
+        "familyNote": "O teste gratuito é do Solo. Pode escolher Família mais tarde na faturação."
       },
       "inbox": {
         "title": "Veja a sua <em>caixa de entrada.</em>",
-        "sent": "Enviámos-lhe uma ligação. Um clique e está dentro.",
+        "sent": "Enviámos-lhe uma ligação e um código. Use o que for mais fácil.",
         "setPassword": "Depois pode definir uma nova palavra-passe.",
         "spam": "Não chegou nada? Veja na pasta de spam.",
         "openProvider": "Abrir {provider}",
         "changeEmail": "Usar outro e-mail",
         "resend": "Enviar novamente",
-        "resendIn": "Enviar novamente em {seconds} s"
+        "resendIn": "Enviar novamente em {seconds} s",
+        "codeLabel": "Código do e-mail",
+        "codeInvalid": "O código está errado ou expirou. Use o do e-mail mais recente.",
+        "codeBlocked": "Demasiadas tentativas. Use a ligação no e-mail.",
+        "codeFailed": "Não funcionou. Tente novamente.",
+        "codeChecking": "A verificar o código…",
+        "noPassword": "Não precisa de palavra-passe. Pode adicionar uma passkey ou uma palavra-passe mais tarde em Segurança.",
+        "noPasswordNoPasskey": "Não precisa de palavra-passe. Pode adicionar uma mais tarde em Segurança.",
+        "codeContinue": "Continuar"
       },
       "login": {
         "title": "Iniciar <em>sessão.</em>",
         "linkInstead": "Receber uma ligação por e-mail",
         "linkTitle": "Entrar com uma <em>ligação.</em>",
         "linkSub": "Enviamos-lhe uma ligação. Um clique e está dentro.",
-        "forgotTitle": "Esqueceu-se da <em>palavra-passe?</em>",
-        "forgotSub": "Enviamos-lhe uma ligação. Depois pode definir uma nova palavra-passe.",
+        "forgotTitle": "Defina a sua <em>palavra-passe</em>",
+        "forgotSub": "Enviamos-lhe uma ligação. Depois pode definir a sua palavra-passe.",
         "sendLink": "Enviar ligação",
         "usePassword": "Entrar com palavra-passe",
         "noEmailRecoveryHint": "O envio de e-mail não está configurado neste servidor. Para repor uma palavra-passe, contacta o administrador ou usa a ação de recuperação.",
-        "adminCreatesAccounts": "Ainda não tens conta? As contas neste servidor são criadas pelo administrador do servidor."
+        "adminCreatesAccounts": "Ainda não tens conta? As contas neste servidor são criadas pelo administrador do servidor.",
+        "passkey": "Iniciar sessão com uma passkey",
+        "passkeyFailed": "Não conseguimos confirmar esta passkey. Tente novamente ou inicie sessão com o seu e-mail e adicione uma nova nas Definições.",
+        "passkeyHint": "Com o rosto, a impressão digital ou o PIN do dispositivo.",
+        "passkeyCancelled": "Nenhuma passkey usada. Pode continuar a iniciar sessão com o seu e-mail.",
+        "passkeyUnchecked": "De momento, não conseguimos verificar passkeys. Inicie sessão com o seu e-mail."
       },
       "confirm": {
         "newTitle": "Está <em>quase.</em>",
         "newCta": "Abrir a minha conta",
         "invalidTitle": "Esta ligação <em>já não é válida.</em>",
         "newLink": "Enviar nova ligação"
+      },
+      "confirmEmail": {
+        "passwordMissing": "Introduza a sua palavra-passe.",
+        "wrongPassword": "A palavra-passe não está correta. Tente novamente.",
+        "confirmAndSignIn": "Confirmar e iniciar sessão",
+        "signupSub": "Introduza a palavra-passe desta conta. Mostra que a conta é sua.",
+        "noPassword": "Não sei a palavra-passe",
+        "noPasswordHint": "A palavra-passe é então removida e inicia sessão com um código por e-mail.",
+        "changeTitle": "Confirme o seu <em>novo e-mail.</em>",
+        "changeSub": "A partir daí inicia sessão com este endereço. Nos outros dispositivos terá de iniciar sessão novamente.",
+        "changePasswordSub": "Introduza a palavra-passe da sua conta. Mostra que a conta é sua.",
+        "changeCta": "Usar este endereço",
+        "doneTitle": "O seu novo e-mail <em>está ativo.</em>",
+        "doneSub": "A partir de agora inicia sessão com este endereço.",
+        "invalidSub": "Tem mais de 24 horas ou já foi usada. Pode recomeçar a alteração em Segurança.",
+        "taken": "Este endereço já pertence a outra conta Westara. Escolha outro em Segurança.",
+        "toSecurity": "Ir para Segurança",
+        "signInFirstSub": "Inicie primeiro sessão com o e-mail atual. Depois confirma aqui o novo.",
+        "otherWay": "Iniciar sessão de outra forma"
+      },
+      "aiClient": {
+        "aria": "AI client connection",
+        "headline": "Your AI client. <em>Connected read-only.</em>",
+        "lead": "Connect your AI tool via MCP to the Westara data you grant.",
+        "step1Label": "Connect",
+        "step1Title": "Read-only access (MCP)",
+        "step1Body": "Reads what you grant – cannot move money, trade, or edit bookings.",
+        "step2Label": "Scope",
+        "step2Title": "{days} days of Solo free, then Free",
+        "step2Body": "No card. Readable on the Free plan: net worth, budget, and savings goals.",
+        "step3Label": "Any time",
+        "step3Title": "Revoke access or export your data",
+        "step3Body": "End signed-in sessions, export your data, or delete your account yourself."
+      },
+      "selfHosted": {
+        "aria": "Self-hosted Westara",
+        "headline": "Westara on <em>your own server.</em>",
+        "lead": "The same open-source app (AGPL-3.0) – no subscription on this install.",
+        "step1Label": "Your server",
+        "step1Title": "Your own keys, no subscription",
+        "step1Body": "Market data and broker connections run on your own keys.",
+        "step2Label": "AI clients (MCP)",
+        "step2Title": "No built-in AI",
+        "step2Body": "Connect your own AI client via MCP (read-only) to this install.",
+        "step2BodyMcpOff": "For AI help, you can connect your own AI client via MCP (read-only) if the operator turns on the MCP connector.",
+        "step3Label": "Any time",
+        "step3Title": "Export your data or delete your account yourself",
+        "step3Body": "Ready-to-run Docker image and published source code (AGPL-3.0)."
       }
     }
   },
@@ -9219,8 +9478,8 @@
         "ambiguousDetail": "Não foi possível identificar {fileName} automaticamente. Escolha como abri-lo:",
         "openAsBroker": "Atividade da corretora",
         "openAsBank": "Extrato bancário",
-        "unsupportedPdfTitle": "Ficheiros PDF não podem ser importados diretamente",
-        "unsupportedPdfDetail": "Exporte os movimentos como CSV ou CAMT (XML) no seu banco ou corretora.",
+        "unsupportedPdfTitle": "Os ficheiros PDF não são suportados",
+        "unsupportedPdfDetail": "Exporte os movimentos como CSV ou CAMT (XML). Também pode introduzir um saldo manualmente em Contas.",
         "unsupportedSheetTitle": "Guarde primeiro a folha de cálculo como CSV",
         "unsupportedSheetDetail": "Abra {fileName} no Excel ou Numbers, exporte como CSV e largue aqui.",
         "unsupportedOtherTitle": "Este tipo de ficheiro não é suportado",
@@ -9261,7 +9520,6 @@
       "description": "Só o total de tesouraria — sem histórico de despesas",
       "accountLabel": "Conta",
       "balanceLabel": "Saldo (€)",
-      "balancePlaceholder": "12.450,00",
       "dateLabel": "À data",
       "saving": "A guardar…",
       "saveBalance": "Guardar saldo",
@@ -9593,6 +9851,10 @@
     "nav": {
       "ariaLabel": "Secções de relatórios",
       "tabs": {
+        "all": {
+          "label": "Todos",
+          "ariaLabel": "Todos os relatórios"
+        },
         "aum": {
           "label": "Fim de ano",
           "ariaLabel": "AUM de fim de ano"
@@ -9610,14 +9872,14 @@
           "ariaLabel": "Dividendos"
         },
         "benchmarks": {
-          "label": "Índice",
+          "label": "Comparação com índice",
           "ariaLabel": "Comparação com índice: o seu património ao lado de um ETF de índice"
         }
       }
     },
     "common": {
       "export": "Exportar",
-      "csv": "CSV",
+      "csv": "Descarregar CSV",
       "columns": "Colunas",
       "optional": "Opcional",
       "delete": "Eliminar",
@@ -9647,7 +9909,7 @@
       "withholding": "Retenção",
       "searchPlaceholder": "Pesquisar posição ou símbolo…",
       "columnPresetAria": "Predefinição de colunas",
-      "pdfReport": "Relatório PDF",
+      "pdfReport": "Descarregar relatório PDF",
       "registry": "Arquivo",
       "import": "Importar",
       "yearTotal": "Total {year}",
@@ -9769,7 +10031,6 @@
         "cashEur": "Liquidez (EUR)",
         "taxRefundEur": "Reembolso de imposto (EUR)",
         "btcWeightPct": "Peso BTC %",
-        "btcWeightPlaceholder": "ex. 12,5",
         "notes": "Notas",
         "notesPlaceholder": "Fonte, pressupostos ou lembretes…",
         "cancel": "Cancelar",
@@ -9851,6 +10112,69 @@
         "exactDec31": "31 Dez {year}"
       },
       "emptyDescription": "Acrescente um total anual ou carregue o histórico de vários anos"
+    },
+    "hub": {
+      "title": "Relatórios",
+      "description": "Todos os relatórios em PDF",
+      "planNote": "PDF para o seu arquivo, o seu parceiro ou o seu contabilista.",
+      "pdf": "PDF",
+      "downloadPdf": "Descarregar PDF",
+      "preparing": "A preparar o PDF…",
+      "done": "PDF descarregado",
+      "empty": "Não há nada para mostrar nesta escolha.",
+      "failed": "O PDF não funcionou. Tente novamente.",
+      "year": "Ano",
+      "account": "Conta",
+      "period": "Período",
+      "budgetPlan": "Plano",
+      "budgetActuals": "Real",
+      "startAnalysis": "Iniciar uma análise",
+      "sections": {
+        "household": "Agregado",
+        "portfolio": "Investimentos e impostos"
+      },
+      "cards": {
+        "snapshot": {
+          "title": "Retrato do agregado",
+          "description": "Património, dinheiro e este mês num relance"
+        },
+        "yearEnd": {
+          "title": "Património no fim do ano",
+          "description": "Os seus totais a 31 de dezembro, ano a ano"
+        },
+        "accounts": {
+          "title": "Resumo das contas",
+          "description": "Todas as contas com saldo e peso"
+        },
+        "statement": {
+          "title": "Extrato de conta",
+          "description": "Movimentos e saldo de uma conta"
+        },
+        "budget": {
+          "title": "Orçamento",
+          "description": "O plano anual ou o que foi mesmo gasto"
+        },
+        "holdings": {
+          "title": "Posições",
+          "description": "Valor, ganho e peso de cada posição"
+        },
+        "closed": {
+          "title": "Posições encerradas",
+          "description": "Tudo o que vendeu por completo num ano"
+        },
+        "dividends": {
+          "title": "Dividendos",
+          "description": "Pagamentos e imposto retido de um ano"
+        },
+        "realized": {
+          "title": "Mais-valias realizadas",
+          "description": "Ganhos e perdas em vendas, ano a ano"
+        },
+        "ai": {
+          "title": "Análise de IA",
+          "description": "As suas últimas análises de ações guardadas"
+        }
+      }
     },
     "closed": {
       "kpiAria": "Resumo das posições fechadas. Expanda para a repartição completa.",
@@ -10084,19 +10408,19 @@
       "cta": "Ver as tarifas"
     },
     "benchmarks": {
-      "intro": "O seu património noite a noite, ao lado do mesmo dinheiro num ETF de índice. No primeiro dia do período, as suas posições passam para o ETF. Depois, cada euro que pôs nas suas posições ou retirou entra ou sai do ETF no mesmo dia.",
       "controls": {
         "indexAria": "Comparar com",
         "scopeAria": "Linha",
         "windowAria": "Período"
       },
       "indexes": {
-        "msciWorld": "MSCI World",
-        "sp500": "S&P 500",
-        "dax": "DAX"
+        "msciWorld": "ETF MSCI World",
+        "sp500": "ETF S&P 500",
+        "dax": "ETF DAX"
       },
       "scopes": {
-        "wealth": "Património",
+        "wealth": "Património sem bens físicos",
+        "wealthHint": "Exclui imóveis, veículos e objetos de valor.",
         "invested": "Posições"
       },
       "windows": {
@@ -10107,16 +10431,16 @@
       "chart": {
         "aria": "{yours} em {to}: {yoursEnd}. {index}: {indexEnd}. Período desde {from}.",
         "yours": {
-          "wealth": "O seu património",
+          "wealth": "O seu património sem bens físicos",
           "invested": "As suas posições"
         },
         "index": "Com o {index}",
         "difference": "Diferença"
       },
-      "source": "Lado do índice: o ETF {ticker} na Xetra, preços de fecho {from} – {to}",
+      "source": "ETF {ticker} na Xetra, preços de fecho {from} – {to}. Replica o índice, mas não é o índice.",
       "kpis": {
         "yours": "As suas posições",
-        "yoursHint": "Variação de mercado desde {date}. Sem o dinheiro que entrou e saiu.",
+        "yoursHint": "Variação de mercado desde {date}",
         "index": "O mesmo dinheiro no {index}",
         "indexHint": "Começa com os seus {amount} em {date}",
         "difference": "Diferença",
@@ -10124,18 +10448,20 @@
         "behind": "O {index} está à frente das suas posições.",
         "level": "Empatado com o {index}."
       },
-      "flows": "Neste período pôs {in} nas suas posições e retirou {out}. O lado do ETF moveu os mesmos euros nos mesmos dias. Os dividendos recebidos contam como saída, porque o ETF reinveste os seus. As transferências entre as suas próprias contas não contam.",
+      "flows": "Neste período pôs {in} nas suas posições e retirou {out}.",
+      "flowsHint": "Os dividendos recebidos contam como saída, porque o ETF reinveste os seus. As transferências entre as suas próprias contas não contam.",
+      "flowsHintAria": "O que conta como dinheiro que entra e sai",
       "notes": {
         "shortfall": "Em alguns dias saiu mais do que o lado do ETF tinha: {amount} não puderam sair dele.",
-        "unvalued": "Transferências sem valor em Atividade, não copiadas para o lado do ETF: {count}",
-        "indexBehind": "Os preços do índice terminam em {date}. Os dias seguintes usam esse último preço, por isso a linha do índice fica plana a partir daí."
+        "unvalued": "Transferências sem valor em Movimentos, não copiadas para o lado do ETF: {count}",
+        "indexBehind": "Os preços do ETF terminam em {date}. Os dias seguintes usam esse último preço, por isso a linha do ETF fica plana a partir daí."
       },
       "states": {
         "noWealth": "Ainda não há histórico de património. A Westara guarda o seu património todas as noites; o gráfico começa após a segunda noite.",
-        "noIndex": "Os preços do índice ainda estão a carregar. Volte daqui a alguns minutos.",
-        "currency": "Por agora, a comparação só funciona em livros em EUR, porque os ETF do índice negoceiam em EUR. A sua moeda de relatório é {currency}."
+        "noIndex": "Os preços do ETF ainda estão a carregar. Volte daqui a alguns minutos.",
+        "currency": "Por agora, a comparação só funciona em livros em EUR, porque os ETF do índice negoceiam em EUR. A sua moeda de base é {currency}."
       },
-      "disclaimer": "Um olhar para trás: em que se teria tornado o mesmo dinheiro no ETF. Não é uma previsão nem aconselhamento de investimento. Contam as comissões e impostos das suas operações; os custos correntes do ETF já estão no seu preço. Dinheiro, casa e empréstimos são iguais nas duas linhas."
+      "disclaimer": "Um olhar para trás: em que se teria tornado o mesmo dinheiro no ETF. Não é uma previsão nem aconselhamento de investimento, fiscal ou jurídico. O desempenho passado não é um indicador fiável de resultados futuros. Contam as comissões e os impostos das suas compras e vendas; os custos correntes do ETF já estão no seu preço. O lado do ETF move os mesmos euros nos mesmos dias, sem custos de compra ou venda nem impostos próprios. Dinheiro, casa e empréstimos são iguais nas duas linhas. MSCI World, S&P 500 e DAX são marcas dos respetivos titulares. A Westara não tem ligação a eles nem é patrocinada ou apoiada por eles."
     }
   },
   "calculators": {
@@ -10484,7 +10810,7 @@
     },
     "overview": {
       "title": "Visão geral do agregado",
-      "sovereignDesc": "Modo Sovereign — todas as funções ativas no seu servidor privado",
+      "sovereignDesc": "Auto-hospedado – funciona no seu próprio servidor",
       "planDesc": "Tarifa {plan} — gerir membros e convites do seu agregado",
       "nameLabel": "Nome do agregado",
       "saveName": "Guardar nome",
@@ -10541,10 +10867,12 @@
       "linkOnceHint": "Mostrada apenas uma vez. Partilha-a em privado. O destinatário pode definir uma palavra-passe e juntar-se diretamente.",
       "copyLink": "Copiar ligação",
       "linkCopied": "Copiado",
-      "selfHostedHint": "Neste servidor auto-alojado não há convites por e-mail. Pede ao administrador do servidor para adicionar um membro (add-household-member)."
+      "selfHostedHint": "Neste servidor auto-alojado não há convites por e-mail. Pede ao administrador do servidor para adicionar um membro (add-household-member).",
+      "yourName": "Que nome devemos usar?",
+      "yourNameHint": "O seu nome aparece no convite. Opcional."
     },
     "usage": {
-      "sovereign": "Todas as funções estão ativas no modo Sovereign"
+      "sovereign": "Esta instalação funciona no seu próprio servidor."
     },
     "danger": {
       "title": "Zona de perigo",
@@ -10700,9 +11028,7 @@
       "downgradeConfirmBody": "Solo é só uma pessoa — remova os membros extra antes de mudar. O tempo Família não usado torna-se crédito na próxima fatura — o cartão não é reembolsado",
       "downgradeConfirmCancel": "Manter Família",
       "payWithCard": "Cartão (Stripe)",
-      "payWithCardHint": "Cartão de crédito ou débito — Stripe Checkout",
       "payWithBitcoin": "Bitcoin / Lightning",
-      "payWithBitcoinHint": "Pague com Lightning ou Bitcoin on-chain",
       "waitingForBitcoin": "A aguardar o pagamento Bitcoin…",
       "waitingForBitcoinBody": "Conclua o pagamento com a sua carteira. Esta página atualiza-se quando a fatura for liquidada.",
       "bitcoinPaymentFailed": "A fatura Bitcoin expirou ou era inválida. Pode tentar novamente.",
@@ -10725,12 +11051,11 @@
       "metricsRetry": "Tentar novamente",
       "withdrawalConsentCombined": "Solicito expressamente que a Westara inicie a prestação digital antes de terminar o prazo de 14 dias de resolução, e reconheço que perco o direito de resolução assim que a prestação tiver começado (§ 356.º, n.º 5, do BGB) — {terms} · {privacy}",
       "reviewTitle": "Rever e pagar",
-      "reviewBody": "Confirme {plan} e continue para o pagamento. A tarifa ativa-se quando o pagamento for confirmado.",
+      "reviewBody": "A tarifa ativa-se quando o pagamento for confirmado.",
       "continueToPayment": "Continuar para o pagamento",
       "continueInApp": "Confirmar mudança de tarifa",
       "reviewBodyInApp": "{plan} começa agora. O tempo não usado da tarifa atual é creditado no restante deste período",
       "reviewBodyInAppEndsTrial": "{plan} começa agora e o seu teste grátis termina hoje — {plan} não tem teste. Paga o preço completo de {plan} a partir de hoje; nada é creditado porque o teste era grátis",
-      "reviewPlanMeta": "{plan} · {price}",
       "legalLinksNewTabHint": "Abre num novo separador",
       "paymentRail": "Pagamento:",
       "policy": {
@@ -10759,6 +11084,7 @@
       "payBitcoinLightning": "Lightning",
       "payBitcoinOnchain": "On-chain",
       "payBitcoinPayInWallet": "Pagar na carteira",
+      "payBitcoinNoWallet": "Nenhuma carteira se abriu. Leia o QR com o telemóvel ou copie os dados acima para a sua carteira.",
       "payBitcoinCopyAddress": "Copiar endereço",
       "payBitcoinCopyInvoice": "Copiar fatura",
       "payBitcoinCopied": "Copiado",
@@ -10835,11 +11161,12 @@
         ]
       },
       "signupTrialPayNow": "Pagar agora termina o período de teste restante. O preço total do plano escolhido vence hoje.",
-      "reviewBodySignupTrial": "O pagamento de {plan} termina imediatamente o período de teste gratuito restante. O preço total apresentado vence hoje. Sem pagamento, o teste continua.",
+      "reviewBodySignupTrial": "O preço total vence hoje. O período de teste gratuito termina com o pagamento.",
       "checkoutConnectionError": "A ligação ao pagamento foi interrompida.",
       "checkoutRedirectHelp": "Se o redirecionamento falhou, abra o mesmo pagamento aqui. Não será criado outro pagamento.",
       "checkoutStatusUnknown": "Não foi possível confirmar se o pagamento abriu. Verifique a subscrição e qualquer separador de pagamento aberto antes de recomeçar.",
-      "checkoutCheckStatus": "Verificar a subscrição"
+      "checkoutCheckStatus": "Verificar a subscrição",
+      "trialDaysLeft": "Teste Solo · {days, plural, =0 {último dia} one {falta # dia} other {faltam # dias}}"
     },
     "links": {
       "profile": "Perfil",
@@ -11087,7 +11414,7 @@
     "refresh": "Atualizar",
     "loading": "A carregar a ligação bancária…",
     "notConfigured": "A sincronização bancária em direto ainda não está disponível. A importação de ficheiro continua disponível",
-    "notEntitled": "A sincronização bancária em direto está incluída no Solo e na Família. A importação de ficheiro continua na tarifa Grátis",
+    "notEntitled": "Ligação ao banco (só de leitura) – disponibilidade limitada no Solo e na Família. A importação de ficheiro continua na tarifa Grátis",
     "country": "País",
     "loadBanks": "Carregar bancos",
     "sandboxHint": "Banco sandbox",
@@ -11404,7 +11731,9 @@
     "toastEarlierNone": "O banco não enviou lançamentos com mais de 90 dias. Importe um ficheiro para um histórico mais longo.",
     "banksapiDirectHint": "Você escolhe o banco na página seguinte.",
     "progressReopen": "Ver o progresso",
-    "continueWithBroker": "Continuar com {broker}"
+    "continueWithBroker": "Continuar com {broker}",
+    "mapTypedLinked": "Introduzida por si. O saldo vem agora do banco",
+    "mapTypedAsk": "Esta conta já está na Westara? Escolha-a ou crie uma nova"
   },
   "instrumentSetup": {
     "sheetTitle": "Encontrar cotação",
@@ -11740,14 +12069,10 @@
       "title": "Preço Bitcoin em direto",
       "sentence": "O saldo vem do endereço de observação e o preço é a cotação de hoje."
     },
-    "etoro": {
-      "title": "eToro só lê",
-      "sentence": "A chave tem permissão de leitura e a Westara recusa a escrita."
-    },
     "family": {
       "title": "Família partilha o resumo",
       "sentence": "Até seis inícios de sessão próprios partilham o resumo da manhã, e o Solo fica uma pessoa.",
-      "link": "Abra as tarifas"
+      "link": "Ver os planos"
     },
     "file": {
       "title": "Ficheiro lido",
@@ -11761,7 +12086,7 @@
     "uncategorizedBacklog": {
       "title": "Categorizar lançamentos",
       "sentence": "{count} linhas de despesa ainda estão em Outros ou sem categoria.",
-      "link": "Rever em despesas"
+      "link": "Ver lançamentos"
     },
     "staleBookings": {
       "title": "Atualizar despesas",
@@ -11772,6 +12097,17 @@
       "title": "Novo beneficiário recorrente",
       "sentence": "{payee} aparece várias vezes neste trimestre.",
       "link": "Ver movimentos"
+    },
+    "trialEnding": {
+      "title": "Teste Solo termina a {date}",
+      "sentence": "Depois, o seu agregado continua automaticamente no plano Grátis.",
+      "link": "Ver os planos"
+    },
+    "namePrompt": {
+      "label": "Que nome devemos usar?",
+      "save": "Guardar",
+      "decline": "Não voltar a perguntar",
+      "failed": "Não foi possível guardar o seu nome. Tente novamente."
     }
   },
   "overviewInsights": {
@@ -11903,7 +12239,12 @@
       "depositOpen": "Depósito {amount} · de que carteira?",
       "fxOnlyEur": "Só carteiras em EUR contam no património.",
       "fxBadge": "Fora do património",
-      "yourStand": "O teu saldo"
+      "yourStand": "O teu saldo",
+      "addExpense": "Adicionar despesa em dinheiro",
+      "recentAria": "Últimas despesas em dinheiro",
+      "menuAria": "Opções da carteira",
+      "hide": "Ocultar por agora",
+      "hiddenToast": "Carteira oculta. Pode voltar a ativá-la em Carteira."
     },
     "empty": {
       "foundOne": "{count} levantamento encontrado. Criar uma carteira?",
@@ -11992,6 +12333,10 @@
       "texts": {
         "idle": "Conta como despesa.",
         "armed": "Vai para a carteira."
+      },
+      "home": {
+        "title": "Mostrar na visão geral",
+        "body": "O cartão da carteira na sua visão geral, neste dispositivo. Os seus movimentos ficam como estão."
       }
     },
     "page": {
@@ -12153,6 +12498,21 @@
     },
     "partner": {
       "ownOnly": "Aqui só aparecem levantamentos das suas próprias contas."
+    },
+    "opening": {
+      "add": "Introduzir saldo inicial",
+      "hint": "O que havia na carteira no fim desse dia. As despesas a partir do dia seguinte são descontadas.",
+      "standAfter": "Saldo depois: {amount}",
+      "future": "Escolha hoje ou um dia anterior.",
+      "deleted": "Entrada eliminada."
+    },
+    "created": {
+      "hintEmpty": "Indique quanto dinheiro há agora na carteira, para o saldo ficar certo.",
+      "hintReady": "A carteira está pronta. Já conta no seu património.",
+      "name": "Nome",
+      "stand": "Saldo",
+      "firstExpense": "Adicionar a primeira despesa",
+      "open": "Abrir carteira"
     }
   },
   "cashLegacy": {
@@ -12468,7 +12828,7 @@
   },
   "mcp": {
     "title": "Apps ligadas",
-    "description": "Liga a tua app de chat de IA favorita — como ChatGPT, Claude ou Grok — para fazer perguntas sobre os teus dados na Westara. Só leitura; tu escolhes o que partilhas.",
+    "description": "Ligue a sua app de chat de IA favorita – como ChatGPT, Claude ou Grok – para fazer perguntas sobre os seus dados na Westara. Só leitura; você escolhe o que partilha.",
     "connected": "Ativa",
     "revoke": "Remover",
     "never": "nunca",
@@ -12642,5 +13002,110 @@
   },
   "demo": {
     "bannerLabel": "Demo · Dados fictícios"
+  },
+  "calmOnboarding": {
+    "back": "Voltar",
+    "continue": "Continuar",
+    "skip": "Ignorar",
+    "retry": "Tentar novamente",
+    "progress": "Passo {current} de {total}",
+    "saving": "A preparar a sua conta",
+    "savingSub": "Demora só um momento.",
+    "failed": "Não funcionou. As suas respostas continuam aqui. Tente novamente.",
+    "name": {
+      "title": "Como lhe devemos <em>chamar?</em>",
+      "sub": "Basta o primeiro nome. Pode alterá-lo mais tarde.",
+      "label": "Nome próprio",
+      "placeholder": "p. ex., Alex"
+    },
+    "assistant": {
+      "title": "Usa um <em>assistente de IA?</em>",
+      "sub": "O seu próprio cliente de IA ligado via MCP só lê os dados que autorizar.",
+      "none": "Não uso IA para finanças",
+      "noneHint": "Isto interrompe o processamento automático com IA. As funções de IA que inicia, como Perguntar à Westara, continuam a enviar ao fornecedor de IA os dados necessários para essa tarefa quando as usa.",
+      "builtin": "Assistente de IA integrado",
+      "mcp": "Ligar o seu próprio cliente de IA via MCP",
+      "builtinHint": "Faça perguntas sobre as suas finanças diretamente na app.",
+      "mcpHint": "Ligue a sua própria IA só de leitura – as instruções seguem logo a seguir."
+    },
+    "data": {
+      "title": "Por onde quer <em>começar?</em>",
+      "sub": "Está em boas mãos e mantém sempre o controlo.",
+      "import": "Carregar um ficheiro do banco",
+      "importHint": "CSV ou CAMT do seu banco.",
+      "account": "Adicionar uma conta",
+      "accountHint": "Introduza um nome e o saldo de hoje.",
+      "sample": "Ver um exemplo",
+      "sampleHint": "Valores inventados, só para dar uma vista de olhos.",
+      "later": "Configurar mais tarde",
+      "openBanking": "Ligar Open Banking",
+      "openBankingSoonBadge": "Em breve",
+      "openBankingSoonHint": "Sincronize as suas contas bancárias automaticamente.",
+      "openBankingCloudBadge": "Westara Cloud",
+      "openBankingCloudHint": "A ligação bancária direta só está disponível na Westara Cloud."
+    },
+    "sample": {
+      "title": "Isto é um exemplo",
+      "sub": "Os valores são inventados. Nenhum está na sua conta.",
+      "badge": "Exemplo",
+      "exit": "Começar com os meus dados"
+    },
+    "assistantCard": {
+      "title": "Ligar o seu cliente de IA",
+      "body": "Pode ler o que autorizar. Não pode movimentar dinheiro nem alterar movimentos.",
+      "cta": "Ligar",
+      "dismiss": "Ocultar"
+    },
+    "menu": {
+      "upgrade": "Mudar de tarifa",
+      "invite": "Convidar parceiro",
+      "members": "{count, plural, one {# membro} other {# membros}}"
+    },
+    "focus": {
+      "sub": "Recomendamos «Tudo». Pode alterar mais tarde.",
+      "title": "Para que quer <em>usar a Westara?</em>"
+    }
+  },
+  "noBuiltInAi": {
+    "notice": {
+      "self_hosted": {
+        "title": "Sem IA integrada neste servidor",
+        "body": "Esta instalação em servidor próprio não tem IA integrada, por isso a Westara não envia os seus dados para nenhum serviço de IA."
+      },
+      "free": {
+        "title": "Sem IA integrada no plano Gratuito",
+        "body": "O plano Gratuito não tem IA integrada, por isso a Westara não envia os seus dados para nenhum serviço de IA. No plano Gratuito para património líquido, orçamento e metas de poupança.",
+        "scope": "No plano Gratuito para património líquido, orçamento e metas de poupança."
+      },
+      "no_ai": {
+        "title": "O processamento automático com IA está desativado",
+        "body": "A Westara ignora o processamento automático com IA para si. As funções de IA que iniciar manualmente, como Perguntar à Westara, continuam a enviar ao fornecedor de IA os dados necessários para essa tarefa quando as usa. Também pode ligar o seu próprio cliente de IA através do conector MCP da Westara."
+      },
+      "benefit": "Com o MCP escolhe o cliente de IA e escolhe que acessos de leitura autoriza (só leitura, apenas contas próprias e conjuntas).",
+      "howToConnect": "Como ligar",
+      "mcpCaveat": "Se ligar o seu próprio cliente de IA através do conector MCP da Westara (só leitura), esse cliente recebe os dados que autoriza a ler.",
+      "freeUpgrade": "Ou mude para Solo ou Família para ter IA integrada"
+    },
+    "hints": {
+      "self_hosted": {
+        "import_rows": "Algumas linhas ainda precisam de categoria – A IA integrada não está disponível aqui.",
+        "receipt_leftovers": "Alguns itens do recibo não foram associados automaticamente – A IA integrada não está disponível aqui.",
+        "account_mapping": "As sugestões de conta são apenas locais – A IA integrada não está disponível aqui.",
+        "new_for_you": "Texto simples – A IA integrada não está disponível aqui."
+      },
+      "free": {
+        "import_rows": "Algumas linhas ainda precisam de categoria – A IA integrada não está disponível aqui.",
+        "receipt_leftovers": "Alguns itens do recibo não foram associados automaticamente – A IA integrada não está disponível aqui.",
+        "account_mapping": "As sugestões de conta são apenas locais – A IA integrada não está disponível aqui.",
+        "new_for_you": "Texto simples – A IA integrada não está disponível aqui."
+      },
+      "no_ai": {
+        "import_rows": "Algumas linhas ainda precisam de categoria – O processamento automático com IA está desativado.",
+        "receipt_leftovers": "Alguns itens do recibo não foram associados automaticamente – O processamento automático com IA está desativado.",
+        "account_mapping": "As sugestões de conta são apenas locais – O processamento automático com IA está desativado.",
+        "new_for_you": "Texto simples – O processamento automático com IA está desativado."
+      },
+      "learnMore": "Porquê?"
+    }
   }
 }

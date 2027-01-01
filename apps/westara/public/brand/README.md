@@ -1,11 +1,11 @@
 # Westara brand icons (runtime)
 
-**Primaries:** Kakaobohne Dark Cacao `#2B1B10` · Warm Gold `#D4AF37`
+**Primaries:** Chocolate Dark Cacao `#2B1B10` · Warm Gold `#D4AF37`
 
 | Need | Go here |
 |------|---------|
-| Live designer hub | Product app **`/ops/brand`** (Foundation · Logo · Favicons · UI icons · Posts · Reference docs) |
-| X post template previews | `posts/` (placeholder renders for the Brand Lab Posts tab) |
+| Live brand book | [brand.westara.io](https://brand.westara.io) |
+| X post template previews | `posts/` (placeholder renders for X posts) |
 | Full asset inventory | [`docs/brand/assets.md`](../../../../docs/brand/assets.md) |
 | Cutover after glyph change | [`docs/brand/cutover.md`](../../../../docs/brand/cutover.md) |
 | Brand index | [`docs/brand/README.md`](../../../../docs/brand/README.md) |

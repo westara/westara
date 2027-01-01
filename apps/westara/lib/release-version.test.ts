@@ -69,12 +69,19 @@ describe("nextReleaseVersion", () => {
   it("steps consecutively and picks the highest tag", () => {
     expect(nextReleaseVersion(["v1.1.0"])).toBe("1.1.1");
     expect(nextReleaseVersion(["v1.1.0", "v1.1.2", "v1.1.10"])).toBe("1.1.11");
-    expect(nextReleaseVersion(["v1.1.49"])).toBe("1.1.50");
+    expect(nextReleaseVersion(["v1.1.149"])).toBe("1.1.150");
   });
 
-  it("rolls the minor over after patch 50", () => {
-    expect(nextReleaseVersion(["v1.1.50"])).toBe("1.2.0");
-    expect(nextReleaseVersion(["v1.2.50", "v1.2.3"])).toBe("1.3.0");
+  it("rolls the minor over after patch 150", () => {
+    expect(nextReleaseVersion(["v1.2.149"])).toBe("1.2.150");
+    expect(nextReleaseVersion(["v1.2.150"])).toBe("1.3.0");
+    expect(nextReleaseVersion(["v1.1.150"])).toBe("1.2.0");
+    expect(nextReleaseVersion(["v1.2.150", "v1.2.3"])).toBe("1.3.0");
+  });
+
+  it("keeps counting past the old limit of 50", () => {
+    expect(nextReleaseVersion(["v1.2.50"])).toBe("1.2.51");
+    expect(nextReleaseVersion(["v1.2.9"])).toBe("1.2.10");
   });
 
   it("ignores pre-release and odd tags", () => {
@@ -134,7 +141,7 @@ describe("resolveReleaseVersion", () => {
         () => null,
       ),
     ).toBe("1.1.6");
-    const roll = repo({ n: 5, tags: { "v1.1.49": 1 } });
+    const roll = repo({ n: 5, tags: { "v1.1.149": 1 } });
     expect(
       resolveReleaseVersion({}, roll.run, roll.fetchGit, undefined, () => null),
     ).toBe("1.2.1");
@@ -363,17 +370,17 @@ describe("planReleaseTags", () => {
     ]);
   });
 
-  it("rolls the minor over at patch 50", () => {
-    const r = repo({ n: 4, tags: { "v1.1.49": 0 } });
+  it("rolls the minor over at patch 150", () => {
+    const r = repo({ n: 4, tags: { "v1.1.149": 0 } });
     expect(planReleaseTags(r.run, "c3").map((p) => p.tag)).toEqual([
-      "v1.1.50",
+      "v1.1.150",
       "v1.2.0",
       "v1.2.1",
     ]);
   });
 
   it("agrees with resolve for the last planned commit", () => {
-    const r = repo({ n: 6, tags: { "v1.1.49": 1 } });
+    const r = repo({ n: 6, tags: { "v1.1.149": 1 } });
     const last = planReleaseTags(r.run, "HEAD").at(-1);
     expect(last?.tag.slice(1)).toBe(
       resolveReleaseVersion({}, r.run, r.fetchGit, undefined, () => null),

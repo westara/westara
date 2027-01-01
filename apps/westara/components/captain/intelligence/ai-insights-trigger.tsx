@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAiInsightScopeLabels } from "@/hooks/use-ai-insight-scope-labels";
 import { useAiInsightsCopy } from "@/hooks/use-ai-insights-copy";
 import { useFamilyWealthCopy } from "@/hooks/use-family-wealth-copy";
+import { useIsSovereignOptional } from "@/hooks/use-no-built-in-ai-source";
 import {
   type AiInsightScope,
   requestCaptainAiInsights,
@@ -35,9 +36,11 @@ export function AiInsightsTrigger({
   compact = false,
   iconOnly = false,
 }: AiInsightsTriggerProps) {
+  const sovereign = useIsSovereignOptional();
   const copy = useFamilyWealthCopy();
   const insightsCopy = useAiInsightsCopy();
   const scopeLabels = useAiInsightScopeLabels();
+  if (sovereign) return null;
   const label = scopeLabels[scope];
 
   return (

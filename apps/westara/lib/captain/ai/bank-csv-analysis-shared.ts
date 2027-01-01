@@ -608,7 +608,8 @@ export function mergeBankCsvGrokUpgrade(input: {
 }
 
 /** Grok/API haystack: keep settlement and ATM purpose, drop POS slip noise. */
-function clampCategorizeDescription(description: string): string {
+/** Short booking text for rules, duplicate checks and Grok. */
+export function clampCategorizeDescription(description: string): string {
   const full = bankBookingCategorizeText(description);
   const hay =
     bookingLooksLikeInternalTransfer(full) || isCashWithdrawalBookingText(full)

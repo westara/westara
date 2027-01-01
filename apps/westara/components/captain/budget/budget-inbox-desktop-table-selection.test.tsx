@@ -15,6 +15,7 @@ import type { BudgetTransactionRow } from "@/lib/captain/budget/budget-transacti
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
+vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 vi.mock("@/hooks/use-format-base-money", () => ({
   useFormatBaseMoney: () => ({
     formatLocale: "de-DE",
@@ -69,6 +70,7 @@ const inbox = {
   editRowAria: (l: string) => `Edit ${l}`,
   partsWhisper: (n: number) => `${n} parts`,
   recategorizeHint: "hint",
+  bankDetailsAria: (l: string) => `Bank details for ${l}`,
 };
 
 let host: HTMLDivElement;
@@ -101,6 +103,11 @@ function mount(
         categoryLabel: (c: string) => c,
         spend,
         inbox,
+        detailLabels: {
+          originalPayeeLabel: "Bank name",
+          bankMemoLabel: "Reference",
+          importNoteLabel: "Import",
+        },
         sumFormatted: "0",
         sumAmountClass: "",
         sumIsPartial: false,
@@ -194,5 +201,40 @@ describe("BudgetInboxDesktopTable selection", () => {
     mount(rows(2), sel);
     act(() => host.querySelector<HTMLInputElement>("thead input")?.click());
     expect(sel.onTogglePage).toHaveBeenCalledOnce();
+  });
+});
+
+describe("BudgetInboxDesktopTable bank details", () => {
+  it("opens the bank's text under the row without opening the editor", () => {
+    const [base] = rows(1);
+    const row = {
+      ...base,
+      payee: "Musterkopf GmbH\nRechnung 2026-118, Kundennummer 40017",
+      importHash: "bankcsv:ref:1",
+      importNote: "Import 12/2026",
+    } as BudgetTransactionRow;
+    const onEdit = mount([row], null);
+    const arrow = host.querySelector<HTMLButtonElement>(
+      "button[aria-expanded]",
+    );
+    expect(arrow?.getAttribute("aria-label")).toBe(
+      "Bank details for Musterkopf",
+    );
+    expect(host.querySelector("dl")).toBeNull();
+    act(() => arrow?.click());
+    expect(arrow?.getAttribute("aria-expanded")).toBe("true");
+    const details = host.querySelector("dl");
+    expect(details?.id).toBe(arrow?.getAttribute("aria-controls"));
+    expect(details?.textContent).toContain("Musterkopf GmbH");
+    expect(details?.textContent).toContain("Kundennummer 40017");
+    expect(details?.textContent).toContain("Import 12/2026");
+    act(() => arrow?.click());
+    expect(host.querySelector("dl")).toBeNull();
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it("has no arrow when there is nothing more to show", () => {
+    mount(rows(2), null);
+    expect(host.querySelector("button[aria-expanded]")).toBeNull();
   });
 });

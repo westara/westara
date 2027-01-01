@@ -3,26 +3,10 @@
 import type { ClosedPositionRow } from "@/lib/captain/reports/closed-positions-shared";
 import type { DividendRow } from "@/lib/captain/reports/dividends-shared";
 import type { CaptainLocale } from "@/lib/i18n/config";
-import { formatLocaleForUiLocale } from "@/lib/i18n/config";
+import { formatLocaleForUiLocale, numberFormatLocale } from "@/lib/i18n/config";
 
-export const REPORT_PDF_MARGIN = 16;
-export const REPORT_PDF_PAGE_HEIGHT = 297;
-/** Reserve for two-line footer + hairline (≥10mm print safe edge). */
-export const REPORT_PDF_FOOTER_RESERVE = 20;
-export const REPORT_PDF_CONTENT_BOTTOM =
-  REPORT_PDF_PAGE_HEIGHT - REPORT_PDF_FOOTER_RESERVE;
-
-export const REPORT_PDF_INK: [number, number, number] = [30, 30, 30];
-export const REPORT_PDF_MUTED: [number, number, number] = [90, 90, 90];
-export const REPORT_PDF_SUBTLE: [number, number, number] = [120, 120, 120];
-export const REPORT_PDF_PAPER: [number, number, number] = [248, 246, 240];
-export const REPORT_PDF_BRASS: [number, number, number] = [176, 141, 87];
-export const REPORT_PDF_POSITIVE: [number, number, number] = [40, 120, 78];
-export const REPORT_PDF_NEGATIVE: [number, number, number] = [160, 60, 55];
-export const REPORT_PDF_RULE: [number, number, number] = [220, 216, 208];
-export const REPORT_PDF_HEAD: [number, number, number] = [40, 40, 40];
-export const REPORT_PDF_WHITE: [number, number, number] = [255, 255, 255];
-export const REPORT_PDF_ALT_ROW: [number, number, number] = [250, 250, 248];
+/** Printed where a figure is not known. */
+export const REPORT_PDF_MISSING = "–";
 
 export type ReportPdfChromeLabels = {
   brand: string;
@@ -42,25 +26,10 @@ export type ReportPdfChromeLabels = {
   refTemplate: string;
 };
 
-/** Letterspace a short brand word for institutional print feel. */
-export function reportPdfLetterspace(text: string, gap = "\u2009"): string {
-  const chars = [...text.trim().toUpperCase()];
-  if (chars.length <= 1) return chars.join("");
-  return chars.join(gap);
-}
-
 export function reportPdfFormatRef(refStem: string, template: string): string {
   const stem = reportPdfSafeText(refStem).replace(/\.pdf$/i, "");
   return template.replace("{ref}", stem);
 }
-
-export type ReportPdfKpiItem = {
-  label: string;
-  value: string;
-  hint?: string | null;
-  /** When set, value uses signed green/red. */
-  signed?: number | null;
-};
 
 export type ReportPdfBuild = {
   blob: Blob;
@@ -68,13 +37,18 @@ export type ReportPdfBuild = {
   byteLength: number;
 };
 
-/** Helvetica-safe: strip NBSP / unicode minus from money formatters. */
+/**
+ * One-line text for a report. Keeps the no-break spaces a locale puts inside
+ * amounts (the embedded fonts print them), drops invisible joiners, folds line
+ * breaks, and prints the long dash of names like "Salary — Full-time" short.
+ */
 export function reportPdfSafeText(value: string): string {
   return value
-    .replace(/[\u00A0\u202F\u2009\u2007]/g, " ")
+    .replace(/[\u2009\u2007]/g, "\u00A0")
     .replace(/\u2060/g, "")
     .replace(/\u2212/g, "-")
-    .replace(/\s+/g, " ")
+    .replace(/\u2014/g, "\u2013")
+    .replace(/[ \t\r\n]+/g, " ")
     .trim();
 }
 
@@ -93,9 +67,9 @@ export function reportPdfFormatEur(
   precise = false,
   currency: string = "EUR",
 ): string {
-  if (value == null || !Number.isFinite(value)) return "—";
+  if (value == null || !Number.isFinite(value)) return REPORT_PDF_MISSING;
   return reportPdfSafeText(
-    new Intl.NumberFormat(reportPdfLocaleString(locale), {
+    new Intl.NumberFormat(numberFormatLocale(reportPdfLocaleString(locale)), {
       style: "currency",
       currency: normalizeReportPdfCurrency(currency),
       maximumFractionDigits: precise ? 2 : 0,
@@ -110,7 +84,7 @@ export function reportPdfFormatSignedEur(
   precise = false,
   currency: string = "EUR",
 ): string {
-  if (value == null || !Number.isFinite(value)) return "—";
+  if (value == null || !Number.isFinite(value)) return REPORT_PDF_MISSING;
   const body = reportPdfFormatEur(Math.abs(value), locale, precise, currency);
   if (value > 0) return `+${body}`;
   if (value < 0) return `-${body}`;
@@ -122,15 +96,79 @@ export function reportPdfFormatPct(
   locale: CaptainLocale,
   digits = 1,
 ): string {
-  if (value == null || !Number.isFinite(value)) return "—";
-  const abs = Math.abs(value);
-  const body = new Intl.NumberFormat(reportPdfLocaleString(locale), {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(abs);
-  if (value > 0) return `+${body}\u00a0%`;
-  if (value < 0) return `-${body}\u00a0%`;
-  return `${body}\u00a0%`;
+  if (value == null || !Number.isFinite(value)) return REPORT_PDF_MISSING;
+  const body = reportPdfSafeText(
+    new Intl.NumberFormat(numberFormatLocale(reportPdfLocaleString(locale)), {
+      style: "percent",
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(Math.abs(value) / 100),
+  );
+  if (value > 0) return `+${body}`;
+  if (value < 0) return `-${body}`;
+  return body;
+}
+
+/** A share or rate: same format, no leading plus. */
+export function reportPdfFormatShare(
+  value: number | null | undefined,
+  locale: CaptainLocale,
+  digits = 1,
+): string {
+  return reportPdfFormatPct(value, locale, digits).replace(/^\+/, "");
+}
+
+/** Day in the reader's language ("28 Dec 2026"). ISO in, never ISO out. */
+export function reportPdfFormatDay(
+  value: string | Date,
+  locale: CaptainLocale,
+): string {
+  const day =
+    typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)
+      ? new Date(`${value.slice(0, 10)}T12:00:00`)
+      : new Date(value);
+  if (!Number.isFinite(day.getTime())) return reportPdfSafeText(String(value));
+  return day.toLocaleDateString(reportPdfLocaleString(locale), {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+const monthFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function monthFormatter(
+  tag: string,
+  style: "short" | "long",
+): Intl.DateTimeFormat {
+  const key = `${tag}|${style}`;
+  let formatter = monthFormatters.get(key);
+  if (!formatter) {
+    // Long is asked together with the year, because Greek gives "of July" for
+    // a lone month.
+    formatter = new Intl.DateTimeFormat(
+      tag,
+      style === "short"
+        ? { month: "short" }
+        : { month: "long", year: "numeric" },
+    );
+    monthFormatters.set(key, formatter);
+  }
+  return formatter;
+}
+
+/** Short month name for chart axes and tables; `month` is 1..12. */
+export function reportPdfFormatMonth(
+  month: number,
+  locale: CaptainLocale,
+  style: "short" | "long" = "short",
+): string {
+  const day = new Date(2024, month - 1, 15);
+  const formatter = monthFormatter(reportPdfLocaleString(locale), style);
+  if (style === "short") return formatter.format(day);
+  return (
+    formatter.formatToParts(day).find((p) => p.type === "month")?.value ?? ""
+  );
 }
 
 export function reportPdfFormatGeneratedAt(
@@ -138,7 +176,7 @@ export function reportPdfFormatGeneratedAt(
   locale: CaptainLocale,
   template: string,
 ): string {
-  const dateLabel = date.toLocaleString(locale === "de" ? "de-DE" : "en-GB", {
+  const dateLabel = date.toLocaleString(reportPdfLocaleString(locale), {
     day: "numeric",
     month: "long",
     year: "numeric",

@@ -14,9 +14,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
-
 import { CaptainLegalNav } from "@/components/captain/captain-legal-nav";
 import { CaptainMark } from "@/components/captain/captain-mark";
+import { CaptainNavGlyph } from "@/components/captain/captain-nav-glyph";
 import { useFeedbackSheet } from "@/components/captain/feedback/feedback-context";
 import { NavHintsCallout } from "@/components/captain/nav-hints-callout";
 import { ContractActionLinkList } from "@/components/legal/contract-action-links";
@@ -54,7 +54,7 @@ export type CaptainMobileNavDrawerProps = {
 function DrawerNavLink({
   href,
   label,
-  icon: Icon,
+  icon,
   active,
   navHint,
   onNavigate,
@@ -88,7 +88,7 @@ function DrawerNavLink({
         )}
         aria-hidden
       >
-        <Icon className="size-[1.125rem]" />
+        <CaptainNavGlyph icon={icon} active={active} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-base leading-snug">{label}</span>
@@ -208,7 +208,7 @@ export function CaptainMobileNavDrawer({
               <CaptainMark size={48} framed={false} className="shrink-0" />
               {/* -translate-y: mark PNG has bottom padding; lift wordmark to glyph baseline. */}
               <div className="min-w-0 -translate-y-[11px]">
-                <SheetTitle className="truncate font-[family-name:var(--font-captain-display)] text-xl font-semibold leading-none tracking-tight">
+                <SheetTitle className="captain-wordmark truncate text-[1.375rem] leading-none">
                   {tMeta("appTitle")}
                 </SheetTitle>
                 {/* Description is sr-only — no visible “Navigate / Navigation” chrome. */}

@@ -2,28 +2,40 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { STALE_CAPTAIN_SESSION_PATH } from "@/lib/auth/captain-session-shared";
 
-const { redirect, getSession, loadBridgeMorningSnapshot, translator } =
-  vi.hoisted(() => {
-    const redirect = vi.fn((url: string) => {
-      throw new Error(`NEXT_REDIRECT:${url}`);
-    });
-    const getSession = vi.fn();
-    const loadBridgeMorningSnapshot = vi.fn();
-    const translator = Object.assign((key: string) => key, {
-      has: () => false,
-    });
-    return {
-      redirect,
-      getSession,
-      loadBridgeMorningSnapshot,
-      translator,
-    };
+const {
+  redirect,
+  getSession,
+  getCaptainFocus,
+  loadBridgeMorningSnapshot,
+  translator,
+} = vi.hoisted(() => {
+  const redirect = vi.fn((url: string) => {
+    throw new Error(`NEXT_REDIRECT:${url}`);
   });
+  const getSession = vi.fn();
+  const getCaptainFocus = vi.fn();
+  const loadBridgeMorningSnapshot = vi.fn();
+  const translator = Object.assign((key: string) => key, {
+    has: () => false,
+  });
+  return {
+    redirect,
+    getSession,
+    getCaptainFocus,
+    loadBridgeMorningSnapshot,
+    translator,
+  };
+});
 
 vi.mock("next/navigation", () => ({ redirect }));
 
 vi.mock("@/lib/auth/session", () => ({
   getSession: () => getSession(),
+}));
+
+vi.mock("@/lib/captain/profile/user-settings", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getCaptainFocus: () => getCaptainFocus(),
 }));
 
 vi.mock("@/lib/captain/bridge/bridge-morning-snapshot", () => ({
@@ -57,11 +69,30 @@ beforeEach(() => {
   getSession.mockReset();
   loadBridgeMorningSnapshot.mockReset();
   getSession.mockResolvedValue({ user: { id: "user-1" } });
+  getCaptainFocus.mockReset();
+  getCaptainFocus.mockResolvedValue("unified");
 });
 
-function loadPage() {
-  return BridgePage({ searchParams: Promise.resolve({}) });
+function loadPage(params: { person?: string } = {}) {
+  return BridgePage({ searchParams: Promise.resolve(params) });
 }
+
+describe("Vermögen dashboard follows the app focus (2026-12-27)", () => {
+  it("sends household focus to Haushalt, person kept, nothing loaded", async () => {
+    getCaptainFocus.mockResolvedValue("household");
+    await expect(loadPage({ person: "me" })).rejects.toThrow(
+      "NEXT_REDIRECT:/bridge/household?person=me",
+    );
+    expect(loadBridgeMorningSnapshot).not.toHaveBeenCalled();
+  });
+
+  it.each(["unified", "portfolio"])("stays open in %s focus", async (focus) => {
+    getCaptainFocus.mockResolvedValue(focus);
+    loadBridgeMorningSnapshot.mockRejectedValue(new Error("db down"));
+    await expect(loadPage()).rejects.toThrow("db down");
+    expect(redirect).not.toHaveBeenCalled();
+  });
+});
 
 describe("Vermögen dashboard missing profile", () => {
   it("redirects a missing users row to the stale-session route", async () => {

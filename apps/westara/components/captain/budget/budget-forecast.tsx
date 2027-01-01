@@ -34,10 +34,10 @@ import { useFamilyWealthCopy } from "@/hooks/use-family-wealth-copy";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { BudgetFlow } from "@/lib/captain/budget/budget-categories-shared";
+import { budgetDraftBasis } from "@/lib/captain/budget/budget-draft-basis-shared";
 import {
   budgetDraftYearOptions,
   canOpenBudgetDraftFromActuals,
-  countBudgetLoggedMonthsInYear,
   countBudgetPlannedInYear,
 } from "@/lib/captain/budget/budget-draft-from-actuals-shared";
 import {
@@ -60,7 +60,6 @@ import {
   sumMonthTotalsForMonths,
 } from "@/lib/captain/budget/budget-forecast-view-shared";
 import { budgetPdfShareToastForResult } from "@/lib/captain/budget/budget-pdf-share-toast-shared";
-import type { BudgetReportPdfLabels } from "@/lib/captain/budget/budget-report-pdf";
 import { loadBudgetReportPdf } from "@/lib/captain/budget/budget-report-pdf-lazy";
 import { hasBudgetPlanPdfSignal } from "@/lib/captain/budget/budget-report-pdf-shared";
 import {
@@ -75,6 +74,10 @@ import {
 import { BUDGET_PLAIN_GUIDE_HELP_HREF } from "@/lib/captain/budget/budget-ui-shared";
 import { formatMonthShort } from "@/lib/captain/core/formatters";
 import { CAPTAIN_EMPTY_BTN_GOLD } from "@/lib/captain/core/ui-classes-shared";
+import {
+  budgetPdfCategoryLabels,
+  budgetPlanPdfLabelsFromCopy,
+} from "@/lib/captain/reports/pdf/report-pdf-labels-from-copy";
 import { reportPdfToastForResult } from "@/lib/captain/reports/pdf/report-pdf-ui-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import {
@@ -325,9 +328,9 @@ function BudgetForecastBody({
     [yearForecast],
   );
 
-  const loggedMonthsInYear = useMemo(
-    () => countBudgetLoggedMonthsInYear(rows, year),
-    [rows, year],
+  const draftBasisMonths = useMemo(
+    () => budgetDraftBasis(rows, calendar).coveredCount,
+    [rows, calendar],
   );
 
   const canExportPdf = useMemo(
@@ -335,69 +338,23 @@ function BudgetForecastBody({
     [rows, year],
   );
   const showBuildPlan = useMemo(
-    () => canOpenBudgetDraftFromActuals(rows, year, calendar.year),
-    [rows, year, calendar.year],
+    () => canOpenBudgetDraftFromActuals(rows, year, calendar),
+    [rows, year, calendar],
   );
   const plannedInViewedYear = useMemo(
     () => countBudgetPlannedInYear(rows, year),
     [rows, year],
   );
 
-  const pdfLabels = useMemo((): BudgetReportPdfLabels => {
-    const p = budgetCopy.pdf;
-    return {
-      brand: p.brand,
-      confidential: p.confidential,
-      personalData: p.personalData,
-      generatedTemplate: p.generatedTemplate,
-      footer: p.footer,
-      footerSecondary: p.footerSecondary,
-      pageOf: p.pageOf,
-      showingOf: p.showingOf,
-      truncatedCsvHint: p.truncatedCsvHint,
-      refTemplate: p.refTemplate,
-      title: p.title,
-      heroLabel: p.heroLabel,
-      income: p.income,
-      expenses: p.expenses,
-      planLines: p.planLines,
-      monthsPlanned: p.monthsPlanned,
-      compositionTitle: p.compositionTitle,
-      fixedBills: p.fixedBills,
-      flexibleSpending: p.flexibleSpending,
-      oneOff: p.oneOff,
-      topExpensesTitle: p.topExpensesTitle,
-      monthlyTitle: p.monthlyTitle,
-      detailTitle: p.detailTitle,
-      actualsTitle: p.actualsTitle,
-      incomeActual: p.incomeActual,
-      expenseActual: p.expenseActual,
-      netActual: p.netActual,
-      colMonth: p.colMonth,
-      colIncome: p.colIncome,
-      colExpenses: p.colExpenses,
-      colNet: p.colNet,
-      colCategory: p.colCategory,
-      colKind: p.colKind,
-      colFlow: p.colFlow,
-      colAnnual: p.colAnnual,
-      flowIncome: p.flowIncome,
-      flowExpense: p.flowExpense,
-      kindFixed: p.kindFixed,
-      kindVariable: p.kindVariable,
-      kindOneTime: p.kindOneTime,
-    };
-  }, [budgetCopy.pdf]);
+  const pdfLabels = useMemo(
+    () => budgetPlanPdfLabelsFromCopy(budgetCopy),
+    [budgetCopy],
+  );
 
-  const categoryLabels = useMemo(() => {
-    const labels: Record<string, string> = {};
-    for (const row of rows) {
-      if (row.year !== year) continue;
-      if (labels[row.category] != null) continue;
-      labels[row.category] = budgetCopy.categoryLabel(row.category);
-    }
-    return labels;
-  }, [budgetCopy, rows, year]);
+  const categoryLabels = useMemo(
+    () => budgetPdfCategoryLabels(budgetCopy, rows, year),
+    [budgetCopy, rows, year],
+  );
 
   const pdfInput = useMemo(
     () => ({
@@ -732,6 +689,7 @@ function BudgetForecastBody({
       forecastCopy={forecast}
       budgetCopy={budgetCopy}
       showBuildPlan={showBuildPlan}
+      draftBasisMonths={draftBasisMonths}
       plannedInViewedYear={plannedInViewedYear}
       onOpenCreate={openCreate}
       onOpenDraftSheet={openDraftSheet}
@@ -828,6 +786,21 @@ function BudgetForecastBody({
                   zero="figure"
                 />
               </span>
+              {visibleMonths.length > 1 ? (
+                <>
+                  <span aria-hidden>{" · "}</span>
+                  <span>
+                    <FormattedNumericText
+                      text={
+                        budgetCopy.forecastGrid.perMonthAvg?.(
+                          signed(periodNet / visibleMonths.length),
+                        ) ?? `Ø ${signed(periodNet / visibleMonths.length)}/Mo.`
+                      }
+                      zero="figure"
+                    />
+                  </span>
+                </>
+              ) : null}
             </>
           }
           value={
@@ -865,8 +838,10 @@ function BudgetForecastBody({
           activeCell={activeCell}
           onSelectCell={openEditForCell}
           onToggleView={setView}
-          loggedMonthsInYear={loggedMonthsInYear}
-          showBuildPlanHint={loggedMonthsInYear > 0 && !hasForecastLines}
+          draftBasisMonths={draftBasisMonths}
+          showBuildPlanHint={
+            showBuildPlan && year >= calendar.year && !hasForecastLines
+          }
           onOpenBuildPlan={openDraftSheet}
           onRemoveLine={handleRemoveLine}
           onReclassifyLine={openReclassifySheet}

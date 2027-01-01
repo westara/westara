@@ -86,7 +86,7 @@ describe("activation step done rules", () => {
     expect(
       activationStepIsDone(
         "fetch-activity",
-        snapshot({ hasImportedSpending: true }),
+        snapshot({ hasRealBooking: true }),
       ),
     ).toBe(true);
     expect(

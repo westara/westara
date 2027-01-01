@@ -1,10 +1,8 @@
 "use client";
 
-import { ArrowLeftRight } from "lucide-react";
-
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
 import type { BudgetForecastView } from "@/lib/captain/budget/budget-forecast-view-shared";
-import { toggleBudgetForecastView } from "@/lib/captain/budget/budget-forecast-view-shared";
 import { cn } from "@/lib/utils";
 
 type BudgetForecastViewFlipProps = {
@@ -18,22 +16,19 @@ export function BudgetForecastViewFlip({
   onToggle,
   className,
 }: BudgetForecastViewFlipProps) {
-  const budgetCopy = useBudgetCopy();
+  const viewFlip = useBudgetCopy().forecastGrid.viewFlip;
 
   return (
-    <button
-      type="button"
-      className={cn(
-        "captain-focus-ring captain-touch inline-flex min-h-11 shrink-0 items-center gap-1 rounded-sm px-1 md:min-h-0 md:py-0.5",
-        "captain-type-meta text-muted-foreground/80 transition-colors",
-        "hover:text-foreground hover:underline hover:decoration-muted-foreground/35 hover:underline-offset-2",
-        className,
-      )}
-      aria-label={budgetCopy.forecastGrid.viewFlip.ariaLabel(view)}
-      onClick={() => onToggle(toggleBudgetForecastView(view))}
-    >
-      <span>{budgetCopy.forecastGrid.viewFlip.label(view)}</span>
-      <ArrowLeftRight className="size-3 shrink-0 opacity-55" aria-hidden />
-    </button>
+    <SegmentedControl<BudgetForecastView>
+      size="compact"
+      aria-label={viewFlip.ariaGroup}
+      className={cn("w-auto shrink-0 captain-segmented--calm", className)}
+      value={view}
+      options={[
+        { value: "focus", label: viewFlip.focusOption },
+        { value: "year", label: viewFlip.yearOption },
+      ]}
+      onChange={onToggle}
+    />
   );
 }

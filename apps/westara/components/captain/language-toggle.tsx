@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Globe } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
@@ -40,6 +40,8 @@ type LanguageToggleProps = {
    * `marketing` — compact code trigger, full marketing catalog.
    */
   variant?: "default" | "marketing";
+  /** A globe before the name, to be found without reading the language. */
+  globe?: boolean;
 };
 
 /**
@@ -50,6 +52,7 @@ export function LanguageToggle({
   className,
   id,
   variant = "default",
+  globe = false,
 }: LanguageToggleProps) {
   const t = useTranslations("profile.language");
   const { locale, appLocale, selectLocale, pending } = useCaptainLocale();
@@ -67,6 +70,7 @@ export function LanguageToggle({
         }}
         ariaLabel={ariaLabel}
         trigger="code"
+        globe={globe}
       />
     );
   }
@@ -78,9 +82,20 @@ export function LanguageToggle({
       locale={locale}
       pending={pending}
       ariaLabel={ariaLabel}
+      globe={globe}
       onSelect={(next) => {
         void selectLocale(next);
       }}
+    />
+  );
+}
+
+function LanguageGlobe() {
+  return (
+    <Globe
+      className="size-4 shrink-0 text-muted-foreground"
+      strokeWidth={1.5}
+      aria-hidden
     />
   );
 }
@@ -91,6 +106,7 @@ function ProductLocalePopup({
   locale,
   pending,
   ariaLabel,
+  globe,
   onSelect,
 }: {
   id?: string;
@@ -98,6 +114,7 @@ function ProductLocalePopup({
   locale: CaptainLocale;
   pending: boolean;
   ariaLabel: string;
+  globe: boolean;
   onSelect: (next: CaptainLocale) => void;
 }) {
   const current = CAPTAIN_LOCALE_LABELS[locale];
@@ -112,6 +129,7 @@ function ProductLocalePopup({
           aria-label={`${ariaLabel}: ${current.label}`}
           className={PROFILE_POPUP_TRIGGER_CLASS}
         >
+          {globe ? <LanguageGlobe /> : null}
           <span className="min-w-0 truncate" translate="no">
             {current.label}
           </span>
@@ -165,6 +183,7 @@ type LocaleMenuProps<T extends string> = {
   id?: string;
   /** Compact chrome trigger (auth header). */
   trigger: "code";
+  globe: boolean;
 };
 
 function selectedOptionIndex<T extends string>(
@@ -188,6 +207,7 @@ function LocaleMenu<T extends string>({
   ariaLabel,
   className,
   id,
+  globe,
 }: LocaleMenuProps<T>) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(() =>
@@ -330,6 +350,7 @@ function LocaleMenu<T extends string>({
         className={cn(
           "marketing-header-icon-btn captain-touch captain-focus-ring",
           "min-w-[2.125rem] px-1.5 text-xs font-semibold tracking-wide",
+          globe && "marketing-header-icon-btn--wide w-auto gap-1.5 px-2.5",
         )}
         aria-label={`${ariaLabel}: ${current.nativeLabel}`}
         aria-haspopup="listbox"
@@ -346,6 +367,7 @@ function LocaleMenu<T extends string>({
         }}
         onKeyDown={handleTriggerKeyDown}
       >
+        {globe ? <LanguageGlobe /> : null}
         {current.shortCode}
       </button>
       {open ? (
@@ -357,7 +379,7 @@ function LocaleMenu<T extends string>({
           className={cn(
             "captain-locale-menu absolute right-0 top-[calc(100%+0.35rem)] z-[240]",
             "max-h-[min(18rem,70dvh)] min-w-[10.5rem] overflow-y-auto overscroll-contain",
-            "rounded-lg border border-border/80 bg-card p-1 shadow-lg",
+            "rounded-lg border border-border/80 bg-card p-1 text-card-foreground shadow-lg",
           )}
           onKeyDown={onListKeyDown}
         >
@@ -378,8 +400,8 @@ function LocaleMenu<T extends string>({
                   "min-h-11 px-3 py-2 text-left text-sm sm:min-h-10",
                   "hover:bg-muted/60 active:bg-muted/80",
                   selected
-                    ? "bg-muted/40 font-medium text-foreground"
-                    : "text-foreground/90",
+                    ? "bg-muted/40 font-medium text-card-foreground"
+                    : "text-card-foreground/90",
                 )}
                 onClick={() => choose(option.code)}
                 onKeyDown={(event) => {

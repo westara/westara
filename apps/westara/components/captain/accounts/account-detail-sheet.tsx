@@ -15,7 +15,6 @@ import {
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useState } from "react";
-
 import { AccountCashBalanceChart } from "@/components/captain/accounts/account-cash-balance-chart";
 import { AccountEndwertLines } from "@/components/captain/accounts/account-endwert-lines";
 import { AccountHubLoanPrincipal } from "@/components/captain/accounts/account-hub-loan-principal";
@@ -29,6 +28,7 @@ import { BankAisStatus } from "@/components/captain/bank-ais/bank-ais-status";
 import { BtcWatchStatus } from "@/components/captain/btc-watch/btc-watch-status";
 import { CaptainInfoTip } from "@/components/captain/captain-info-tip";
 import { LoanObligationLinks } from "@/components/captain/contracts/loan-obligation-links";
+import { ExportPdfButton } from "@/components/captain/reports/export-pdf-button";
 import {
   FormattedAmount,
   FormattedNumericText,
@@ -45,6 +45,7 @@ import { useAccountDisplayName } from "@/hooks/use-account-display-name";
 import { useAccountsCopy } from "@/hooks/use-accounts-copy";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useStatementGapCopy } from "@/hooks/use-statement-gap-copy";
 import {
   CaptainFetchError,
   captainFetchJson,
@@ -83,6 +84,7 @@ import {
   accountConnectionBadge,
   accountListIsPortemonnaie,
   accountTypeBadge,
+  isInternalAccountExternalRef,
 } from "@/lib/captain/accounts/accounts-settings-shared";
 import {
   accountSourceKind,
@@ -117,6 +119,7 @@ import {
   portfolioCurrenciesDiffer,
 } from "@/lib/captain/fx/fx-shared";
 import { captainToast } from "@/lib/captain/toast/captain-toast";
+import { numberFormatLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 function navActionIcon(id: AccountHubNavActionId): ReactNode {
@@ -190,6 +193,7 @@ export function AccountDetailSheet({
   onOpenMergesChanged,
 }: AccountDetailSheetProps) {
   const copy = useAccountsCopy();
+  const gapCopy = useStatementGapCopy();
   const accountDisplayName = useAccountDisplayName();
   const formatLocale = useFormatLocale();
   const searchParams = useSearchParams();
@@ -390,21 +394,18 @@ export function AccountDetailSheet({
   });
   // Closing that matches live balance is noise — gap line only.
   const gapLine = statement
-    ? buildAccountStatementGapLine(
-        statement,
-        formatLocale,
-        copy.table.statementGapLine,
-        undefined,
-        {
-          asOfDate: account.cashOpeningAsOf,
-          updatedAt: account.cashOpeningUpdatedAt,
-        },
-      )
+    ? buildAccountStatementGapLine(statement, formatLocale, gapCopy, {
+        asOfDate: account.cashOpeningAsOf,
+        updatedAt: account.cashOpeningUpdatedAt,
+      })
     : null;
 
-  // notes + network + btc_wallet externalRef hidden (still in DB; not shown).
+  // notes + network + btc_wallet + internal first-balance idempotency keys hidden.
   // Fingerprint for watch-only lives under Watch-only, not account externalRef.
-  const showAccountExternalRef = Boolean(account.externalRef) && !isBtcWallet;
+  const showAccountExternalRef =
+    Boolean(account.externalRef) &&
+    !isBtcWallet &&
+    !isInternalAccountExternalRef(account.externalRef);
   const showInstitution = Boolean(institutionName) && !institutionAlreadyInName;
   const showIbanInDetails =
     Boolean(account.iban) && !last4AlreadyInName && !headerIban;
@@ -487,13 +488,13 @@ export function AccountDetailSheet({
                 </p>
               ) : null}
               {gapLine ? (
-                <div className="mt-1.5 flex items-start gap-1.5 captain-type-meta leading-snug text-amber-700/90 dark:text-amber-400/90">
+                <div className="mt-1.5 flex items-start gap-1.5 captain-type-meta leading-snug text-amber-700 dark:text-amber-400">
                   <p className="min-w-0 flex-1 text-pretty">
                     <FormattedNumericText text={gapLine} />
                   </p>
                   <CaptainInfoTip
-                    text={copy.table.statementGapHint}
-                    ariaLabel={copy.table.statementGapHint}
+                    text={gapCopy.hint}
+                    ariaLabel={gapCopy.hint}
                     className="relative mt-0.5 size-5 shrink-0 after:absolute after:-inset-3 sm:after:inset-0"
                   />
                 </div>
@@ -633,12 +634,16 @@ export function AccountDetailSheet({
                           aria-label={`${eventsCount} · ${copy.navActionLabel(eventsAction?.id ?? "view_logbook")}`}
                         >
                           <FormattedAmount
-                            text={eventsCount.toLocaleString(formatLocale)}
+                            text={eventsCount.toLocaleString(
+                              numberFormatLocale(formatLocale),
+                            )}
                           />
                         </Link>
                       ) : (
                         <FormattedAmount
-                          text={eventsCount.toLocaleString(formatLocale)}
+                          text={eventsCount.toLocaleString(
+                            numberFormatLocale(formatLocale),
+                          )}
                         />
                       )}
                     </HubOverviewStat>
@@ -915,15 +920,12 @@ export function AccountDetailSheet({
                       </AccountsHubActionButton>
                     ))}
                   {chrome.showStatement ? (
-                    <AccountsHubActionButton
-                      type="button"
-                      actionVariant="secondary"
-                      leading={<FileText className="size-4" />}
-                      onClick={() => setStatementAccountId(account.id)}
-                      data-testid="account-hub-statement"
-                    >
-                      {copy.statement.action}
-                    </AccountsHubActionButton>
+                    <ExportPdfButton
+                      variant="row"
+                      label={copy.statement.action}
+                      onExport={() => setStatementAccountId(account.id)}
+                      testId="account-hub-statement"
+                    />
                   ) : null}
                 </div>
               </section>

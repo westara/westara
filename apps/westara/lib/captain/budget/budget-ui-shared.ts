@@ -85,15 +85,15 @@ export const BUDGET_FORECAST_MONEY_PAD_CLASS = "px-1.5 py-1";
  * Quiet muted wash (not gold); month cells stay the working numbers.
  */
 export const BUDGET_FORECAST_TRAILING_CELL_CLASS =
-  "border-l border-border/20 bg-[color-mix(in_srgb,var(--muted)_4%,var(--background))] p-0 pl-0.5 text-right align-middle tabular-nums";
+  "border-l border-border/60 bg-[color-mix(in_srgb,var(--muted)_35%,var(--background))] p-0 pl-1 text-right align-middle tabular-nums";
 
-/** Sum column header — muted label on the same wash as the rail. */
+/** Sum column header — crisp divider + tinted rail so it clearly reads as a total. */
 export const BUDGET_FORECAST_TRAILING_HEADER_CLASS =
-  "captain-type-label border-l border-border/20 bg-[color-mix(in_srgb,var(--muted)_4%,var(--background))] px-1.5 py-1 pl-2 text-right font-medium text-muted-foreground";
+  "captain-type-label border-l border-border/60 bg-[color-mix(in_srgb,var(--muted)_35%,var(--background))] px-2 py-1 text-right font-semibold text-foreground/80";
 
-/** Derived line totals — muted vs working month amounts (foreground / gold). */
+/** Derived line totals — slightly stronger weight so totals scan cleanly apart from months. */
 export const BUDGET_FORECAST_TRAILING_AMOUNT_CLASS =
-  "block w-full text-right font-mono text-sm font-normal tabular-nums tracking-tight text-muted-foreground";
+  "block w-full text-right font-mono text-sm font-medium tabular-nums tracking-tight text-foreground/85";
 
 /**
  * Section subtotal (Zwischensumme / Σ) — mid hierarchy between plan lines
@@ -216,19 +216,12 @@ export const BUDGET_FILTER_CHIPS_ROW_CLASS =
  * (13 px phones / 12 px md+). A size utility would override it.
  */
 export const BUDGET_FILTER_CHIP_CLASS =
-  "captain-filter-chip shrink-0 rounded-md px-3 py-2 font-medium transition-colors md:px-2.5 md:py-1";
+  "captain-filter-chip shrink-0 rounded-full px-3 py-2 font-medium transition-colors md:px-2.5 md:py-1";
 
 /** Active chip — gold wash; foreground type so the selection stays readable. */
 export const BUDGET_FILTER_CHIP_ACTIVE_CLASS = CAPTAIN_FILTER_CHIP_ACTIVE_CLASS;
 
 export const BUDGET_FILTER_CHIP_IDLE_CLASS = CAPTAIN_FILTER_CHIP_IDLE_CLASS;
-
-/**
- * Quiet break between exclusive flow chips (Alle / Einnahmen / Ausgaben)
- * and the orthogonal Abweichung toggle — text-height, not full chip height.
- */
-export const BUDGET_FILTER_CHIP_GROUP_DIVIDER_CLASS =
-  "mx-1 inline-block h-3.5 w-px shrink-0 self-center bg-border/40";
 
 /**
  * Calm gold column band — forecast “now” month and Actuals Ist column.
@@ -242,7 +235,7 @@ export const BUDGET_FOCUS_COLUMN_HEADER_CLASS =
 
 /**
  * Actuals inbox desktop row text — one 20px line box so date, payee,
- * and amount share a baseline. Category uses the 32px wash tile beside
+ * and amount share a baseline. Category uses the 32px solid tile beside
  * the label; do not force that mark into this 20px box.
  */
 export const BUDGET_INBOX_ROW_LINE_CLASS = "h-5 text-sm leading-5";
@@ -254,7 +247,7 @@ export const BUDGET_INBOX_ROW_LINE_CLASS = "h-5 text-sm leading-5";
 export const BUDGET_INBOX_ROW_ACCOUNT_CLASS =
   "flex h-5 min-w-0 w-full items-center captain-type-meta";
 
-/** Category wash tile + label — 32px mark, text on the 20px row line. */
+/** Category tile + label — 32px mark, text on the 20px row line. */
 export const BUDGET_INBOX_ROW_CATEGORY_CLASS =
   "flex min-h-8 min-w-0 w-full items-center gap-2";
 

@@ -9,7 +9,15 @@ import {
   cashWalletLogbookEventValue,
   signedCashDelta,
 } from "@/lib/captain/accounts/cash-balance-shared";
-import { CASH_WITHDRAWAL_LOGBOOK_REF_PREFIX } from "@/lib/captain/budget/budget-cash-withdrawal-shared";
+import {
+  type CashLedgerEditKind,
+  cashLedgerEditKind,
+  depositOutlivedBooking,
+} from "@/lib/captain/budget/budget-cash-ledger-shared";
+import {
+  CASH_WITHDRAWAL_LOGBOOK_REF_PREFIX,
+  withdrawalBookingId,
+} from "@/lib/captain/budget/budget-cash-withdrawal-shared";
 import { isBudgetAccountTransferCategory } from "@/lib/captain/budget/budget-categories-shared";
 
 export type CashArrivalOrigin = "opening" | "in" | "out" | "spent" | "plug";
@@ -28,6 +36,14 @@ export type CashArrivalLogbookRow = {
    */
   quantity?: number | null;
   externalRef?: string | null;
+  importHash?: string | null;
+};
+
+/** An opening or a hand-typed movement: the sheet edits it by its row id. */
+export type CashLedgerEdit = {
+  kind: CashLedgerEditKind;
+  /** EUR in the wallet, as stored. Not the portfolio currency. */
+  amount: number;
 };
 
 export type CashArrivalBudgetRow = {
@@ -55,6 +71,8 @@ export type CashArrivalEntry = {
   budgetId: string | null;
   /** Newest categorized part of an ATM slip: undo the last step. */
   undoIdentityId: string | null;
+  /** Logbook row the captain may correct here. */
+  ledgerEdit: CashLedgerEdit | null;
 };
 
 type Draft = {
@@ -67,6 +85,7 @@ type Draft = {
   category: string | null;
   budgetId: string | null;
   undoIdentityId: string | null;
+  ledgerEdit?: CashLedgerEdit | null;
 };
 
 function round2(value: number): number {
@@ -100,6 +119,19 @@ function logbookSigned(row: CashArrivalLogbookRow): number {
   return round2(signedCashDelta(row.transactionType, row.amountEur));
 }
 
+function ledgerEditFor(
+  row: CashArrivalLogbookRow,
+  outlivedBooking: boolean,
+): CashLedgerEdit | null {
+  const kind = cashLedgerEditKind(row, outlivedBooking);
+  if (!kind) return null;
+  const stored = row.quantity ?? row.amountEur;
+  return {
+    kind,
+    amount: round2(kind === "opening" ? stored : Math.abs(stored)),
+  };
+}
+
 function originForLogbook(type: string, signed: number): CashArrivalOrigin {
   if (type === "opening_balance") return "opening";
   return signed < 0 ? "out" : "in";
@@ -122,6 +154,10 @@ export function buildCashArrivalTape(input: {
     input.budget.filter(
       (row) => row.splitParentId === identityId && row.splitRole === "leg",
     );
+  const outlived = (row: CashArrivalLogbookRow) => {
+    const id = withdrawalBookingId(row.externalRef);
+    return id != null && depositOutlivedBooking(byId.get(id) ?? null);
+  };
   const lastOpening = new Map<string, string>();
   for (const row of input.logbook) {
     if (!wallets.has(row.accountId)) continue;
@@ -199,6 +235,7 @@ export function buildCashArrivalTape(input: {
         category: null,
         budgetId: null,
         undoIdentityId: null,
+        ledgerEdit: ledgerEditFor(row, outlived(row)),
       });
       continue;
     }
@@ -214,6 +251,7 @@ export function buildCashArrivalTape(input: {
       category: null,
       budgetId: null,
       undoIdentityId: null,
+      ledgerEdit: ledgerEditFor(row, false),
     });
   }
 
@@ -320,6 +358,7 @@ export function buildCashArrivalTape(input: {
       category: row.category,
       budgetId: row.budgetId,
       undoIdentityId: row.undoIdentityId,
+      ledgerEdit: row.ledgerEdit ?? null,
     };
   });
   return entries.reverse();

@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { AiAutoInsightsSwitch } from "@/components/captain/intelligence/ai-auto-insights-switch";
+import { NoBuiltInAiNotice } from "@/components/captain/intelligence/no-built-in-ai-notice";
 import {
   ProfileSettingsGroup,
   ProfileSettingsRow,
@@ -120,7 +121,19 @@ export function IntelligenceIntegrationStatus({
           </ProfileSettingsRow>
         ) : null}
 
+        {path.kind === "plan_required" ? (
+          <div className="px-4 py-3">
+            <NoBuiltInAiNotice source="free" />
+          </div>
+        ) : null}
+
         <AiAutoInsightsSwitch initialOff={status.autoInsightsOff === true} />
+
+        {path.kind !== "plan_required" && status.autoInsightsOff === true ? (
+          <div className="px-4 pb-3">
+            <NoBuiltInAiNotice source="no_ai" />
+          </div>
+        ) : null}
       </ProfileSettingsGroup>
     </section>
   );

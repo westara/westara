@@ -3,10 +3,10 @@
 export const CAPTAIN_TOOLBAR_CONTROL_CLASS = "h-10 min-h-10";
 
 export const CAPTAIN_TOOLBAR_ICON_TRIGGER_CLASS =
-  "inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-border/70 bg-card/40 text-muted-foreground transition-colors hover:bg-card/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/40";
+  "inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border/70 bg-card/40 text-muted-foreground transition-colors hover:bg-card/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/40";
 
 export const CAPTAIN_TOOLBAR_MENU_TRIGGER_CLASS =
-  "inline-flex h-10 min-h-10 shrink-0 items-center gap-1.5 rounded-md border border-border/70 bg-card/40 px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-card/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/40";
+  "inline-flex h-10 min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-card/40 px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-card/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/40";
 
 export const CAPTAIN_TOOLBAR_GHOST_BUTTON_CLASS =
   "inline-flex h-10 min-h-10 shrink-0 items-center px-3 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/40";

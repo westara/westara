@@ -1,11 +1,12 @@
 "use client";
 
-import { ChevronDown, Columns3, Loader2, Plus } from "lucide-react";
+import { ChevronDown, Columns3, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { AccountTypeGlyph } from "@/components/captain/accounts/account-type-mark";
 import {
   CaptainFilterSearch,
+  CaptainFiltersSplitPill,
   CaptainFiltersTriggerLabel,
   captainFiltersTriggerClass,
   useCaptainFiltersTriggerAria,
@@ -15,12 +16,17 @@ import { PageOverflowPortal } from "@/components/captain/captain-header-action-s
 import { FleetAccountFilterChips } from "@/components/captain/fleet-account-filter-chips";
 import { FleetFilterSummaryLine } from "@/components/captain/fleet-filter-collapsible";
 import { MultiFilterPopover } from "@/components/captain/multi-filter-popover";
+import {
+  PdfPopoverRow,
+  useRestoreFocusAfterBusy,
+} from "@/components/captain/reports/pdf-menu-item";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useAccountDisplayName } from "@/hooks/use-account-display-name";
 import type { CaptainSearchCompositionProps } from "@/hooks/use-captain-search-query";
 import { useFleetCopy } from "@/hooks/use-fleet-copy";
@@ -166,6 +172,7 @@ export function FleetPageToolbar({
   };
   const showSummary = scopeFilterCount > 0;
   const busy = exportingPdf;
+  const pdfTriggerRef = useRestoreFocusAfterBusy<HTMLButtonElement>(busy);
 
   const filtersTriggerAria = useCaptainFiltersTriggerAria(scopeFilterCount);
 
@@ -201,125 +208,134 @@ export function FleetPageToolbar({
               {fleetCopy.toolbar.needsFeedFilter(needsFeedCount)}
             </button>
           ) : null}
-          <Popover>
-            <PopoverTrigger
-              type="button"
-              data-testid="fleet-filter-button"
-              aria-label={filtersTriggerAria}
-              className={captainFiltersTriggerClass(scopeFilterCount)}
-            >
-              <CaptainFiltersTriggerLabel activeCount={scopeFilterCount} />
-            </PopoverTrigger>
-            <PopoverContent
-              align="end"
-              className="flex max-h-[min(32rem,70vh)] w-[min(24rem,calc(100vw-1.5rem))] flex-col gap-4 overflow-y-auto p-3"
-            >
-              {visibleAccounts.length > 0 ? (
-                <div className="space-y-2">
-                  <p className="text-sm font-medium text-muted-foreground">
-                    {fleetCopy.toolbar.sections.account}
-                  </p>
-                  {useAccountPopover ? (
-                    <MultiFilterPopover
-                      ariaLabel={tFilters("filterByAccount")}
-                      triggerLabel={accountTriggerLabel}
-                      selected={accountFilters}
-                      onChange={onAccountFiltersChange}
-                      className="w-full min-w-0"
-                      options={visibleAccounts.map((account) => ({
-                        value: account.id,
-                        label: account.name,
-                        count: account.count,
-                        leading: (
-                          <AccountTypeGlyph type={account.accountType} />
-                        ),
-                      }))}
-                    />
-                  ) : (
-                    <FleetAccountFilterChips
-                      accounts={visibleAccounts}
-                      selected={accountFilters}
-                      onChange={onAccountFiltersChange}
-                      totalCount={totalPositionCount}
-                    />
-                  )}
-                </div>
-              ) : null}
+          <CaptainFiltersSplitPill
+            activeCount={scopeFilterCount}
+            onClear={onClearScopeFilters}
+          >
+            <Popover>
+              <PopoverTrigger
+                type="button"
+                data-testid="fleet-filter-button"
+                aria-label={filtersTriggerAria}
+                className={captainFiltersTriggerClass(scopeFilterCount, {
+                  split: onClearScopeFilters != null,
+                })}
+              >
+                <CaptainFiltersTriggerLabel activeCount={scopeFilterCount} />
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                className="flex max-h-[min(32rem,70vh)] w-[min(24rem,calc(100vw-1.5rem))] flex-col gap-4 overflow-y-auto p-3"
+              >
+                {visibleAccounts.length > 0 ? (
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium text-muted-foreground">
+                      {fleetCopy.toolbar.sections.account}
+                    </p>
+                    {useAccountPopover ? (
+                      <MultiFilterPopover
+                        ariaLabel={tFilters("filterByAccount")}
+                        triggerLabel={accountTriggerLabel}
+                        selected={accountFilters}
+                        onChange={onAccountFiltersChange}
+                        className="w-full min-w-0"
+                        options={visibleAccounts.map((account) => ({
+                          value: account.id,
+                          label: account.name,
+                          count: account.count,
+                          leading: (
+                            <AccountTypeGlyph type={account.accountType} />
+                          ),
+                        }))}
+                      />
+                    ) : (
+                      <FleetAccountFilterChips
+                        accounts={visibleAccounts}
+                        selected={accountFilters}
+                        onChange={onAccountFiltersChange}
+                        totalCount={totalPositionCount}
+                      />
+                    )}
+                  </div>
+                ) : null}
 
-              {showEquitiesFilters &&
-              (showAssetClassFilter ||
-                showFleetPreciousMetalFilterChip(
-                  preciousMetalFilter,
-                  preciousMetalCount,
-                )) ? (
-                <div className="space-y-2">
-                  <p className="text-sm font-medium text-muted-foreground">
-                    {fleetCopy.toolbar.sections.assetClass}
-                  </p>
-                  <fieldset className="flex flex-wrap gap-1 border-0 p-0">
-                    <legend className="sr-only">
-                      {fleetCopy.toolbar.filterAssetClassLegend}
-                    </legend>
-                    {(showAssetClassFilter
-                      ? FLEET_ASSET_CLASS_OPTIONS
-                      : []
-                    ).map((opt) => (
-                      <Button
-                        key={opt.value}
-                        type="button"
-                        variant={
-                          assetClassFilter === opt.value ? "secondary" : "ghost"
-                        }
-                        size="sm"
-                        aria-pressed={assetClassFilter === opt.value}
-                        className={cn(
-                          "captain-filter-chip shrink-0 rounded-full",
-                          assetClassFilter === opt.value
-                            ? CAPTAIN_FILTER_CHIP_ACTIVE_CLASS
-                            : CAPTAIN_FILTER_CHIP_IDLE_CLASS,
-                        )}
-                        onClick={() => onAssetClassFilterChange(opt.value)}
-                      >
-                        {fleetCopy.assetClassFilterLabel(opt.value)}
-                      </Button>
-                    ))}
-                    {showFleetPreciousMetalFilterChip(
-                      preciousMetalFilter,
-                      preciousMetalCount,
-                    ) ? (
-                      <Button
-                        type="button"
-                        variant={preciousMetalFilter ? "secondary" : "ghost"}
-                        size="sm"
-                        aria-pressed={preciousMetalFilter}
-                        className={cn(
-                          "captain-filter-chip shrink-0 rounded-full",
-                          preciousMetalFilter
-                            ? CAPTAIN_FILTER_CHIP_ACTIVE_CLASS
-                            : CAPTAIN_FILTER_CHIP_IDLE_CLASS,
-                        )}
-                        onClick={() =>
-                          onPreciousMetalFilterChange(!preciousMetalFilter)
-                        }
-                      >
-                        {fleetCopy.preciousMetal.filter}
-                      </Button>
-                    ) : null}
-                  </fieldset>
-                </div>
-              ) : null}
+                {showEquitiesFilters &&
+                (showAssetClassFilter ||
+                  showFleetPreciousMetalFilterChip(
+                    preciousMetalFilter,
+                    preciousMetalCount,
+                  )) ? (
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium text-muted-foreground">
+                      {fleetCopy.toolbar.sections.assetClass}
+                    </p>
+                    <fieldset className="flex flex-wrap gap-1 border-0 p-0">
+                      <legend className="sr-only">
+                        {fleetCopy.toolbar.filterAssetClassLegend}
+                      </legend>
+                      {(showAssetClassFilter
+                        ? FLEET_ASSET_CLASS_OPTIONS
+                        : []
+                      ).map((opt) => (
+                        <Button
+                          key={opt.value}
+                          type="button"
+                          variant={
+                            assetClassFilter === opt.value
+                              ? "secondary"
+                              : "ghost"
+                          }
+                          size="sm"
+                          aria-pressed={assetClassFilter === opt.value}
+                          className={cn(
+                            "captain-filter-chip shrink-0 rounded-full",
+                            assetClassFilter === opt.value
+                              ? CAPTAIN_FILTER_CHIP_ACTIVE_CLASS
+                              : CAPTAIN_FILTER_CHIP_IDLE_CLASS,
+                          )}
+                          onClick={() => onAssetClassFilterChange(opt.value)}
+                        >
+                          {fleetCopy.assetClassFilterLabel(opt.value)}
+                        </Button>
+                      ))}
+                      {showFleetPreciousMetalFilterChip(
+                        preciousMetalFilter,
+                        preciousMetalCount,
+                      ) ? (
+                        <Button
+                          type="button"
+                          variant={preciousMetalFilter ? "secondary" : "ghost"}
+                          size="sm"
+                          aria-pressed={preciousMetalFilter}
+                          className={cn(
+                            "captain-filter-chip shrink-0 rounded-full",
+                            preciousMetalFilter
+                              ? CAPTAIN_FILTER_CHIP_ACTIVE_CLASS
+                              : CAPTAIN_FILTER_CHIP_IDLE_CLASS,
+                          )}
+                          onClick={() =>
+                            onPreciousMetalFilterChange(!preciousMetalFilter)
+                          }
+                        >
+                          {fleetCopy.preciousMetal.filter}
+                        </Button>
+                      ) : null}
+                    </fieldset>
+                  </div>
+                ) : null}
 
-              {scopeFilterCount > 0 && onClearScopeFilters ? (
-                <button
-                  type="button"
-                  className="inline-flex min-h-11 items-center self-start text-sm font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline md:min-h-0"
-                  onClick={onClearScopeFilters}
-                >
-                  {tFilters("clear")}
-                </button>
-              ) : null}
-            </PopoverContent>
-          </Popover>
+                {scopeFilterCount > 0 && onClearScopeFilters ? (
+                  <button
+                    type="button"
+                    className="inline-flex min-h-11 items-center self-start text-sm font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline md:min-h-0"
+                    onClick={onClearScopeFilters}
+                  >
+                    {tFilters("clear")}
+                  </button>
+                ) : null}
+              </PopoverContent>
+            </Popover>
+          </CaptainFiltersSplitPill>
 
           {showColumnPreset ? (
             <Popover>
@@ -339,35 +355,19 @@ export function FleetPageToolbar({
                   aria-hidden
                 />
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-[19rem] space-y-3 p-3">
-                <fieldset
-                  className="flex gap-0.5 rounded-lg border-0 bg-muted/40 p-0.5"
-                  data-testid="fleet-column-presets"
-                >
-                  <legend className="sr-only">
-                    {fleetCopy.toolbar.columnPresetAria}
-                  </legend>
-                  {FLEET_COLUMN_PRESET_KEYS.map((preset) => {
-                    const selected = columnPreset === preset;
-                    return (
-                      <button
-                        key={preset}
-                        type="button"
-                        aria-pressed={selected}
-                        data-testid={`fleet-column-preset-${preset}`}
-                        className={cn(
-                          "captain-focus-ring min-h-9 flex-1 whitespace-nowrap rounded-md px-2 text-xs font-medium transition-colors",
-                          selected
-                            ? "bg-background text-foreground shadow-sm dark:bg-[var(--surface-2)]"
-                            : "text-muted-foreground hover:text-foreground",
-                        )}
-                        onClick={() => setColumnPreset(preset)}
-                      >
-                        {fleetCopy.presetLabel(preset)}
-                      </button>
-                    );
-                  })}
-                </fieldset>
+              <PopoverContent align="end" className="w-[24rem] space-y-3 p-3">
+                <SegmentedControl
+                  size="compact"
+                  className="captain-segmented--calm w-full [&_.captain-segmented-item]:flex-auto [&_.captain-segmented-item]:whitespace-nowrap"
+                  aria-label={fleetCopy.toolbar.columnPresetAria}
+                  options={FLEET_COLUMN_PRESET_KEYS.map((preset) => ({
+                    value: preset,
+                    label: fleetCopy.presetLabel(preset),
+                    data: { testid: `fleet-column-preset-${preset}` },
+                  }))}
+                  value={columnPreset}
+                  onChange={setColumnPreset}
+                />
                 <label className="flex min-h-9 cursor-pointer items-center justify-between gap-3 px-0.5 text-sm">
                   <span>{fleetCopy.toolbar.pnlVisualBars}</span>
                   <input
@@ -391,6 +391,7 @@ export function FleetPageToolbar({
             type="button"
             data-testid="fleet-row-more"
             aria-label={fleetCopy.toolbar.tableOptionsAria}
+            ref={pdfTriggerRef}
             disabled={exportingPdf}
             render={<CaptainGhostOverflowButton busy={exportingPdf} />}
           />
@@ -460,30 +461,14 @@ export function FleetPageToolbar({
                     </button>
                   ) : null}
                   {onExportPdf ? (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      data-testid="fleet-export-pdf"
+                    <PdfPopoverRow
+                      onExport={onExportPdf}
+                      busy={exportingPdf}
+                      label={fleetCopy.export.pdfReport}
+                      busyLabel={fleetCopy.export.pdfPreparing}
+                      testId="fleet-export-pdf"
                       className={MENU_ACTION_CLASS}
-                      onClick={onExportPdf}
-                    >
-                      {busy ? (
-                        <Loader2
-                          className="size-4 shrink-0 animate-spin"
-                          aria-hidden
-                        />
-                      ) : (
-                        <CaptainExportIcon
-                          className="size-4 shrink-0 opacity-70"
-                          aria-hidden
-                        />
-                      )}
-                      <span>
-                        {busy
-                          ? fleetCopy.export.pdfPreparing
-                          : fleetCopy.export.pdfReport}
-                      </span>
-                    </button>
+                    />
                   ) : null}
                 </div>
               ) : null}

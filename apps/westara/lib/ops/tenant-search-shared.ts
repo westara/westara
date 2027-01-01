@@ -32,6 +32,57 @@ export function buildOpsTenantSupportPath(householdId: string): string {
   return buildOpsTenantDetailPath(householdId, "support");
 }
 
+const PAID_TENANT_PLAN_IDS = new Set([
+  "saas_pro",
+  "saas_family",
+  "sovereign_supporter",
+]);
+
+const PAID_SUBSCRIPTION_STATUSES = new Set(["active", "past_due"]);
+
+/**
+ * Ops Tenants browse "Paid" filter.
+ * Positively matches active paid states on canonical paid plans (`saas_pro`,
+ * `saas_family`, `sovereign_supporter`) — active/past_due subscriptions,
+ * settled BTCPay plans, or sovereign supporter donations — and excludes Free
+ * (`saas_free`), Sovereign Full (`sovereign_full`), unpaid trials, comped
+ * grants, and canceled/unpaid/incomplete/paused rows.
+ */
+export function isOpsTenantPaidBrowseRow(
+  row: Pick<OpsTenantSummary, "planId" | "billingMode" | "subscriptionStatus"> &
+    Partial<Pick<OpsTenantSummary, "paymentMethod">>,
+): boolean {
+  if (!PAID_TENANT_PLAN_IDS.has(row.planId)) return false;
+  if (row.billingMode === "trial" || row.billingMode === "comped") {
+    return false;
+  }
+  if (
+    row.subscriptionStatus === "trial" ||
+    row.subscriptionStatus === "trialing"
+  ) {
+    return false;
+  }
+  if (row.planId === "sovereign_supporter" && row.billingMode === "donation") {
+    return true;
+  }
+  if (
+    row.billingMode === "subscription" &&
+    row.subscriptionStatus != null &&
+    PAID_SUBSCRIPTION_STATUSES.has(row.subscriptionStatus)
+  ) {
+    return true;
+  }
+  if (
+    row.paymentMethod === "btcpay" &&
+    row.billingMode !== "none" &&
+    (row.subscriptionStatus == null ||
+      PAID_SUBSCRIPTION_STATUSES.has(row.subscriptionStatus))
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export type OpsTenantSummary = {
   householdId: string;
   householdName: string;

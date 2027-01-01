@@ -2,6 +2,7 @@
 
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
 import type { CashDepositItem } from "@/lib/captain/budget/budget-cash-deposit-shared";
+import type { CashRecentSpend } from "@/lib/captain/budget/budget-cash-recent-shared";
 import type { CashDoneSplit } from "@/lib/captain/budget/budget-cash-split-s3-shared";
 import type { CashArrivalEntry } from "@/lib/captain/budget/budget-cash-tape-shared";
 import type { CashOverview } from "@/lib/captain/budget/budget-cash-wallet-shared";
@@ -17,6 +18,8 @@ export type CashOverviewClient = CashOverview & {
   deposits?: { open: CashDepositItem[]; noWalletOffer: CashDepositItem[] };
   /** S4-c (flag on): manual non-EUR wallets, dimmed, not counted. */
   fxWallets?: { id: string; name: string; currency: string; balance: number }[];
+  /** Flag on: the last few cash expenses, newest first. */
+  recentSpends?: CashRecentSpend[];
 };
 
 /** What the Portemonnaie page shows first: read on the server, or by the page. */
@@ -156,6 +159,49 @@ export async function spendCashClient(
   await captainFetchJson(withHouseholdPersonQuery(SPEND_PATH, person), {
     method: "POST",
     body: JSON.stringify(input),
+  });
+}
+
+const LEDGER_PATH = "/api/budget/cash/ledger";
+
+/** First opening balance of a Portemonnaie. */
+export async function addCashOpeningClient(
+  input: { walletAccountId: string; amount: number; date: string },
+  person?: string | null,
+): Promise<void> {
+  await captainFetchJson(withHouseholdPersonQuery(LEDGER_PATH, person), {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+/** The deposit of a withdrawal, matched to the category it has now. */
+export async function syncWithdrawalDepositClient(
+  budgetTransactionId: string,
+): Promise<void> {
+  await captainFetchJson(withHouseholdPersonQuery(LEDGER_PATH), {
+    method: "PUT",
+    body: JSON.stringify({ budgetTransactionId }),
+  });
+}
+
+export async function updateCashLedgerEntryClient(
+  input: { entryId: string; amount: number; date: string },
+  person?: string | null,
+): Promise<void> {
+  await captainFetchJson(withHouseholdPersonQuery(LEDGER_PATH, person), {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function deleteCashLedgerEntryClient(
+  entryId: string,
+  person?: string | null,
+): Promise<void> {
+  await captainFetchJson(withHouseholdPersonQuery(LEDGER_PATH, person), {
+    method: "DELETE",
+    body: JSON.stringify({ entryId }),
   });
 }
 

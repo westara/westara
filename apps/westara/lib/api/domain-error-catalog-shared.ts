@@ -128,6 +128,15 @@ export const BUDGET_DOMAIN_ERROR_MAP: Record<string, DomainErrorMapping> = {
     status: 400,
     message: "Move at most 500 bookings at once.",
   },
+  CATEGORIZE_ROWS_NOT_WRITABLE: {
+    status: 409,
+    message:
+      "Some selected bookings can't be changed (another member's or no longer there). Nothing was changed.",
+  },
+  CATEGORIZE_TOO_MANY: {
+    status: 400,
+    message: "Set the category for at most 500 bookings at once.",
+  },
   ACCOUNT_CURRENCY_MISMATCH: {
     status: 409,
     message: "The target account has another currency. Nothing was moved.",
@@ -184,6 +193,27 @@ export const BUDGET_DOMAIN_ERROR_MAP: Record<string, DomainErrorMapping> = {
   CASH_SPEND_OVER_BALANCE: {
     status: 409,
     message: "That is more than the cash on hand.",
+  },
+  CASH_OPENING_EXISTS: {
+    status: 409,
+    message: "This wallet already has an opening balance. Edit that one.",
+  },
+  CASH_OPENING_AFTER_MOVEMENT: {
+    status: 409,
+    message: "The opening balance has to be before the first entry.",
+  },
+  FX_RATE_MISSING: {
+    status: 409,
+    message:
+      "No exchange rate is available for this day yet. Try again shortly.",
+  },
+  CASH_ENTRY_LOCKED: {
+    status: 409,
+    message: "This entry comes from a withdrawal or an import.",
+  },
+  CASH_DATE_IN_FUTURE: {
+    status: 400,
+    message: "Pick today or an earlier day.",
   },
   PORTEMONNAIE_NOT_CASH: {
     status: 409,
@@ -300,6 +330,10 @@ export const ACCOUNTS_DOMAIN_ERROR_MAP: Record<string, DomainErrorMapping> = {
 
 /** Logbook create/update common codes (mirrors logbook-api-errors). */
 export const LOGBOOK_DOMAIN_ERROR_MAP: Record<string, DomainErrorMapping> = {
+  PORTEMONNAIE_USE_CASH_PAGE: {
+    status: 409,
+    message: "Cash wallet entries are edited on the wallet page.",
+  },
   INVALID_SYMBOL: { status: 400, message: "Enter a valid symbol." },
   INVALID_QUANTITY: {
     status: 400,
@@ -412,11 +446,22 @@ export const PROFILE_DOMAIN_ERROR_MAP: Record<string, DomainErrorMapping> = {
   },
 };
 
+/** A new way in takes a sign-in from the last 15 minutes. */
+export const RECENT_SIGN_IN_REQUIRED: DomainErrorMapping = {
+  status: 403,
+  message: "Could not do this without a recent sign-in.",
+};
+
 /** Password change/set (`/api/settings/password`). */
 export const PASSWORD_DOMAIN_ERROR_MAP: Record<string, DomainErrorMapping> = {
   WEAK_PASSWORD: {
     status: 400,
     message: "Password must be at least 10 characters and hard to guess.",
+  },
+  BREACHED_PASSWORD: {
+    status: 400,
+    message:
+      "This password has appeared in a known data breach. Choose a different password.",
   },
   PASSWORD_UNCHANGED: {
     status: 400,
@@ -438,6 +483,7 @@ export const PASSWORD_DOMAIN_ERROR_MAP: Record<string, DomainErrorMapping> = {
     status: 400,
     message: "Enter your current password.",
   },
+  RECENT_SIGN_IN_REQUIRED,
   USER_NOT_FOUND: { status: 404, message: "Account not found." },
 };
 
@@ -460,6 +506,27 @@ export const TWO_FACTOR_DOMAIN_ERROR_MAP: Record<string, DomainErrorMapping> = {
   },
 };
 
+/** Passkeys (`/api/settings/passkeys`). Includes the two-factor step-up. */
+export const PASSKEY_DOMAIN_ERROR_MAP: Record<string, DomainErrorMapping> = {
+  ...TWO_FACTOR_DOMAIN_ERROR_MAP,
+  RECENT_SIGN_IN_REQUIRED,
+  PASSKEY_UNAVAILABLE: {
+    status: 404,
+    message: "Passkeys are not available here.",
+  },
+  PASSKEY_INVALID: {
+    status: 400,
+    message: "The passkey could not be added.",
+  },
+  PASSKEY_NOT_CONFIRMED: {
+    status: 400,
+    message: "The passkey could not be confirmed.",
+  },
+  PASSKEY_LIMIT: { status: 409, message: "Too many passkeys." },
+  PASSKEY_NOT_FOUND: { status: 404, message: "Passkey not found." },
+  RATE_LIMITED: { status: 429, message: "Too many attempts." },
+};
+
 /** Email change (`/api/settings/email`). */
 export const EMAIL_DOMAIN_ERROR_MAP: Record<string, DomainErrorMapping> = {
   INVALID_EMAIL: { status: 400, message: "Enter a valid email address." },
@@ -478,6 +545,19 @@ export const EMAIL_DOMAIN_ERROR_MAP: Record<string, DomainErrorMapping> = {
   NO_PASSWORD_SET: {
     status: 400,
     message: "Set a password before changing your email.",
+  },
+  RECENT_SIGN_IN_REQUIRED,
+  EMAIL_SEND_FAILED: {
+    status: 502,
+    message: "The confirmation email could not be sent.",
+  },
+  EMAIL_CHANGE_NOT_FOUND: {
+    status: 404,
+    message: "Could not find an open email change.",
+  },
+  RATE_LIMITED: {
+    status: 429,
+    message: "Too many requests. Try again shortly.",
   },
   USER_NOT_FOUND: { status: 404, message: "Account not found." },
   UPDATE_FAILED: { status: 500, message: "Could not update email." },

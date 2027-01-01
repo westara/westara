@@ -6,6 +6,7 @@ import {
   REPORTS_NAV_TABS,
   reportsNavIcon,
   reportsNavTabIsActive,
+  reportsTabShownInFocus,
 } from "./reports-nav-shared";
 
 describe("reportsNavTabIsActive", () => {
@@ -34,9 +35,23 @@ describe("reportsNavTabIsActive", () => {
     ).toBe(false);
   });
 
-  it("exposes five report tabs with stable ids and routes", () => {
-    expect(REPORTS_NAV_TABS).toHaveLength(5);
+  it("marks the overview only on /reports itself", () => {
+    expect(reportsNavTabIsActive("/reports", "/reports")).toBe(true);
+    expect(reportsNavTabIsActive("/reports/aum", "/reports")).toBe(false);
+  });
+
+  it("keeps the investment tabs out of household focus", () => {
+    const shown = (focus: "household" | "portfolio" | "unified") =>
+      REPORTS_NAV_TABS.filter((tab) => reportsTabShownInFocus(tab.id, focus));
+    expect(shown("household").map((tab) => tab.id)).toEqual(["all", "aum"]);
+    expect(shown("portfolio")).toHaveLength(6);
+    expect(shown("unified")).toHaveLength(6);
+  });
+
+  it("exposes six tabs, the overview first", () => {
+    expect(REPORTS_NAV_TABS).toHaveLength(6);
     expect(REPORTS_NAV_TABS.map((tab) => tab.id)).toEqual([
+      "all",
       "realized",
       "closed",
       "dividends",
@@ -44,6 +59,7 @@ describe("reportsNavTabIsActive", () => {
       "benchmarks",
     ]);
     expect(REPORTS_NAV_TABS.map((tab) => tab.href)).toEqual([
+      "/reports",
       "/reports/realized",
       "/reports/closed",
       "/reports/dividends",

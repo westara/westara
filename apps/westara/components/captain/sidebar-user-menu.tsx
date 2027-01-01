@@ -1,7 +1,14 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, LogOut, MonitorSmartphone } from "lucide-react";
+import {
+  ArrowUpCircle,
+  ChevronsUpDown,
+  LogOut,
+  MonitorSmartphone,
+  Settings,
+  UserPlus,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -34,6 +41,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useAppLegalPageHrefs } from "@/hooks/use-app-legal-hrefs";
+import { useCalmHouseholdMenu } from "@/hooks/use-calm-household-menu";
 import { useCaptainStandaloneDisplay } from "@/hooks/use-captain-app-viewport";
 import {
   clearAllCaptainAvatarQueries,
@@ -120,6 +128,46 @@ export function CaptainSidebarUserMenu({
   const householdCopy = useHouseholdCopy();
   const { captainProfileMenuNavItems } = useCaptainNav();
   const accountMenu = partitionCaptainProfileMenu(captainProfileMenuNavItems);
+  const calm = useCalmHouseholdMenu(householdChrome);
+  const tCalm = useTranslations("calmOnboarding.menu");
+  const billingItem = accountMenu.primary.find((item) => item.id === "billing");
+  // Calm menu: the rows people look for first stand right under the household.
+  const leadingItems = calm
+    ? [
+        ...(calm.showUpgrade && billingItem
+          ? [
+              {
+                id: "billing",
+                href: billingItem.href,
+                label: tCalm("upgrade"),
+                icon: ArrowUpCircle,
+                testId: "calm-menu-upgrade",
+              },
+            ]
+          : []),
+        {
+          id: "profile",
+          href: "/settings/profile",
+          label: tUserMenu("settings"),
+          icon: Settings,
+          testId: "calm-menu-settings",
+        },
+        ...(calm.showInvite
+          ? [
+              {
+                id: "invite",
+                href: "/settings/household",
+                label: tCalm("invite"),
+                icon: UserPlus,
+                testId: "calm-menu-invite",
+              },
+            ]
+          : []),
+      ]
+    : [];
+  const remainingItems = accountMenu.primary.filter(
+    (item) => !leadingItems.some((lead) => lead.id === item.id),
+  );
   const queryClient = useQueryClient();
   const { data: avatarImage } = useCaptainAvatarImage(userId);
   const displayName = resolveCaptainDisplayName({
@@ -134,7 +182,7 @@ export function CaptainSidebarUserMenu({
     : null;
 
   const accountMenuAria = formatMessage(tUserMenu.raw("accountMenuAria"), {
-    name: displayName,
+    name: calm ? calm.householdName : displayName,
   });
 
   useEffect(() => {
@@ -190,31 +238,46 @@ export function CaptainSidebarUserMenu({
       email={userEmail}
       displayName={userDisplayName}
       image={avatarImage}
-      size={isCollapsed || useSheet ? "md" : "lg"}
+      size={isCollapsed || useSheet || calm ? "md" : "lg"}
     />
   );
 
   const renderIdentityHeader = () => (
     <div className="flex items-center gap-3">
       {renderAvatar()}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 space-y-0.5">
         <p
           className="truncate text-sm font-semibold leading-tight text-foreground"
           data-testid="captain-account-identity-name"
         >
-          {displayName}
+          {calm?.isSharedHousehold ? calm.householdName : displayName}
         </p>
         <div className="flex min-w-0 items-center gap-1.5">
-          <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+          <p
+            className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
+            data-testid={
+              calm ? "calm-menu-email" : "captain-account-identity-detail"
+            }
+          >
             {userEmail}
           </p>
         </div>
+        {calm && (useSheet || isCollapsed) ? (
+          <p
+            className="captain-type-meta mt-0.5 truncate text-muted-foreground"
+            data-testid="captain-account-identity-detail"
+          >
+            {calm.summary}
+          </p>
+        ) : null}
         {roleWhisper ? (
           <p
             className="captain-type-meta mt-1 truncate text-muted-foreground"
             data-testid="household-role-whisper"
           >
-            {roleWhisper}
+            {calm && householdChrome
+              ? householdCopy.roleLabel(householdChrome.actorRole)
+              : roleWhisper}
           </p>
         ) : null}
       </div>
@@ -272,6 +335,23 @@ export function CaptainSidebarUserMenu({
 
             {/* Bottom safe-area: sheet content [data-side=bottom] in globals. */}
             <div className="min-h-0 flex-1 space-y-0 overflow-y-auto overscroll-contain px-2 py-3">
+              {leadingItems.length > 0 ? (
+                <ul className="mb-4 space-y-0.5 border-b border-border/50 px-1 pb-3">
+                  {leadingItems.map((item) => (
+                    <li key={item.id}>
+                      <Link
+                        href={item.href}
+                        className={SHEET_ITEM}
+                        data-testid={item.testId}
+                        onClick={closeSheet}
+                      >
+                        <item.icon className="size-[1.125rem] shrink-0 text-muted-foreground" />
+                        <span>{item.label}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               <section className="space-y-1.5 px-1 pb-4">
                 <p className={SHEET_SECTION_LABEL}>{tUserMenu("appearance")}</p>
                 <div className="px-1">
@@ -289,7 +369,7 @@ export function CaptainSidebarUserMenu({
               <section className="space-y-1.5 border-t border-border/50 px-1 pb-4 pt-4">
                 <p className={SHEET_SECTION_LABEL}>{tUserMenu("settings")}</p>
                 <ul className="space-y-0.5">
-                  {accountMenu.primary.map((item) => {
+                  {remainingItems.map((item) => {
                     const Icon = item.icon;
                     return (
                       <li key={item.id}>
@@ -406,7 +486,24 @@ export function CaptainSidebarUserMenu({
         "border border-(--account-menu-edge) bg-(--account-menu-bg) shadow-(--account-menu-shadow) ring-0 backdrop-blur-none",
       )}
     >
-      {isCollapsed || roleWhisper ? (
+      {calm ? (
+        <>
+          <div className="px-2.5 pt-2 pb-2.5">{renderIdentityHeader()}</div>
+          <DropdownMenuSeparator className="bg-border/50" />
+          {leadingItems.map((item) => (
+            <DropdownMenuItem
+              key={item.id}
+              className={MENU_ITEM}
+              render={<Link href={item.href} />}
+              data-testid={item.testId}
+            >
+              <item.icon className="size-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuSeparator className="bg-border/50" />
+        </>
+      ) : isCollapsed || roleWhisper ? (
         <>
           <div className="px-2.5 py-1.5">
             {isCollapsed ? (
@@ -449,7 +546,7 @@ export function CaptainSidebarUserMenu({
         </>
       ) : null}
 
-      <div className="space-y-1.5 px-2.5 py-1.5">
+      <div className="space-y-2 px-2.5 py-2">
         <div className="flex min-h-8 items-center justify-between gap-3">
           <p className="captain-type-meta min-w-0 hyphens-auto break-words text-muted-foreground">
             {tUserMenu("appearance")}
@@ -470,7 +567,7 @@ export function CaptainSidebarUserMenu({
 
       <DropdownMenuSeparator className="bg-border/50" />
 
-      {accountMenu.primary.map((item) => {
+      {remainingItems.map((item) => {
         const Icon = item.icon;
         return (
           <DropdownMenuItem
@@ -535,14 +632,19 @@ export function CaptainSidebarUserMenu({
 
       <DropdownMenuSeparator className="bg-border/50" />
 
-      <AccountHelpMenu
-        variant="dropdown"
-        onFeedback={openFeedbackFromAccount}
-        onAbout={openAbout}
-        onWhatsNew={openChangelog}
-      />
+      {/* The calm sidebar has its own help menu beside this one. */}
+      {calm ? null : (
+        <>
+          <AccountHelpMenu
+            variant="dropdown"
+            onFeedback={openFeedbackFromAccount}
+            onAbout={openAbout}
+            onWhatsNew={openChangelog}
+          />
 
-      <DropdownMenuSeparator className="bg-border/50" />
+          <DropdownMenuSeparator className="bg-border/50" />
+        </>
+      )}
 
       {showsLegal ? (
         <DropdownMenuGroup
@@ -561,6 +663,11 @@ export function CaptainSidebarUserMenu({
                 id: "imprint",
                 href: legalHrefs.imprintHref,
                 label: tLegal("imprint"),
+              },
+              {
+                id: "terms",
+                href: legalHrefs.termsHref,
+                label: tUserMenu("about.terms"),
               },
             ] as const
           ).map((link, index) => (
@@ -630,7 +737,7 @@ export function CaptainSidebarUserMenu({
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger
           className={cn(
-            "captain-sidebar-user-trigger group flex w-full min-w-0 items-center gap-2.5 px-[calc(var(--sidebar-pad-inline)+0.75rem)] py-1.5 text-left",
+            "captain-sidebar-user-trigger group flex w-full min-w-0 items-center gap-2.5 px-[calc(var(--sidebar-pad-inline)+0.375rem)] py-1.5 text-left",
             triggerFocus,
           )}
           aria-label={accountMenuAria}
@@ -642,14 +749,14 @@ export function CaptainSidebarUserMenu({
               className="truncate text-sm font-semibold leading-tight text-foreground"
               data-testid="captain-account-identity-name"
             >
-              {displayName}
+              {calm?.isSharedHousehold ? calm.householdName : displayName}
             </p>
             <p className="truncate text-xs text-muted-foreground">
-              {userEmail}
+              {calm ? calm.summary : userEmail}
             </p>
           </div>
-          <ChevronRight
-            className="size-4 shrink-0 text-muted-foreground"
+          <ChevronsUpDown
+            className="size-3.5 shrink-0 text-muted-foreground/70 transition-colors group-hover:text-foreground"
             aria-hidden
           />
         </DropdownMenuTrigger>

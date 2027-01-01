@@ -55,28 +55,24 @@ Users can also add their own market-data keys under Settings → Integrations.
 
 Tracks balances of Bitcoin BTC addresses and extended public keys. Westara never holds private keys.
 
-| Variable                          | What it does                                                                                                                                                                                                                         |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `BTC_ESPLORA_URL`                 | Esplora API used for lookups, e.g. your own node's `https://…/api` or LAN `http://192.168.x.x:3006/api` / `http://mempool.local/api`. Plain `http://` and private LAN hosts are allowed in sovereign mode. Defaults to mempool.space |
-| `XBT_ESPLORA_URL`                 | Esplora API for Bitcoin XBT (the BLAKE2b chain). Defaults to `https://xbt.westara.io/api`, which Westara runs, so it sees the addresses you look up                                                                                  |
-| `ESPLORA_FALLBACK_HOSTS`          | Comma-separated `https://` Esplora hosts to try when the main one fails                                                                                                                                                              |
-| `BTC_WATCH_SYNC_ENABLED`          | `false` stops the background balance sync                                                                                                                                                                                            |
-| `BTC_WATCH_ALLOW_CUSTOM_INDEXER`  | Lets users point their own wallet entries at a different Esplora server                                                                                                                                                              |
-| `BTC_WATCH_MAX_ACCOUNTS_PER_USER` | Maximum watch-only wallets per user (default 5)                                                                                                                                                                                      |
-| `BTC_WATCH_SYNC_BUDGET_MS`        | Time limit for one sync run, in milliseconds                                                                                                                                                                                         |
+| Variable                          | What it does                                                                                                                                                                                                                                |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BTC_ESPLORA_URL`                 | Esplora API used for lookups, e.g. your own node's `https://…/api` or LAN `http://192.168.x.x:3006/api` / `http://mempool.local/api`. Plain `http://` and private LAN hosts are allowed on a self-hosted install. Defaults to mempool.space |
+| `XBT_ESPLORA_URL`                 | Esplora API for Bitcoin XBT (the BLAKE2b chain). Defaults to `https://xbt.westara.io/api`, which Westara runs, so it sees the addresses you look up                                                                                         |
+| `ESPLORA_FALLBACK_HOSTS`          | Comma-separated `https://` Esplora hosts to try when the main one fails                                                                                                                                                                     |
+| `BTC_ESPLORA_FAILOVER_URLS`       | Comma-separated `https://` Esplora hosts that replace the Bitcoin BTC fallback list (takes precedence over `ESPLORA_FALLBACK_HOSTS`)                                                                                                        |
+| `XBT_ESPLORA_FALLBACK_HOSTS`      | Comma-separated `https://` Esplora hosts that replace the Bitcoin XBT fallback list (`mempool.guide`, `mempool.kilombino.com`)                                                                                                              |
+| `BTC_ESPLORA_NO_PUBLIC_FALLBACK`  | `true` or `1`: use only `BTC_ESPLORA_URL` / `XBT_ESPLORA_URL`, never a fallback explorer. A down primary fails the sync instead                                                                                                             |
+| `BTC_WATCH_SYNC_ENABLED`          | `false` stops the background balance sync                                                                                                                                                                                                   |
+| `BTC_WATCH_ALLOW_CUSTOM_INDEXER`  | Lets users point their own wallet entries at a different Esplora server. On a self-hosted install that URL may be plain `http://` on a private LAN host; it is never combined with a fallback                                               |
+| `BTC_WATCH_MAX_ACCOUNTS_PER_USER` | Maximum watch-only wallets per user (default 5)                                                                                                                                                                                             |
+| `BTC_WATCH_SYNC_BUDGET_MS`        | Time limit for one sync run, in milliseconds                                                                                                                                                                                                |
 
-For privacy, run your own Esplora (for example on the same Start9 box) and set `BTC_ESPLORA_URL` to it. Otherwise the public explorer sees which addresses you look up.
+For privacy, run your own Esplora (for example on the same Start9 box), set `BTC_ESPLORA_URL` to it, and set `BTC_ESPLORA_NO_PUBLIC_FALLBACK=true`. Otherwise a public explorer sees which addresses you look up. The full fallback list is in [self-hosting.md](self-hosting.md#bitcoin-explorer).
 
-## AI assistant (optional)
+## AI assistant
 
-The assistant uses xAI Grok. It only gets what a task needs, which can include booking texts and payee names. IBANs it detects are removed first; that doesn't catch every case, and anything you type yourself is sent as written.
-
-| Variable                | What it does                                                                                                                  |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `AI_ENABLED_BY_DEFAULT` | Defaults to `false` in sovereign installs (`true` opts accounts in by default; users can still enable/disable AI in Settings) |
-| `XAI_API_KEY`           | API key for everyone on this install                                                                                          |
-| `ENABLE_PLATFORM_GROK`  | `false` turns off the install-wide key. Users can still add their own key under Settings → Integrations                       |
-| `XAI_MODEL`             | Default chat model                                                                                                            |
+Self-hosted installs have no built-in AI and no personal AI key setting, so Westara sends nothing to its built-in AI. To ask questions about your finances with AI, connect your own AI client through the Westara MCP connector under **Settings → Connected apps** (if the operator turns on the MCP connector; read-only, own and joint accounts only; you choose which read access to allow).
 
 ## Broker connections (optional)
 
@@ -103,12 +99,22 @@ A read-only connector that lets AI clients you approve (for example Cursor) look
 | `MCP_CONNECTOR_ENABLED` | `true` turns it on. Off by default                                                               |
 | `MCP_CONNECTOR_URL`     | Public origin of the connector, if it's served from a different host. Defaults to `NEXTAUTH_URL` |
 
+## Company logos (Logo.dev) (optional)
+
+Off by default. Without keys, bookings and holdings show the category icon. Turning it on needs your own Logo.dev account and keys. When it is on, company names and tickers are sent to Logo.dev (USA). Bitcoin is drawn locally.
+
+| Variable                   | What it does                                          |
+| -------------------------- | ----------------------------------------------------- |
+| `LOGO_DEV_SECRET_KEY`      | Your Logo.dev secret key                              |
+| `LOGO_DEV_PUBLISHABLE_KEY` | Your Logo.dev publishable key                         |
+| `LOGO_DEV_TRANSACTION_KEY` | Your Logo.dev key for booking logos. Needed for those |
+
 ## Features
 
 | Variable                      | What it does                                                                                                                                        |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ACTUALS_SPLIT_ENABLED`       | `false` hides splitting a booking and matching receipts. Existing splits keep counting. On by default                                               |
-| `DATA_EXPORT_RESTORE_ENABLED` | On by default in sovereign mode so you can restore your own Settings data-export ZIP into an empty household. Set `false` to hide restore           |
+| `DATA_EXPORT_RESTORE_ENABLED` | On by default on a self-hosted install so you can restore your own Settings data-export ZIP into an empty household. Set `false` to hide restore    |
 | `INTERNAL_CRON_ENABLED`       | `true` turns on the Docker image's job scheduler; source installs use host cron ([self-hosting.md](self-hosting.md#7-schedule-the-background-jobs)) |
 | `INTERNAL_CRON_BASE_URL`      | Where that scheduler finds the app when it runs in another container, for example `http://app:3003`. Default: `127.0.0.1`                           |
 

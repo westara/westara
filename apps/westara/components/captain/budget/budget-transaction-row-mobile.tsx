@@ -4,6 +4,11 @@ import { useCallback, useRef } from "react";
 import { BookingMerchantMark } from "@/components/captain/budget/booking-merchant-mark";
 import { BudgetImportSourceCell } from "@/components/captain/budget/budget-import-source-cell";
 import { BudgetInboxCategoryCellView } from "@/components/captain/budget/budget-inbox-category-cell";
+import {
+  BudgetRowCategoryPicker,
+  budgetRowTakesCategory,
+} from "@/components/captain/budget/budget-row-category-picker";
+import { BudgetRowSettledCategory } from "@/components/captain/budget/budget-row-settled-category";
 import { BudgetContractSuggestedBadge } from "@/components/captain/contracts/budget-contract-suggested-badge";
 import { FormattedAmount } from "@/components/ui/formatted-amount";
 import {
@@ -12,8 +17,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
+import type { BudgetRowCategory } from "@/hooks/use-budget-row-category";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { usePointerAxisGesture } from "@/hooks/use-pointer-axis-gesture";
+import { bookingPurposeSummary } from "@/lib/captain/budget/booking-bank-details-shared";
+import { isUncategorizedBudgetCategory } from "@/lib/captain/budget/budget-categories-shared";
 import type { BudgetImportSourceDisplay } from "@/lib/captain/budget/budget-import-source-display-shared";
 import {
   budgetInboxPayeeDisplay,
@@ -48,6 +56,10 @@ type BudgetTransactionRowMobileProps = {
   swipeLeft?: BudgetInboxSwipeLeftAction | null;
   /** The list shows the day as a heading, so the row leaves it out. */
   hideDay?: boolean;
+  /** Offers the category under a booking that has none yet. */
+  rowCategory?: BudgetRowCategory | null;
+  /** Just got its category and waits for the list to reopen. */
+  settled?: boolean;
 };
 
 /**
@@ -63,9 +75,11 @@ export function BudgetTransactionRowMobile({
   onCategorize,
   swipeLeft = null,
   hideDay = false,
+  rowCategory = null,
+  settled = false,
 }: BudgetTransactionRowMobileProps) {
   const budgetCopy = useBudgetCopy();
-  const { flowActual } = useFormatBaseMoney();
+  const { flowActual, formatLocale } = useFormatBaseMoney();
   const { categoryLabel } = budgetCopy;
   const inbox = budgetCopy.inbox;
   const categoryCell = budgetInboxCategoryCellFromRow(row);
@@ -73,13 +87,18 @@ export function BudgetTransactionRowMobile({
     categoryCell.kind === "whisper"
       ? inbox.partsWhisper(categoryCell.partCount)
       : categoryLabel(categoryCell.category);
+  const asksCategory =
+    rowCategory != null &&
+    budgetRowTakesCategory(row) &&
+    (settled || isUncategorizedBudgetCategory(row.category));
   const categorizeNoOp = budgetSplitCategorizeIsNoOp(row);
   const payee = budgetInboxPayeeDisplay(row.payee, {
     imported: Boolean(row.importHash?.trim()),
     bankPayee: row.bankPayee,
   });
+  const purpose = bookingPurposeSummary(payee.memo);
   const payeeTitle = payee.title || row.payee?.trim() || "";
-  const dayMeta = formatBudgetInboxDayMeta(row.date);
+  const dayMeta = formatBudgetInboxDayMeta(row.date, formatLocale);
   const isIncome = row.flow === "income";
   const showImportSource = importSource != null && !importSource.empty;
   const headline = payeeTitle || displayCategory;
@@ -179,6 +198,7 @@ export function BudgetTransactionRowMobile({
                   "captain-touch captain-focus-ring",
                   "hover:bg-muted/15 active:bg-muted/25",
                   "motion-reduce:transition-none",
+                  settled && "opacity-55",
                 )}
                 onClick={() => onEdit(row)}
                 aria-label={inbox.editRowAria(editAriaName)}
@@ -192,6 +212,7 @@ export function BudgetTransactionRowMobile({
                     payee={row.payee}
                     bankPayee={row.bankPayee}
                     category={row.category}
+                    flow={row.flow}
                     partCount={categoryCell.partCount}
                     partsLabel={
                       categoryCell.partCount != null
@@ -207,7 +228,7 @@ export function BudgetTransactionRowMobile({
                 {suggested ? <BudgetContractSuggestedBadge /> : null}
               </div>
 
-              {payeeTitle && displayCategory ? (
+              {payeeTitle && displayCategory && !asksCategory ? (
                 <p
                   className={cn(
                     "mt-0.5 flex min-w-0 flex-wrap items-center gap-2 text-base font-semibold leading-snug text-foreground",
@@ -226,15 +247,15 @@ export function BudgetTransactionRowMobile({
                 </p>
               ) : null}
 
-              {payee.memo ? (
+              {purpose ? (
                 <p
                   className={cn(
-                    "captain-type-meta mt-0.5 min-w-0 truncate text-muted-foreground",
+                    "captain-type-meta mt-0.5 line-clamp-2 min-w-0 break-words text-muted-foreground",
                     BUDGET_INBOX_MOBILE_SECONDARY_INDENT_CLASS,
                   )}
                   translate="no"
                 >
-                  {payee.memo}
+                  {purpose}
                 </p>
               ) : null}
 
@@ -279,6 +300,17 @@ export function BudgetTransactionRowMobile({
           </TooltipContent>
         </Tooltip>
       </div>
+      {asksCategory ? (
+        <div className="relative z-10 bg-background pb-3.5 pl-3.5 pr-2">
+          <div className={BUDGET_INBOX_MOBILE_SECONDARY_INDENT_CLASS}>
+            {settled ? (
+              <BudgetRowSettledCategory row={row} rowCategory={rowCategory} />
+            ) : (
+              <BudgetRowCategoryPicker row={row} rowCategory={rowCategory} />
+            )}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

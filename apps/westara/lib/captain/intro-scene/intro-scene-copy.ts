@@ -61,6 +61,8 @@ export type IntroSceneCopy = {
   deckNext: string;
   deckDot: string;
   deckLabel: string;
+  /** Under a picture whose figures could pass for the captain's own. */
+  example: string;
   titles: Record<IntroSceneId, string>;
   bodies: Record<IntroSceneId, string>;
   decks: IntroSceneDecks;
@@ -111,6 +113,7 @@ const de: IntroSceneBase = {
   deckNext: "Nächstes Bild",
   deckDot: "Bild {n} von {total}",
   deckLabel: "Beispielbilder",
+  example: "Beispiel",
   titles: {
     s1: "Deine Umsätze nach Kategorien",
     s2: "Was noch übrig ist",
@@ -176,6 +179,7 @@ const en: IntroSceneBase = {
   deckNext: "Next picture",
   deckDot: "Picture {n} of {total}",
   deckLabel: "Example pictures",
+  example: "Example",
   titles: {
     s1: "Your bookings by category",
     s2: "What's still left",
@@ -241,6 +245,7 @@ const es: IntroSceneBase = {
   deckNext: "Imagen siguiente",
   deckDot: "Imagen {n} de {total}",
   deckLabel: "Imágenes de ejemplo",
+  example: "Ejemplo",
   titles: {
     s1: "Sus apuntes por categorías",
     s2: "Lo que queda",
@@ -306,6 +311,7 @@ const fr: IntroSceneBase = {
   deckNext: "Image suivante",
   deckDot: "Image {n} sur {total}",
   deckLabel: "Images d'exemple",
+  example: "Exemple",
   titles: {
     s1: "Vos écritures par catégorie",
     s2: "Ce qu'il reste",
@@ -371,6 +377,7 @@ const it: IntroSceneBase = {
   deckNext: "Immagine successiva",
   deckDot: "Immagine {n} di {total}",
   deckLabel: "Immagini di esempio",
+  example: "Esempio",
   titles: {
     s1: "I suoi movimenti per categoria",
     s2: "Quanto resta",
@@ -436,6 +443,7 @@ const pt: IntroSceneBase = {
   deckNext: "Imagem seguinte",
   deckDot: "Imagem {n} de {total}",
   deckLabel: "Imagens de exemplo",
+  example: "Exemplo",
   titles: {
     s1: "Os seus lançamentos por categoria",
     s2: "O que ainda resta",
@@ -501,6 +509,7 @@ const nl: IntroSceneBase = {
   deckNext: "Volgende afbeelding",
   deckDot: "Afbeelding {n} van {total}",
   deckLabel: "Voorbeeldafbeeldingen",
+  example: "Voorbeeld",
   titles: {
     s1: "Uw boekingen per categorie",
     s2: "Wat er over is",
@@ -566,6 +575,7 @@ const da: IntroSceneBase = {
   deckNext: "Næste billede",
   deckDot: "Billede {n} af {total}",
   deckLabel: "Eksempelbilleder",
+  example: "Eksempel",
   titles: {
     s1: "Dine posteringer efter kategori",
     s2: "Hvad der er tilbage",
@@ -631,6 +641,7 @@ const pl: IntroSceneBase = {
   deckNext: "Następny obraz",
   deckDot: "Obraz {n} z {total}",
   deckLabel: "Przykładowe obrazy",
+  example: "Przykład",
   titles: {
     s1: "Twoje księgowania według kategorii",
     s2: "Ile zostało",
@@ -696,6 +707,7 @@ const el: IntroSceneBase = {
   deckNext: "Επόμενη εικόνα",
   deckDot: "Εικόνα {n} από {total}",
   deckLabel: "Εικόνες παραδείγματος",
+  example: "Παράδειγμα",
   titles: {
     s1: "Οι κινήσεις σας ανά κατηγορία",
     s2: "Τι μένει",
@@ -761,6 +773,7 @@ const ru: IntroSceneBase = {
   deckNext: "Следующая картинка",
   deckDot: "Картинка {n} из {total}",
   deckLabel: "Примеры",
+  example: "Пример",
   titles: {
     s1: "Операции по категориям",
     s2: "Сколько осталось",

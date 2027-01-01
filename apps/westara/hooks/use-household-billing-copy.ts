@@ -173,6 +173,7 @@ export function useHouseholdBillingCopy() {
       planBadge: (plan: string) => formatMessage(t.raw("planBadge"), { plan }),
       complimentary: t("complimentary"),
       trialBadge: t("trialBadge"),
+      trialDaysLeft: (days: number) => t("trialDaysLeft", { days }),
       keepPro: t("keepPro"),
       promoBannerTitle: t("promoBannerTitle"),
       promoBannerBody: (code: string) =>
@@ -272,8 +273,6 @@ export function useHouseholdBillingCopy() {
         formatMessage(t.raw("reviewBodyInAppEndsTrial"), { plan }),
       reviewBodyInAppDowngrade: (plan: string) =>
         formatMessage(t.raw("reviewBodyInAppDowngrade"), { plan }),
-      reviewPlanMeta: (plan: string, price: string) =>
-        formatMessage(t.raw("reviewPlanMeta"), { plan, price }),
       reviewStarts: (date: string) =>
         formatMessage(t.raw("reviewStarts"), { date }),
       reviewStartsThenBilled: (date: string, billedFrom: string) =>
@@ -285,9 +284,7 @@ export function useHouseholdBillingCopy() {
       continueToPayment: t("continueToPayment"),
       continueInApp: t("continueInApp"),
       payWithCard: t("payWithCard"),
-      payWithCardHint: t("payWithCardHint"),
       payWithBitcoin: t("payWithBitcoin"),
-      payWithBitcoinHint: t("payWithBitcoinHint"),
       bitcoinHelpLearn: t("bitcoinHelpLearn"),
       bitcoinHelpAria: t("bitcoinHelpAria"),
       waitingForBitcoin: t("waitingForBitcoin"),
@@ -298,6 +295,7 @@ export function useHouseholdBillingCopy() {
       payBitcoinLightning: t("payBitcoinLightning"),
       payBitcoinOnchain: t("payBitcoinOnchain"),
       payBitcoinPayInWallet: t("payBitcoinPayInWallet"),
+      payBitcoinNoWallet: t("payBitcoinNoWallet"),
       payBitcoinCopyAddress: t("payBitcoinCopyAddress"),
       payBitcoinCopyInvoice: t("payBitcoinCopyInvoice"),
       payBitcoinCopied: t("payBitcoinCopied"),

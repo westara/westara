@@ -109,8 +109,13 @@ describe("Haushalt Kategorien as „Wo es klemmt“ (mockup G)", () => {
       ".bridge-category-watch__mode fieldset, .bridge-category-watch__mode [role='group'], .bridge-category-watch__mode",
     );
     expect(toggle?.textContent ?? toggle?.innerHTML).toBeTruthy();
-    const html = render();
-    expect(html).toContain('aria-label="Tabelle"');
-    expect(html).toContain('aria-label="Abweichung"');
+    // Icon buttons: the words stay as spoken name and tooltip.
+    const buttons = [
+      ...host(render()).querySelectorAll(".bridge-category-watch__mode button"),
+    ];
+    expect(buttons.map((button) => button.textContent)).toEqual([
+      "Tabelle",
+      "Abweichung",
+    ]);
   });
 });

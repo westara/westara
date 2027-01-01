@@ -218,7 +218,9 @@ export function BudgetRulesZustandPanel({
             key={key}
             {...(fromModel ? { "data-ai-generated": "true" as const } : {})}
             data-testid="budget-rules-review-rule"
-            tile={<BudgetCategoryTile category={row.category} />}
+            tile={
+              <BudgetCategoryTile category={row.category} flow={row.flow} />
+            }
             title={
               <>
                 <span translate="no">{row.payeeContains}</span>

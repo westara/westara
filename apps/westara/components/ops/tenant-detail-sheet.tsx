@@ -44,6 +44,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
+import { isPreferenceWizardEnabled } from "@/lib/onboarding/preference-wizard-shared";
 import type { CustomerTimelineSnapshot } from "@/lib/ops/customer-timeline-shared";
 import { OPS_FEEDBACK_TOPIC_LABELS } from "@/lib/ops/feedback-inbox-shared";
 import { fetchOpsJson } from "@/lib/ops/ops-query-shared";
@@ -621,7 +622,11 @@ export function TenantDetailPanel({
                       </OpsSheetMetaItem>
                       <OpsSheetMetaItem
                         label="Onboarding"
-                        hint="Reopen wizard re-gates multi-step /onboarding (questions). Reopen setup checklist only opens the Overview checklist and skips the wizard. Neither wipes fleet or budget."
+                        hint={
+                          isPreferenceWizardEnabled()
+                            ? "Reopen wizard re-gates multi-step /onboarding (questions). Reopen setup checklist only opens the Overview checklist and skips the wizard. Neither wipes fleet or budget."
+                            : "Reopen setup checklist opens Einrichten on Overview without touching base currency or timezone. The preference wizard is currently parked."
+                        }
                       >
                         <div className="space-y-2">
                           <div className="space-y-1">
@@ -653,17 +658,23 @@ export function TenantDetailPanel({
                             ) : null}
                           </div>
                           <div className="flex flex-wrap gap-2">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="default"
-                              className="gap-1.5"
-                              disabled={resetPreferenceWizardMutation.isPending}
-                              onClick={() => setResetPreferenceWizardOpen(true)}
-                            >
-                              <RotateCcw className="size-3.5" aria-hidden />
-                              Reopen wizard…
-                            </Button>
+                            {isPreferenceWizardEnabled() ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="default"
+                                className="gap-1.5"
+                                disabled={
+                                  resetPreferenceWizardMutation.isPending
+                                }
+                                onClick={() =>
+                                  setResetPreferenceWizardOpen(true)
+                                }
+                              >
+                                <RotateCcw className="size-3.5" aria-hidden />
+                                Reopen wizard…
+                              </Button>
+                            ) : null}
                             <Button
                               type="button"
                               size="sm"

@@ -4,7 +4,6 @@
  * Weeks are ISO weeks of the signup instant in Europe/Berlin (cohort).
  */
 
-import { signupTrialEndsAt } from "@captain/billing-shared";
 import { MARKETING_LOCALES } from "@captain/marketing-shared";
 
 import { isExcludedFromRealMetrics } from "@/lib/ops/fixture-tenant-shared";
@@ -279,18 +278,18 @@ function countsAsDay7(signupAt: Date, loginDays: string[]): boolean {
   });
 }
 
+/**
+ * A household counts as converted if it ever paid on or after signup,
+ * including after the trial window (Day 35+) and even if it later churned.
+ */
 function countsAsConversion(
   signupAt: Date,
-  trialUsedAt: string | null,
   paidStartedAt: string | null,
 ): boolean {
   if (!paidStartedAt) return false;
   const paid = new Date(paidStartedAt);
   if (Number.isNaN(paid.getTime())) return false;
-  const trialStart = trialUsedAt ? new Date(trialUsedAt) : signupAt;
-  if (Number.isNaN(trialStart.getTime())) return false;
-  const trialEnd = signupTrialEndsAt(trialStart, FUNNEL_TRIAL_DAYS);
-  return paid.getTime() <= trialEnd.getTime();
+  return paid.getTime() >= signupAt.getTime();
 }
 
 function localeKey(locale: string): string {
@@ -408,7 +407,7 @@ export function buildFunnelWeeks(
     if (countsAsDay7(signedUp, fact.loginDays)) bucket.day7Returns += 1;
     if (
       !fact.paidStartUnknown &&
-      countsAsConversion(signedUp, fact.trialUsedAt, fact.paidStartedAt)
+      countsAsConversion(signedUp, fact.paidStartedAt)
     ) {
       bucket.conversions += 1;
     }
@@ -602,7 +601,7 @@ export function buildFunnelAttribution(
       day7: countsAsDay7(signedUp, fact.loginDays),
       converted:
         !fact.paidStartUnknown &&
-        countsAsConversion(signedUp, fact.trialUsedAt, fact.paidStartedAt),
+        countsAsConversion(signedUp, fact.paidStartedAt),
     };
 
     const sourceKey = normalizeAttributionBucketKey(fact.utmSource) ?? "direct";

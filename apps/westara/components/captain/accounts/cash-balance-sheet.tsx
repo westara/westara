@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -16,6 +17,7 @@ import {
 import { useCashBalanceEntry } from "@/hooks/use-cash-balance-entry";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { invalidateCaptainBarStats } from "@/lib/captain/bridge/bar-stats-query-shared";
 import { bridgeNetWorthTodayYmd } from "@/lib/captain/bridge/family-wealth-window-shared";
 import { formatDateDayLongMonth } from "@/lib/captain/core/formatters";
 import { toast } from "@/lib/captain/toast/captain-toast";
@@ -71,12 +73,15 @@ function CashBalanceForm({
   const t = useTranslations("accounts.balance");
   const tImport = useTranslations("import");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const formatLocale = useFormatLocale();
   const today = bridgeNetWorthTodayYmd();
   const entry = useCashBalanceEntry((done) => {
     toast.success(tImport("cash.savedTitle"), {
       description: done.message,
     });
+    // The live total keeps its own copy and would hold the old amount.
+    invalidateCaptainBarStats(queryClient);
     router.refresh();
     onDone();
   });
@@ -94,17 +99,17 @@ function CashBalanceForm({
         </SheetDescription>
       </SheetHeader>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-4 md:px-7">
-        <p className="text-sm text-pretty text-muted-foreground">
-          {t("sheetHint")}
-        </p>
         <CashBalanceField
           entry={entry}
+          variant="hero"
           label={t("fieldToday", {
             date: formatDateDayLongMonth(today, formatLocale),
           })}
-          autoFocus
           onSubmit={submit}
         />
+        <p className="mx-auto max-w-xs text-center text-sm text-pretty text-muted-foreground">
+          {t("sheetHint")}
+        </p>
       </div>
       <div className="shrink-0 border-t border-border/30 bg-card px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-7">
         <Button

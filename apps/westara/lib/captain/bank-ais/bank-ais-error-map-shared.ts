@@ -258,6 +258,15 @@ export function mapBankAisError(err: unknown): {
       body: { error: "Account not found", code: "ACCOUNT_NOT_FOUND" },
     };
   }
+  if (message === "AIS_ACCOUNT_CURRENCY_MISMATCH") {
+    return {
+      status: 409,
+      body: {
+        error: "The account at the bank is in another currency.",
+        code: "BANK_ACCOUNT_CURRENCY_MISMATCH",
+      },
+    };
+  }
   if (message === "AIS_MERGE_SAME_ACCOUNT") {
     return {
       status: 400,

@@ -1,16 +1,19 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardList, Loader2, Sparkles } from "lucide-react";
+import { ChevronRight, ClipboardList, Loader2, Sparkles } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { BudgetDraftBasisNote } from "@/components/captain/budget/budget-draft-basis-note";
 import { BudgetDraftFromActualsPreview } from "@/components/captain/budget/budget-draft-from-actuals-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { FormattedAmount } from "@/components/ui/formatted-amount";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
+import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useFormatLocale } from "@/hooks/use-format-locale";
+import { budgetDraftBasis } from "@/lib/captain/budget/budget-draft-basis-shared";
 import {
   type BudgetDraftCadenceHint,
   budgetDraftCadenceHintsFromRows,
@@ -23,11 +26,10 @@ import {
   type BudgetDraftScopeMode,
   budgetDraftYearOptions,
   buildBudgetDraftFromActualsPlan,
-  countBudgetActualsInYear,
   countBudgetPlannedInYear,
   formatBudgetDraftFromActualsSummary,
   isBudgetDraftNextYear,
-  resolveBudgetDraftSourceYear,
+  summarizeBudgetDraftFromActualsTotals,
 } from "@/lib/captain/budget/budget-draft-from-actuals-shared";
 import { fetchBudgetEntriesClient } from "@/lib/captain/budget/budget-entries-client-shared";
 import {
@@ -68,9 +70,9 @@ export function BudgetDraftFromActualsPanel({
 }: BudgetDraftFromActualsPanelProps) {
   const copy = useBudgetCopy();
   const d = copy.draftFromActuals;
+  const { money, signed } = useFormatBaseMoney();
   const formatLocale = useFormatLocale();
   const yearChoices = budgetDraftYearOptions(currentYear);
-  const sourceYear = resolveBudgetDraftSourceYear(year, currentYear);
   const nextYear = isBudgetDraftNextYear(year, currentYear);
   const { contractsEnabled } = useCaptainContracts();
   const person = useSearchParams().get("person");
@@ -100,9 +102,7 @@ export function BudgetDraftFromActualsPanel({
   const [includeExpenses, setIncludeExpenses] = useState(true);
   const [includeIncome, setIncludeIncome] = useState(true);
   const [excludeAccountTransfers, setExcludeAccountTransfers] = useState(true);
-  const [excludeCurrentMonth, setExcludeCurrentMonth] = useState(
-    sourceYear === currentYear,
-  );
+  const [excludeCurrentMonth, setExcludeCurrentMonth] = useState(true);
   const [applying, setApplying] = useState(false);
 
   const effectiveScope: BudgetDraftScopeMode = nextYear
@@ -118,16 +118,14 @@ export function BudgetDraftFromActualsPanel({
         includeExpenses,
         includeIncome,
         excludeAccountTransfers,
-        excludeCurrentMonth: excludeCurrentMonth && sourceYear === currentYear,
+        excludeCurrentMonth,
         currentYear,
         currentMonth,
-        sourceYear,
         cadenceHints,
       }),
     [
       rows,
       year,
-      sourceYear,
       effectiveScope,
       extrapolationMethod,
       mergeMode,
@@ -142,17 +140,39 @@ export function BudgetDraftFromActualsPanel({
   );
 
   const draftSummary = formatBudgetDraftFromActualsSummary(draftPlan);
+  const draftTotals = useMemo(
+    () => summarizeBudgetDraftFromActualsTotals(draftPlan),
+    [draftPlan],
+  );
   const showExtrapolation = effectiveScope === "full_year";
-  const actualsInSourceYear = useMemo(
-    () => countBudgetActualsInYear(rows, sourceYear),
-    [rows, sourceYear],
+  const hasDraftLines =
+    draftPlan.stats.actualLineCount + draftPlan.stats.projectedLineCount > 0;
+  const heroMonthsLabel =
+    effectiveScope === "full_year"
+      ? d.preview.fullYearMonths(draftPlan.stats.categoryLineCount)
+      : d.preview.loggedMonths(
+          draftPlan.stats.seededMonthCount,
+          draftPlan.stats.categoryLineCount,
+        );
+  const activeOptionCount =
+    Number(includeExpenses) +
+    Number(includeIncome) +
+    Number(excludeAccountTransfers) +
+    (showExtrapolation ? Number(excludeCurrentMonth) : 0);
+  const totalOptionCount = showExtrapolation ? 4 : 3;
+  const basis = useMemo(
+    () =>
+      budgetDraftBasis(
+        rows,
+        { year: currentYear, month: currentMonth },
+        !excludeCurrentMonth,
+      ),
+    [rows, currentYear, currentMonth, excludeCurrentMonth],
   );
   const plannedInYear = useMemo(
     () => countBudgetPlannedInYear(rows, year),
     [rows, year],
   );
-  const showExcludeCurrentMonth =
-    showExtrapolation && sourceYear === currentYear && actualsInSourceYear > 0;
 
   async function applyDraft() {
     if (draftPlan.lines.length === 0) {
@@ -200,11 +220,65 @@ export function BudgetDraftFromActualsPanel({
         </div>
       ) : null}
 
-      <div className="grid gap-3 lg:grid-cols-1">
-        <div className="space-y-1.5" data-testid="budget-draft-year">
-          <Label className="text-xs text-muted-foreground">{d.yearLabel}</Label>
+      {/* North Star Live Hero Result at top */}
+      {hasDraftLines ? (
+        <div className="flex flex-col items-center gap-1.5 pt-1 pb-2 text-center">
+          <p
+            className={cn(
+              "font-mono text-3xl font-semibold tabular-nums tracking-tight sm:text-4xl",
+              draftTotals.netTotal < 0
+                ? "text-[var(--captain-crimson)]"
+                : "text-foreground",
+            )}
+          >
+            <FormattedAmount
+              text={signed(draftTotals.netTotal)}
+              className="font-mono"
+              zero="figure"
+            />
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {d.preview.plannedIncome}{" "}
+            <span className="font-mono font-medium text-[var(--captain-gold)]">
+              <FormattedAmount
+                text={money(draftTotals.incomePlanned)}
+                announce={false}
+              />
+            </span>
+            {" · "}
+            {d.preview.plannedSpending}{" "}
+            <span className="font-mono font-medium text-foreground">
+              <FormattedAmount
+                text={money(draftTotals.expensePlanned)}
+                announce={false}
+              />
+            </span>
+          </p>
+          <span className="mt-0.5 rounded-full bg-muted/45 px-3 py-1 text-xs font-medium text-muted-foreground">
+            {d.preview.netPlanTotal(heroMonthsLabel)}
+          </span>
+        </div>
+      ) : null}
+
+      <BudgetDraftBasisNote basis={basis} />
+
+      {/* Unified North Star Grouped Card (Phone) / Edge-to-Edge Hairlines (Desktop) */}
+      <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/70 md:rounded-none md:border-x-0 md:border-t md:border-b-0 md:bg-transparent">
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-0"
+          data-testid="budget-draft-year"
+        >
+          <div className="min-w-0">
+            <div className="text-xs font-medium text-muted-foreground">
+              {d.yearLabel}
+            </div>
+            <p className="captain-type-meta text-muted-foreground/80">
+              {nextYear ? d.nextYearScopeHint : d.yearThisYear}
+            </p>
+          </div>
           <SegmentedControl
-            className="captain-segmented--calm"
+            size="compact"
+            className="captain-segmented--calm shrink-0"
             options={yearChoices.map((choice) => ({
               value: String(choice),
               label: String(choice),
@@ -219,23 +293,23 @@ export function BudgetDraftFromActualsPanel({
             }}
             aria-label={d.yearAria}
           />
-          <p className="captain-type-meta text-muted-foreground">
-            {nextYear ? d.nextYearScopeHint : d.yearThisYear}
-          </p>
         </div>
 
         {nextYear ? null : (
-          <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">
-              {d.scopeLabel}
-            </Label>
-            <SegmentedControl
-              className="captain-segmented--calm"
-              options={d.scopeOptions}
-              value={scopeMode}
-              onChange={setScopeMode}
-              aria-label={d.scopeAria}
-            />
+          <div className="space-y-1.5 px-4 py-3 md:px-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-medium text-muted-foreground">
+                {d.scopeLabel}
+              </span>
+              <SegmentedControl
+                size="compact"
+                className="captain-segmented--calm shrink-0"
+                options={d.scopeOptions}
+                value={scopeMode}
+                onChange={setScopeMode}
+                aria-label={d.scopeAria}
+              />
+            </div>
             <p className="captain-type-meta text-muted-foreground">
               {scopeMode === "full_year"
                 ? d.scopeFullYearHint
@@ -245,12 +319,13 @@ export function BudgetDraftFromActualsPanel({
         )}
 
         {showExtrapolation ? (
-          <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">
+          <div className="space-y-2 px-4 py-3 md:px-0">
+            <div className="text-xs font-medium text-muted-foreground">
               {d.emptyMonthsLabel}
-            </Label>
+            </div>
             <SegmentedControl
-              className="captain-segmented--calm"
+              size="compact"
+              className="captain-segmented--calm w-full"
               options={d.extrapolationOptions}
               value={extrapolationMethod}
               onChange={setExtrapolationMethod}
@@ -261,94 +336,125 @@ export function BudgetDraftFromActualsPanel({
             </p>
           </div>
         ) : null}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-0">
+          <span className="text-xs font-medium text-muted-foreground">
+            {d.mergeLabel}
+          </span>
+          <SegmentedControl
+            size="compact"
+            className="captain-segmented--calm shrink-0"
+            options={d.mergeOptions}
+            value={mergeMode}
+            onChange={setMergeMode}
+            aria-label={d.mergeAria}
+          />
+        </div>
       </div>
 
-      <div className="space-y-1.5">
-        <Label className="text-xs text-muted-foreground">{d.mergeLabel}</Label>
-        <SegmentedControl
-          className="captain-segmented--calm"
-          options={d.mergeOptions}
-          value={mergeMode}
-          onChange={setMergeMode}
-          aria-label={d.mergeAria}
-        />
-      </div>
-
-      <div className="grid gap-2 sm:grid-cols-2">
-        <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border/50 bg-muted/10 px-3 py-2 text-xs">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-3.5 accent-[var(--captain-gold)]"
-            checked={includeExpenses}
-            onChange={(e) => setIncludeExpenses(e.target.checked)}
-          />
-          <span>
-            <span className="font-medium text-foreground">
-              {d.includeExpenses}
-            </span>
-            <span className="block text-muted-foreground">
-              {d.includeExpensesHint}
-            </span>
-          </span>
-        </label>
-        <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border/50 bg-muted/10 px-3 py-2 text-xs">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-3.5 accent-[var(--captain-gold)]"
-            checked={includeIncome}
-            onChange={(e) => setIncludeIncome(e.target.checked)}
-          />
-          <span>
-            <span className="font-medium text-foreground">
-              {d.includeIncome}
-            </span>
-            <span className="block text-muted-foreground">
-              {d.includeIncomeHint}
-            </span>
-          </span>
-        </label>
-      </div>
-
-      <div className="grid gap-2 sm:grid-cols-1">
-        <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border/50 bg-muted/10 px-3 py-2 text-xs">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-3.5 accent-[var(--captain-gold)]"
-            checked={excludeAccountTransfers}
-            onChange={(e) => setExcludeAccountTransfers(e.target.checked)}
-            disabled={!includeExpenses && !includeIncome}
-          />
-          <span>
-            <span className="font-medium text-foreground">
-              {d.skipTransfers}
-            </span>
-            <span className="block text-muted-foreground">
-              {d.skipTransfersHint}
-            </span>
-          </span>
-        </label>
-
-        {showExcludeCurrentMonth ? (
-          <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border/50 bg-muted/10 px-3 py-2 text-xs">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-3.5 accent-[var(--captain-gold)]"
-              checked={excludeCurrentMonth}
-              onChange={(e) => setExcludeCurrentMonth(e.target.checked)}
+      {/* Collapsible iOS Switch Options (defaults on 95% of time) */}
+      <details className="group">
+        <summary className="captain-touch captain-focus-ring flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-1 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <span className="inline-flex items-center gap-1.5">
+            <ChevronRight
+              className="size-3.5 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none"
+              aria-hidden
             />
             <span>
-              <span className="font-medium text-foreground">
-                {d.excludeCurrentMonth}
-              </span>
-              <span className="block text-muted-foreground">
-                {d.excludeCurrentMonthHint(
-                  monthLabel(currentMonth, formatLocale),
-                )}
-              </span>
+              {d.includeExpenses}, {d.includeIncome}, {d.skipTransfers}
             </span>
-          </label>
-        ) : null}
-      </div>
+          </span>
+          <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground/75">
+            {activeOptionCount}/{totalOptionCount}
+          </span>
+        </summary>
+        <div className="mt-2 divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/70 md:rounded-none md:border-x-0 md:border-t md:border-b-0 md:bg-transparent">
+          {[
+            {
+              key: "expenses",
+              label: d.includeExpenses,
+              hint: d.includeExpensesHint,
+              checked: includeExpenses,
+              disabled: false,
+              onChange: setIncludeExpenses,
+            },
+            {
+              key: "income",
+              label: d.includeIncome,
+              hint: d.includeIncomeHint,
+              checked: includeIncome,
+              disabled: false,
+              onChange: setIncludeIncome,
+            },
+            {
+              key: "transfers",
+              label: d.skipTransfers,
+              hint: d.skipTransfersHint,
+              checked: excludeAccountTransfers,
+              disabled: !includeExpenses && !includeIncome,
+              onChange: setExcludeAccountTransfers,
+            },
+            ...(showExtrapolation
+              ? [
+                  {
+                    key: "currentMonth",
+                    label: d.excludeCurrentMonth,
+                    hint: d.excludeCurrentMonthHint(
+                      monthLabel(currentMonth, formatLocale),
+                    ),
+                    checked: excludeCurrentMonth,
+                    disabled: false,
+                    onChange: setExcludeCurrentMonth,
+                  },
+                ]
+              : []),
+          ].map((opt) => (
+            <label
+              key={opt.key}
+              className={cn(
+                "flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 md:px-0",
+                opt.disabled && "cursor-not-allowed opacity-50",
+              )}
+            >
+              <span className="min-w-0">
+                <span className="block text-sm font-medium text-foreground">
+                  {opt.label}
+                </span>
+                <span className="block captain-type-meta text-muted-foreground">
+                  {opt.hint}
+                </span>
+              </span>
+              <span className="relative inline-flex shrink-0 items-center">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-checked={opt.checked}
+                  className="peer sr-only"
+                  checked={opt.checked}
+                  disabled={opt.disabled}
+                  onChange={(e) => opt.onChange(e.target.checked)}
+                />
+                <span
+                  aria-hidden
+                  className={cn(
+                    "h-6 w-10 rounded-full p-0.5 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--captain-gold)]/50",
+                    opt.checked
+                      ? "bg-[var(--captain-gold)]"
+                      : "bg-muted-foreground/25",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "block size-5 rounded-full bg-white shadow-xs transition-transform",
+                      opt.checked ? "translate-x-4" : "translate-x-0",
+                    )}
+                  />
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </details>
 
       {(draftPlan.skippedOneTimeProjectionCount > 0 ||
         draftPlan.excludedTransferCount > 0) && (
@@ -366,6 +472,7 @@ export function BudgetDraftFromActualsPanel({
         year={year}
         plan={draftPlan}
         scopeMode={scopeMode}
+        hideSummary
       />
 
       <div
@@ -379,7 +486,7 @@ export function BudgetDraftFromActualsPanel({
         <Button
           variant="gold"
           size="sm"
-          className="h-10 w-full gap-2 captain-bg-gold captain-bg-gold-hover captain-text-on-gold sm:w-auto"
+          className="h-11 w-full gap-2 captain-bg-gold captain-bg-gold-hover captain-text-on-gold"
           disabled={applying || draftPlan.lines.length === 0}
           onClick={() => void applyDraft()}
         >
@@ -390,20 +497,22 @@ export function BudgetDraftFromActualsPanel({
           )}
           {d.applyToForecast}
         </Button>
-        <p className="captain-type-meta text-muted-foreground">
-          <ClipboardList className="mr-1 inline size-3.5 align-text-bottom" />
-          {d.applyFooter}
-        </p>
-        {onRequestClearYear && plannedInYear > 0 ? (
-          <button
-            type="button"
-            className="captain-touch captain-focus-ring captain-type-meta inline-flex min-h-11 items-center rounded-sm text-left text-muted-foreground underline-offset-2 hover:text-destructive hover:underline md:min-h-0"
-            data-testid="budget-draft-clear-year"
-            onClick={() => onRequestClearYear(year)}
-          >
-            {d.clearYear(year)}
-          </button>
-        ) : null}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="captain-type-meta text-muted-foreground">
+            <ClipboardList className="mr-1 inline size-3.5 align-text-bottom" />
+            {d.applyFooter}
+          </p>
+          {onRequestClearYear && plannedInYear > 0 ? (
+            <button
+              type="button"
+              className="captain-touch captain-focus-ring captain-type-meta inline-flex min-h-11 shrink-0 items-center rounded-sm text-muted-foreground underline-offset-2 hover:text-destructive hover:underline md:min-h-0"
+              data-testid="budget-draft-clear-year"
+              onClick={() => onRequestClearYear(year)}
+            >
+              {d.clearYear(year)}
+            </button>
+          ) : null}
+        </div>
       </div>
     </>
   );

@@ -108,6 +108,51 @@ describe("buildPlatformEsploraFailoverUrls", () => {
       }),
     ).toEqual([HOST_B]);
   });
+
+  it("never accepts a private failover-tail entry, even with allowPrivatePrimary", () => {
+    expect(
+      buildPlatformEsploraFailoverUrls({
+        primary: "https://mempool.space/api",
+        failoverUrlsEnv:
+          "http://192.168.1.60/api, https://10.0.0.5/api, https://mempool.local/api",
+        allowPrivatePrimary: true,
+      }),
+    ).toEqual(["https://mempool.space/api"]);
+    expect(
+      buildPlatformEsploraFailoverUrls({
+        primary: "https://mempool.space/api",
+        defaults: ["https://192.168.1.60/api", HOST_B],
+        allowPrivatePrimary: true,
+      }),
+    ).toEqual(["https://mempool.space/api", HOST_B]);
+  });
+
+  it("returns only the primary when primaryOnly is set", () => {
+    expect(
+      buildPlatformEsploraFailoverUrls({
+        primary: "http://192.168.1.50:3006/api",
+        failoverUrlsEnv: "https://blockstream.info/api",
+        allowPrivatePrimary: true,
+        primaryOnly: true,
+      }),
+    ).toEqual(["http://192.168.1.50:3006/api"]);
+    expect(
+      buildPlatformEsploraFailoverUrls({
+        primary: "http://192.168.1.50:3006/api",
+        allowPrivatePrimary: true,
+        primaryOnly: true,
+      }),
+    ).toEqual(["http://192.168.1.50:3006/api"]);
+  });
+
+  it("returns an empty list (no public hop) when primaryOnly and the primary is rejected", () => {
+    expect(
+      buildPlatformEsploraFailoverUrls({
+        primary: "http://192.168.1.50:3006/api",
+        primaryOnly: true,
+      }),
+    ).toEqual([]);
+  });
 });
 
 describe("runEsploraWithFailover", () => {

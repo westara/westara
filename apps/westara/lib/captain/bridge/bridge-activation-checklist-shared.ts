@@ -8,7 +8,6 @@ import { activationStepIsDone } from "@/lib/captain/bridge/bridge-activation-ste
 import type { CaptainFocus } from "@/lib/captain/core/captain-focus-shared";
 import { DEFAULT_CAPTAIN_FOCUS } from "@/lib/captain/core/captain-focus-shared";
 import {
-  emptyTrackingSnapshotFields,
   FAMILY_WEALTH_ACCOUNTS_HREF,
   type FamilyWealthOnboardingSnapshot,
   resolveInvestCaptureHref,
@@ -63,16 +62,19 @@ export const BRIDGE_ACTIVATION_CHANGE_EVENT =
  * Equal-weight product steps + roadmap Open Banking (coming soon — never blocks).
  * `show-cash` removed — cash shells live under setup-accounts / Accounts hub.
  */
-export type ActivationStepId =
-  | "household-name"
-  | "setup-accounts"
-  | "connect-bank"
-  | "open-banking"
-  | "fetch-activity"
-  | "plan-budget"
-  | "broker-holdings"
-  | "invite-family"
-  | "btc-watch";
+export const ACTIVATION_STEP_IDS = [
+  "household-name",
+  "setup-accounts",
+  "connect-bank",
+  "open-banking",
+  "fetch-activity",
+  "plan-budget",
+  "broker-holdings",
+  "invite-family",
+  "btc-watch",
+] as const;
+
+export type ActivationStepId = (typeof ACTIVATION_STEP_IDS)[number];
 
 export type ActivationStepTier = "required" | "optional" | "roadmap";
 
@@ -215,20 +217,13 @@ export type ActivationChecklistModel = {
    * `upgrade` for plans without the link. `connect` when the plan includes it.
    */
   bankHint?: "upgrade" | "connect";
-  /** Steps the card and the header list. Later chapters stay off until a real book exists. */
-  listedSteps: ActivationChecklistStep[];
-  /** Open steps in the current chapter. The ring and the sentence use this. */
+  /** Core steps still open. The number in the header ring. */
   goalRemaining: number;
+  /** Core steps really done. Put-off steps do not count. */
   goalCompleted: number;
   goalTotal: number;
-  /** True while the sentence still promises the first real number. */
+  /** True until a first real number exists. The sentence says what brings it. */
   goalPromisesNumber: boolean;
-  /**
-   * No real book yet and a step still open: the card is the page, so it
-   * stays up without a close button. Closing it there left the dashboards
-   * empty below the greeting (2026-12-22). Optional for older payloads.
-   */
-  holdsPage?: boolean;
   /**
    * @deprecated Use hasOpenSteps — same value (equal-weight list).
    */
@@ -274,7 +269,7 @@ export function activationCoreStepIdsForFocus(
     return ["setup-accounts", "fetch-activity", "plan-budget"];
   }
   if (focus === "portfolio") {
-    return ["setup-accounts", "broker-holdings", "fetch-activity"];
+    return ["setup-accounts", "broker-holdings"];
   }
   return ["setup-accounts", "fetch-activity", "broker-holdings", "plan-budget"];
 }
@@ -356,24 +351,24 @@ export function applyLiveSetupProgressToOnboardingSnapshot(
   snapshot: FamilyWealthOnboardingSnapshot,
   live?: Pick<
     FamilyWealthOnboardingSnapshot,
-    "hasPortfolio" | "hasImportedSpending" | "hasInvestmentAccount"
+    "hasPortfolio" | "hasRealBooking" | "hasInvestmentAccount"
   > | null,
 ): FamilyWealthOnboardingSnapshot {
   const hasPortfolio = Boolean(live?.hasPortfolio) && !snapshot.hasPortfolio;
-  const hasImportedSpending =
-    Boolean(live?.hasImportedSpending) && !snapshot.hasImportedSpending;
+  const hasRealBooking =
+    Boolean(live?.hasRealBooking) && !snapshot.hasRealBooking;
   // The new Depot itself, from the live read: a Giro import is not one,
   // and a Depot added beside a Giro book still ticks (2026-12-21).
   const hasInvestmentAccount =
     live?.hasInvestmentAccount === true &&
     snapshot.hasInvestmentAccount !== true;
-  if (!hasPortfolio && !hasImportedSpending && !hasInvestmentAccount) {
+  if (!hasPortfolio && !hasRealBooking && !hasInvestmentAccount) {
     return snapshot;
   }
   return {
     ...snapshot,
     ...(hasPortfolio ? { hasPortfolio: true } : {}),
-    ...(hasImportedSpending ? { hasImportedSpending: true } : {}),
+    ...(hasRealBooking ? { hasRealBooking: true } : {}),
     ...(hasInvestmentAccount ? { hasInvestmentAccount: true } : {}),
   };
 }
@@ -567,27 +562,12 @@ export function buildActivationChecklist(
   ).length;
   const hasOpenSteps = requiredSteps.some((step) => step.status === "todo");
   const bankHint = activationBankHintFor(input.snapshot, features);
-  const hasRealBook = activationHasRealBook(input.snapshot);
-  const numberIds = new Set(activationNumberStepIds(focus));
-  const numberStepsResolved = steps
-    .filter((step) => step.tier === "required" && numberIds.has(step.id))
-    .every((step) => step.status === "done" || step.status === "skipped");
-  /**
-   * Depot and Budget wait until the first real number. Once the number
-   * steps are done or put off („Später“), list everything again, so the
-   * card never says „Fertig eingerichtet“ with steps still open (2026-12-21).
-   */
-  const showAllSteps = hasRealBook || numberStepsResolved;
-  const listedSteps = showAllSteps
-    ? steps
-    : steps.filter(
-        (step) => step.tier !== "required" || numberIds.has(step.id),
-      );
-  const goalSteps = listedSteps.filter((step) => step.tier === "required");
-  const goalCompleted = goalSteps.filter(
-    (step) => step.status === "done" || step.status === "skipped",
+  // Every core step counts from the first visit, so the total never grows
+  // (2026-12-25). „Später“ moves a step out of the way; it is not progress.
+  const goalCompleted = requiredSteps.filter(
+    (step) => step.status === "done",
   ).length;
-  const goalRemaining = goalSteps.filter(
+  const goalRemaining = requiredSteps.filter(
     (step) => step.status === "todo",
   ).length;
 
@@ -602,36 +582,22 @@ export function buildActivationChecklist(
     hasOpenSteps,
     hasOpenRequired: hasOpenSteps,
     ...(bankHint ? { bankHint } : {}),
-    listedSteps,
     goalRemaining,
     goalCompleted,
-    goalTotal: goalSteps.length,
-    // „…dann zeigt die Übersicht deine echten Zahlen“ only while that is next.
-    goalPromisesNumber: !showAllSteps,
-    holdsPage: !hasRealBook && hasOpenSteps,
+    goalTotal: requiredSteps.length,
+    goalPromisesNumber: !activationHasRealBook(input.snapshot),
   };
-}
-
-/** Steps that produce the first real number. Depot and budget wait until then. */
-export function activationNumberStepIds(
-  focus: CaptainFocus = DEFAULT_CAPTAIN_FOCUS,
-): ActivationStepId[] {
-  if (focus === "portfolio") return ["setup-accounts", "broker-holdings"];
-  return ["setup-accounts", "fetch-activity"];
 }
 
 export function activationHasRealBook(
   snapshot: Pick<
     FamilyWealthOnboardingSnapshot,
-    | "hasCashLinked"
-    | "hasImportedSpending"
-    | "hasPortfolio"
-    | "hasOpenBankingSynced"
+    "hasCashLinked" | "hasRealBooking" | "hasPortfolio" | "hasOpenBankingSynced"
   >,
 ): boolean {
   return (
     Boolean(snapshot.hasCashLinked) ||
-    Boolean(snapshot.hasImportedSpending) ||
+    Boolean(snapshot.hasRealBooking) ||
     Boolean(snapshot.hasPortfolio) ||
     Boolean(snapshot.hasOpenBankingSynced)
   );
@@ -645,7 +611,7 @@ export function activationBankHintFor(
   snapshot: Pick<
     FamilyWealthOnboardingSnapshot,
     | "hasCashLinked"
-    | "hasImportedSpending"
+    | "hasRealBooking"
     | "hasPortfolio"
     | "hasOpenBankingConnected"
     | "hasOpenBankingSynced"
@@ -658,31 +624,10 @@ export function activationBankHintFor(
   }
   const realBook =
     Boolean(snapshot.hasCashLinked) ||
-    Boolean(snapshot.hasImportedSpending) ||
+    Boolean(snapshot.hasRealBooking) ||
     Boolean(snapshot.hasPortfolio);
   if (!realBook) return null;
   return features.bank_open_banking ? "connect" : "upgrade";
-}
-
-/**
- * Einrichten counts open required steps with activationStepsRemaining.
- * This is that count for a captain who has not started.
- * Starter shells stay off, so the wizard finish screen has no accounts yet.
- */
-export function activationStepsRemainingForFreshFocus(
-  focus: CaptainFocus = DEFAULT_CAPTAIN_FOCUS,
-): number {
-  const snapshot: FamilyWealthOnboardingSnapshot = {
-    ...emptyTrackingSnapshotFields(),
-    hasPortfolio: false,
-    hasHousehold: focus !== "portfolio",
-    hasAnyAccount: false,
-    hasCashLinked: false,
-    year: 2026,
-    month: 10,
-  };
-  const model = buildActivationChecklist({ snapshot, focus });
-  return model.goalRemaining;
 }
 
 function fetchActivityPresentation(
@@ -826,6 +771,27 @@ export function shouldHideEmptyBridgeChrome(input: {
   if (!input.activationVisible) return false;
   if (input.hasHouseholdOverview) return false;
   return !input.hasFleetData;
+}
+
+/**
+ * Whether `?setup=1` / resume deep link should scroll `#bridge-getting-started`
+ * into view. Skips scrolling when the setup card is already visible, and on
+ * phones keeps the greeting above the setup card visible on initial load.
+ */
+export function shouldScrollSetupCardIntoView(input: {
+  cardTop: number;
+  cardBottom: number;
+  viewportWidth: number;
+  viewportHeight: number;
+}): boolean {
+  const { cardTop, cardBottom, viewportWidth, viewportHeight } = input;
+  if (viewportHeight <= 0) return false;
+  if (cardTop >= 0 && cardBottom <= viewportHeight) return false;
+  const maxVisibleTopRatio = viewportWidth < 768 ? 0.85 : 0.65;
+  if (cardTop >= 0 && cardTop < viewportHeight * maxVisibleTopRatio) {
+    return false;
+  }
+  return true;
 }
 
 /**

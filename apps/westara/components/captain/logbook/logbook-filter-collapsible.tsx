@@ -1,8 +1,8 @@
 "use client";
 
-import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import {
+  CaptainFiltersSplitPill,
   CaptainFiltersTriggerLabel,
   captainFiltersTriggerClass,
   useCaptainFiltersTriggerAria,
@@ -88,40 +88,30 @@ export function LogbookFiltersToggle({
   onClearPanelFilters,
 }: LogbookFiltersToggleProps) {
   const logbookCopy = useLogbookCopy();
-  const hasPanelFilters = panelActiveCount > 0;
-  const showClear = hasPanelFilters && onClearPanelFilters != null;
-
   const triggerAria = useCaptainFiltersTriggerAria(panelActiveCount);
 
-  // Same "Filters ▾" button as every list page; × beside it clears the panel.
+  // Same split-pill "Filters ▾ | ×" button as every list page.
   return (
-    <div className="inline-flex shrink-0 items-center gap-1">
+    <CaptainFiltersSplitPill
+      activeCount={panelActiveCount}
+      onClear={onClearPanelFilters}
+      clearAria={logbookCopy.filters.clearSelectionAria}
+    >
       <button
         type="button"
         aria-expanded={expanded}
         aria-label={triggerAria}
         onClick={onToggle}
-        className={captainFiltersTriggerClass(panelActiveCount)}
+        className={captainFiltersTriggerClass(panelActiveCount, {
+          split: onClearPanelFilters != null,
+        })}
       >
         <CaptainFiltersTriggerLabel
           activeCount={panelActiveCount}
           expanded={expanded}
         />
       </button>
-      {showClear ? (
-        <button
-          type="button"
-          aria-label={logbookCopy.filters.clearSelectionAria}
-          onClick={(event) => {
-            event.stopPropagation();
-            onClearPanelFilters();
-          }}
-          className="captain-touch inline-flex size-11 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/40 sm:size-10"
-        >
-          <X className="size-3.5" aria-hidden />
-        </button>
-      ) : null}
-    </div>
+    </CaptainFiltersSplitPill>
   );
 }
 

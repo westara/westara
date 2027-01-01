@@ -2,6 +2,7 @@ import "server-only";
 
 import { eq, sql } from "drizzle-orm";
 
+import { deleteAccountVerificationTokens } from "@/lib/auth/verification-token-cleanup";
 import { teardownOwnedHouseholdsForUserDelete } from "@/lib/billing/archive-household-billing";
 import { withOwnerDb } from "@/lib/db";
 import { users } from "@/lib/db/auth-schema";
@@ -209,6 +210,7 @@ export async function deleteFixtureTenants(options?: {
       });
       await db.delete(emailConsent).where(eq(emailConsent.userId, user.id));
       await db.delete(auditLog).where(eq(auditLog.userId, user.id));
+      await deleteAccountVerificationTokens(db, user.id);
       await db.delete(users).where(eq(users.id, user.id));
     });
     deletedUsers += 1;

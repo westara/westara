@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 
@@ -28,6 +29,7 @@ export function useCaptainLocale() {
   /** Product catalog — funnel-only cookies map to English product UI. */
   const locale: CaptainLocale = toCaptainUiLocale(appLocale);
   const router = useRouter();
+  const { status } = useSession();
   const t = useTranslations("profile.language");
   const { toastCaptainError } = useCaptainErrorToast();
   const [pending, setPending] = useState(false);
@@ -44,6 +46,12 @@ export function useCaptainLocale() {
       try {
         // Marketing-only funnel locales: cookie is enough (no profile column).
         if (!isFullProductUiLocale(next)) {
+          router.refresh();
+          return;
+        }
+
+        // Signed out (login/sign-up): the cookie is enough, no PATCH to 401.
+        if (status === "unauthenticated") {
           router.refresh();
           return;
         }
@@ -76,7 +84,7 @@ export function useCaptainLocale() {
         setPending(false);
       }
     },
-    [appLocale, router, t, toastCaptainError],
+    [appLocale, router, status, t, toastCaptainError],
   );
 
   return { locale, appLocale, selectLocale, pending };

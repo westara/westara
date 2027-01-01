@@ -258,49 +258,91 @@ export const BudgetMerkenInline = forwardRef<
               )}
             </p>
           ) : null}
-          <label
-            className="flex min-h-11 cursor-pointer items-center gap-2.5"
+          <button
+            type="button"
+            role="switch"
+            aria-checked={remember}
+            data-testid="budget-tx-merken"
             title={autopilotCopy.saveButton.hint}
+            onClick={() => setRemember((prev) => !prev)}
+            className="captain-touch captain-focus-ring flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left"
           >
-            <input
-              type="checkbox"
-              className="size-4 shrink-0 rounded border-border accent-[var(--captain-gold)]"
-              checked={remember}
-              data-testid="budget-tx-merken"
-              onChange={(event) => setRemember(event.target.checked)}
-            />
-            <span className="captain-type-meta text-foreground">
-              {autopilotCopy.saveButton.label}
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-foreground">
+                {autopilotCopy.saveButton.label}
+              </span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {autopilotCopy.saveButton.hint}
+              </span>
             </span>
-          </label>
+            <span
+              aria-hidden
+              className={cn(
+                "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
+                remember ? "bg-[var(--captain-gold)]" : "bg-muted",
+              )}
+            >
+              <span
+                className={cn(
+                  "inline-block size-4.5 rounded-full bg-white shadow-xs transition-transform",
+                  remember ? "translate-x-5.5" : "translate-x-1",
+                )}
+              />
+            </span>
+          </button>
         </div>
       )}
 
-      {showChoices && !coverage.coveringAgrees && suggestions.length > 0 ? (
-        <div className="budget-merken-confirm__pattern mt-0">
-          <p className={formLabelClass}>{autopilotCopy.form.payeeLabel}</p>
-          <fieldset className="budget-merken-confirm__chips m-0 border-0 p-0">
-            <legend className="sr-only">
-              {autopilotCopy.form.suggestionsAria}
-            </legend>
-            {suggestions.map((suggestion) => {
-              const active = pattern.trim().toLowerCase() === suggestion;
-              return (
-                <button
-                  key={suggestion}
-                  type="button"
-                  aria-pressed={active}
-                  data-active={active ? "true" : "false"}
-                  className="budget-merken-confirm__chip captain-type-meta"
-                  onClick={() =>
-                    setPatternChoice({ payee: matchPayee, pattern: suggestion })
-                  }
-                >
-                  {suggestion}
-                </button>
-              );
-            })}
-          </fieldset>
+      {showChoices && !coverage.coveringAgrees ? (
+        <div className="mt-2 space-y-2 border-t border-border/50 pt-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <label
+              htmlFor={`${scopeName}-pattern`}
+              className="shrink-0 text-xs text-muted-foreground"
+            >
+              {autopilotCopy.form.payeeLabel}
+            </label>
+            <input
+              id={`${scopeName}-pattern`}
+              type="text"
+              value={pattern}
+              data-testid="budget-tx-merken-pattern"
+              onChange={(event) =>
+                setPatternChoice({
+                  payee: matchPayee,
+                  pattern: event.target.value,
+                })
+              }
+              className="captain-focus-ring min-w-0 max-w-[11rem] flex-1 rounded-lg border border-[var(--captain-gold)]/45 bg-[var(--captain-gold)]/10 px-2.5 py-1 text-right text-xs font-medium text-[var(--captain-gold-dim)] dark:text-[var(--captain-gold)]"
+            />
+          </div>
+          {suggestions.length > 1 ? (
+            <fieldset className="budget-merken-confirm__chips m-0 flex flex-wrap justify-end gap-1 border-0 p-0">
+              <legend className="sr-only">
+                {autopilotCopy.form.suggestionsAria}
+              </legend>
+              {suggestions.map((suggestion) => {
+                const active = pattern.trim().toLowerCase() === suggestion;
+                return (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    aria-pressed={active}
+                    data-active={active ? "true" : "false"}
+                    className="budget-merken-confirm__chip captain-type-meta"
+                    onClick={() =>
+                      setPatternChoice({
+                        payee: matchPayee,
+                        pattern: suggestion,
+                      })
+                    }
+                  >
+                    {suggestion}
+                  </button>
+                );
+              })}
+            </fieldset>
+          ) : null}
         </div>
       ) : null}
 
@@ -336,7 +378,7 @@ export const BudgetMerkenInline = forwardRef<
                 ? autopilotCopy.saveButton.applyExistingLegend
                 : autopilotCopy.saveButton.applyScopeLegend
             }
-            className="budget-form-apply__options"
+            className="grid grid-cols-3 gap-1 rounded-xl bg-muted/50 p-1"
           >
             {SCOPE_OPTIONS.map((option) => {
               const checked = scope === option;
@@ -353,7 +395,15 @@ export const BudgetMerkenInline = forwardRef<
                     ? autopilotCopy.saveButton.applyThisMonthAria
                     : autopilotCopy.saveButton.applyThisYearAria;
               return (
-                <label key={option} className="budget-form-apply__option">
+                <label
+                  key={option}
+                  className={cn(
+                    "flex min-h-8 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-xs font-medium transition-colors",
+                    checked
+                      ? "bg-card text-foreground shadow-2xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
                   <input
                     type="radio"
                     name={scopeName}
@@ -363,24 +413,7 @@ export const BudgetMerkenInline = forwardRef<
                     onChange={() => setScope(option)}
                     className="sr-only"
                   />
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "flex size-4 shrink-0 items-center justify-center rounded-full border",
-                      checked
-                        ? "border-[var(--captain-gold)]"
-                        : "border-border",
-                    )}
-                  >
-                    {checked ? (
-                      <span className="size-2 rounded-full bg-[var(--captain-gold)]" />
-                    ) : null}
-                  </span>
-                  <span
-                    className={cn(checked && "font-medium text-foreground")}
-                  >
-                    {label}
-                  </span>
+                  <span className="truncate">{label}</span>
                 </label>
               );
             })}

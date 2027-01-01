@@ -19,4 +19,9 @@ describe("ops taxonomy UI labels", () => {
     expect(opsTaxonomyUiLabel("Pension", "en")).toBe("Government Benefits");
     expect(opsTaxonomyUiLabel("Rente", "de")).toBe("Staatliche Leistungen");
   });
+
+  it("localizes system cash_spent using cash.categoryName", () => {
+    expect(opsTaxonomyUiLabel("cash_spent", "en")).toBe("Cash spent");
+    expect(opsTaxonomyUiLabel("cash_spent", "de")).toBe("Bargeld ausgegeben");
+  });
 });

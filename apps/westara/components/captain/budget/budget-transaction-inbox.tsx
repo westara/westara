@@ -1,7 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, ListChecks } from "lucide-react";
+import {
+  CheckCheck,
+  ChevronLeft,
+  ChevronRight,
+  ListChecks,
+} from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef } from "react";
@@ -9,6 +14,7 @@ import { BudgetBulkDeleteBar } from "@/components/captain/budget/budget-bulk-del
 import { BudgetBulkDateRangeFields } from "@/components/captain/budget/budget-bulk-delete-date-range";
 import { BudgetBulkDeleteDialog } from "@/components/captain/budget/budget-bulk-delete-dialog";
 import { BudgetBulkMoveDialog } from "@/components/captain/budget/budget-bulk-move-dialog";
+import { BudgetCategorySelect } from "@/components/captain/budget/budget-category-select";
 import { BudgetDeleteLinePreview } from "@/components/captain/budget/budget-delete-line-preview";
 import { BudgetInboxDesktopTable } from "@/components/captain/budget/budget-inbox-desktop-table";
 import { BudgetSpendMatchEmpty } from "@/components/captain/budget/budget-spend-match-empty";
@@ -27,11 +33,15 @@ import { useIntroSceneCopy } from "@/components/captain/intro-scene/intro-scene"
 import { LogbookTableFooter } from "@/components/captain/logbook-table-footer";
 import { Button } from "@/components/ui/button";
 import { FormattedAmount } from "@/components/ui/formatted-amount";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useBankAisCopy } from "@/hooks/use-bank-ais-copy";
+import { useBudgetBulkCategory } from "@/hooks/use-budget-bulk-category";
 import { useBudgetBulkMove } from "@/hooks/use-budget-bulk-move";
 import { useBudgetBulkSelect } from "@/hooks/use-budget-bulk-select";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
+import type { BudgetInboxReviewChoice } from "@/hooks/use-budget-inbox-review";
+import { useBudgetRowCategory } from "@/hooks/use-budget-row-category";
 import {
   type UseBudgetTransactionInboxArgs,
   useBudgetTransactionInbox,
@@ -45,6 +55,7 @@ import { formatBudgetInboxDayHeading } from "@/lib/captain/budget/budget-inbox-l
 import { budgetInboxPayeeDisplay } from "@/lib/captain/budget/budget-inbox-payee-display-shared";
 import { resolveBudgetInboxSwipeLeft } from "@/lib/captain/budget/budget-inbox-swipe-shared";
 import { BUDGET_SPEND_TX_QUERY } from "@/lib/captain/budget/budget-period-shared";
+import { withBudgetSpendView } from "@/lib/captain/budget/budget-spend-view-shared";
 import type { BudgetTransactionRow } from "@/lib/captain/budget/budget-transactions-shared";
 import {
   BUDGET_ACTUALS_CARD_HEADLINE_CLASS,
@@ -57,9 +68,11 @@ import { formatDate } from "@/lib/captain/core/formatters";
 import {
   CAPTAIN_EMPTY_BTN_GOLD,
   CAPTAIN_EMPTY_BTN_OUTLINE,
+  CAPTAIN_HEADER_ACTION_CLASS,
 } from "@/lib/captain/core/ui-classes-shared";
 import { openBankStatementImport } from "@/lib/captain/import/quick-import-shared";
 import { withHouseholdPersonQuery } from "@/lib/household/ledger-scope-shared";
+import { numberFormatLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 import { useCaptainContracts } from "@/providers/captain-contracts-provider";
 
@@ -183,6 +196,9 @@ export function BudgetTransactionInbox({
     loadMoreYearTransactions,
     openEdit,
     mergeRow,
+    mergeRows,
+    reloadRows,
+    review,
     removeRow,
     removeRows,
     dateRange,
@@ -196,6 +212,11 @@ export function BudgetTransactionInbox({
     pageSizeOptions,
   } = inbox;
 
+  const tReview = useTranslations("budget.review");
+  const rowCategory = useBudgetRowCategory(mergeRow, {
+    person,
+    refresh: reloadRows,
+  });
   const tBulkRaw = useTranslations("budget.bulkDelete");
   const tBulk = tBulkRaw as unknown as BudgetBulkT;
   const selectToggleRef = useRef<HTMLButtonElement | null>(null);
@@ -236,6 +257,13 @@ export function BudgetTransactionInbox({
     summary: bulk.summary,
     describeRow,
     refresh: () => inboxArgs.onEntriesChanged?.(),
+    clearSelection: bulk.clearSelection,
+  });
+
+  const bulkCategory = useBudgetBulkCategory({
+    rows: sortedRows,
+    selected: bulk.selected,
+    mergeRows,
     clearSelection: bulk.clearSelection,
   });
 
@@ -294,10 +322,11 @@ export function BudgetTransactionInbox({
     openEdit(match);
     const next = new URLSearchParams(searchParams.toString());
     next.delete(BUDGET_SPEND_TX_QUERY);
-    const query = next.toString();
-    router.replace(query ? `/budget/spend?${query}` : "/budget/spend", {
-      scroll: false,
-    });
+    // The link opened the bookings; stay there once the sheet closes.
+    router.replace(
+      withBudgetSpendView(`/budget/spend?${next.toString()}`, "bookings"),
+      { scroll: false },
+    );
   }, [openEdit, router, rows, searchParams]);
 
   const searchField = (
@@ -312,28 +341,60 @@ export function BudgetTransactionInbox({
     />
   );
 
-  // The category comes from the page above; a chip with × is the way back
-  // to all bookings without hunting for the category table.
+  // These filters are set in the category list. A chip with × says that they
+  // are on and is the way back to all bookings.
+  const filterChipLabel =
+    filteredCategoryLabel ??
+    (inboxArgs.flowFilter === "income" || inboxArgs.flowFilter === "expense"
+      ? budgetCopy.flowLabel(inboxArgs.flowFilter)
+      : inboxArgs.offPlanOnly
+        ? summaryCopy.filterOffPlan
+        : null);
   const activeChips: CaptainActiveFilter[] =
-    filteredCategoryLabel && onClearCategoryFilter
+    filterChipLabel && onClearCategoryFilter
       ? [
           {
             key: "category",
-            label: filteredCategoryLabel,
+            label: filterChipLabel,
             onRemove: onClearCategoryFilter,
           },
         ]
       : [];
 
+  const countText = (count: number | null) =>
+    count?.toLocaleString(numberFormatLocale(formatLocale));
+  const reviewSwitch = review.offered ? (
+    <SegmentedControl<BudgetInboxReviewChoice>
+      size="compact"
+      className="captain-segmented--calm shrink-0 max-sm:w-full"
+      aria-label={tReview("listAria")}
+      options={[
+        {
+          value: "review",
+          label: tReview("toReview"),
+          count: countText(review.count),
+          countNeedsWork: Boolean(review.count),
+        },
+        { value: "all", label: tReview("all"), count: countText(review.total) },
+      ]}
+      value={review.active ? "review" : "all"}
+      onChange={(next) => {
+        // A search always looks through every booking.
+        if (next === "review") setSearchQuery("");
+        review.setChoice(next);
+      }}
+    />
+  ) : null;
+
   const inboxHeaderActions = (
     <>
       {categoryBrowse?.onPrev || categoryBrowse?.onNext ? (
-        <div className="inline-flex shrink-0 items-center overflow-hidden rounded-lg border border-border/60 bg-muted/30">
+        <div className="captain-quiet-outline inline-flex h-11 shrink-0 items-center overflow-hidden rounded-full border border-border bg-background sm:h-10">
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="captain-touch size-11 rounded-none text-foreground/75 hover:bg-muted/50 hover:text-foreground disabled:text-muted-foreground/35 sm:size-10"
+            className="captain-touch h-full w-11 rounded-none sm:w-10"
             disabled={!categoryBrowse.onPrev}
             aria-label={
               categoryBrowse.prevLabel
@@ -343,14 +404,14 @@ export function BudgetTransactionInbox({
             title={categoryBrowse.prevLabel ?? undefined}
             onClick={categoryBrowse.onPrev}
           >
-            <ChevronLeft className="size-5" aria-hidden />
+            <ChevronLeft className="size-4" aria-hidden />
           </Button>
-          <span className="h-5 w-px bg-border/60" aria-hidden />
+          <span className="h-4 w-px bg-border" aria-hidden />
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="captain-touch size-11 rounded-none text-foreground/80 hover:bg-muted/50 hover:text-foreground disabled:text-muted-foreground/35 sm:size-10"
+            className="captain-touch h-full w-11 rounded-none sm:w-10"
             disabled={!categoryBrowse.onNext}
             aria-label={
               categoryBrowse.nextLabel
@@ -360,7 +421,7 @@ export function BudgetTransactionInbox({
             title={categoryBrowse.nextLabel ?? undefined}
             onClick={categoryBrowse.onNext}
           >
-            <ChevronRight className="size-5" aria-hidden />
+            <ChevronRight className="size-4" aria-hidden />
           </Button>
         </div>
       ) : null}
@@ -400,7 +461,10 @@ export function BudgetTransactionInbox({
             </div>
             {!isFilteredEmpty && !scopedLoading ? (
               <p
-                className="captain-type-meta font-mono tabular-nums text-muted-foreground"
+                className={cn(
+                  "captain-type-meta tabular-nums text-muted-foreground",
+                  !review.active && "font-mono",
+                )}
                 aria-live="polite"
               >
                 <span className="sr-only">
@@ -424,13 +488,20 @@ export function BudgetTransactionInbox({
                 ref={selectToggleRef}
                 type="button"
                 variant="outline"
-                size="sm"
-                className="gap-1.5"
+                className={CAPTAIN_HEADER_ACTION_CLASS}
                 aria-pressed={bulk.active}
-                onClick={() => (bulk.active ? bulk.leave() : bulk.enter())}
+                onClick={() => {
+                  if (bulk.active) {
+                    bulk.leave();
+                    return;
+                  }
+                  // "Select all" must not reach bookings that are done.
+                  review.release();
+                  bulk.enter();
+                }}
                 data-testid="budget-bulk-toggle"
               >
-                <ListChecks className="size-3.5" aria-hidden />
+                <ListChecks className="size-4" aria-hidden />
                 {tBulk("selectToggle")}
               </Button>
             ) : null}
@@ -438,7 +509,12 @@ export function BudgetTransactionInbox({
         </div>
       </div>
       {!isFilteredEmpty && !scopedLoading ? (
-        <CaptainFilterBar search={searchField} />
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+          {reviewSwitch}
+          <div className="min-w-0 flex-1">
+            <CaptainFilterBar search={searchField} />
+          </div>
+        </div>
       ) : null}
       <CaptainActiveFilterChips
         filters={activeChips}
@@ -515,6 +591,30 @@ export function BudgetTransactionInbox({
             onCancelLoad={bulk.cancelLoadAll}
             onClear={bulk.clearSelection}
             onDelete={bulk.requestDelete}
+            categorySlot={
+              <BudgetCategorySelect
+                id="budget-bulk-category"
+                value=""
+                options={
+                  bulkCategory.flow
+                    ? rowCategory.optionsFor(bulkCategory.flow)
+                    : []
+                }
+                copy={budgetCopy}
+                flow={bulkCategory.flow ?? "expense"}
+                ariaLabel={tReview("bulkSet")}
+                triggerLabel={tReview("bulkSet")}
+                className="budget-bulk-category"
+                disabled={
+                  bulk.selectedCount === 0 ||
+                  bulk.loadingAll ||
+                  bulkCategory.busy ||
+                  bulkCategory.blocked != null
+                }
+                onValueChange={(next) => void bulkCategory.apply(next)}
+              />
+            }
+            categoryNote={bulkCategory.blocked}
             onMove={bulkMove.request}
             moveTooMany={bulkMove.tooMany}
             onDone={bulk.leave}
@@ -530,6 +630,22 @@ export function BudgetTransactionInbox({
               ? summaryCopy.filterLoadingDescription(filteredCategoryLabel)
               : summaryCopy.filterLoadingTitle}
           </p>
+        ) : review.done ? (
+          <CaptainEmptyState
+            variant="calm"
+            icon={CheckCheck}
+            title={tReview("doneTitle")}
+            description={tReview("doneBody")}
+          >
+            <Button
+              type="button"
+              variant="outline"
+              className={CAPTAIN_EMPTY_BTN_OUTLINE}
+              onClick={() => review.setChoice("all")}
+            >
+              {tReview("showAll")}
+            </Button>
+          </CaptainEmptyState>
         ) : isSearchEmpty || isFilteredEmpty ? (
           <BudgetSpendMatchEmpty
             query={isSearchEmpty ? searchQuery : ""}
@@ -550,6 +666,7 @@ export function BudgetTransactionInbox({
         !searchLoading &&
         !isFilteredEmpty &&
         !isSearchEmpty &&
+        !review.done &&
         yearAll &&
         hasMore ? (
           <p className="captain-type-meta text-muted-foreground/80">
@@ -560,7 +677,8 @@ export function BudgetTransactionInbox({
         {!scopedLoading &&
         !searchLoading &&
         !isFilteredEmpty &&
-        !isSearchEmpty ? (
+        !isSearchEmpty &&
+        !review.done ? (
           <TooltipProvider delay={200}>
             {isMobile ? (
               <div className="space-y-3">
@@ -601,6 +719,8 @@ export function BudgetTransactionInbox({
                                 onEdit={openEdit}
                                 onCategorize={openEdit}
                                 hideDay={dayGroups != null}
+                                rowCategory={rowCategory}
+                                settled={review.kept.has(row.id)}
                                 swipeLeft={inboxSwipeLeftAction(row, {
                                   contractsEnabled,
                                   markLabel: inboxCopy.swipeMarkContract,
@@ -630,6 +750,8 @@ export function BudgetTransactionInbox({
                           )}
                           onEdit={openEdit}
                           onCategorize={openEdit}
+                          rowCategory={rowCategory}
+                          settled={review.kept.has(row.id)}
                           swipeLeft={inboxSwipeLeftAction(row, {
                             contractsEnabled,
                             markLabel: inboxCopy.swipeMarkContract,
@@ -678,6 +800,8 @@ export function BudgetTransactionInbox({
                 sortDesc={sortDesc}
                 onToggleSort={toggleSort}
                 onEdit={openEdit}
+                rowCategory={rowCategory}
+                settled={review.kept}
                 importSourceForRow={importSourceForRow}
                 categoryLabel={categoryLabel}
                 suggestedContractIds={suggestedSet}
@@ -699,6 +823,7 @@ export function BudgetTransactionInbox({
                   tablePayee: spend.counterpartColumn(inboxArgs.flowFilter),
                 }}
                 inbox={inboxCopy}
+                detailLabels={budgetCopy.miniSheet}
                 sumFormatted={sumFormatted}
                 sumAmountClass={sumAmountClass}
                 sumIsPartial={sumIsPartial}

@@ -16,6 +16,7 @@ import { loadCashWalletBalances } from "@/lib/captain/accounts/cash-wallet-balan
 import { bankCsvImportKeyCandidates } from "@/lib/captain/ai/bank-csv-types-shared";
 import { statementCheckAfterSave } from "@/lib/captain/budget/budget-import-balance-parity-shared";
 import { computeStatementIntegrity } from "@/lib/captain/budget/budget-statement-integrity-shared";
+import { getAccountStatements } from "@/lib/captain/budget/budget-statements";
 import { createBudgetTransactionsBulk } from "@/lib/captain/budget/budget-transactions";
 import { applyCashBalanceSnapshot } from "@/lib/captain/import/cash-snapshot";
 import { withUserDb } from "@/lib/db";
@@ -133,7 +134,7 @@ describe.skipIf(!hasDb)("import balance parity vs Auszug-Prüfung (S2)", () => {
         accountId,
       ),
     );
-    return { integrity, result, balance };
+    return { captain, accountId, integrity, result, balance };
   }
 
   it("giro, snapshot dated on the card line's day: the file check passes, the save check FAILS", async () => {
@@ -169,6 +170,66 @@ describe.skipIf(!hasDb)("import balance parity vs Auszug-Prüfung (S2)", () => {
       status: "gap",
       delta: -4.17,
     });
+  }, 60_000);
+
+  it("the gap follows the balance: it goes once the bank's figure is set", async () => {
+    const { captain, accountId } = await run({
+      label: "par-live",
+      accountName: "SYNTH Girokonto",
+      file: GIRO,
+      opening: 1000,
+      closing: 893.33,
+      periodEnd: "2030-12-08",
+      snapshotAsOf: "2030-12-07",
+    });
+    const read = () =>
+      getAccountStatements(captain.id, { year: 2030, month: 12 });
+    expect(await read()).toMatchObject([
+      { integrityStatus: "gap", gapKind: "balance", integrityDelta: -4.17 },
+    ]);
+
+    // The next statement speaks for the account; the older one falls silent.
+    await createBudgetTransactionsBulk(captain.id, {
+      transactions: [
+        bulkLine(
+          accountId,
+          { date: "2030-12-10", amount: 20, flow: "expense", payee: "SYNTH" },
+          9,
+        ),
+      ],
+      statement: {
+        opening: 893.33,
+        closing: 873.33,
+        currency: "EUR",
+        periodStart: "2030-12-09",
+        periodEnd: "2030-12-10",
+        source: "camt",
+        integrityStatus: "balanced",
+        integrityDelta: 0,
+        signedTxSum: -20,
+        txCount: 1,
+        accountId,
+      },
+    });
+    expect(await read()).toMatchObject([
+      { integrityStatus: "gap", gapKind: "balance", integrityDelta: -4.17 },
+      { integrityStatus: "balanced", integrityDelta: 0 },
+    ]);
+
+    await applyCashBalanceSnapshot(
+      captain.id,
+      { accountId, balanceEur: 893.33, asOfDate: "2030-12-08" },
+      OPTS,
+    );
+    expect(await read()).toMatchObject([
+      { integrityStatus: "balanced", integrityDelta: 0 },
+      { integrityStatus: "balanced", integrityDelta: 0 },
+    ]);
+    // The later booking still counts on top of the bank's figure.
+    const after = await withUserDb(captain.id, (db) =>
+      loadCashWalletBalances(db, [captain.id], [accountId]),
+    );
+    expect(after.get(accountId)).toBe(873.33);
   }, 60_000);
 
   it("cash account, expense + income dated on the snapshot day: Westara 5.40 too high, check FAILS", async () => {

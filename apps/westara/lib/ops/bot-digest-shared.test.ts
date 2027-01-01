@@ -118,6 +118,7 @@ describe("mapBotDigest allow-list", () => {
       "deploy",
       "funnel",
       "generatedAt",
+      "marketing",
       "platform",
       "support",
       "version",
@@ -206,6 +207,91 @@ describe("mapBotDigest allow-list", () => {
     expect(attentionKind("neon-compute")).toBe("other");
     expect(attentionKind("a@b.de")).toBe("other");
     expect(attentionKind(42)).toBe("other");
+  });
+
+  it("maps marketing truth, suppresses attribution, and filters help slugs without PII", () => {
+    const base = rawInput();
+    const mapped = mapBotDigest({
+      ...base,
+      marketing: {
+        truth: {
+          subscriptionsEnabled: true,
+          trialDays: 34,
+          liveBankSyncPublic: false,
+          btcPayPublic: false,
+          soloDisplayEn: "€12.99/mo · €99/yr",
+          soloDisplayDe: "12,99 €/Mo. · E2E",
+          familyDisplayEn: "anna@example.com",
+          familyDisplayDe: "17,99 €/Mo. · 139 €/Jahr",
+          activeCampaignSlugs: ["family_q3", "bad@example.com", "family_q3"],
+        },
+        attribution28d: {
+          bySource: [
+            { key: "x", signUps: 25, firstImports: 10 },
+            { key: "youtube", signUps: 3, firstImports: 2 },
+            { key: "leak@example.com", signUps: 40, firstImports: 20 },
+          ],
+          byCampaign: [
+            { key: "morning", signUps: 25, firstImports: 3 },
+            { key: "privacy", signUps: 20, firstImports: 10 },
+          ],
+        },
+        topHelpPages28d: [
+          { value: "/help/start-self-host", count: 12 },
+          { value: "/help/low-traffic", count: 4 },
+          { value: "/plans", count: 99 },
+          { value: "/help/anna@example.com", count: 20 },
+        ],
+      },
+    });
+
+    expect(mapped.marketing).toEqual({
+      truth: {
+        subscriptionsEnabled: true,
+        trialDays: 34,
+        liveBankSyncPublic: false,
+        btcPayPublic: false,
+        soloDisplayEn: "€12.99/mo · €99/yr",
+        soloDisplayDe: null,
+        familyDisplayEn: null,
+        familyDisplayDe: "17,99 €/Mo. · 139 €/Jahr",
+        activeCampaignSlugs: ["family_q3"],
+      },
+      attribution28d: {
+        bySource: [
+          { slug: "x", signUps: 25, firstImportRate: 0.4 },
+          { slug: "youtube", signUps: "<5", firstImportRate: null },
+        ],
+        byCampaign: [
+          { slug: "morning", signUps: 25, firstImportRate: null },
+          { slug: "privacy", signUps: 20, firstImportRate: 0.5 },
+        ],
+      },
+      topHelpSlugs28d: ["/help/start-self-host"],
+    });
+    expect(findBotDigestPrivacyLeaks(mapped)).toEqual([]);
+    const problems: string[] = [];
+    walk(JSON.parse(JSON.stringify(mapped)), "$", problems);
+    expect(problems).toEqual([]);
+  });
+
+  it("suppresses contract SLA digest counts in support without PII", () => {
+    const base = rawInput();
+    const mapped = mapBotDigest({
+      ...base,
+      support: {
+        contactOpen: 0,
+        feedbackOpen: 7,
+        oldestOpenAt: new Date("2026-10-14T18:00:00.000Z"),
+        contractsPendingReview: 2,
+        contractsSlaOverdue: 0,
+        contractsRefundDue: 6,
+      },
+    });
+    expect(mapped.support.contractsPendingReview).toBe("<5");
+    expect(mapped.support.contractsSlaOverdue).toBe(0);
+    expect(mapped.support.contractsRefundDue).toBe(6);
+    expect(findBotDigestPrivacyLeaks(mapped)).toEqual([]);
   });
 });
 

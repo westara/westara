@@ -7,12 +7,11 @@ import {
   SPLASH_CSS,
   SPLASH_DATA_MILESTONE_SCRIPT,
   SPLASH_MARKUP,
-  SPLASH_SHELL_MILESTONE_SCRIPT,
   SPLASH_TIMELINE_SCRIPT,
 } from "@/lib/captain/splash/splash-b-shared";
 
 /**
- * Splash B overlay. Rendered as the FIRST child of <body> in the root layout,
+ * Opening screen overlay. Rendered as the FIRST child of <body> in the root layout,
  * so it is in the first streamed HTML chunk and paints before the captain
  * layout's auth/data awaits finish. Visible only when the <head> gate set
  * html[data-wst-splash="on"] (captain routes, every cold start). When the
@@ -28,8 +27,6 @@ export function SplashB() {
         id="wst-splash"
         role="progressbar"
         aria-label="Westara"
-        aria-valuemin={0}
-        aria-valuemax={100}
         suppressHydrationWarning
         // biome-ignore lint/security/noDangerouslySetInnerHtml: static brand markup
         dangerouslySetInnerHTML={{ __html: SPLASH_MARKUP }}
@@ -42,20 +39,12 @@ export function SplashB() {
   );
 }
 
-/**
- * Captain layout milestones: inline `wst:shell` fires when the layout HTML
- * streams (session resolved); `wst:ready` fires once the layout hydrated.
- */
+/** Captain layout milestone: `wst:ready` fires once the layout has hydrated. */
 export function SplashShellMilestone() {
   useEffect(() => {
     window.dispatchEvent(new Event("wst:ready"));
   }, []);
-  return (
-    <CaptainInlineScript
-      id="wst-splash-shell"
-      html={SPLASH_SHELL_MILESTONE_SCRIPT}
-    />
-  );
+  return null;
 }
 
 /**

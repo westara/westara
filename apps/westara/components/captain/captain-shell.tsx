@@ -15,7 +15,6 @@ import {
 import { AlertToasts } from "@/components/captain/alert-toasts";
 import { BankAisHost } from "@/components/captain/bank-ais/bank-ais-host";
 import { BudgetOutboxConflictSheet } from "@/components/captain/budget/budget-outbox-conflict-sheet";
-import { SovereignOfflineExplainer } from "@/components/captain/budget/sovereign-offline-explainer";
 import { CaptainMobileNavDrawer } from "@/components/captain/captain-mobile-nav-drawer";
 import { CaptainPhoneOverflowBookProvider } from "@/components/captain/captain-phone-overflow-book";
 import { CaptainsBar } from "@/components/captain/captains-bar";
@@ -25,6 +24,7 @@ import { FeedbackProvider } from "@/components/captain/feedback/feedback-provide
 import { ForgotPasswordBanner } from "@/components/captain/forgot-password-banner";
 import { HouseholdWelcomeDialog } from "@/components/captain/household/household-welcome-dialog";
 import { HouseholdBankImportHost } from "@/components/captain/household-bank-import-host";
+import { PasskeyOfferBanner } from "@/components/captain/passkey-offer-banner";
 import { PwaProvider } from "@/components/captain/pwa-provider";
 import { QuickImportSheet } from "@/components/captain/quick-import-sheet";
 import { CaptainMobileNav, CaptainSidebar } from "@/components/captain/sidebar";
@@ -109,6 +109,8 @@ type CaptainShellProps = {
   householdChrome?: HouseholdChromeSnapshot | null;
   /** IBKR Flex new connects effectively on (server-resolved policy). */
   ibkrConnectOffered?: boolean;
+  /** Self-hosted deployment: hides built-in AI entry points. */
+  sovereign?: boolean;
 };
 
 export function CaptainShell({
@@ -129,6 +131,7 @@ export function CaptainShell({
   hasOpsAccess = false,
   householdChrome = null,
   ibkrConnectOffered = false,
+  sovereign = false,
 }: CaptainShellProps) {
   const pathname = usePathname();
   const chromeDisplayName = useCaptainChromeDisplayName(
@@ -166,12 +169,13 @@ export function CaptainShell({
     setMobileNavOpen(false);
   }
   const openAskFromChrome = useCallback(() => {
+    if (sovereign) return;
     const search = typeof window !== "undefined" ? window.location.search : "";
     setAiChatContext(aiChatContextFromPathname(pathname, search));
     setAiSurface("ask");
     setAiEverOpened(true);
     setAiOpen(true);
-  }, [pathname]);
+  }, [pathname, sovereign]);
 
   const consumeAiInitialPrompt = useCallback(() => {
     setAiInitialPrompt(null);
@@ -241,6 +245,7 @@ export function CaptainShell({
   }, [userId]);
 
   useEffect(() => {
+    if (sovereign) return;
     const onOpenAi = (event: Event) => {
       const detail = (event as CustomEvent<CaptainOpenAiDetail>).detail;
       const draft = detail?.initialDraft?.trim() || null;
@@ -265,7 +270,7 @@ export function CaptainShell({
     return () => {
       window.removeEventListener(CAPTAIN_OPEN_AI_EVENT, onOpenAi);
     };
-  }, [pathname]);
+  }, [pathname, sovereign]);
 
   const handleSidebarToggle = useCallback(() => {
     persistCaptainSidebarCollapsedPreference(!isSidebarCollapsed);
@@ -298,11 +303,11 @@ export function CaptainShell({
                           <CommandPalette
                             open={paletteOpen}
                             onOpenChange={setPaletteOpen}
-                            onOpenAi={openAskFromChrome}
+                            onOpenAi={sovereign ? undefined : openAskFromChrome}
                             hasFleetData={bar.hasFleetData}
                             searchHost={dockBarSearch ? searchHost : null}
                           />
-                          {aiEverOpened || aiOpen ? (
+                          {!sovereign && (aiEverOpened || aiOpen) ? (
                             <Suspense fallback={null}>
                               <AiAssistantSheet
                                 open={aiOpen}
@@ -356,7 +361,6 @@ export function CaptainShell({
                           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
                             <DemoModeBanner demoHousehold={demoHousehold} />
                             <SovereignModeBanner />
-                            <SovereignOfflineExplainer />
                             <CaptainPhoneOverflowBookProvider>
                               <CaptainsBar
                                 {...bar}
@@ -366,7 +370,9 @@ export function CaptainShell({
                                 householdChrome={householdChrome}
                                 hasUserSession={hasUserSession}
                                 ibkrConnectOffered={ibkrConnectOffered}
-                                onAiOpen={openAskFromChrome}
+                                onAiOpen={
+                                  sovereign ? undefined : openAskFromChrome
+                                }
                                 onSearchOpen={() => setPaletteOpen(true)}
                                 barSearchHostRef={
                                   dockBarSearch ? searchHostRef : undefined
@@ -385,6 +391,13 @@ export function CaptainShell({
                                 <Suspense fallback={null}>
                                   <ForgotPasswordBanner userId={userId} />
                                 </Suspense>
+                                {demoHousehold ? null : (
+                                  <PasskeyOfferBanner
+                                    onboardingCompletedAt={
+                                      onboardingCompletedAt
+                                    }
+                                  />
+                                )}
                                 {children}
                               </main>
                             </CaptainPhoneOverflowBookProvider>

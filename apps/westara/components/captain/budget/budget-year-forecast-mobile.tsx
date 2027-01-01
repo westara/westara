@@ -47,6 +47,7 @@ type BudgetYearForecastMobileProps = {
     line: YearForecastLine,
     deleted: number,
   ) => void;
+  onReclassifyLine?: (line: YearForecastLine) => void;
   personNames?: Record<string, string>;
   showPersonLabels?: boolean;
   showPeriodTotal?: boolean;
@@ -205,6 +206,7 @@ function MobileLineCard({
   activeCell,
   onSelectCell,
   onRemoveLine,
+  onReclassifyLine,
   trailingLabel,
   personLabel,
   showPeriodTotal,
@@ -218,6 +220,7 @@ function MobileLineCard({
   activeCell?: ForecastActiveCell | null;
   onSelectCell?: BudgetYearForecastMobileProps["onSelectCell"];
   onRemoveLine?: BudgetYearForecastMobileProps["onRemoveLine"];
+  onReclassifyLine?: BudgetYearForecastMobileProps["onReclassifyLine"];
   trailingLabel: string;
   personLabel?: string | null;
   showPeriodTotal: boolean;
@@ -281,20 +284,21 @@ function MobileLineCard({
               aria-controls={monthsId}
               onClick={() => setExpanded((open) => !open)}
             >
-              <BudgetCategoryTile category={line.category} />
+              <BudgetCategoryTile category={line.category} flow={flow} />
               {textColumn}
             </button>
           ) : (
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <BudgetCategoryTile category={line.category} />
+              <BudgetCategoryTile category={line.category} flow={flow} />
               {textColumn}
             </div>
           )}
-          {onRemoveLine ? (
+          {onRemoveLine || onReclassifyLine ? (
             <BudgetForecastLineMenu
               year={year}
               line={line}
-              onRemoved={(deleted) => onRemoveLine(flow, line, deleted)}
+              onRemoved={(deleted) => onRemoveLine?.(flow, line, deleted)}
+              onReclassify={onReclassifyLine}
               triggerClassName={MOBILE_LINE_MENU_TRIGGER_CLASS}
             />
           ) : null}
@@ -329,6 +333,7 @@ export function BudgetYearForecastMobile({
   activeCell,
   onSelectCell,
   onRemoveLine,
+  onReclassifyLine,
   personNames,
   showPersonLabels,
   showPeriodTotal = true,
@@ -456,6 +461,7 @@ export function BudgetYearForecastMobile({
                     activeCell={activeCell}
                     onSelectCell={onSelectCell}
                     onRemoveLine={onRemoveLine}
+                    onReclassifyLine={onReclassifyLine}
                     trailingLabel={trailingLabel}
                     personLabel={
                       showPersonLabels && line.userId

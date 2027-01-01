@@ -8,6 +8,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BridgeGoalMonitor } from "@/components/captain/bridge/bridge-goal-monitor";
 import { BridgeKpiSection } from "@/components/captain/bridge/bridge-kpi-section";
+import { BridgeNetWorthRangeDelta } from "@/components/captain/bridge/bridge-net-worth-range-delta";
 import { BridgeNetWorthTrendStrip } from "@/components/captain/bridge/bridge-net-worth-trend";
 
 import { FormattedAmount } from "@/components/ui/formatted-amount";
@@ -130,7 +131,7 @@ function header(
       showTreasury={false}
       showAmountToggle
       showPnl
-      rangeTrend={t}
+      valueAside={<BridgeNetWorthRangeDelta trend={t} />}
       afterHero={<BridgeNetWorthTrendStrip trend={t} hideTitle />}
     />,
     locale,
@@ -181,30 +182,41 @@ function visibleText(el: Element | null | undefined): string {
 }
 
 describe("Übersicht header", () => {
-  it("shows one change line; „Heute“ waits behind its ⓘ (mockup F)", () => {
+  it("shows Heute in the open, with its holdings as links", () => {
     const host = header();
     const deltas = host.querySelector(".bridge-wealth-hero__deltas");
-    const range = deltas?.querySelector('[data-uebersicht-delta="range"]');
-    const today = deltas?.querySelector('[data-uebersicht-delta="today"]');
-    const toggle = range?.querySelector<HTMLButtonElement>(
-      ".bridge-wealth-hero__today-toggle",
+    expect(deltas?.querySelector("button")).toBeNull();
+    const rules = readFileSync(
+      join(__dirname, "../../../app/globals.css"),
+      "utf8",
     );
-    expect(toggle?.getAttribute("aria-label")).toBe("Heute");
-    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
-    // The ⓘ names the panel it opens; the panel stays in the DOM, so
-    // screen readers keep the day's change.
-    expect(toggle?.getAttribute("aria-controls")).toBe(today?.id);
-    expect(today?.textContent).toContain("Heute");
-    expect(deltas?.getAttribute("data-today-open")).toBeNull();
+    // No rule may take the line out of sight again.
+    expect(rules).not.toContain("data-today-open");
+    const links = [
+      ...(deltas?.querySelectorAll<HTMLAnchorElement>(
+        '[data-uebersicht-delta="today"] a',
+      ) ?? []),
+    ];
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "/fleet?highlight=AMZN",
+      "/fleet?highlight=GOOG",
+    ]);
   });
 
-  it("line 1 is Heute as before, line 2 is the range % with its window", () => {
+  it("Heute sits under the total; the range % sits beside it, not in the switch", () => {
     const host = header();
     const lines = [...host.querySelectorAll("[data-uebersicht-delta]")];
     expect(lines.map((el) => el.getAttribute("data-uebersicht-delta"))).toEqual(
-      ["today", "range"],
+      ["range", "today"],
     );
-    const [today, range] = lines;
+    const [range, today] = lines;
+    const deltas = host.querySelector(".bridge-wealth-hero__deltas");
+    expect(deltas?.contains(today ?? null)).toBe(true);
+    expect(deltas?.children).toHaveLength(1);
+    const figure = host.querySelector(".bridge-wealth-hero__figure");
+    expect(figure?.contains(range ?? null)).toBe(true);
+    expect(figure?.querySelector(".bridge-wealth-hero__value")).not.toBeNull();
+    expect(range?.closest("button")).toBeNull();
     // +508 € · ▲0,2 % Heute · AMZN · GOOG
     const todayVisible = visibleText(today);
     expect(todayVisible).toContain(`508${NBSP}€`);
@@ -216,17 +228,13 @@ describe("Übersicht header", () => {
     expect(todayVisible).not.toContain("Treiber heute:");
     expect(today?.classList.contains("captain-text-gain")).toBe(true);
     expect(today?.querySelector(".captain-amount-sign--delta")).not.toBeNull();
-    // ▼5,2 % seit 01.07.2026: the line names the chip's window
-    // (2026-12-21: „im Zeitraum“ sent you to the chips). No amount; muted loss.
+    // −16.640 € · ▼5,2 % with the range it stands for; muted loss.
     const rangeVisible = visibleText(range);
-    expect(rangeVisible).toBe(`5,2${NBSP}%seit 01.07.2026`);
-    expect(range?.querySelector(".captain-text-loss")).not.toBeNull();
+    expect(rangeVisible).toBe(`−16.640${NBSP}€·5,2${NBSP}%`);
+    expect(range?.classList.contains("captain-text-loss")).toBe(true);
     expect(
       range?.querySelector(".captain-amount-sign--delta-down"),
     ).not.toBeNull();
-    expect(
-      range?.querySelector(".bridge-wealth-hero__period-label")?.textContent,
-    ).toBe("seit 01.07.2026");
   });
 
   it("tickers carry the name “Treiber heute: AMZN, GOOG” for screen readers", () => {
@@ -239,10 +247,10 @@ describe("Übersicht header", () => {
 
   it("signs stay in the spoken text next to the arrows", () => {
     const host = header();
-    const range = host.querySelector(
-      '[data-uebersicht-delta="range"] .sr-only',
-    );
-    expect(range?.textContent?.replace("\u2060", "")).toBe(`−5,2${NBSP}%`);
+    const rangeSpoken = [
+      ...host.querySelectorAll('[data-uebersicht-delta="range"] .sr-only'),
+    ].map((el) => el.textContent?.replace("\u2060", ""));
+    expect(rangeSpoken).toEqual([`−16.640${NBSP}€`, `−5,2${NBSP}%`]);
     const today = host.querySelector(
       '[data-uebersicht-delta="today"] .sr-only',
     );
@@ -254,27 +262,54 @@ describe("Übersicht header", () => {
     const seen = visibleText(host);
     const count = (needle: string) => seen.split(needle).length - 1;
     expect(count(`5,2${NBSP}%`)).toBe(1);
+    expect(count(`16.640${NBSP}€`)).toBe(1);
     expect(count(`508${NBSP}€`)).toBe(1);
-    // The chip is the control, the line says it in words: the date is
-    // shown by both, every figure once.
-    expect(count("01.07.2026")).toBe(2);
-    // The range amount (end − start) is not shown anywhere.
-    expect(seen).not.toContain("16.640");
+    expect(count("01.07.2026")).toBe(1);
   });
 
-  it("range chip shows its label only: “Seit 01.07.2026”, no %", () => {
+  it("the line beside the total names its range; the switch only names ranges", () => {
     const host = header();
-    const active = host.querySelector(
-      ".bridge-net-worth-trend__window--active",
+    expect(visibleText(host.querySelector(".bridge-wealth-hero__range"))).toBe(
+      `−16.640${NBSP}€·5,2${NBSP}% seit 01.07.2026`,
     );
-    expect(active?.textContent).toBe("Seit 01.07.2026");
+    const chips = [
+      ...host.querySelectorAll(".bridge-net-worth-trend__range button"),
+    ];
+    expect(chips.length).toBeGreaterThan(1);
+    for (const chip of chips) expect(chip.textContent).not.toMatch(/[%]|2026/);
     expect(
-      host.querySelector(".bridge-net-worth-trend__window-pct"),
-    ).toBeNull();
+      chips.filter((chip) => chip.getAttribute("aria-pressed") === "true"),
+    ).toHaveLength(1);
     const en = header("en");
-    expect(
-      en.querySelector(".bridge-net-worth-trend__window--active")?.textContent,
-    ).toBe("Since 01.07.2026");
+    expect(visibleText(en.querySelector(".bridge-wealth-hero__range"))).toBe(
+      "−€16,640·5.2% since 01.07.2026",
+    );
+  });
+
+  it("picking another range moves the % beside the total with the chart", () => {
+    const host = header();
+    const before = visibleText(
+      host.querySelector(".bridge-wealth-hero__range"),
+    );
+    const month = host.querySelector<HTMLButtonElement>(
+      '.bridge-net-worth-trend__range [data-segment="30d"]',
+    );
+    expect(month).not.toBeNull();
+    act(() => month?.click());
+    const after = visibleText(host.querySelector(".bridge-wealth-hero__range"));
+    expect(after).toContain("30 Tage");
+    expect(after).not.toBe(before);
+  });
+
+  it("only the range chips stand beside the total (Explain star gone 2026-12-26)", () => {
+    const range = header().querySelector(".bridge-net-worth-trend__range");
+    expect(range?.children).toHaveLength(1);
+    expect(range?.querySelector(".explain-number-link")).toBeNull();
+    const page = readFileSync(
+      join(__dirname, "../../../app/(captain)/bridge/wealth/page.tsx"),
+      "utf8",
+    );
+    expect(page).not.toContain("ExplainNumberLink");
   });
 
   it("hero number is gold again (not the #330 ink token)", () => {
@@ -321,12 +356,11 @@ describe("Übersicht header", () => {
 
   it("range chips carry a 44px hit area at every width", () => {
     const host = header();
-    const chips = host.querySelectorAll(".bridge-net-worth-trend__window");
+    // The ::after hit area of the compact switch lives in globals.css.
+    const chips = host.querySelectorAll(
+      ".bridge-net-worth-trend__range .captain-segmented--compact button",
+    );
     expect(chips.length).toBeGreaterThan(0);
-    // The ::after hit area lives in globals.css (utilities layer); assert the hook class.
-    expect(
-      host.querySelector(".bridge-net-worth-trend--untitled"),
-    ).not.toBeNull();
   });
 
   it("hide-amounts: no money in text nodes, aria-label, title or chart name", () => {
@@ -379,7 +413,7 @@ describe("Übersicht header", () => {
             lump: null,
             accountIds: ["a1"],
             accountLabels: ["Tagesgeld"],
-            sharedCount: null,
+            sharing: null,
             balanceIncomplete: false,
           },
         ]}
@@ -412,33 +446,31 @@ describe("Übersicht header", () => {
     const rangeOf = (host: HTMLElement) =>
       host.querySelector('[data-uebersicht-delta="range"]');
 
-    // Loss: ▼5,2 % visible, “−5,2 % seit 01.07.2026” spoken.
+    // Loss: −16.640 € · ▼5,2 % visible, “−16.640 € −5,2 %” spoken.
     const loss = rangeOf(header());
     expect(
       loss?.querySelector(".captain-amount-sign--delta-down"),
     ).not.toBeNull();
-    expect(spoken(loss)).toBe(`−5,2${NBSP}% seit 01.07.2026`);
+    expect(spoken(loss)).toBe(`−16.640${NBSP}€ −5,2${NBSP}%`);
 
-    // Gain: ▲ visible, “+” spoken.
+    // Gain: +16.000 € · ▲5,0 % visible, “+16.000 € +5,0 %” spoken.
     const gain = rangeOf(header("de", { end: 336000.2 }));
     expect(gain?.querySelector(".captain-amount-sign--delta")).not.toBeNull();
     expect(gain?.querySelector(".captain-amount-sign--delta-down")).toBeNull();
-    expect(gain?.querySelector(".captain-text-gain")).not.toBeNull();
-    expect(spoken(gain)).toBe(`+5,0${NBSP}% seit 01.07.2026`);
+    expect(gain?.classList.contains("captain-text-gain")).toBe(true);
+    expect(spoken(gain)).toBe(`+16.000${NBSP}€ +5,0${NBSP}%`);
 
     // Zero: plain `0,0 %`, no ±, no arrow, no sign spoken.
     const flat = rangeOf(header("de", { end: 320000.2 }));
-    expect(visibleText(flat)).toBe(`0,0${NBSP}%seit 01.07.2026`);
+    expect(visibleText(flat)).toBe(`0,0${NBSP}%`);
     expect(flat?.textContent).not.toMatch(/[±+−▲▼]/);
     expect(flat?.querySelector(".captain-amount-sign")).toBeNull();
-    expect(
-      flat?.querySelector(".captain-text-gain, .captain-text-loss"),
-    ).toBeNull();
-    expect(spoken(flat)).toBe(`0,0${NBSP}% seit 01.07.2026`);
+    expect(flat?.className).not.toMatch(/captain-text-(gain|loss)/);
+    expect(spoken(flat)).toBe(`0,0${NBSP}%`);
     expect(flat?.textContent).not.toMatch(/\d%/);
   });
 
-  it("zero range reads `0,0 % {since}` in every locale", () => {
+  it("zero range reads `0,0 % {since}` beside the total in every locale", () => {
     for (const locale of Object.keys(MESSAGES) as Locale[]) {
       const host = header(locale, { end: 320000.2 });
       const range = host.querySelector('[data-uebersicht-delta="range"]');
@@ -448,13 +480,20 @@ describe("Übersicht header", () => {
         }
       ).uebersicht.range.since;
       expect(range?.textContent, locale).not.toMatch(/[±+−]/);
-      // The line names the chip's window in the locale's own words.
+      // The line names its range in the locale's own words.
       const [before, after] = since.split("{date}");
       const label =
-        range?.querySelector(".bridge-wealth-hero__period-label")
-          ?.textContent ?? "";
-      expect(label.startsWith(before ?? ""), locale).toBe(true);
-      expect(label.endsWith(after ?? ""), locale).toBe(true);
+        range
+          ?.closest(".bridge-wealth-hero__range")
+          ?.lastElementChild?.textContent?.toLocaleLowerCase(locale) ?? "";
+      expect(
+        label.startsWith((before ?? "").toLocaleLowerCase(locale)),
+        locale,
+      ).toBe(true);
+      expect(
+        label.endsWith((after ?? "").toLocaleLowerCase(locale)),
+        locale,
+      ).toBe(true);
       expect(label, locale).toMatch(
         /0?1[./-]0?7[./-]2026|2026[./-]0?7[./-]0?1/,
       );
@@ -470,7 +509,7 @@ describe("Übersicht header", () => {
     expect(today?.querySelector(".captain-amount-sign--delta")).toBeNull();
   });
 
-  it("en labels: Today, Today’s drivers and the window ‘since …’", () => {
+  it("en labels: Today and Today’s drivers", () => {
     const host = header("en");
     const today = host.querySelector('[data-uebersicht-delta="today"]');
     expect(visibleText(today)).toContain("Today");
@@ -478,9 +517,6 @@ describe("Übersicht header", () => {
       today?.querySelector(".bridge-wealth-hero__drivers .sr-only")
         ?.textContent,
     ).toBe("Today’s drivers: AMZN, GOOG");
-    expect(
-      visibleText(host.querySelector('[data-uebersicht-delta="range"]')),
-    ).toMatch(/since \d/);
   });
 });
 
@@ -720,7 +756,7 @@ describe("unit glyphs render fully opaque", () => {
         const host = header("de", { dayChange: 508, dayChangePct: 0.15 });
         const glyphs = unitGlyphs(host);
         const scopes = new Set(glyphs.map((g) => g.scope));
-        // ▲0,2 % Heute, ▼5,2 % im Zeitraum, Unrealisiert/Realisiert € and %.
+        // ▲0,2 % Heute, ▼5,2 % beside the total, Unrealisiert/Realisiert € and %.
         expect([...scopes].sort()).toEqual(["pnl", "range", "today"]);
         expect(
           glyphs.filter((g) => g.scope === "pnl").length,
@@ -750,7 +786,7 @@ describe("unit glyphs render fully opaque", () => {
 
     const withoutFix = parseCascadeRules(
       GLOBALS.replace(
-        /\.bridge-wealth-hero__period \.captain-amount-currency,\s*\.bridge-page-calm \.bridge-wealth-pnl \.captain-amount-currency,?/,
+        /\.bridge-wealth-hero__range-pct \.captain-amount-currency,\s*\.bridge-page-calm \.bridge-wealth-pnl \.captain-amount-currency,?/,
         "",
       ),
     );

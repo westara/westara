@@ -54,6 +54,8 @@ type CashFormSheetProps = {
   "data-cash-expense-sheet"?: true;
   "data-cash-deposit-sheet"?: true;
   "data-cash-split-sheet"?: true;
+  "data-cash-ledger-sheet"?: true;
+  "data-cash-created-sheet"?: true;
   "data-step"?: number | string;
 };
 
@@ -68,6 +70,8 @@ export function CashFormSheet({
   "data-cash-expense-sheet": expenseSheet,
   "data-cash-deposit-sheet": depositSheet,
   "data-cash-split-sheet": splitSheet,
+  "data-cash-ledger-sheet": ledgerSheet,
+  "data-cash-created-sheet": createdSheet,
   "data-step": step,
 }: CashFormSheetProps) {
   const isMobile = useIsMobile();
@@ -139,6 +143,7 @@ export function CashFormSheet({
         aria-label={ariaLabel}
         closeLabel={closeLabel}
         showCloseButton={false}
+        data-keyboard-open={keyboard.maxHeightPx != null ? "true" : undefined}
         style={keyboardStyle}
         className={cn(CASH_DIALOG_CLASS, className)}
         onFocusCapture={onFocusCapture}
@@ -147,6 +152,8 @@ export function CashFormSheet({
         {...(expenseSheet ? { "data-cash-expense-sheet": "" } : {})}
         {...(depositSheet ? { "data-cash-deposit-sheet": "" } : {})}
         {...(splitSheet ? { "data-cash-split-sheet": "" } : {})}
+        {...(ledgerSheet ? { "data-cash-ledger-sheet": "" } : {})}
+        {...(createdSheet ? { "data-cash-created-sheet": "" } : {})}
         {...(step != null ? { "data-step": step } : {})}
       >
         {children}

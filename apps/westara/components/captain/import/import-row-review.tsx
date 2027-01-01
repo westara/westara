@@ -295,8 +295,9 @@ export function ImportRowReview({
             <button
               key={option.value}
               type="button"
+              aria-pressed={filter === option.value}
               className={cn(
-                "captain-touch inline-flex h-9 min-h-9 items-center rounded-lg border px-3 text-xs font-medium transition-colors duration-captain-whisper",
+                "captain-touch inline-flex h-9 min-h-9 items-center rounded-full border px-3 text-xs font-medium transition-colors duration-captain-whisper",
                 filter === option.value
                   ? "border-[var(--captain-gold)]/35 bg-[var(--captain-gold)]/12 text-[var(--captain-gold)]"
                   : "border-border/60 bg-transparent text-muted-foreground hover:text-foreground",

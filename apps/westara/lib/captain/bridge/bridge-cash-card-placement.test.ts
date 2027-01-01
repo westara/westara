@@ -30,8 +30,10 @@ describe("Bargeld on Übersicht and its dashboards (2026-12-20)", () => {
     );
     // Mockup E (2026-12-21): beside Letzte Buchungen, so both end level.
     expect(household).toMatch(
-      /<div className="bridge-household-bottom__side">[\s\S]*\{cash\}/,
+      /<div className="bridge-household-bottom__side">[\s\S]*\{bottomCash\}/,
     );
+    // Before the first booking: beside the drawing of Letzte Buchungen.
+    expect(household).toContain("cash: cashAmongPreviews ? cash : null");
   });
 
   it("keeps wallets on Vermögen in portfolio focus only when Konten is absent", () => {

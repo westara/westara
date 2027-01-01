@@ -5,7 +5,7 @@ import type { HouseholdSnapshotExportInput } from "@/lib/captain/bridge/househol
 import { hasHouseholdSnapshotSignal } from "@/lib/captain/bridge/household-snapshot-export";
 
 type BridgePageActionsProps = {
-  /** When set and has signal, PDF and share stay in the overflow menu. */
+  /** When set and has signal, the header shows the PDF button. */
   snapshot?: HouseholdSnapshotExportInput | null;
   /** Extra classes on the header trigger (phone wealth row uses a smaller face). */
   triggerClassName?: string;
@@ -30,7 +30,6 @@ export function BridgePageActions({
     <div className="flex shrink-0 flex-nowrap items-center justify-end gap-1.5">
       <BridgeHouseholdSnapshotExportButton
         snapshot={snapshot}
-        variant="header"
         className={triggerClassName}
         showTransactionsImport={showTransactionsImport}
         showBookingsImport={showBookingsImport}

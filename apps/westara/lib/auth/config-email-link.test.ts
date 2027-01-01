@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
   invite: null as { email: string; expired: boolean } | null,
 }));
 const dropUnprovenPassword = vi.hoisted(() => vi.fn(async () => true));
+const deleteOutstandingEmailCodes = vi.hoisted(() => vi.fn(async () => {}));
 const getInvitePreviewByToken = vi.hoisted(() =>
   vi.fn(async (_token: string) => state.invite),
 );
@@ -31,7 +32,15 @@ vi.mock("@/lib/db/auth-db", () => ({ getAuthDb: () => ({}) }));
 vi.mock("@auth/drizzle-adapter", () => ({ DrizzleAdapter: () => ({}) }));
 vi.mock("@/lib/db", async (original) => ({
   ...(await original<typeof import("@/lib/db")>()),
-  withServiceDb: async () => state.existing,
+  withServiceDb: async (fn: (db: unknown) => unknown) => {
+    const chain: unknown = new Proxy(() => chain, {
+      get: (_target, key) =>
+        key === "limit"
+          ? async () => (state.existing ? [state.existing] : [])
+          : chain,
+    });
+    return fn(chain);
+  },
 }));
 vi.mock("@/lib/deployment/registration", async (original) => ({
   ...(await original<typeof import("@/lib/deployment/registration")>()),
@@ -44,6 +53,11 @@ vi.mock("@/lib/household/invites", async (original) => ({
 vi.mock("@/lib/auth/email-link-account", async (original) => ({
   ...(await original<typeof import("@/lib/auth/email-link-account")>()),
   dropUnprovenPassword,
+}));
+
+vi.mock("@/lib/auth/verification-token-cleanup", async (original) => ({
+  ...(await original<typeof import("@/lib/auth/verification-token-cleanup")>()),
+  deleteOutstandingEmailCodes,
 }));
 
 const { getAuthOptions } = await import("@/lib/auth/config");
@@ -105,6 +119,16 @@ describe("opening an emailed link", () => {
       expect(answer).toContain(encodeURIComponent(INVITE_PATH));
     }
     expect(dropUnprovenPassword).not.toHaveBeenCalled();
+    expect(deleteOutstandingEmailCodes).not.toHaveBeenCalled();
+  });
+
+  it("spends the code from the same letter", async () => {
+    state.existing = { id: "user-1" };
+    await openLink("/bridge");
+    expect(deleteOutstandingEmailCodes).toHaveBeenCalledWith(
+      expect.anything(),
+      EMAIL,
+    );
   });
 
   // Red before: a password a stranger had set kept working for them.
@@ -113,4 +137,16 @@ describe("opening an emailed link", () => {
     await openLink("/bridge");
     expect(dropUnprovenPassword).toHaveBeenCalledWith(EMAIL);
   });
+});
+
+// Such a row would read as somebody's open email change, or as a sign-in code.
+it("the sign-in form cannot store an address that looks like another link", () => {
+  const provider = getAuthOptions().providers.find(({ id }) => id === "email");
+  const { normalizeIdentifier } = (provider?.options ?? {}) as {
+    normalizeIdentifier?: (raw: string) => string;
+  };
+  expect(normalizeIdentifier?.(` ${EMAIL.toUpperCase()}`)).toBe(EMAIL);
+  expect(() =>
+    normalizeIdentifier?.(`email-change:${"1".repeat(36)}:${EMAIL}`),
+  ).toThrow();
 });

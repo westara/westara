@@ -41,6 +41,7 @@ import {
   type AskPanelSessionRestore,
   useAskPanelSessionPersistence,
 } from "@/hooks/use-ask-panel-session-persistence";
+import { useBridgeSetupProgress } from "@/hooks/use-bridge-setup-progress";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
 import { useHasFeature } from "@/hooks/use-entitlements";
@@ -76,6 +77,7 @@ import {
 } from "@/lib/captain/ai/ai-scope-shared";
 import { classifyAiStreamError } from "@/lib/captain/ai/ai-stream-error";
 import type { ExplainKpiToolInput } from "@/lib/captain/ai/ai-tools-shared";
+import { lacksOwnFigures } from "@/lib/captain/core/family-wealth-onboarding-shared";
 import {
   grokErrorContextFromStatus,
   isAiMonthlyLimitKind,
@@ -188,6 +190,7 @@ export function AiAssistantSheet({
   });
   const { toastCaptainError } = useCaptainErrorToast();
   const hasAiChatFeature = useHasFeature("ai_chat");
+  const { data: setupProgress } = useBridgeSetupProgress(open);
   const [input, setInput] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [disclosureAcked, setDisclosureAcked] = useState(() =>
@@ -825,6 +828,8 @@ export function AiAssistantSheet({
                   planLocked={planLocked}
                   starters={starters}
                   onStarter={submitText}
+                  noData={lacksOwnFigures(setupProgress?.snapshot)}
+                  onNavigate={navigateFromSheet}
                   monthLabel={monthLabel}
                   onRecap={() => setSurface("recap")}
                 />

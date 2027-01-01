@@ -39,7 +39,7 @@ function SaasBillingWithdrawalConsent({
   legalHrefs: MarketingLegalHrefs;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-muted/70 px-3.5 py-3 text-sm leading-snug text-foreground/90">
+    <label className="flex cursor-pointer items-start gap-3 py-1 text-[0.8125rem] leading-snug text-muted-foreground">
       {/*
         One control in UI; API still stores both § 356 Abs. 5 acts
         (early performance + loss acknowledgement) when checked.
@@ -133,25 +133,23 @@ export function SaasBillingReviewDialog({
           <AlertDialogTitle className="font-sans text-base font-semibold tracking-tight">
             {billingCopy.reviewTitle}
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-sm leading-snug text-muted-foreground">
-            {reviewSummary?.body ?? ""}
-          </AlertDialogDescription>
           {reviewSummary ? (
-            <div className="w-full space-y-0.5">
-              <p className="captain-type-meta font-medium tabular-nums text-foreground">
-                {billingCopy.reviewPlanMeta(
-                  reviewSummary.planLabel,
-                  reviewSummary.price,
-                )}
+            <div className="w-full pt-1">
+              <p className="flex items-baseline justify-between gap-3 text-lg font-semibold tabular-nums text-foreground">
+                <span className="min-w-0">{reviewSummary.planLabel}</span>
+                <span className="shrink-0">{reviewSummary.price}</span>
               </p>
               <p
-                className="captain-type-meta text-muted-foreground"
+                className="captain-type-meta"
                 data-testid="review-checkout-start"
               >
                 {reviewSummary.headerStart}
               </p>
             </div>
           ) : null}
+          <AlertDialogDescription className="text-sm leading-snug text-muted-foreground">
+            {reviewSummary?.body ?? ""}
+          </AlertDialogDescription>
           {reviewCheckout?.inApp && reviewSummary && cancelPendingEnd ? (
             <SaasBillingCancelNotice
               testId="review-cancel-pending"
@@ -232,12 +230,10 @@ export function SaasBillingReviewDialog({
                 <span className="block font-medium">
                   {billingCopy.payWithCard}
                 </span>
-                <span className="block captain-type-meta font-normal opacity-90">
-                  {billingCopy.payWithCardHint}
-                </span>
-                {reviewSummary ? (
+                {reviewSummary &&
+                reviewSummary.stripeStart !== reviewSummary.headerStart ? (
                   <span
-                    className="mt-0.5 block captain-type-meta font-normal opacity-90"
+                    className="block text-[0.8125rem] font-normal"
                     data-testid="review-checkout-start-stripe"
                   >
                     {reviewSummary.stripeStart}
@@ -266,12 +262,9 @@ export function SaasBillingReviewDialog({
                 <span className="block font-medium">
                   {billingCopy.payWithBitcoin}
                 </span>
-                <span className="block captain-type-meta font-normal text-muted-foreground">
-                  {billingCopy.payWithBitcoinHint}
-                </span>
                 {reviewSummary ? (
                   <span
-                    className="mt-0.5 block captain-type-meta font-normal text-muted-foreground"
+                    className="block captain-type-meta font-normal"
                     data-testid="review-checkout-start-btcpay"
                   >
                     {reviewSummary.btcpayStart}

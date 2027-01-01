@@ -65,6 +65,7 @@ import {
   resolveLogbookOpeningProvenance,
 } from "@/lib/captain/reports/logbook-table-shared";
 import { resolveLogbookDisplayPrice } from "@/lib/captain/reports/logbook-unit-price-shared";
+import { numberFormatLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 type LogbookTableDesktopProps = {
@@ -520,7 +521,9 @@ export function LogbookTableDesktop({
                       showIcon={false}
                     />
                     <span className="font-mono tabular-nums text-muted-foreground">
-                      {typeTotals.count.toLocaleString(formatLocale)}
+                      {typeTotals.count.toLocaleString(
+                        numberFormatLocale(formatLocale),
+                      )}
                     </span>
                   </div>
                 </TableCell>

@@ -14,6 +14,7 @@ import {
   normalizeLogbookName,
   normalizeLogbookSymbol,
 } from "@/lib/captain/reports/logbook-form-shared";
+import { assertNotPortemonnaieLogbookWrite } from "@/lib/captain/reports/logbook-portemonnaie";
 import {
   accountExists,
   loadLinkedNameInstruments,
@@ -93,6 +94,10 @@ export async function bulkPatchLogbookIdentifiers(
     );
 
     if (targets.length === 0) return 0;
+    await assertNotPortemonnaieLogbookWrite(db, [
+      nextAccountId,
+      ...targets.map((row) => row.accountId),
+    ]);
 
     if (nextSymbol && targets.some((row) => row.symbol !== nextSymbol)) {
       // A full rename of the only symbol still charges one slot: the old
@@ -336,6 +341,10 @@ export async function bulkDeleteLogbookTransactions(
       }),
     );
     if (rows.length === 0) return 0;
+    await assertNotPortemonnaieLogbookWrite(
+      db,
+      rows.map((row) => row.accountId),
+    );
 
     const rebuildByOwner = new Map<string, PositionKey[]>();
     for (const row of rows) {

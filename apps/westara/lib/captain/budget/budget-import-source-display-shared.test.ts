@@ -9,6 +9,7 @@ import {
   parseReconcileDropImportHash,
   resolveBudgetImportAccountName,
   resolveBudgetImportSourceKind,
+  splitAccountNameLines,
 } from "@/lib/captain/budget/budget-import-source-display-shared";
 
 const names = new Map([
@@ -43,6 +44,8 @@ describe("buildBudgetImportSourceDisplay", () => {
       empty: true,
       title: null,
       mobileLine: null,
+      primary: null,
+      secondary: null,
     });
   });
 
@@ -96,6 +99,52 @@ describe("buildBudgetImportSourceDisplay", () => {
     expect(d.kind).toBe("csv");
     expect(d.importNote).toBe("Mar CAMT");
     expect(d.mobileLine).toBe("Giro Haushalt · Mar CAMT");
+  });
+
+  it("shows the account once when the run label is the account name", () => {
+    const cards = new Map([["c1", "MM · Kreditkartenkonto · 1234"]]);
+    for (const importNote of [
+      "MM · Kreditkartenkonto · 1234",
+      "Kreditkartenkonto 1234",
+    ]) {
+      const d = buildBudgetImportSourceDisplay({
+        accountId: "c1",
+        importNote,
+        importHash: "bankcsv:abc",
+        accountNameById: cards,
+      });
+      expect(d.title).toBe("MM · Kreditkartenkonto · 1234");
+      expect(d.mobileLine).toBe("MM · Kreditkartenkonto · 1234");
+      expect(d.primary).toBe("Kreditkartenkonto");
+      expect(d.secondary).toBe("MM · •• 1234");
+    }
+  });
+
+  it("keeps an own run label on the second line", () => {
+    const d = buildBudgetImportSourceDisplay({
+      accountId: "a1",
+      importNote: "Mar CAMT",
+      accountNameById: names,
+    });
+    expect(d.primary).toBe("Giro Haushalt");
+    expect(d.secondary).toBe("Mar CAMT");
+  });
+
+  it("splits only names that end in the last four", () => {
+    expect(splitAccountNameLines("Kontokorrent · MB 0042")).toEqual({
+      primary: "Kontokorrent",
+      secondary: "MB · •• 0042",
+    });
+    expect(splitAccountNameLines("Giro · 0042")).toEqual({
+      primary: "Giro",
+      secondary: "•• 0042",
+    });
+    for (const name of ["Giro Haushalt", "Urlaub 2026", "1234"]) {
+      expect(splitAccountNameLines(name)).toEqual({
+        primary: name,
+        secondary: null,
+      });
+    }
   });
 
   it("omits account line when id unknown (never show uuid)", () => {

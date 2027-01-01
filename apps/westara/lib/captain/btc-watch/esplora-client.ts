@@ -24,7 +24,11 @@ import {
   isXbtEsploraFallbackError,
   runEsploraWithFailover,
 } from "@/lib/captain/btc-watch/esplora-failover-shared";
-import { resolveEsploraFallbackHosts } from "@/lib/captain/btc-watch/esplora-hosts-config";
+import {
+  BTC_ESPLORA_NO_PUBLIC_FALLBACK_ENV,
+  isEsploraNoPublicFallback,
+  resolveEsploraFallbackHosts,
+} from "@/lib/captain/btc-watch/esplora-hosts-config";
 import {
   ESPLORA_TRANSIENT_MAX_RETRIES,
   esploraRetryDelayMs,
@@ -548,6 +552,28 @@ function createPlatformFailoverIndexer(
   );
 }
 
+/** Only a self-hosted install may point a custom indexer at a LAN host. */
+function customEsploraAllowsPrivateHosts(): boolean {
+  return isSovereign();
+}
+
+/**
+ * Parse options for a captain's custom Esplora URL, at connect and at sync.
+ * SaaS: https + public hosts only (http in local development). Self-hosted:
+ * the admin's explicitly entered LAN / Start9 explorer may use http and a
+ * private host. Metadata hosts, credentials, and other schemes stay blocked.
+ */
+export function customEsploraUrlParseOptions(): {
+  allowHttp: boolean;
+  allowPrivateHosts: boolean;
+} {
+  const allowPrivateHosts = customEsploraAllowsPrivateHosts();
+  return {
+    allowHttp: allowPrivateHosts || process.env.NODE_ENV === "development",
+    allowPrivateHosts,
+  };
+}
+
 /**
  * A base other than the resolved SHA-256 or BLAKE2b platform indexer is
  * user-supplied and gets a DNS-resolved public-address check before the
@@ -564,6 +590,9 @@ export function createEsploraIndexer(
   const base = baseUrl.replace(/\/+$/, "");
   const allowPrivatePrimary =
     isSovereign() || process.env.NODE_ENV === "development";
+  const primaryOnly = isEsploraNoPublicFallback(
+    process.env[BTC_ESPLORA_NO_PUBLIC_FALLBACK_ENV],
+  );
   if (options?.platformFailover) {
     const hosts = buildPlatformEsploraFailoverUrls({
       primary: base,
@@ -573,6 +602,7 @@ export function createEsploraIndexer(
         process.env.ESPLORA_FALLBACK_HOSTS,
       ),
       allowPrivatePrimary,
+      primaryOnly,
     });
     const primaryHost = esploraFailoverHostname(base);
     const trusted =
@@ -594,6 +624,7 @@ export function createEsploraIndexer(
         process.env.BTC_ESPLORA_URL,
       ),
       allowPrivatePrimary,
+      primaryOnly,
     });
     const primaryHost = esploraFailoverHostname(base);
     const trusted =
@@ -612,8 +643,12 @@ export function createEsploraIndexer(
   ]);
   const isPlatform = trustedPlatform.has(base);
   let guard: Promise<void> | null = isPlatform ? Promise.resolve() : null;
+  // Custom indexer: one host, never a failover tail. A self-hosted admin may
+  // point it at a LAN explorer; metadata addresses stay blocked.
   const ensureGuard = (): Promise<void> => {
-    guard ??= assertEsploraHostIsPublic(base);
+    guard ??= assertEsploraHostIsPublic(base, {
+      allowPrivate: customEsploraAllowsPrivateHosts(),
+    });
     return guard;
   };
   return esploraIndexerMethods(

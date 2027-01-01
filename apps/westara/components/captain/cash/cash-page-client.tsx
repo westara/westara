@@ -10,6 +10,11 @@ import {
   type CashExpenseSheetMode,
 } from "@/components/captain/cash/cash-expense-sheet";
 import { CashHistory } from "@/components/captain/cash/cash-history";
+import { CashHomeVisibilityRow } from "@/components/captain/cash/cash-home-visibility-row";
+import {
+  CashLedgerSheet,
+  type CashLedgerSheetMode,
+} from "@/components/captain/cash/cash-ledger-sheet";
 import { CashPageSkeleton } from "@/components/captain/cash/cash-page-skeleton";
 import { CashSettingsCard } from "@/components/captain/cash/cash-settings-card";
 import { CashSpendSheet } from "@/components/captain/cash/cash-spend-sheet";
@@ -118,6 +123,9 @@ export function CashPageClient({
   const [splitOpen, setSplitOpen] = useState(false);
   const [spendOpen, setSpendOpen] = useState(false);
   const [sheet, setSheet] = useState<CashExpenseSheetMode | null>(null);
+  const [ledgerSheet, setLedgerSheet] = useState<CashLedgerSheetMode | null>(
+    null,
+  );
   const [settings, setSettings] = useState<CashToggleSettingsClient>(
     initialData?.toggles ?? SETTINGS_OFF,
   );
@@ -300,6 +308,12 @@ export function CashPageClient({
     open,
   });
 
+  // A 0 € opening is not on the tape, so it is offered again here.
+  const canAddOpening =
+    comingEnabled &&
+    wallet != null &&
+    !tape.some((entry) => entry.origin === "opening");
+
   return (
     <div className="flex flex-col gap-6" data-cash-page>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -325,7 +339,14 @@ export function CashPageClient({
           <div className="h-40 rounded-2xl bg-muted" aria-busy />
         )
       ) : !wallet && (memberUserId != null || members.length === 0) ? (
-        <p className="text-sm text-muted-foreground">{t("card.emptyText")}</p>
+        <div className="cash-settings">
+          <p className="text-sm text-muted-foreground">{t("card.emptyText")}</p>
+          {comingEnabled ? (
+            <div className="cash-surface">
+              <CashHomeVisibilityRow />
+            </div>
+          ) : null}
+        </div>
       ) : (
         <div className="grid min-w-0 gap-6 lg:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-4">
@@ -452,13 +473,34 @@ export function CashPageClient({
             ) : null}
           </div>
           <section className="flex min-w-0 flex-col gap-3">
-            <h2 className="cash-page-kicker">{t("page.historyTitle")}</h2>
+            <div className="flex min-w-0 items-center justify-between gap-3">
+              <h2 className="cash-page-kicker">{t("page.historyTitle")}</h2>
+              {canAddOpening ? (
+                <button
+                  type="button"
+                  className="bridge-cash-line__link captain-touch captain-focus-ring"
+                  onClick={() => setLedgerSheet({ kind: "add" })}
+                  data-cash-add-opening
+                >
+                  {t("opening.add")}
+                </button>
+              ) : null}
+            </div>
             {comingEnabled ? (
               <CashArrivalHistory
                 entries={tape}
                 onEdit={(budgetId) => {
                   const row = history.find((item) => item.id === budgetId);
                   if (row) setSheet({ kind: "edit", row });
+                }}
+                onEditLedger={(entry) => {
+                  if (entry.ledgerEdit) {
+                    setLedgerSheet({
+                      kind: "edit",
+                      entry,
+                      edit: entry.ledgerEdit,
+                    });
+                  }
                 }}
                 onUndo={(identityId) => {
                   void undoCashSplit({
@@ -542,6 +584,20 @@ export function CashPageClient({
           remainderCategory={BUDGET_ACCOUNT_TRANSFER_CATEGORY}
           autoCategory={settings.autoCategory}
           person={person}
+          onSaved={reload}
+        />
+      ) : null}
+      {ledgerSheet && wallet ? (
+        <CashLedgerSheet
+          key={ledgerSheet.kind === "add" ? "add" : ledgerSheet.entry.id}
+          mode={ledgerSheet}
+          walletAccountId={wallet.id}
+          firstEntry={tape.at(-1)?.date}
+          person={person}
+          stand={balance}
+          onOpenChange={(next) => {
+            if (!next) setLedgerSheet(null);
+          }}
           onSaved={reload}
         />
       ) : null}

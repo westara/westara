@@ -2,7 +2,7 @@
 
 import { MessageCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
-
+import { CaptainNavGlyph } from "@/components/captain/captain-nav-glyph";
 import { useFeedbackSheet } from "@/components/captain/feedback/feedback-context";
 import {
   Tooltip,
@@ -41,7 +41,7 @@ export function SidebarFeedbackLink({ isCollapsed }: SidebarFeedbackLinkProps) {
       onClick={() => openFeedback()}
     >
       <span className="captain-sidebar-nav-icon inline-flex size-8 shrink-0 items-center justify-center text-muted-foreground">
-        <MessageCircle className="size-4" aria-hidden />
+        <CaptainNavGlyph icon={MessageCircle} />
       </span>
       {isCollapsed ? null : (
         <span className="min-w-0 flex-1 overflow-hidden transition-[max-width,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none">

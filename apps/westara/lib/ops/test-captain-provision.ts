@@ -30,6 +30,21 @@ export class TestCaptainProvisionError extends Error {
   }
 }
 
+/** Ops set-password: a breached password stays a 400, not a 500. */
+async function setPasswordOrProvisionError(
+  email: string,
+  password: string,
+): Promise<boolean> {
+  try {
+    return await setCaptainPassword(email, password);
+  } catch (error) {
+    if (error instanceof Error && error.message === "BREACHED_PASSWORD") {
+      throw new TestCaptainProvisionError("BREACHED_PASSWORD");
+    }
+    throw error;
+  }
+}
+
 export type ProvisionTestCaptainInput = {
   email: string;
   password: string;
@@ -135,7 +150,7 @@ export async function provisionTestCaptain(
 
   if (existing) {
     userId = existing.id;
-    const updated = await setCaptainPassword(email, input.password);
+    const updated = await setPasswordOrProvisionError(email, input.password);
     if (!updated) {
       throw new TestCaptainProvisionError("INVALID_INPUT");
     }
@@ -153,6 +168,9 @@ export async function provisionTestCaptain(
       created = true;
     } catch (error) {
       const code = error instanceof Error ? error.message : "UNKNOWN";
+      if (code === "BREACHED_PASSWORD") {
+        throw new TestCaptainProvisionError("BREACHED_PASSWORD");
+      }
       if (code !== "EMAIL_EXISTS") throw error;
 
       const [raceExisting] = await withServiceDb(async (db) =>
@@ -166,7 +184,7 @@ export async function provisionTestCaptain(
         throw new TestCaptainProvisionError("INVALID_INPUT");
       }
       userId = raceExisting.id;
-      await setCaptainPassword(email, input.password);
+      await setPasswordOrProvisionError(email, input.password);
       await markEmailVerified(userId);
     }
   }

@@ -9,6 +9,7 @@ import { Suspense } from "react";
 import { BudgetContentSkeleton } from "@/components/captain/captain-loading-skeletons";
 import { CaptainPageShell } from "@/components/captain/captain-page-shell";
 import { HouseholdIntelligenceHub } from "@/components/captain/intelligence/household-intelligence-hub";
+import { NoBuiltInAiNotice } from "@/components/captain/intelligence/no-built-in-ai-notice";
 import { getSession } from "@/lib/auth/session";
 import { getBudgetPageData } from "@/lib/captain/budget";
 import {
@@ -20,7 +21,8 @@ import {
   getCaptainPlanEyebrowLabel,
 } from "@/lib/captain/core/page-plan-eyebrow";
 import { getXaiIntegrationStatus } from "@/lib/captain/integrations/xai-integration";
-import { captainDisplayNameFromEmail } from "@/lib/captain/profile/user-display";
+import { storedCaptainDisplayName } from "@/lib/captain/profile/user-display";
+import { isSovereign } from "@/lib/deployment/mode";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.budgetIntelligence");
@@ -42,6 +44,21 @@ export default async function BudgetIntelligencePage({
 
   if (!userId) return null;
 
+  if (isSovereign()) {
+    const t = await getTranslations("pages.budgetIntelligence");
+    return (
+      <CaptainPageShell
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        description={t("shellDescription")}
+        compact
+        showDescription
+      >
+        <NoBuiltInAiNotice source="self_hosted" />
+      </CaptainPageShell>
+    );
+  }
+
   const params = await searchParams;
   const calendar = currentBudgetCalendarPeriod();
   const [budget, xai, t, planLabel] = await Promise.all([
@@ -60,9 +77,7 @@ export default async function BudgetIntelligencePage({
     (a, b) => b - a,
   );
 
-  const captainName =
-    session?.user?.name?.trim() ||
-    captainDisplayNameFromEmail(session?.user?.email ?? "captain@example.com");
+  const captainName = storedCaptainDisplayName({ name: session?.user?.name });
 
   const xaiStatus = {
     configured: xai.configured,

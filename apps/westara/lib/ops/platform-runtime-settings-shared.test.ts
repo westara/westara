@@ -442,6 +442,8 @@ describe("normalizePlatformRuntimeSettings", () => {
     const n = normalizePlatformRuntimeFlags({});
     expect(n.googleLoginEnabled).toBeNull();
     expect(n.appleLoginEnabled).toBeNull();
+    expect(n.passkeysEnabled).toBeNull();
+    expect(n.calmOnboardingEnabled).toBeNull();
     expect(n.socialLoginEnabled).toBeNull();
     expect(n.dataExportRestore).toBeNull();
     expect(n.overviewInsightsPhrasing).toBeNull();
@@ -658,6 +660,8 @@ describe("buildPlatformPolicyPatch", () => {
       socialLoginEnabled: null,
       googleLoginEnabled: null,
       appleLoginEnabled: null,
+      passkeysEnabled: false,
+      calmOnboardingEnabled: true,
       overviewInsightsPhrasing: null,
       dataExportRestore: null,
     },
@@ -724,6 +728,8 @@ describe("buildPlatformPolicyPatch", () => {
     expect(p.flags).not.toHaveProperty("socialLoginEnabled");
     expect(p.flags).not.toHaveProperty("googleLoginEnabled");
     expect(p.flags).not.toHaveProperty("appleLoginEnabled");
+    expect(p.flags).not.toHaveProperty("passkeysEnabled");
+    expect(p.flags).not.toHaveProperty("calmOnboardingEnabled");
     expect(p.billing).toBeUndefined();
     expect(p.btcWatch).toBeUndefined();
   });

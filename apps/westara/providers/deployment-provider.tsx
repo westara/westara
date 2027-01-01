@@ -138,6 +138,10 @@ export function useDeploymentContext(): DeploymentContextValue {
 }
 
 /** Null when rendered outside DeploymentProvider (unit tests). */
+export function useOptionalDeploymentContext(): DeploymentContextValue | null {
+  return useContext(DeploymentContext);
+}
+
 export function useOptionalDeploymentRuntime(): DeploymentRuntime | null {
   return useContext(DeploymentContext)?.runtime ?? null;
 }

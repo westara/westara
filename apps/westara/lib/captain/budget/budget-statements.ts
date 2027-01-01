@@ -3,6 +3,7 @@ import "server-only";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { ibanLast4 } from "@/lib/captain/accounts/account-iban-shared";
 import type { StatementIntegrityStatus } from "@/lib/captain/budget/budget-statement-integrity-shared";
+import { recheckStatementGaps } from "@/lib/captain/budget/budget-statement-recheck";
 import type {
   AccountStatementCreateInput,
   AccountStatementRow,
@@ -269,7 +270,7 @@ export async function getAccountStatements(
       })),
     );
 
-    return rows.map((row, index) =>
+    const mapped = rows.map((row, index) =>
       mapStatementRow({
         ...row.statement,
         iban: revealed[index]?.iban ?? row.statement.iban,
@@ -281,6 +282,7 @@ export async function getAccountStatements(
           : null,
       }),
     );
+    return recheckStatementGaps(db, scope.filterUserIds, mapped);
   });
 }
 

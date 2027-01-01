@@ -16,6 +16,7 @@ import { GermanNumberInput } from "@/components/ui/german-number-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SmartFormSection } from "@/components/ui/smart-form-section";
+import { useFormatLocale } from "@/hooks/use-format-locale";
 import { useLogbookCopy } from "@/hooks/use-logbook-copy";
 import {
   isBtcWalletAccountType,
@@ -123,6 +124,7 @@ export function LogbookTransactionTradeSection({
   instrumentIssueMessage: string | null;
 }) {
   const logbookCopy = useLogbookCopy();
+  const formatLocale = useFormatLocale();
 
   const showLockedFx =
     !isCreate &&
@@ -490,7 +492,6 @@ export function LogbookTransactionTradeSection({
             grouping={false}
             disabled={saving}
             required
-            placeholder={logbookCopy.form.split.placeholderBefore}
             className={cn(INPUT_CLS, "text-base")}
           />
         </div>
@@ -507,7 +508,6 @@ export function LogbookTransactionTradeSection({
             grouping={false}
             disabled={saving}
             required
-            placeholder={logbookCopy.form.split.placeholderAfter}
             className={cn(INPUT_CLS, "text-base")}
           />
         </div>
@@ -544,7 +544,6 @@ export function LogbookTransactionTradeSection({
               grouping={false}
               disabled={saving}
               required
-              placeholder={isBtcExchangeOpening ? "1,5" : undefined}
               className={cn(
                 INPUT_CLS,
                 "text-base",
@@ -560,12 +559,13 @@ export function LogbookTransactionTradeSection({
               </span>
             ) : null}
           </div>
-          {isBtcExchangeOpening && formatBtcQuantityAsSats(previewQty) ? (
+          {isBtcExchangeOpening &&
+          formatBtcQuantityAsSats(previewQty, formatLocale) ? (
             <p
               id={`${formId}-btc-sats-hint`}
               className="captain-type-meta text-muted-foreground/70"
             >
-              ≈ {formatBtcQuantityAsSats(previewQty)}
+              ≈ {formatBtcQuantityAsSats(previewQty, formatLocale)}
             </p>
           ) : null}
         </div>
@@ -622,7 +622,6 @@ export function LogbookTransactionTradeSection({
           minFractionDigits={0}
           trimTrailingZeros
           parseValue={parseGermanPriceInput}
-          placeholder={isBtcExchangeOpening ? "40.000,00" : "0,00"}
           disabled={saving}
         />
         <div className={FIELD_STACK}>
@@ -648,7 +647,6 @@ export function LogbookTransactionTradeSection({
             }
             disabled={saving}
             required
-            placeholder={isBtcExchangeOpening ? "60.000,00" : undefined}
             aria-describedby={
               isBtcExchangeOpening
                 ? `${formId}-btc-opening-hint`
@@ -687,7 +685,6 @@ export function LogbookTransactionTradeSection({
           labelClassName="captain-field-label"
           value={values.fee}
           onChange={(nextFee) => handleFeeTaxChange("fee", nextFee)}
-          placeholder={logbookCopy.form.ledger.zeroPlaceholder}
           disabled={saving}
         />
         <MoneyAmountField
@@ -699,7 +696,6 @@ export function LogbookTransactionTradeSection({
           labelClassName="captain-field-label"
           value={values.tax}
           onChange={(nextTax) => handleFeeTaxChange("tax", nextTax)}
-          placeholder={logbookCopy.form.ledger.zeroPlaceholder}
           disabled={saving}
         />
         {showNetProceeds ? (
@@ -715,7 +711,6 @@ export function LogbookTransactionTradeSection({
               value={netProceedsValue}
               onChange={handleNetProceedsChange}
               parseValue={parseGermanMoneyInput}
-              placeholder={logbookCopy.form.ledger.zeroPlaceholder}
               disabled={saving}
               aria-invalid={netProceedsError ? true : undefined}
               aria-describedby={

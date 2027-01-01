@@ -37,6 +37,9 @@ vi.mock("@/lib/captain/budget/budget-custom-categories", () => ({
 vi.mock("@/lib/logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }));
+vi.mock("@/lib/captain/ai/skip-automatic-grok", () => ({
+  skipAutomaticGrok: vi.fn(async () => false),
+}));
 vi.mock("@/lib/captain/ai/household-ai-auto", () => ({
   skipHouseholdAutomaticAi: vi.fn(async () => false),
 }));

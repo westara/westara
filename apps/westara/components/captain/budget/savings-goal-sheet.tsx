@@ -1,13 +1,15 @@
 "use client";
 
 import { SETTINGS_BILLING_PATH } from "@captain/billing-shared";
-import { Check, Trash2 } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
-import { BudgetMoneyAmountField } from "@/components/captain/budget/budget-money-amount-field";
+import { CaptainConfirmDialog } from "@/components/captain/captain-confirm-dialog";
 import { CaptainDecisionRow } from "@/components/captain/captain-decision-row";
+import { CaptainDeleteButton } from "@/components/captain/captain-delete-button";
 import { moneyCurrencySymbol } from "@/components/captain/money-amount-field";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { FormattedAmount } from "@/components/ui/formatted-amount";
 import { LocaleDateInput } from "@/components/ui/german-date-input";
 import {
   Sheet,
@@ -16,7 +18,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useFormatLocale } from "@/hooks/use-format-locale";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { ACCOUNTS_CREATE_HREF } from "@/lib/captain/accounts/accounts-page-shared";
 import {
   formatBudgetMoneyInput,
   parseBudgetMoneyInput,
@@ -25,7 +29,7 @@ import type {
   SavingsGoalCard,
   SavingsGoalPotOption,
 } from "@/lib/captain/budget/savings-goals-shared";
-import { LOGBOOK_FORM_BTN_DESTRUCTIVE } from "@/lib/captain/reports/logbook-form-ui-shared";
+import { formatMoney } from "@/lib/captain/core/formatters";
 import { cn } from "@/lib/utils";
 
 type Copy = {
@@ -43,6 +47,7 @@ type Copy = {
   dateOptional: string;
   accounts: string;
   accountsHint: string;
+  accountsRequired: string;
   noAccounts: string;
   accountsLink: string;
   doesNotMove: string;
@@ -59,6 +64,61 @@ function parseGoalAmount(raw: string): number | null {
   const value = parseBudgetMoneyInput(raw);
   if (value == null || !(value > 0)) return null;
   return Math.round(value * 100) / 100;
+}
+
+/** The box is always there, so a row reads as a choice before it is picked. */
+function AccountChoice({
+  name,
+  balance,
+  selected,
+  invalid,
+  onToggle,
+}: {
+  name: string;
+  balance: string | null;
+  selected: boolean;
+  invalid: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <label
+      data-savings-goal-account=""
+      className={cn(
+        "captain-touch flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[calc(var(--radius)*1.1)] border px-3 py-2 text-base transition-colors",
+        "has-focus-visible:ring-2 has-focus-visible:ring-[var(--captain-gold)]/40",
+        selected
+          ? "border-[var(--captain-gold)]/60 bg-[color-mix(in_srgb,var(--captain-gold)_10%,transparent)]"
+          : "border-border hover:border-foreground/30 hover:bg-muted/40",
+        invalid && "border-destructive/60",
+      )}
+    >
+      <input
+        type="checkbox"
+        className="sr-only"
+        checked={selected}
+        aria-invalid={invalid || undefined}
+        onChange={onToggle}
+      />
+      <span
+        aria-hidden
+        className={cn(
+          "flex size-5 shrink-0 items-center justify-center rounded-md border-[1.5px]",
+          selected
+            ? "border-[var(--captain-gold)] bg-[var(--captain-gold)] text-[var(--captain-on-gold)]"
+            : "border-muted-foreground/70",
+        )}
+      >
+        {selected ? <Check className="size-3.5" strokeWidth={3} /> : null}
+      </span>
+      <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
+      {balance ? (
+        <FormattedAmount
+          text={balance}
+          className="shrink-0 text-sm text-muted-foreground"
+        />
+      ) : null}
+    </label>
+  );
 }
 
 function SavingsGoalSheetForm({
@@ -79,19 +139,24 @@ function SavingsGoalSheetForm({
   onSaved: (kind: "save" | "delete") => void;
 }) {
   const amountId = useId();
+  const accountsErrorId = useId();
+  const formatLocale = useFormatLocale();
   const [name, setName] = useState(goal?.name ?? "");
   const [amountText, setAmountText] = useState(
     goal ? formatBudgetMoneyInput(goal.target) : "",
   );
   const [date, setDate] = useState(goal?.targetDate ?? "");
   const [accountIds, setAccountIds] = useState<string[]>(
-    goal?.accountIds ?? [],
+    // With a single account there is nothing to decide.
+    goal?.accountIds ?? (pots.length === 1 && pots[0] ? [pots[0].id] : []),
   );
+  const [accountsMissing, setAccountsMissing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   function toggleAccount(id: string) {
+    setAccountsMissing(false);
     setAccountIds((current) =>
       current.includes(id)
         ? current.filter((item) => item !== id)
@@ -101,8 +166,13 @@ function SavingsGoalSheetForm({
 
   async function save() {
     const targetAmount = parseGoalAmount(amountText);
-    if (!name.trim() || targetAmount == null || accountIds.length === 0) {
-      setError(copy.invalid);
+    const incomplete = !name.trim() || targetAmount == null;
+    const noAccount = accountIds.length === 0;
+    setAccountsMissing(noAccount && pots.length > 0);
+    if (incomplete || noAccount) {
+      setError(
+        incomplete ? copy.invalid : pots.length > 0 ? null : copy.noAccounts,
+      );
       return;
     }
     setBusy(true);
@@ -164,91 +234,131 @@ function SavingsGoalSheetForm({
 
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
-        <label className="flex flex-col gap-1.5">
-          <span className="captain-type-label">{copy.name}</span>
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            maxLength={80}
-            placeholder={copy.namePlaceholder}
-            className="captain-input captain-focus-ring h-11 w-full rounded-[calc(var(--radius)*1.1)]"
-            autoComplete="off"
-          />
-        </label>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={amountId} className="captain-type-label">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4 md:px-6 md:py-5">
+        <div className="flex flex-col items-center gap-1 pt-1 pb-0.5">
+          <label
+            htmlFor={amountId}
+            className="text-xs font-medium text-muted-foreground"
+          >
             {copy.amount}
           </label>
-          <BudgetMoneyAmountField
-            id={amountId}
-            hideLabel
-            label={copy.amount}
-            currencyCode={currency}
-            currencySymbol={moneyCurrencySymbol(currency)}
-            value={amountText}
-            onChange={setAmountText}
-            format="money"
-            aria-invalid={
-              error === copy.invalid && parseGoalAmount(amountText) == null
-            }
-          />
+          <div className="inline-flex cursor-text items-baseline justify-center gap-1.5 border-b border-transparent pb-0.5 transition-colors focus-within:border-[var(--captain-gold)]/55">
+            <input
+              id={amountId}
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              aria-label={`${copy.amount} · ${currency}`}
+              aria-invalid={
+                error === copy.invalid && parseGoalAmount(amountText) == null
+              }
+              value={amountText}
+              placeholder="0,00"
+              onChange={(event) => setAmountText(event.target.value)}
+              className="w-44 bg-transparent text-center font-mono text-3xl font-semibold tracking-tight text-foreground placeholder:text-placeholder outline-none sm:text-4xl"
+            />
+            <span
+              aria-hidden
+              className="font-mono text-xl font-medium text-muted-foreground/70 sm:text-2xl"
+            >
+              {moneyCurrencySymbol(currency)}
+            </span>
+          </div>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="captain-type-label">{copy.date}</span>
-          <LocaleDateInput
-            value={date}
-            onChange={setDate}
-            aria-label={copy.date}
-            className="captain-input captain-focus-ring h-11 w-full rounded-[calc(var(--radius)*1.1)]"
-          />
-          <span className="captain-type-meta">{copy.dateOptional}</span>
-        </div>
-        <fieldset className="m-0 min-w-0 border-0 p-0">
-          <legend className="captain-type-label float-left mb-1.5 w-full p-0">
-            {copy.accounts}
-          </legend>
-          <p className="captain-type-meta mb-2">{copy.accountsHint}</p>
-          {pots.length === 0 ? (
-            <p className="captain-type-meta">
-              {copy.noAccounts}{" "}
-              <Link href="/accounts" className="text-foreground underline">
-                {copy.accountsLink}
-              </Link>
-            </p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {pots.map((pot) => {
-                const selected = accountIds.includes(pot.id);
-                return (
-                  <button
-                    key={pot.id}
-                    type="button"
-                    data-savings-goal-account=""
-                    aria-pressed={selected}
-                    onClick={() => toggleAccount(pot.id)}
-                    className={cn(
-                      "captain-input captain-focus-ring flex h-11 w-full items-center gap-3 rounded-[calc(var(--radius)*1.1)] px-3 text-left text-base font-medium",
-                      selected &&
-                        "border-[var(--captain-gold)]/50 bg-[color-mix(in_srgb,var(--captain-gold)_8%,transparent)]",
-                    )}
-                  >
-                    <span className="min-w-0 flex-1">{pot.name}</span>
-                    {selected ? (
-                      <span
-                        data-testid="savings-goal-account-mark"
-                        aria-hidden
-                        className="captain-status-positive flex size-6 shrink-0 items-center justify-center rounded-full border"
-                      >
-                        <Check className="size-3.5" strokeWidth={2.75} />
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
+
+        <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/70 md:rounded-none md:border-x-0 md:border-t md:border-b-0 md:bg-transparent">
+          <label className="flex min-h-12 items-center justify-between gap-3 px-4 py-2 md:px-0">
+            <span className="shrink-0 text-xs font-medium text-muted-foreground">
+              {copy.name}
+            </span>
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              maxLength={80}
+              placeholder={copy.namePlaceholder}
+              className="h-9 min-w-0 flex-1 rounded-lg border border-border/50 bg-muted/25 px-2.5 text-left text-sm font-medium text-foreground placeholder:text-placeholder transition-colors hover:border-border focus-visible:border-[var(--captain-gold)]/60 focus-visible:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/20"
+              autoComplete="off"
+            />
+          </label>
+
+          <div className="px-4 py-2 md:px-0">
+            <div className="flex min-h-10 items-center justify-between gap-3">
+              <span className="shrink-0 text-xs font-medium text-muted-foreground">
+                {copy.date}
+              </span>
+              <LocaleDateInput
+                value={date}
+                onChange={setDate}
+                aria-label={copy.date}
+                wrapperClassName="w-[10.5rem] shrink-0"
+                className="budget-form-input budget-form-date h-9 w-full py-0 font-mono text-sm"
+              />
             </div>
-          )}
-        </fieldset>
+            <span className="captain-type-meta mt-0.5 block">
+              {copy.dateOptional}
+            </span>
+          </div>
+
+          <fieldset
+            className="m-0 min-w-0 border-0 px-4 py-3 md:px-0"
+            aria-describedby={accountsMissing ? accountsErrorId : undefined}
+          >
+            <legend className="float-left mb-1.5 w-full p-0 text-xs font-medium text-muted-foreground">
+              {copy.accounts}
+            </legend>
+            {pots.length === 0 ? (
+              <div className="clear-both flex flex-col gap-2">
+                <p className="captain-type-meta">{copy.noAccounts}</p>
+                <Link
+                  href={ACCOUNTS_CREATE_HREF}
+                  className={cn(
+                    buttonVariants({ variant: "outline" }),
+                    "captain-touch h-12 w-full gap-2 text-base",
+                  )}
+                >
+                  <Plus className="size-4" aria-hidden />
+                  {copy.accountsLink}
+                </Link>
+              </div>
+            ) : (
+              <>
+                <p className="captain-type-meta clear-both mb-2">
+                  {copy.accountsHint}
+                </p>
+                <div className="flex flex-col gap-2">
+                  {pots.map((pot) => (
+                    <AccountChoice
+                      key={pot.id}
+                      name={pot.name}
+                      balance={
+                        pot.balance == null
+                          ? null
+                          : formatMoney(
+                              pot.balance,
+                              currency,
+                              true,
+                              formatLocale,
+                            )
+                      }
+                      selected={accountIds.includes(pot.id)}
+                      invalid={accountsMissing}
+                      onToggle={() => toggleAccount(pot.id)}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+            {accountsMissing ? (
+              <p
+                id={accountsErrorId}
+                className="mt-2 text-sm text-destructive"
+                role="alert"
+              >
+                {copy.accountsRequired}
+              </p>
+            ) : null}
+          </fieldset>
+        </div>
         {error === copy.upgrade ? (
           <p className="text-sm text-destructive" role="alert">
             {copy.upgrade}{" "}
@@ -263,68 +373,46 @@ function SavingsGoalSheetForm({
         ) : null}
       </div>
       <div className="flex shrink-0 flex-col gap-2 border-t border-border/40 px-6 py-4">
-        {confirmingDelete ? (
-          <>
-            <p className="captain-type-meta">{copy.deleteConfirm}</p>
-            <Button
-              type="button"
-              variant="destructive"
-              className="h-11 captain-touch"
-              disabled={busy}
-              onClick={() => void remove()}
-            >
-              {copy.confirmDelete}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11 captain-touch"
-              disabled={busy}
-              onClick={() => setConfirmingDelete(false)}
-            >
-              {copy.cancel}
-            </Button>
-          </>
-        ) : (
-          <>
-            {goal ? (
-              <Button
-                type="button"
-                variant="outline"
-                className={cn(
-                  LOGBOOK_FORM_BTN_DESTRUCTIVE,
-                  "h-11 w-full gap-2 captain-touch",
-                )}
-                disabled={busy}
-                onClick={() => setConfirmingDelete(true)}
-              >
-                <Trash2 className="size-4" aria-hidden />
-                {copy.delete}
-              </Button>
-            ) : null}
-            <CaptainDecisionRow>
-              <Button
-                type="button"
-                variant="outline"
-                className="h-11 captain-touch"
-                disabled={busy}
-                onClick={() => onOpenChange(false)}
-              >
-                {copy.cancel}
-              </Button>
-              <Button
-                type="button"
-                variant="gold"
-                className="h-11 captain-touch"
-                disabled={busy}
-                onClick={() => void save()}
-              >
-                {copy.save}
-              </Button>
-            </CaptainDecisionRow>
-          </>
-        )}
+        {goal ? (
+          <CaptainDeleteButton
+            disabled={busy}
+            onClick={() => setConfirmingDelete(true)}
+          >
+            {copy.delete}
+          </CaptainDeleteButton>
+        ) : null}
+        <CaptainDecisionRow>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 captain-touch"
+            disabled={busy}
+            onClick={() => onOpenChange(false)}
+          >
+            {copy.cancel}
+          </Button>
+          <Button
+            type="button"
+            variant="gold"
+            className="h-11 captain-touch"
+            disabled={busy}
+            onClick={() => void save()}
+          >
+            {copy.save}
+          </Button>
+        </CaptainDecisionRow>
       </div>
+      <CaptainConfirmDialog
+        open={confirmingDelete}
+        onOpenChange={setConfirmingDelete}
+        title={copy.deleteConfirm}
+        description={goal?.name}
+        confirmLabel={copy.confirmDelete}
+        cancelLabel={copy.cancel}
+        variant="destructive"
+        loading={busy}
+        onConfirm={() => remove().finally(() => setConfirmingDelete(false))}
+      />
     </>
   );
 }

@@ -13,8 +13,6 @@ export const NOTICE_PRIORITY = {
   reauth: 300,
   sync: 200,
   importReview: 100,
-  btc: 40,
-  etoro: 30,
   family: 20,
   companionBudgetPace: 18,
   companionUncategorized: 17,
@@ -32,7 +30,6 @@ export type NoticeIcon =
   | "rows"
   | "card"
   | "info"
-  | "key"
   | "people"
   | "file";
 
@@ -41,8 +38,6 @@ export type NoticeCopyKey =
   | "reauth"
   | "importReview"
   | "payment"
-  | "btc"
-  | "etoro"
   | "family"
   | "file"
   | "budgetPace"

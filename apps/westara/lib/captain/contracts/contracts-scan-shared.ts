@@ -44,6 +44,7 @@ const MS_PER_DAY = 86_400_000;
 const CONTRACT_SCAN_SKIP_CATEGORIES = new Set([
   "Groceries",
   "Restaurants",
+  "Personal Care",
   "Clothing",
   "Traveling",
   "Gifts & Events",
@@ -360,9 +361,30 @@ export function contractScanHistoryTooShort(
   return !from || !to || daysBetween(from, to) < MIN_SCAN_HISTORY_DAYS;
 }
 
+/**
+ * Worth asking the captain about: charged in three different months, or
+ * exactly twice, the same amount to the cent on the same day of two different
+ * months. The scan keeps weaker finds on the contracts page, and the next
+ * charge can bring them up to this.
+ */
+export function chargesLookRecurring(
+  charges: readonly { date: string; amount: number }[],
+): boolean {
+  const months = new Set(charges.map((charge) => charge.date.slice(0, 7)));
+  if (months.size >= 3) return true;
+  const [a, b] = charges;
+  return (
+    charges.length === 2 &&
+    months.size === 2 &&
+    a.date.slice(8, 10) === b.date.slice(8, 10) &&
+    Math.round(Math.abs(a.amount) * 100) ===
+      Math.round(Math.abs(b.amount) * 100)
+  );
+}
+
 /** What a scan left behind, for the import's last page. */
 export type ContractScanSummary = {
-  /** Suggestions waiting for a yes, earlier ones included. */
+  /** Recurring suggestions waiting for a yes, earlier ones included. */
   waiting: number;
   /** Set when the book has no contract yet and too few days to find one. */
   tooShort: ContractScanHistory | null;

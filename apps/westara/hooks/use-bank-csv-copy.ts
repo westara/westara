@@ -75,6 +75,7 @@ export function useBankCsvCopy() {
       dragDropHint: t("dragDropHint"),
       dropzoneTitle: t("dropzoneTitle"),
       dropzoneSubtitle: t("dropzoneSubtitle"),
+      historyTip: t("historyTip"),
       dropzoneFormatLine: formatMessage(t.raw("dropzoneFormatLine"), {
         max: formatQtyCompact(BANK_CSV_MAX_IMPORT_ROWS, formatLocale),
       }),
@@ -653,11 +654,6 @@ export function useBankCsvCopy() {
         balanced: t("statementCheck.balanced"),
         gap: (delta: string) =>
           formatMessage(t.raw("statementCheck.gap"), { delta }),
-        gapPlainLine: (period: string, delta: string) =>
-          formatMessage(t.raw("statementCheck.gapPlainLine"), {
-            period,
-            delta,
-          }),
         gapHint: t("statementCheck.gapHint"),
         unknownNoBalances: t("statementCheck.unknownNoBalances"),
         unknownPartial: t("statementCheck.unknownPartial"),

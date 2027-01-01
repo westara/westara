@@ -6,7 +6,6 @@
 
 import {
   type CaptainFocus,
-  filterCaptainMobileMoreGroups,
   filterCaptainNavGroups,
 } from "@/lib/captain/core/captain-focus-shared";
 import { filterContractsNavGroups } from "@/lib/captain/core/contracts-preference-shared";
@@ -80,7 +79,7 @@ export function resolveCaptainMobileMoreNavGroups(
 ): CaptainNavGroup[] {
   return omitEmptyCaptainNavGroups(
     applyCaptainNavModuleFilters(
-      filterCaptainMobileMoreGroups(groups, visibility.focus),
+      filterCaptainNavGroups(groups, visibility.focus),
       visibility,
     ),
   );

@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request): Promise<Response> {
   const requestId = resolveRequestId(request);
-  if (!isMcpConnectorEnabled()) {
+  if (!(await isMcpConnectorEnabled())) {
     return NextResponse.json(
       { error: "not_found", error_description: "Not found." },
       { status: 404 },

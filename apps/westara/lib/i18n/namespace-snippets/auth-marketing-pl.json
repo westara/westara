@@ -11,7 +11,6 @@
       "footerContact": "Kontakt",
       "footerSecurity": "Bezpieczeństwo",
       "footerAria": "Stopka",
-      "cookieSettings": "Ustawienia plików cookie",
       "footerPrivacy": "Prywatność",
       "footerImprint": "Nota prawna",
       "footerTerms": "Regulamin",
@@ -59,7 +58,7 @@
       "turnstileFailed": "Nie udało się. Spróbuj ponownie."
     },
     "login": {
-      "forgotPassword": "Nie pamiętasz hasła?",
+      "forgotPassword": "Nie pamiętasz lub nie masz?",
       "magicIntro": "Wyślemy ci link do logowania. Jedno kliknięcie loguje cię bez hasła.",
       "sendMagicLink": "Wyślij link do logowania",
       "forgotSent": "Wysłaliśmy link na {maskedEmail}. Jedno kliknięcie loguje cię bez hasła. Potem możesz ustawić nowe hasło.",
@@ -108,7 +107,15 @@
       "newHere": "Pierwszy raz?",
       "createAnAccount": "Utwórz konto",
       "needAccount": "Potrzebujesz konta?",
-      "createOne": "Utwórz"
+      "createOne": "Utwórz",
+      "passkeyOffer": {
+        "text": "Następnym razem zaloguj się twarzą, odciskiem palca lub kodem PIN urządzenia.",
+        "action": "Dodaj klucz dostępu",
+        "decline": "Nie, nie pytaj ponownie",
+        "password": "lub ustaw hasło",
+        "cancelled": "Nie dodano klucza dostępu. Możesz spróbować ponownie w każdej chwili.",
+        "anotherDevice": "Dodać klucz dostępu także na tym urządzeniu?"
+      }
     },
     "marketing": {
       "brand": {
@@ -268,7 +275,6 @@
       "missingEmail": "Ten link jest niepełny. Otwórz go ponownie z e-maila.",
       "missingEmailHint": "Nie masz linku pod ręką? Wróć do logowania albo utwórz konto, jeśli jeszcze nie masz konta",
       "goSignUp": "Utwórz konto",
-      "confirmCta": "Potwierdź e-mail",
       "steps": {
         "confirmLink": "Otwórz wiadomość wysłaną na ten adres",
         "signIn": "Zaloguj się na konto",
@@ -321,7 +327,7 @@
           },
           "2": {
             "title": "Ty decydujesz, co widzi AI",
-            "description": "Pomoc w czacie AI jest opcjonalna; wbudowane wskazówki działają bez niej. Twoje dane przechowujemy w UE. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności."
+            "description": "Pomoc w czacie AI jest opcjonalna; wbudowane wskazówki działają bez niej. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności."
           }
         },
         "helpLink": "Jak chronimy Twoje dane",
@@ -447,7 +453,7 @@
         },
         "privacy": {
           "q": "Kto może widzieć moje dane finansowe?",
-          "a": "Nie sprzedajemy Państwa danych. Danych finansowych nie wykorzystujemy do reklam – ani własnych, ani cudzych. Informacje o produkcie e-mailem wysyłamy wyłącznie po wyrażeniu zgody. Inne gospodarstwa nigdy nie widzą Twoich liczb. Osoby zaproszone w pakiecie Rodzina widzą tylko to, czym się podzielisz. Twoje dane przechowujemy w UE. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności."
+          "a": "Nie sprzedajemy Państwa danych. Danych finansowych nie wykorzystujemy do reklam – ani własnych, ani cudzych. Informacje o produkcie e-mailem wysyłamy wyłącznie po wyrażeniu zgody. Inne gospodarstwa nigdy nie widzą Twoich liczb. Osoby zaproszone w pakiecie Rodzina widzą tylko to, czym się podzielisz. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności."
         },
         "proOrFamily": {
           "q": "Solo czy Rodzina — co dla mnie?",
@@ -483,7 +489,7 @@
       "trustLine": "Za Państwa logowaniem",
       "sovereignLine": "Ta sama pełna aplikacja w domu — bez subskrypcji.",
       "sovereignBlockTitle": "Własny serwer",
-      "sovereignBlockBody": "Własny hosting ze źródeł (konfiguracja techniczna); gotowy obraz Docker i Start9 w przygotowaniu. Ta sama pełna aplikacja, bez paywalla. To nie air-gap: domyślne kursy nadal wołają Yahoo i CoinGecko, gdy jest clearnet; żywy AIS nadal udostępnia surowe wiersze AISP. Opcjonalne darowizny wspierają projekt. Pomoc ma uczciwą ścieżkę instalacji.",
+      "sovereignBlockBody": "Własny hosting ze źródeł (konfiguracja techniczna). Gotowy obraz Docker jest dostępny. Ta sama pełna aplikacja, bez paywalla. To nie air-gap: domyślne kursy nadal wołają Yahoo i CoinGecko, gdy jest clearnet; połączenie z bankiem (AIS) nie jest jeszcze ogólnie dostępne i udostępniałoby surowe wiersze AISP. Opcjonalne darowizny wspierają projekt. Pomoc ma uczciwą ścieżkę instalacji.",
       "brokerLine": "eToro i import CSV od brokera",
       "comparisonTitle": "Porównaj pakiety",
       "comparisonIncluded": "Tak",
@@ -494,7 +500,7 @@
       "comparisonSolo": "Jedna osoba",
       "comparisonMembers": "Do {count} osób",
       "comparisonAiMessages": "{count} / miesiąc",
-      "footnote": "Wersje na serwer domowy obejmują wszystkie funkcje; darowizny są opcjonalne. Pakietami płatnymi zarządzasz na koncie.",
+      "footnote": "Wersje na twój własny serwer działają bez abonamentu, z dobrowolnymi darowiznami. Pakietami płatnymi zarządzasz na koncie.",
       "plans": {
         "free": {
           "label": "Za darmo",
@@ -571,8 +577,8 @@
     },
     "grokPrivacy": {
       "title": "Co wysyła Zapytaj Westarę",
-      "summary": "Pomoc w czacie (AI) jest wliczona w Solo i Rodzinę, nie w pakiet Za darmo. Twoje dane przechowujemy w UE. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności.",
-      "dpaLine": "Twoje dane przechowujemy w UE. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności.",
+      "summary": "Pomoc w czacie (AI) jest wliczona w Solo i Rodzinę, nie w pakiet Za darmo. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności.",
+      "dpaLine": "Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności.",
       "bullets": {
         "equities": "Zapytaj Westarę korzysta z liczb już na ekranie — pozycje, wydatki, środki według nazwy konta. Westara nigdy nie umieszcza kluczy ani eksportu sejfu w treści zapytania do AI. Treści samodzielnie wpisane lub wklejone trafiają do dostawcy AI w niezmienionej postaci. Rozpoznane numery IBAN usuwamy wcześniej; nie zawsze się to udaje",
         "budget": "Ten sam filtr Ja / osoba / Wszyscy co na stronach pieniędzy. Nic nie jest zapisywane bez Potwierdź",
@@ -623,55 +629,122 @@
     },
     "stage": {
       "offer": {
-        "aria": "Co otrzymujesz",
-        "headline": "{days} dni <em>za darmo.</em>",
-        "lead": "Bez danych płatniczych. Kończy się samo.",
-        "todayTitle": "Dziś",
-        "todayBody": "Solo jest otwarte: majątek, budżet domowy, umowy i AI.",
-        "endTitle": "Po {days} dniach",
-        "endBody": "Automatycznie przechodzisz na plan Za darmo: 0 €, bez abonamentu.",
-        "anytimeTitle": "W każdej chwili",
-        "anytimeBody": "Wyeksportuj dane lub usuń konto."
+        "aria": "What you get with your account",
+        "headline": "Your wealth. <em>Under control.</em>",
+        "lead": "Your household’s accounts and portfolio in one number.",
+        "leadPhone": "Your household’s accounts and portfolio in one number.",
+        "todayLabel": "Today",
+        "todayTitle": "{days} days of Solo free",
+        "todayBody": "No card, no payment details.",
+        "endLabel": "After {days} days",
+        "endTitle": "Automatically on the Free plan",
+        "endBody": "€0, no subscription.",
+        "anytimeLabel": "Any time",
+        "anytimeTitle": "Export your data or delete your account yourself",
+        "anytimeBody": "Under your control.",
+        "trustLine": "Czytać, nie przelewać. · Finansowane wyłącznie z subskrypcji – bez reklam, bez prowizji za produkty, bez sprzedaży twoich danych."
       },
       "brand": {
         "aria": "O aplikacji Westara",
-        "headline": "Wiedz, na czym <em>stoisz.</em>",
-        "lead": "Majątek i budżet domowy w jednym miejscu.",
+        "headline": "Gdy finanse są jasne, głowa staje się <em>wolna.</em>",
+        "lead": "Wiedz, na czym stoisz – pewnie, prywatnie i konkretnie. Twój majątek, Twój budżet, Twój spokój.",
         "netWorth": "Wartość netto",
         "sample": "Przykładowe dane"
       },
       "signUp": {
         "sub": "Tylko Twój e-mail. Bez hasła.",
-        "terms": "Tworząc konto, akceptujesz nasz <terms>regulamin</terms>. Jak przetwarzamy dane, wyjaśnia <privacy>polityka prywatności</privacy>.",
+        "familyNote": "Bezpłatny test dotyczy planu Solo. Plan Rodzina możesz wybrać później w rozliczeniach.",
+        "terms": "Tworząc konto, akceptujesz nasz <terms>regulamin</terms>. <privacyRow>Jak przetwarzamy dane, wyjaśnia <privacy>polityka prywatności</privacy>.</privacyRow>",
         "inviteCode": "Wpisz kod zaproszenia"
       },
       "inbox": {
         "title": "Sprawdź <em>pocztę.</em>",
-        "sent": "Wysłaliśmy Ci link. Jedno kliknięcie i gotowe.",
+        "sent": "Wysłaliśmy Ci link i kod. Użyj tego, co wygodniejsze.",
         "setPassword": "Potem możesz ustawić nowe hasło.",
         "spam": "Nic nie przyszło? Zajrzyj do spamu.",
         "openProvider": "Otwórz {provider}",
         "changeEmail": "Inny adres e-mail",
         "resend": "Wyślij ponownie",
-        "resendIn": "Wyślij ponownie za {seconds} s"
+        "resendIn": "Wyślij ponownie za {seconds} s",
+        "codeLabel": "Kod z e-maila",
+        "codeInvalid": "Kod jest błędny lub wygasł. Użyj kodu z najnowszej wiadomości.",
+        "codeBlocked": "Zbyt wiele prób. Użyj linku z wiadomości.",
+        "codeFailed": "Nie udało się. Spróbuj ponownie.",
+        "codeContinue": "Dalej",
+        "codeChecking": "Sprawdzanie kodu…",
+        "noPassword": "Nie potrzebujesz hasła. Klucz dostępu lub hasło możesz dodać później w sekcji Bezpieczeństwo.",
+        "noPasswordNoPasskey": "Nie potrzebujesz hasła. Możesz je dodać później w sekcji Bezpieczeństwo."
       },
       "login": {
         "title": "Witaj <em>ponownie.</em>",
         "linkInstead": "Wyślij mi link zamiast hasła",
         "linkTitle": "Zaloguj się <em>linkiem.</em>",
         "linkSub": "Wyślemy Ci link. Jedno kliknięcie i gotowe.",
-        "forgotTitle": "Nie pamiętasz <em>hasła?</em>",
-        "forgotSub": "Wyślemy Ci link. Potem możesz ustawić nowe hasło.",
+        "forgotTitle": "Ustaw swoje <em>hasło</em>",
+        "forgotSub": "Wyślemy Ci link. Potem możesz ustawić swoje hasło.",
         "sendLink": "Wyślij link",
         "usePassword": "Zaloguj się hasłem",
         "noEmailRecoveryHint": "Wysyłka e-mail nie jest skonfigurowana na tym serwerze. Aby zresetować hasło, skontaktuj się z administratorem lub użyj akcji odzyskiwania.",
-        "adminCreatesAccounts": "Nie masz jeszcze konta? Konta na tym serwerze zakłada administrator serwera."
+        "adminCreatesAccounts": "Nie masz jeszcze konta? Konta na tym serwerze zakłada administrator serwera.",
+        "passkey": "Zaloguj się kluczem dostępu",
+        "passkeyFailed": "Nie udało się potwierdzić tego klucza dostępu. Spróbuj jeszcze raz albo zaloguj się przez e-mail i dodaj nowy w Ustawieniach.",
+        "passkeyUnchecked": "Nie możemy teraz sprawdzić kluczy dostępu. Zaloguj się przez e-mail.",
+        "passkeyHint": "Twarzą, odciskiem palca lub kodem PIN urządzenia.",
+        "passkeyCancelled": "Nie użyto klucza dostępu. Nadal możesz zalogować się przez e-mail."
       },
       "confirm": {
         "newTitle": "Prawie <em>gotowe.</em>",
         "newCta": "Otwórz moje konto",
         "invalidTitle": "Ten link <em>już nie działa.</em>",
         "newLink": "Wyślij nowy link"
+      },
+      "confirmEmail": {
+        "passwordMissing": "Wpisz hasło.",
+        "wrongPassword": "To hasło jest nieprawidłowe. Spróbuj ponownie.",
+        "confirmAndSignIn": "Potwierdź i zaloguj się",
+        "signupSub": "Wpisz hasło do tego konta. Pokazuje ono, że konto należy do Ciebie.",
+        "noPassword": "Nie znam hasła",
+        "noPasswordHint": "Wtedy usuniemy hasło, a Ty zalogujesz się kodem z e-maila.",
+        "changeTitle": "Potwierdź swój <em>nowy e-mail.</em>",
+        "changeSub": "Potem logujesz się tym adresem. Na innych urządzeniach trzeba zalogować się ponownie.",
+        "changePasswordSub": "Wpisz hasło do swojego konta. Pokazuje ono, że konto należy do Ciebie.",
+        "changeCta": "Użyj tego adresu",
+        "doneTitle": "Twój nowy e-mail <em>już działa.</em>",
+        "doneSub": "Od teraz logujesz się tym adresem.",
+        "invalidSub": "Ma ponad 24 godziny lub został już użyty. Zmianę możesz zacząć od nowa w sekcji Bezpieczeństwo.",
+        "taken": "Ten adres należy już do innego konta Westara. Wybierz inny w sekcji Bezpieczeństwo.",
+        "toSecurity": "Przejdź do Bezpieczeństwa",
+        "signInFirstSub": "Najpierw zaloguj się obecnym e-mailem. Potem potwierdzisz tutaj nowy.",
+        "otherWay": "Zaloguj się inaczej"
+      },
+      "aiClient": {
+        "aria": "AI client connection",
+        "headline": "Your AI client. <em>Connected read-only.</em>",
+        "lead": "Connect your AI tool via MCP to the Westara data you grant.",
+        "step1Label": "Connect",
+        "step1Title": "Read-only access (MCP)",
+        "step1Body": "Reads what you grant – cannot move money, trade, or edit bookings.",
+        "step2Label": "Scope",
+        "step2Title": "{days} days of Solo free, then Free",
+        "step2Body": "No card. Readable on the Free plan: net worth, budget, and savings goals.",
+        "step3Label": "Any time",
+        "step3Title": "Revoke access or export your data",
+        "step3Body": "End signed-in sessions, export your data, or delete your account yourself."
+      },
+      "selfHosted": {
+        "aria": "Self-hosted Westara",
+        "headline": "Westara on <em>your own server.</em>",
+        "lead": "The same open-source app (AGPL-3.0) – no subscription on this install.",
+        "step1Label": "Your server",
+        "step1Title": "Your own keys, no subscription",
+        "step1Body": "Market data and broker connections run on your own keys.",
+        "step2Label": "AI clients (MCP)",
+        "step2Title": "No built-in AI",
+        "step2Body": "Connect your own AI client via MCP (read-only) to this install.",
+        "step2BodyMcpOff": "For AI help, you can connect your own AI client via MCP (read-only) if the operator turns on the MCP connector.",
+        "step3Label": "Any time",
+        "step3Title": "Export your data or delete your account yourself",
+        "step3Body": "Ready-to-run Docker image and published source code (AGPL-3.0)."
       }
     }
   }

@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 
 import { VerifyEmailScreen } from "@/components/auth/verify-email-screen";
-import { Skeleton } from "@/components/ui/skeleton";
 import { normalizeAuthEmailParam } from "@/lib/auth/email-verification-shared";
 import { getAuthChromeHrefs } from "@/lib/deployment/auth-chrome-hrefs";
 import { isSaaS } from "@/lib/deployment/mode";
@@ -12,19 +10,6 @@ import { resolveRegistrationEnabled } from "@/lib/deployment/registration";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.verifyEmail");
   return { title: t("title"), description: t("description") };
-}
-
-function VerifyFallback() {
-  return (
-    <div className="flex min-h-dvh items-center justify-center bg-background p-6">
-      <div className="w-full max-w-[23.5rem] space-y-4">
-        <Skeleton className="mx-auto size-11 rounded-full" />
-        <Skeleton className="mx-auto h-8 w-48" />
-        <Skeleton className="mx-auto h-4 w-64 max-w-full" />
-        <Skeleton className="mt-2 h-40 w-full rounded-xl" />
-      </div>
-    </div>
-  );
 }
 
 type VerifyEmailPageProps = {
@@ -56,14 +41,14 @@ export default async function VerifyEmailPage({
   const email = normalizeAuthEmailParam(firstParam(params.email));
   const showSignUp = isSaaS() && registrationEnabled;
 
+  // No Suspense around the screen: nothing in it waits, and React would send
+  // the placeholder first, which is an empty page in the app's black.
   return (
-    <Suspense fallback={<VerifyFallback />}>
-      <VerifyEmailScreen
-        showSignUp={showSignUp}
-        privacyHref={chrome.privacyHref}
-        siteHomeHref={chrome.siteHomeHref}
-        initialEmail={email}
-      />
-    </Suspense>
+    <VerifyEmailScreen
+      showSignUp={showSignUp}
+      privacyHref={chrome.privacyHref}
+      siteHomeHref={chrome.siteHomeHref}
+      initialEmail={email}
+    />
   );
 }

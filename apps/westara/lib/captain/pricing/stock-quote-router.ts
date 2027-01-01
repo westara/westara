@@ -42,6 +42,8 @@ export type StockQuoteResult = {
   priceNative?: number;
   /** Vendor security name when known (Yahoo long/short). */
   displayName?: string | null;
+  /** When the listing last traded, where the vendor says (Yahoo, Finnhub). */
+  marketTime?: Date | null;
 };
 
 const PRICING_FETCH_TIMEOUT_MS = 12_000;
@@ -161,6 +163,7 @@ async function tryYfinanceCandidates(
         nativeCurrency: q.nativeCurrency,
         priceNative: q.priceNative,
         displayName: q.displayName,
+        marketTime: q.marketTime,
       };
     }
   }
@@ -270,6 +273,7 @@ async function tryFinnhubCandidates(
           priceEur,
           changePct: q.changePct,
           source: "finnhub",
+          marketTime: q.marketTime,
           resolvedTicker: normalized,
           nativeCurrency: q.nativeCurrency,
           priceNative: q.priceNative,

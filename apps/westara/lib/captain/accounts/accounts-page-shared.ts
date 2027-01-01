@@ -109,6 +109,18 @@ export function dispatchAccountsOpenCreate() {
   window.dispatchEvent(new Event(ACCOUNTS_OPEN_CREATE_EVENT));
 }
 
+/** Accounts with the "add account" form open. */
+export const ACCOUNTS_CREATE_HREF = "/accounts?create=1";
+
+/** `?create=1` opens the form once; the address drops it for a reload. */
+export function openAccountsCreateFromLink() {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("create") !== "1") return;
+  url.searchParams.delete("create");
+  window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+  dispatchAccountsOpenCreate();
+}
+
 /** Refetch the Accounts table after AIS map / sync / disconnect. */
 export const ACCOUNTS_ROWS_REFRESH_EVENT = "captain-accounts-rows-refresh";
 

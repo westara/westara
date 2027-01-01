@@ -215,6 +215,9 @@ export async function expireCompedPlanIfNeeded(householdId: string): Promise<{
   });
 }
 
+const COMPED_HOUSEHOLD_UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function searchCompedHouseholds(
   query?: string,
 ): Promise<CompedHouseholdAdminRow[]> {
@@ -242,15 +245,14 @@ export async function searchCompedHouseholds(
 
     if (q) {
       const pattern = `%${q.replace(/%/g, "\\%").replace(/_/g, "\\_")}%`;
-      const rows = await base
-        .where(
-          or(
-            ilike(users.email, pattern),
-            ilike(households.name, pattern),
-            eq(households.id, q),
-          ),
-        )
-        .limit(50);
+      const conditions = [
+        ilike(users.email, pattern),
+        ilike(households.name, pattern),
+      ];
+      if (COMPED_HOUSEHOLD_UUID_RE.test(q)) {
+        conditions.push(eq(households.id, q));
+      }
+      const rows = await base.where(or(...conditions)).limit(50);
       return rows.map(mapAdminRow);
     }
 

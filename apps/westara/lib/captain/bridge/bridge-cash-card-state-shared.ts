@@ -6,6 +6,7 @@
  * Captain pages pass true for every household.
  */
 import type { CashOverview } from "@/lib/captain/budget/budget-cash-wallet-shared";
+import { formatDateDayShortMonth } from "@/lib/captain/core/formatters";
 
 export type BridgeCashCardState =
   | "loading"
@@ -66,6 +67,30 @@ export function bridgeCashCardState(input: {
   return "nothing";
 }
 
+/**
+ * The full card only when it has something to say. No wallet yet, or an empty
+ * one without recent spending, is one slim line.
+ */
+export function bridgeCashCardIsLine(input: {
+  state: BridgeCashCardState;
+  overview: {
+    wallets: readonly { balance: number }[];
+    recentSpends?: readonly unknown[];
+    fxWallets?: readonly unknown[];
+    deposits?: { open: readonly unknown[] };
+  } | null;
+}): boolean {
+  if (input.state === "loading") return true;
+  if (input.state === "error" || !input.overview) return false;
+  const { wallets, recentSpends, fxWallets, deposits } = input.overview;
+  return (
+    wallets.every((wallet) => Math.abs(wallet.balance) < 0.005) &&
+    (recentSpends?.length ?? 0) === 0 &&
+    (fxWallets?.length ?? 0) === 0 &&
+    (deposits?.open.length ?? 0) === 0
+  );
+}
+
 function isoParts(iso: string): [number, number, number] | null {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   if (!y || !m || !d) return null;
@@ -73,12 +98,15 @@ function isoParts(iso: string): [number, number, number] | null {
 }
 
 /**
- * Day + month for "Offen: … am {date}" ("14.10." in DE; the template has no
- * full stop after {date}).
+ * Day + month for "Offen: … am {date}" ("14.10." in DE, "14 Oct" in EN; the
+ * template has no full stop after {date}).
  */
 export function formatCashCardDay(iso: string, formatLocale: string): string {
   const parts = isoParts(iso);
   if (!parts) return iso;
+  if (formatLocale.toLowerCase().startsWith("en")) {
+    return formatDateDayShortMonth(iso.slice(0, 10), formatLocale);
+  }
   const [y, m, d] = parts;
   return new Intl.DateTimeFormat(formatLocale, {
     day: "2-digit",

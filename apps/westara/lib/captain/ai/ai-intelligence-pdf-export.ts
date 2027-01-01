@@ -1,22 +1,31 @@
-/** Client-safe PDF export for AI Intelligence — shared report chrome pipeline. */
+/** Client-safe PDF export for AI Intelligence. */
 
-import {
-  AI_INTELLIGENCE_DISCLAIMER,
-  AI_INTELLIGENCE_DISCLAIMER_DE,
-  type BudgetIntelligenceResult,
-  CAPTAIN_VERDICT_LABELS,
-  CAPTAIN_VERDICT_LABELS_DE,
-  type StockIntelligenceResult,
+import type {
+  BudgetIntelligenceResult,
+  StockIntelligenceResult,
 } from "@/lib/captain/ai/ai-intelligence-shared";
 import {
-  reportPdfBlobFromDoc,
-  reportPdfContentWidth,
-  reportPdfDrawFooters,
-  reportPdfDrawHeader,
-  reportPdfDrawSectionTitle,
-  reportPdfHairline,
-  reportPdfSetRgb,
-} from "@/lib/captain/reports/pdf/report-pdf-chrome";
+  drawRankBars,
+  PDF_BAR_ROW,
+} from "@/lib/captain/reports/pdf/design/pdf-charts";
+import {
+  composeReportPdf,
+  drawCallout,
+  drawChartBlock,
+  drawHeading,
+  drawKpiStrip,
+  drawParagraph,
+  drawVerdict,
+  type PdfTone,
+  type ReportPdfFrame,
+} from "@/lib/captain/reports/pdf/design/pdf-components";
+import {
+  loadReportPdfCopy,
+  type ReportPdfCopy,
+} from "@/lib/captain/reports/pdf/design/pdf-copy";
+import { createPdfFormat } from "@/lib/captain/reports/pdf/design/pdf-insights";
+import type { ReportPdfLayout } from "@/lib/captain/reports/pdf/design/pdf-layout";
+import { pdfSeriesFill } from "@/lib/captain/reports/pdf/design/pdf-tokens";
 import {
   exportReportPdfBuild,
   reportPdfAttachDebugMeta,
@@ -27,9 +36,6 @@ import {
   reportPdfFail,
 } from "@/lib/captain/reports/pdf/report-pdf-result-shared";
 import {
-  REPORT_PDF_INK,
-  REPORT_PDF_MARGIN,
-  REPORT_PDF_MUTED,
   type ReportPdfBuild,
   type ReportPdfChromeLabels,
   reportPdfSafeText,
@@ -52,60 +58,37 @@ export type IntelligencePdfInput = {
   generatedAt?: Date;
 };
 
-function intelligenceChromeLabels(
-  locale: CaptainLocale,
-): ReportPdfChromeLabels {
-  const isDe = locale === "de";
+type AiCopy = ReportPdfCopy["intelligence"];
+
+function intelligenceChromeLabels(copy: AiCopy): ReportPdfChromeLabels {
   return {
-    brand: isDe ? "KI-Marktintelligenz" : "AI Market Intelligence",
-    confidential: isDe ? "Vertraulich" : "Confidential",
-    personalData: isDe ? "Personenbezogene Daten" : "Personal data",
-    generatedTemplate: isDe ? "Erstellt {date}" : "Generated {date}",
-    footer: isDe
-      ? "Kein Finanzrat · Nur zu Bildungs- und Demo-Zwecken"
-      : "Not financial advice · Educational / demo use",
-    footerSecondary: isDe
-      ? "Du bestätigst jeden Trade"
-      : "You confirm every trade",
-    pageOf: isDe ? "Seite {page} von {total}" : "Page {page} of {total}",
-    showingOf: isDe
-      ? "Zeige {shown} von {total}"
-      : "Showing {shown} of {total}",
-    truncatedCsvHint: isDe
-      ? "Vollständige Liste in der App"
-      : "Full list in the app",
-    refTemplate: "Ref {ref}",
+    brand: copy.brand,
+    confidential: copy.confidential,
+    personalData: copy.personalData,
+    generatedTemplate: copy.generated,
+    footer: copy.footer,
+    footerSecondary: copy.footerSecondary,
+    pageOf: copy.pageOf,
+    showingOf: copy.showingOf,
+    truncatedCsvHint: copy.truncated,
+    refTemplate: copy.ref,
   };
 }
 
-function ensureContentSpace(
-  doc: import("jspdf").jsPDF,
-  y: number,
-  needMm: number,
-): number {
-  if (y + needMm <= 270) return y;
-  doc.addPage();
-  return 18;
-}
-
-function writeWrapped(
-  doc: import("jspdf").jsPDF,
-  text: string,
-  x: number,
-  y: number,
-  maxWidth: number,
-  lineHeight = 4.5,
-): number {
-  const clean = reportPdfSafeText(text);
-  if (!clean) return y;
-  const lines = doc.splitTextToSize(clean, maxWidth) as string[];
-  let cy = y;
-  for (const line of lines) {
-    cy = ensureContentSpace(doc, cy, lineHeight + 2);
-    doc.text(line, x, cy);
-    cy += lineHeight;
-  }
-  return cy;
+/** Model text as plain sentences: no headings, bold marks, bullets or links. */
+export function plainTextFromMarkdown(markdown: string): string[] {
+  return markdown
+    .split("\n")
+    .map((line) =>
+      reportPdfSafeText(
+        line
+          .replace(/^\s*(#{1,6}|>|[-*+]|\d+[.)])\s+/, "")
+          .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+          .replace(/(\*\*|__|`+|~~)/g, "")
+          .replace(/(^|\s)[*_]([^*_]+)[*_](?=\W|$)/g, "$1$2"),
+      ).trim(),
+    )
+    .filter((line) => line && !/^([-*_|:\s]+)$/.test(line));
 }
 
 export async function buildIntelligencePdf(
@@ -113,10 +96,11 @@ export async function buildIntelligencePdf(
 ): Promise<ReportPdfResult> {
   const kind = "intelligence" as const;
   const locale = input.locale ?? "en";
-  const labels = intelligenceChromeLabels(locale);
-
+  const localeFail = validateReportPdfLocale(locale, kind);
+  if (localeFail) return localeFail;
+  const copy = await loadReportPdfCopy(locale);
+  const labels = intelligenceChromeLabels(copy.intelligence);
   const validation = firstValidationFailure(
-    validateReportPdfLocale(locale, kind),
     validateReportPdfChromeLabels(labels, kind),
   );
   if (validation) return validation;
@@ -129,162 +113,130 @@ export async function buildIntelligencePdf(
     });
   }
 
-  const rowCount = input.kind === "budget" ? 1 : (input.stocks?.length ?? 0);
-
   return runReportPdfBuild(
     {
       kind,
       locale,
-      rowCount,
+      rowCount: input.kind === "budget" ? 1 : (input.stocks?.length ?? 0),
     },
-    async () => renderIntelligencePdf(input, labels),
+    async () => renderIntelligencePdf(input, locale, copy.intelligence, labels),
   );
+}
+
+function drawBullets(
+  layout: ReportPdfLayout,
+  title: string,
+  lines: readonly string[],
+): void {
+  const rows = lines.flatMap((line) => plainTextFromMarkdown(line));
+  if (rows.length === 0) return;
+  drawHeading(layout, title, 8);
+  for (const row of rows) drawParagraph(layout, row, { bullet: true });
+  layout.y += 3;
+}
+
+function verdictLabel(
+  verdict: StockIntelligenceResult["verdict"],
+  copy: AiCopy,
+): string {
+  if (verdict === "strong_buy") return copy.strongBuy;
+  if (verdict === "strong_sell") return copy.strongSell;
+  return copy[verdict];
+}
+
+function verdictTone(verdict: StockIntelligenceResult["verdict"]): PdfTone {
+  if (verdict === "hold") return "none";
+  return verdict === "buy" || verdict === "strong_buy" ? "gain" : "loss";
 }
 
 async function renderIntelligencePdf(
   input: IntelligencePdfInput,
+  locale: CaptainLocale,
+  copy: AiCopy,
   labels: ReportPdfChromeLabels,
 ): Promise<ReportPdfBuild> {
-  const { jsPDF } = await import("jspdf");
-  const locale = input.locale ?? "en";
-  const isDe = locale === "de";
+  const fmt = createPdfFormat(locale);
   const generatedAt = input.generatedAt ?? new Date();
-  const disclaimer = isDe
-    ? AI_INTELLIGENCE_DISCLAIMER_DE
-    : AI_INTELLIGENCE_DISCLAIMER;
-  const recTitle = isDe ? "Empfehlungen" : "Recommendations";
-  const title =
-    input.kind === "budget"
-      ? isDe
-        ? "Haushalts-Szenarien"
-        : "Household scenarios"
-      : isDe
-        ? "Aktien-Intelligenz"
-        : "Stock intelligence";
-  const verdictLabels = isDe
-    ? CAPTAIN_VERDICT_LABELS_DE
-    : CAPTAIN_VERDICT_LABELS;
-
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const contentWidth = reportPdfContentWidth(doc);
   const stamp = generatedAt.toISOString().slice(0, 10);
-  const filename = `captain-intelligence-${input.kind}-${stamp}.pdf`;
-
-  let y = await reportPdfDrawHeader(doc, {
-    title,
-    periodLabel: stamp,
-    captainName: input.captainName,
+  const stocks = input.kind === "stock" ? (input.stocks ?? []) : [];
+  const budget = input.kind === "budget" ? input.budget : null;
+  const frame: ReportPdfFrame = {
+    title: budget ? copy.titleBudget : copy.titleStock,
+    periodLabel: fmt.day(stamp),
+    context: [input.captainName],
     documentRef: `intelligence-${input.kind}-${stamp}`,
     generatedAt,
     locale,
     labels,
-  });
+  };
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.5);
-  reportPdfSetRgb(doc, "text", REPORT_PDF_MUTED);
-  y = writeWrapped(doc, disclaimer, REPORT_PDF_MARGIN, y, contentWidth, 3.6);
-  y += 4;
-
-  if (input.kind === "budget" && input.budget) {
-    const budget = input.budget;
-    y = reportPdfDrawSectionTitle(
-      doc,
-      reportPdfSafeText(budget.headline),
-      REPORT_PDF_MARGIN,
-      y,
-    );
-    reportPdfHairline(
-      doc,
-      REPORT_PDF_MARGIN,
-      y,
-      REPORT_PDF_MARGIN + contentWidth,
-    );
-    y += 4;
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    reportPdfSetRgb(doc, "text", REPORT_PDF_INK);
-    for (const line of budget.summaryMarkdown.split("\n")) {
-      const clean = line.replace(/^#+\s*/, "").replace(/\*\*/g, "");
-      if (!clean.trim()) {
-        y += 2;
-        continue;
+  const filename = `captain-intelligence-${input.kind}-${stamp}.pdf`;
+  return composeReportPdf(frame, filename, async (layout) => {
+    if (budget) {
+      drawVerdict(layout, plainTextFromMarkdown(budget.headline).join(" "));
+      for (const line of plainTextFromMarkdown(budget.summaryMarkdown)) {
+        drawParagraph(layout, line);
       }
-      y = writeWrapped(doc, clean, REPORT_PDF_MARGIN, y, contentWidth, 4.2);
-    }
-
-    if (budget.recommendations.length > 0) {
-      y += 4;
-      y = reportPdfDrawSectionTitle(doc, recTitle, REPORT_PDF_MARGIN, y);
-      reportPdfHairline(
-        doc,
-        REPORT_PDF_MARGIN,
-        y,
-        REPORT_PDF_MARGIN + contentWidth,
-      );
-      y += 3;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
-      reportPdfSetRgb(doc, "text", REPORT_PDF_INK);
-      for (const rec of budget.recommendations) {
-        y = writeWrapped(
-          doc,
-          `• ${rec}`,
-          REPORT_PDF_MARGIN,
-          y,
-          contentWidth,
-          4.2,
+      layout.y += 3;
+      const bars = budget.categoryChart
+        .filter((point) => Number.isFinite(point.value) && point.value > 0)
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 8);
+      if (bars.length > 0) {
+        drawChartBlock(
+          layout,
+          copy.byCategory,
+          bars.length * PDF_BAR_ROW,
+          (area) =>
+            drawRankBars(
+              layout.doc,
+              area,
+              bars.map((point) => ({
+                label: reportPdfSafeText(point.label),
+                value: point.value,
+                valueLabel: fmt.money(point.value),
+              })),
+              pdfSeriesFill(0),
+            ),
         );
       }
+      drawBullets(
+        layout,
+        copy.insights,
+        budget.insights.map((item) => `${item.title}: ${item.detail}`),
+      );
+      drawBullets(layout, copy.recommendations, budget.recommendations);
     }
-  }
 
-  if (input.kind === "stock" && input.stocks?.length) {
-    for (const stock of input.stocks) {
-      y = ensureContentSpace(doc, y, 28);
-      y = reportPdfDrawSectionTitle(
-        doc,
-        `${stock.symbol} — ${verdictLabels[stock.verdict]} (${stock.confidencePct}\u00a0%)`,
-        REPORT_PDF_MARGIN,
-        y,
-      );
-      reportPdfHairline(
-        doc,
-        REPORT_PDF_MARGIN,
-        y,
-        REPORT_PDF_MARGIN + contentWidth,
-      );
-      y += 3;
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
-      reportPdfSetRgb(doc, "text", REPORT_PDF_INK);
-
-      const riskLabel = isDe ? "Chance/Risiko" : "Risk/Reward";
-      const sizeLabel = isDe ? "Empfohlene Größe" : "Suggested size";
-      const ofEq = isDe ? "% der Aktien" : "% of equities";
-
-      const lines = [
-        stock.headline,
-        `${riskLabel}: ${stock.riskRewardRatio}`,
-        `${sizeLabel}: ${stock.suggestedPositionPct}${ofEq}`,
-        ...stock.keyReasons.map((r) => `• ${r}`),
-      ];
-      for (const line of lines) {
-        y = writeWrapped(doc, line, REPORT_PDF_MARGIN, y, contentWidth, 4.2);
+    for (const stock of stocks) {
+      // Name, verdict and key figures stay together.
+      layout.ensureRoom(52);
+      drawHeading(layout, reportPdfSafeText(stock.symbol), 40);
+      for (const line of plainTextFromMarkdown(stock.headline)) {
+        drawParagraph(layout, line, { bold: true });
       }
-      y += 6;
+      layout.y += 1;
+      drawKpiStrip(layout, [
+        {
+          label: copy.verdictLabel,
+          value: verdictLabel(stock.verdict, copy),
+          tone: verdictTone(stock.verdict),
+        },
+        { label: copy.confidence, value: fmt.share(stock.confidencePct, 0) },
+        {
+          label: copy.riskReward,
+          value: reportPdfSafeText(stock.riskRewardRatio),
+        },
+        {
+          label: `${copy.size} (${copy.ofEquities})`,
+          value: fmt.share(stock.suggestedPositionPct),
+        },
+      ]);
+      drawBullets(layout, copy.reasons, stock.keyReasons);
+      drawBullets(layout, copy.risks, stock.risks);
     }
-  }
-
-  reportPdfDrawFooters(doc, labels);
-  const built = reportPdfBlobFromDoc(doc, filename);
-  return {
-    blob: built.blob,
-    filename: built.filename,
-    byteLength: built.byteLength,
-  };
+    drawCallout(layout, copy.disclaimerTitle, [copy.disclaimer]);
+  });
 }
 
 /** Build + download. Returns structured result for UI/logging. */

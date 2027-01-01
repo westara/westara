@@ -108,6 +108,46 @@ describe.skipIf(!hasDb)("suggestions after an import", () => {
     );
   });
 
+  it("asks only about charges that recur, and counts the same", async () => {
+    const userId = await captainWith("contracts-weak", [], []);
+    const accountId = await createBankCashAccount(userId, "vitest-weak");
+    /** The 5th, so many months back. */
+    const fifth = (monthsBack: number) => {
+      const now = new Date();
+      return new Date(
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsBack, 5),
+      )
+        .toISOString()
+        .slice(0, 10);
+    };
+    const charge = (date: string, amount: number, payee = "Vitest Twice") =>
+      createBudgetTransaction(userId, {
+        date,
+        payee,
+        amount,
+        category: "Subscriptions",
+        flow: "expense",
+        accountId,
+      });
+    // Makes the book long enough to scan.
+    await charge(fifth(5), 80, "Vitest Once");
+    await charge(fifth(2), 30);
+    await charge(fifth(1), 30.5);
+    expect((await runContractPatternScan(userId)).summary.waiting).toBe(0);
+    // Found all the same: it waits on the contracts page.
+    expect(await statuses(userId)).toMatchObject([{ status: "suggested" }]);
+    expect(await loadContractSuggestions(userId, { kind: "me" })).toEqual({
+      ownerId: userId,
+      rows: [],
+      tooShort: null,
+    });
+    // A third month, and the captain is asked.
+    await charge(fifth(3), 30);
+    expect((await runContractPatternScan(userId)).summary.waiting).toBe(1);
+    const shown = await loadContractSuggestions(userId, { kind: "me" });
+    expect(shown?.rows).toHaveLength(1);
+  });
+
   it("never confirms in another captain's book", async () => {
     const owner = await captainWith(
       "contracts-owner",

@@ -27,6 +27,7 @@ import { useCaptainAccountsWhenOpen } from "@/hooks/use-captain-accounts-when-op
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useFormatLocale } from "@/hooks/use-format-locale";
+import { useIsSovereignOptional } from "@/hooks/use-no-built-in-ai-source";
 import { useUndoStack } from "@/hooks/use-undo-stack";
 import { accountSpendIdentityLine } from "@/lib/captain/accounts/accounts-picker-client-shared";
 import { requestCaptainAiInsights } from "@/lib/captain/ai/ai-insights-shared";
@@ -346,7 +347,7 @@ function ReconcileEmpty({
   title: string;
   body: string;
   askLabel: string;
-  onAsk: () => void;
+  onAsk?: () => void;
 }) {
   const Icon = uncleared ? Copy : Check;
   return (
@@ -375,15 +376,17 @@ function ReconcileEmpty({
       >
         {body}
       </p>
-      <Button
-        type="button"
-        variant="outline"
-        className="captain-quiet-outline captain-touch mt-5 h-11 min-h-11 w-full max-w-xs gap-2 sm:h-10 sm:min-h-10"
-        onClick={onAsk}
-      >
-        <CaptainAiInsightsIcon className="size-4" />
-        {askLabel}
-      </Button>
+      {onAsk ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="captain-quiet-outline captain-touch mt-5 h-11 min-h-11 w-full max-w-xs gap-2 sm:h-10 sm:min-h-10"
+          onClick={onAsk}
+        >
+          <CaptainAiInsightsIcon className="size-4" />
+          {askLabel}
+        </Button>
+      ) : null}
     </div>
   );
 }
@@ -396,6 +399,7 @@ export function BudgetReconcileSheet({
   month,
   onReconciled,
 }: BudgetReconcileSheetProps) {
+  const sovereign = useIsSovereignOptional();
   const aiShared = useAiSharedCopy();
   const budgetCopy = useBudgetCopy();
   const reconcile = budgetCopy.reconcileSheet;
@@ -770,12 +774,15 @@ export function BudgetReconcileSheet({
                   : reconcile.emptyClear
               }
               askLabel={aiShared.askGrokHelp}
-              onAsk={() =>
-                requestCaptainAiInsights({
-                  scope: "budget",
-                  year,
-                  month: insightsMonth,
-                })
+              onAsk={
+                sovereign
+                  ? undefined
+                  : () =>
+                      requestCaptainAiInsights({
+                        scope: "budget",
+                        year,
+                        month: insightsMonth,
+                      })
               }
             />
           )}

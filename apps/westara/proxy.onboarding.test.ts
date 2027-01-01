@@ -5,6 +5,7 @@ const getToken = vi.fn();
 const getOnboardingStatus = vi.fn();
 const getCaptainFocus = vi.fn();
 const wizard = { on: true };
+const calm = { on: false };
 
 vi.mock("next-auth/jwt", () => ({
   getToken: (...a: unknown[]) => getToken(...a),
@@ -35,6 +36,9 @@ vi.mock("@/lib/captain/profile/user-settings", () => ({
 vi.mock("@/lib/onboarding/preference-wizard-shared", async (orig) => ({
   ...(await orig<typeof import("@/lib/onboarding/preference-wizard-shared")>()),
   isPreferenceWizardEnabled: () => wizard.on,
+}));
+vi.mock("@/lib/onboarding/calm-onboarding-switch", () => ({
+  opensOnboardingPage: async () => wizard.on || calm.on,
 }));
 
 const { proxy } = await import("./proxy");
@@ -70,6 +74,23 @@ describe("proxy onboarding gate", () => {
     getOnboardingStatus.mockReset().mockResolvedValue(incomplete);
     getCaptainFocus.mockReset().mockResolvedValue("unified");
     wizard.on = true;
+    calm.on = false;
+  });
+
+  it("wizard off, calm sign-up on in Ops: a new account answers its questions first", async () => {
+    wizard.on = false;
+    calm.on = true;
+    const res = await proxy(req("/bridge"));
+    expect(res.status).toBe(307);
+    expect(location(res)).toBe("/onboarding");
+  });
+
+  it("calm sign-up on: a captain who is set up never sees the questions", async () => {
+    wizard.on = false;
+    calm.on = true;
+    getOnboardingStatus.mockResolvedValue(complete);
+    const res = await proxy(req("/budget"));
+    expect(res.headers.get("location")).toBeNull();
   });
 
   it("wizard on: incomplete account gets a 307 to /onboarding", async () => {
@@ -79,16 +100,14 @@ describe("proxy onboarding gate", () => {
     expect(getOnboardingStatus).toHaveBeenCalledWith("user-1");
   });
 
-  it("wizard off: 307 to the parked entry, which then does not bounce back", async () => {
+  it("wizard off: single-hop 307 straight to focus dashboard with hand-off query, which does not bounce back", async () => {
     wizard.on = false;
     const res = await proxy(req("/budget"));
     expect(res.status).toBe(307);
-    expect(location(res)).toBe(PARKED_CAPTAIN_ENTRY);
+    expect(location(res)).toBe("/bridge/wealth?setup=1&from=onboarding");
 
-    // `/bridge` opens a dashboard with the hand-off query; that one stays.
-    const again = await proxy(req(PARKED_CAPTAIN_ENTRY));
-    const landed = location(again);
-    expect(landed).toBe("/bridge/wealth?setup=1&from=onboarding");
+    // Landing on the focus dashboard with the hand-off query stays (no second hop).
+    const landed = location(res);
     const last = await proxy(req(landed ?? ""));
     expect(last.headers.get("location")).toBeNull();
     expect(last.status).toBe(200);

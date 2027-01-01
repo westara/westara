@@ -70,7 +70,7 @@
       "currency": "Währung",
       "editTitle": "Forderung",
       "addTitle": "Geld verleihen",
-      "deleteConfirm": "Diese Forderung entfernen?",
+      "deleteConfirm": "Diese Forderung löschen?",
       "menu": "Weitere Aktionen",
       "timeline": "Zahlungen",
       "eventPayout": "Ausgezahlt",

@@ -30,6 +30,17 @@ async function logbook(
   amountEur: number,
   transactionDate: string,
 ) {
+  if (transactionType === "opening_balance") {
+    const { addCashOpening } = await import(
+      "@/lib/captain/budget/budget-cash-ledger"
+    );
+    await addCashOpening(userId, {
+      walletAccountId: accountId,
+      amount: amountEur,
+      date: transactionDate,
+    });
+    return;
+  }
   const { createLogbookTransaction } = await import(
     "@/lib/captain/reports/logbook-transactions-write"
   );
@@ -153,7 +164,7 @@ describe.skipIf(!hasDb)("Bargeld S1: one signed cash balance", () => {
 
     await expect(
       logbook(solo.id, wallet, "transfer_out", -120, isoDaysAgo(2)),
-    ).rejects.toMatchObject({ code: "PORTEMONNAIE_NON_NEGATIVE" });
+    ).rejects.toMatchObject({ code: "PORTEMONNAIE_USE_CASH_PAGE" });
     const expected = 50;
     expect({
       card,

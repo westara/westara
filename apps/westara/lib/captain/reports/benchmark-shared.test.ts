@@ -16,6 +16,7 @@ import {
   benchmarkExpectedCloseDate,
   benchmarkFlowFromLogbook,
   benchmarkHistoryIsStale,
+  benchmarkIndexBehindSince,
   benchmarkIndexDaysBehind,
   benchmarkWindowStart,
   buildBenchmarkFlows,
@@ -490,6 +491,85 @@ describe("benchmarkHistoryIsStale", () => {
     expect(
       benchmarkIndexDaysBehind({ to: "2025-03-10", indexTo: "2025-03-07" }),
     ).toBeLessThan(BENCHMARK_INDEX_BEHIND_DAYS);
+  });
+});
+
+describe("benchmarkIndexBehindSince", () => {
+  it("speaks up when both tapes stopped on the same old day", () => {
+    // Seen on prod: closes and wealth nights both end on 05.11.2026.
+    const summary = { to: "2026-11-05", indexTo: "2026-11-05" };
+    expect(benchmarkIndexDaysBehind(summary)).toBe(0);
+    expect(
+      benchmarkIndexBehindSince({
+        summary,
+        lastBarDate: "2026-11-05",
+        today: "2026-12-26",
+      }),
+    ).toBe("2026-11-05");
+  });
+
+  it("speaks up when the closes stop before the wealth nights do", () => {
+    expect(
+      benchmarkIndexBehindSince({
+        summary: { to: "2026-12-15", indexTo: "2026-12-04" },
+        lastBarDate: "2026-12-04",
+        today: "2026-12-16",
+      }),
+    ).toBe("2026-12-04");
+  });
+
+  it("stays quiet on fresh closes, even when the wealth nights stopped", () => {
+    expect(
+      benchmarkIndexBehindSince({
+        summary: { to: "2026-12-15", indexTo: "2026-12-15" },
+        lastBarDate: "2026-12-15",
+        today: "2026-12-16",
+      }),
+    ).toBeNull();
+    // The closes run to yesterday; only the wealth tape is old.
+    expect(
+      benchmarkIndexBehindSince({
+        summary: { to: "2026-11-05", indexTo: "2026-11-05" },
+        lastBarDate: "2026-12-15",
+        today: "2026-12-16",
+      }),
+    ).toBeNull();
+  });
+
+  it("does not mistake weekends or exchange holidays for old closes", () => {
+    const quiet = (lastBarDate: string, today: string) =>
+      expect(
+        benchmarkIndexBehindSince({
+          summary: { to: lastBarDate, indexTo: lastBarDate },
+          lastBarDate,
+          today,
+        }),
+      ).toBeNull();
+    // Friday's close read on Sunday and on Monday.
+    quiet("2026-12-11", "2026-12-13");
+    quiet("2026-12-11", "2026-12-14");
+    // Easter 2026: last close Thursday 02.04, back on Tuesday 07.04.
+    quiet("2026-04-02", "2026-04-07");
+    // Christmas 2025: last close 23.12, Monday's close not fetched yet.
+    quiet("2025-12-23", "2025-12-30");
+  });
+
+  it("stays quiet without a stored close or on a bad date", () => {
+    const summary = { to: "2026-11-05", indexTo: "2026-11-05" };
+    expect(
+      benchmarkIndexBehindSince({
+        summary,
+        lastBarDate: null,
+        today: "2026-12-26",
+      }),
+    ).toBeNull();
+    expect(
+      benchmarkIndexBehindSince({
+        summary,
+        lastBarDate: "2026-11-05",
+        today: "x",
+      }),
+    ).toBeNull();
   });
 });
 

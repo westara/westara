@@ -6,6 +6,7 @@ import { lockAccountMergeTx } from "@/lib/captain/accounts/account-merge-lock";
 import { resolveMergedAccountTargets } from "@/lib/captain/accounts/account-merge-redirect";
 import { accountTypeFeedsActuals } from "@/lib/captain/accounts/logbook-defaults-shared";
 import { collectBankCsvClaimedExistingHashes } from "@/lib/captain/ai/bank-csv-periods-shared";
+import { bankCsvStoredTexts } from "@/lib/captain/ai/bank-csv-stored-text-shared";
 import {
   bankCsvImportHashLookupKeys,
   bankCsvReplaceDeleteHashes,
@@ -417,6 +418,9 @@ export async function createBudgetTransactionsBulk(
           },
           custom,
         );
+        // Written texts only. Rules and duplicate checks read `normalized`.
+        const fullText = tx.slotMatchText;
+        const stored = bankCsvStoredTexts({ ...normalized, fullText });
         if (normalized.importHash) {
           let storedMatch = findStoredBankCsvImportHash(
             normalized.importHash,
@@ -463,14 +467,14 @@ export async function createBudgetTransactionsBulk(
                 householdId,
                 bookDekFor(householdId),
                 {
-                  payee: normalized.payee,
-                  bankPayee: normalized.bankPayee,
+                  payee: stored.payee,
+                  bankPayee: stored.bankPayee,
                 },
               );
               await db
                 .update(budgetTransactions)
                 .set({
-                  payee: sealed.payee ?? normalized.payee,
+                  payee: sealed.payee ?? stored.payee,
                   bankPayee: sealed.bankPayee,
                   importNote: normalized.importNote,
                   ...(normalized.statementId
@@ -663,8 +667,8 @@ export async function createBudgetTransactionsBulk(
           householdId,
           bookDekFor(householdId),
           {
-            payee: normalized.payee,
-            bankPayee: normalized.bankPayee,
+            payee: stored.payee,
+            bankPayee: stored.bankPayee,
             notes: normalized.notes,
           },
         );
@@ -673,7 +677,7 @@ export async function createBudgetTransactionsBulk(
           .values({
             userId,
             date: tx.date,
-            payee: sealed.payee ?? normalized.payee,
+            payee: sealed.payee ?? stored.payee,
             bankPayee: sealed.bankPayee,
             amount: String(normalized.amount),
             flow: normalized.flow,
@@ -695,8 +699,8 @@ export async function createBudgetTransactionsBulk(
         const mapped = mapRow({
           ...row,
           date: String(row.date),
-          payee: normalized.payee,
-          bankPayee: normalized.bankPayee,
+          payee: stored.payee,
+          bankPayee: stored.bankPayee,
           notes: normalized.notes,
         });
         created.push(mapped);

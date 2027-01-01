@@ -9,7 +9,6 @@ import {
   bankConnectionNoticeDraft,
   bankConnectionNoticeKind,
   billingNoticeDrafts,
-  bridgeNoticeDrafts,
   importNoticeDrafts,
   isNoticeFixtureEnabled,
   type NoticeBankConnection,
@@ -125,15 +124,12 @@ describe("accountsSurfaceNoticeDrafts", () => {
           id: "a2",
           institutionName: null,
           connectionStatus: "error",
-          hasEtoroConnect: true,
         },
       ],
-      householdId: "hh-1",
     });
     expect(drafts.map((item) => item.id)).toEqual([
       "bank.sync.login.:c1",
       "account.sync.a2",
-      "hint.etoro.hh-1",
     ]);
     expect(drafts[0]?.connectionIds).toEqual(["c1"]);
     expect(drafts[0]?.name).toBe("Beispielbank");
@@ -153,7 +149,6 @@ describe("accountsSurfaceNoticeDrafts", () => {
           status: "linked",
         }),
       ],
-      householdId: null,
       accounts: [
         {
           id: "a-live",
@@ -179,7 +174,6 @@ describe("accountsSurfaceNoticeDrafts", () => {
     const legal = "Revolut Bank, Zweigniederlassung Deutschland";
     const drafts = accountsSurfaceNoticeDrafts({
       now: NOW,
-      householdId: null,
       connections: [
         connection({
           id: "host",
@@ -258,13 +252,11 @@ describe("accountsSurfaceNoticeDrafts", () => {
       );
     const forward = accountsSurfaceNoticeDrafts({
       now: NOW,
-      householdId: null,
       connections: rows(["a", "b", "c"]),
       accounts: [],
     });
     const reverse = accountsSurfaceNoticeDrafts({
       now: NOW,
-      householdId: null,
       connections: rows(["c", "b", "a"]),
       accounts: [],
     });
@@ -282,7 +274,6 @@ describe("accountsSurfaceNoticeDrafts", () => {
   it("keeps two notices for two logins", () => {
     const drafts = accountsSurfaceNoticeDrafts({
       now: NOW,
-      householdId: null,
       connections: [
         connection({
           id: "a",
@@ -309,7 +300,6 @@ describe("accountsSurfaceNoticeDrafts", () => {
   it("groups by requisition when the vendor login id is blank", () => {
     const drafts = accountsSurfaceNoticeDrafts({
       now: NOW,
-      householdId: null,
       connections: [
         connection({
           id: "r1",
@@ -338,7 +328,6 @@ describe("accountsSurfaceNoticeDrafts", () => {
   it("prefers reauth over sync inside one login", () => {
     const drafts = accountsSurfaceNoticeDrafts({
       now: NOW,
-      householdId: null,
       connections: [
         connection({
           id: "sync-row",
@@ -375,7 +364,6 @@ describe("accountsSurfaceNoticeDrafts", () => {
   it("drops the login sync once that notice is snoozed", () => {
     const drafts = accountsSurfaceNoticeDrafts({
       now: NOW,
-      householdId: null,
       connections: [
         connection({
           id: "host",
@@ -496,36 +484,20 @@ describe("reauth and sync wording", () => {
 });
 
 describe("page drafts", () => {
-  it("scopes the eToro hint to the household", () => {
-    const accounts = [
-      {
-        id: "a-etoro",
-        institutionName: null,
-        connectionStatus: "linked",
-        hasEtoroConnect: true,
-      },
-    ];
-    const idFor = (householdId: string | null) =>
+  it("has no standing note for a connected eToro account", () => {
+    const account = {
+      id: "a-etoro",
+      institutionName: null,
+      connectionStatus: "linked",
+      hasEtoroConnect: true,
+    };
+    expect(
       accountsSurfaceNoticeDrafts({
         now: NOW,
         connections: [],
-        accounts,
-        householdId,
-      })[0]?.id;
-    expect(idFor("hh-1")).toBe("hint.etoro.hh-1");
-    expect(idFor("hh-2")).toBe("hint.etoro.hh-2");
-    expect(idFor(null)).toBe("hint.etoro.personal");
-    expect(idFor("  ")).toBe("hint.etoro.personal");
-  });
-
-  it("puts the bitcoin line only on a watch-only book", () => {
-    expect(bridgeNoticeDrafts(false, "hh-1")).toEqual([]);
-    expect(
-      bridgeNoticeDrafts(true, "hh-1").map((item) => item.placement),
-    ).toEqual(["slot"]);
-    expect(bridgeNoticeDrafts(true, "hh-1")[0]?.id).toBe("hint.btc.hh-1");
-    expect(bridgeNoticeDrafts(true, null)[0]?.id).toBe("hint.btc.personal");
-    expect(bridgeNoticeDrafts(true, "  ")[0]?.id).toBe("hint.btc.personal");
+        accounts: [account],
+      }),
+    ).toEqual([]);
   });
 
   it("shows payment and the family hint only to the owner", () => {
@@ -618,25 +590,19 @@ describe("notice fixture", () => {
   });
 
   it("fills only a missing kind", () => {
-    const real = accountsSurfaceNoticeDrafts({
-      now: NOW,
-      connections: [
-        connection({
-          id: "c1",
-          status: "error",
-          lastError: "upstream timeout",
-        }),
-      ],
-      accounts: [],
+    const real = billingNoticeDrafts({
+      isOwner: true,
+      planId: "saas_family",
+      subscriptionStatus: "past_due",
       householdId: "hh-1",
     });
-    const filled = withNoticeFixture("accounts", real, true);
+    const filled = withNoticeFixture("billing", real, true);
     expect(filled.map((item) => item.id)).toEqual([
-      "bank.sync.login.:c1",
-      "fixture.accounts.etoro",
+      "billing.payment.hh-1",
+      "fixture.billing.family",
     ]);
     expect(
-      withNoticeFixture("accounts", real, false).map((item) => item.id),
-    ).toEqual(["bank.sync.login.:c1"]);
+      withNoticeFixture("billing", real, false).map((item) => item.id),
+    ).toEqual(["billing.payment.hh-1"]);
   });
 });

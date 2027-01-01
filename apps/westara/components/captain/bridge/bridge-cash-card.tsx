@@ -1,22 +1,35 @@
 "use client";
 
+import { Plus, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 
 import { AccountFormSheet } from "@/components/captain/accounts/account-form-sheet";
+import { BridgeCashCardMenu } from "@/components/captain/bridge/bridge-cash-card-menu";
+import { BridgeCashRecent } from "@/components/captain/bridge/bridge-cash-recent";
 import { BridgeCashWalletMini } from "@/components/captain/bridge/bridge-cash-wallet-mini";
 import { BridgePrivacyDots } from "@/components/captain/bridge/bridge-privacy-figure";
+import {
+  CashCreatedSheet,
+  type CashCreatedWallet,
+} from "@/components/captain/cash/cash-created-sheet";
 import { CashDepositSheet } from "@/components/captain/cash/cash-deposit-sheet";
+import { CashExpenseSheet } from "@/components/captain/cash/cash-expense-sheet";
 import { CashSpendSheet } from "@/components/captain/cash/cash-spend-sheet";
 import { CashLegacyCopy } from "@/components/captain/cash/legacy/cash-legacy-copy";
 import { Button } from "@/components/ui/button";
-import { FormattedNumericText } from "@/components/ui/formatted-amount";
+import {
+  FormattedAmount,
+  FormattedNumericText,
+} from "@/components/ui/formatted-amount";
 import { useBaseCurrency } from "@/hooks/use-base-currency";
+import { useBridgeCashCardHidden } from "@/hooks/use-bridge-cash-card-hidden";
 import { useBridgeWealthAmountsHidden } from "@/hooks/use-bridge-wealth-privacy";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useAmountHiddenLabel } from "@/hooks/use-uebersicht-copy";
 import {
+  bridgeCashCardIsLine,
   bridgeCashCardState,
   formatCashCardDay,
   formatCashCardFullDate,
@@ -33,7 +46,6 @@ import {
   dismissCashExplainerClient,
   getCashOverviewClient,
   promoteCashAccountClient,
-  undoCashWalletClient,
 } from "@/lib/captain/budget/budget-cash-wallet-client-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import {
@@ -101,6 +113,13 @@ export function BridgeCashCard(props: BridgeCashCardProps) {
       </CashLegacyCopy>
     );
   }
+  return <BridgeCashCardUnlessHidden {...props} />;
+}
+
+/** "Hide for now" (this device): no card, and nothing loaded for it. */
+function BridgeCashCardUnlessHidden(props: BridgeCashCardProps) {
+  const [hidden] = useBridgeCashCardHidden();
+  if (hidden) return <span hidden data-bridge-cash-state="hidden" />;
   return <BridgeCashCardBody {...props} />;
 }
 
@@ -119,8 +138,10 @@ function BridgeCashCardBody({
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [spendOpen, setSpendOpen] = useState(false);
+  const [quickExpenseOpen, setQuickExpenseOpen] = useState(false);
   const [depositOpen, setDepositOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [created, setCreated] = useState<CashCreatedWallet | null>(null);
   const [accountFormOpen, setAccountFormOpen] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const portfolioBase = useBaseCurrency();
@@ -214,22 +235,24 @@ function BridgeCashCardBody({
         },
         person,
       );
-      toast.success(t("toast.created"), {
-        action: {
-          label: t("toast.undo"),
-          onClick: () => {
-            void undoCashWalletClient(undo, person)
-              .then(reload)
-              .catch(() => toast.error(t("toast.error")));
-          },
-        },
-      });
+      setCreated({ accountId: null, undo });
       await reload();
     } catch {
       toast.error(t("toast.createError"));
     } finally {
       setBusy(false);
     }
+  };
+
+  const promoteExisting = (accountId: string) => {
+    setBusy(true);
+    void promoteCashAccountClient(accountId, person)
+      .then(async () => {
+        setCreated({ accountId, undo: null });
+        await reload();
+      })
+      .catch(() => toast.error(t("toast.createError")))
+      .finally(() => setBusy(false));
   };
 
   const wallets = overview?.wallets ?? [];
@@ -242,13 +265,24 @@ function BridgeCashCardBody({
   const faceMemberId =
     personFilter.kind === "person" ? personFilter.userId : null;
   // me / all: the signed-in tin. A partner face only when ?person= is that member.
-  const spendStand =
+  const ownFaceWallets =
     actorUserId != null
-      ? cashFaceBalance(cashFaceWallets(wallets, faceMemberId, actorUserId))
-      : total;
+      ? cashFaceWallets(wallets, faceMemberId, actorUserId)
+      : wallets;
+  const primaryWallet = ownFaceWallets[0] ?? null;
+  const spendStand =
+    actorUserId != null ? cashFaceBalance(ownFaceWallets) : total;
   const showSpend =
     comingEnabled && tappable && spendStand > 0 && state !== "loading";
-  const spendMemberId = faceMemberId ?? actorUserId;
+  const canPickPrimaryWallet =
+    actorUserId != null || faceMemberId != null || memberCards.length <= 1;
+  const showQuickAdd =
+    comingEnabled &&
+    tappable &&
+    !showSpend &&
+    canPickPrimaryWallet &&
+    primaryWallet != null &&
+    state !== "loading";
   // App-standard money ("−35,00 €", U+2212 + word joiner): same as Konten.
   const signed = (value: number) => money(value);
   const shownMoney = (text: string) =>
@@ -333,16 +367,7 @@ function BridgeCashCardBody({
             variant="outline"
             className="mt-2 min-h-11 sm:min-h-10"
             disabled={busy}
-            onClick={() => {
-              setBusy(true);
-              void promoteCashAccountClient(account.id, person)
-                .then(async () => {
-                  toast.success(t("toast.created"));
-                  await reload();
-                })
-                .catch(() => toast.error(t("toast.createError")))
-                .finally(() => setBusy(false));
-            }}
+            onClick={() => promoteExisting(account.id)}
           >
             {t("empty.importExisting")} · {account.name}
           </Button>
@@ -373,12 +398,6 @@ function BridgeCashCardBody({
     parts.walletFace = (
       <div className="bridge-cash-faces flex flex-col gap-2">
         {memberCards.map((member) => {
-          const canSpend =
-            showSpend &&
-            member.total > 0 &&
-            (spendMemberId == null
-              ? memberCards.length === 1
-              : member.userId === spendMemberId);
           return (
             <BridgeCashWalletMini
               key={member.userId}
@@ -390,9 +409,6 @@ function BridgeCashCardBody({
               amount={signed(member.total)}
               amountsHidden={amountsHidden}
               negative={member.total < 0}
-              actionLabel={canSpend ? t("actions.expense") : undefined}
-              onAction={canSpend ? () => setSpendOpen(true) : undefined}
-              actionOutside={fullRow}
             />
           );
         })}
@@ -476,6 +492,127 @@ function BridgeCashCardBody({
           1),
   );
 
+  const createdSheet = created ? (
+    <CashCreatedSheet
+      created={created}
+      actorUserId={faceMemberId ?? actorUserId}
+      person={person}
+      onOpenChange={(open) => {
+        if (!open) setCreated(null);
+      }}
+      onChanged={reload}
+    />
+  ) : null;
+  const accountForm = accountFormOpen ? (
+    <AccountFormSheet
+      quietSuccess
+      open
+      mode="create"
+      account={null}
+      portfolioBase={portfolioBase}
+      defaultAccountType="bank_cash"
+      defaultName={t("wallet.defaultName", { ownerLabel: "" }).trim()}
+      onOpenChange={setAccountFormOpen}
+      onCreated={(account) => {
+        setAccountFormOpen(false);
+        promoteExisting(account.id);
+      }}
+      onUpdated={() => void reload()}
+      onDeleted={() => void reload()}
+    />
+  ) : (
+    createdSheet
+  );
+
+  if (comingEnabled && bridgeCashCardIsLine({ state, overview })) {
+    const setup =
+      depositOffer && !tappable
+        ? {
+            text: t("deposit.noWalletOffer", {
+              amount: money(depositOffer.amount),
+            }),
+            onCreate: () =>
+              void createWallet({
+                bankAccountId: depositOffer.bankAccountId,
+                ownerLabel: null,
+              }),
+          }
+        : offer && !tappable
+          ? {
+              text:
+                offer.count === 1
+                  ? t("empty.foundOne", { count: offer.count })
+                  : t("empty.foundOther", { count: offer.count }),
+              onCreate: () => void createWallet(),
+            }
+          : {
+              text: t("card.emptyText"),
+              onCreate: () => setAccountFormOpen(true),
+            };
+    return (
+      <section
+        className="bridge-cash-line"
+        aria-labelledby="bridge-cash-heading"
+        aria-busy={state === "loading" || undefined}
+        data-bridge-cash={tappable ? "wallets" : "empty"}
+        data-bridge-cash-state={state}
+        data-bridge-cash-layout="line"
+      >
+        <Wallet className="bridge-cash-line__icon" aria-hidden />
+        <h2 id="bridge-cash-heading" className="bridge-cash-line__title">
+          {t("walletLabel")}
+        </h2>
+        {state === "loading" ? (
+          <span className="bridge-cash-skel h-3 w-24" aria-hidden />
+        ) : (
+          <>
+            <p className="bridge-cash-line__text">
+              {tappable ? (
+                amountsHidden ? (
+                  <BridgePrivacyDots text={signed(total)} />
+                ) : (
+                  <FormattedAmount text={signed(total)} zero="figure" />
+                )
+              ) : (
+                setup.text
+              )}
+            </p>
+            <span className="bridge-cash-line__actions">
+              {tappable ? (
+                <Link
+                  href={cashHref}
+                  className="bridge-cash-line__link captain-touch captain-focus-ring"
+                  aria-label={t("aria.card", {
+                    amount: amountsHidden ? amountHiddenLabel : signed(total),
+                  })}
+                  data-bridge-cash-view-all
+                >
+                  {t("viewAll")}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="bridge-cash-line__link captain-touch captain-focus-ring"
+                  disabled={busy}
+                  onClick={setup.onCreate}
+                  data-bridge-cash-create-wallet
+                >
+                  {t("card.createWallet")}
+                </button>
+              )}
+              <BridgeCashCardMenu
+                existing={tappable ? [] : overview?.promotable}
+                busy={busy}
+                onUseExisting={promoteExisting}
+              />
+            </span>
+          </>
+        )}
+        {accountForm}
+      </section>
+    );
+  }
+
   return (
     <section
       className={cn(
@@ -492,24 +629,29 @@ function BridgeCashCardBody({
         <h2 id="bridge-cash-heading" className="bridge-account-card__title">
           {t("walletLabel")}
         </h2>
-        {tappable ? (
-          <Link
-            href={cashHref}
-            className="bridge-account-card__all text-sm underline-offset-4 hover:underline"
-            aria-label={
-              comingEnabled && total < 0
-                ? t("aria.negative", {
-                    amount: amountsHidden ? amountHiddenLabel : signed(total),
-                  })
-                : t("aria.card", {
-                    amount: amountsHidden ? amountHiddenLabel : signed(total),
-                  })
-            }
-            data-bridge-cash-view-all
-          >
-            {t("viewAll")}
-          </Link>
-        ) : null}
+        <span className="bridge-cash-card__head-actions">
+          {tappable ? (
+            <Link
+              href={cashHref}
+              className="bridge-account-card__all captain-focus-ring"
+              aria-label={
+                comingEnabled && total < 0
+                  ? t("aria.negative", {
+                      amount: amountsHidden ? amountHiddenLabel : signed(total),
+                    })
+                  : t("aria.card", {
+                      amount: amountsHidden ? amountHiddenLabel : signed(total),
+                    })
+              }
+              data-bridge-cash-view-all
+            >
+              {t("viewAll")}
+            </Link>
+          ) : null}
+          {comingEnabled ? (
+            <BridgeCashCardMenu busy={busy} onUseExisting={promoteExisting} />
+          ) : null}
+        </span>
       </header>
       <div className="bridge-cash-wallet-row">
         {walletFace}
@@ -527,6 +669,29 @@ function BridgeCashCardBody({
               </p>
             ) : null}
           </div>
+        ) : null}
+        {showSpend ? (
+          <button
+            type="button"
+            className="bridge-cash-quick-add captain-focus-ring"
+            disabled={busy}
+            onClick={() => setSpendOpen(true)}
+            data-bridge-cash-spend
+          >
+            <Plus className="size-3.5 shrink-0" aria-hidden />
+            <span>{t("card.addExpense")}</span>
+          </button>
+        ) : showQuickAdd ? (
+          <button
+            type="button"
+            className="bridge-cash-quick-add captain-focus-ring"
+            disabled={busy}
+            onClick={() => setQuickExpenseOpen(true)}
+            data-bridge-cash-quick-add
+          >
+            <Plus className="size-3.5 shrink-0" aria-hidden />
+            <span>{t("card.addExpense")}</span>
+          </button>
         ) : null}
       </div>
       {openDeposit ? (
@@ -589,6 +754,14 @@ function BridgeCashCardBody({
         </ul>
       ) : null}
 
+      {comingEnabled && overview?.recentSpends?.length ? (
+        <BridgeCashRecent
+          spends={overview.recentSpends}
+          person={person}
+          amountsHidden={amountsHidden}
+        />
+      ) : null}
+
       {comingEnabled && overview?.deposits?.open[0] ? (
         <CashDepositSheet
           open={depositOpen}
@@ -608,31 +781,19 @@ function BridgeCashCardBody({
           onSaved={reload}
         />
       ) : null}
-
-      {accountFormOpen ? (
-        <AccountFormSheet
-          open
-          mode="create"
-          account={null}
-          portfolioBase={portfolioBase}
-          defaultAccountType="bank_cash"
-          defaultName={t("wallet.defaultName", { ownerLabel: "" }).trim()}
-          onOpenChange={setAccountFormOpen}
-          onCreated={(account) => {
-            setAccountFormOpen(false);
-            setBusy(true);
-            void promoteCashAccountClient(account.id, person)
-              .then(async () => {
-                toast.success(t("toast.created"));
-                await reload();
-              })
-              .catch(() => toast.error(t("toast.createError")))
-              .finally(() => setBusy(false));
-          }}
-          onUpdated={() => void reload()}
-          onDeleted={() => void reload()}
+      {quickExpenseOpen && overview && primaryWallet ? (
+        <CashExpenseSheet
+          key={primaryWallet.id}
+          mode={{ kind: "create", flow: "expense" }}
+          walletAccountId={primaryWallet.id}
+          person={person}
+          recentCategories={overview.suggestions}
+          onOpenChange={setQuickExpenseOpen}
+          onSaved={reload}
         />
       ) : null}
+
+      {accountForm}
     </section>
   );
 }

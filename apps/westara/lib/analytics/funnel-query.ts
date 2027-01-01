@@ -64,22 +64,28 @@ export async function loadProductFunnelWeeks(
   now: Date = new Date(),
 ): Promise<ProductFunnelReport> {
   const since = new Date(now.getTime() - LOOKBACK_MS).toISOString();
-  const [weekResult, unknownResult] = await withServiceDb(async (db) => {
-    const weeks = await db.execute(sql`
+  const [weekResult, archivedDeletedResult, unknownResult] =
+    await withServiceDb(async (db) => {
+      const weeks = await db.execute(sql`
       SELECT
         h.created_at AS signed_up_at,
         h.is_demo AS is_demo,
         u.email AS owner_email,
         COALESCE(NULLIF(btrim(us.locale), ''), 'en') AS locale,
         hb.signup_trial_used_at AS trial_used_at,
+        -- Any recorded first card payment counts, including after Day 34 and
+        -- after later churn (do not gate on current active subscription_status).
         CASE
-          WHEN hb.billing_mode = 'subscription'
-           AND hb.plan_id IN ('saas_pro', 'saas_family')
-           AND hb.subscription_status IN ('active', 'past_due')
-           AND COALESCE(hb.payment_method, '') <> 'btcpay'
+          WHEN hb.first_paid_at IS NOT NULL
           THEN hb.first_paid_at
           ELSE NULL
         END AS stripe_paid_at,
+        (
+          SELECT MIN(hba.first_paid_at)
+          FROM household_billing_archive hba
+          WHERE hba.household_id = h.id
+            AND hba.first_paid_at IS NOT NULL
+        ) AS archive_paid_at,
         (
           hb.billing_mode = 'subscription'
           AND hb.plan_id IN ('saas_pro', 'saas_family')
@@ -94,6 +100,13 @@ export async function loadProductFunnelWeeks(
             AND i.status = 'settled'
             AND i.plan_id IN ('saas_pro', 'saas_family')
         ) AS btcpay_paid_at,
+        (
+          SELECT MIN(td.issued_at)
+          FROM billing_tax_documents td
+          WHERE td.household_id = h.id
+            AND td.kind = 'invoice'
+            AND td.gross_cents > 0
+        ) AS tax_invoice_paid_at,
         (
           SELECT MIN(v.ts)
           FROM (
@@ -242,8 +255,51 @@ export async function loadProductFunnelWeeks(
       LEFT JOIN signup_attributions sa ON sa.user_id = h.owner_id
       WHERE h.created_at >= ${since}::timestamptz
     `);
-    // paid_start_unknown_households — every active card payer, not the signup window.
-    const unknown = await db.execute(sql`
+      // Deleted households archived in household_billing_archive keep their
+      // signup week and conversion timestamp (no survivorship bias on churn/delete).
+      const archivedDeleted = await db.execute(sql`
+      SELECT
+        MIN(hba.household_created_at) AS signed_up_at,
+        false AS is_demo,
+        MAX(hba.owner_email) AS owner_email,
+        'en' AS locale,
+        MIN(hba.signup_trial_used_at) AS trial_used_at,
+        MIN(hba.first_paid_at) AS stripe_paid_at,
+        NULL::timestamptz AS archive_paid_at,
+        false AS stripe_paid_start_unknown,
+        NULL::timestamptz AS btcpay_paid_at,
+        (
+          SELECT MIN(td.issued_at)
+          FROM billing_tax_documents td
+          WHERE td.kind = 'invoice'
+            AND td.gross_cents > 0
+            AND td.rail = 'btcpay'
+            AND td.source_id IN (
+              SELECT x.btcpay_invoice_id
+              FROM household_billing_archive x
+              WHERE x.household_id = hba.household_id
+                AND x.btcpay_invoice_id IS NOT NULL
+            )
+        ) AS tax_invoice_paid_at,
+        NULL::timestamptz AS first_import_at,
+        NULL::timestamptz AS onboarding_completed_at,
+        NULL::timestamptz AS first_real_book_at,
+        NULL::timestamptz AS first_net_worth_at,
+        ARRAY[]::text[] AS login_days,
+        NULL::text AS utm_source,
+        NULL::text AS utm_medium,
+        NULL::text AS utm_campaign,
+        NULL::text AS utm_content,
+        NULL::text AS ref_code
+      FROM household_billing_archive hba
+      WHERE hba.household_created_at >= ${since}::timestamptz
+        AND NOT EXISTS (
+          SELECT 1 FROM households h WHERE h.id = hba.household_id
+        )
+      GROUP BY hba.household_id
+    `);
+      // paid_start_unknown_households — every active card payer, not the signup window.
+      const unknown = await db.execute(sql`
       SELECT
         h.is_demo AS is_demo,
         u.email AS owner_email
@@ -255,12 +311,28 @@ export async function loadProductFunnelWeeks(
         AND hb.subscription_status = 'active'
         AND COALESCE(hb.payment_method, '') <> 'btcpay'
         AND hb.first_paid_at IS NULL
+        AND NOT EXISTS (
+          SELECT 1
+          FROM household_billing_archive hba
+          WHERE hba.household_id = h.id
+            AND hba.first_paid_at IS NOT NULL
+        )
+        AND NOT EXISTS (
+          SELECT 1
+          FROM billing_tax_documents td
+          WHERE td.household_id = h.id
+            AND td.kind = 'invoice'
+            AND td.gross_cents > 0
+        )
     `);
-    // paid_start_unknown_households_end
-    return [weeks, unknown] as const;
-  });
+      // paid_start_unknown_households_end
+      return [weeks, archivedDeleted, unknown] as const;
+    });
 
-  const facts = rowsOf(weekResult).map(factFromRow);
+  const facts = [
+    ...rowsOf(weekResult).map(factFromRow),
+    ...rowsOf(archivedDeletedResult).map(factFromRow),
+  ];
   return {
     weeks: buildFunnelWeeks(facts, now),
     paidStartUnknown: countPaidStartUnknown(
@@ -337,8 +409,22 @@ function unknownPaidFact(row: Record<string, unknown>): FunnelHouseholdFact {
   };
 }
 
+function earliestOf(...values: (string | null)[]): string | null {
+  let best: string | null = null;
+  for (const value of values) {
+    best = earlier(best, value);
+  }
+  return best;
+}
+
 function factFromRow(row: Record<string, unknown>): FunnelHouseholdFact {
   const signedUpAt = isoInstant(row.signed_up_at) ?? new Date(0).toISOString();
+  const paidStartedAt = earliestOf(
+    isoInstant(row.stripe_paid_at),
+    isoInstant(row.archive_paid_at),
+    isoInstant(row.btcpay_paid_at),
+    isoInstant(row.tax_invoice_paid_at),
+  );
   return {
     signedUpAt,
     locale: typeof row.locale === "string" ? row.locale : "en",
@@ -348,11 +434,10 @@ function factFromRow(row: Record<string, unknown>): FunnelHouseholdFact {
     firstRealBookAt: isoInstant(row.first_real_book_at),
     onboardingCompletedAt: isoInstant(row.onboarding_completed_at),
     loginDays: loginDaysOf(row.login_days),
-    paidStartedAt: earlier(
-      isoInstant(row.stripe_paid_at),
-      isoInstant(row.btcpay_paid_at),
-    ),
-    paidStartUnknown: paidStartUnknownFromCell(row.stripe_paid_start_unknown),
+    paidStartedAt,
+    paidStartUnknown:
+      paidStartedAt == null &&
+      paidStartUnknownFromCell(row.stripe_paid_start_unknown),
     trialUsedAt: isoInstant(row.trial_used_at),
     firstNetWorthAt: isoInstant(row.first_net_worth_at),
     utmSource: typeof row.utm_source === "string" ? row.utm_source : null,

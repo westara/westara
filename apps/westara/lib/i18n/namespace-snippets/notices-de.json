@@ -54,9 +54,10 @@
       "title": "Bitcoin-Preis ist live",
       "sentence": "Der Bestand kommt von der Beobachtungsadresse, der Preis ist der Kurs von heute."
     },
-    "etoro": {
-      "title": "eToro liest nur",
-      "sentence": "Der Schlüssel hat Leserechte, Schreibrechte lehnt Westara ab."
+    "trialEnding": {
+      "title": "Dein Solo-Test endet am {date}",
+      "sentence": "Danach läuft dein Haushalt automatisch im Kostenlos-Tarif weiter.",
+      "link": "Tarife ansehen"
     },
     "family": {
       "title": "Familie teilt die Übersicht",
@@ -75,7 +76,7 @@
     "uncategorizedBacklog": {
       "title": "Buchungen kategorisieren",
       "sentence": "{count} Ausgabenzeilen sind noch Sonstiges oder ohne Kategorie.",
-      "link": "In Ausgaben prüfen"
+      "link": "Buchungen ansehen"
     },
     "staleBookings": {
       "title": "Ausgaben aktualisieren",
@@ -86,6 +87,12 @@
       "title": "Neu wiederkehrend",
       "sentence": "{payee} taucht in diesem Quartal mehrfach auf.",
       "link": "Buchungen ansehen"
+    },
+    "namePrompt": {
+      "label": "Wie dürfen wir dich nennen?",
+      "save": "Speichern",
+      "decline": "Nicht mehr fragen",
+      "failed": "Dein Name konnte nicht gespeichert werden. Bitte versuche es noch einmal."
     }
   }
 }

@@ -14,6 +14,10 @@ import {
 import { AccountFormSheet } from "@/components/captain/accounts/account-form-sheet";
 import { AccountTypeMark } from "@/components/captain/accounts/account-type-mark";
 import { BridgePrivacyDots } from "@/components/captain/bridge/bridge-privacy-figure";
+import {
+  CashCreatedSheet,
+  type CashCreatedWallet,
+} from "@/components/captain/cash/cash-created-sheet";
 import { CashDepositSheet } from "@/components/captain/cash/cash-deposit-sheet";
 import { CashSpendSheet } from "@/components/captain/cash/cash-spend-sheet";
 import {
@@ -36,7 +40,6 @@ import {
   createCashWalletClient,
   getCashOverviewClient,
   promoteCashAccountClient,
-  undoCashWalletClient,
 } from "@/lib/captain/budget/budget-cash-wallet-client-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import {
@@ -143,6 +146,7 @@ export function BridgeCashKontoProvider({
   const [loaded, setLoaded] = useState(false);
   const [spendOpen, setSpendOpen] = useState(false);
   const [depositOpen, setDepositOpen] = useState(false);
+  const [created, setCreated] = useState<CashCreatedWallet | null>(null);
   const [accountFormOpen, setAccountFormOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -211,16 +215,7 @@ export function BridgeCashKontoProvider({
       person,
     )
       .then(async (undo) => {
-        toast.success(t("toast.created"), {
-          action: {
-            label: t("toast.undo"),
-            onClick: () => {
-              void undoCashWalletClient(undo, person)
-                .then(reload)
-                .catch(() => toast.error(t("toast.error")));
-            },
-          },
-        });
+        setCreated({ accountId: null, undo });
         await reload();
       })
       .catch(() => toast.error(t("toast.createError")))
@@ -232,7 +227,7 @@ export function BridgeCashKontoProvider({
     setBusy(true);
     void promoteCashAccountClient(accountId, person)
       .then(async () => {
-        toast.success(t("toast.created"));
+        setCreated({ accountId, undo: null });
         await reload();
       })
       .catch(() => toast.error(t("toast.createError")))
@@ -288,8 +283,20 @@ export function BridgeCashKontoProvider({
           }}
         />
       ) : null}
+      {created ? (
+        <CashCreatedSheet
+          created={created}
+          actorUserId={faceMemberId ?? actorUserId}
+          person={person}
+          onOpenChange={(open) => {
+            if (!open) setCreated(null);
+          }}
+          onChanged={reload}
+        />
+      ) : null}
       {accountFormOpen ? (
         <AccountFormSheet
+          quietSuccess
           open
           mode="create"
           account={null}
@@ -312,9 +319,21 @@ export function BridgeCashKontoProvider({
 /** The Portemonnaie line. The row opens Bargeld. Ausgabe sits on the subtitle. */
 export function BridgeCashKontoRow({
   rowValue,
+  minor = false,
+  crossActive = false,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
   children,
 }: {
   rowValue: number;
+  minor?: boolean;
+  crossActive?: boolean;
+  onPointerEnter?: () => void;
+  onPointerLeave?: () => void;
+  onFocus?: () => void;
+  onBlur?: () => void;
   children: ReactNode;
 }) {
   const ctx = useBridgeCashKonto();
@@ -323,10 +342,30 @@ export function BridgeCashKontoRow({
   const [amountsHidden] = useBridgeWealthAmountsHidden();
   const amountHiddenLabel = useAmountHiddenLabel();
   if (!ctx) {
-    return <li className="bridge-account-card__row">{children}</li>;
+    return (
+      <li
+        className="bridge-account-card__row"
+        data-minor={minor ? "1" : undefined}
+        data-cross-active={crossActive ? "1" : undefined}
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
+        onFocus={onFocus}
+        onBlur={onBlur}
+      >
+        {children}
+      </li>
+    );
   }
   return (
-    <li className="bridge-account-card__row bridge-account-card__row--cash">
+    <li
+      className="bridge-account-card__row bridge-account-card__row--cash"
+      data-minor={minor ? "1" : undefined}
+      data-cross-active={crossActive ? "1" : undefined}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
+      onFocus={onFocus}
+      onBlur={onBlur}
+    >
       <Link
         href={ctx.cashHref}
         className="bridge-account-card__cash-hit captain-focus-ring"

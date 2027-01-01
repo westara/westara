@@ -3,7 +3,7 @@
 import { FileSpreadsheet, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { CaptainEmptyState } from "@/components/captain/captain-empty-state";
 import { Illustration } from "@/components/captain/illustration";
 import { KpiCard } from "@/components/captain/kpi-card";
@@ -13,7 +13,6 @@ import { useRegisterReportsExport } from "@/components/captain/reports/reports-e
 import { ReportsKpiStrip } from "@/components/captain/reports-kpi-strip";
 import { Button } from "@/components/ui/button";
 import { FormattedNumericText } from "@/components/ui/formatted-amount";
-import { useCaptainLocale } from "@/hooks/use-captain-locale";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useReportsCopy } from "@/hooks/use-reports-copy";
 import { usePnlVisualBarsEnabled } from "@/hooks/use-session-preferences";
@@ -29,9 +28,6 @@ import {
   buildLogbookFilterHref,
   LOGBOOK_REALIZED_EXIT_TYPE_FILTERS,
 } from "@/lib/captain/reports/logbook-table-shared";
-import { realizedReportPdfLabelsFromCopy } from "@/lib/captain/reports/pdf/report-pdf-labels-from-copy";
-import { reportPdfToastForResult } from "@/lib/captain/reports/pdf/report-pdf-ui-shared";
-import { exportRealizedReportPdf } from "@/lib/captain/reports/realized-report-pdf";
 import type {
   RealizedReportTotals,
   RealizedYearSummary,
@@ -56,7 +52,6 @@ import {
   REPORTS_SUMMARY_TABLE_SHELL_CLASS,
 } from "@/lib/captain/reports/reports-ui-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
-import { withBusy } from "@/lib/react/with-busy-shared";
 import { cn } from "@/lib/utils";
 
 type RealizedSummaryPanelProps = {
@@ -80,18 +75,8 @@ export function RealizedSummaryPanel({
   totals,
 }: RealizedSummaryPanelProps) {
   const copy = useReportsCopy();
-  const { locale } = useCaptainLocale();
   const { signedCompact, formatLocale } = useFormatBaseMoney();
   const [pnlBarsEnabled] = usePnlVisualBarsEnabled();
-  const [exportingPdf, setExportingPdf] = useState(false);
-  const pdfLabels = useMemo(() => {
-    const base = realizedReportPdfLabelsFromCopy(copy);
-    return {
-      ...base,
-      ytdGross: copy.realized.kpi.ytdGross(totals.ytdYear),
-      ytdNet: copy.realized.kpi.ytdNet(totals.ytdYear),
-    };
-  }, [copy, totals.ytdYear]);
   const maxGrossPnlAbs = useMemo(
     () => computeMaxAbsPnl(years.map((row) => row.totalGrossPnl)),
     [years],
@@ -129,41 +114,11 @@ export function RealizedSummaryPanel({
     toast.success(copy.realized.toasts.exported(years.length));
   }, [copy.realized.toasts, years]);
 
-  const exportPdf = useCallback(async () => {
-    if (years.length === 0) {
-      toast.error(copy.realized.toasts.nothingToExport);
-      return;
-    }
-    await withBusy(setExportingPdf, async () => {
-      try {
-        const result = await exportRealizedReportPdf({
-          years,
-          totals,
-          locale,
-          labels: pdfLabels,
-        });
-        const toastMsg = reportPdfToastForResult(result, {
-          nothingToExport: copy.realized.toasts.nothingToExport,
-          pdfDownloaded: copy.realized.toasts.pdfDownloaded,
-          pdfFailed: copy.realized.toasts.pdfFailed,
-        });
-        if (toastMsg.type === "success") toast.success(toastMsg.message);
-        else toast.error(toastMsg.message);
-      } catch {
-        toast.error(copy.realized.toasts.pdfFailed);
-      }
-    });
-  }, [copy.realized.toasts, locale, pdfLabels, totals, years]);
-
   useRegisterReportsExport({
     testIdPrefix: "realized",
     menuAria: copy.realized.exportAria,
-    exportingPdf,
     exportEnabled: years.length > 0,
     onExportCsv: exportCsv,
-    onExportPdf: () => {
-      void exportPdf();
-    },
   });
 
   if (!years.length) {

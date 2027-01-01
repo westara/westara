@@ -5,13 +5,14 @@ import { useLocale } from "next-intl";
 import { useEffect, useRef } from "react";
 
 import { captainFetchResult } from "@/lib/api/captain-fetch-shared";
-import { BRIDGE_SETUP_HREF } from "@/lib/captain/bridge/bridge-activation-checklist-shared";
 import { resolveDefaultCaptainTimezone } from "@/lib/captain/profile/timezone-shared";
+import { notifyParkedPreferenceSettled } from "@/lib/onboarding/parked-preference-settled-client";
 import {
   buildParkedPreferenceCompletion,
   isParkedOnboardingHandoff,
   PARKED_CAPTAIN_ENTRY,
   resolveParkedCaptainEntry,
+  stripOnboardingFromQuery,
 } from "@/lib/onboarding/preference-wizard-shared";
 
 const inflight = new Set<string>();
@@ -55,14 +56,22 @@ export function ParkedPreferenceFinish({
       if (!result.ok) {
         inflight.delete(userId);
         started.current = false;
+        // Release Day-0 setup UI from its settling skeleton even if persistence
+        // failed, using the browser-detected currency so non-EUR never flashes EUR.
+        notifyParkedPreferenceSettled(body.profile.baseCurrency);
         return;
       }
+      notifyParkedPreferenceSettled(body.profile.baseCurrency);
       const landed = `${window.location.pathname}${window.location.search}`;
       if (isParkedOnboardingHandoff(landed)) {
-        // One navigation drops from=onboarding and reloads completion.
-        // refresh() plus a second replace mounted Einrichten twice.
-        router.replace(BRIDGE_SETUP_HREF, { scroll: false });
-        return;
+        // Drop from=onboarding in place (keeping ?setup=1 and other params)
+        // without navigating back through /bridge.
+        const nextUrl = stripOnboardingFromQuery(
+          window.location.pathname,
+          window.location.search,
+          window.location.hash,
+        );
+        window.history.replaceState(window.history.state, "", nextUrl);
       }
       router.refresh();
     });

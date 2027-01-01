@@ -244,8 +244,28 @@ describe("adopted phone overview", () => {
     expect(host.querySelector(".bridge-cashflow-empty")).not.toBeNull();
     expect(host.querySelector(".bridge-hh-hero__net")).toBeNull();
     expect(
-      host.querySelector(".bridge-cashflow-cta")?.getAttribute("href"),
+      host.querySelector(".bridge-hh-empty-month a")?.getAttribute("href"),
     ).toContain("/budget");
+  });
+
+  it("keeps every card's place in an empty month", () => {
+    const host = mount(
+      <BridgeCashflowOverview
+        pair={cashflowPair({ empty: true })}
+        sideSlot={<p>Sparziele</p>}
+      />,
+    );
+    expect(
+      host.querySelector(".bridge-hh-empty-month a")?.getAttribute("href"),
+    ).toBe("/budget/spend?create=1");
+    expect(
+      host.querySelector('[data-row="where"] [data-figure="categories"]'),
+    ).not.toBeNull();
+    const last = host.querySelector('[data-row="trend"][data-split="1"]');
+    expect(last?.querySelector('[data-figure="spending"]')).not.toBeNull();
+    expect(last?.querySelector(".bridge-hh-row__side")?.textContent).toBe(
+      "Sparziele",
+    );
   });
 
   it.each([-125, 0])(

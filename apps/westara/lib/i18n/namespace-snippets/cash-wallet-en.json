@@ -1,6 +1,11 @@
 {
   "cash": {
     "card": {
+      "addExpense": "Add cash expense",
+      "recentAria": "Latest cash spending",
+      "menuAria": "Wallet options",
+      "hide": "Hide for now",
+      "hiddenToast": "Wallet hidden. You can switch it back on under Wallet.",
       "title": "Wallet",
       "openOther": "{count} withdrawals open · {amount}",
       "split": "Split",
@@ -73,6 +78,10 @@
     },
     "categoryName": "Cash spent",
     "settings": {
+      "home": {
+        "title": "Show on the overview",
+        "body": "The wallet card on your overview, on this device. Your bookings stay as they are."
+      },
       "autoCategory": {
         "label": "Book withdrawals as “{category}” automatically",
         "helper": "Only for open withdrawals not split yet. The amount is taken off the wallet and does not count twice.",
@@ -273,6 +282,21 @@
     },
     "partner": {
       "ownOnly": "Only withdrawals from your own accounts land here."
+    },
+    "opening": {
+      "add": "Enter opening balance",
+      "hint": "What was in the wallet at the end of that day. Expenses from the next day on are deducted.",
+      "standAfter": "Balance after: {amount}",
+      "future": "Pick today or an earlier day.",
+      "deleted": "Entry deleted."
+    },
+    "created": {
+      "hintEmpty": "Enter how much cash is in it right now, so the balance is right.",
+      "hintReady": "Your wallet is ready. It now counts in your net worth.",
+      "name": "Name",
+      "stand": "Balance",
+      "firstExpense": "Add first expense",
+      "open": "Open wallet"
     }
   }
 }

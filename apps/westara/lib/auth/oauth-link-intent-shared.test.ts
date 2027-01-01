@@ -12,6 +12,8 @@ describe("oauth-link-intent-shared", () => {
   it("matches a fresh token for the same user", () => {
     const value = signOauthLinkIntent({
       userId: "user-1",
+      tokenVersion: 3,
+      provider: "google",
       secret,
       issuedAtSec: 1_700_000_000,
     });
@@ -29,6 +31,8 @@ describe("oauth-link-intent-shared", () => {
   it("rejects another user, expiry, and a stripped value", () => {
     const value = signOauthLinkIntent({
       userId: "user-1",
+      tokenVersion: 3,
+      provider: "google",
       secret,
       issuedAtSec: 1_700_000_000,
     });
@@ -64,6 +68,8 @@ describe("oauth-link-intent-shared", () => {
   it("parseOauthLinkIntent returns userId without a session", () => {
     const value = signOauthLinkIntent({
       userId: "user-1",
+      tokenVersion: 3,
+      provider: "google",
       secret,
       issuedAtSec: 1_700_000_000,
     });
@@ -74,12 +80,14 @@ describe("oauth-link-intent-shared", () => {
         maxAgeSec: 600,
         nowSec: 1_700_000_010,
       }),
-    ).toEqual({ userId: "user-1" });
+    ).toEqual({ userId: "user-1", tokenVersion: 3, provider: "google" });
   });
 
   it("rejects a tampered mac", () => {
     const value = signOauthLinkIntent({
       userId: "user-1",
+      tokenVersion: 3,
+      provider: "google",
       secret,
       issuedAtSec: 1_700_000_000,
     });

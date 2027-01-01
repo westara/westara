@@ -166,6 +166,58 @@ describe("buildBridgePlanGauge", () => {
     });
     expect(gauge?.parts.map((part) => part.key)).toEqual(["a"]);
   });
+
+  it("carries cent-exact category amounts and exact tail remainder when categoryActuals are supplied", () => {
+    const gauge = buildBridgePlanGauge({
+      expenseActual: 8558.64,
+      expensePlanned: 9697.05,
+      spendGravity: [
+        { category: "Rent", weightPct: 33.8 },
+        { category: "Traveling", weightPct: 14.2 },
+        { category: "Groceries", weightPct: 12.7 },
+        { category: "Subscriptions", weightPct: 8.1 },
+        { category: "Dining", weightPct: 6.0 },
+      ],
+      categoryActuals: [
+        { category: "Rent", actual: 2890.0 },
+        { category: "Traveling", actual: 1214.56 },
+        { category: "Groceries", actual: 1084.2 },
+        { category: "Subscriptions", actual: 691.42 },
+      ],
+    });
+    if (!gauge) throw new Error("expected a gauge");
+    const byKey = Object.fromEntries(gauge.parts.map((p) => [p.key, p.amount]));
+    expect(byKey.Rent).toBe(2890);
+    expect(byKey.Traveling).toBe(1214.56);
+    expect(byKey.Groceries).toBe(1084.2);
+    expect(byKey.Subscriptions).toBe(691.42);
+    expect(byKey[BRIDGE_PLAN_GAUGE_TAIL_KEY]).toBe(2678.46);
+  });
+
+  it("ignores negative refunds, aggregates duplicates, and avoids fake 0 € tail amounts", () => {
+    const gauge = buildBridgePlanGauge({
+      expenseActual: 1000,
+      expensePlanned: 2000,
+      spendGravity: [
+        { category: "Rent", weightPct: 50 },
+        { category: "rent", weightPct: 10 },
+        { category: "RefundCat", weightPct: 15 },
+      ],
+      categoryActuals: [
+        { category: "Rent", actual: 700 },
+        { category: "rent", actual: 400 },
+        { category: "RefundCat", actual: -50 },
+      ],
+    });
+    if (!gauge) throw new Error("expected a gauge");
+    const byKey = Object.fromEntries(gauge.parts.map((p) => [p.key, p.amount]));
+    expect(
+      gauge.parts.filter((p) => p.key.toLowerCase() === "rent"),
+    ).toHaveLength(1);
+    expect(byKey.Rent).toBe(1100);
+    expect(byKey.RefundCat).toBeUndefined();
+    expect(byKey[BRIDGE_PLAN_GAUGE_TAIL_KEY]).toBeUndefined();
+  });
 });
 
 describe("bridgePlanGaugePoint", () => {

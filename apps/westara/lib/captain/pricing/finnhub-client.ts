@@ -1,6 +1,7 @@
 import "server-only";
 
 import { finnhubQuoteFromPrint } from "@/lib/captain/pricing/finnhub-quote-currency-shared";
+import { vendorMarketTime } from "@/lib/captain/pricing/market-session-shared";
 import {
   detectMarket,
   type MarketRegion,
@@ -35,6 +36,8 @@ export type FinnhubQuote = {
   /** EUR when the listing is EUR or USD. Null when the router must convert. */
   priceEur: number | null;
   changePct: number | null;
+  /** When the listing last traded. */
+  marketTime: Date | null;
   /** Printed currency, including GBX for London pence. */
   nativeCurrency: string;
   priceNative: number;
@@ -62,7 +65,11 @@ export async function fetchFinnhubQuote(
   }
   if (!res.ok) return null;
 
-  const data = (await res.json()) as { c?: number; pc?: number };
+  const data = (await res.json()) as {
+    c?: number;
+    pc?: number;
+    t?: number;
+  };
   const price = num(data.c);
   if (!price || price <= 0) return null;
 
@@ -81,6 +88,7 @@ export async function fetchFinnhubQuote(
     price,
     priceEur: printed.priceEur,
     changePct,
+    marketTime: vendorMarketTime(data.t),
     nativeCurrency: printed.nativeCurrency,
     priceNative: printed.priceNative,
     majorCurrency: printed.majorCurrency,

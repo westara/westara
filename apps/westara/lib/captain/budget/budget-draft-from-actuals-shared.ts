@@ -6,6 +6,11 @@ import {
   isBudgetAccountTransferCategory,
 } from "@/lib/captain/budget/budget-categories-shared";
 import {
+  type BudgetDraftBasis,
+  budgetDraftBasis,
+  budgetDraftCalendarYearBasis,
+} from "@/lib/captain/budget/budget-draft-basis-shared";
+import {
   type BudgetDraftCadenceHint,
   budgetDraftCadenceTargetMonths,
   isSparseBudgetCadence,
@@ -42,8 +47,8 @@ export type BudgetDraftFromActualsOptions = {
   currentYear?: number;
   currentMonth?: number;
   /**
-   * Year to copy actuals from. Defaults to the target `year`.
-   * Next-year drafts pass the current calendar year.
+   * Without `currentYear` and `currentMonth`: the calendar year to read.
+   * With them the draft reads the last twelve complete months.
    */
   sourceYear?: number;
   /**
@@ -75,8 +80,6 @@ export type BudgetDraftFromActualsStats = {
   seededMonthCount: number;
   projectedMonthCount: number;
   categoryLineCount: number;
-  sparseBasis: boolean;
-  minBasisMonthCount: number;
 };
 
 export type BudgetDraftFromActualsPlan = {
@@ -108,17 +111,6 @@ export function countBudgetActualsInYear(
   return rows.filter((row) => row.year === year && row.actual > 0).length;
 }
 
-export function countBudgetLoggedMonthsInYear(
-  rows: BudgetEntryRow[],
-  year: number,
-): number {
-  return new Set(
-    rows
-      .filter((row) => row.year === year && row.actual > 0)
-      .map((row) => row.month),
-  ).size;
-}
-
 export function countBudgetPlannedInYear(
   rows: BudgetEntryRow[],
   year: number,
@@ -138,14 +130,6 @@ export function resolveBudgetDraftTargetYear(
   return currentYear;
 }
 
-export function resolveBudgetDraftSourceYear(
-  targetYear: number,
-  currentYear: number,
-): number {
-  if (targetYear === currentYear + 1) return currentYear;
-  return targetYear;
-}
-
 export function isBudgetDraftNextYear(
   targetYear: number,
   currentYear: number,
@@ -156,11 +140,12 @@ export function isBudgetDraftNextYear(
 export function canOpenBudgetDraftFromActuals(
   rows: BudgetEntryRow[],
   pageYear: number,
-  currentYear: number,
+  now: { year: number; month: number },
 ): boolean {
   return (
-    countBudgetActualsInYear(rows, currentYear) > 0 ||
-    countBudgetActualsInYear(rows, pageYear) > 0
+    countBudgetActualsInYear(rows, now.year) > 0 ||
+    countBudgetActualsInYear(rows, pageYear) > 0 ||
+    budgetDraftBasis(rows, now).coveredCount > 0
   );
 }
 
@@ -193,7 +178,13 @@ export function resolveBudgetDraftPlanned(
   return roundEur(nextPlanned);
 }
 
-type ActualSample = { month: number; actual: number };
+/** `year` orders samples from two calendar years. */
+type ActualSample = { year?: number; month: number; actual: number };
+
+const isNewerSample = (a: ActualSample, b: ActualSample) =>
+  (a.year ?? 0) === (b.year ?? 0)
+    ? a.month > b.month
+    : (a.year ?? 0) > (b.year ?? 0);
 
 function resolveExtrapolationKind(
   entryKind: BudgetEntryKind,
@@ -210,13 +201,13 @@ export function computeBudgetDraftProjectedAmount(
   samples: ActualSample[],
   entryKind: BudgetEntryKind,
   method: BudgetDraftExtrapolationMethod,
-  excludeMonth?: number,
+  /**
+   * Months an average is taken over. A holiday paid once in a full year is a
+   * twelfth each month, not the whole trip every month.
+   */
+  coveredMonthCount = 0,
 ): { amount: number; basisMonthCount: number } {
-  const filtered = samples.filter(
-    (sample) => sample.actual > 0 && sample.month !== excludeMonth,
-  );
-  const basis =
-    filtered.length > 0 ? filtered : samples.filter((s) => s.actual > 0);
+  const basis = samples.filter((sample) => sample.actual > 0);
 
   if (basis.length === 0) {
     return { amount: 0, basisMonthCount: 0 };
@@ -226,15 +217,16 @@ export function computeBudgetDraftProjectedAmount(
 
   if (kind === "last_month") {
     const last = basis.reduce((best, sample) =>
-      sample.month > best.month ? sample : best,
+      isNewerSample(sample, best) ? sample : best,
     );
     return { amount: roundEur(last.actual), basisMonthCount: basis.length };
   }
 
   const total = basis.reduce((sum, sample) => sum + sample.actual, 0);
+  const monthCount = Math.max(basis.length, coveredMonthCount);
   return {
-    amount: roundEur(total / basis.length),
-    basisMonthCount: basis.length,
+    amount: roundEur(total / monthCount),
+    basisMonthCount: monthCount,
   };
 }
 
@@ -289,8 +281,14 @@ type DraftLineGroup = {
   category: string;
   entryKind: BudgetEntryKind;
   recurrence: BudgetEntryRow["recurrence"];
+  /** Rows of the target year, for ids and earlier plans. */
   byMonth: Map<number, BudgetEntryRow>;
-  actualSamples: ActualSample[];
+  /** What the basis months hold, one sample per calendar month. */
+  basis: Map<number, ActualSample>;
+  /** What the target year itself already holds. */
+  own: Map<number, ActualSample>;
+  /** The running month. Only used while there is nothing else. */
+  partial: ActualSample | null;
 };
 
 function shouldSkipRow(
@@ -323,10 +321,62 @@ function pickRowForMonth(
   return current;
 }
 
+type DraftSource = {
+  basis: BudgetDraftBasis;
+  /** The target year has bookings of its own to keep. */
+  keepsOwnMonths: boolean;
+  /** Year whose one-off costs may enter the plan. */
+  oneTimeYear: number;
+  /** The running month when the basis leaves it out. */
+  partial: { year: number; month: number } | null;
+};
+
+function resolveDraftSource(
+  rows: BudgetEntryRow[],
+  year: number,
+  options: BudgetDraftFromActualsOptions,
+): DraftSource {
+  const { currentYear, currentMonth } = options;
+  if (
+    currentYear &&
+    currentMonth &&
+    (year === currentYear || year === currentYear + 1)
+  ) {
+    const now = { year: currentYear, month: currentMonth };
+    return {
+      basis: budgetDraftBasis(rows, now, !options.excludeCurrentMonth),
+      keepsOwnMonths: year === currentYear,
+      oneTimeYear: currentYear,
+      partial: options.excludeCurrentMonth ? now : null,
+    };
+  }
+  const sourceYear = options.sourceYear ?? year;
+  return {
+    basis: budgetDraftCalendarYearBasis(rows, sourceYear),
+    keepsOwnMonths: sourceYear === year,
+    oneTimeYear: sourceYear,
+    partial: null,
+  };
+}
+
+/** Same line in one month twice: the larger amount counts, as in the table. */
+function addSample(
+  samples: Map<number, ActualSample>,
+  row: Pick<BudgetEntryRow, "year" | "month" | "actual">,
+) {
+  const known = samples.get(row.month);
+  if (known && known.actual >= row.actual) return;
+  samples.set(row.month, {
+    year: row.year,
+    month: row.month,
+    actual: row.actual,
+  });
+}
+
 function buildDraftLineGroups(
   rows: BudgetEntryRow[],
-  sourceYear: number,
   targetYear: number,
+  source: DraftSource,
   options: BudgetDraftFromActualsOptions,
 ): {
   groups: DraftLineGroup[];
@@ -338,6 +388,9 @@ function buildDraftLineGroups(
   let skippedNoActualCount = 0;
   let excludedTransferCount = 0;
   let skippedFlowCount = 0;
+  const basisYearOf = new Map(
+    source.basis.months.map((entry) => [entry.month, entry.year]),
+  );
 
   function ensureGroup(row: BudgetEntryRow): DraftLineGroup {
     const key = draftLineKey(row);
@@ -349,15 +402,41 @@ function buildDraftLineGroups(
       category: row.category,
       entryKind: row.entryKind,
       recurrence: row.recurrence,
-      byMonth: new Map<number, BudgetEntryRow>(),
-      actualSamples: [],
+      byMonth: new Map(),
+      basis: new Map(),
+      own: new Map(),
+      partial: null,
     };
     groups.set(key, created);
     return created;
   }
 
-  for (const row of rows) {
-    if (row.year !== sourceYear) continue;
+  /**
+   * A category that changed its label since last year (variable to fixed) is
+   * still one line. Quarterly and yearly bills stay lines of their own.
+   */
+  function groupForOlderRow(row: BudgetEntryRow): DraftLineGroup {
+    if (groups.has(draftLineKey(row)) || isSparseBudgetCadence(row.recurrence))
+      return ensureGroup(row);
+    const relabelled = [...groups.values()].find(
+      (group) =>
+        group.flow === row.flow &&
+        group.category === row.category &&
+        group.entryKind !== "one_time" &&
+        !isSparseBudgetCadence(group.recurrence) &&
+        (group.own.size > 0 || group.basis.size > 0 || group.partial),
+    );
+    return relabelled ?? ensureGroup(row);
+  }
+
+  // Newest year first, so older rows find the label in use today.
+  const newestFirst = [...rows].sort((a, b) => b.year - a.year);
+  for (const row of newestFirst) {
+    const inBasis = basisYearOf.get(row.month) === row.year;
+    const isOwn = source.keepsOwnMonths && row.year === targetYear;
+    const isPartial =
+      source.partial?.year === row.year && source.partial.month === row.month;
+    if (!inBasis && !isOwn && !isPartial) continue;
 
     const skip = shouldSkipRow(row, options);
     if (skip === "flow") {
@@ -368,67 +447,169 @@ function buildDraftLineGroups(
       excludedTransferCount++;
       continue;
     }
-
-    const group = ensureGroup(row);
-    if (sourceYear === targetYear) {
-      group.byMonth.set(
-        row.month,
-        pickRowForMonth(group.byMonth.get(row.month), row),
-      );
-    }
-    if (row.actual > 0) {
-      const existing = group.actualSamples.find((s) => s.month === row.month);
-      if (existing) {
-        existing.actual = Math.max(existing.actual, row.actual);
-      } else {
-        group.actualSamples.push({ month: row.month, actual: row.actual });
-      }
-    } else {
+    if (row.actual <= 0) {
+      if (isOwn) ensureGroup(row);
       skippedNoActualCount++;
+      continue;
+    }
+    // Last year's one-off cost is no plan for this year.
+    if (row.entryKind === "one_time" && row.year !== source.oneTimeYear) {
+      continue;
+    }
+
+    const group =
+      row.year === source.oneTimeYear
+        ? ensureGroup(row)
+        : groupForOlderRow(row);
+    if (inBasis) addSample(group.basis, row);
+    if (isOwn) addSample(group.own, row);
+    if (isPartial && row.actual > (group.partial?.actual ?? 0)) {
+      group.partial = { year: row.year, month: row.month, actual: row.actual };
     }
   }
 
-  if (sourceYear !== targetYear) {
-    for (const row of rows) {
-      if (row.year !== targetYear) continue;
-      if (shouldSkipRow(row, options)) continue;
-      const group = groups.get(draftLineKey(row));
-      if (!group) continue;
-      group.byMonth.set(
-        row.month,
-        pickRowForMonth(group.byMonth.get(row.month), row),
-      );
-    }
+  for (const row of rows) {
+    if (row.year !== targetYear || shouldSkipRow(row, options)) continue;
+    const group = groups.get(draftLineKey(row));
+    group?.byMonth.set(
+      row.month,
+      pickRowForMonth(group.byMonth.get(row.month), row),
+    );
   }
 
+  const drafted = [...groups.values()].filter(
+    (group) => group.basis.size > 0 || group.own.size > 0 || group.partial,
+  );
+  for (const group of drafted) dropEarlierYearlyPayment(group);
   return {
-    groups: [...groups.values()].filter((g) => g.actualSamples.length > 0),
+    groups: drafted,
     skippedNoActualCount,
     excludedTransferCount,
     skippedFlowCount,
   };
 }
 
+/**
+ * Paid in November and again the next October: one yearly bill, two samples
+ * in twelve months. Two different yearly bills lie closer or cost different.
+ */
+function dropEarlierYearlyPayment(group: DraftLineGroup) {
+  if (group.recurrence !== "yearly") return;
+  const samples = [...group.basis.values(), ...group.own.values()];
+  if (group.partial) samples.push(group.partial);
+  const at = (sample: ActualSample) => (sample.year ?? 0) * 12 + sample.month;
+  for (const [month, early] of group.basis) {
+    const paidAgain = samples.some(
+      (late) =>
+        at(late) - at(early) >= 10 &&
+        Math.abs(late.actual - early.actual) <= 0.3 * late.actual,
+    );
+    if (paidAgain) group.basis.delete(month);
+  }
+}
+
+/** What the amount of an empty month is worked out from. */
+function samplesForGroup(group: DraftLineGroup): ActualSample[] {
+  if (group.basis.size > 0) return [...group.basis.values()];
+  if (group.partial) return [group.partial];
+  return [...group.own.values()];
+}
+
 function loggedMonthsForGroup(group: DraftLineGroup): number[] {
-  return [...new Set(group.actualSamples.map((s) => s.month))].sort(
-    (a, b) => a - b,
-  );
+  const months = new Set([...group.basis.keys(), ...group.own.keys()]);
+  if (group.partial) months.add(group.partial.month);
+  return [...months].sort((a, b) => a - b);
 }
 
 function placementCadenceForGroup(
   group: DraftLineGroup,
   options: BudgetDraftFromActualsOptions,
 ) {
+  const samples = new Map(group.basis);
+  if (group.partial && !samples.has(group.partial.month)) {
+    samples.set(group.partial.month, group.partial);
+  }
+  for (const [month, sample] of group.own) {
+    if (!samples.has(month)) samples.set(month, sample);
+  }
   return resolveBudgetDraftPlacementCadence({
     category: group.category,
     flow: group.flow,
     entryKind: group.entryKind,
     recurrence: group.recurrence,
     loggedMonths: loggedMonthsForGroup(group),
-    loggedAmounts: group.actualSamples.map((sample) => sample.actual),
+    loggedAmounts: [...samples.values()].map((sample) => sample.actual),
     extrapolationMethod: options.extrapolationMethod,
     hints: options.cadenceHints,
   });
+}
+
+/** This many booked months in a row, up to the newest, are a steady line. */
+const STEADY_FROM_MONTHS = 3;
+
+/**
+ * Over how many months an uneven line is averaged. A salary booked every month
+ * since April counts from April. Anything with gaps, like a holiday, is spread
+ * over all months whose bookings are known.
+ */
+function averagedMonths(
+  group: DraftLineGroup,
+  basis: BudgetDraftBasis,
+): number {
+  return steadyMonths(group, basis) || basis.coveredCount;
+}
+
+/** Months in a row up to the newest, or 0 when the line has gaps. */
+function steadyMonths(group: DraftLineGroup, basis: BudgetDraftBasis): number {
+  const booked = basis.months
+    .filter((entry) => entry.covered)
+    .map((entry) => group.basis.has(entry.month));
+  if (!booked.includes(true)) return 0;
+  const steady = booked.slice(booked.indexOf(true));
+  return steady.length >= STEADY_FROM_MONTHS && steady.every(Boolean)
+    ? steady.length
+    : 0;
+}
+
+/** Months the plan copies as they were booked. */
+function copiedMonths(
+  group: DraftLineGroup,
+  source: DraftSource,
+): Map<number, ActualSample> {
+  if (source.keepsOwnMonths) return group.own;
+  // First booked in the running month: next year has it in that month too.
+  if (group.basis.size === 0 && group.partial && source.basis.coveredCount > 0)
+    return new Map([[group.partial.month, group.partial]]);
+  return group.basis;
+}
+
+/**
+ * A bill that comes a few times a year: the newest amount, unless this month
+ * had a clearly different one. Then it is a second bill in the category.
+ */
+function sparseAmount(
+  group: DraftLineGroup,
+  month: number,
+  newest: number,
+): number {
+  const then = group.basis.get(month)?.actual;
+  return then != null && Math.abs(then - newest) > 0.3 * Math.max(then, newest)
+    ? then
+    : newest;
+}
+
+/** A monthly bill missing from the last three booked months has ended. */
+const ENDED_AFTER_MONTHS = 3;
+
+function hasEnded(group: DraftLineGroup, basis: BudgetDraftBasis): boolean {
+  if (group.partial || group.basis.size === 0) return false;
+  const recent = basis.months
+    .filter((entry) => entry.covered)
+    .slice(-ENDED_AFTER_MONTHS);
+  return (
+    recent.length === ENDED_AFTER_MONTHS &&
+    recent.every((entry) => !group.basis.has(entry.month))
+  );
 }
 
 export function buildBudgetDraftFromActualsPlan(
@@ -439,77 +620,78 @@ export function buildBudgetDraftFromActualsPlan(
   const lines: BudgetDraftFromActualsLine[] = [];
   let skippedFillGapsCount = 0;
   let skippedOneTimeProjectionCount = 0;
-  const sourceYear = options.sourceYear ?? year;
-
-  const excludeMonth =
-    options.excludeCurrentMonth &&
-    options.currentYear === sourceYear &&
-    options.currentMonth
-      ? options.currentMonth
-      : undefined;
+  const source = resolveDraftSource(rows, year, options);
+  const fullYear = options.scopeMode === "full_year";
+  // Months of the plan whose bookings are known: nothing there means zero.
+  const knownMonths = new Set(
+    source.basis.months
+      .filter(
+        (entry) =>
+          entry.covered && (!source.keepsOwnMonths || entry.year === year),
+      )
+      .map((entry) => entry.month),
+  );
 
   const {
     groups,
     skippedNoActualCount,
     excludedTransferCount,
     skippedFlowCount,
-  } = buildDraftLineGroups(rows, sourceYear, year, options);
+  } = buildDraftLineGroups(rows, year, source, options);
 
   for (const group of groups) {
     const placementRecurrence = placementCadenceForGroup(group, options);
+    const sparse = isSparseBudgetCadence(placementRecurrence);
+    const oneTime = group.entryKind === "one_time";
+    // Uneven spending: the year's sum counts, not the months it fell in.
+    const uneven =
+      !sparse &&
+      !oneTime &&
+      (group.entryKind === "variable" || hasEnded(group, source.basis));
     const projected = computeBudgetDraftProjectedAmount(
-      group.actualSamples,
-      isSparseBudgetCadence(placementRecurrence) ? "fixed" : group.entryKind,
+      samplesForGroup(group),
+      sparse ? "fixed" : uneven ? "variable" : group.entryKind,
       options.extrapolationMethod,
-      excludeMonth,
+      uneven && (group.basis.size > 0 || group.partial)
+        ? averagedMonths(group, source.basis)
+        : 0,
     );
 
-    const targets = budgetDraftCadenceTargetMonths({
-      scopeMode: options.scopeMode,
-      entryKind: group.entryKind,
-      loggedMonths: loggedMonthsForGroup(group),
-      placementRecurrence,
-    });
+    const known = copiedMonths(group, source);
+    // Next year a salary that began in April is there from January.
+    const fillsEmptyMonths =
+      !source.keepsOwnMonths && steadyMonths(group, source.basis) > 0;
+    const targets =
+      oneTime || !fullYear
+        ? [...known.keys()]
+        : budgetDraftCadenceTargetMonths({
+            scopeMode: options.scopeMode,
+            entryKind: group.entryKind,
+            loggedMonths: loggedMonthsForGroup(group),
+            placementRecurrence,
+          });
 
-    if (options.scopeMode === "full_year" && group.entryKind === "one_time") {
-      const loggedMonths = new Set(group.actualSamples.map((s) => s.month));
-      skippedOneTimeProjectionCount += 12 - loggedMonths.size;
+    if (fullYear && oneTime) {
+      skippedOneTimeProjectionCount += 12 - known.size;
     }
 
+    const planned = new Set<number>();
     for (const month of targets) {
-      const row = group.byMonth.get(month);
-      const actualSample = group.actualSamples.find((s) => s.month === month);
-      const hasActual = Boolean(actualSample && actualSample.actual > 0);
-      const skipPartialSourceMonth =
-        sourceYear !== year &&
-        excludeMonth != null &&
-        month === excludeMonth &&
-        hasActual;
-
-      let source: BudgetDraftLineSource = "actual";
-      let planned = 0;
-      let sourceActual = 0;
-      let basisMonthCount = projected.basisMonthCount;
-
-      if (hasActual && !skipPartialSourceMonth) {
-        sourceActual = actualSample?.actual ?? 0;
-        planned = sourceActual;
-        basisMonthCount = 1;
-      } else if (
-        options.scopeMode === "full_year" &&
-        group.entryKind !== "one_time"
-      ) {
-        source = "projected";
-        planned = projected.amount;
-        sourceActual = 0;
-      } else {
+      const sample = known.get(month);
+      if (!sample && uneven && !fillsEmptyMonths && knownMonths.has(month))
         continue;
-      }
 
+      const row = group.byMonth.get(month);
+      const lineSource: BudgetDraftLineSource = sample ? "actual" : "projected";
       const previousPlanned = row?.planned ?? 0;
+      planned.add(month);
       const resolved = resolveBudgetDraftPlanned(
         options.mergeMode,
-        planned,
+        sample
+          ? sample.actual
+          : sparse
+            ? sparseAmount(group, month, projected.amount)
+            : projected.amount,
         previousPlanned,
       );
       if (resolved == null) {
@@ -517,6 +699,7 @@ export function buildBudgetDraftFromActualsPlan(
         continue;
       }
 
+      const basisMonthCount = sample ? 1 : projected.basisMonthCount;
       lines.push({
         entryId: row?.id ?? null,
         year,
@@ -527,11 +710,11 @@ export function buildBudgetDraftFromActualsPlan(
         recurrence: group.recurrence,
         planned: resolved,
         previousPlanned,
-        sourceActual,
-        source,
+        sourceActual: sample?.actual ?? 0,
+        source: lineSource,
         basisMonthCount,
         notes: budgetDraftLineNotes(
-          source,
+          lineSource,
           basisMonthCount,
           group.entryKind,
           options.extrapolationMethod,
@@ -539,14 +722,9 @@ export function buildBudgetDraftFromActualsPlan(
       });
     }
 
-    if (
-      options.mergeMode === "replace" &&
-      options.scopeMode === "full_year" &&
-      isSparseBudgetCadence(placementRecurrence)
-    ) {
-      const targetSet = new Set(targets);
+    if (options.mergeMode === "replace" && fullYear && (sparse || uneven)) {
       for (const [month, row] of group.byMonth) {
-        if (targetSet.has(month)) continue;
+        if (planned.has(month)) continue;
         if (row.planned <= 0) continue;
         lines.push({
           entryId: row.id,
@@ -584,22 +762,6 @@ export function buildBudgetDraftFromActualsPlan(
   const projectedMonths = new Set(
     lines.filter((l) => l.source === "projected").map((l) => l.month),
   );
-  const basisCounts = [
-    ...new Set(
-      groups.map(
-        (g) =>
-          computeBudgetDraftProjectedAmount(
-            g.actualSamples,
-            g.entryKind,
-            options.extrapolationMethod,
-            excludeMonth,
-          ).basisMonthCount,
-      ),
-    ),
-  ];
-  const minBasisMonthCount =
-    basisCounts.length > 0 ? Math.min(...basisCounts) : 0;
-
   return {
     lines,
     stats: {
@@ -608,8 +770,6 @@ export function buildBudgetDraftFromActualsPlan(
       seededMonthCount: seededMonths.size,
       projectedMonthCount: projectedMonths.size,
       categoryLineCount: groups.length,
-      sparseBasis: minBasisMonthCount > 0 && minBasisMonthCount <= 1,
-      minBasisMonthCount,
     },
     skippedNoActualCount,
     skippedFillGapsCount,
@@ -699,43 +859,4 @@ export function formatBudgetDraftFromActualsMonthCoverage(
   return months
     .map((month) => `${formatMonthShort(month, formatLocale)} ${year}`)
     .join(", ");
-}
-
-export function budgetDraftReadySummary(
-  rows: BudgetEntryRow[],
-  year: number,
-  options: Partial<BudgetDraftFromActualsOptions> = {},
-): string | null {
-  const sourceYear = options.sourceYear ?? year;
-  if (countBudgetActualsInYear(rows, sourceYear) === 0) return null;
-  const plan = buildBudgetDraftFromActualsPlan(rows, year, {
-    ...BUDGET_DRAFT_DEFAULT_OPTIONS,
-    ...options,
-    sourceYear,
-  });
-  if (plan.stats.actualLineCount === 0 && plan.stats.projectedLineCount === 0) {
-    return null;
-  }
-  return formatBudgetDraftFromActualsSummary(plan);
-}
-
-/** Compact label for the Budget toolbar Build plan badge. */
-export function budgetDraftToolbarBadge(
-  rows: BudgetEntryRow[],
-  year: number,
-): string | null {
-  if (countBudgetActualsInYear(rows, year) === 0) return null;
-  const plan = buildBudgetDraftFromActualsPlan(
-    rows,
-    year,
-    BUDGET_DRAFT_DEFAULT_OPTIONS,
-  );
-  const visibleCount =
-    plan.stats.actualLineCount + plan.stats.projectedLineCount;
-  if (visibleCount === 0) return null;
-  const { stats } = plan;
-  if (stats.projectedLineCount > 0) {
-    return `${visibleCount} lines`;
-  }
-  return `${stats.actualLineCount} ready`;
 }

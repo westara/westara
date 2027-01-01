@@ -32,10 +32,6 @@ export type ContractTableSortKey =
 
 export const CONTRACT_TABLE_SORT_DEFAULT: ContractTableSortKey = "name";
 
-/** First click on these keys sorts high / recent first. Next stays soonest-first. */
-export const CONTRACT_TABLE_SORT_DEFAULT_DESC: readonly ContractTableSortKey[] =
-  ["seen", "lastCharge", "lastAmount", "yearlyPayment"];
-
 export type ContractListView = "list" | "category";
 
 export const CONTRACT_LIST_VIEW_DEFAULT: ContractListView = "list";
@@ -421,7 +417,7 @@ function daysInMonth(y: number, m: number): number {
 }
 
 /** Add calendar months from the original day, clamping only the target month. */
-function addCalendarMonths(iso: string, months: number): string | null {
+export function addCalendarMonths(iso: string, months: number): string | null {
   const parts = parseIsoDate(iso);
   if (!parts) return null;
   const index = parts.y * 12 + (parts.m - 1) + months;
@@ -431,7 +427,7 @@ function addCalendarMonths(iso: string, months: number): string | null {
   return toIsoDate(y, m, d);
 }
 
-function addCalendarDays(iso: string, days: number): string | null {
+export function addCalendarDays(iso: string, days: number): string | null {
   const parts = parseIsoDate(iso);
   if (!parts) return null;
   const date = new Date(Date.UTC(parts.y, parts.m - 1, parts.d));

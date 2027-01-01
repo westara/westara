@@ -72,6 +72,7 @@ function runtime(
     registrationEnabled: false,
     googleLoginEnabled: false,
     appleLoginEnabled: false,
+    passkeysEnabled: true,
     turnstileEnforced: false,
     donationsEnabled: false,
     subscriptionsEnabled: false,

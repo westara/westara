@@ -9,7 +9,6 @@ import {
   applyPlanLabelToFamilyEyebrow,
   getCaptainPlanEyebrowLabel,
 } from "@/lib/captain/core/page-plan-eyebrow";
-import { getCaptainProfile } from "@/lib/captain/profile";
 import { getDividendsPageData } from "@/lib/captain/reports/dividends";
 import { canViewReports } from "@/lib/captain/reports/reports-access";
 import { parseHouseholdPersonFilter } from "@/lib/household/ledger-scope-shared";
@@ -39,17 +38,12 @@ export default async function DividendsReportsPage({
   const { person } = await searchParams;
   const personFilter = parseHouseholdPersonFilter(person);
 
-  const [
-    { rows, yearSummaries, totals, defaultYear, accounts },
-    profile,
-    t,
-    planLabel,
-  ] = await Promise.all([
-    getDividendsPageData(userId, personFilter),
-    getCaptainProfile(userId),
-    getTranslations("pages.reportsDividends"),
-    getCaptainPlanEyebrowLabel(userId),
-  ]);
+  const [{ rows, yearSummaries, totals, defaultYear, accounts }, t, planLabel] =
+    await Promise.all([
+      getDividendsPageData(userId, personFilter),
+      getTranslations("pages.reportsDividends"),
+      getCaptainPlanEyebrowLabel(userId),
+    ]);
 
   return (
     <ReportsExportHost
@@ -66,7 +60,6 @@ export default async function DividendsReportsPage({
         totals={totals}
         defaultYear={defaultYear}
         accounts={accounts}
-        baseCurrency={profile.baseCurrency}
       />
     </ReportsExportHost>
   );

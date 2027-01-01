@@ -44,6 +44,14 @@ exports[`mapBotDigest allow-list > produces the BotDigestV1 shape 1`] = `
     "onboardingRate": null,
   },
   "generatedAt": "2026-10-15T18:00:00.000Z",
+  "marketing": {
+    "attribution28d": {
+      "byCampaign": [],
+      "bySource": [],
+    },
+    "topHelpSlugs28d": [],
+    "truth": null,
+  },
   "platform": {
     "db": "ok",
     "envOk": true,
@@ -52,6 +60,9 @@ exports[`mapBotDigest allow-list > produces the BotDigestV1 shape 1`] = `
   },
   "support": {
     "contactOpen": 0,
+    "contractsPendingReview": null,
+    "contractsRefundDue": null,
+    "contractsSlaOverdue": null,
     "feedbackOpen": 7,
     "oldestOpenHours": "1-3d",
     "ticketsDue": 0,

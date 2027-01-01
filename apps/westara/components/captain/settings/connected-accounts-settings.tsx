@@ -3,10 +3,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { AppleMark, GoogleMark } from "@/components/auth/oauth-marks";
 import { CaptainConfirmDialog } from "@/components/captain/captain-confirm-dialog";
-import { ProfileSettingsRow } from "@/components/captain/profile-section-card";
-import { CaptainStatusPill } from "@/components/captain/status-pill";
-import { Button } from "@/components/ui/button";
+import {
+  SecurityAction,
+  SecurityRow,
+} from "@/components/captain/settings/security-row";
+import {
+  needsSignInAgain,
+  SignInAgainDialog,
+} from "@/components/captain/settings/sign-in-again-dialog";
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
 import { useProfileCopy } from "@/hooks/use-profile-copy";
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
@@ -27,14 +33,8 @@ type ConnectedAccountsPayload = {
 
 const QUERY_KEY = ["settings", "connected-accounts"] as const;
 
-export function ConnectedAccountsSettings() {
-  const copy = useProfileCopy();
-  const { toastCaptainError } = useCaptainErrorToast();
-  const [busy, setBusy] = useState<OauthUnlinkProvider | null>(null);
-  const [unlinkProvider, setUnlinkProvider] =
-    useState<OauthUnlinkProvider | null>(null);
-
-  const query = useQuery({
+function useConnectedAccounts() {
+  return useQuery({
     queryKey: QUERY_KEY,
     queryFn: async () => {
       const result = await captainFetchJson<ConnectedAccountsPayload>(
@@ -47,6 +47,24 @@ export function ConnectedAccountsSettings() {
       };
     },
   });
+}
+
+export function ConnectedAccountsSettings({
+  canConfirm,
+}: {
+  /** A passkey may stand in for a new sign-in. */
+  canConfirm: boolean;
+}) {
+  const copy = useProfileCopy();
+  const { toastCaptainError } = useCaptainErrorToast();
+  const [busy, setBusy] = useState<OauthUnlinkProvider | null>(null);
+  const [unlinkProvider, setUnlinkProvider] =
+    useState<OauthUnlinkProvider | null>(null);
+
+  /** What waits until the person has shown that it is them. */
+  const [waiting, setWaiting] = useState<OauthUnlinkProvider | null>(null);
+
+  const query = useConnectedAccounts();
 
   const data = query.data;
   if (!data) return null;
@@ -78,6 +96,11 @@ export function ConnectedAccountsSettings() {
         setBusy(null);
       }
     } catch (err) {
+      if (needsSignInAgain(err)) {
+        setBusy(null);
+        setWaiting(provider);
+        return;
+      }
       await captainFetchJson("/api/settings/connected-accounts/link", {
         method: "DELETE",
       }).catch(() => undefined);
@@ -112,55 +135,48 @@ export function ConnectedAccountsSettings() {
         ? copy.connectedAccounts.google
         : copy.connectedAccounts.apple;
     const isLinked = linked.has(provider);
-    const description =
-      !isLinked && provider === "google"
+    const hint =
+      provider === "google"
         ? copy.connectedAccounts.googleHint
-        : undefined;
+        : copy.connectedAccounts.notConnected;
     const anchorId =
       provider === "google" || !googleVisible
         ? "profile-connected-accounts"
         : undefined;
     return (
-      <ProfileSettingsRow
+      <SecurityRow
         key={provider}
         id={anchorId}
-        label={label}
-        description={description}
-      >
-        <div className="flex items-center justify-end gap-3">
-          {isLinked ? (
-            <>
-              <CaptainStatusPill
-                tone="ok"
-                label={copy.connectedAccounts.connected}
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="captain-touch h-9"
-                disabled={busy !== null}
-                onClick={() => setUnlinkProvider(provider)}
-              >
-                {copy.connectedAccounts.disconnect}
-              </Button>
-            </>
+        icon={provider === "google" ? <GoogleMark /> : <AppleMark />}
+        title={label}
+        detail={isLinked ? copy.connectedAccounts.connected : hint}
+        long={!isLinked && provider === "google"}
+        action={
+          isLinked ? (
+            <SecurityAction
+              aria-label={`${copy.connectedAccounts.disconnect}: ${label}`}
+              disabled={busy !== null}
+              onClick={() => setUnlinkProvider(provider)}
+            >
+              {copy.connectedAccounts.disconnect}
+            </SecurityAction>
           ) : (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="captain-button-outline captain-touch h-9"
+            <SecurityAction
+              aria-label={`${
+                busy === provider
+                  ? copy.connectedAccounts.connecting
+                  : copy.connectedAccounts.connect
+              }: ${label}`}
               disabled={busy !== null}
               onClick={() => void connect(provider)}
             >
               {busy === provider
                 ? copy.connectedAccounts.connecting
                 : copy.connectedAccounts.connect}
-            </Button>
-          )}
-        </div>
-      </ProfileSettingsRow>
+            </SecurityAction>
+          )
+        }
+      />
     );
   }
 
@@ -187,6 +203,16 @@ export function ConnectedAccountsSettings() {
         }}
         loading={busy !== null}
         variant="destructive"
+      />
+      <SignInAgainDialog
+        open={waiting !== null}
+        onOpenChange={(open) => {
+          if (!open) setWaiting(null);
+        }}
+        canConfirm={canConfirm}
+        onConfirmed={() => {
+          if (waiting) void connect(waiting);
+        }}
       />
     </>
   );

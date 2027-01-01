@@ -1,7 +1,6 @@
 import { withCaptainPwaSourcePath } from "@/lib/captain/core/pwa-display-shared";
 
 import { loginAsCaptain } from "./helpers/auth";
-import { installCookieConsentInitScript } from "./helpers/cookie-consent";
 import { fetchDeploymentRuntime } from "./helpers/deployment";
 import { gotoCaptain } from "./helpers/navigation";
 import { captainMain } from "./helpers/pages";
@@ -13,8 +12,6 @@ test.describe("installed PWA signed-out routing", () => {
   test("home, welcome, plans, and help stay on product login", async ({
     page,
   }) => {
-    await installCookieConsentInitScript(page);
-
     for (const path of ["/", "/welcome", "/plans", "/help"]) {
       await page.goto(withCaptainPwaSourcePath(path));
       await expect(page).toHaveURL(/\/login/);
@@ -25,7 +22,7 @@ test.describe("installed PWA signed-out routing", () => {
         }),
       ).toBeVisible();
       await expect(
-        page.getByRole("button", { name: /Sign in|Anmelden/i }),
+        page.getByRole("button", { name: /^(Sign in|Anmelden)$/i }),
       ).toBeVisible();
       await expect(
         page.getByRole("navigation", { name: "Marketing site" }),
@@ -49,7 +46,6 @@ test.describe("signed-out /help", () => {
     tag: "@critical",
   }, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
-    await installCookieConsentInitScript(page);
     await page.goto("/help");
 
     if (await isMarketingWebHelp(page)) {
@@ -70,7 +66,6 @@ test.describe("signed-out /help", () => {
   test("signed-out help deep-link preserves query on login or marketing", async ({
     page,
   }) => {
-    await installCookieConsentInitScript(page);
     await page.goto("/help?q=grok+privacy");
 
     if (await isMarketingWebHelp(page)) {

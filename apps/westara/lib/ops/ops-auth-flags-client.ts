@@ -1,4 +1,5 @@
-/** Client PATCH for Cockpit Auth flags (registration + Turnstile + social). */
+/** Client PATCH for Cockpit Auth flags (registration, Turnstile, social, passkeys,
+ * calm onboarding). */
 
 export type OpsAuthFlagsPatch = {
   turnstileEnforced?: boolean | null;
@@ -6,6 +7,8 @@ export type OpsAuthFlagsPatch = {
   socialLoginEnabled?: boolean | null;
   googleLoginEnabled?: boolean | null;
   appleLoginEnabled?: boolean | null;
+  passkeysEnabled?: boolean | null;
+  calmOnboardingEnabled?: boolean | null;
 };
 
 export async function patchOpsAuthFlags(

@@ -14,6 +14,7 @@ import {
   bridgeCashCardVisible,
   formatCashDayMonth,
 } from "@/components/captain/bridge/bridge-cash-card";
+import { writeBridgeCashCardHidden } from "@/lib/captain/bridge/bridge-cash-card-hidden-shared";
 import { writeBridgeWealthAmountsHidden } from "@/lib/captain/bridge/bridge-wealth-privacy-shared";
 import type { CashOverviewClient } from "@/lib/captain/budget/budget-cash-wallet-client-shared";
 import type { CashOpenWithdrawal } from "@/lib/captain/budget/budget-cash-wallet-shared";
@@ -22,6 +23,9 @@ import type { CashOpenWithdrawal } from "@/lib/captain/budget/budget-cash-wallet
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
+vi.mock("@/hooks/use-budget-copy", () => ({
+  useBudgetCopy: () => ({ categoryLabel: (category: string) => category }),
+}));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
@@ -42,6 +46,7 @@ vi.mock("@/hooks/use-format-base-money", async () => {
   return {
     useFormatBaseMoney: () => ({
       money: (v: number) => formatMoney(v, "EUR", true, "de-DE"),
+      signed: (v: number) => formatMoney(v, "EUR", true, "de-DE"),
       formatLocale: "de-DE",
     }),
   };
@@ -54,6 +59,9 @@ vi.mock("@/components/captain/cash/cash-split-sheet", () => ({
 }));
 vi.mock("@/components/captain/cash/cash-spend-sheet", () => ({
   CashSpendSheet: () => null,
+}));
+vi.mock("@/components/captain/cash/cash-expense-sheet", () => ({
+  CashExpenseSheet: () => null,
 }));
 vi.mock("@/components/captain/illustration", () => ({
   Illustration: () => null,
@@ -100,6 +108,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => {
     writeBridgeWealthAmountsHidden(false);
+    writeBridgeCashCardHidden(false);
     root.unmount();
   });
   host.remove();
@@ -256,7 +265,7 @@ describe("BridgeCashCard v3: states", () => {
     expect(host.querySelector("[data-bridge-cash-view-all]")).not.toBeNull();
     expect(
       host.querySelector("[data-bridge-cash-spend]")?.textContent,
-    ).toContain("cash.actions.expense");
+    ).toContain("cash.card.addExpense");
     expect(card()?.textContent).not.toContain("cash.card.openOne");
     expect(card()?.textContent).not.toContain("cash.card.noteOpen");
     expect(card()?.textContent).not.toContain("cash.card.assign");
@@ -279,7 +288,7 @@ describe("BridgeCashCard v3: states", () => {
     );
     expect(
       host.querySelector("[data-bridge-cash-spend]")?.textContent,
-    ).toContain("cash.actions.expense");
+    ).toContain("cash.card.addExpense");
     expect(card()?.textContent).not.toContain("cash.card.openMany");
     expect(card()?.textContent).not.toContain("cash.actions.split");
     expect(card()?.textContent).not.toContain("cash.actions.view");
@@ -297,25 +306,96 @@ describe("BridgeCashCard v3: states", () => {
     expect(host.querySelector("[data-bridge-cash-spend]")).not.toBeNull();
   });
 
-  it("flag on, stand above zero: Ausgabe and Alle", async () => {
+  it("flag on, stand above zero: the wallet, one button and Alle", async () => {
     await renderCard(false, { comingEnabled: true, actorUserId: "u1" });
     expect(card()?.getAttribute("data-bridge-cash-state")).toBe("nothing");
-    expect(host.querySelector("[data-bridge-cash-assign]")).toBeNull();
+    expect(host.querySelector(".bridge-cash-card")).not.toBeNull();
     expect(host.querySelector("[data-bridge-cash-view-all]")).not.toBeNull();
-    const spend = host.querySelector("[data-bridge-cash-spend]");
-    expect(spend?.textContent).toContain("cash.actions.expense");
-    expect(spend?.tagName).toBe("BUTTON");
-    expect(spend?.classList.contains("bridge-cash-wallet")).toBe(true);
-    expect(spend?.getAttribute("aria-hidden")).toBeNull();
-    expect(spend?.querySelector(".bridge-cash-wallet__action")).not.toBeNull();
-    expect(spend?.querySelector(".bridge-cash-wallet__amt")?.textContent).toBe(
+    const spend = host.querySelectorAll("[data-bridge-cash-spend]");
+    expect(spend).toHaveLength(1);
+    expect(spend[0]?.tagName).toBe("BUTTON");
+    expect(spend[0]?.textContent).toContain("cash.card.addExpense");
+    // The leather shows the balance; it is no second button.
+    expect(host.querySelector("[data-bridge-cash-face]")?.tagName).toBe("DIV");
+    expect(host.querySelector(".bridge-cash-wallet__amt")?.textContent).toBe(
       "50,00\u00a0€",
     );
     expect(host.querySelector(".captain-button-gold")).toBeNull();
-    expect(card()?.textContent).not.toContain("cash.card.nothingOpen");
+    expect(host.querySelector("[data-bridge-cash-recent]")).toBeNull();
   });
 
-  it("flag on, empty tin: face and Alle, no Ausgabe", async () => {
+  it("flag on: the last cash expenses open their booking", async () => {
+    stubOverview({
+      ...QA_OVERVIEW,
+      recentSpends: [
+        {
+          id: "s1",
+          date: "2026-12-20",
+          amount: 7.5,
+          category: "Groceries",
+          note: "Bakery",
+        },
+      ],
+    });
+    await renderCard(false, { comingEnabled: true, actorUserId: "u1" });
+    const link = host.querySelector<HTMLAnchorElement>(
+      "[data-bridge-cash-recent] a",
+    );
+    expect(link?.getAttribute("href")).toBe(
+      "/budget/spend?year=2026&month=12&tx=s1",
+    );
+    expect(link?.textContent).toContain("Bakery");
+    expect(link?.textContent).toContain("7,50");
+  });
+
+  it("flag on, 0 € wallet with recent spends: shows 1-click quick-add button", async () => {
+    const base = QA_OVERVIEW
+      .wallets[0] as CashOverviewClient["wallets"][number];
+    stubOverview({
+      ...QA_OVERVIEW,
+      wallets: [{ ...base, balance: 0 }],
+      total: 0,
+      recentSpends: [
+        {
+          id: "s1",
+          date: "2026-12-20",
+          amount: 12,
+          category: "Other",
+          note: "Barber",
+        },
+      ],
+    });
+    await renderCard(false, { comingEnabled: true, actorUserId: "u1" });
+    const quickAdd = host.querySelector("[data-bridge-cash-quick-add]");
+    expect(quickAdd?.tagName).toBe("BUTTON");
+    expect(quickAdd?.textContent).toContain("cash.card.addExpense");
+  });
+
+  it("flag on, no wallet: one slim line with Create wallet", async () => {
+    stubOverview({ ...QA_OVERVIEW, wallets: [], total: 0 });
+    await renderCard(false, { comingEnabled: true });
+    expect(card()?.getAttribute("data-bridge-cash-layout")).toBe("line");
+    expect(host.querySelector(".bridge-cash-card")).toBeNull();
+    expect(host.querySelector("[data-bridge-cash-face]")).toBeNull();
+    expect(card()?.textContent).toContain("cash.card.emptyText");
+    expect(
+      host.querySelector("[data-bridge-cash-create-wallet]")?.textContent,
+    ).toBe("cash.card.createWallet");
+  });
+
+  it("hidden on this device: no card and no request", async () => {
+    writeBridgeCashCardHidden(true);
+    await renderCard(false, { comingEnabled: true, actorUserId: "u1" });
+    expect(card()?.getAttribute("data-bridge-cash-state")).toBe("hidden");
+    expect(fetch).not.toHaveBeenCalled();
+    await act(async () => {
+      writeBridgeCashCardHidden(false);
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(host.querySelector(".bridge-cash-card")).not.toBeNull();
+  });
+
+  it("flag on, empty tin: one slim line with Alle, no Ausgabe", async () => {
     const base = QA_OVERVIEW
       .wallets[0] as CashOverviewClient["wallets"][number];
     stubOverview({
@@ -324,8 +404,9 @@ describe("BridgeCashCard v3: states", () => {
       total: 0,
     });
     await renderCard(false, { comingEnabled: true, actorUserId: "u1" });
+    expect(card()?.getAttribute("data-bridge-cash-layout")).toBe("line");
+    expect(card()?.textContent).toContain("0,00");
     expect(host.querySelector("[data-bridge-cash-spend]")).toBeNull();
-    expect(host.querySelector("[data-bridge-cash-face]")?.tagName).toBe("DIV");
     expect(host.querySelector("[data-bridge-cash-view-all]")).not.toBeNull();
   });
 
@@ -357,7 +438,6 @@ describe("BridgeCashCard v3: states", () => {
     await renderCard(false, { comingEnabled: true, actorUserId: "u-jonas" });
     const spend = host.querySelector("[data-bridge-cash-spend]");
     expect(spend?.tagName).toBe("BUTTON");
-    expect(spend?.classList.contains("bridge-cash-wallet")).toBe(true);
     expect(host.querySelectorAll("[data-bridge-cash-spend]")).toHaveLength(1);
     expect(host.querySelector(".captain-button-gold")).toBeNull();
   });
@@ -461,13 +541,6 @@ describe("BridgeCashCard v3: states", () => {
     expect(card()?.classList.contains("bridge-cash-card--fullrow")).toBe(true);
   });
 
-  it("long12: Ausgabe sits beside the wallet", async () => {
-    await renderCard(false, { comingEnabled: true, fullRow: true });
-    const spend = host.querySelector("[data-bridge-cash-spend]");
-    expect(spend?.tagName).toBe("BUTTON");
-    expect(spend?.classList.contains("bridge-cash-wallet-spend")).toBe(true);
-    expect(spend?.closest(".bridge-cash-wallet")).toBeNull();
-  });
   it("variant order and day-month format", () => {
     expect(bridgeCashCardVariant(QA_OVERVIEW)).toBe("wallets");
     const none = { ...QA_OVERVIEW, wallets: [], total: 0 };

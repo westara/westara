@@ -28,7 +28,7 @@ function goal(overrides: Partial<SavingsGoalCard> = {}): SavingsGoalCard {
     lump: null,
     accountIds: ["a1"],
     accountLabels: ["Tagesgeld"],
-    sharedCount: null,
+    sharing: null,
     balanceIncomplete: false,
     ...overrides,
   };

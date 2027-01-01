@@ -70,10 +70,10 @@ export function BudgetForecastAmountCell({
         className={cn(
           // Full-width flex so every month column pins amounts to the same
           // right edge (shrink-wrapped inline-flex left numbers “floating”).
-          "budget-forecast-cell group/cell relative flex w-full min-h-7 items-center justify-end rounded-sm px-1.5 py-1 transition-colors",
+          "budget-forecast-cell group/cell relative flex w-full min-h-9 items-center justify-end rounded-sm px-1.5 py-1.5 transition-colors",
           className,
           "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/35",
-          "hover:bg-muted/30",
+          "hover:bg-foreground/[0.045]",
           !isEmpty &&
             "hover:underline hover:decoration-dotted hover:decoration-muted-foreground/35 hover:underline-offset-2",
           isActive &&
@@ -102,7 +102,21 @@ export function BudgetForecastAmountCell({
           />
         ) : null}
         <span className="relative block w-full text-right font-mono text-sm tabular-nums tracking-tight">
-          {isEmpty ? "—" : <FormattedAmount text={formatted} />}
+          {isEmpty ? (
+            <span className="inline-grid place-items-center">
+              <span className="col-start-1 row-start-1 transition-opacity group-hover/cell:opacity-0 group-focus-visible/cell:opacity-0">
+                —
+              </span>
+              <span
+                aria-hidden
+                className="col-start-1 row-start-1 font-sans text-sm font-semibold text-[var(--captain-gold)] opacity-0 transition-opacity group-hover/cell:opacity-100 group-focus-visible/cell:opacity-100"
+              >
+                +
+              </span>
+            </span>
+          ) : (
+            <FormattedAmount text={formatted} />
+          )}
         </span>
       </TooltipTrigger>
       {showTooltip ? <ForecastAmountTooltipPanel model={tooltip} /> : null}

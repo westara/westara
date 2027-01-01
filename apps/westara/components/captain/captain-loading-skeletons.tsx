@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { BridgeSkeletonCrane } from "@/components/captain/bridge/bridge-skeleton-crane";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CALCULATORS_NAV_TAB_IDS } from "@/lib/captain/calculators/calculators-nav-shared";
-import { REPORTS_NAV_TAB_IDS } from "@/lib/captain/reports/reports-nav-shared";
+import { REPORTS_NAV_TABS } from "@/lib/captain/reports/reports-nav-shared";
 import { cn } from "@/lib/utils";
 
 export {
@@ -43,7 +43,7 @@ function KpiBone({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex min-h-[4.75rem] flex-col justify-center gap-2 rounded-xl border border-border/40 px-3 py-3",
+        "flex min-h-[4.75rem] flex-col justify-center gap-2 rounded-xl border border-card-line/40 px-3 py-3",
         className,
       )}
     >
@@ -78,7 +78,7 @@ function WorklistSkeleton({
           </div>
         ))}
       </div>
-      <div className="captain-desktop-only overflow-hidden rounded-xl border border-border/40">
+      <div className="captain-desktop-only overflow-hidden rounded-xl border border-card-line/40">
         <div className="flex items-center gap-6 border-b border-border/40 px-4 py-3">
           <Skeleton className="h-3 w-28" />
           <Skeleton className="ml-auto h-3 w-16" />
@@ -127,6 +127,7 @@ export function CaptainPageLoadingShell({
   showScope = false,
   showSubline = false,
   greeting = false,
+  phoneLabel = true,
   className,
   children,
 }: {
@@ -137,6 +138,8 @@ export function CaptainPageLoadingShell({
    * greeting, as the page draws it.
    */
   greeting?: boolean;
+  /** Off where the phone switch names the dashboard instead of the label. */
+  phoneLabel?: boolean;
   /** Übersicht wealth chapter: greeting on every width; actions stay desktop. */
   wealth?: boolean;
   actionCount?: number;
@@ -177,8 +180,23 @@ export function CaptainPageLoadingShell({
           <div className="captain-page-header__titles min-w-0 flex-1">
             {greeting ? (
               <div className="space-y-2.5">
-                <Skeleton className="h-2.5 w-20" aria-hidden />
-                <Skeleton className="h-8 w-72 max-w-[80%] md:h-9" aria-hidden />
+                <Skeleton
+                  className={cn("h-2.5 w-20", !phoneLabel && "max-md:hidden")}
+                  aria-hidden
+                />
+                {/* Slimmer than the greeting, in a line of its height. */}
+                <div
+                  className={cn(
+                    "flex h-8 items-center md:h-[2.35rem]",
+                    // Alone in the row, the menu button sets the height.
+                    !phoneLabel && "max-md:h-11",
+                  )}
+                >
+                  <Skeleton
+                    className="h-5 w-56 max-w-[65%] md:h-6"
+                    aria-hidden
+                  />
+                </div>
               </div>
             ) : null}
             <div
@@ -291,7 +309,7 @@ function IlliquidContentSkeleton() {
     <LoadingRegion label={label} className="accounts-page-calm">
       <div className="accounts-chapter">
         <section className="fleet-kpi-strip" aria-hidden>
-          <div className="captain-kpi-card accounts-kpi overflow-hidden border-border/60 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="captain-kpi-card accounts-kpi overflow-hidden border-card-line/60 px-4 py-3 sm:px-6 sm:py-4">
             <div className="grid min-w-0 grid-cols-2 items-start gap-x-3">
               <div className="flex min-w-0 flex-col gap-2">
                 <Skeleton className="h-3 w-28" />
@@ -403,30 +421,65 @@ export function RadarContentSkeleton() {
   );
 }
 
+function ReportsTabRailSkeleton() {
+  return (
+    <div
+      className="reports-tabs"
+      style={
+        {
+          "--reports-tab-count": REPORTS_NAV_TABS.length,
+        } as CSSProperties
+      }
+      aria-hidden
+    >
+      {REPORTS_NAV_TABS.map(({ id }) => (
+        <div
+          key={id}
+          className="reports-tab flex items-center justify-center py-2"
+        >
+          <Skeleton className="h-4 w-16 max-w-full" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Berichte overview: tab rail, then two grouped report lists. */
+export function ReportsOverviewSkeleton() {
+  const t = useTranslations("common.loading");
+  return (
+    <LoadingRegion label={t("reports")} className="reports-page-calm space-y-6">
+      <ReportsTabRailSkeleton />
+      {(["household", "portfolio"] as const).map((id) => (
+        <div key={id} className="space-y-3">
+          <Skeleton className="h-4 w-32" />
+          <div className="divide-y divide-border/50 overflow-hidden rounded-[var(--captain-product-card-radius)] border border-[var(--captain-product-card-border)] bg-[var(--captain-product-card-bg)] shadow-[var(--captain-product-card-shadow)]">
+            {(["a", "b", "c", "d", "e"] as const).map((row) => (
+              <div
+                key={row}
+                className="flex items-center justify-between gap-4 px-4 py-3.5 sm:px-5"
+              >
+                <div className="space-y-1.5">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3.5 w-64" />
+                </div>
+                <Skeleton className="h-9 w-20 shrink-0 rounded-full" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </LoadingRegion>
+  );
+}
+
 /** Berichte: tab rail, chart, KPI strip, then the table. */
 export function ReportsContentSkeleton() {
   const t = useTranslations("common.loading");
   const label = t("reports");
   return (
     <LoadingRegion label={label} className="reports-page-calm space-y-3">
-      <div
-        className="reports-tabs"
-        style={
-          {
-            "--reports-tab-count": REPORTS_NAV_TAB_IDS.length,
-          } as CSSProperties
-        }
-        aria-hidden
-      >
-        {REPORTS_NAV_TAB_IDS.map((id) => (
-          <div
-            key={id}
-            className="reports-tab flex items-center justify-center py-2"
-          >
-            <Skeleton className="h-4 w-16 max-w-full" />
-          </div>
-        ))}
-      </div>
+      <ReportsTabRailSkeleton />
       <Skeleton className="h-48 w-full rounded-xl sm:h-56" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {(["a", "b", "c", "d"] as const).map((id) => (
@@ -473,34 +526,11 @@ export function CalculatorsContentSkeleton() {
   );
 }
 
-/** Period chips, result, open Where it went, folded year row, categories, bookings. */
+/** Tabs, result, open Where it went, folded year row, categories, bookings. */
 function SpendContentSkeleton() {
   return (
     <>
-      <div
-        className="budget-filters-panel grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5"
-        aria-hidden
-      >
-        <Skeleton className="h-3 w-8" />
-        <Skeleton className="h-10 w-[5.5rem] rounded-md" />
-        <Skeleton className="h-3 w-10" />
-        <div className="flex min-w-0 gap-2 overflow-hidden">
-          {(
-            [
-              ["all", "w-14"],
-              ["m1", "w-12"],
-              ["m2", "w-12"],
-              ["m3", "w-12"],
-              ["m4", "w-12"],
-            ] as const
-          ).map(([id, width]) => (
-            <Skeleton
-              key={id}
-              className={cn("h-10 shrink-0 rounded-md", width)}
-            />
-          ))}
-        </div>
-      </div>
+      <Skeleton className="h-10 w-56 max-w-[70%] rounded-full" aria-hidden />
 
       <div className="captain-answer-hero" aria-hidden>
         <section className="captain-answer-hero__card">
@@ -562,8 +592,8 @@ function SpendContentSkeleton() {
 
       <section className="budget-panel" aria-hidden>
         <div className="flex min-w-0 items-center justify-between gap-3 pb-3">
-          <Skeleton className="h-10 w-52 max-w-[70%] rounded-md" />
-          <Skeleton className="size-11 shrink-0 rounded-md md:size-10" />
+          <Skeleton className="h-10 w-52 max-w-[70%] rounded-full" />
+          <Skeleton className="size-11 shrink-0 rounded-full md:size-10" />
         </div>
         <ul className="budget-category-index divide-y divide-border/30 sm:hidden">
           {(["a", "b", "c", "d"] as const).map((id) => (
@@ -879,12 +909,12 @@ export function SettingsContentSkeleton({
         </>
       ) : variant === "support" ? (
         <>
-          <div className="space-y-3 rounded-xl border border-border/50 p-4 sm:p-5">
+          <div className="space-y-3 rounded-xl border border-card-line/50 p-4 sm:p-5">
             <Skeleton className="h-4 w-36" />
             <Skeleton className="h-3 w-full max-w-md" />
             <Skeleton className="h-3 w-48" />
           </div>
-          <div className="space-y-3 rounded-xl border border-border/50 p-4 sm:p-5">
+          <div className="space-y-3 rounded-xl border border-card-line/50 p-4 sm:p-5">
             <Skeleton className="h-4 w-40" />
             <Skeleton className="h-28 w-full rounded-lg" />
             <div className="flex flex-wrap gap-2">
@@ -897,7 +927,7 @@ export function SettingsContentSkeleton({
         (["g1", "g2", "g3"] as const).map((groupId) => (
           <div key={groupId} className="space-y-2">
             <Skeleton className="h-3 w-28" />
-            <div className="overflow-hidden rounded-xl border border-border/50">
+            <div className="overflow-hidden rounded-xl border border-card-line/50">
               <div className="divide-y divide-border/40">
                 {(["r1", "r2", "r3"] as const).map((rowId) => (
                   <div

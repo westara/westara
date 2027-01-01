@@ -162,20 +162,29 @@ export type BridgeAllocationHoldingRow = {
   /** How many positions folded into Other (kind === "other"). */
   otherCount?: number;
   /**
+   * Quiet 7-calendar-day price change (%), instrument performance only.
+   */
+  change7dPct?: number | null;
+  /**
    * Quiet 30-calendar-day price change (%), instrument performance only,
    * in the display currency when one was passed. Null when no dated
    * sparkline, the tape is gappy, cash / Other, or historical FX is missing.
    */
   change30dPct?: number | null;
+  /**
+   * Quiet 90-calendar-day price change (%), instrument performance only.
+   */
+  change90dPct?: number | null;
 };
 
-function allocationChange30dPct(
+function allocationChangeOverDaysPct(
   row: {
     kind: "holding" | "cash" | "btc" | "xbt";
     quoteCurrency?: string | null;
     sparklineCloses?: readonly number[];
     sparklineDates?: readonly string[];
   },
+  days: number,
   options?: BridgeAllocationHoldingsOptions,
 ): number | null {
   if (row.kind !== "holding" && row.kind !== "btc" && row.kind !== "xbt") {
@@ -184,7 +193,7 @@ function allocationChange30dPct(
   const closes = row.sparklineCloses ?? [];
   const dates = row.sparklineDates;
   const display = normalizeCurrencyCode(options?.displayCurrency ?? "");
-  if (!display) return priceChangePctOverDays(closes, dates);
+  if (!display) return priceChangePctOverDays(closes, dates, { days });
   const quote = normalizeCurrencyCode(row.quoteCurrency ?? "");
   if (!quote) return null;
   const rates = options?.fxToDisplay;
@@ -199,12 +208,14 @@ function allocationChange30dPct(
     return eur == null ? close : usdTapeClose(close, eur);
   };
   if (quote === display) {
-    if (quote !== "USD") return priceChangePctOverDays(closes, dates);
+    if (quote !== "USD") return priceChangePctOverDays(closes, dates, { days });
     return priceChangePctOverDays(closes, dates, {
+      days,
       toDisplay: (close, date) => dollarListing(close, date),
     });
   }
   return priceChangePctOverDays(closes, dates, {
+    days,
     toDisplay: (close, date) => {
       const rate = rates?.get(historicalFxKey(quote, display, date));
       if (rate == null || !Number.isFinite(rate) || !(rate > 0)) return null;
@@ -382,7 +393,9 @@ export function buildBridgeAllocationHoldings(
           : row.kind === "xbt"
             ? "Bitcoin XBT"
             : null;
-    const change30dPct = allocationChange30dPct(row, options);
+    const change7dPct = allocationChangeOverDaysPct(row, 7, options);
+    const change30dPct = allocationChangeOverDaysPct(row, 30, options);
+    const change90dPct = allocationChangeOverDaysPct(row, 90, options);
     return {
       key: row.key,
       symbol: row.symbol,
@@ -391,7 +404,9 @@ export function buildBridgeAllocationHoldings(
       pct: (row.value / totalAum) * 100,
       href,
       kind: row.kind,
+      change7dPct,
       change30dPct,
+      change90dPct,
     };
   });
 
@@ -482,6 +497,86 @@ export function writeBridgeAllocationViewMode(
   try {
     window.localStorage.setItem(BRIDGE_ALLOCATION_VIEW_STORAGE_KEY, mode);
     window.dispatchEvent(new Event(BRIDGE_ALLOCATION_VIEW_CHANGE_EVENT));
+  } catch {
+    /* private mode / quota */
+  }
+}
+
+export type BridgeAllocationDeltaWindow = "7d" | "30d" | "90d";
+
+export const BRIDGE_ALLOCATION_DELTA_WINDOW_ORDER: readonly BridgeAllocationDeltaWindow[] =
+  ["7d", "30d", "90d"];
+
+export const BRIDGE_ALLOCATION_DELTA_WINDOW_DEFAULT: BridgeAllocationDeltaWindow =
+  "30d";
+
+export const BRIDGE_ALLOCATION_DELTA_WINDOW_STORAGE_KEY =
+  "captain.bridge.allocation.deltaWindow";
+
+const BRIDGE_ALLOCATION_DELTA_WINDOW_CHANGE_EVENT =
+  "captain-bridge-allocation-delta-window-change";
+
+export function parseBridgeAllocationDeltaWindow(
+  value: string | null | undefined,
+): BridgeAllocationDeltaWindow | null {
+  if (value === "7d" || value === "30d" || value === "90d") return value;
+  return null;
+}
+
+export function nextBridgeAllocationDeltaWindow(
+  current: BridgeAllocationDeltaWindow,
+): BridgeAllocationDeltaWindow {
+  const index = BRIDGE_ALLOCATION_DELTA_WINDOW_ORDER.indexOf(current);
+  return (
+    BRIDGE_ALLOCATION_DELTA_WINDOW_ORDER[
+      (index + 1) % BRIDGE_ALLOCATION_DELTA_WINDOW_ORDER.length
+    ] ?? BRIDGE_ALLOCATION_DELTA_WINDOW_DEFAULT
+  );
+}
+
+export function readBridgeAllocationDeltaWindow(): BridgeAllocationDeltaWindow {
+  if (typeof window === "undefined") {
+    return BRIDGE_ALLOCATION_DELTA_WINDOW_DEFAULT;
+  }
+  try {
+    return (
+      parseBridgeAllocationDeltaWindow(
+        window.localStorage.getItem(BRIDGE_ALLOCATION_DELTA_WINDOW_STORAGE_KEY),
+      ) ?? BRIDGE_ALLOCATION_DELTA_WINDOW_DEFAULT
+    );
+  } catch {
+    return BRIDGE_ALLOCATION_DELTA_WINDOW_DEFAULT;
+  }
+}
+
+export function subscribeBridgeAllocationDeltaWindow(
+  onStoreChange: () => void,
+): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => onStoreChange();
+  window.addEventListener(BRIDGE_ALLOCATION_DELTA_WINDOW_CHANGE_EVENT, handler);
+  window.addEventListener("storage", handler);
+  return () => {
+    window.removeEventListener(
+      BRIDGE_ALLOCATION_DELTA_WINDOW_CHANGE_EVENT,
+      handler,
+    );
+    window.removeEventListener("storage", handler);
+  };
+}
+
+export function writeBridgeAllocationDeltaWindow(
+  next: BridgeAllocationDeltaWindow,
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      BRIDGE_ALLOCATION_DELTA_WINDOW_STORAGE_KEY,
+      next,
+    );
+    window.dispatchEvent(
+      new Event(BRIDGE_ALLOCATION_DELTA_WINDOW_CHANGE_EVENT),
+    );
   } catch {
     /* private mode / quota */
   }

@@ -616,6 +616,9 @@ const SAFE_WHOLE_WORD: readonly string[] = [
   "garten pflege",
   "garten-pflege",
   "tk maxx", // clothing store; not "tk"
+  // Personal Care in German: a drugstore, not "pflege" as nursing.
+  "drogerie & pflege",
+  "drogerie, pflege",
 ];
 
 const BOUNDARY_BEFORE = "(?<![\\p{L}\\p{N}])";

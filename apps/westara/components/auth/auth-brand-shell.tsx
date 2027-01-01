@@ -86,7 +86,7 @@ export function AuthBrandShell({
                 className="shrink-0"
                 priority
               />
-              <span className="hidden truncate text-sm font-semibold tracking-tight text-foreground min-[420px]:inline sm:text-base">
+              <span className="hidden truncate captain-wordmark text-lg text-foreground min-[420px]:inline">
                 {auth.site.brandName}
               </span>
             </a>
@@ -101,7 +101,7 @@ export function AuthBrandShell({
                 className="shrink-0"
                 priority
               />
-              <span className="hidden truncate text-sm font-semibold tracking-tight text-foreground min-[420px]:inline sm:text-base">
+              <span className="hidden truncate captain-wordmark text-lg text-foreground min-[420px]:inline">
                 {auth.site.brandName}
               </span>
             </Link>

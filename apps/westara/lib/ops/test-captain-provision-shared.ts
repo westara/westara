@@ -64,6 +64,8 @@ export function mapTestCaptainProvisionError(code: string): string {
   switch (code) {
     case "WEAK_PASSWORD":
       return "Password does not meet policy (10+ chars, not common, cannot contain email name).";
+    case "BREACHED_PASSWORD":
+      return "This password has appeared in a known data breach. Choose a different password.";
     case "INVALID_INPUT":
       return "Email and password are required.";
     case "HOUSEHOLD_NOT_FOUND":

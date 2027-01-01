@@ -333,8 +333,11 @@ test.describe("Account hub type-aware quick actions", () => {
         page.getByRole("button", { name: new RegExp(giroName, "i") }),
       ).toBeVisible({ timeout: 10_000 });
       // Trailing 5+ digits become a muted memo line, so the full payee is the
-      // cell accessible name — not one getByText node.
-      await expect(page.getByRole("cell", { name: giroPayee })).toBeVisible();
+      // cell accessible name — not one getByText node. Exact, because the
+      // category cell is named "Category for <payee>: …".
+      await expect(
+        page.getByRole("cell", { name: giroPayee, exact: true }),
+      ).toBeVisible();
       await expect(page.getByRole("cell", { name: sparPayee })).toHaveCount(0);
     } finally {
       await deleteAccountViaApi(request, giroId);

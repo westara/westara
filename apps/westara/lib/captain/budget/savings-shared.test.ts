@@ -5,6 +5,8 @@ import type { BankCsvTransactionRow } from "@/lib/captain/ai/bank-csv-types-shar
 import { buildCfoPack } from "@/lib/captain/ai/cfo-pack-shared";
 import { excludesFromBudgetTotals } from "@/lib/captain/budget/budget-categories-shared";
 import {
+  currentAccountNameMatch,
+  formSavingsAccount,
   planSavingsSuggestions,
   resolveSavingsAccount,
   SAVINGS_BUDGET_CATEGORY,
@@ -81,6 +83,45 @@ describe("resolveSavingsAccount", () => {
         savingsAccount: true,
       }),
     ).toBe(true);
+  });
+});
+
+describe("formSavingsAccount", () => {
+  const create = (name: string, savingsAccount: boolean | null = null) =>
+    formSavingsAccount(
+      { accountType: "bank_cash", name, savingsAccount },
+      "create",
+    );
+
+  it("starts unticked for a current account in every app language", async () => {
+    for (const l of "da de el en es fr it nl pl pt ru".split(" ")) {
+      const messages = (await import(`../../../messages/${l}.json`)).default;
+      const name = messages.familyWealth.activationFirstBalanceName as string;
+      expect(currentAccountNameMatch({ name }), l).toBe(true);
+      expect(create(name), l).toBe(false);
+    }
+  });
+
+  it.each(["ING Giro", "Gehaltskonto", "Current  account", "GIROKONTO 2"])(
+    "starts unticked for %s",
+    (name) => expect(create(name)).toBe(false),
+  );
+
+  it.each(["", "Commerzbank", "Tagesgeld", "Giro Sparkonto", "Sparkasse"])(
+    "starts ticked for %j",
+    (name) => expect(create(name)).toBe(true),
+  );
+
+  it("follows the captain, not the name", () => {
+    expect(create("Girokonto", true)).toBe(true);
+    expect(create("Commerzbank", false)).toBe(false);
+  });
+
+  it("leaves depots and stored accounts on the guess", () => {
+    const depot = { accountType: "bank_portfolio", name: "Giro Depot" };
+    expect(formSavingsAccount(depot, "create")).toBe(true);
+    const stored = { accountType: "bank_cash", name: "Commerzbank" };
+    expect(formSavingsAccount(stored, "edit")).toBe(false);
   });
 });
 

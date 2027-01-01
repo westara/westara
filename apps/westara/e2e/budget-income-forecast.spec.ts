@@ -82,6 +82,9 @@ test.describe("Budget income forecast visibility", () => {
     const sheet = captainSheet(page);
     await expect(sheet).toBeVisible({ timeout: 10_000 });
     await expect(sheet.getByTestId("budget-draft-year")).toBeVisible();
+    await expect(sheet.getByTestId("budget-draft-basis")).toContainText(
+      /Based on|Grundlage/,
+    );
     await clickSheetButton(sheet, APPLY_FORECAST);
     await expect(sheet).toBeHidden({ timeout: 30_000 });
 
@@ -170,7 +173,7 @@ test.describe("Budget income forecast visibility", () => {
     await expect(
       page
         .locator("#budget-year-forecast")
-        .getByText(/No lines for|Keine Zeilen/i),
+        .getByText(/can become a plan for|entsteht ein Plan für/i),
     ).toBeVisible({ timeout: 15_000 });
   });
 });

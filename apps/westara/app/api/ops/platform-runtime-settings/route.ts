@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { mapApiError } from "@/lib/api/map-api-error";
 import { resolveRequestId } from "@/lib/api/request-id-shared";
+import { parseMcpEnabled } from "@/lib/captain/mcp/mcp-flags";
 import { effectiveLiveConnectSnapshot } from "@/lib/ops/live-connect-ops";
 import { recordOperatorAudit } from "@/lib/ops/operator-audit";
 import {
@@ -17,8 +18,10 @@ import {
   policyBtcWatchMaxAccountsPerUser,
   policyBtcWatchSyncBudgetMs,
   policyBtcWatchSyncEnabled,
+  policyCalmOnboardingEnabled,
   policyGoogleLoginEnabled,
   policyMcpConnectorEnabled,
+  policyPasskeysEnabled,
   policyPlatformEsploraResolution,
   policyPlatformGrokEnabled,
   policyReferralRewardsEnabled,
@@ -45,11 +48,14 @@ const patchSchema = z.object({
   flags: z
     .object({
       enablePlatformGrok: nullableBool,
+      mcpConnectorEnabled: nullableBool,
       registrationEnabled: nullableBool,
       turnstileEnforced: nullableBool,
       socialLoginEnabled: nullableBool,
       googleLoginEnabled: nullableBool,
       appleLoginEnabled: nullableBool,
+      passkeysEnabled: nullableBool,
+      calmOnboardingEnabled: nullableBool,
       stripeSubscriptionsEnabled: nullableBool,
       referralRewardsEnabled: nullableBool,
       btcpayEnabled: nullableBool,
@@ -92,6 +98,8 @@ function effectiveSnapshot() {
     socialLoginEnabled: policySocialLoginEnabled(),
     googleLoginEnabled: policyGoogleLoginEnabled(),
     appleLoginEnabled: policyAppleLoginEnabled(),
+    passkeysEnabled: policyPasskeysEnabled(),
+    calmOnboardingEnabled: policyCalmOnboardingEnabled(),
     turnstileConfigured: Boolean(
       process.env.TURNSTILE_SECRET?.trim() &&
         process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim(),
@@ -122,9 +130,7 @@ function effectiveSnapshot() {
       enablePlatformGrok:
         process.env.ENABLE_PLATFORM_GROK?.trim().toLowerCase() === "false" ||
         process.env.ENABLE_PLATFORM_GROK?.trim().toLowerCase() === "0",
-      mcpConnector:
-        process.env.MCP_CONNECTOR_ENABLED?.trim().toLowerCase() === "false" ||
-        process.env.MCP_CONNECTOR_ENABLED?.trim().toLowerCase() === "0",
+      mcpConnector: !parseMcpEnabled(process.env.MCP_CONNECTOR_ENABLED),
       stripeSubscriptions:
         process.env.STRIPE_SUBSCRIPTIONS_ENABLED?.trim().toLowerCase() ===
           "false" ||
@@ -229,6 +235,15 @@ export async function PATCH(request: Request) {
           : {}),
         ...(body.flags && "appleLoginEnabled" in body.flags
           ? { appleLoginEnabled: body.flags.appleLoginEnabled ?? null }
+          : {}),
+        ...(body.flags && "passkeysEnabled" in body.flags
+          ? { passkeysEnabled: body.flags.passkeysEnabled ?? null }
+          : {}),
+        ...(body.flags && "calmOnboardingEnabled" in body.flags
+          ? { calmOnboardingEnabled: body.flags.calmOnboardingEnabled ?? null }
+          : {}),
+        ...(body.flags && "mcpConnectorEnabled" in body.flags
+          ? { mcpConnectorEnabled: body.flags.mcpConnectorEnabled ?? null }
           : {}),
         ...(body.flags && "overviewInsightsPhrasing" in body.flags
           ? {

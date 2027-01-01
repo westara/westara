@@ -98,7 +98,7 @@
       "/budget/rules": "Auto-categorize recurring spending",
       "/ops": "Staff operator console",
       "/accounts?view=illiquid": "Homes, gold, and other valuables",
-      "/reports": "Realized gains, closed positions, dividends, year-end"
+      "/reports": "All reports as PDF, plus gains, dividends and year-end"
     },
     "userMenu": {
       "accountMenuAria": "{name} account menu",
@@ -107,9 +107,10 @@
       "settings": "Settings",
       "signOut": "Sign out",
       "language": "Language",
-      "sovereignDeployment": "Sovereign",
+      "sovereignDeployment": "Your own server",
       "appFocus": "App focus",
-      "helpSupport": "Help & Support",
+      "helpSupport": "Help",
+      "support": "Support",
       "helpCenter": "Help Center",
       "sendFeedback": "Send Feedback",
       "aboutWestara": "About Westara",
@@ -145,7 +146,7 @@
       "reportIssue": "Report an issue",
       "sovereignBanner": {
         "title": "Self-hosted mode",
-        "body": "Running on your own server. Your books stay in your own database.",
+        "body": "Your books stay in your own database.",
         "supportLink": "Support Westara GbR",
         "dismissAria": "Dismiss self-hosted mode banner"
       }
@@ -224,7 +225,12 @@
       "needPassword": "Set a password first before changing your email",
       "descriptionAria": "About sign-in email",
       "newPlaceholder": "Enter your new email…",
-      "changeOnSecurity": "Your login address. Change it under Security"
+      "changeOnSecurity": "Your login address. Change it under Security",
+      "linkDescription": "We send a link to the new address. Your current email keeps working until you open it.",
+      "sendLink": "Send link",
+      "pending": "Not confirmed yet: {email}. Open the link we sent there.",
+      "resend": "Send again",
+      "cancelChange": "Cancel change"
     },
     "password": {
       "changeTitle": "Password",
@@ -257,7 +263,9 @@
       "confirmPlaceholder": "Confirm your new password…",
       "magicLinkDescription": "You signed in with a link. Choose a new password",
       "stepUpHint": "This sign-in is too old to skip your current password.",
-      "stepUpLink": "Request a sign-in link"
+      "stepUpLink": "Request a sign-in link",
+      "optional": "You don’t need one. Add a password or a passkey here whenever you like.",
+      "optionalNoPasskey": "You don’t need one. Add a password here whenever you like."
     },
     "offlineEdits": {
       "title": "Offline edits",
@@ -265,11 +273,9 @@
       "descriptionAria": "About offline budget edits"
     },
     "security": {
-      "title": "Sign-in",
-      "description": "Email, password, and Google or Apple",
-      "checklistAria": "Security checklist",
-      "passwordSet": "Password set",
-      "emailVerified": "Email verified",
+      "title": "Ways to sign in",
+      "description": "Each one you set up opens your account.",
+      "passwordSet": "Set",
       "alertEmailsOn": "Alert emails on",
       "alertEmailsTitle": "Radar alert emails",
       "alertEmailsDesc": "Receive triggered alerts at {email}",
@@ -284,9 +290,7 @@
       "notesEmailsPending": "Check your inbox to confirm this address",
       "notesEmailsDescAria": "About notes from Westara",
       "notesEmailsToggle": "Toggle notes from Westara",
-      "passwordMissing": "No password yet",
-      "authenticatorOn": "Authenticator on",
-      "authenticatorOff": "Authenticator off"
+      "passwordMissing": "No password yet"
     },
     "timezone": {
       "hint": "IANA timezone for your profile. Market hours and reports still use Europe/Berlin until fully wired.",
@@ -346,7 +350,9 @@
       "notesOn": "Notes enabled",
       "notesPending": "Confirm the link we sent",
       "notesOff": "Notes off",
-      "notesUpdateFailed": "Could not update notes"
+      "notesUpdateFailed": "Could not update notes",
+      "emailLinkSent": "Link sent",
+      "emailChangeCancelled": "Change cancelled. Your email stays the same."
     },
     "defaultCategories": {
       "title": "Custom categories",
@@ -403,10 +409,11 @@
       "paletteDefault": "Standard",
       "paletteNames": {
         "espresso": "Espresso",
-        "kakaobohne": "Cocoa bean",
+        "chocolate": "Chocolate",
         "rose": "Rosé",
-        "blau": "Blue",
-        "graphit": "Graphite"
+        "deep-ocean": "Deep Ocean",
+        "graphit": "Graphite",
+        "salbei": "Salbei"
       }
     },
     "advanced": {
@@ -560,7 +567,7 @@
       "descriptionAria": "About Google and Apple sign-in",
       "google": "Google",
       "apple": "Apple",
-      "connected": "Active",
+      "connected": "Connected",
       "connect": "Add",
       "disconnect": "Remove",
       "connecting": "Adding…",
@@ -574,7 +581,8 @@
       "confirmUnlinkTitle": "Remove {provider} sign-in?",
       "confirmUnlinkDesc": "You can still sign in with your other methods.",
       "confirmUnlink": "Remove",
-      "googleHint": "Only if this email is a Google account"
+      "googleHint": "Only if this email is a Google account",
+      "notConnected": "Not connected"
     },
     "sessions": {
       "title": "Active sessions",
@@ -592,13 +600,12 @@
       "revokeCancel": "Cancel",
       "empty": "New sign-ins show up here. Sessions from before this update stay valid until they expire.",
       "loading": "Loading sessions…",
-      "loadFailed": "Sessions could not be loaded.",
+      "loadFailed": "Sessions could not be loaded. Reload the page to try again.",
       "revoked": "Session signed out.",
       "revokeFailed": "Could not sign out that session.",
       "othersRevoked": "All other devices were signed out.",
       "revokeOthers": "Sign out of all other devices",
       "rateLimited": "Too many attempts. Wait a moment and try again.",
-      "revokeOthersLabel": "Other devices",
       "revokeOthersTitle": "Sign out of all other devices?",
       "revokeOthersDesc": "Every other device will need to sign in again. This device stays signed in.",
       "revokeOthersConfirm": "Sign out others",
@@ -606,9 +613,9 @@
     },
     "twoFactor": {
       "title": "Two-factor authentication",
-      "hint": "Extra proof at sign-in",
+      "hint": "An extra code after your password, email link or Google/Apple. With a passkey it is not asked for",
       "hintAria": "About two-factor authentication",
-      "description": "After your password, email link, or Google/Apple, Westara asks for a code from an authenticator app",
+      "description": "Code asked after email, Google, Apple or password. Not asked with a passkey.",
       "enable": "Enable",
       "enableDesc": "Google Authenticator, Microsoft Authenticator, or 1Password",
       "enabled": "On",
@@ -643,7 +650,60 @@
       "useTotp": "Use authenticator code",
       "sessionRefreshHint": "Codes saved. Sign in again with your authenticator",
       "totpStepUp": "Authenticator code",
-      "authenticator": "Authenticator"
+      "authenticator": "Authenticator app",
+      "off": "Off. Optional extra code after email, Google, Apple or password. Not asked with a passkey.",
+      "newCodes": "New codes"
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "hint": "A way to sign in instead of a password or email link: with your face, fingerprint or device PIN. The device checks that it is you, so no authenticator code is asked. Email always stays as a way in.",
+      "hintAria": "About passkeys",
+      "neverUsed": "Not used yet",
+      "addedAt": "Added {when}",
+      "lastUsed": "Last used {when}",
+      "add": "Add passkey",
+      "unsupported": "This browser cannot create passkeys. Open Westara in Safari or Chrome, or keep signing in with your email.",
+      "edit": "Edit",
+      "addTitle": "Add a passkey",
+      "addDesc": "Your device will ask for your face, fingerprint or PIN. You can name the passkey so you recognise it later.",
+      "name": "Name",
+      "namePlaceholder": "e.g. My phone",
+      "continue": "Continue",
+      "save": "Save",
+      "editTitle": "Edit passkey",
+      "delete": "Delete passkey",
+      "deleteTitle": "Delete this passkey?",
+      "deleteDesc": "It can no longer sign in to your account. It may still be listed on your device until you delete it there too.",
+      "deleteConfirm": "Delete",
+      "reauthTitle": "Please sign in again",
+      "reauthDesc": "This takes a sign-in from the last 15 minutes. We sign you out here, and after signing in you are back on this page.",
+      "reauthConfirm": "Sign in again",
+      "toasts": {
+        "added": "Passkey added",
+        "saved": "Name saved",
+        "deleted": "Passkey deleted",
+        "addFailed": "The passkey could not be added. Please try again.",
+        "saveFailed": "The name could not be saved. Please try again.",
+        "deleteFailed": "The passkey could not be deleted. Please try again.",
+        "exists": "This device already has a passkey for your account.",
+        "wrongCode": "The code is not right. Please try again.",
+        "rateLimited": "Too many attempts. Wait a moment and try again.",
+        "limit": "You have reached the limit of 20 passkeys. Delete one first."
+      },
+      "nameOptional": "Name (optional)",
+      "paused": "Passkeys are switched off for now. Yours stay saved, and you can sign in with your email.",
+      "cancelled": "No passkey was added. You can try again.",
+      "count": "{count, plural, one {# passkey} other {# passkeys}}",
+      "none": "Your face, fingerprint or device PIN",
+      "manage": "Manage",
+      "close": "Close",
+      "confirmTitle": "Is it you?",
+      "confirmDesc": "Your sign-in is more than 15 minutes old. Confirm with your passkey to go on here. If you sign in again instead, we sign you out and bring you back to this page.",
+      "confirmAction": "Confirm with passkey",
+      "confirmRefused": "This passkey could not be confirmed. Try again with a passkey of this account, or sign in again.",
+      "confirmRateLimited": "Too many attempts. Wait 15 minutes, or sign in again.",
+      "confirmNoAnswer": "The passkey could not be checked right now. Check your connection and try again, or sign in again.",
+      "confirmUnavailable": "Confirming with a passkey is not possible right now."
     }
   },
   "planUpgradeRescue": {
@@ -658,13 +718,11 @@
     "maybeLater": "Maybe later",
     "maybeLaterAria": "Dismiss upgrade suggestion",
     "trialLine": "Free trial — no credit card required",
-    "benefitOpenBanking": "Solo and Family include a live bank link — file import stays available"
+    "benefitOpenBanking": "Bank connection (read-only) – limited availability on Solo and Family. File import stays available"
   },
   "familyWealth": {
     "bridgeEmptyTitle": "No investments yet",
     "bridgeEmptyDescription": "Log a trade or import a broker file",
-    "bridgeEmptyTitleHousehold": "Household view",
-    "bridgeEmptyDescriptionHousehold": "Log a first expense or link cash",
     "envelopeReadyLabel": "Money ready to assign",
     "envelopeHintLink": "Link cash in Holdings → Cash to see what your family can still budget this month",
     "envelopeExplainer": "Ready to assign comes from your linked cash accounts in Holdings → Cash, minus what your family has already assigned this month",
@@ -672,7 +730,7 @@
     "reconcileAllClear": "All transactions reconciled",
     "reconcileReviewCta": "Review duplicates",
     "forecastDriftLabel": "This month",
-    "householdSnapshotExport": "Download PDF",
+    "householdSnapshotExport": "Download PDF report",
     "householdSnapshotExportSubtle": "Download family snapshot",
     "householdSnapshotExporting": "Preparing PDF…",
     "householdSnapshotExportDone": "Family snapshot downloaded — ready to share with your partner",
@@ -718,8 +776,6 @@
     "snapshotPdfPageFooter": "Page {page} of {total}",
     "budgetPageDescription": "Year plan — income, bills, and spending by month",
     "actualsPageDescription": "Real spending and income this month",
-    "budgetWelcomeTitle": "Spending, made simple",
-    "budgetWelcomeBody": "What came in, what went out, and what's left",
     "actualsOnboarding": "Log spending with +, or import bank data",
     "budgetEmptyTitle": "No plan yet",
     "budgetEmptyDescription": "Log spending on Income & expenses, or build a year plan",
@@ -734,7 +790,6 @@
     "rulesEmptyDescription": "Remember a payee after you categorize a bank line",
     "rulesToastRemoved": "Rule removed",
     "rulesToastPriority": "Order updated",
-    "rulesToastNoMatch": "No recent family spending matches this entry yet",
     "ruleSavedToast": "Remembered for your household",
     "ruleSavedToastDescription": "We'll auto-categorize matching payees on imports and quick logs",
     "savingsVsInvestingPrompt": "How are we doing on savings vs investing this month?",
@@ -845,7 +900,6 @@
     "reconcileUnclearedSingular": "{count} possible duplicate",
     "reconcileUnclearedPlural": "{count} possible duplicates",
     "bridgeLoadingPhase": "Loading…",
-    "budgetWelcomeForMonth": "For {monthLabel}:",
     "householdSnapshotExportError": "Could not prepare snapshot — try again in a moment.",
     "explainMyNumbersLabel": "Explain",
     "explainMyNumbersInstructions": "Use plain, clear language in 3–4 short bullets: what this number means, how Westara calculates it from my data, and one concrete next step if helpful. Not financial advice — help me feel confident about the math.",
@@ -962,7 +1016,7 @@
     "activationPlanBadgeFamily": "Family",
     "activationUpgradeCta": "View plans",
     "activationStepInviteFamilyPlanDesc": "Invite others with their own logins — available on Family",
-    "activationStepOpenBankingPlanDesc": "Live bank link — available on Solo and Family",
+    "activationStepOpenBankingPlanDesc": "Bank connection (read-only) – limited availability on Solo and Family",
     "activationNavTooltip": "Setup {completed} of {total} done",
     "activationStepHouseholdNameTitle": "Set household name",
     "activationStepHouseholdNameDesc": "Shown on invites and shared views — default is your email name",
@@ -980,7 +1034,7 @@
     "activationUpgradeCtaFamily": "Upgrade to Family",
     "activationStepAccountsTitle": "Set up accounts",
     "activationStepAccountsDesc": "Checking, savings and cash. Overview adds them up to one total.",
-    "activationStepAccountsCta": "Open accounts",
+    "activationStepAccountsCta": "Add account",
     "activationStepAccountsDoneTitle": "Accounts created",
     "activationStepAccountsDoneDesc": "Created at the start. You can rename them any time.",
     "activationStepAccountsReviewCta": "View accounts",
@@ -1086,7 +1140,7 @@
     "snapshotPdfMomBetterTemplate": "{amount} better than last month",
     "snapshotPdfHoldingsOther": "Other",
     "snapshotPdfOfPlan": "{pct} of plan",
-    "snapshotPdfCashflowTrend": "6-month cashflow",
+    "snapshotPdfCashflowTrend": "Net cash flow by month",
     "snapshotPdfColActivity": "Item",
     "explainSheetAskCta": "Ask Westara about this",
     "explainAskPrefillSavingsRate": "Explain my savings rate of {rate} (last {days} days).",
@@ -1099,8 +1153,7 @@
     "explainMonthWealthChangePeriodLabel": "Wealth change {period}",
     "activationHouseholdNameDefault": "Household of {name}",
     "activationHouseholdNameUnnamed": "Household",
-    "activationGoal": "{k} steps left, then Overview shows your real numbers.",
-    "activationGoalOne": "1 step left, then Overview shows your real numbers.",
+    "activationGoal": "One balance is enough for your first number",
     "activationLater": "Later",
     "activationOptionalGroup": "Optional",
     "activationOptionalCount": "Optional · {count}",
@@ -1135,13 +1188,9 @@
     "firstNetWorthStepOpen": "open",
     "firstNetWorthCelebrateTitle": "Your net worth",
     "firstNetWorthCelebrateBody": "This total is yours",
-    "firstNetWorthCelebrateClose": "Continue",
-    "firstNetWorthDismiss": "Hide progress",
     "firstNetWorthSubtitle": "One account is enough. Your total shows up here.",
     "activationFetchHandCta": "Log one booking by hand",
     "activationBankHintUpgrade": "Connect bank is in Solo.",
-    "activationGoalLater": "{k} steps left.",
-    "activationGoalLaterOne": "1 step left.",
     "bridgeNetWorthBaselineStart": "Start · {date}",
     "bridgeNetWorthBaselineTitle": "First milestone recorded",
     "bridgeNetWorthBaselineBody": "Every day adds to your story — import history to draw your curve today",
@@ -1149,8 +1198,14 @@
     "bridgeNetWorthBaselineAccountsCta": "Add account",
     "bridgeEmptyTitleWealthHousehold": "No wealth recorded yet",
     "bridgeEmptyDescriptionWealthHousehold": "Add your current account, savings, cash or a property. You'll see it all together here.",
-    "bridgeEmptyWealthAccountsCta": "Add accounts",
-    "bridgeEmptyWealthHouseholdLink": "Go to Household"
+    "bridgeEmptyWealthHouseholdLink": "Go to Household",
+    "activationGoalBooking": "One booking is enough for your first month",
+    "activationGoalCount": "{done} of {total} done",
+    "activationThen": "After that",
+    "activationFirstBalanceTitle": "How much is in your checking account today?",
+    "activationFirstBalanceDesc": "Then your wealth shows here. You can change the amount any time",
+    "activationFirstBalanceName": "Checking account",
+    "activationFirstBalanceOther": "Another account"
   },
   "common": {
     "error": {
@@ -1384,7 +1439,17 @@
         "accountCurrencyMismatch": "The target account has another currency. Nothing was moved.",
         "inviteEmailOff": "Invites are sent by email, and email isn't set up on this installation yet.",
         "inviteEmailFailed": "The invite email could not be sent, so no invite was saved. Try again in a moment.",
-        "inviteEmailFailedPending": "The invite email could not be sent. Revoke the pending invite in Settings → Household, then try again."
+        "inviteEmailFailedPending": "The invite email could not be sent. Revoke the pending invite in Settings → Household, then try again.",
+        "bankAccountCurrency": "The account at the bank is in another currency. Choose another account or create a new one.",
+        "categorizeRowsNotWritable": "Some selected bookings can't be changed (another member's or no longer there). Nothing was changed.",
+        "categorizeTooMany": "Set the category for at most 500 bookings at once.",
+        "walletUsePage": "You edit wallet entries on the Wallet page.",
+        "walletOpeningExists": "This wallet already has an opening balance. Edit that one.",
+        "walletEntryLocked": "This entry comes from a withdrawal or an import.",
+        "walletDateFuture": "Pick today or an earlier day.",
+        "walletOpeningAfterEntry": "The opening balance has to be before the first entry in this wallet.",
+        "walletNoRate": "No exchange rate is available for this day yet. Try again shortly.",
+        "breachedPassword": "This password has appeared in a known data breach. Choose a different password."
       },
       "support": {
         "addressCopied": "{label} address copied.",
@@ -1608,7 +1673,7 @@
         },
         "portfolio": {
           "title": "Wealth",
-          "description": "Portfolios, cash, and Bitcoin"
+          "description": "Portfolios, ETFs, funds, and cash"
         }
       }
     },
@@ -2022,7 +2087,7 @@
       "disabledNote": "This link is off. Turn it back on and the link you already sent works again.",
       "error": "That did not work. Try again.",
       "inviteLabel": "Invitation code",
-      "inviteHint": "With the invitation code, the person who invited you only learns that someone signed up through their link, not who. You can clear the field.",
+      "inviteHint": "The inviter sees that someone joined, not who.",
       "benefits": {
         "title": "What you both get",
         "youTitle": "You get",
@@ -2357,7 +2422,6 @@
       "addShort": "Contract",
       "actionsAria": "More contract actions",
       "found": {
-        "title": "{count, plural, one {# regular payment found} other {# regular payments found}}",
         "perMonth": "a month",
         "rowPerMonth": "{amount} a month",
         "hint": "Open a row if something is not right",
@@ -2379,8 +2443,26 @@
         "evidence": "{cadence, select, weekly {Westara found {count} debits one week apart.} monthly {Westara found {count} debits one month apart.} quarterly {Westara found {count} debits three months apart.} yearly {Westara found {count} debits one year apart.} other {Westara found {count} matching debits.}}",
         "rejectHint": "“Not a contract” takes {name} off the list. The bookings stay.",
         "reject": "Not a contract",
-        "edit": "Change name or amount"
-      }
+        "edit": "Change name or amount",
+        "ask": "{count, plural, one {Is this a contract?} other {Are these # contracts?}}",
+        "review": "Review"
+      },
+      "priceDecreaseBadge": "Lower price",
+      "priceChanged": "Price changed",
+      "priceChangedSince": "{to} instead of {from} since {date}",
+      "priceUpdate": "Update price",
+      "priceSeparate": "Separate contract",
+      "priceFormer": "Before: {amount} until {date}",
+      "looksCadence": {
+        "monthly": "Looks monthly",
+        "quarterly": "Looks quarterly",
+        "yearly": "Looks yearly"
+      },
+      "looksCadenceDetail": "Set here: {cadence}. Debits: {dates}",
+      "noDebitSince": "No debit since {date}",
+      "noDebitDetail": "The next one was due around {date}. Has the contract ended?",
+      "setTo": "Set to “{value}”",
+      "sortByAmount": "Sort by amount"
     },
     "savingsGoals": {
       "title": "Savings goals",
@@ -2398,10 +2480,10 @@
       "amount": "Target amount",
       "date": "Target date",
       "dateOptional": "Optional. Sets the monthly amount.",
-      "accounts": "Savings accounts",
-      "accountsHint": "The ring uses the current balance. One account can count in more than one goal.",
-      "noAccounts": "Flag a savings account on Accounts first.",
-      "accountsLink": "Open accounts",
+      "accounts": "Choose an account",
+      "accountsHint": "Choose one or more accounts. Their balance counts towards the goal.",
+      "noAccounts": "You don’t have a cash account yet.",
+      "accountsLink": "Add account",
       "ofTarget": "of {amount}",
       "currentOfTarget": "{current} of {target}",
       "perMonth": "Still {amount} a month until {month}",
@@ -2409,7 +2491,7 @@
       "remaining": "{amount} remaining",
       "reached": "Goal reached",
       "datePassed": "Date passed",
-      "shared": "One account counts in {count} goals",
+      "shared": "{count, plural, =1 {This money also counts towards “{goal}”} other {This money also counts towards # other goals}}",
       "incomplete": "A balance could not be included",
       "doesNotMove": "Westara does not move money.",
       "empty": "No savings goal yet",
@@ -2422,10 +2504,12 @@
       "cap": "20 savings goals is the limit.",
       "budgetLink": "Balance against a target",
       "close": "Close",
-      "invalid": "Add a name, an amount, and a savings account.",
+      "invalid": "Add a name and an amount.",
       "ringLabel": "{name}, {percent} percent",
-      "emptyBody": "Name an amount and a savings account. The ring shows how much is already there.",
-      "addShort": "Goal"
+      "emptyBody": "Name an amount and an account. The ring shows how much is already there.",
+      "addShort": "Goal",
+      "sharedPart": "{count, plural, =1 {Part of this also counts towards “{goal}”} other {Part of this also counts towards # other goals}}",
+      "accountsRequired": "Choose at least one account."
     },
     "settingsSecurity": {
       "title": "Security",
@@ -2508,7 +2592,9 @@
       "topicsSummary": "{answers} guides · {topics} collections",
       "noMatchesTitle": "No guide found",
       "noMatchesHint": "Try words from a guide, or send a note",
-      "resourcesHeading": "More help & contact",
+      "starterHeading": "Good places to start",
+      "contactHeading": "Didn't find your answer?",
+      "contactCta": "Write to us",
       "header": {
         "eyebrow": "Learn",
         "title": "Help & Learn",
@@ -2517,7 +2603,6 @@
       "allTopicsLabel": "All collections",
       "topicsNavAria": "Learning collections",
       "emptyOpenHome": "Open Overview",
-      "resourcesLead": "Deep dives, privacy, imports — and a short note if you need a person",
       "depthNavAria": "Guide depth",
       "depthEveryday": "Everyday",
       "depthAdvanced": "Advanced",
@@ -2534,7 +2619,7 @@
       "openInApp": "Open in app",
       "searchResultsHeading": "Search results",
       "browseCollections": "Browse topics",
-      "homeLead": "Guides for people who want to understand their money, not the software stack. Copy a guide as Markdown if you want to paste it into your own AI chat.",
+      "homeLead": "Using your own AI chat? Copy one guide or all of them and paste them in.",
       "articleMinRead": "{minutes} min read",
       "usefulPrompt": "Was this helpful?",
       "usefulYes": "Yes",
@@ -2753,18 +2838,18 @@
       "spendRate": "Share of spending plan used"
     },
     "categories": {
-      "rent": "Rent",
+      "rent": "Rent & Housing",
       "groceries": "Groceries",
       "utilities": "Utilities",
       "childcareSchool": "Childcare & School",
       "transport": "Transport",
       "insurance": "Insurance",
-      "healthMedical": "Health & Medical",
+      "healthMedical": "Medical",
       "donations": "Donations",
-      "entertainment": "Entertainment & Sport",
-      "restaurants": "Restaurants",
+      "entertainment": "Leisure & Sport",
+      "restaurants": "Dining & Cafés",
       "subscriptions": "Subscriptions",
-      "traveling": "Traveling",
+      "traveling": "Travel",
       "clothing": "Clothing",
       "savings": "Savings",
       "debtRepayment": "Debt Repayment",
@@ -2783,7 +2868,8 @@
       "transfersIn": "Transfers In",
       "assetSaleProceeds": "Asset Sale Proceeds",
       "refunds": "Refunds",
-      "capitalReturns": "Capital Returns"
+      "capitalReturns": "Capital Returns",
+      "personalCare": "Personal Care"
     },
     "categoryHints": {
       "rent": "Your lease payment — usually the same each month",
@@ -2792,7 +2878,7 @@
       "childcareSchool": "Kita, school, or childcare fees — often a signed contract",
       "transport": "Fuel, parking, and transit — flexible month to month",
       "insurance": "Car, home, or liability — plan a steady monthly set-aside; use yearly if you pay once a year",
-      "healthMedical": "Doctor, pharmacy, and co-pays — flexible month to month",
+      "healthMedical": "Doctors, dentists, pharmacy, medical aids, supplemental health",
       "donations": "Giving you choose each month — church, charity, sponsorship",
       "entertainment": "Cinema, sport, hobbies — flexible",
       "restaurants": "Dining out and cafés — separate from supermarket groceries",
@@ -2806,7 +2892,7 @@
       "projects": "Bigger one-off efforts — renovation, gear, contractor work",
       "fees": "Bank charges and account service fees — not card bill paydowns",
       "accountTransfer": "Credit card settlements, internal moves, and family SEPA — not real spending or income",
-      "miscellaneous": "Small items — haircut, postage, etc.",
+      "miscellaneous": "Small items: pets, postage, odds and ends",
       "other": "Not categorized yet — last resort when nothing else fits",
       "salaryFullTime": "Net pay from main job — usually the same each month",
       "salaryPartTime": "Net pay from reduced hours job",
@@ -2816,7 +2902,8 @@
       "assetSaleProceeds": "Proceeds from selling stocks, funds, or assets",
       "refunds": "Merchant refunds, tax repayments, or chargebacks",
       "capitalReturns": "Lumpy investment income — trading gains, irregular payouts",
-      "governmentBenefits": "Child benefit, pension, unemployment, housing aid, and other government support"
+      "governmentBenefits": "Child benefit, pension, unemployment, housing aid, and other government support",
+      "personalCare": "Drugstore, skincare, cosmetics, haircuts, spa"
     },
     "recentActivity": "Recent activity",
     "toast": {
@@ -2875,7 +2962,7 @@
         "hintAria": "About rules analytics",
         "hitRateLabel": "Hit rate",
         "hitRateHint": "{matched} of {total} auto-categorized",
-        "hitRateEmpty": "Log or import spending",
+        "hitRateEmpty": "Log or import bookings",
         "topPayees": "Top auto-sorted payees",
         "noMatches": "No matches yet this month",
         "encouragingStrongLead": "Rules running —",
@@ -2885,7 +2972,7 @@
         "autoSortedLabel": "Auto-sorted",
         "autoSortedHelp": "Share of lines with a matching rule",
         "autoSortedHint": "of lines this month",
-        "autoSortedEmpty": "Log or import spending",
+        "autoSortedEmpty": "Log or import bookings",
         "linesHandledLabel": "Handled",
         "linesHandledHelp": "Lines rules categorized",
         "linesHandledHint": "of {total} this month",
@@ -2926,7 +3013,6 @@
         "amountRangeToggle": "Only match a specific amount range (optional)",
         "minAmount": "Min amount",
         "maxAmount": "Max amount",
-        "anyPlaceholder": "0",
         "priorityHint": "Higher entries in the list win when two match the same payee. Drag the handle to reorder",
         "priorityHintAria": "About rule priority",
         "saveCreate": "Create rule",
@@ -2945,12 +3031,12 @@
         "matchPreviewEmpty": "No past matches yet — still useful for future imports",
         "matchPreviewLoading": "Checking past bookings…",
         "applyPastLabel": "Also apply to {count} matching past bookings",
-        "applyPastHint": "Off by default. When on, updates matching Income & expenses — category and payee name",
+        "applyPastHint": "Off by default. When on, updates matching bookings: category and payee name",
         "displayPayeeLabel": "Rename the booking",
         "displayPayeePlaceholder": "e.g. Apple",
-        "displayPayeeHint": "This is the name in Income & expenses. The rule still looks for the text in the bank booking.",
+        "displayPayeeHint": "This is the name in your bookings. The rule still looks for the text in the bank booking.",
         "displayPayeePreview": "{before} → {after}",
-        "displayPayeeHintPayee": "This is the name in Income & expenses. The rule still looks for the text “{payee}” in the bank booking.",
+        "displayPayeeHintPayee": "This is the name in your bookings. The rule still looks for the text “{payee}” in the bank booking.",
         "sourceUser": "Created by you",
         "sourceStarter": "Created automatically",
         "sourceAiAsk": "Suggested by AI",
@@ -2985,12 +3071,12 @@
         "applyScopeLegend": "Apply to",
         "applyThisMonth": "This month",
         "applyThisYear": "This year",
-        "applyThisMonthAria": "Apply to Income & expenses this month",
-        "applyThisYearAria": "Apply to Income & expenses this year",
-        "rememberApplyThisMonthAria": "Remember and apply to Income & expenses this month",
-        "rememberApplyThisYearAria": "Remember and apply to Income & expenses this year",
-        "applyAlsoLegend": "Also assign on Income & expenses",
-        "applyExistingLegend": "Assign on Income & expenses",
+        "applyThisMonthAria": "Apply to matching bookings this month",
+        "applyThisYearAria": "Apply to matching bookings this year",
+        "rememberApplyThisMonthAria": "Remember and apply to matching bookings this month",
+        "rememberApplyThisYearAria": "Remember and apply to matching bookings this year",
+        "applyAlsoLegend": "Also assign matching bookings",
+        "applyExistingLegend": "Assign matching bookings",
         "applyThisBooking": "This booking",
         "applyThisBookingAria": "Save only this booking"
       },
@@ -3148,7 +3234,7 @@
         "needleLabel": "Payee contains",
         "categoryLabel": "Category",
         "applyPastLabel": "Also apply to past unmatched bookings",
-        "applyPastHint": "Updates Income & expenses that match the new rules",
+        "applyPastHint": "Updates bookings that match the new rules",
         "cancel": "Not now",
         "accept": "Accept {count}",
         "acceptZero": "Select rules to accept",
@@ -3406,7 +3492,7 @@
     "forecastGrid": {
       "nearTermPlan": "Near-term plan · {period}",
       "yearForecast": "Year forecast {year}",
-      "emptyBuildPlan": "{count, plural, one {# logged month} other {# logged months}} on Income & expenses — make a {year} forecast",
+      "emptyBuildPlan": "Your bookings can become a plan for {year}.",
       "emptyNoLines": "No lines for {year} — log spending or add a line",
       "buildYearPlan": "Build year plan",
       "category": "Category",
@@ -3434,7 +3520,10 @@
         "showFullYear": "Show full year",
         "showNext3Months": "Show next 3 months",
         "ariaFullYear": "Switch to full year forecast",
-        "ariaNext3Months": "Switch to next 3 months"
+        "ariaNext3Months": "Switch to next 3 months",
+        "focusOption": "3 months",
+        "yearOption": "Full year",
+        "ariaGroup": "Choose period"
       },
       "now": "Now",
       "monthlyPlanAria": "{category} monthly plan",
@@ -3485,13 +3574,20 @@
         "hideAria": "Hide sums",
         "showAria": "Show sums",
         "hideTitle": "Hide sums",
-        "showTitle": "Show sums"
+        "showTitle": "Show sums",
+        "label": "Sums"
       },
-      "steadyPerMonth": "{amount} per month"
+      "steadyPerMonth": "{amount} per month",
+      "fullscreen": {
+        "open": "Fullscreen",
+        "close": "Close",
+        "allMonths": "All 12"
+      },
+      "perMonthAvg": "Avg {amount}/mo"
     },
     "draftFromActuals": {
       "title": "Plan for {year}",
-      "sheetDescription": "Copy logged months and estimate the rest of the year",
+      "sheetDescription": "Keep logged months and estimate the rest from the last 12 months",
       "scopeLabel": "Scope",
       "scopeAria": "Draft scope",
       "scopeFullYearHint": "Fills Jan–Dec. Empty months use the projection method below.",
@@ -3552,7 +3648,6 @@
         "plannedIncome": "Planned income",
         "plannedSpending": "Planned spending",
         "linesToWrite": "Lines to write",
-        "sparseBasis": "Most categories are based on only one logged month — review projections before applying",
         "coverage": "Coverage: {coverage}",
         "byCategory": "By category",
         "linesBadge": "{count} lines",
@@ -3562,16 +3657,23 @@
         "chipActual": "From logged actuals — {amount}",
         "chipEstimated": "Estimated — {amount}"
       },
-      "sheetDescriptionNextYear": "Copy this year's logged months into next year's plan",
+      "sheetDescriptionNextYear": "From your last 12 months",
       "yearLabel": "Year",
       "yearAria": "Plan year",
       "yearThisYear": "This year",
       "yearNextYear": "Next year",
-      "nextYearScopeHint": "Next year has no logged months yet — full year from this year's actuals",
+      "nextYearScopeHint": "The whole year is built from your last 12 months.",
       "clearYear": "Clear {year} plan…",
       "clearYearTitle": "Clear the {year} plan?",
       "clearYearDescription": "Deletes all planned amounts for {year} (every category, every month). Logged bookings on Actuals stay. This cannot be undone.",
-      "clearYearConfirm": "Clear {year} plan"
+      "clearYearConfirm": "Clear {year} plan",
+      "basis": {
+        "some": "Based on {count} of 12 months",
+        "full": "Based on a full year",
+        "none": "Based on this month only",
+        "hint": "Yearly costs such as insurance or holidays may still be missing.",
+        "importOlder": "Import older statements"
+      }
     },
     "recentActivityHint": "Overview of budget lines (planned + actual). “Auto” markers mean the actual comes from bookings in the inbox (auto-updated). Tap a row to edit.",
     "recentActivityHintAria": "About the budget overview",
@@ -3584,7 +3686,7 @@
       "kpiPlanUsedLabel": "Of plan",
       "kpiPlannedHint": "You planned {amount}",
       "kpiCategoryLinesHint": "{count} lines this month",
-      "exportCsv": "Export CSV",
+      "exportCsv": "Download CSV",
       "importBankCsv": "Import bank statement",
       "clearFilter": "Clear filter",
       "transactionsTitle": "Bookings in {month}",
@@ -3594,8 +3696,6 @@
       "transactionsAddFirst": "Add first booking",
       "quickBarAdd": "Add booking",
       "quickBarAddAria": "Add booking",
-      "welcomeDismissAria": "Dismiss welcome tip",
-      "welcomeAria": "Welcome tip for the Income & expenses page",
       "tableDate": "Day",
       "tablePayee": "Payee",
       "tablePayer": "From",
@@ -3640,7 +3740,7 @@
       "noMatchFilter": "Nothing matches this filter",
       "noMatchClear": "Clear filters",
       "tableImportNoteHint": "Account the booking sits on · hover for Bank/CSV and run stamp",
-      "exportPdf": "PDF report",
+      "exportPdf": "Download PDF report",
       "exportPdfAria": "Download actuals as PDF",
       "exportPdfPreparing": "Preparing PDF…",
       "transactionsProvenanceBank": "{count} Bank",
@@ -3782,7 +3882,8 @@
       "listAria": "Bookings",
       "swipeMarkContract": "Contract",
       "swipeOpenContract": "Open",
-      "partsWhisper": "{count} parts"
+      "partsWhisper": "{count} parts",
+      "bankDetailsAria": "Bank details for {name}"
     },
     "miniSheet": {
       "createTitle": "Log booking",
@@ -3796,7 +3897,7 @@
       "dateLabel": "Date",
       "save": "Save",
       "update": "Save changes",
-      "undoCreateLabel": "{flow} {name}",
+      "undoCreateLabel": "{flow} · {name}",
       "undoEditLabel": "Edit {name}",
       "toastInvalidAmount": "Enter an amount greater than zero",
       "toastQueued": "Queued booking",
@@ -3823,8 +3924,8 @@
       "toastAccountRequired": "Choose a cash account for this line",
       "unlinkedHint": "Not on a cash account — category still saves. Pick one if this line belongs to a cash box",
       "connectedAccountHint": "Connected account",
-      "bankMemoLabel": "Bank memo",
-      "originalPayeeLabel": "Bank payee",
+      "bankMemoLabel": "Payment reference",
+      "originalPayeeLabel": "Name from the bank",
       "splitAction": "Split",
       "splitAddPart": "Another part",
       "splitRemovePart": "Remove this part",
@@ -3947,7 +4048,7 @@
       "addLine": "Add line",
       "addLineShort": "+",
       "addLineAria": "Add a new plan line for the year",
-      "exportPdf": "PDF report",
+      "exportPdf": "Download PDF report",
       "exportPdfAria": "Download {year} budget plan as PDF",
       "exportPdfPreparing": "Preparing PDF…",
       "sharePdf": "Share PDF",
@@ -3988,12 +4089,6 @@
       "legend": "Money in or out",
       "incomeHint": "Salary, benefits",
       "expenseHint": "Rent, food, bills"
-    },
-    "offlineExplainer": {
-      "title": "Offline mode is on (Sovereign)",
-      "body": "Budget edits save on this device first. When you're back online, they sync automatically — nothing extra to do. Check Help anytime for queue status.",
-      "helpLink": "How offline mode works",
-      "dismissAria": "Dismiss offline explainer"
     },
     "deleteMonth": {
       "title": "Remove plan for {period}?",
@@ -4126,7 +4221,7 @@
       "colFlow": "Flow",
       "colPlanned": "Planned",
       "colActual": "Actual",
-      "colVariance": "Δ",
+      "colVariance": "Difference",
       "colShare": "of actual",
       "flowIncome": "Income",
       "flowExpense": "Expense",
@@ -4248,7 +4343,6 @@
       "feesFines": "Fines",
       "groceriesSupermarket": "Supermarket",
       "groceriesMarket": "Bakery and market",
-      "groceriesDrugstore": "Drugstore",
       "restaurantsDining": "Restaurant",
       "restaurantsCafe": "Café and bar",
       "restaurantsDelivery": "Delivery",
@@ -4286,7 +4380,6 @@
       "debtCard": "Credit card",
       "debtPrivate": "Private loan",
       "miscPets": "Pets",
-      "miscGrooming": "Hair and care",
       "miscPostage": "Postage and small stuff",
       "salaryPay": "Pay",
       "salaryBonus": "Bonus and extra pay",
@@ -4308,12 +4401,15 @@
       "refundTax": "Tax refund",
       "refundMerchant": "Merchant",
       "refundInsurance": "Insurance",
-      "refundHealth": "Health insurer"
+      "refundHealth": "Health insurer",
+      "personalCareDrugstore": "Drugstore and cosmetics",
+      "personalCareGrooming": "Haircut and grooming",
+      "personalCareWellness": "Spa, massage and wellness"
     },
     "bulkDelete": {
       "selectToggle": "Select",
-      "barRegionAria": "Selection for bulk delete",
-      "nothingSelected": "Tick bookings to delete them together.",
+      "barRegionAria": "Actions for the selected bookings",
+      "nothingSelected": "Tick bookings to set their category, change the account or delete them.",
       "selectedSummary": "{count, plural, one {# booking selected} other {# bookings selected}} · {sum}",
       "clearSelection": "Clear selection",
       "deleteSelected": "Delete selected",
@@ -4374,6 +4470,41 @@
       "moveDefaultError": "Moving didn't work. Please try again.",
       "moveNoAccounts": "No other account can take these bookings. Add a cash account first.",
       "moveBack": "Choose another account"
+    },
+    "review": {
+      "viewAria": "Categories or bookings",
+      "listAria": "Which bookings to show",
+      "toReview": "No category",
+      "toReviewCount": "{count} without a category",
+      "all": "All",
+      "choose": "Choose category",
+      "rowAria": "Category for {label}: {category}",
+      "doneTitle": "All done",
+      "doneBody": "Every booking here has a category.",
+      "showAll": "Show all bookings",
+      "bulkSet": "Set category",
+      "bulkMixed": "Select only income or only spending to set one category.",
+      "bulkTooMany": "Select at most 500 bookings to set their category.",
+      "bulkDone": "{count, plural, one {# booking} other {# bookings}} · {category}",
+      "bulkSyncing": "Some selected bookings are still syncing. Try again in a moment.",
+      "summary": "{count, plural, one {# booking still needs a category} other {# bookings still need a category}}",
+      "undo": "Undo",
+      "undoAria": "Undo category for {label}",
+      "always": "Always",
+      "alwaysAria": "Always book {label} as {category}",
+      "alwaysOn": "Rule set",
+      "alwaysLoading": "One moment …",
+      "alwaysFailed": "The rule could not be loaded. Please try again in a moment.",
+      "alwaysExists": "There is already a rule for this name.",
+      "alwaysOpen": "Open the rule",
+      "alwaysTitle": "Always book as {category} from now on?",
+      "alwaysName": "For every new booking with this name:",
+      "alwaysSave": "Save rule",
+      "alwaysSaved": "Rule saved",
+      "alwaysOlder": "{count, plural, one {Change # older booking to {category} too?} other {Change # older bookings to {category} too?}}",
+      "alwaysKeep": "Leave them",
+      "alwaysChange": "Change",
+      "alwaysOther": "A rule books this name as {current}. Change it to {category}?"
     }
   },
   "bridge": {
@@ -4565,7 +4696,7 @@
       "needsFeedBadge": "{count} unpriced",
       "reviewNeedsFeed": "Review in Holdings",
       "showUnpricedOnly": "Show only these",
-      "allocationLine": "{equities} Investments · {cash} {cashLabel} · {btc} Bitcoin BTC",
+      "allocationLine": "{equities} Investments · {cash} {cashLabel} · {btc} Bitcoin",
       "noFleetDataDetail": "No holdings data",
       "refreshBookHolenHint": "Prices, exchange rates, bank accounts, and brokerages (eToro, IBKR, and others)",
       "refreshBookHolenHintNoIbkr": "Prices, exchange rates, bank accounts, and brokerages (eToro and others)"
@@ -4625,7 +4756,7 @@
       "cashflowPaceClosedUnderPlan": "Under plan",
       "cashflowPaceClosedOnPlan": "On plan",
       "cashflowPaceClosedOverPlan": "Over plan",
-      "cashflowEmptyWithLast": "Nothing this month — switch period or view bookings",
+      "cashflowEmptyWithLast": "No bookings yet this month",
       "cashflowEmptyLast": "Nothing logged last month",
       "cashflowPlanUsed": "Of plan",
       "cashflowTrendLabel": "{count}-month net",
@@ -4751,7 +4882,14 @@
       "goalsEmptyCta": "Add a savings goal",
       "cashflowLoanPromptText": "Add the original loan amount to see here how much is already repaid.",
       "cashflowLoanPromptCta": "Add loan amount",
-      "cashflowLoanMoreCta": "Add the loan amount for more loans"
+      "cashflowLoanMoreCta": "Add the loan amount for more loans",
+      "change7dAria": "7-day change {pct}",
+      "change90dAria": "90-day change {pct}",
+      "change7dShort": "7 d",
+      "change90dShort": "90 d",
+      "changeWindowSwitchAria": "Return period {current}, click to switch between 7, 30, and 90 days",
+      "recentTradesFilterAria": "Filter recent activity: trades or all",
+      "recentTradesFilterTrades": "Trades"
     },
     "householdOverview": {
       "readyToAssign": "Ready to assign",
@@ -4783,6 +4921,21 @@
       "hints": {
         "open": "{n, plural, one {# open note} other {# open notes}}"
       }
+    },
+    "preview": {
+      "heading": "What will show here",
+      "householdTitle": "No bookings yet",
+      "householdText": "Import a bank statement or log one expense. You'll see what came in, what went out and what is left.",
+      "accounts": "Every account with its balance",
+      "allocation": "How your money is spread",
+      "trades": "Buys, sells and dividends",
+      "categories": "What you spend it on",
+      "bookings": "What came in and went out, newest first",
+      "cash": "Notes and coins in your pocket",
+      "month": "What is left of your income",
+      "spending": "What you spend each day",
+      "monthEmpty": "Your first booking shows here what is left",
+      "example": "Example"
     }
   },
   "radar": {
@@ -5376,8 +5529,8 @@
     "export": {
       "export": "Export",
       "exportAria": "Export holdings as CSV or PDF report",
-      "csv": "Table as CSV",
-      "pdfReport": "Positions as PDF",
+      "csv": "Download CSV",
+      "pdfReport": "Download PDF report",
       "pdfPreparing": "Preparing PDF…"
     },
     "pdf": {
@@ -5457,7 +5610,7 @@
       "remove": "Remove",
       "stale": "Report is older than expected",
       "noDay": "No day price",
-      "menu": "Add new Fonds position",
+      "menu": "Add new fund position",
       "kennung": "Reference",
       "costTotal": "Cost",
       "details": "Details",
@@ -5554,7 +5707,7 @@
     "viewXbt": "Bitcoin XBT",
     "viewXbtNote": "*Bitcoin on the Blake2b Chain",
     "viewXbtReference": "Reference price (xbt.live)",
-    "viewStatement": "Fonds",
+    "viewStatement": "Funds",
     "logoCredit": "Logos provided by Logo.dev",
     "bitcoinSleeve": "Bitcoin"
   },
@@ -5624,8 +5777,6 @@
       "connectionDisconnectedAria": "Open Banking disconnected",
       "statementClosing": "Closing {amount} · as of {date}",
       "statementClosingAmount": "Closing {amount}",
-      "statementGapLine": "Bank statement {period}: off by {delta} — opening + transactions ≠ closing",
-      "statementGapHint": "Opening balance plus imported lines do not match the statement closing balance. Missing lines, a partial export, or the wrong period can cause this. Check the bank file on Income & expenses if you need to re-import.",
       "connectionErrorBtc": "Check chain link",
       "connectionConnectedAriaBtc": "Connected account · watch-only",
       "connectionErrorAriaBtc": "Chain link needs attention",
@@ -5662,8 +5813,8 @@
       "import": "Import",
       "viewAria": "Account layout",
       "viewList": "List",
-      "viewByOwner": "By owner",
-      "viewByBank": "By bank"
+      "viewByOwner": "Owner",
+      "viewByBank": "Bank"
     },
     "empty": {
       "title": "No accounts yet",
@@ -5967,8 +6118,8 @@
     "export": {
       "export": "Export",
       "exportAria": "Export accounts as CSV or PDF report",
-      "csv": "CSV",
-      "pdfReport": "PDF report",
+      "csv": "Download CSV",
+      "pdfReport": "Download PDF report",
       "pdfPreparing": "Preparing PDF…",
       "menuAria": "Accounts options",
       "actionsSection": "Add",
@@ -6106,6 +6257,11 @@
         "jewelry": "Jewelry",
         "machinery": "Machinery",
         "other": "Something else"
+      },
+      "planGate": {
+        "title": "Homes, cars and valuables come with {solo} and {family}",
+        "body": "Homes, cars and valuables are part of {solo} and {family}. If you move to Free, physical assets are hidden and no longer count in your net worth; your entries stay saved and come back when you upgrade. Export still works.",
+        "selfHostBody": "On your own server, physical assets are currently hidden and don't count in your net worth; existing entries stay saved. Export still works. Not currently available on your own server."
       }
     },
     "netWorthBand": {
@@ -6239,7 +6395,7 @@
       "currency": "Currency",
       "editTitle": "Receivable",
       "addTitle": "Money lent",
-      "deleteConfirm": "Remove this receivable?",
+      "deleteConfirm": "Delete this receivable?",
       "menu": "More actions",
       "timeline": "Payments",
       "eventPayout": "Paid out",
@@ -6329,7 +6485,30 @@
       "wealthUnknownBody": "{count, plural, one {One booking is in, the account balance is missing} other {# bookings are in, the account balance is missing}}",
       "wealthWithout": "{count, plural, one {Without {name}, its balance is missing} other {Without # accounts, their balances are missing}}",
       "rowMeta": "{count, plural, one {# booking, {date}} other {# bookings up to {date}}}",
-      "asOf": "{count, plural, one {# account, as of {date}} other {# accounts, as of {date}}}"
+      "asOf": "{count, plural, one {# account, as of {date}} other {# accounts, as of {date}}}",
+      "checkTitle": "{count, plural, one {Is your balance still right?} other {Are your balances still right?}}",
+      "checkOne": "{name}: {amount}, as of {date}",
+      "checkOneHidden": "{name}, as of {date}",
+      "checkMany": "{count, plural, one {# account, as of {date}} other {# accounts, the oldest as of {date}}}",
+      "checkYes": "Still right",
+      "checkChange": "Change",
+      "checkReview": "{count, plural, one {Check balance} other {Check balances}}",
+      "checkLater": "Skip",
+      "checkSame": "Confirmed as of today",
+      "checkDelta": "{delta} since {date}",
+      "checkSheetTitle": "{count, plural, one {What is in the account today?} other {What is in your accounts today?}}",
+      "checkSheetHint": "Leave anything that is still right as it is",
+      "checkRowAsOf": "Last on {date}",
+      "checkSave": "{count, plural, one {Save balance} other {Save balances}}",
+      "checkLaterHint": "Asks again in a month"
+    },
+    "statementGap": {
+      "more": "Westara shows {delta} more than your bank on {date}",
+      "less": "Westara shows {delta} less than your bank on {date}",
+      "file": "Bank statement {period} does not add up, {delta} is unaccounted for",
+      "hint": "Compares your last bank statement with this account. If the balance is off, use the bank’s balance. If the statement itself does not add up, bookings may be missing from the file: export the whole period again and import it.",
+      "useBank": "Use bank balance",
+      "useBankFor": "Use bank balance: {name}"
     }
   },
   "logbook": {
@@ -6482,8 +6661,6 @@
         "fiatPriceHint": "Total amount in {code} for this entry",
         "btcAmount": "Bitcoin BTC amount",
         "amountUnit": "Amount ({unit})",
-        "totalPaidPlaceholder": "Total paid, e.g. 27.500,00",
-        "zeroPlaceholder": "0,00",
         "pricePerBtc": "Price per Bitcoin BTC ({code})",
         "pricePerXbt": "Price per Bitcoin XBT ({code})",
         "totalPaid": "Total paid ({code})",
@@ -6501,9 +6678,7 @@
       },
       "split": {
         "intro": "Enter share counts before and after the split. Holdings updates your position from the ratio — no cash changes.",
-        "previewFooter": "Holdings rebuild quantity from the split ratio on save",
-        "placeholderBefore": "e.g. 5",
-        "placeholderAfter": "e.g. 125"
+        "previewFooter": "Holdings rebuild quantity from the split ratio on save"
       },
       "preview": {
         "summary": "Summary",
@@ -6875,7 +7050,7 @@
     "lockedDemoLink": "View plans",
     "lockedExamplesLabel": "Examples you could ask on Solo",
     "firstUseTitle": "What Ask Westara can see",
-    "firstUseBody": "Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy. Nothing is written without your Confirm.",
+    "firstUseBody": "When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy. Nothing is written without your Confirm.",
     "firstUseAdvice": "Not financial, tax, or legal advice — you own the decision",
     "firstUseAck": "Got it",
     "firstUseLearnMore": "Learn more",
@@ -7080,6 +7255,11 @@
           "q": "Which contracts have an end date in the next 90 days?"
         }
       ]
+    },
+    "setupStarters": {
+      "account": "How do I add my first account?",
+      "import": "How do I import a CSV or CAMT statement?",
+      "order": "What should I set up first?"
     }
   },
   "grokHub": {
@@ -7241,13 +7421,19 @@
     },
     "autoInsights": {
       "label": "Automatic AI insights",
-      "help": "Westara phrases the “New for you” notes on the Overview automatically with AI (provider: xAI, USA). When off, we still show the notes, but only as fixed text, and send nothing to the AI for them. This also covers your numbers in other household members' \"All\" view. This switch only covers these notes. Other automatic AI features, such as sorting new bank transactions or the watchlist summary, are one setting for the whole household: email legal@westara.io and we'll switch them off for your household.",
+      "help": "When this is off, Westara does not use AI for automatic processing. That includes phrasing the “New for you” notes on the Overview, sorting leftover bank transactions after a CSV import, leftover Amazon receipt titles, and the suggestion when matching connected bank accounts. The “New for you” notes still appear, as fixed text. This also covers your numbers in other household members’ “All” view. AI features you start yourself, such as Ask Westara, still send the data needed for that task to the AI provider (xAI, USA) when you use them.",
       "learnMore": "Learn more",
       "saveFailed": "Setting not saved"
     }
   },
   "grokErrors": {
     "noKey": {
+      "selfHosted": {
+        "title": "No xAI API key configured",
+        "message": "{captainName}, your own server has no built-in AI.",
+        "steps": [],
+        "primaryLabel": "Check AI status"
+      },
       "included": {
         "title": "Included with your plan",
         "message": "{captainName}, chat help is included with Solo and Family — you do not need a personal API key. When you use chat help on a paid plan, Westara sends scoped context to our AI partner on your behalf under our data processing agreement.",
@@ -7557,7 +7743,7 @@
     "reviewStepLabel": "Review",
     "saveStepLabel": "Save",
     "emptyWaiting": "Drop your bank export file here, or choose a file",
-    "supportedFormatsLink": "Supported formats",
+    "supportedFormatsLink": "Which file do I need?",
     "supportedFormatsAria": "Supported bank statement formats",
     "uploadAria": "Upload bank statement",
     "dragDropHint": "Drag & drop a bank export file here",
@@ -7874,7 +8060,6 @@
       "openingLabel": "Opening balance",
       "closingLabel": "Closing balance",
       "manualBalancesHint": "Optional — enter both to run the same statement check when balances are missing from the file. Never blocks save.",
-      "gapPlainLine": "Bank statement {period}: off by {delta} — opening + transactions ≠ closing",
       "printedLabel": "Balance according to the bank",
       "printedOn": "on {date}"
     },
@@ -8005,7 +8190,8 @@
       "recurringFound": "{count} found",
       "recurringNone": "None yet",
       "recurringNeeds": "Westara needs bookings from at least 3 months for this"
-    }
+    },
+    "historyTip": "Tip: download 12 months from your bank at once. Your budget draft will be more accurate."
   },
   "aiCopy": {
     "defaultSuccess": "Copied",
@@ -8176,7 +8362,6 @@
       "footerContact": "Contact",
       "footerSecurity": "Security",
       "footerAria": "Footer",
-      "cookieSettings": "Cookie settings",
       "footerHome": "Overview",
       "legalLinksNewTabHint": "Opens in a new tab"
     },
@@ -8304,7 +8489,7 @@
         "signOut": "Use another account",
         "rateLimited": "Too many attempts. Wait a few minutes"
       },
-      "forgotPassword": "Forgot your password?",
+      "forgotPassword": "Forgot or no password?",
       "forgotSent": "We sent a link to {maskedEmail}. One click signs you in, with no password. After that you can set a new password.",
       "forgotSentGeneric": "We sent a sign-in link. One click signs you in, with no password. After that you can set a new password.",
       "forgotSpamHint": "Nothing arrived? Check your spam folder.",
@@ -8312,7 +8497,15 @@
       "resendSignInLinkIn": "Send again in {seconds}s",
       "setPasswordBanner": "Set a new password?",
       "setPasswordAction": "Set password",
-      "dismissSetPassword": "Dismiss"
+      "dismissSetPassword": "Dismiss",
+      "passkeyOffer": {
+        "text": "Sign in next time with your face, fingerprint or device PIN.",
+        "action": "Add passkey",
+        "decline": "No, do not ask again",
+        "password": "or set a password",
+        "cancelled": "No passkey was added. You can try again any time.",
+        "anotherDevice": "Add a passkey for this device too?"
+      }
     },
     "signUp": {
       "title": "Create your account",
@@ -8351,8 +8544,7 @@
       "resendFailed": "Could not send right now. Wait a moment and try again.",
       "missingEmail": "This link is incomplete. Open it from the email again.",
       "missingEmailHint": "No link handy? Return to sign in, or create an account if you have not signed up yet",
-      "goSignUp": "Create an account",
-      "confirmCta": "Confirm email"
+      "goSignUp": "Create an account"
     },
     "inviteOnly": {
       "line": "New accounts are by invitation only. Already have access? Sign in below.",
@@ -8361,7 +8553,7 @@
     "pricing": {
       "title": "Plans at a glance",
       "subtitle": "Start free. Solo: free trial — no credit card.",
-      "footnote": "Final prices. No VAT is charged under Section 19 UStG (German small business scheme). Home-server versions include all features with optional donations. Paid upgrades are managed in your account.",
+      "footnote": "Final prices. No VAT is charged under Section 19 UStG (German small business scheme). Versions for your own server run without a subscription, with optional donations. Paid upgrades are managed in your account.",
       "plans": {
         "free": {
           "label": "Free",
@@ -8451,7 +8643,7 @@
       "trialLine": "",
       "sovereignLine": "Same full app at home — no subscription.",
       "sovereignBlockTitle": "Your own server",
-      "sovereignBlockBody": "Self-host from source (technical setup); ready-to-run Docker image and Start9 in progress. The same full app, without a subscription gate. Not air-gap: default marks still call Yahoo and CoinGecko when the box has clearnet; live AIS still shares raw lines with the AISP. Optional donations support the project. Help has the honest install path.",
+      "sovereignBlockBody": "Self-host from source (technical setup). The ready-to-run Docker image is available. The same full app, without a subscription gate. Not air-gap: default marks still call Yahoo and CoinGecko when the box has clearnet; a bank connection (AIS) is not yet generally available and would share raw lines with the AISP. Optional donations support the project. Help has the honest install path.",
       "comparisonAiMessages": "{count} / month",
       "trustLine": "Behind your sign-in",
       "brokerLine": "eToro and broker CSV import",
@@ -8459,8 +8651,8 @@
     },
     "grokPrivacy": {
       "title": "What Ask Westara sends",
-      "summary": "Ask Westara is AI chat included on Solo and Family (not on Free). Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
-      "dpaLine": "Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
+      "summary": "Ask Westara is AI chat included on Solo and Family (not on Free). When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
+      "dpaLine": "When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
       "bullets": {
         "equities": "Ask Westara uses figures already on screen — holdings, spending, cash by account name. Westara never puts keys or a vault export into the content of an AI request. Anything you type or paste yourself goes to the AI provider as written. IBANs we detect are removed first; this doesn't work in every case",
         "budget": "Same Me / person / All filter as your money pages. Nothing is written to your books without Confirm",
@@ -8616,7 +8808,7 @@
           },
           "2": {
             "title": "You choose what AI sees",
-            "description": "AI chat help is optional; built-in tips work without it. Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy."
+            "description": "AI chat help is optional; built-in tips work without it. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy."
           }
         },
         "helpLink": "How we protect your data",
@@ -8667,7 +8859,7 @@
         },
         "privacy": {
           "q": "Who can see my financial data?",
-          "a": "We don't sell your data. We don't use your financial data for advertising, ours or anyone else's. Product news by email only if you opt in. Live Open Banking is not Westara-blind: the BaFin-supervised account-information provider sees raw bank lines. Other households never see your numbers. People you invite on a Family plan only see what you share with them. Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy."
+          "a": "We don't sell your data. We don't use your financial data for advertising, ours or anyone else's. Product news by email only if you opt in. Bank connection (read-only) – limited availability on Solo and Family. If you connect a bank, it will not be Westara-blind: the BaFin-supervised account-information provider will see raw bank lines. Other households never see your numbers. People you invite on a Family plan only see what you share with them. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy."
         }
       },
       "helpLink": "More answers in Help"
@@ -8777,55 +8969,122 @@
     },
     "stage": {
       "offer": {
-        "aria": "What you get",
-        "headline": "{days} days <em>free.</em>",
-        "lead": "No payment details. Ends on its own.",
-        "todayTitle": "Today",
-        "todayBody": "Solo is open: wealth, household budget, contracts, and AI.",
-        "endTitle": "After {days} days",
-        "endBody": "You continue on the Free plan automatically: €0, no subscription.",
-        "anytimeTitle": "Any time",
-        "anytimeBody": "Export your data or delete your account."
+        "aria": "What you get with your account",
+        "headline": "Your wealth. <em>Under control.</em>",
+        "lead": "Your household’s accounts and portfolio in one number.",
+        "todayTitle": "{days} days of Solo free",
+        "todayBody": "No card, no payment details.",
+        "endTitle": "Automatically on the Free plan",
+        "endBody": "€0, no subscription.",
+        "anytimeTitle": "Export your data or delete your account yourself",
+        "anytimeBody": "Under your control.",
+        "leadPhone": "Your household’s accounts and portfolio in one number.",
+        "todayLabel": "Today",
+        "endLabel": "After {days} days",
+        "anytimeLabel": "Any time",
+        "trustLine": "Read, do not transfer. · Funded solely by subscriptions – no ads, no product commissions, no selling your data."
       },
       "brand": {
         "aria": "About Westara",
-        "headline": "Know where <em>you stand.</em>",
-        "lead": "Wealth and household budget in one place.",
+        "headline": "When your finances are clear, your mind is <em>free.</em>",
+        "lead": "Know where you stand: composed, private, and to the point. Your wealth, your household, your clarity.",
         "netWorth": "Net worth",
         "sample": "Sample data"
       },
       "signUp": {
         "sub": "Just your email. No password needed.",
-        "terms": "By creating an account you accept our <terms>Terms</terms>. How we handle data is explained in the <privacy>Privacy Policy</privacy>.",
-        "inviteCode": "Enter invitation code"
+        "terms": "By creating an account you accept our <terms>Terms</terms>. <privacyRow>How we handle data is explained in the <privacy>Privacy Policy</privacy>.</privacyRow>",
+        "inviteCode": "Enter invitation code",
+        "familyNote": "The free trial is for Solo. You can choose Family later in billing."
       },
       "inbox": {
         "title": "Check your <em>inbox.</em>",
-        "sent": "We sent you a link. One click and you’re in.",
+        "sent": "We sent you a link and a code. Use whichever is easier.",
         "setPassword": "After that you can set a new password.",
         "spam": "Nothing there? Check your spam folder.",
         "openProvider": "Open {provider}",
         "changeEmail": "Use a different email",
         "resend": "Send again",
-        "resendIn": "Send again in {seconds}s"
+        "resendIn": "Send again in {seconds}s",
+        "codeLabel": "Code from the email",
+        "codeInvalid": "That code is wrong or has expired. Use the one from the newest email.",
+        "codeBlocked": "Too many tries. Please use the link in the email.",
+        "codeFailed": "That didn’t work. Please try again.",
+        "codeChecking": "Checking your code…",
+        "noPassword": "You don’t need a password. You can add a passkey or a password later under Security.",
+        "noPasswordNoPasskey": "You don’t need a password. You can add one later under Security.",
+        "codeContinue": "Continue"
       },
       "login": {
         "title": "Welcome <em>back.</em>",
         "linkInstead": "Email me a link instead",
         "linkTitle": "Sign in with a <em>link.</em>",
         "linkSub": "We’ll email you a link. One click and you’re in.",
-        "forgotTitle": "Forgot your <em>password?</em>",
-        "forgotSub": "We’ll email you a link. After that you can set a new password.",
+        "forgotTitle": "Set your <em>password</em>",
+        "forgotSub": "We’ll email you a link. After that you can choose your password.",
         "sendLink": "Send link",
         "usePassword": "Sign in with password",
         "noEmailRecoveryHint": "Email delivery is not configured on this server. To reset a password, ask your server admin or use the password recovery action.",
-        "adminCreatesAccounts": "No account yet? The server admin creates accounts on this server."
+        "adminCreatesAccounts": "No account yet? The server admin creates accounts on this server.",
+        "passkey": "Sign in with a passkey",
+        "passkeyFailed": "We couldn’t confirm this passkey. Try once more, or sign in with your email and add a new one in Settings.",
+        "passkeyHint": "With your face, fingerprint or device PIN.",
+        "passkeyCancelled": "No passkey used. You can still sign in with your email.",
+        "passkeyUnchecked": "We can’t check passkeys right now. Please sign in with your email."
       },
       "confirm": {
         "newTitle": "Almost <em>there.</em>",
         "newCta": "Open my account",
         "invalidTitle": "This link <em>no longer works.</em>",
         "newLink": "Send a new link"
+      },
+      "confirmEmail": {
+        "passwordMissing": "Please enter your password.",
+        "wrongPassword": "That password is not right. Please try again.",
+        "confirmAndSignIn": "Confirm and sign in",
+        "signupSub": "Enter the password of this account. It shows that the account is yours.",
+        "noPassword": "I don’t know the password",
+        "noPasswordHint": "The password is then removed, and you sign in with a code by email.",
+        "changeTitle": "Confirm your <em>new email.</em>",
+        "changeSub": "From then on you sign in with this address. Your other devices sign in again.",
+        "changePasswordSub": "Enter the password of your account. It shows that the account is yours.",
+        "changeCta": "Use this address",
+        "doneTitle": "Your new email <em>is set.</em>",
+        "doneSub": "From now on you sign in with this address.",
+        "invalidSub": "It is older than 24 hours or was already used. You can start the change again under Security.",
+        "taken": "This address already belongs to another Westara account. Please choose a different one under Security.",
+        "toSecurity": "Go to Security",
+        "signInFirstSub": "Sign in with your current email first. Then you confirm the new one here.",
+        "otherWay": "Sign in another way"
+      },
+      "aiClient": {
+        "aria": "AI client connection",
+        "headline": "Your AI client. <em>Connected read-only.</em>",
+        "lead": "Connect your AI tool via MCP to the Westara data you grant.",
+        "step1Label": "Connect",
+        "step1Title": "Read-only access (MCP)",
+        "step1Body": "Reads what you grant – cannot move money, trade, or edit bookings.",
+        "step2Label": "Scope",
+        "step2Title": "{days} days of Solo free, then Free",
+        "step2Body": "No card. Readable on the Free plan: net worth, budget, and savings goals.",
+        "step3Label": "Any time",
+        "step3Title": "Revoke access or export your data",
+        "step3Body": "End signed-in sessions, export your data, or delete your account yourself."
+      },
+      "selfHosted": {
+        "aria": "Self-hosted Westara",
+        "headline": "Westara on <em>your own server.</em>",
+        "lead": "The same open-source app (AGPL-3.0) – no subscription on this install.",
+        "step1Label": "Your server",
+        "step1Title": "Your own keys, no subscription",
+        "step1Body": "Market data and broker connections run on your own keys.",
+        "step2Label": "AI clients (MCP)",
+        "step2Title": "No built-in AI",
+        "step2Body": "Connect your own AI client via MCP (read-only) to this install.",
+        "step2BodyMcpOff": "For AI help, you can connect your own AI client via MCP (read-only) if the operator turns on the MCP connector.",
+        "step3Label": "Any time",
+        "step3Title": "Export your data or delete your account yourself",
+        "step3Body": "Ready-to-run Docker image and published source code (AGPL-3.0)."
       }
     }
   },
@@ -9219,8 +9478,8 @@
         "ambiguousDetail": "Could not tell automatically for {fileName}. Choose how to open it:",
         "openAsBroker": "Broker activity",
         "openAsBank": "Bank statement",
-        "unsupportedPdfTitle": "PDF files cannot be imported directly",
-        "unsupportedPdfDetail": "Export transactions as CSV or CAMT (XML) from your bank or broker instead.",
+        "unsupportedPdfTitle": "PDF files are not supported",
+        "unsupportedPdfDetail": "Export your transactions as CSV or CAMT (XML) instead. You can also enter a balance by hand under Accounts.",
         "unsupportedSheetTitle": "Save spreadsheets as CSV first",
         "unsupportedSheetDetail": "Open {fileName} in Excel or Numbers, export it as CSV, and drop it here.",
         "unsupportedOtherTitle": "This file type isn’t supported",
@@ -9261,7 +9520,6 @@
       "description": "Treasury total only — no spending history",
       "accountLabel": "Account",
       "balanceLabel": "Balance (€)",
-      "balancePlaceholder": "12.450,00",
       "dateLabel": "As of",
       "saving": "Saving…",
       "saveBalance": "Save balance",
@@ -9593,6 +9851,10 @@
     "nav": {
       "ariaLabel": "Reports sections",
       "tabs": {
+        "all": {
+          "label": "All",
+          "ariaLabel": "All reports"
+        },
         "aum": {
           "label": "Year-end",
           "ariaLabel": "Year-end AUM"
@@ -9610,14 +9872,14 @@
           "ariaLabel": "Dividends"
         },
         "benchmarks": {
-          "label": "Index",
+          "label": "Index comparison",
           "ariaLabel": "Index comparison: your wealth next to an index ETF"
         }
       }
     },
     "common": {
       "export": "Export",
-      "csv": "CSV",
+      "csv": "Download CSV",
       "columns": "Columns",
       "optional": "Optional",
       "delete": "Delete",
@@ -9647,7 +9909,7 @@
       "withholding": "Withholding",
       "searchPlaceholder": "Search holding or symbol…",
       "columnPresetAria": "Column preset",
-      "pdfReport": "PDF report",
+      "pdfReport": "Download PDF report",
       "registry": "Registry",
       "import": "Import",
       "yearTotal": "{year} total",
@@ -9769,7 +10031,6 @@
         "cashEur": "Cash (EUR)",
         "taxRefundEur": "Tax refund (EUR)",
         "btcWeightPct": "BTC weight %",
-        "btcWeightPlaceholder": "e.g. 12,5",
         "notes": "Notes",
         "notesPlaceholder": "Source, assumptions, or reminders…",
         "cancel": "Cancel",
@@ -9851,6 +10112,69 @@
         "exactDec31": "31 Dec {year}"
       },
       "emptyDescription": "Add a year total or upload multi-year history"
+    },
+    "hub": {
+      "title": "Reports",
+      "description": "All reports as PDF",
+      "planNote": "PDFs for your own records, your partner or your tax adviser.",
+      "pdf": "PDF",
+      "downloadPdf": "Download PDF",
+      "preparing": "Preparing PDF…",
+      "done": "PDF downloaded",
+      "empty": "There is nothing to show for this choice.",
+      "failed": "The PDF did not work. Please try again.",
+      "year": "Year",
+      "account": "Account",
+      "period": "Period",
+      "budgetPlan": "Plan",
+      "budgetActuals": "Actuals",
+      "startAnalysis": "Run an analysis",
+      "sections": {
+        "household": "Household",
+        "portfolio": "Investments & tax"
+      },
+      "cards": {
+        "snapshot": {
+          "title": "Household snapshot",
+          "description": "Wealth, cash and this month at a glance"
+        },
+        "yearEnd": {
+          "title": "Year-end wealth",
+          "description": "Your totals on 31 December, year by year"
+        },
+        "accounts": {
+          "title": "Accounts overview",
+          "description": "All accounts with balance and share"
+        },
+        "statement": {
+          "title": "Account statement",
+          "description": "Bookings and balance of one account"
+        },
+        "budget": {
+          "title": "Budget",
+          "description": "The year plan, or what was really spent"
+        },
+        "holdings": {
+          "title": "Holdings",
+          "description": "Value, gain and weight of every position"
+        },
+        "closed": {
+          "title": "Closed positions",
+          "description": "Everything you sold completely in one year"
+        },
+        "dividends": {
+          "title": "Dividends",
+          "description": "Payouts and withheld tax for one year"
+        },
+        "realized": {
+          "title": "Realized gains",
+          "description": "Gains and losses from sales, year by year"
+        },
+        "ai": {
+          "title": "AI analysis",
+          "description": "Your latest saved stock analyses"
+        }
+      }
     },
     "closed": {
       "kpiAria": "Closed positions summary. Expand for full breakdown.",
@@ -10084,19 +10408,19 @@
       "cta": "See plans"
     },
     "benchmarks": {
-      "intro": "Your wealth night by night, next to the same money in an index ETF. On the first day of the period your holdings go into the ETF. After that, every euro you put into your holdings or took out goes in or out of the ETF on the same day.",
       "controls": {
         "indexAria": "Compare with",
         "scopeAria": "Line",
         "windowAria": "Period"
       },
       "indexes": {
-        "msciWorld": "MSCI World",
-        "sp500": "S&P 500",
-        "dax": "DAX"
+        "msciWorld": "MSCI World ETF",
+        "sp500": "S&P 500 ETF",
+        "dax": "DAX ETF"
       },
       "scopes": {
-        "wealth": "Wealth",
+        "wealth": "Wealth without physical assets",
+        "wealthHint": "Excludes homes, vehicles and valuables.",
         "invested": "Holdings"
       },
       "windows": {
@@ -10107,16 +10431,16 @@
       "chart": {
         "aria": "{yours} on {to}: {yoursEnd}. {index}: {indexEnd}. Period from {from}.",
         "yours": {
-          "wealth": "Your wealth",
+          "wealth": "Your wealth without physical assets",
           "invested": "Your holdings"
         },
         "index": "With the {index}",
         "difference": "Difference"
       },
-      "source": "Index side: the ETF {ticker} on Xetra, closing prices {from} – {to}",
+      "source": "ETF {ticker} on Xetra, closing prices {from} – {to}. It tracks the index but is not the index.",
       "kpis": {
         "yours": "Your holdings",
-        "yoursHint": "Market change since {date}. Money in and out is left out.",
+        "yoursHint": "Market change since {date}",
         "index": "Same money in the {index}",
         "indexHint": "Starts with your {amount} on {date}",
         "difference": "Difference",
@@ -10124,18 +10448,20 @@
         "behind": "The {index} is ahead of your holdings.",
         "level": "Level with the {index}."
       },
-      "flows": "In this period you put {in} into your holdings and took {out} out. The ETF side moved the same euros on the same days. Dividends paid out count as money out, because the ETF keeps its own. Moves between your own accounts do not count.",
+      "flows": "In this period you put {in} into your holdings and took {out} out.",
+      "flowsHint": "Dividends paid out count as money out, because the ETF keeps its own. Moves between your own accounts do not count.",
+      "flowsHintAria": "What counts as money in and out",
       "notes": {
         "shortfall": "On some days more went out than the ETF side held: {amount} could not come out of it.",
         "unvalued": "Transfers without a value in Activity, not copied to the ETF side: {count}",
-        "indexBehind": "Index prices end on {date}. Later days use that last price, so the index line stays flat after it."
+        "indexBehind": "ETF prices end on {date}. Later days use that last price, so the ETF line stays flat after it."
       },
       "states": {
         "noWealth": "No wealth history yet. Westara saves your wealth every night; the chart starts after the second night.",
-        "noIndex": "The index prices are still loading. Check back in a few minutes.",
-        "currency": "The comparison works in EUR books for now, because the index ETFs trade in EUR. Your reporting currency is {currency}."
+        "noIndex": "The ETF prices are still loading. Check back in a few minutes.",
+        "currency": "The comparison works in EUR books for now, because the index ETFs trade in EUR. Your base currency is {currency}."
       },
-      "disclaimer": "A look back: what the same money would have become in the ETF. Not a forecast and not investment advice. Fees and taxes on your trades count; the ETF's running costs are already in its price. Cash, home and loans are the same on both lines."
+      "disclaimer": "A look back: what the same money would have become in the ETF. Not a forecast, and not investment, tax, or legal advice. Past performance is not a reliable indicator of future results. Fees and taxes on your buys and sells count; the ETF's running costs are already in its price. The ETF side moves the same euros on the same days, with no buy or sell costs or taxes of its own. Cash, home and loans are the same on both lines. MSCI World, S&P 500 and DAX are trademarks of their respective owners. Westara is not affiliated with them and is not sponsored or endorsed by them."
     }
   },
   "calculators": {
@@ -10484,7 +10810,7 @@
     },
     "overview": {
       "title": "Household overview",
-      "sovereignDesc": "Sovereign mode — all features enabled on your private server",
+      "sovereignDesc": "Self-hosted – runs on your own server",
       "planDesc": "{plan} plan — manage members and invites for your household",
       "nameLabel": "Household name",
       "saveName": "Save name",
@@ -10541,10 +10867,12 @@
       "linkOnceHint": "Shown once. Copy and share it privately. The recipient can set a password and join directly.",
       "copyLink": "Copy link",
       "linkCopied": "Copied",
-      "selfHostedHint": "On this self-hosted server there are no email invites. Ask the server admin to add a member (add-household-member)."
+      "selfHostedHint": "On this self-hosted server there are no email invites. Ask the server admin to add a member (add-household-member).",
+      "yourName": "What should we call you?",
+      "yourNameHint": "Your name appears on the invite. Optional."
     },
     "usage": {
-      "sovereign": "All features are enabled in sovereign mode"
+      "sovereign": "This install runs on your own server."
     },
     "danger": {
       "title": "Danger zone",
@@ -10700,9 +11028,7 @@
       "downgradeConfirmBody": "Solo is one person only — remove extra members before you switch. Unused Family time becomes credit on the next invoice — your card is not refunded",
       "downgradeConfirmCancel": "Keep Family",
       "payWithCard": "Card (Stripe)",
-      "payWithCardHint": "Credit or debit card — Stripe Checkout",
       "payWithBitcoin": "Bitcoin / Lightning",
-      "payWithBitcoinHint": "Pay with Lightning or on-chain Bitcoin",
       "waitingForBitcoin": "Waiting for Bitcoin payment…",
       "waitingForBitcoinBody": "Complete payment with your wallet. This page updates when the invoice settles.",
       "bitcoinPaymentFailed": "Bitcoin invoice expired or was invalid. You can try again.",
@@ -10725,12 +11051,11 @@
       "metricsRetry": "Retry",
       "withdrawalConsentCombined": "I expressly request that Westara begins the digital service before the 14-day withdrawal period ends, and I acknowledge that I lose my right of withdrawal once performance has begun (§ 356(5) BGB) — {terms} · {privacy}",
       "reviewTitle": "Review & pay",
-      "reviewBody": "Confirm {plan}, then continue to payment. Your plan activates when payment is confirmed.",
+      "reviewBody": "Your plan activates when payment is confirmed.",
       "continueToPayment": "Continue to payment",
       "continueInApp": "Confirm plan change",
       "reviewBodyInApp": "{plan} starts now. Unused time on your current plan is credited against the remaining charge for this period",
       "reviewBodyInAppEndsTrial": "{plan} starts now and your free trial ends today — there is no trial on {plan}. You pay the full {plan} price from today; nothing is credited because the trial was free",
-      "reviewPlanMeta": "{plan} · {price}",
       "legalLinksNewTabHint": "Opens in a new tab",
       "paymentRail": "Payment:",
       "policy": {
@@ -10759,6 +11084,7 @@
       "payBitcoinLightning": "Lightning",
       "payBitcoinOnchain": "On-chain",
       "payBitcoinPayInWallet": "Pay in wallet",
+      "payBitcoinNoWallet": "No wallet opened. Scan the QR code with your phone, or copy the details above into your wallet.",
       "payBitcoinCopyAddress": "Copy address",
       "payBitcoinCopyInvoice": "Copy invoice",
       "payBitcoinCopied": "Copied",
@@ -10835,11 +11161,12 @@
         ]
       },
       "signupTrialPayNow": "Paying now ends the rest of your trial. The full selected plan price is due today.",
-      "reviewBodySignupTrial": "Paying for {plan} ends the rest of your free trial immediately. The full displayed price is due today. Without payment, your trial continues.",
+      "reviewBodySignupTrial": "The full price is due today. Your free trial ends when you pay.",
       "checkoutConnectionError": "The connection to payment was interrupted.",
       "checkoutRedirectHelp": "If the redirect did not work, open the same checkout here. This does not create another checkout.",
       "checkoutStatusUnknown": "We could not confirm whether checkout opened. Check your subscription status and any open payment tab before starting again.",
-      "checkoutCheckStatus": "Check subscription status"
+      "checkoutCheckStatus": "Check subscription status",
+      "trialDaysLeft": "Solo trial · {days, plural, =0 {last day} one {# day left} other {# days left}}"
     },
     "links": {
       "profile": "Profile",
@@ -11087,7 +11414,7 @@
     "refresh": "Refresh",
     "loading": "Loading bank link…",
     "notConfigured": "Live bank sync is not available yet. File import stays available",
-    "notEntitled": "Live bank sync is included on Solo and Family. File import stays on the Free tarif",
+    "notEntitled": "Bank connection (read-only) – limited availability on Solo and Family. File import stays on the Free tarif",
     "country": "Country",
     "loadBanks": "Load banks",
     "sandboxHint": "Sandbox bank",
@@ -11404,7 +11731,9 @@
     "toastEarlierNone": "The bank did not send bookings older than 90 days. Import a file for a longer history.",
     "banksapiDirectHint": "You choose the bank on the next page.",
     "progressReopen": "Show progress",
-    "continueWithBroker": "Continue with {broker}"
+    "continueWithBroker": "Continue with {broker}",
+    "mapTypedLinked": "Entered by you. The balance now comes from the bank",
+    "mapTypedAsk": "Is this account already in Westara? Choose it or create a new one"
   },
   "instrumentSetup": {
     "sheetTitle": "Find price listing",
@@ -11740,14 +12069,10 @@
       "title": "Bitcoin price is live",
       "sentence": "The balance comes from the watch-only address, and the price is the rate for today."
     },
-    "etoro": {
-      "title": "eToro reads only",
-      "sentence": "The key has read access, and Westara refuses write access."
-    },
     "family": {
       "title": "Family shares the overview",
       "sentence": "Up to six own logins share the morning overview, and Solo stays one person.",
-      "link": "Open the tariffs"
+      "link": "View plans"
     },
     "file": {
       "title": "File is read",
@@ -11761,7 +12086,7 @@
     "uncategorizedBacklog": {
       "title": "Categorize bookings",
       "sentence": "{count} expense lines are still Other or uncategorized.",
-      "link": "Review in Actuals"
+      "link": "View bookings"
     },
     "staleBookings": {
       "title": "Refresh Actuals",
@@ -11772,6 +12097,17 @@
       "title": "New repeat payee",
       "sentence": "{payee} shows up repeatedly this quarter.",
       "link": "View bookings"
+    },
+    "trialEnding": {
+      "title": "Solo trial ends on {date}",
+      "sentence": "After that, your household continues on the Free plan automatically.",
+      "link": "View plans"
+    },
+    "namePrompt": {
+      "label": "What should we call you?",
+      "save": "Save",
+      "decline": "Don’t ask again",
+      "failed": "Your name could not be saved. Please try again."
     }
   },
   "overviewInsights": {
@@ -11903,7 +12239,12 @@
       "depositOpen": "Deposit {amount} · from which wallet?",
       "fxOnlyEur": "Only EUR wallets count in net worth.",
       "fxBadge": "Not in net worth",
-      "yourStand": "Your balance"
+      "yourStand": "Your balance",
+      "addExpense": "Add cash expense",
+      "recentAria": "Latest cash spending",
+      "menuAria": "Wallet options",
+      "hide": "Hide for now",
+      "hiddenToast": "Wallet hidden. You can switch it back on under Wallet."
     },
     "empty": {
       "foundOne": "{count} withdrawal found. Create a wallet?",
@@ -11992,6 +12333,10 @@
       "texts": {
         "idle": "Counts as spending.",
         "armed": "Goes into the wallet."
+      },
+      "home": {
+        "title": "Show on the overview",
+        "body": "The wallet card on your overview, on this device. Your bookings stay as they are."
       }
     },
     "page": {
@@ -12153,6 +12498,21 @@
     },
     "partner": {
       "ownOnly": "Only withdrawals from your own accounts land here."
+    },
+    "opening": {
+      "add": "Enter opening balance",
+      "hint": "What was in the wallet at the end of that day. Expenses from the next day on are deducted.",
+      "standAfter": "Balance after: {amount}",
+      "future": "Pick today or an earlier day.",
+      "deleted": "Entry deleted."
+    },
+    "created": {
+      "hintEmpty": "Enter how much cash is in it right now, so the balance is right.",
+      "hintReady": "Your wallet is ready. It now counts in your net worth.",
+      "name": "Name",
+      "stand": "Balance",
+      "firstExpense": "Add first expense",
+      "open": "Open wallet"
     }
   },
   "cashLegacy": {
@@ -12468,7 +12828,7 @@
   },
   "mcp": {
     "title": "Connected apps",
-    "description": "Connect your favorite AI chat app — like ChatGPT, Claude, or Grok — to ask questions about your Westara data. Read-only; you choose what to share.",
+    "description": "Connect your favorite AI chat app – like ChatGPT, Claude, or Grok – to ask questions about your Westara data. Read-only; you choose what to share.",
     "connected": "Active",
     "revoke": "Remove",
     "never": "never",
@@ -12642,5 +13002,110 @@
   },
   "demo": {
     "bannerLabel": "Demo · Sample data"
+  },
+  "calmOnboarding": {
+    "back": "Back",
+    "continue": "Continue",
+    "skip": "Skip",
+    "retry": "Try again",
+    "progress": "Step {current} of {total}",
+    "saving": "Setting things up",
+    "savingSub": "This takes a moment.",
+    "failed": "That didn’t work. Your answers are still here. Please try again.",
+    "name": {
+      "title": "What should we <em>call you?</em>",
+      "sub": "Your first name is enough. You can change it later.",
+      "label": "First name",
+      "placeholder": "e.g. Alex"
+    },
+    "assistant": {
+      "title": "Do you use <em>an AI assistant?</em>",
+      "sub": "Your own AI client connected via MCP only reads the data you allow.",
+      "none": "I don’t use AI for finance",
+      "noneHint": "This stops automatic AI processing. AI features you start yourself, such as Ask Westara, still send the data needed for that task to the AI provider when you use them.",
+      "builtin": "Built-in AI assistant",
+      "mcp": "Connect your own AI client via MCP",
+      "builtinHint": "Ask questions about your finances right inside the app.",
+      "mcpHint": "Connect your own AI in read-only mode. Setup steps follow right after."
+    },
+    "data": {
+      "title": "Where do you want <em>to start?</em>",
+      "sub": "You’re in good hands, and always in control.",
+      "import": "Upload a bank file",
+      "importHint": "CSV or CAMT from your bank.",
+      "account": "Add one account",
+      "accountHint": "Enter a name and today’s balance.",
+      "sample": "See a sample overview",
+      "sampleHint": "Made-up figures, just to look around.",
+      "later": "Set up later",
+      "openBanking": "Connect Open Banking",
+      "openBankingSoonBadge": "Coming soon",
+      "openBankingSoonHint": "Sync your bank accounts automatically.",
+      "openBankingCloudBadge": "Westara Cloud",
+      "openBankingCloudHint": "Direct bank sync is only available in Westara Cloud."
+    },
+    "sample": {
+      "title": "This is a sample",
+      "sub": "The figures are made up. None of them are in your account.",
+      "badge": "Sample",
+      "exit": "Start with my own data"
+    },
+    "assistantCard": {
+      "title": "Connect your AI client",
+      "body": "It can read what you allow. It cannot move money or edit bookings.",
+      "cta": "Connect",
+      "dismiss": "Hide this"
+    },
+    "menu": {
+      "upgrade": "Upgrade",
+      "invite": "Invite partner",
+      "members": "{count, plural, one {# member} other {# members}}"
+    },
+    "focus": {
+      "sub": "We recommend “All”. You can change it later.",
+      "title": "What do you want <em>Westara for?</em>"
+    }
+  },
+  "noBuiltInAi": {
+    "notice": {
+      "self_hosted": {
+        "title": "No built-in AI on this server",
+        "body": "This self-hosted install has no built-in AI, so Westara does not send your data to an AI service."
+      },
+      "free": {
+        "title": "No built-in AI on the Free plan",
+        "body": "The Free plan has no built-in AI, so Westara does not send your data to an AI service. On Free for net worth, budget and savings goals.",
+        "scope": "On Free for net worth, budget and savings goals."
+      },
+      "no_ai": {
+        "title": "Automatic AI processing is off",
+        "body": "Westara skips automatic AI processing for you. AI features you start yourself, such as Ask Westara, still send the data needed for that task to the AI provider when you use them. You can also connect your own AI client through the Westara MCP connector."
+      },
+      "benefit": "With MCP you choose the AI client and choose which read access to allow (read-only, own and joint accounts only).",
+      "howToConnect": "How to connect",
+      "mcpCaveat": "If you connect your own AI client through the Westara MCP connector (read-only), that client receives the data you allow it to read.",
+      "freeUpgrade": "Or upgrade to Solo or Family for built-in AI"
+    },
+    "hints": {
+      "self_hosted": {
+        "import_rows": "Some rows still need a category – Built-in AI is not available here.",
+        "receipt_leftovers": "Some receipt items could not be matched automatically – Built-in AI is not available here.",
+        "account_mapping": "Account suggestions are local only – Built-in AI is not available here.",
+        "new_for_you": "Shown in plain wording – Built-in AI is not available here."
+      },
+      "free": {
+        "import_rows": "Some rows still need a category – Built-in AI is not available here.",
+        "receipt_leftovers": "Some receipt items could not be matched automatically – Built-in AI is not available here.",
+        "account_mapping": "Account suggestions are local only – Built-in AI is not available here.",
+        "new_for_you": "Shown in plain wording – Built-in AI is not available here."
+      },
+      "no_ai": {
+        "import_rows": "Some rows still need a category – Automatic AI processing is off.",
+        "receipt_leftovers": "Some receipt items could not be matched automatically – Automatic AI processing is off.",
+        "account_mapping": "Account suggestions are local only – Automatic AI processing is off.",
+        "new_for_you": "Shown in plain wording – Automatic AI processing is off."
+      },
+      "learnMore": "Why?"
+    }
   }
 }

@@ -11,6 +11,12 @@ import {
   setIlliquidEnabled,
 } from "@/lib/captain/profile/user-settings";
 import {
+  assertUserHasFeature,
+  EntitlementError,
+  userHasFeature,
+} from "@/lib/entitlements/access";
+import { entitlementErrorPayload } from "@/lib/entitlements/error-json";
+import {
   assertCanWriteCaptainData,
   HouseholdWriteAccessError,
   householdWriteForbiddenJson,
@@ -26,8 +32,11 @@ export async function GET(request: Request) {
   if (!userId) return unauthorizedJson(requestId);
 
   try {
-    const illiquidEnabled = await getIlliquidEnabled(userId);
-    return NextResponse.json({ ok: true, illiquidEnabled });
+    const [illiquidEntitled, illiquidEnabled] = await Promise.all([
+      userHasFeature(userId, "illiquid_assets"),
+      getIlliquidEnabled(userId),
+    ]);
+    return NextResponse.json({ ok: true, illiquidEnabled, illiquidEntitled });
   } catch (error) {
     return mapApiError(error, {
       route: "settings.illiquid.get",
@@ -59,6 +68,7 @@ export async function PATCH(request: Request) {
 
   try {
     await assertCanWriteCaptainData(userId);
+    await assertUserHasFeature(userId, "illiquid_assets");
     await setIlliquidEnabled(userId, body.illiquidEnabled);
     await revalidateFleetBridgeCachesAsync(userId);
     return NextResponse.json({
@@ -68,6 +78,9 @@ export async function PATCH(request: Request) {
   } catch (error) {
     if (error instanceof HouseholdWriteAccessError) {
       return householdWriteForbiddenJson(requestId);
+    }
+    if (error instanceof EntitlementError) {
+      return NextResponse.json(entitlementErrorPayload(error), { status: 403 });
     }
     return mapApiError(error, {
       route: "settings.illiquid.patch",

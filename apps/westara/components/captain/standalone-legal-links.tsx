@@ -21,7 +21,6 @@ const ROOT_CLASS = "standalone-legal-links";
  */
 const CSS = `
 .${ROOT_CLASS}--below{margin-top:1.5rem}
-html:not([data-captain-consent="stored"]) .${ROOT_CLASS}--consent-clear{padding-bottom:16rem}
 .${ROOT_CLASS} ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 0.75rem}
 .${ROOT_CLASS} a{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 0.25rem;border-radius:2px;font-size:0.75rem;line-height:1.25rem;color:var(--muted-foreground,#a1a1aa);text-underline-offset:2px}
 .${ROOT_CLASS} a:hover{color:var(--foreground,#fafafa);text-decoration:underline}

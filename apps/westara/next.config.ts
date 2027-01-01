@@ -183,11 +183,21 @@ const nextConfig: NextConfig = {
     ],
   },
   // Standalone / webpack NFT only. Next 16 Turbopack (Vercel) never applies
-  // these globs — Ops / Brand Lab sheets ship contents.json via `new URL`.
+  // these globs - Ops sheets ship contents.json via `new URL`.
   // `[docId]` must not appear unescaped (picomatch character class).
   outputFileTracingIncludes: {
     "/api/ops/docs/*": [".generated/in-app-docs/**"],
-    "/api/ops/brand/docs/*": [".generated/in-app-docs/**"],
+  },
+  // Brand Lab is gone. The brand book lives on brand.westara.io; old staff
+  // bookmarks go there permanently instead of ending in a 404.
+  async redirects() {
+    const destination = "https://brand.westara.io";
+    return [
+      { source: "/brand-lab", destination, permanent: true },
+      { source: "/ops/brand", destination, permanent: true },
+      { source: "/ops/brand/:path*", destination, permanent: true },
+      { source: "/api/ops/brand/:path*", destination, permanent: true },
+    ];
   },
   async rewrites() {
     const afterFiles = [

@@ -36,7 +36,7 @@ export function CaptainSidebarFooter({
     >
       {isSovereign && !isCollapsed ? (
         <p
-          className="mb-2 px-0.5 text-xs font-medium tracking-wide text-muted-foreground"
+          className="px-6 pt-2 text-xs font-medium text-muted-foreground"
           data-testid="captain-sidebar-sovereign-status"
         >
           {tUserMenu("sovereignDeployment")}

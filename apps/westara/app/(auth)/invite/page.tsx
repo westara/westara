@@ -1,24 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 
 import { HouseholdInviteScreen } from "@/components/auth/household-invite-screen";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getAuthChromeHrefs } from "@/lib/deployment/auth-chrome-hrefs";
 import { isSovereign } from "@/lib/deployment/mode";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.invite");
   return { title: t("title"), description: t("description") };
-}
-
-function InviteFallback() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-6">
-      <Skeleton className="h-[480px] w-full max-w-[420px] rounded-2xl" />
-    </div>
-  );
 }
 
 export default async function InvitePage() {
@@ -28,12 +18,12 @@ export default async function InvitePage() {
     notFound();
   }
   const chrome = await getAuthChromeHrefs();
+  // No Suspense around the screen: nothing in it waits, and React would send
+  // the placeholder first, which is an empty page in the app's black.
   return (
-    <Suspense fallback={<InviteFallback />}>
-      <HouseholdInviteScreen
-        siteHomeHref={chrome.siteHomeHref}
-        privacyHref={chrome.privacyHref}
-      />
-    </Suspense>
+    <HouseholdInviteScreen
+      siteHomeHref={chrome.siteHomeHref}
+      privacyHref={chrome.privacyHref}
+    />
   );
 }

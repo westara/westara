@@ -21,8 +21,10 @@ import {
 import {
   type BankAisConnectionRow,
   type BankAisRemoteKind,
+  bankAisCurrenciesConflict,
   bankAisDownloadFailedMarker,
   bankAisIsSameVendorGroup,
+  bankAisNormalizeCurrency,
   bankAisRemoteKindToCaptainType,
   bankAisSavingsFlagForKind,
   bankAisShouldRevokeSibling,
@@ -30,6 +32,11 @@ import {
   parseBankAisRemoteKind,
   refineAggregationAccountKind,
 } from "@/lib/captain/bank-ais/bank-ais-shared";
+import {
+  type BankAisTypedRemote,
+  bankAisIsTypedAccount,
+  listTypedAccountsForAisRemote,
+} from "@/lib/captain/bank-ais/bank-ais-typed-account-shared";
 import { revealRowsBookIban } from "@/lib/captain/crypto/household-envelope";
 import { withServiceDb, withServiceDbTransaction } from "@/lib/db";
 import { accounts, bankAisConnections } from "@/lib/db/domain-schema";
@@ -124,6 +131,90 @@ export async function findExistingCashForAisIban(
     displayName: input.displayName,
     takenIds: input.takenIds,
   });
+}
+
+/**
+ * The captain may have typed this account in already. Then nothing is created
+ * in silence: the remote stays open and the assignment sheet asks.
+ */
+export async function aisRemoteMayBeTypedAccount(
+  userId: string,
+  remote: BankAisTypedRemote,
+  takenIds?: ReadonlySet<string>,
+): Promise<boolean> {
+  if (remote.kind !== "cash" && remote.kind !== "savings") return false;
+  try {
+    const { getAccountsSettings } = await import("@/lib/captain/accounts");
+    const rows = await getAccountsSettings(userId, { kind: "person", userId });
+    return (
+      listTypedAccountsForAisRemote({
+        remote,
+        accounts: rows,
+        takenIds,
+        ownerUserId: userId,
+      }).length > 0
+    );
+  } catch (err) {
+    // Asking once too often is better than counting money twice.
+    logger.warn("bank_ais.typed_account_lookup_failed", {
+      message: err instanceof Error ? err.message : "unknown",
+    });
+    return true;
+  }
+}
+
+/**
+ * A typed account takes its balance from the bank once linked. The sync only
+ * fills it in its own currency, so a bank account in other money is refused.
+ * EUR is what the adapters report when the bank names no currency.
+ */
+export async function assertTypedLinkCurrencies(
+  userId: string,
+  links: readonly {
+    row: Pick<
+      BankAisConnectionRow,
+      "provider" | "providerAccountId" | "remoteKind" | "remoteDisplayName"
+    >;
+    accountId: string;
+  }[],
+): Promise<void> {
+  const money = links.filter(({ row }) => {
+    const kind = refineAggregationAccountKind(
+      row.remoteKind,
+      row.remoteDisplayName,
+    );
+    return (kind === "cash" || kind === "savings") && row.providerAccountId;
+  });
+  if (money.length === 0) return;
+  const { getAccountsSettings } = await import("@/lib/captain/accounts");
+  const accountRows = await getAccountsSettings(userId, {
+    kind: "person",
+    userId,
+  });
+  await mapWithConcurrency(
+    money,
+    AIS_HOLEN_REMOTE_CONCURRENCY,
+    async ({ row, accountId }) => {
+      const account = accountRows.find((entry) => entry.id === accountId);
+      if (!account || !bankAisIsTypedAccount(account)) return;
+      let currency: string | null = null;
+      try {
+        const details = await requireAccountAggregationAdapter(
+          row.provider,
+        ).fetchAccountDetails(row.providerAccountId as string, { userId });
+        currency = bankAisNormalizeCurrency(details?.currency);
+      } catch {
+        // The bank does not answer: the captain's own choice stands.
+        return;
+      }
+      if (
+        currency !== "EUR" &&
+        bankAisCurrenciesConflict(currency, account.nativeCurrency)
+      ) {
+        throw new Error("AIS_ACCOUNT_CURRENCY_MISMATCH");
+      }
+    },
+  );
 }
 
 export async function ensureCaptainCashAccountForAis(

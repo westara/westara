@@ -2,6 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { strFromU8, unzipSync } from "fflate";
 
+import { isBudgetEntrySystemNote } from "@/lib/captain/budget/budget-entry-notes-shared";
+
 /** Compressed ZIP cap. Uncompressed bytes have a separate cap. */
 export const MAX_DATA_EXPORT_ZIP_BYTES = 20 * 1024 * 1024;
 
@@ -57,6 +59,7 @@ export const RESTORE_SKIP_SECTIONS = [
   "households",
   "householdMembers",
   "twoFactor",
+  "passkeys",
   "sessions",
   "bankAisConnections",
   "btcWatchConnections",
@@ -139,6 +142,12 @@ export const RESTORE_SEAL_FIELDS: Record<string, readonly string[]> = {
   bankAisConnections: ["remoteHolderName"],
   receivableTerms: ["matchKey"],
   budgetReceiptLines: ["title"],
+  budgetEntries: ["notes"],
+};
+
+/** Plaintext values a seal field keeps as-is (system markers compared by text). */
+const RESTORE_SEAL_KEEP: Record<string, (value: string) => boolean> = {
+  budgetEntries: isBudgetEntrySystemNote,
 };
 
 export type DataExportRestoreCode =
@@ -527,6 +536,7 @@ export function sealPlannedBookFields(
         const value = next[field];
         if (typeof value !== "string" || !value.trim()) continue;
         if (ALREADY_SEALED.test(value)) continue;
+        if (RESTORE_SEAL_KEEP[section]?.(value)) continue;
         const sealed = seal(value);
         if (sealed) next[field] = sealed;
       }

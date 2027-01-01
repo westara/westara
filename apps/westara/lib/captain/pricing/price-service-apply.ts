@@ -329,6 +329,7 @@ export async function applyPricesToUserHoldings(
                 : null,
             volume: null,
             source: "coingecko_household",
+            marketTime: null,
             fetchedAt: new Date(),
           }
         : undefined;

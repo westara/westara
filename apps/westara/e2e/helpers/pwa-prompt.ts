@@ -13,7 +13,7 @@ const PWA_E2E_DISMISS_STATE = JSON.stringify({
 
 /**
  * Pre-dismiss the auto PWA install card so it never covers mobile nav / sheets.
- * Same idea as cookie consent — Profile recovery (forceOpen) still works.
+ * Profile recovery (forceOpen) still works.
  */
 export async function seedPwaInstallDismissed(page: Page): Promise<void> {
   await page.evaluate(

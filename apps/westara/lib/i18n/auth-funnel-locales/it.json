@@ -3,10 +3,10 @@
     "marketing": {
       "signUp": {
         "badge": "Benvenuto",
-        "subtitle": "Gratis per iniziare · protetto in Germania.",
+        "subtitle": "Gratis per iniziare.",
         "bullets": {
           "freePlan": "Gratis: panoramica del mattino — portafoglio (incl. Bitcoin), totali multi-valuta e budget familiare.",
-          "euVault": "Protetto in Germania — solo con il suo accesso; non venduto né condiviso",
+          "euVault": "Solo con il suo accesso; non venduto né condiviso",
           "familyPlan": "Tariffa Famiglia quando vuole condividere l’accesso con altri"
         }
       },

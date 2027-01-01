@@ -292,6 +292,30 @@ export async function listLivePublicOffers(): Promise<BillingOfferRow[]> {
   }
 }
 
+export type GtmPublicTruth = {
+  liveOffers: BillingOfferRow[];
+  activeCampaignSlugs: string[];
+};
+
+/**
+ * Live public offers and running campaigns. Reads only: unlike the Ops
+ * workspace it never seeds offers. Throws when the tables cannot be read.
+ */
+export async function loadGtmPublicTruth(): Promise<GtmPublicTruth> {
+  const [offers, campaigns] = await Promise.all([
+    listOfferRows(),
+    listCampaignRows(),
+  ]);
+  return {
+    liveOffers: offers.filter(
+      (o) => o.status === "live" && o.visibility === "public",
+    ),
+    activeCampaignSlugs: campaigns
+      .filter((c) => c.effectiveStatus === "live")
+      .map((c) => c.slug),
+  };
+}
+
 export async function getGtmWorkspaceSnapshot(input: {
   canManage: boolean;
   canPublish: boolean;

@@ -265,10 +265,6 @@ export function ReceivablesSurface({
           if (!detail) return;
           setDetail({ ...detail, mode: "reopen" });
         }}
-        onDelete={() => {
-          if (!detail) return;
-          setDetail({ ...detail, mode: "delete" });
-        }}
         onReturn={() => {
           if (!detail) return;
           setDetail({ ...detail, mode: "detail" });
@@ -328,7 +324,7 @@ function ReceivableItem({
   return (
     <article
       className={cn(
-        "rounded-lg border border-border/60 bg-card",
+        "rounded-lg border border-card-line/60 bg-card",
         muted && "opacity-70",
       )}
     >

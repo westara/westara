@@ -1,7 +1,12 @@
 "use client";
 
-import { CalendarRange, FileText, Plus, Share2, Trash2 } from "lucide-react";
+import { CalendarRange, Plus, Share2, Trash2 } from "lucide-react";
+import { useBudgetDraftBasisLabel } from "@/components/captain/budget/budget-draft-basis-note";
 import { CaptainGhostOverflowButton } from "@/components/captain/captain-ghost-overflow-button";
+import {
+  PdfMenuItem,
+  useRestoreFocusAfterBusy,
+} from "@/components/captain/reports/pdf-menu-item";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,6 +17,7 @@ import {
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { BudgetFlow } from "@/lib/captain/budget/budget-categories-shared";
 import type { YearForecastLine } from "@/lib/captain/budget/budget-shared";
+import { useReportsAccess } from "@/providers/captain-reports-access";
 
 type BudgetForecastPageActionsProps = {
   year: number;
@@ -32,6 +38,8 @@ type BudgetForecastPageActionsProps = {
     periodFilters: { yearLabel: string };
   };
   showBuildPlan: boolean;
+  /** Booked months among the last twelve. */
+  draftBasisMonths: number;
   plannedInViewedYear: number;
   onOpenCreate: (
     month?: number,
@@ -61,6 +69,7 @@ export function BudgetForecastPageActions({
   forecastCopy: forecast,
   budgetCopy,
   showBuildPlan,
+  draftBasisMonths,
   plannedInViewedYear,
   onOpenCreate,
   onOpenDraftSheet,
@@ -71,6 +80,9 @@ export function BudgetForecastPageActions({
   onSharePdf,
   canSharePdf,
 }: BudgetForecastPageActionsProps) {
+  const pdfTriggerRef = useRestoreFocusAfterBusy<HTMLButtonElement>(pdfBusy);
+  const basisLabel = useBudgetDraftBasisLabel();
+  const reportsAllowed = useReportsAccess();
   return (
     <>
       <SegmentedControl
@@ -92,6 +104,7 @@ export function BudgetForecastPageActions({
           aria-label={forecast.actionsMenuAria}
           title={forecast.actionsMenuAria}
           data-testid="budget-forecast-options-menu"
+          ref={pdfTriggerRef}
           disabled={pdfBusy}
           render={<CaptainGhostOverflowButton busy={pdfBusy} />}
         />
@@ -121,6 +134,9 @@ export function BudgetForecastPageActions({
               />
               <span className="min-w-0 flex-1 whitespace-normal text-left leading-snug">
                 {forecast.buildPlanToolbar}
+                <span className="captain-type-meta block text-muted-foreground">
+                  {basisLabel(draftBasisMonths)}
+                </span>
               </span>
             </DropdownMenuItem>
           ) : null}
@@ -141,21 +157,16 @@ export function BudgetForecastPageActions({
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuSeparator />
-          <DropdownMenuItem
-            disabled={!canExportPdf || pdfBusy}
-            onClick={() => void onExportPdf()}
-            data-testid="budget-forecast-export-pdf"
-            className="items-start gap-2 py-2"
-          >
-            <FileText
-              className="mt-0.5 size-3.5 shrink-0 opacity-70"
-              aria-hidden
-            />
-            <span className="min-w-0 flex-1 whitespace-normal text-left leading-snug">
-              {pdfBusy ? forecast.exportPdfPreparing : forecast.exportPdf}
-            </span>
-          </DropdownMenuItem>
-          {canSharePdf ? (
+          <PdfMenuItem
+            onExport={onExportPdf}
+            busy={pdfBusy}
+            disabled={!canExportPdf}
+            label={forecast.exportPdf}
+            busyLabel={forecast.exportPdfPreparing}
+            testId="budget-forecast-export-pdf"
+            className="items-start py-2"
+          />
+          {canSharePdf && reportsAllowed ? (
             <DropdownMenuItem
               disabled={!canExportPdf || pdfBusy}
               onClick={() => void onSharePdf()}

@@ -32,6 +32,7 @@ export const CAPTAIN_APP_REVOKED_TABLES = [
   "platform_legal_operator",
   "captain_totp",
   "captain_totp_recovery_codes",
+  "captain_passkeys",
   "contact_inquiries",
   "help_public_votes",
   "contract_requests",

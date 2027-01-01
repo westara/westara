@@ -1,28 +1,50 @@
-import { WESTARA_BRAND, westaraPwaIconSrc } from "@captain/brand-shared";
+import { WESTARA_BRAND } from "@captain/brand-shared";
+
+import { SPLASH_MARK_DATA } from "@/lib/captain/splash/splash-mark-data";
+import { SPLASH_MARK_SRC } from "@/lib/captain/splash/splash-mark-shared";
 
 /**
- * Splash B · Falz (2026-10-16).
- * Inline-only cold-start splash: CSS + markup + two tiny scripts; the only
- * request is the same-origin official Kranich WebP. Gate runs in <head> before first paint; timeline runs as
- * the first <body> child. The React node (SplashB) removes itself afterwards.
+ * Opening screen: the crane alone. Light passes over it, each fold catches it
+ * a moment later, and the crane glides to its place as the logo. No name, no bar.
  *
- * Every full document load of a captain route shows it (login, refresh, home-screen
- * open). Soft navigations do not: the gate script runs only while the browser
- * parses HTML. There is no seen-flag.
+ * Consistent cadence: every fast-to-normal load takes one full pass of light
+ * (SPLASH_BEAT_MS), then glides to the logo (SPLASH_LAND_MS). A slower load
+ * continues shimmering softly and exits smoothly as soon as ready (no extra
+ * full-beat quantum penalty — the fold shimmer cross-fades out during flight).
+ *
+ * The very first opening after sign-up starts close up instead, inside the
+ * folds, and pulls back to the logo.
+ *
+ * Inline only: CSS, markup, two small scripts and a small crane. The sharp crane
+ * picture is preloaded in <head>. The gate runs in <head> before first paint,
+ * the timeline as the first <body> child (before DB/runtime Suspense awaits).
+ * All movement is GPU-composited transform and opacity, aligned to
+ * requestAnimationFrame on landing so hydration does not drop frames.
+ *
+ * Every full document load of a captain route shows it. Soft navigations do
+ * not: the gate script runs only while the browser parses HTML.
  */
 
-/** Hard cap: a splash that never opens its gate starts fading in time to be gone by this many ms. */
+/** Hard cap: a splash that never opens its gate is gone by this many ms. */
 export const SPLASH_CAP_MS = 8000;
-export const SPLASH_FADE_MS = 450;
+/** Without a logo to land on (error page, scrolled away) it only fades. */
+export const SPLASH_FADE_MS = 460;
 export const SPLASH_FADE_REDUCED_MS = 150;
-/** Width ease once the gate opens. */
-export const SPLASH_BAR_MS = 350;
-/** Still time at full, after that ease, before the fade. */
-export const SPLASH_HOLD_MS = 250;
-/** Wait-creep ceiling. The fill approaches this and does not reach it. */
-export const SPLASH_CREEP_CAP = 90;
-/** Time constant for the wait creep. */
-export const SPLASH_CREEP_TAU_MS = 3100;
+/** Guaranteed minimum first pass of light before gliding to the logo. */
+export const SPLASH_BEAT_MS = 1250;
+/** Full liquid shimmer cycle (slower than beat so slow loads breathe calmly). */
+export const SPLASH_SHIMMER_MS = 2200;
+/** The way from the middle of the screen to the logo. */
+export const SPLASH_LAND_MS = 720;
+export const SPLASH_FIRST_LAND_MS = 920;
+/** The first opening is seen once, so a fast load may not cut it off. */
+export const SPLASH_FIRST_MIN_MS = 1650;
+/**
+ * Width of the crane in the splash picture and in the logo picture, as a share
+ * of each. Their quotient puts one exactly on top of the other.
+ */
+export const SPLASH_MARK_SHARE = 0.7884;
+export const SPLASH_LOGO_SHARE = 0.746;
 
 /**
  * Captain (app) route prefixes, i.e. the top-level segments of app/(captain).
@@ -61,46 +83,93 @@ export function shouldShowSplash(pathname = "/bridge"): boolean {
 
 /**
  * <head> gate: sets html[data-wst-splash="on"] on every cold start of a
- * captain route (see SPLASH_APP_ROUTE_PREFIXES). No storage.
+ * captain route (see SPLASH_APP_ROUTE_PREFIXES). A new account arrives with
+ * `from=onboarding` in the address, which the app drops once it has settled:
+ * that load alone is the first opening.
  */
 export function buildSplashGateScript(): string {
   const bridge = SPLASH_DATA_ROUTE_PREFIXES[0];
-  return `try{var a=${JSON.stringify(SPLASH_APP_ROUTE_PREFIXES)},q=location.pathname,i=0;for(;i<a.length;i++)if(q===a[i]||q.indexOf(a[i]+"/")===0){document.documentElement.setAttribute("data-wst-splash","on");if(q===${JSON.stringify(bridge)}||q.indexOf(${JSON.stringify(bridge)}+"/")===0)document.documentElement.setAttribute("data-wst-splash-wait","data");break}}catch(e){}`;
+  return `try{var a=${JSON.stringify(SPLASH_APP_ROUTE_PREFIXES)},q=location.pathname,i=0,h=document.documentElement;for(;i<a.length;i++)if(q===a[i]||q.indexOf(a[i]+"/")===0){h.setAttribute("data-wst-splash","on");if(q===${JSON.stringify(bridge)}||q.indexOf(${JSON.stringify(bridge)}+"/")===0)h.setAttribute("data-wst-splash-wait","data");if(/[?&]from=onboarding(&|$)/.test(location.search))h.setAttribute("data-wst-splash-first","1");break}}catch(e){}`;
 }
 
 /**
  * Timeline (first <body> child of the ROOT layout, so it paints with the first
  * HTML bytes, before the captain layout's auth/data awaits resolve).
- * Real stages, bar never goes down:
- *   15 % first paint (rAF) · 35 % wst:shell (captain layout streamed = session
- *   resolved) · 55 % fonts.ready · 80 % wst:data (Übersicht HTML streamed, only
- *   while hydration is still ahead) · 100 % when ready AND (data, if waiting).
- * Between stages the fill eases toward SPLASH_CREEP_CAP and stays under it.
- * On the real gate it eases to 100 %, holds, then fades. Reduced motion skips
- * the creep and the hold. Abort and the hard cap fade at once, so a stuck
- * splash is gone by SPLASH_CAP_MS. While "on", everything else in <body> is
- * visibility:hidden (inert: no Tab/AT reach); during the fade
- * (data-wst-splash=fade) the page is visible underneath.
- * Progressbar semantics via aria-valuenow, stepped so the creep is quiet.
+ * Ends when the layout has hydrated (wst:ready) and, on the Übersicht, its HTML
+ * is there (wst:data). While "on", everything else in <body> is
+ * visibility:hidden (inert: no Tab/AT reach) but laid out, so the logo can be
+ * measured. During "land" the page is visible underneath and the real logo
+ * waits for the crane. Reduced motion, an abort and the hard cap only fade, and
+ * do not wait for the light.
  */
-export const SPLASH_TIMELINE_SCRIPT = `(function(){var d=document.documentElement,n=document.getElementById("wst-splash");if(!n||d.getAttribute("data-wst-splash")!=="on")return;var r=matchMedia("(prefers-reduced-motion: reduce)").matches,f=r?${SPLASH_FADE_REDUCED_MS}:${SPLASH_FADE_MS},b=n.querySelector("[data-bar]"),w=d.getAttribute("data-wst-splash-wait")==="data",p=0,x=0,A=!w,Y=0,ann=-1,last=-1,cap=${SPLASH_CREEP_CAP};n.setAttribute("aria-busy","true");function s(v){if(!(v>p))return;p=v>100?100:v;b.style.width=p+"%";var a=Math.round(p);if(a===100||a>=ann+10){ann=a;n.setAttribute("aria-valuenow",String(a))}}function S(){s(35)}function D(){A=1;if(Y)c();else s(80)}function R(){Y=1;c()}function un(){removeEventListener("wst:shell",S);removeEventListener("wst:data",D);removeEventListener("wst:ready",R);removeEventListener("wst:splash-abort",end)}function fade(){d.setAttribute("data-wst-splash","fade");n.setAttribute("aria-busy","false");n.style.pointerEvents="none";n.style.transition="opacity "+f+"ms cubic-bezier(.22,1,.36,1)";n.style.opacity="0";setTimeout(function(){d.setAttribute("data-wst-splash","done");dispatchEvent(new Event("wst:splash-done"))},f)}function end(){if(x)return;x=1;un();fade()}function c(){if(!(A&&Y)||x)return;x=1;un();if(!r){b.style.transition="width ${SPLASH_BAR_MS}ms cubic-bezier(.22,1,.36,1)";void b.offsetWidth}s(100);if(r)fade();else setTimeout(fade,${SPLASH_BAR_MS + SPLASH_HOLD_MS})}function tick(now){if(x)return;var t=typeof now==="number"?now:Date.now();if(last<0)last=t;var dt=t-last;if(dt>80)dt=80;if(dt<0)dt=0;last=t;if(p<cap){var next=p+(cap-p)*(1-Math.exp(-dt/${SPLASH_CREEP_TAU_MS}));if(next>cap-0.4)next=cap-0.4;if(next>p)s(next)}requestAnimationFrame(tick)}requestAnimationFrame(function(){s(15)});if(!r)requestAnimationFrame(tick);document.fonts&&document.fonts.ready.then(function(){s(55)});addEventListener("wst:shell",S);addEventListener("wst:data",D);addEventListener("wst:ready",R);addEventListener("wst:splash-abort",end);if(window.__wstS)S();if(window.__wstD)D();setTimeout(end,${SPLASH_CAP_MS - 50}-f)})();`;
+export const SPLASH_TIMELINE_SCRIPT = `(function(){var d=document.documentElement,n=document.getElementById("wst-splash");if(!n||d.getAttribute("data-wst-splash")!=="on")return;var r=matchMedia("(prefers-reduced-motion: reduce)").matches,F=!r&&d.getAttribute("data-wst-splash-first")==="1",A=d.getAttribute("data-wst-splash-wait")!=="data",Y=0,x=0,t0=Date.now(),raf=typeof requestAnimationFrame==="function"?requestAnimationFrame:function(fn){fn()};n.setAttribute("aria-busy","true");function D(){A=1;c()}function R(){Y=1;c()}function un(){removeEventListener("wst:data",D);removeEventListener("wst:ready",R);removeEventListener("wst:splash-abort",end)}function leave(v,ms){d.setAttribute("data-wst-splash",v);n.setAttribute("aria-busy","false");n.style.pointerEvents="none";setTimeout(function(){d.setAttribute("data-wst-splash","done");dispatchEvent(new Event("wst:splash-done"))},ms)}function fade(){var f=r?${SPLASH_FADE_REDUCED_MS}:${SPLASH_FADE_MS};n.style.transition="opacity "+f+"ms cubic-bezier(.22,1,.36,1)";n.style.opacity="0";leave("fade",f)}function end(){if(x===2)return;x=2;un();fade()}function logo(){var l=document.querySelectorAll("[data-wst-logo] img"),i=0,q;for(;i<l.length;i++){q=l[i].getBoundingClientRect();if(q.width>0&&q.top>=0&&q.bottom<=innerHeight)return q}}function land(){if(x===2)return;var q=!r&&logo();if(!q){end();return}x=2;un();var w=n.querySelector("#w-fly"),m=n.querySelector("#w-cam"),b=w.getBoundingClientRect(),T=F?${SPLASH_FIRST_LAND_MS}:${SPLASH_LAND_MS},e=" "+T+"ms cubic-bezier(.32,.72,0,1)",k=q.width*${SPLASH_LOGO_SHARE}/(b.width*${SPLASH_MARK_SHARE}),dx=q.left+q.width/2-b.left-b.width/2,dy=q.top+q.height/2-b.top-b.height/2;if(F){m.style.transform=getComputedStyle(m).transform;m.style.animation="none";void m.offsetWidth}raf(function(){if(F){m.style.transition="transform"+e;m.style.transform="none"}w.style.transition="transform"+e;w.style.transform="translate("+dx+"px,"+dy+"px) scale("+k+")";leave("land",T)})}function c(){if(!(A&&Y)||x)return;x=1;var g=Date.now()-t0,left=r?0:(F?${SPLASH_FIRST_MIN_MS}:${SPLASH_BEAT_MS})-g;if(left>0)setTimeout(function(){raf(land)},left);else raf(land)}addEventListener("wst:data",D);addEventListener("wst:ready",R);addEventListener("wst:splash-abort",end);if(window.__wstD)D();setTimeout(end,${SPLASH_CAP_MS - 50 - SPLASH_FADE_MS})})();`;
 
-/** Inline milestone scripts (run as their HTML streams in, no hydration needed). */
-export const SPLASH_SHELL_MILESTONE_SCRIPT = `window.__wstS=1;dispatchEvent(new Event("wst:shell"))`;
+/** Inline milestone script (runs as its HTML streams in, no hydration needed). */
 export const SPLASH_DATA_MILESTONE_SCRIPT = `window.__wstD=1;dispatchEvent(new Event("wst:data"))`;
 
-const SPLASH_DARK_BG = WESTARA_BRAND.plateDark.toLowerCase();
-const SPLASH_DARK_TRACK = `${WESTARA_BRAND.onPlateDark.toLowerCase()}1f`;
+/** The five flat pieces of the crane, measured on the splash picture. */
+const FOLDS: readonly { points: string; turn: number; delay: number }[] = [
+  {
+    points:
+      "28.56% 32.68%,23.78% 36.29%,10.45% 40.45%,10.52% 38.99%,22.88% 28.50%,29.55% 31.84%",
+    turn: 24,
+    delay: 0,
+  },
+  {
+    points:
+      "25.47% 41.57%,28.56% 32.68%,29.55% 31.84%,39.55% 48.54%,33.67% 64.14%,34.64% 67.83%,34.95% 68.20%,34.15% 71.75%,33.75% 71.75%",
+    turn: -12,
+    delay: 0.13,
+  },
+  {
+    points:
+      "33.75% 71.84%,34.64% 67.83%,47.04% 35.30%,51.65% 35.30%,55.06% 44.23%,48.54% 47.90%,42.13% 53.56%,41.54% 54.68%,49.21% 58.33%,42.66% 71.91%",
+    turn: 16,
+    delay: 0.26,
+  },
+  {
+    points:
+      "49.85% 58.24%,61.89% 60.49%,64.27% 67.83%,65.73% 61.57%,67.13% 61.57%,64.94% 71.82%,56.22% 71.91%",
+    turn: -26,
+    delay: 0.38,
+  },
+  {
+    points: "89.10% 28.13%,69.57% 59.55%,41.54% 54.68%,42.13% 53.56%",
+    turn: 38,
+    delay: 0.48,
+  },
+];
 
-export const SPLASH_CSS = `#wst-splash{display:none}html[data-wst-splash=on] #wst-splash,html[data-wst-splash=fade] #wst-splash{display:flex}html[data-wst-splash=on] body>:not(#wst-splash):not(style):not(script){visibility:hidden}#wst-splash{--g:var(--captain-gold,#a9862d);--splash-mark:178px;--splash-mark:min(220px,52vw,34svh);position:fixed;inset:0;z-index:2147483000;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6svh,22px);padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:radial-gradient(60% 60% at 50% 30%,color-mix(in srgb,var(--background,#fdfaf4) 60%,#fff),var(--background,#f5f1e9) 70%) var(--background,#fdfaf4);overflow:hidden;contain:strict}@media (min-width:1100px) and (min-height:700px){#wst-splash{--splash-mark:min(260px,24vw,30svh)}}html.dark #wst-splash{--g:var(--captain-gold,#d4af37);background:var(--background,${SPLASH_DARK_BG})}html.dark #wst-splash>b{display:none}#wst-splash>b{position:absolute;left:50%;top:50%;width:70vmax;height:70vmax;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) 14%,transparent),transparent 70%);pointer-events:none}#w-mark{position:relative;display:block;width:var(--splash-mark);max-width:100%;height:auto;aspect-ratio:1;object-fit:contain;flex-shrink:0;transform-origin:50% 50%;animation:wst-fold 1.3s cubic-bezier(.22,1,.36,1) .2s both}#wst-splash>span{position:relative;max-width:100%;font:420 clamp(20px,calc(var(--splash-mark)*.2),36px)/1 var(--font-inter),ui-sans-serif,system-ui,sans-serif;letter-spacing:-.018em;color:var(--g);text-align:center;animation:wst-in .5s cubic-bezier(.22,1,.36,1) .9s both}#wst-splash>s{position:relative;width:min(100%,var(--splash-mark));height:2px;border-radius:2px;background:#20191014;overflow:hidden;text-decoration:none;flex-shrink:0}html.dark #wst-splash>s{background:${SPLASH_DARK_TRACK}}#wst-splash [data-bar]{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,var(--g),var(--g) calc(100% - 12px),color-mix(in srgb,var(--g) 12%,transparent));transition:none}@keyframes wst-fold{from{transform:perspective(700px) rotate3d(.16,1,0,-150deg);opacity:0;filter:brightness(.6)}to{transform:none;opacity:1;filter:none}}@keyframes wst-in{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){#w-mark,#wst-splash>span{animation:none}#wst-splash [data-bar]{transition:none}}`;
+const FOLD_CSS = FOLDS.map(
+  ({ points, turn, delay }, index) =>
+    `#w-cam>u:nth-of-type(${index + 1}){clip-path:polygon(${points});--r:${turn}deg;--d:${delay}s}`,
+).join("");
+
+const SPLASH_DARK_BG = WESTARA_BRAND.plateDark.toLowerCase();
+
+const SHIMMER = `${SPLASH_SHIMMER_MS / 1000}s`;
+
+const LIVE = ["on", "fade", "land"]
+  .map((state) => `html[data-wst-splash=${state}] #wst-splash`)
+  .join(",");
+const FIRST_ATTR = "[data-wst-splash-first]";
+const FIRST = `html${FIRST_ATTR}`;
+const LAND = "html[data-wst-splash=land]";
+
+/** Same gold as the picture, for the close-up, where a picture would blur. */
+const GOLD =
+  "linear-gradient(90deg,#8e6a33 10.3%,#b58f4c 26%,#e4bf6f 56%,#c29b51 72%,#8f6a30 89%)";
+/** Liquid champagne-gold sheen: soft warm core without harsh metallic dark strobe bands. */
+const GLINT =
+  "linear-gradient(90deg,transparent 0%,#ffd98200 18%,#f4cf7a38 36%,#fff3d48c 50%,#fffaf0b8 53%,#f4cf7a38 66%,#ffd98200 84%,transparent 100%)";
 
 /**
- * Transparent Kranich. Cream (light) or dark cacao (html.dark) shows through the mark.
- * An opaque dark plate is the dark-mode image, so it must not be the light splash.
+ * On phones the crane has the size and place it has in the start picture iOS
+ * shows first (`pwa-splash-*.png`), so nothing jumps between the two.
+ * The mark is on screen in the very first frame: a dark page with nothing on it
+ * reads as broken.
  */
-export const SPLASH_MARK_SRC = westaraPwaIconSrc(
-  "/brand/westara-mark-splash.webp",
-);
+export const SPLASH_CSS = `#wst-splash{display:none}${LIVE}{display:flex}html[data-wst-splash=on] body>:not(#wst-splash):not(style):not(script){visibility:hidden}#wst-splash{--m:min(220px,48.03vw,34svh);position:fixed;inset:0;z-index:2147483000;align-items:center;justify-content:center;overflow:hidden;contain:strict}@media (min-width:1100px) and (min-height:700px){#wst-splash{--m:min(260px,24vw,30svh)}}#wst-splash>b{position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 48%,color-mix(in srgb,var(--background,#fdfaf4) 55%,#fff),transparent) var(--background,#fdfaf4)}html.dark #wst-splash>b{background:radial-gradient(60% 50% at 50% 48%,color-mix(in srgb,var(--background,${SPLASH_DARK_BG}) 93%,var(--captain-gold,#d4af37)),transparent) var(--background,${SPLASH_DARK_BG})}#w-fly{position:relative;flex-shrink:0;width:var(--m);aspect-ratio:1;backface-visibility:hidden}html[data-wst-splash=on] #w-fly,${LAND} #w-fly{will-change:transform}html[data-wst-splash=on] #wst-splash>b,${LAND} #wst-splash>b{will-change:opacity}html[data-wst-splash=on] #w-cam>u>i{will-change:transform}#w-cam,#w-cam>*{position:absolute;inset:0}#w-mark{width:100%;height:100%;object-fit:contain;background:url(${SPLASH_MARK_DATA}) center/contain no-repeat}#w-cam>u::before,#w-cam>u::after{content:"";position:absolute;inset:0;opacity:0;animation:w-dim ${SHIMMER} ease-in-out calc(var(--d) - var(--e,.12s)) infinite}#w-cam>u::before{background:#3b2108}#w-cam>u::after{background:#ffe6a8;animation-name:w-glow}#w-cam>u>i{position:absolute;top:-40%;left:-64%;width:64%;height:180%;background:${GLINT};animation:w-glint ${SHIMMER} cubic-bezier(.37,0,.63,1) calc(var(--d) - var(--e,.12s)) infinite both}${FOLD_CSS}@keyframes w-glint{0%{transform:rotate(var(--r))}72%,100%{transform:translateX(265%) rotate(var(--r))}}@keyframes w-dim{0%,72%,100%{opacity:0}26%{opacity:.14}}@keyframes w-glow{0%,14%,72%,100%{opacity:0}42%{opacity:.22}}${FIRST} #wst-splash{--m:min(170vw,1100px)}${FIRST} #w-mark{opacity:0}${FIRST} #w-cam>u{background:${GOLD};--e:.3s}${FIRST} #w-cam{transform-origin:41.6% 54.5%;animation:w-cam 8s cubic-bezier(.2,.3,.3,1) both}@keyframes w-cam{from{transform:translate(4%,-3%) rotate(-15deg) scale(1.75)}to{transform:rotate(-9deg) scale(1.45)}}${LAND} #wst-splash>b{opacity:0;transition:opacity .56s cubic-bezier(.22,1,.36,1) .06s}${LAND} #w-cam>u{opacity:0;transition:opacity .34s ease-out}${LAND}${FIRST_ATTR} #w-mark{opacity:1;transition:opacity .24s ease-out}${LAND}${FIRST_ATTR} #w-cam>u{transition-delay:.18s}${LAND} [data-wst-logo] img{opacity:0}@media (prefers-reduced-motion:reduce){#w-cam,#w-cam>u>i,#w-cam>u::before,#w-cam>u::after{animation:none!important}#w-cam>u>i{visibility:hidden}}`;
 
-/** Static markup (official Kranich mark, wordmark, bar). Brand only, no translatable text. */
-export const SPLASH_MARKUP = `<b></b><img id="w-mark" src="${SPLASH_MARK_SRC}" width="178" height="178" alt="" decoding="async" fetchpriority="high"><span>Westara</span><s><i data-bar></i></s>`;
+/** Static markup: background, crane, and one glint per fold. */
+export const SPLASH_MARKUP = `<b></b><div id="w-fly"><div id="w-cam"><img id="w-mark" src="${SPLASH_MARK_SRC}" width="220" height="220" alt="" decoding="async" fetchpriority="high">${"<u><i></i></u>".repeat(FOLDS.length)}</div></div>`;

@@ -54,6 +54,8 @@ function baseReport(
       googleSecretsPresent: false,
       appleSecretsPresent: false,
       vercelPreview: false,
+      passkeysEnabled: true,
+      calmOnboardingEnabled: false,
       status: "ok",
       detail: "Turnstile on · registration closed (invite-only) · social off",
     },
@@ -630,6 +632,8 @@ describe("jobsAreQuiet + sortStackTilesForDisplay", () => {
         appleSecrets: false,
         preview: false,
       },
+      passkeys: { enabled: true },
+      calmOnboarding: { enabled: false },
     });
     expect(tiles.find((t) => t.id === "banking")?.href).toBe("/ops/connect");
     expect(tiles.find((t) => t.id === "prices")?.href).toBe("/ops/market-data");

@@ -24,11 +24,12 @@ export const UMAMI_FUNNEL_EVENT_NAMES = [
   "budget-created",
 ] as const;
 
-/** Columns "Sign-up clicks" sums these names. */
-export const UMAMI_SIGNUP_CLICK_EVENTS = [
-  "signup_click",
-  "marketing_cta_click",
-] as const;
+/**
+ * Column "Sign-up clicks" counts `signup_click` only.
+ * The tracker fires `marketing_cta_click` beside `signup_click` for CTA
+ * placement reporting, so summing both would count every click twice.
+ */
+export const UMAMI_SIGNUP_CLICK_EVENTS = ["signup_click"] as const;
 
 export const UMAMI_API_TOKEN_ENV = "UMAMI_API_TOKEN";
 export const UMAMI_API_KEY_ENV = "UMAMI_API_KEY";

@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function McpConnectedAppsPage() {
   // The connector ships dark. With the flag off there is no surface.
-  if (!isMcpConnectorEnabled()) {
+  if (!(await isMcpConnectorEnabled())) {
     notFound();
   }
 

@@ -31,10 +31,7 @@ import "server-only";
 import { and, eq, inArray, like, or } from "drizzle-orm";
 
 import { DomainError } from "@/lib/api/domain-error-shared";
-import {
-  illiquidIncludeInTotalDefault,
-  isIlliquidAccountType,
-} from "@/lib/captain/accounts/illiquid-shared";
+import { isIlliquidAccountType } from "@/lib/captain/accounts/illiquid-shared";
 import { opsQaSeedHouseholdAllowlist } from "@/lib/captain/budget/portemonnaie-enabled-shared";
 import { getIlliquidEnabled } from "@/lib/captain/profile/user-settings";
 import { withUserDb } from "@/lib/db";
@@ -398,7 +395,7 @@ export async function seedMarketplaceQa(input: {
             isActive: true,
             isPortemonnaie: false,
             statementBook: false,
-            includeInTotal: illiquidIncludeInTotalDefault(spec.accountType),
+            includeInTotal: spec.includeInTotal,
             yourValue: spec.yourValue,
             valueAsOf: spec.yourValue ? "2026-10-01" : null,
           })),

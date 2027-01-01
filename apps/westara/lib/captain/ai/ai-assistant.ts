@@ -780,6 +780,7 @@ export async function resolveXaiModelId(userId: string): Promise<string> {
 }
 
 function deploymentXaiApiKey(): string | null {
+  if (isSovereign()) return null;
   const key = process.env.XAI_API_KEY?.trim();
   return key || null;
 }
@@ -794,9 +795,8 @@ export function isXaiConfigured(): boolean {
 }
 
 async function canUsePlatformGrokKey(userId: string): Promise<boolean> {
+  if (isSovereign()) return false;
   if (!deploymentXaiApiKey()) return false;
-
-  if (isSovereign()) return true;
 
   return withPlatformPolicy(async () => {
     if (!policyPlatformGrokEnabled()) return false;
@@ -816,6 +816,7 @@ async function canUsePlatformGrokKey(userId: string): Promise<boolean> {
 export async function resolveXaiKeySource(
   userId: string,
 ): Promise<"user" | "env" | "none"> {
+  if (isSovereign()) return "none";
   const { apiKey } = await getXaiIntegrationSettings(userId);
   if (apiKey) return "user";
   if (await canUsePlatformGrokKey(userId)) return "env";
@@ -832,6 +833,9 @@ export async function isXaiConfiguredForUser(userId: string): Promise<boolean> {
  * include other household members' data use requireXaiApiKeyForScope.
  */
 export async function requireXaiApiKey(userId: string): Promise<string> {
+  if (isSovereign()) {
+    throw new Error(noXaiKeyMessage());
+  }
   const { apiKey } = await getXaiIntegrationSettings(userId);
   if (apiKey) return apiKey;
 
@@ -850,9 +854,17 @@ export async function requireXaiApiKey(userId: string): Promise<string> {
     );
   }
 
-  throw new Error(
-    "No xAI API key configured. Upgrade to Pro for included Grok, or check status under Integrations → AI.",
-  );
+  throw new Error(noXaiKeyMessage());
+}
+
+/**
+ * No-key message. Self-hosted has no Cloud plan, so it never mentions Pro.
+ * Keeps "No xAI API key configured" so classifyXaiErrorMessage yields no_key.
+ */
+export function noXaiKeyMessage(): string {
+  return isSovereign()
+    ? "No xAI API key configured. Built-in AI is turned off on self-hosted installs – connect your own AI client via MCP instead."
+    : "No xAI API key configured. Upgrade to Pro for included Grok, or check status under Integrations → AI.";
 }
 
 /**
@@ -864,6 +876,7 @@ export async function resolveXaiKeyForScope(
   userId: string,
   options: { includesOtherMembers: boolean },
 ): Promise<XaiKeyChoice> {
+  if (isSovereign()) return { kind: "none", reason: "no_key" };
   const { apiKey } = await getXaiIntegrationSettings(userId);
   const ownScopeWithByok = Boolean(apiKey) && !options.includesOtherMembers;
   const platformAllowed = ownScopeWithByok
@@ -899,9 +912,7 @@ export async function requireXaiApiKeyForScope(
   // No usable key: reuse the plan-aware no-key errors (never returns BYOK here,
   // because the BYOK case was handled above).
   await requireXaiApiKey(userId);
-  throw new Error(
-    "No xAI API key configured. Upgrade to Pro for included Grok, or check status under Integrations → AI.",
-  );
+  throw new Error(noXaiKeyMessage());
 }
 
 /**

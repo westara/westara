@@ -46,12 +46,11 @@ describe("/bridge opens a dashboard", () => {
 });
 
 describe("both dashboards carry Übersicht's setup, in its order", () => {
-  it("notices, splash, first net worth, checklist, signals, live moment", () => {
+  it("first net worth, checklist, signals, live moment", () => {
     expectInOrder(sections, [
-      "<BridgeNoticeSlot",
-      "<SplashDataMilestone",
       "<FirstNetWorthProgressCard",
-      "<BridgeHomeSetup m={m} />",
+      "<BridgeHomeSetup",
+      "previewRows={wealthPreviewRows({",
       "<FamilyWealthLiveMoment",
       "<BridgeActivationChromeGate",
       "<FamilyWealthHouseholdOverview",
@@ -59,9 +58,11 @@ describe("both dashboards carry Übersicht's setup, in its order", () => {
     ]);
   });
 
-  it("Einrichten and its signals are one block, wherever a page puts it", () => {
+  it("Einrichten, the cards to come and the signals are one block", () => {
     expectInOrder(sections, [
-      "export function BridgeHomeSetup",
+      "export async function BridgeHomeSetup",
+      "previewRows.length > 0 ? (",
+      "<BridgePreviewCards",
       "<BridgeActivationChecklistGate",
       "<BridgeSignalsPanel",
       "export function BridgeHomeOnboarding",
@@ -71,7 +72,7 @@ describe("both dashboards carry Übersicht's setup, in its order", () => {
   it("keeps the empty-chrome gate and the investment empty state rule", () => {
     expect(sections).toContain("hideEmptyChrome={m.hideEmptyChromeCandidate}");
     expect(sections).toMatch(
-      /investmentSteps &&\s*\(\(m\.showInvestmentChrome && !m\.data\.hasFleetData\) \|\| !m\.showWealthChapter\)/,
+      /investmentSteps &&\s*m\.showWealthChapter &&\s*m\.showInvestmentChrome &&\s*!m\.data\.hasFleetData/,
     );
   });
 
@@ -97,7 +98,7 @@ describe("both dashboards carry Übersicht's setup, in its order", () => {
       [
         "<BridgeHomeOnboarding",
         "<BridgeHomeFirstSteps m={m} investmentSteps={false} />",
-        "<BridgeContractsFoundCard",
+        "<BridgeContractsFoundNotice",
         "<BridgeHomeSetup",
         "<BridgeCashflowOverview",
       ],
@@ -105,7 +106,7 @@ describe("both dashboards carry Übersicht's setup, in its order", () => {
   ] as const) {
     it(`${name}: first steps, then the dashboard, then the AI footer`, () => {
       expectInOrder(src, [
-        "<BridgeHomeNotices m={m} />",
+        "<SplashDataMilestone />",
         "<BridgeMorningStoryProvider",
         "<BridgeDashboardSwitch",
         ...steps,
@@ -121,10 +122,32 @@ describe("both dashboards carry Übersicht's setup, in its order", () => {
     });
   }
 
-  it("Haushalt's empty state waits while setup owns the page", () => {
-    expect(household).toMatch(
-      /<BridgeActivationChromeGate\s+hideEmptyChrome=\{m\.hideEmptyChromeCandidate\}\s*>\s*<BridgeHouseholdDashboardEmpty person=\{person \?\? null\} \/>/,
+  it("an empty dashboard previews its cards and drops the pillar count (2026-12-25)", () => {
+    expect(household).toContain("previewRows={householdPreviewRows({");
+    // Each dashboard opens the step that fills it.
+    expect(household).toContain('leadStep="fetch-activity"');
+    expect(sections).toContain('leadStep="setup-accounts"');
+    expect(sections).toContain("emptyDashboard={previewRows.length > 0}");
+    const signals = readApp(
+      "components/captain/bridge/bridge-signals-panel.tsx",
     );
+    expect(signals).toMatch(
+      /if \(emptyDashboard\) return null;[\s\S]*<BridgeSetupEmptyNudge[\s\S]*<BridgeTrackingCompleteness/,
+    );
+  });
+
+  it("the first total is marked in the wealth card; the notes ask comes last", () => {
+    expectInOrder(wealth, [
+      "<BridgeHeroLiveGold",
+      "<FirstNetWorthMoment",
+      "<BridgeNotesSlot />",
+      "</CaptainMotionStagger>",
+    ]);
+    expectInOrder(household, [
+      "bridge-household-bottom",
+      "<BridgeNotesSlot />",
+      "</CaptainMotionStagger>",
+    ]);
   });
 
   it("every hint has a dashboard: allocation on Vermögen, the rest on Haushalt", () => {
@@ -159,14 +182,14 @@ describe("the dashboards carry every module the page stacked", () => {
     }
   });
 
-  it("Haushalt: cashflow with bookings and fact lines, goals, wallet, empty state", () => {
+  it("Haushalt: cashflow with bookings and fact lines, goals, wallet, preview", () => {
     for (const marker of [
       "<BridgeCashflowOverview",
       "anchors={insightLineAnchors}",
       'variant="bookings"',
       "<BridgeStreamGoals",
       "<BridgeCashCard",
-      "<BridgeHouseholdDashboardEmpty",
+      "householdPreviewRows(",
     ]) {
       expect(household, marker).toContain(marker);
     }
@@ -182,16 +205,15 @@ describe("the dashboards carry every module the page stacked", () => {
     expect(overview).toContain("gauge={planGauge}");
     // ② Kategorien, each row opening its bookings; ③ the month's facts.
     expect(overview).toContain("<BridgeCategoryPlanCard");
-    expect(overview).toContain(
-      'rowHref={(category) => actualsDetailHref("expense", category)}',
-    );
+    expect(overview).toContain("rowHref={categoryHref}");
     expect(overview).toContain("data-bridge-month-glance");
     for (const key of ["savings", "runway", "contracts", "next"]) {
       expect(overview).toContain(`key: "${key}"`);
     }
     expect(overview).toContain("charts.monthGlanceNextDebit");
     // ④ Sparziele as ring rows beside the chart; ⑤ cash beside bookings.
-    expect(household).toContain("sideSlot={goals}");
+    expect(household).toContain("sideSlot={besideChart}");
+    expect(household).toContain("const besideChart = bookings ?? goals;");
     expect(household).toContain('variant="card"');
   });
 
@@ -251,8 +273,18 @@ describe("the dashboards stay quiet at the top", () => {
   });
 
   it("the phone switch only where both dashboards exist", () => {
-    expect(wealth).toMatch(
-      /\{showHouseholdChrome \? \(\s*<BridgeDashboardSwitch/,
+    for (const src of [wealth, household]) {
+      expect(src).toContain("showSwitch = hasBothBridgeDashboards(focus)");
+      expect(src).toMatch(/\{showSwitch \? \(\s*<BridgeDashboardSwitch/);
+    }
+  });
+
+  it("Vermögen sends household focus to Haushalt before it loads", () => {
+    const leaves = wealth.indexOf('redirect(bridgeHomeHref("household"');
+    expect(leaves).toBeGreaterThan(-1);
+    expect(leaves).toBeLessThan(wealth.indexOf("await loadBridgePageModel("));
+    expect(household).toMatch(
+      /wealthHref=\{\s*showSwitch \? bridgeHomeHref\("wealth", personQuery\) : null/,
     );
   });
 });

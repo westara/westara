@@ -1,5 +1,6 @@
 /**
- * Security-only mail for a new device/country and for the step-up link.
+ * Security-only mail for a new device/country, and the frame for the other
+ * security notices (`passkey-email-shared.ts`, `email-change-email-shared.ts`).
  * No marketing footer, no upgrade line. German uses "du".
  */
 
@@ -207,7 +208,7 @@ export function formatSessionEmailTime(
   return zoneName ? `${clock} ${zoneName}` : clock;
 }
 
-function signInFactRowsHtml(
+export function securityMailFactRowsHtml(
   rows: readonly { label: string; value: string }[],
 ): string {
   const rendered = rows
@@ -226,8 +227,62 @@ function signInFactRowsHtml(
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:4px 0 12px 0;">${rendered}</table>`;
 }
 
-function signInActionLinkHtml(href: string, label: string): string {
+export function securityMailLinkHtml(href: string, label: string): string {
   return `<a href="${escapeSessionEmailHtml(href)}" target="_blank" style="color:${WESTARA_EMAIL_LAYOUT.link};font-weight:600;text-decoration:underline;">${escapeSessionEmailHtml(label)}</a>`;
+}
+
+type SecurityNoticeCopy = {
+  subject: string;
+  headline: string;
+  intro: string;
+  calm: string;
+  warningBefore: string;
+  actionLabel: string;
+  warningAfter: string;
+};
+
+/** What changed, when, and what to do if it was somebody else. */
+export function buildSecurityNoticeEmail(input: {
+  locale: AppRequestLocale;
+  copy: SecurityNoticeCopy;
+  facts: readonly { label: string; value: string }[];
+  actionUrl: string;
+  assetOrigin: string;
+  greetingName?: string | null;
+}): { subject: string; html: string; text: string } {
+  const { copy, facts } = input;
+  const greeting = input.greetingName
+    ? authEmailGreeting(input.locale, input.greetingName)
+    : "";
+  const paragraph = (text: string) =>
+    buildWestaraEmailParagraphHtml(escapeSessionEmailHtml(text), "body");
+  const warningHtml = `${escapeSessionEmailHtml(copy.warningBefore)}${securityMailLinkHtml(input.actionUrl, copy.actionLabel)}${escapeSessionEmailHtml(copy.warningAfter)}`;
+  return {
+    subject: copy.subject,
+    html: buildWestaraEmailDocumentHtml({
+      assetOrigin: input.assetOrigin,
+      align: "left",
+      preheader: copy.intro,
+      bodyHtml: [
+        buildWestaraEmailHeadlineHtml(copy.headline),
+        greeting ? paragraph(greeting) : "",
+        paragraph(copy.intro),
+        securityMailFactRowsHtml(facts),
+        paragraph(copy.calm),
+        buildWestaraEmailParagraphHtml(warningHtml, "body"),
+      ].join(""),
+    }),
+    text: [
+      ...(greeting ? [greeting, ""] : []),
+      copy.intro,
+      "",
+      ...facts.map((row) => `${row.label}: ${row.value}`),
+      "",
+      copy.calm,
+      `${copy.warningBefore}${copy.actionLabel}${copy.warningAfter}`,
+      input.actionUrl,
+    ].join("\n"),
+  };
 }
 
 export function buildNewSignInEmail(input: {
@@ -256,7 +311,7 @@ export function buildNewSignInEmail(input: {
     { label: copy.timeLabel, value: input.timeLabel },
   ];
   const warningText = `${copy.warningBefore}${copy.actionLabel}${copy.warningAfter}`;
-  const warningHtml = `${escapeSessionEmailHtml(copy.warningBefore)}${signInActionLinkHtml(input.sessionsUrl, copy.actionLabel)}${escapeSessionEmailHtml(copy.warningAfter)}`;
+  const warningHtml = `${escapeSessionEmailHtml(copy.warningBefore)}${securityMailLinkHtml(input.sessionsUrl, copy.actionLabel)}${escapeSessionEmailHtml(copy.warningAfter)}`;
   const greetingHtml = greeting
     ? buildWestaraEmailParagraphHtml(escapeSessionEmailHtml(greeting), "body")
     : "";
@@ -275,7 +330,7 @@ export function buildNewSignInEmail(input: {
       assetOrigin: input.assetOrigin,
       align: "left",
       preheader: copy.calm,
-      bodyHtml: `${buildWestaraEmailHeadlineHtml(copy.headline)}${greetingHtml}${buildWestaraEmailParagraphHtml(escapeSessionEmailHtml(copy.calm), "body")}${signInFactRowsHtml(facts)}${buildWestaraEmailParagraphHtml(warningHtml, "body")}`,
+      bodyHtml: `${buildWestaraEmailHeadlineHtml(copy.headline)}${greetingHtml}${buildWestaraEmailParagraphHtml(escapeSessionEmailHtml(copy.calm), "body")}${securityMailFactRowsHtml(facts)}${buildWestaraEmailParagraphHtml(warningHtml, "body")}`,
     }),
     text: textLines.join("\n"),
   };

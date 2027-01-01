@@ -12,12 +12,19 @@ import {
 } from "@/lib/auth/auth-email-copy-shared";
 import { resolveAuthEmailLocale } from "@/lib/auth/auth-email-locale";
 import { lookupAuthEmailGreetingName } from "@/lib/auth/auth-email-recipient";
+import {
+  endUnprovenAccess,
+  removeUnprovenPassword,
+  unprovenWithPassword,
+} from "@/lib/auth/email-link-account";
 import { resolvePublicEmailAssetOrigin } from "@/lib/auth/email-provider-shared";
 import {
   buildEmailVerificationUrl,
   consumedEmailVerificationIdentifier,
   VERIFY_TOKEN_TTL_MS,
 } from "@/lib/auth/email-verification-shared";
+import { verifyPasswordSafe } from "@/lib/auth/password";
+import { invalidateUserTokenVersionCache } from "@/lib/auth/token-version";
 import { withServiceDb } from "@/lib/db";
 import { users, verificationTokens } from "@/lib/db/auth-schema";
 import { resolveEmailLegalFooter } from "@/lib/email/email-legal-footer";
@@ -145,10 +152,27 @@ export async function sendEmailVerification(
   }
 }
 
-type VerifyTokenOutcome = "confirmed" | "invalid";
+export type EmailConfirmationOutcome =
+  | "confirmed"
+  | "password_required"
+  | "wrong_password"
+  | "invalid";
+
+/** What the person who opened the link says about the account's password. */
+export type EmailConfirmationProof = {
+  password?: string;
+  /** "I don't know the password": confirm the address and remove it. */
+  withoutPassword?: boolean;
+};
 
 /**
  * Confirm a signup verification token.
+ *
+ * The link proves the mailbox, not who set the password: anyone can sign up
+ * with, or change to, somebody else's address. So the password only survives
+ * if the person at the link knows it. A missing or wrong one leaves the link
+ * unspent.
+ *
  * Consumed signup tokens are kept under a separate identifier so re-opening the
  * same link (or losing a concurrent claim race) still succeeds, while a wrong
  * token for an already-verified account stays indistinguishable from an unknown
@@ -156,25 +180,26 @@ type VerifyTokenOutcome = "confirmed" | "invalid";
  * Idempotent for the same link after the account is verified (double-click /
  * Strict Mode race after the first request deleted the token).
  *
- * Concurrent GETs (email scanners + RSC + client fallback) claim the token via
- * delete-returning inside a transaction so claim + `emailVerified` update +
- * consumed marker are atomic — a concurrent loser blocks on the row lock, then
- * finds the committed marker and returns success.
+ * Concurrent requests queue on the token row. The loser finds it gone, then
+ * the committed marker, and returns success.
  */
 export async function verifyEmailToken(
   email: string,
   token: string,
-): Promise<boolean> {
+  proof: EmailConfirmationProof = {},
+): Promise<EmailConfirmationOutcome> {
   const normalized = email.trim().toLowerCase();
   const hashed = hashToken(token);
   const now = new Date();
   const consumedIdentifier = consumedEmailVerificationIdentifier(normalized);
+  let passwordRemovedFrom: string | null = null;
 
   const outcome = await withServiceDb(async (db) => {
-    return db.transaction(async (tx): Promise<VerifyTokenOutcome> => {
-      // Claim first: only one concurrent consumer wins the row (row lock until commit).
-      const claimed = await tx
-        .delete(verificationTokens)
+    return db.transaction(async (tx): Promise<EmailConfirmationOutcome> => {
+      // Row lock until commit: only one concurrent request spends the token.
+      const [held] = await tx
+        .select({ identifier: verificationTokens.identifier })
+        .from(verificationTokens)
         .where(
           and(
             eq(verificationTokens.identifier, normalized),
@@ -182,16 +207,39 @@ export async function verifyEmailToken(
             gt(verificationTokens.expires, now),
           ),
         )
-        .returning({ identifier: verificationTokens.identifier });
+        .limit(1)
+        .for("update");
+      if (!held) return "invalid";
 
-      if (claimed.length === 0) return "invalid";
+      if (!proof.withoutPassword) {
+        const [unproven] = await tx
+          .select({ passwordHash: users.passwordHash })
+          .from(users)
+          .where(unprovenWithPassword(normalized))
+          .limit(1)
+          .for("update");
+        if (unproven && !proof.password) return "password_required";
+        if (
+          unproven &&
+          !(await verifyPasswordSafe(
+            proof.password ?? "",
+            unproven.passwordHash,
+          ))
+        ) {
+          return "wrong_password";
+        }
+      }
 
+      await endUnprovenAccess(tx, normalized);
+      if (proof.withoutPassword) {
+        passwordRemovedFrom = await removeUnprovenPassword(tx, normalized);
+      }
       await tx
         .update(users)
         .set({ emailVerified: now, emailVerifiedByLink: true })
         .where(eq(users.email, normalized));
 
-      // Drop any sibling tokens for this email (e.g. leftover magic-link rows).
+      // This token and any sibling for this email (e.g. magic-link rows).
       await tx
         .delete(verificationTokens)
         .where(eq(verificationTokens.identifier, normalized));
@@ -209,16 +257,23 @@ export async function verifyEmailToken(
     });
   });
 
+  if (passwordRemovedFrom) invalidateUserTokenVersionCache(passwordRemovedFrom);
+
   if (outcome === "confirmed") {
-    logger.info("auth.verify_email.confirmed", { email: normalized });
+    logger.info("auth.verify_email.confirmed", {
+      email: normalized,
+      passwordRemoved: passwordRemovedFrom !== null,
+    });
     const { recordAuthFunnelOutcomeFireAndForget } = await import(
       "@/lib/analytics/auth-funnel-outcomes"
     );
     recordAuthFunnelOutcomeFireAndForget("email_verified");
-    await confirmNotesAfterVerifyLink(normalized);
+    // Whoever set the password also ticked that box. Not this person's consent.
+    if (!proof.withoutPassword) await confirmNotesAfterVerifyLink(normalized);
     fireWelcomeE0AfterVerify(normalized);
-    return true;
+    return "confirmed";
   }
+  if (outcome !== "invalid") return outcome;
 
   const alreadyConsumed = await withServiceDb(async (db) => {
     const [row] = await db
@@ -238,11 +293,11 @@ export async function verifyEmailToken(
   if (alreadyConsumed) {
     logger.info("auth.verify_email.already_confirmed", { email: normalized });
     await markVerifiedByLink(normalized);
-    await confirmNotesAfterVerifyLink(normalized);
-    return true;
+    if (!proof.withoutPassword) await confirmNotesAfterVerifyLink(normalized);
+    return "confirmed";
   }
 
-  return false;
+  return "invalid";
 }
 
 /** Idempotent. A consumed verification link is proof of a real click. */

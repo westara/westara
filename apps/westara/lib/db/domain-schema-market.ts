@@ -51,6 +51,8 @@ export const priceCache = pgTable(
     changePct: numeric("change_pct", { precision: 8, scale: 4 }),
     volume: numeric("volume", { precision: 24, scale: 2 }),
     source: text("source").notNull(),
+    /** When the listing last traded, per the vendor. Null = not stated. */
+    marketTime: timestamp("market_time", { withTimezone: true }),
     fetchedAt: timestamp("fetched_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

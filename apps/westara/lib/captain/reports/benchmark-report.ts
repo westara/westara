@@ -130,14 +130,16 @@ export async function getBenchmarkReportData(
   if (profile.baseCurrency !== BENCHMARK_CURRENCY) {
     return { kind: "currency", baseCurrency: profile.baseCurrency };
   }
-  const timeZone = profile.timezone?.trim() || DEFAULT_CAPTAIN_TIMEZONE;
+  const today = calendarDayYmdInTimeZone(
+    profile.timezone?.trim() || DEFAULT_CAPTAIN_TIMEZONE,
+  );
 
   const [bars, wealth, logbook] = await Promise.all([
     loadBenchmarkBars(),
     loadBenchmarkWealth(userId, personFilter),
     loadBenchmarkLogbook(userId, personFilter),
   ]);
-  scheduleBenchmarkHistoryRefresh(bars, calendarDayYmdInTimeZone(timeZone));
+  scheduleBenchmarkHistoryRefresh(bars, today);
 
   // Only flows the window can reach travel to the client.
   const firstNight = wealth[0]?.date ?? "";
@@ -153,5 +155,6 @@ export async function getBenchmarkReportData(
         normalizeBenchmarkBars(bars[index.id]),
       ]),
     ) as Record<BenchmarkIndexId, BenchmarkBar[]>,
+    today,
   };
 }

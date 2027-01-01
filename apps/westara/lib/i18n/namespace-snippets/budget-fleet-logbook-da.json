@@ -125,7 +125,7 @@
   },
   "bridge": {
     "bar": {
-      "allocationLine": "{equities} Investeringer · {cash} {cashLabel} · {btc} Bitcoin BTC",
+      "allocationLine": "{equities} Investeringer · {cash} {cashLabel} · {btc} Bitcoin",
       "kpiToday": "I dag",
       "kpiAum": "AUM",
       "kpiAllocation": "Fordeling",
@@ -444,7 +444,7 @@
       "cashflowPaceClosedUnderPlan": "Under planen",
       "cashflowPaceClosedOnPlan": "På planen",
       "cashflowPaceClosedOverPlan": "Over planen",
-      "cashflowEmptyWithLast": "Intet denne måned — skift periode, eller se posteringer",
+      "cashflowEmptyWithLast": "Ingen posteringer endnu i denne måned",
       "cashflowEmptyLast": "Intet registreret sidste måned",
       "cashflowPlanUsed": "Af planen",
       "cashflowPlanHint": "Plan {amount}",
@@ -491,13 +491,35 @@
       "cashflowSpendMultiple": "Udgifter ≈ {multiple}× indtægter",
       "cashflowMtdAsOf": "til {date}",
       "cashflowPriorMtd": "{month} 1–{day}: {net}",
-      "cashflowSavingsOwn": "heraf {amount} på Deres egne opsparingskonti"
+      "cashflowSavingsOwn": "heraf {amount} på Deres egne opsparingskonti",
+      "change7dAria": "7-dages ændring {pct}",
+      "change90dAria": "90-dages ændring {pct}",
+      "change7dShort": "7 d",
+      "change90dShort": "90 d",
+      "changeWindowSwitchAria": "Periode {current}, klik for at skifte mellem 7, 30 og 90 dage",
+      "recentTradesFilterAria": "Filtrer seneste transaktioner: handler eller alle",
+      "recentTradesFilterTrades": "Handler"
     },
     "householdOverview": {
       "readyToAssign": "Klar til tildeling",
       "cashLinked": "{amount} likvider forbundet",
       "fromFleetCash": "Fra Positioner → Likvider",
       "connectCash": "Forbind likvider"
+    },
+    "preview": {
+      "heading": "Det kommer til at stå her",
+      "householdTitle": "Ingen posteringer endnu",
+      "householdText": "Importér et kontoudtog, eller registrér én udgift. Så ser du, hvad der kom ind, hvad der gik ud, og hvad der er tilbage.",
+      "month": "Hvad der er tilbage af din indkomst",
+      "accounts": "Hver konto med sin saldo",
+      "allocation": "Hvordan dine penge er fordelt",
+      "trades": "Køb, salg og udbytte",
+      "categories": "Hvad du bruger dem på",
+      "spending": "Hvad du bruger hver dag",
+      "monthEmpty": "Med den første postering ser du her, hvad der er tilbage",
+      "bookings": "Hvad der kom ind og gik ud, nyeste først",
+      "cash": "Sedler og mønter i lommen",
+      "example": "Eksempel"
     }
   },
   "fleet": {
@@ -979,8 +1001,8 @@
     "export": {
       "export": "Eksportér",
       "exportAria": "Eksportér positioner som CSV eller PDF-rapport",
-      "csv": "Tabel som CSV",
-      "pdfReport": "Positioner som PDF",
+      "csv": "Hent CSV",
+      "pdfReport": "Hent PDF-rapport",
       "pdfPreparing": "Forbereder PDF…"
     },
     "pdf": {
@@ -1189,6 +1211,8 @@
     "mapHolderJointHint": "Fælleskonto",
     "mapHolderCreateFor": "Ny lønkonto til {name}",
     "mapGrokHint": "Grok-forslag",
+    "mapTypedLinked": "Oprettet af dig. Saldoen kommer nu fra banken",
+    "mapTypedAsk": "Findes kontoen allerede i Westara? Vælg den, eller opret en ny",
     "lookbackImport": "Ældre måneder via filimport",
     "returnSyncTitle": "Synkronisér tilknyttede bankkonti",
     "returnSyncDepotTitle": "Hent depot",
@@ -1233,7 +1257,7 @@
     "refresh": "Opdater",
     "loading": "Henter bankkobling…",
     "notConfigured": "Live banksync er endnu ikke tilgængelig. Filimport er stadig tilgængelig",
-    "notEntitled": "Live banksync er med på Solo og Familie. Filimport bliver på Gratis-abonnementet",
+    "notEntitled": "Bankforbindelse (kun læseadgang) – begrænset tilgængelighed på Solo og Familie. Filimport bliver på Gratis-abonnementet",
     "country": "Land",
     "loadBanks": "Hent banker",
     "sandboxHint": "Sandbox-bank",
@@ -1492,7 +1516,7 @@
         "hintAria": "Om regelsanalyse",
         "hitRateLabel": "Træfferprocent",
         "hitRateHint": "{matched} af {total} auto-kategoriseret",
-        "hitRateEmpty": "Registrer eller importér forbrug",
+        "hitRateEmpty": "Registrer eller importér posteringer",
         "topPayees": "Top auto-sorterede modtagere",
         "noMatches": "Ingen træffere denne måned endnu",
         "encouragingStrongLead": "Regler kører —",
@@ -1502,7 +1526,7 @@
         "autoSortedLabel": "Auto-sorteret",
         "autoSortedHelp": "Andel af linjer med en matchende regel",
         "autoSortedHint": "af linjerne denne måned",
-        "autoSortedEmpty": "Registrer eller importér forbrug",
+        "autoSortedEmpty": "Registrer eller importér posteringer",
         "linesHandledLabel": "Håndteret",
         "linesHandledHelp": "Linjer regler har kategoriseret",
         "linesHandledHint": "af {total} denne måned",
@@ -1531,15 +1555,15 @@
         "windowEmptyHint": "Regler sorterer nye posteringer, så snart de kommer ind."
       },
       "form": {
-        "applyPastHint": "Slået fra som standard. Når det er slået til, opdateres matchende Forbrug",
+        "applyPastHint": "Slået fra som standard. Når det er slået til, opdateres matchende posteringer",
         "applyPastAtmHint": "Gælder fra i dag. Ældre hævninger bliver.",
         "atmTransferHint": "Nye hævninger med „{needle}“ går i pungen. Ældre posteringer bliver. Under Kontanter bogfører Automatisk bogføring dem som kontanter brugt.",
         "atmTransferNamedHint": "Nye hævninger med „{needle}“ går i pungen ({account}). Ældre posteringer bliver. Under Kontanter bogfører Automatisk bogføring dem som kontanter brugt.",
         "atmSpendingHint": "„{needle}“ er en automattekst. Som udgift tæller det her og lander ikke i pungen.",
         "displayPayeeLabel": "Omdøb posteringen",
         "displayPayeePlaceholder": "f.eks. Apple",
-        "displayPayeeHint": "Sådan hedder den i Forbrug. Reglen leder stadig efter teksten i bankposteringen.",
-        "displayPayeeHintPayee": "Sådan hedder den i Forbrug. Reglen leder stadig efter teksten „{payee}“ i bankposteringen.",
+        "displayPayeeHint": "Sådan hedder den i dine posteringer. Reglen leder stadig efter teksten i bankposteringen.",
+        "displayPayeeHintPayee": "Sådan hedder den i dine posteringer. Reglen leder stadig efter teksten „{payee}“ i bankposteringen.",
         "amountModeAnyHint": "Matcher denne modtager ved ethvert beløb",
         "sourceUser": "Oprettet af dig",
         "sourceStarter": "Oprettet automatisk",
@@ -1558,7 +1582,6 @@
         "amountRangeToggle": "Match kun et bestemt beløbsinterval (valgfrit)",
         "minAmount": "Min. beløb",
         "maxAmount": "Maks. beløb",
-        "anyPlaceholder": "0",
         "priorityHint": "Højere poster i listen vinder, når to matcher samme modtager. Træk i håndtaget for at omrokkere",
         "priorityHintAria": "Om regelprioritet",
         "saveCreate": "Opret regel",
@@ -1583,12 +1606,12 @@
         "moreOptions": "Flere muligheder"
       },
       "saveButton": {
-        "applyAlsoLegend": "Tilordne også matchende forbrug",
-        "applyExistingLegend": "Tilordne matchende forbrug",
-        "applyThisMonthAria": "Anvend på matchende forbrug denne måned",
-        "applyThisYearAria": "Anvend på matchende forbrug dette år",
-        "rememberApplyThisMonthAria": "Husk og anvend på matchende forbrug denne måned",
-        "rememberApplyThisYearAria": "Husk og anvend på matchende forbrug dette år",
+        "applyAlsoLegend": "Tilordne også matchende posteringer",
+        "applyExistingLegend": "Tilordne matchende posteringer",
+        "applyThisMonthAria": "Anvend på matchende posteringer denne måned",
+        "applyThisYearAria": "Anvend på matchende posteringer dette år",
+        "rememberApplyThisMonthAria": "Husk og anvend på matchende posteringer denne måned",
+        "rememberApplyThisYearAria": "Husk og anvend på matchende posteringer dette år",
         "label": "Husk",
         "aria": "Husk denne kategorisering til kommende importer",
         "viewAll": "Åbn Regler",
@@ -1610,7 +1633,7 @@
         "applyThisBookingAria": "Gem kun denne postering"
       },
       "suggest": {
-        "applyPastHint": "Opdaterer Forbrug, der matcher de nye regler",
+        "applyPastHint": "Opdaterer posteringer, der matcher de nye regler",
         "open": "Foreslå regler…",
         "openAria": "Foreslå regler ud fra dine posteringer",
         "postImportCta": "Gennemgå {count} foreslåede regler",
@@ -1898,7 +1921,7 @@
       "steadyPerMonth": "{amount} pr. måned",
       "nearTermPlan": "Nærplan · {period}",
       "yearForecast": "Årsprognose {year}",
-      "emptyBuildPlan": "{count, plural, one {# registreret måned} other {# registrerede måneder}} på Faktisk — lav en {year}-prognose",
+      "emptyBuildPlan": "Dine posteringer kan blive til en plan for {year}.",
       "emptyNoLines": "Ingen linjer for {year} — registrer forbrug, eller tilføj en linje",
       "buildYearPlan": "Byg årsplan",
       "category": "Kategori",
@@ -1926,13 +1949,17 @@
         "showFullYear": "Vis hele året",
         "showNext3Months": "Vis næste 3 måneder",
         "ariaFullYear": "Skift til årsprognose",
-        "ariaNext3Months": "Skift til næste 3 måneder"
+        "ariaNext3Months": "Skift til næste 3 måneder",
+        "focusOption": "3 måneder",
+        "yearOption": "Hele året",
+        "ariaGroup": "Vælg periode"
       },
       "subtotalsToggle": {
         "hideAria": "Skjul summer",
         "showAria": "Vis summer",
         "hideTitle": "Skjul summer",
-        "showTitle": "Vis summer"
+        "showTitle": "Vis summer",
+        "label": "Summer"
       },
       "now": "Nu",
       "monthlyPlanAria": "{category} månedsplan",
@@ -1978,7 +2005,13 @@
         "delta": "Δ"
       },
       "noEntries": "Ingen budgetposter for {month} {year}",
-      "categoriesAria": "Budgetkategorier"
+      "categoriesAria": "Budgetkategorier",
+      "fullscreen": {
+        "open": "Fuld skærm",
+        "close": "Luk",
+        "allMonths": "Alle 12"
+      },
+      "perMonthAvg": "Ø {amount}/md."
     },
     "categorySummary": {
       "unbookedShow": "· vis",
@@ -2101,8 +2134,8 @@
       "kpiPlanUsedLabel": "Af plan",
       "kpiPlannedHint": "Du planlagde {amount}",
       "kpiCategoryLinesHint": "{count} linjer denne måned",
-      "exportCsv": "Eksportér CSV",
-      "exportPdf": "PDF-rapport",
+      "exportCsv": "Hent CSV",
+      "exportPdf": "Hent PDF-rapport",
       "exportPdfAria": "Download Faktisk som PDF",
       "exportPdfPreparing": "Forbereder PDF…",
       "importBankCsv": "Importér kontoudtog",
@@ -2128,8 +2161,6 @@
       "transactionsAddFirst": "Tilføj første postering",
       "quickBarAdd": "Tilføj postering",
       "quickBarAddAria": "Tilføj postering",
-      "welcomeDismissAria": "Luk velkomsttip",
-      "welcomeAria": "Velkomsttip til Faktisk",
       "tableDate": "Dag",
       "tablePayee": "Modtager",
       "tablePayer": "Fra",
@@ -2224,7 +2255,7 @@
       "addLine": "Tilføj linje",
       "addLineShort": "+",
       "addLineAria": "Tilføj en ny planlinje for året",
-      "exportPdf": "PDF-rapport",
+      "exportPdf": "Hent PDF-rapport",
       "exportPdfAria": "Download {year}-budgetplan som PDF",
       "exportPdfPreparing": "Forbereder PDF…",
       "sharePdf": "Del PDF",
@@ -2236,16 +2267,17 @@
     "categories": {
       "other": "Ikke kategoriseret",
       "otherIncome": "Diverse",
-      "rent": "Husleje",
+      "rent": "Husleje & bolig",
       "groceries": "Dagligvarer",
       "utilities": "El og varme",
       "childcareSchool": "Pasning & skole",
       "transport": "Transport",
       "insurance": "Forsikring",
-      "healthMedical": "Helbred & læge",
+      "healthMedical": "Læge & apotek",
+      "personalCare": "Personlig pleje",
       "donations": "Donationer",
       "entertainment": "Fritid & sport",
-      "restaurants": "Restauranter",
+      "restaurants": "Restauranter & caféer",
       "subscriptions": "Abonnementer",
       "traveling": "Rejser",
       "clothing": "Tøj",
@@ -2276,7 +2308,8 @@
       "childcareSchool": "Vuggestue, børnehave, SFO eller skole — ofte en fast aftale",
       "transport": "Brændstof, parkering og kollektiv trafik — fleksibelt fra måned til måned",
       "insurance": "Bil, indbo eller ansvar — planlæg et fast månedligt beløb; vælg årligt, hvis du betaler én gang om året",
-      "healthMedical": "Læge, apotek og egenbetaling — fleksibelt fra måned til måned",
+      "healthMedical": "Læge, tandlæge, apotek, hjælpemidler og tillægsforsikring",
+      "personalCare": "Materialist, hudpleje, kosmetik, frisør og spa",
       "donations": "Gaver, du selv vælger hver måned — kirke, velgørenhed, sponsorat",
       "entertainment": "Biograf, sport, hobbyer — fleksibelt",
       "restaurants": "Spisning ude og caféer — adskilt fra dagligvarer",
@@ -2290,7 +2323,7 @@
       "projects": "Større engangsindsatser — renovering, udstyr, håndværker",
       "fees": "Bankgebyrer og kontoafgifter — ikke indfrielse af kortregninger",
       "accountTransfer": "Kreditkortafregning, interne flytninger og familie-SEPA — ikke rigtigt forbrug eller indtægt",
-      "miscellaneous": "Småting — frisør, porto og lignende",
+      "miscellaneous": "Småting: kæledyr, porto og andet småt",
       "salaryFullTime": "Netto fra hovedjobbet — som regel det samme hver måned",
       "salaryPartTime": "Netto fra job med nedsat tid",
       "dividendsInterest": "Udbetalinger fra opsparing eller investeringer — tidspunkt og beløb varierer",
@@ -2313,6 +2346,7 @@
       "deleteUndoHint": "Du kan fortryde fra bjælken nederst på skærmen",
       "deleteConfirm": "Slet",
       "editRowAria": "Rediger {name}",
+      "bankDetailsAria": "Bankoplysninger for {name}",
       "recategorizeHint": "Klik for at kategorisere igen",
       "deleteRowAria": "Slet {name}",
       "undoDeleteLabel": "Slet {name}",
@@ -2354,7 +2388,7 @@
       "amountAria": "Beløb i euro",
       "payeePlaceholder": "Netto, Netflix…",
       "bankMemoLabel": "Banktekst",
-      "originalPayeeLabel": "Bankmodtager",
+      "originalPayeeLabel": "Navn ifølge banken",
       "categoryLabel": "Kategori",
       "dateLabel": "Dato",
       "accountLabel": "Konto",
@@ -2367,7 +2401,7 @@
       "connectedAccountHint": "Tilknyttet konto",
       "save": "Gem",
       "update": "Gem ændringer",
-      "undoCreateLabel": "{flow} {name}",
+      "undoCreateLabel": "{flow} · {name}",
       "undoEditLabel": "Rediger {name}",
       "toastInvalidAmount": "Angiv et beløb større end nul",
       "toastQueued": "Postering i kø",
@@ -2625,13 +2659,13 @@
     "recentActivityEmpty": "Ingen planlinjer endnu",
     "draftFromActuals": {
       "title": "Plan for {year}",
-      "sheetDescription": "Kopiér registrerede måneder, og estimér resten af året",
-      "sheetDescriptionNextYear": "Overfør registrerede måneder i år til planen for næste år",
+      "sheetDescription": "Behold registrerede måneder, og estimér resten ud fra de seneste 12 måneder",
+      "sheetDescriptionNextYear": "Ud fra dine seneste 12 måneder",
       "yearLabel": "År",
       "yearAria": "Planår",
       "yearThisYear": "Dette år",
       "yearNextYear": "Næste år",
-      "nextYearScopeHint": "Næste år har endnu ingen registrerede måneder — hele året fra dette års Faktisk",
+      "nextYearScopeHint": "Hele året bygger på dine seneste 12 måneder.",
       "clearYear": "Tøm {year}-Plan…",
       "clearYearTitle": "Tøm {year}-Plan?",
       "clearYearDescription": "Sletter alle planlagte beløb for {year} (hver kategori, hver måned). Registrerede posteringer i Faktisk bliver. Dette kan ikke fortrydes.",
@@ -2696,7 +2730,6 @@
         "plannedIncome": "Planlagt indtægt",
         "plannedSpending": "Planlagt forbrug",
         "linesToWrite": "Linjer der skrives",
-        "sparseBasis": "De fleste kategorier bygger på kun én registreret måned — tjek fremskrivningerne, før du anvender",
         "coverage": "Dækning: {coverage}",
         "byCategory": "Efter kategori",
         "linesBadge": "{count} linjer",
@@ -2705,6 +2738,13 @@
         "yearSuffix": "år",
         "chipActual": "Fra registreret faktisk — {amount}",
         "chipEstimated": "Estimeret — {amount}"
+      },
+      "basis": {
+        "some": "Grundlag: {count} af 12 måneder",
+        "full": "Grundlag: et helt år",
+        "none": "Grundlag: kun denne måned",
+        "hint": "Årlige udgifter som forsikring eller ferie kan stadig mangle.",
+        "importOlder": "Importér ældre kontoudtog"
       }
     },
     "recentActivityHint": "Overblik over budgetlinjer (planlagt + faktisk). «Auto»-mærker betyder, at det faktiske beløb kommer fra posteringer i indbakken (auto-opdateret). Tryk på en række for at redigere.",
@@ -2871,7 +2911,7 @@
       "colFlow": "Strøm",
       "colPlanned": "Planlagt",
       "colActual": "Faktisk",
-      "colVariance": "Δ",
+      "colVariance": "Afvigelse",
       "colShare": "Andel",
       "flowIncome": "Indtægt",
       "flowExpense": "Udgift",
@@ -2903,12 +2943,6 @@
       "incomeHint": "Løn, ydelser",
       "expenseHint": "Husleje, mad, regninger"
     },
-    "offlineExplainer": {
-      "title": "Offline-tilstand er slået til (Sovereign)",
-      "body": "Budgetændringer gemmes først på denne enhed. Når du er online igen, synkroniseres de automatisk — intet ekstra at gøre. Tjek Hjælp når som helst for køstatus.",
-      "helpLink": "Sådan virker offline-tilstand",
-      "dismissAria": "Luk offline-forklaring"
-    },
     "deleteMonth": {
       "title": "Fjerne plan for {period}?",
       "description": "Rydder det planlagte beløb for {category} i {period}. Andre måneder forbliver uændrede.",
@@ -2916,8 +2950,8 @@
     },
     "bulkDelete": {
       "selectToggle": "Vælg",
-      "barRegionAria": "Markering til samlet sletning",
-      "nothingSelected": "Markér posteringer for at slette dem samlet.",
+      "barRegionAria": "Handlinger for de valgte posteringer",
+      "nothingSelected": "Markér posteringer for at angive kategori, skifte konto eller slette dem.",
       "selectedSummary": "{count, plural, one {# postering valgt} other {# posteringer valgt}} · {sum}",
       "clearSelection": "Ryd markering",
       "deleteSelected": "Slet valgte",
@@ -2978,9 +3012,52 @@
       "moveDefaultError": "Flytningen lykkedes ikke. Prøv igen.",
       "moveNoAccounts": "Ingen anden konto kan tage disse posteringer. Opret først en konto.",
       "moveBack": "Vælg en anden konto"
+    },
+    "review": {
+      "viewAria": "Kategorier eller posteringer",
+      "listAria": "Hvilke posteringer der vises",
+      "toReview": "Uden kategori",
+      "toReviewCount": "{count} uden kategori",
+      "all": "Alle",
+      "choose": "Vælg kategori",
+      "rowAria": "Kategori for {label}: {category}",
+      "doneTitle": "Alt er klaret",
+      "doneBody": "Hver postering her har en kategori.",
+      "showAll": "Vis alle posteringer",
+      "bulkSet": "Angiv kategori",
+      "bulkMixed": "Vælg kun indtægter eller kun udgifter for at angive én kategori.",
+      "bulkTooMany": "Vælg højst 500 posteringer for at angive deres kategori.",
+      "bulkSyncing": "Nogle af de valgte posteringer synkroniseres stadig. Prøv igen om et øjeblik.",
+      "bulkDone": "{count, plural, one {# postering} other {# posteringer}} · {category}",
+      "summary": "{count, plural, one {# postering mangler en kategori} other {# posteringer mangler en kategori}}",
+      "undo": "Fortryd",
+      "undoAria": "Fortryd kategori for {label}",
+      "always": "Altid",
+      "alwaysAria": "Bogfør altid {label} som {category}",
+      "alwaysOn": "Regel sat",
+      "alwaysLoading": "Et øjeblik …",
+      "alwaysFailed": "Reglen kunne ikke hentes. Prøv igen om lidt.",
+      "alwaysExists": "Der er allerede en regel for dette navn.",
+      "alwaysOther": "En regel bogfører dette navn som {current}. Skift til {category}?",
+      "alwaysOpen": "Åbn reglen",
+      "alwaysTitle": "Bogfør altid som {category} fra nu af?",
+      "alwaysName": "For hver ny postering med dette navn:",
+      "alwaysSave": "Gem regel",
+      "alwaysSaved": "Regel gemt",
+      "alwaysOlder": "{count, plural, one {Skal # ældre postering også ændres til {category}?} other {Skal # ældre posteringer også ændres til {category}?}}",
+      "alwaysKeep": "Lad dem være",
+      "alwaysChange": "Ændr"
     }
   },
   "accounts": {
+    "statementGap": {
+      "more": "Westara viser {delta} mere end din bank den {date}",
+      "less": "Westara viser {delta} mindre end din bank den {date}",
+      "file": "Kontoudtoget {period} stemmer ikke, {delta} mangler en forklaring",
+      "hint": "Sammenligner dit seneste kontoudtog med denne konto. Hvis saldoen afviger, så brug bankens saldo. Hvis selve kontoudtoget ikke stemmer, mangler der måske posteringer i filen: Eksportér hele perioden igen, og importér den.",
+      "useBank": "Brug bankens saldo",
+      "useBankFor": "Brug bankens saldo: {name}"
+    },
     "picker": {
       "label": "Konto"
     },
@@ -3333,8 +3410,6 @@
       "connectionDisconnectedAria": "Open Banking afbrudt",
       "statementClosing": "Slutsaldo {amount} · pr. {date}",
       "statementClosingAmount": "Slutsaldo {amount}",
-      "statementGapLine": "Kontoudtog {period}: afvigelse {delta} — åbning + transaktioner ≠ slutsaldo",
-      "statementGapHint": "Åbningssaldo plus importerede linjer matcher ikke kontoudtogets slutsaldo. Manglende linjer, et delvist udtræk eller forkert periode kan give det. Tjek bankfilen under Faktisk, hvis du skal importere igen",
       "connectionErrorBtc": "Tjek kædeforbindelse",
       "connectionConnectedAriaBtc": "Forbundet konto · watch-only",
       "connectionErrorAriaBtc": "Kædeforbindelse kræver opmærksomhed",
@@ -3504,8 +3579,8 @@
       "import": "Importér",
       "viewAria": "Kontovisning",
       "viewList": "Liste",
-      "viewByOwner": "Efter ejer",
-      "viewByBank": "Efter bank"
+      "viewByOwner": "Ejer",
+      "viewByBank": "Bank"
     },
     "empty": {
       "title": "Ingen konti endnu",
@@ -3521,8 +3596,8 @@
     "export": {
       "export": "Eksportér",
       "exportAria": "Eksportér konti som CSV eller PDF-rapport",
-      "csv": "CSV",
-      "pdfReport": "PDF-rapport",
+      "csv": "Hent CSV",
+      "pdfReport": "Hent PDF-rapport",
       "pdfPreparing": "Forbereder PDF…",
       "menuAria": "Konti-indstillinger",
       "actionsSection": "Tilføj",
@@ -3575,7 +3650,22 @@
       "wealthUnknownBody": "{count, plural, one {Én postering er på plads, saldoen mangler} other {# posteringer er på plads, saldoen mangler}}",
       "wealthWithout": "{count, plural, one {Uden {name}, saldoen mangler} other {Uden # konti, saldoen mangler}}",
       "rowMeta": "{count, plural, one {# postering, {date}} other {# posteringer til og med {date}}}",
-      "asOf": "{count, plural, one {# konto, pr. {date}} other {# konti, pr. {date}}}"
+      "asOf": "{count, plural, one {# konto, pr. {date}} other {# konti, pr. {date}}}",
+      "checkTitle": "{count, plural, one {Passer din saldo stadig?} other {Passer dine saldi stadig?}}",
+      "checkOne": "{name}: {amount}, pr. {date}",
+      "checkOneHidden": "{name}, pr. {date}",
+      "checkMany": "{count, plural, one {# konto, pr. {date}} other {# konti, den ældste pr. {date}}}",
+      "checkYes": "Passer stadig",
+      "checkChange": "Ret",
+      "checkReview": "{count, plural, one {Tjek saldo} other {Tjek saldi}}",
+      "checkLater": "Spring over",
+      "checkLaterHint": "Spørger igen om en måned",
+      "checkSame": "Bekræftet pr. i dag",
+      "checkDelta": "{delta} siden {date}",
+      "checkSheetTitle": "{count, plural, one {Hvad står der på kontoen i dag?} other {Hvad står der på dine konti i dag?}}",
+      "checkSheetHint": "Lad det stå, der stadig passer",
+      "checkRowAsOf": "Senest {date}",
+      "checkSave": "{count, plural, one {Gem saldo} other {Gem saldi}}"
     }
   },
   "bankCsv": {
@@ -3660,7 +3750,7 @@
     "reviewStepLabel": "Gennemgå",
     "saveStepLabel": "Gem",
     "emptyWaiting": "Slip din bankeksport her, eller vælg en fil",
-    "supportedFormatsLink": "Understøttede formater",
+    "supportedFormatsLink": "Hvilken fil skal jeg bruge?",
     "supportedFormatsAria": "Understøttede kontoudtogsformater",
     "uploadAria": "Upload kontoudtog",
     "dragDropHint": "Træk og slip en bankeksport her",
@@ -3907,7 +3997,6 @@
       "openingLabel": "Startsaldo",
       "closingLabel": "Slutsaldo",
       "manualBalancesHint": "Valgfrit — indtast begge for at køre samme udtogstjek, når saldi mangler i filen. Blokerer aldrig gem.",
-      "gapPlainLine": "Kontoudtog {period}: afvigelse {delta} — start + transaktioner ≠ slut",
       "printedLabel": "Saldo ifølge banken",
       "printedOn": "den {date}"
     },
@@ -4036,7 +4125,8 @@
       "recurringFound": "{count} fundet",
       "recurringNone": "Ingen endnu",
       "recurringNeeds": "Det kræver posteringer fra mindst 3 måneder"
-    }
+    },
+    "historyTip": "Tip: Hent 12 måneder fra din bank på én gang. Så passer budgetudkastet også."
   },
   "logbook": {
     "toolbar": {
@@ -4197,8 +4287,6 @@
         "btcAmount": "Bitcoin BTC-beløb",
         "xbtAmount": "Bitcoin XBT-beløb",
         "amountUnit": "Beløb ({unit})",
-        "totalPaidPlaceholder": "Samlet betalt, f.eks. 27.500,00",
-        "zeroPlaceholder": "0,00",
         "pricePerBtc": "Kurs pr. Bitcoin BTC ({code})",
         "totalPaid": "Samlet betalt ({code})",
         "pricePerXbt": "Kurs pr. Bitcoin XBT ({code})"
@@ -4214,9 +4302,7 @@
       },
       "split": {
         "intro": "Angiv antal aktier før og efter splittet. Positioner opdaterer din beholdning ud fra forholdet — ingen likvidændring",
-        "previewFooter": "Positioner genopbygger antal ud fra splitforholdet ved gem",
-        "placeholderBefore": "f.eks. 5",
-        "placeholderAfter": "f.eks. 125"
+        "previewFooter": "Positioner genopbygger antal ud fra splitforholdet ved gem"
       },
       "preview": {
         "summary": "Oversigt",

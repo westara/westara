@@ -1,9 +1,14 @@
 "use client";
 
 import { Loader2, MoreVertical, Share2 } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
-import { Button } from "@/components/ui/button";
+import { useCallback, useMemo, useState } from "react";
+
+import {
+  PdfMenuItem,
+  useRestoreFocusAfterBusy,
+} from "@/components/captain/reports/pdf-menu-item";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,10 +18,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useCanShareSnapshotPdf } from "@/hooks/use-can-share-snapshot-pdf";
 import { useFamilyWealthCopy } from "@/hooks/use-family-wealth-copy";
-import {
-  readBridgeSnapshotCardCompact,
-  writeBridgeSnapshotCardCompact,
-} from "@/lib/captain/bridge/bridge-snapshot-card-shared";
 import {
   exportHouseholdSnapshotPdf,
   type HouseholdSnapshotExportInput,
@@ -35,43 +36,16 @@ import {
 import { toast } from "@/lib/captain/toast/captain-toast";
 import { withBusy } from "@/lib/react/with-busy-shared";
 import { cn } from "@/lib/utils";
+import { useReportsAccess } from "@/providers/captain-reports-access";
 
 type BridgeHouseholdSnapshotExportButtonProps = {
   snapshot?: HouseholdSnapshotExportInput | null;
   className?: string;
-  /** card = bottom explainer; header = shell actions; subtle/button = legacy */
-  variant?: "button" | "subtle" | "card" | "header";
-  /** Depot file — logbook transactions. Header menu only. */
+  /** Depot file: logbook transactions. */
   showTransactionsImport?: boolean;
-  /** Bank statement — household bookings. Header menu only. */
+  /** Bank statement: household bookings. */
   showBookingsImport?: boolean;
 };
-
-function subscribeCompact(onStoreChange: () => void) {
-  if (typeof window === "undefined") return () => {};
-  const handler = () => onStoreChange();
-  window.addEventListener("storage", handler);
-  window.addEventListener("captain-bridge-snapshot-card", handler);
-  return () => {
-    window.removeEventListener("storage", handler);
-    window.removeEventListener("captain-bridge-snapshot-card", handler);
-  };
-}
-
-function useSnapshotCardCompact(): boolean {
-  return useSyncExternalStore(
-    subscribeCompact,
-    () => readBridgeSnapshotCardCompact(),
-    () => false,
-  );
-}
-
-function markCardCompact() {
-  writeBridgeSnapshotCardCompact(true);
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new Event("captain-bridge-snapshot-card"));
-  }
-}
 
 type HouseholdSnapshotMenuModel = {
   canExport: boolean;
@@ -79,6 +53,7 @@ type HouseholdSnapshotMenuModel = {
   exporting: boolean;
   sharing: boolean;
   shareAvailable: boolean;
+  reportsAllowed: boolean;
   transactionsLabel: string;
   bookingsLabel: string;
   downloadLabel: string;
@@ -109,7 +84,6 @@ function useHouseholdSnapshotMenu(
       try {
         const result = await exportHouseholdSnapshotPdf(snapshot, labels);
         if (result.ok) {
-          markCardCompact();
           toast.message(copy.householdSnapshotExportDone);
         } else {
           toast.error(copy.householdSnapshotExportError);
@@ -130,7 +104,6 @@ function useHouseholdSnapshotMenu(
         });
         if ("aborted" in result && result.aborted) return;
         if (result.ok && "delivery" in result && result.delivery === "shared") {
-          markCardCompact();
           toast.message(copy.householdSnapshotShareDone);
           return;
         }
@@ -141,6 +114,7 @@ function useHouseholdSnapshotMenu(
     });
   }, [copy, exporting, labels, shareAvailable, sharing, snapshot]);
 
+  const reportsAllowed = useReportsAccess();
   const canExport = snapshot != null && hasHouseholdSnapshotSignal(snapshot);
   const busy = exporting || sharing;
 
@@ -149,7 +123,8 @@ function useHouseholdSnapshotMenu(
     busy,
     exporting,
     sharing,
-    shareAvailable,
+    shareAvailable: canExport && shareAvailable && reportsAllowed,
+    reportsAllowed,
     transactionsLabel,
     bookingsLabel,
     downloadLabel: exporting
@@ -166,11 +141,13 @@ function useHouseholdSnapshotMenu(
 function HouseholdSnapshotMenuItems({
   showTransactionsImport,
   showBookingsImport,
-  canExport,
+  showDownload,
+  inlinePlanNote = false,
   busy,
   exporting,
   sharing,
   shareAvailable,
+  reportsAllowed,
   transactionsLabel,
   bookingsLabel,
   downloadLabel,
@@ -180,9 +157,13 @@ function HouseholdSnapshotMenuItems({
 }: HouseholdSnapshotMenuModel & {
   showTransactionsImport: boolean;
   showBookingsImport: boolean;
+  showDownload: boolean;
+  /** Header menu: Free sees the plan note inline. Phone links to Berichte. */
+  inlinePlanNote?: boolean;
 }) {
   const showImportMenu = showTransactionsImport || showBookingsImport;
-  if (!canExport && !showImportMenu) return null;
+  const showPdfRows = showDownload || shareAvailable;
+  if (!showPdfRows && !showImportMenu) return null;
 
   return (
     <>
@@ -212,12 +193,30 @@ function HouseholdSnapshotMenuItems({
           </span>
         </DropdownMenuItem>
       ) : null}
-      {canExport && showImportMenu ? <DropdownMenuSeparator /> : null}
-      {canExport ? (
+      {showPdfRows && showImportMenu ? <DropdownMenuSeparator /> : null}
+      {showDownload && inlinePlanNote ? (
+        <PdfMenuItem
+          onExport={onDownload}
+          busy={exporting}
+          disabled={busy}
+          label={downloadLabel}
+          testId="bridge-household-snapshot-export-row"
+          icon={
+            <CaptainExportIcon
+              className="mt-0.5 size-3.5 shrink-0"
+              aria-hidden
+            />
+          }
+          className="min-h-11 items-start py-2"
+        />
+      ) : showDownload ? (
         <DropdownMenuItem
           disabled={busy}
-          onClick={onDownload}
-          data-testid="bridge-household-snapshot-export"
+          // Without reports in the plan, Berichte explains it calmly.
+          {...(reportsAllowed
+            ? { onClick: onDownload }
+            : { render: <Link href="/reports" /> })}
+          data-testid="bridge-household-snapshot-export-row"
           className="min-h-11 items-start gap-2 py-2"
         >
           {exporting ? (
@@ -236,7 +235,7 @@ function HouseholdSnapshotMenuItems({
           </span>
         </DropdownMenuItem>
       ) : null}
-      {canExport && shareAvailable ? (
+      {shareAvailable ? (
         <DropdownMenuItem
           disabled={busy}
           onClick={onShare}
@@ -274,242 +273,64 @@ export function BridgePhoneOverflowBookRows({
   return (
     <HouseholdSnapshotMenuItems
       {...menu}
+      showDownload={menu.canExport}
       showTransactionsImport={showTransactionsImport}
       showBookingsImport={showBookingsImport}
     />
   );
 }
 
+/** Übersicht header: ⋯ with import, PDF and share. */
 export function BridgeHouseholdSnapshotExportButton({
   snapshot = null,
   className,
-  variant = "card",
   showTransactionsImport = false,
   showBookingsImport = false,
 }: BridgeHouseholdSnapshotExportButtonProps) {
-  const copy = useFamilyWealthCopy();
   const menu = useHouseholdSnapshotMenu(snapshot);
-  const cardCompact = useSnapshotCardCompact();
-  const showImportMenu =
-    variant === "header" && (showTransactionsImport || showBookingsImport);
-
-  if (!menu.canExport && !showImportMenu) return null;
-
-  const {
-    busy,
-    exporting,
-    sharing,
-    shareAvailable,
-    downloadLabel,
-    shareLabel,
-  } = menu;
-
-  /** Page shell — icon-only; labels in menu + aria. */
-  if (variant === "header") {
-    const menuAria = [
-      showTransactionsImport ? menu.transactionsLabel : null,
-      showBookingsImport ? menu.bookingsLabel : null,
-      menu.canExport ? copy.householdSnapshotHeaderAria : null,
-    ]
-      .filter((part): part is string => Boolean(part))
-      .join(". ");
-    return (
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          type="button"
-          disabled={busy}
-          data-testid="bridge-household-snapshot-header"
-          className={cn(
-            "inline-flex size-10 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-muted-foreground shadow-none transition-colors hover:bg-transparent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/40",
-            "captain-touch disabled:opacity-60",
-            className,
-          )}
-          aria-label={menuAria}
-          title={copy.householdSnapshotHeader}
-        >
-          {busy ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          ) : (
-            <MoreVertical className="size-4" aria-hidden />
-          )}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          // Wide enough for DE "Depotumsätze importieren" / "PDF wird vorbereitet…"
-          className="min-w-[15rem] max-w-[min(20rem,calc(100vw-1.5rem))]"
-        >
-          <HouseholdSnapshotMenuItems
-            {...menu}
-            showTransactionsImport={showTransactionsImport}
-            showBookingsImport={showBookingsImport}
-          />
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
-  }
-
-  if (!snapshot || !hasHouseholdSnapshotSignal(snapshot)) return null;
-
-  if (variant === "card") {
-    if (cardCompact) {
-      return (
-        <div
-          className={cn(
-            "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/50 bg-card/30 px-3 py-2",
-            className,
-          )}
-          data-testid="bridge-household-snapshot-export-card"
-        >
-          <p className="captain-type-meta min-w-0 flex-1 text-muted-foreground">
-            {copy.householdSnapshotCardTitle}
-          </p>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {shareAvailable ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="captain-touch h-11 min-h-11 gap-1.5 text-sm sm:h-10 sm:min-h-10 sm:text-xs"
-                disabled={busy}
-                onClick={menu.onShare}
-                data-testid="bridge-household-snapshot-share"
-              >
-                {sharing ? (
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                ) : (
-                  <Share2 className="size-3.5" aria-hidden />
-                )}
-                {shareLabel}
-              </Button>
-            ) : null}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="captain-touch h-11 min-h-11 gap-1.5 text-sm sm:h-10 sm:min-h-10 sm:text-xs"
-              disabled={busy}
-              onClick={menu.onDownload}
-              data-testid="bridge-household-snapshot-export"
-            >
-              {exporting ? (
-                <Loader2 className="size-3.5 animate-spin" aria-hidden />
-              ) : (
-                <CaptainExportIcon className="size-3.5" aria-hidden />
-              )}
-              {downloadLabel}
-            </Button>
-          </div>
-        </div>
-      );
-    }
-
-    return (
-      <section
-        className={cn(
-          "rounded-xl border border-border/60 bg-card/40 px-4 py-3.5 sm:px-5",
-          className,
-        )}
-        data-testid="bridge-household-snapshot-export-card"
-        aria-labelledby="bridge-household-snapshot-heading"
-      >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <div className="min-w-0 space-y-0.5">
-            <p
-              id="bridge-household-snapshot-heading"
-              className="text-sm font-medium tracking-tight text-foreground"
-            >
-              {copy.householdSnapshotCardTitle}
-            </p>
-            <p className="captain-type-meta leading-relaxed text-muted-foreground">
-              {copy.householdSnapshotCardLead}
-            </p>
-          </div>
-          {/* No Import FAB on Bridge — no FAB gutter needed */}
-          <div className="flex flex-wrap items-center gap-2 self-start sm:shrink-0 sm:self-auto">
-            {shareAvailable ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                data-testid="bridge-household-snapshot-share"
-                className="captain-touch h-11 min-h-11 gap-1.5 border-border/70 sm:h-10 sm:min-h-10"
-                disabled={busy}
-                onClick={menu.onShare}
-              >
-                {sharing ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                ) : (
-                  <Share2 className="size-4" aria-hidden />
-                )}
-                {shareLabel}
-              </Button>
-            ) : null}
-            <Button
-              variant="gold"
-              type="button"
-              size="sm"
-              data-testid="bridge-household-snapshot-export"
-              className={cn(
-                "captain-touch h-11 min-h-11 gap-1.5 sm:h-10 sm:min-h-10",
-                "captain-bg-gold captain-bg-gold-hover captain-text-on-gold border-0",
-              )}
-              disabled={busy}
-              onClick={menu.onDownload}
-            >
-              {exporting ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-              ) : (
-                <CaptainExportIcon className="size-4" aria-hidden />
-              )}
-              {downloadLabel}
-            </Button>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (variant === "subtle") {
-    return (
-      <button
-        type="button"
-        data-testid="bridge-household-snapshot-export"
-        className={cn("explain-number-link captain-touch", className)}
-        disabled={busy}
-        onClick={menu.onDownload}
-        aria-label={copy.householdSnapshotExport}
-      >
-        {exporting ? (
-          <Loader2 className="size-3 animate-spin" aria-hidden />
-        ) : (
-          <CaptainExportIcon className="size-3 opacity-65" aria-hidden />
-        )}
-        {exporting
-          ? copy.householdSnapshotExporting
-          : copy.householdSnapshotExportSubtle}
-      </button>
-    );
-  }
+  const pdfTriggerRef = useRestoreFocusAfterBusy<HTMLButtonElement>(menu.busy);
+  const menuAria = [
+    showTransactionsImport ? menu.transactionsLabel : null,
+    showBookingsImport ? menu.bookingsLabel : null,
+    menu.canExport ? menu.downloadLabel : null,
+    menu.shareAvailable ? menu.shareLabel : null,
+  ]
+    .filter((part): part is string => Boolean(part))
+    .join(". ");
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      data-testid="bridge-household-snapshot-export"
-      className={cn(
-        "captain-touch h-11 min-h-11 gap-1.5 border-border/70 text-muted-foreground",
-        className,
-      )}
-      disabled={busy}
-      onClick={menu.onDownload}
-    >
-      {exporting ? (
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-      ) : (
-        <CaptainExportIcon className="size-4" aria-hidden />
-      )}
-      {downloadLabel}
-    </Button>
+    <>
+      {menuAria ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            type="button"
+            ref={pdfTriggerRef}
+            disabled={menu.busy}
+            data-testid="bridge-household-snapshot-header"
+            className={cn(
+              "inline-flex size-10 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-muted-foreground shadow-none transition-colors hover:bg-transparent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/40",
+              "captain-touch disabled:opacity-60",
+              className,
+            )}
+            aria-label={menuAria}
+          >
+            <MoreVertical className="size-4" aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            // Wide enough for DE "Depotumsätze importieren" / "PDF wird vorbereitet…"
+            className="min-w-[15rem] max-w-[min(20rem,calc(100vw-1.5rem))]"
+          >
+            <HouseholdSnapshotMenuItems
+              {...menu}
+              showDownload={menu.canExport}
+              inlinePlanNote
+              showTransactionsImport={showTransactionsImport}
+              showBookingsImport={showBookingsImport}
+            />
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
+    </>
   );
 }

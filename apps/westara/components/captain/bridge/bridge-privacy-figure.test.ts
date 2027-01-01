@@ -19,11 +19,13 @@ describe("Übersicht eye", () => {
       "components/captain/bridge/bridge-net-worth-trend.tsx",
     );
     expect(trend).toContain("BridgePrivacyDots");
-    // Premium pass: the chip has no % (value map §3); scrub stays masked.
-    expect(trend).not.toContain("bridge-net-worth-trend__window-pct");
+    // The chip's % is not an amount and stays; the scrubbed amount is masked.
     expect(trend).toContain('<span className="bridge-wealth-hero__mask">');
 
-    const charts = source("components/captain/bridge/bridge-charts.tsx");
+    const charts = [
+      source("components/captain/bridge/bridge-charts.tsx"),
+      source("components/captain/bridge/bridge-allocation-donut.tsx"),
+    ].join("\n");
     expect(charts).toContain("maskProductAmounts");
     expect(charts).toContain("bridge-allocation-center__value");
     expect(charts).toContain("bridge-allocation-legend-pct");

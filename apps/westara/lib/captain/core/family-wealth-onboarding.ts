@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, gte, isNotNull, or, sql } from "drizzle-orm";
+import { and, eq, gte, or, type SQL, sql } from "drizzle-orm";
 
 import { getAccountsSettings } from "@/lib/captain/accounts";
 import { resolveBankAisSetupProgress } from "@/lib/captain/bank-ais/bank-ais-shared";
@@ -83,31 +83,44 @@ async function queryOnboardingAccountFlags(
 }
 
 /**
- * True when one budget booking came from a file import or a bank sync.
- * Same prefixes as {@link isRealImportedOrSyncedBudgetImportHash}. Limit 1.
+ * A booking of the captain's own: imported, synced, or entered by hand.
+ * Demo, starter, legacy and reconcile rows stay out, and so do split legs,
+ * since the booking they came from decides.
  */
-async function queryImportedOrSyncedBudgetBooking(
+export function realBudgetBookingClause(): SQL {
+  const hash = sql`lower(btrim(coalesce(${budgetTransactions.importHash}, '')))`;
+  return and(
+    sql`${budgetTransactions.splitRole} is distinct from 'leg'`,
+    ...NON_REAL_BUDGET_IMPORT_PREFIXES.map(
+      (prefix) => sql`${hash} not like ${`${prefix}%`}`,
+    ),
+  ) as SQL;
+}
+
+async function queryRealBudgetBooking(
   db: CaptainDb,
   userId: string,
 ): Promise<boolean> {
-  const excluded = NON_REAL_BUDGET_IMPORT_PREFIXES.map(
-    (prefix) =>
-      sql`lower(btrim(${budgetTransactions.importHash})) not like ${`${prefix}%`}`,
-  );
   const [row] = await db
     .select({ id: budgetTransactions.id })
     .from(budgetTransactions)
     .where(
-      and(
-        eq(budgetTransactions.userId, userId),
-        isNotNull(budgetTransactions.importHash),
-        sql`length(btrim(${budgetTransactions.importHash})) > 0`,
-        ...excluded,
-      ),
+      and(eq(budgetTransactions.userId, userId), realBudgetBookingClause()),
     )
     .limit(1);
 
   return row != null;
+}
+
+/**
+ * True once there is an account or a real booking. Empty starter accounts
+ * count too when Ops hands them out, which is off by default.
+ */
+export async function hasFirstRealTask(userId: string): Promise<boolean> {
+  return withUserDb(userId, async (db) => {
+    const flags = await queryOnboardingAccountFlags(db, userId);
+    return flags.length > 0 || (await queryRealBudgetBooking(db, userId));
+  });
 }
 
 async function queryAnyBudgetTransaction(
@@ -358,7 +371,7 @@ export async function getFamilyWealthOnboardingSnapshot(
       withUserDb(userId, async (db) => {
         const [
           hasTransactions,
-          hasImportedSpending,
+          hasRealBooking,
           hasRules,
           hasActuals,
           hasBudgetActivity,
@@ -369,7 +382,7 @@ export async function getFamilyWealthOnboardingSnapshot(
           setupCoreCompleted,
         ] = await Promise.all([
           queryAnyBudgetTransaction(db, userId),
-          queryImportedOrSyncedBudgetBooking(db, userId),
+          queryRealBudgetBooking(db, userId),
           queryBudgetRulesForUser(db, userId),
           queryRecentActualsForUser(db, userId, year, month),
           queryRecentBudgetActivityForUser(db, userId, sinceDate),
@@ -381,7 +394,7 @@ export async function getFamilyWealthOnboardingSnapshot(
         ]);
         return {
           hasTransactions,
-          hasImportedSpending,
+          hasRealBooking,
           hasRules,
           hasActuals,
           hasBudgetActivity,
@@ -398,7 +411,7 @@ export async function getFamilyWealthOnboardingSnapshot(
 
   const {
     hasTransactions,
-    hasImportedSpending,
+    hasRealBooking,
     hasRules,
     hasActuals,
     hasBudgetActivity,
@@ -414,7 +427,7 @@ export async function getFamilyWealthOnboardingSnapshot(
   return {
     hasPortfolio: fleetLive,
     hasHousehold: hasHouseholdActivity(rows, hasTransactions),
-    hasImportedSpending,
+    hasRealBooking,
     hasAnyAccount: resolveHasAnyAccount(accountFlags),
     hasPortfolioAccount: resolveHasPortfolioAccount(accountFlags),
     hasInvestmentAccount: resolveHasInvestmentAccount(accountFlags),
@@ -445,8 +458,8 @@ export async function getFamilyWealthOnboardingSnapshot(
 
 /**
  * Lightweight snapshot for header / sidebar Getting started chrome.
- * hasImportedSpending matches the full snapshot so the ring and Einrichten
- * agree on statement import. hasHousehold stays the broader activity flag.
+ * hasRealBooking matches the full snapshot so the ring and Einrichten
+ * agree on the first booking. hasHousehold stays the broader activity flag.
  */
 export async function getFamilyWealthSetupSnapshot(
   userId: string,
@@ -465,14 +478,14 @@ export async function getFamilyWealthSetupSnapshot(
     currentBudgetPeriodForUser(userId),
     hasFleetData(userId),
     withUserDb(userId, async (db) => {
-      const [hasTransactions, hasImportedSpending, hasBtcWatch, openBanking] =
+      const [hasTransactions, hasRealBooking, hasBtcWatch, openBanking] =
         await Promise.all([
           queryAnyBudgetTransaction(db, userId),
-          queryImportedOrSyncedBudgetBooking(db, userId),
+          queryRealBudgetBooking(db, userId),
           queryBtcWatchConnectedForUser(db, userId),
           queryOpenBankingSetupProgressForUser(db, userId),
         ]);
-      return { hasTransactions, hasImportedSpending, hasBtcWatch, openBanking };
+      return { hasTransactions, hasRealBooking, hasBtcWatch, openBanking };
     }),
     getAccountsSettings(userId),
     hasFamilyMemberForUser(householdOverview),
@@ -480,7 +493,7 @@ export async function getFamilyWealthSetupSnapshot(
     householdNameFieldsForUser(userId, householdOverview),
   ]);
 
-  const { hasTransactions, hasImportedSpending, hasBtcWatch, openBanking } =
+  const { hasTransactions, hasRealBooking, hasBtcWatch, openBanking } =
     tenantFlags;
 
   const cashOnHand = accounts.reduce(
@@ -491,7 +504,7 @@ export async function getFamilyWealthSetupSnapshot(
   return {
     hasPortfolio: fleetLive,
     hasHousehold: hasHouseholdActivity(budgetRows, hasTransactions),
-    hasImportedSpending,
+    hasRealBooking,
     hasAnyAccount: resolveHasAnyAccount(accounts),
     hasPortfolioAccount: resolveHasPortfolioAccount(accounts),
     // The captain's own accounts, as the page snapshot reads them: the two

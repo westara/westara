@@ -13,19 +13,25 @@ import {
 
 describe("forgot-password helpers", () => {
   it("puts the forgot-password flag on the callback and keeps it through 2FA", () => {
-    expect(withForgotPasswordCallback("/bridge")).toBe(
-      "/bridge?forgotPassword=1",
-    );
     expect(withForgotPasswordCallback("/ledger?tab=2")).toBe(
       "/ledger?tab=2&forgotPassword=1",
-    );
-    // Login is not a callback target. The flag still lands on the fallback.
-    expect(withForgotPasswordCallback("/login")).toBe(
-      "/bridge?forgotPassword=1",
     );
     const flagged = withForgotPasswordCallback("/settings/profile");
     expect(safeAuthCallbackPath(flagged)).toBe(
       "/settings/profile?forgotPassword=1",
+    );
+  });
+
+  it("opens the password sheet when no other page was asked for", () => {
+    const sheet = "/settings/security?password=1&forgotPassword=1";
+    // Login is not a callback target, so it counts as no page at all.
+    for (const path of ["/bridge", "/login", "", null, "//evil.example"]) {
+      expect(withForgotPasswordCallback(path)).toBe(sheet);
+    }
+    expect(safeAuthCallbackPath(sheet)).toBe(sheet);
+    expect(isSetPasswordCallback(sheet)).toBe(true);
+    expect(withForgotPasswordCallback("/join?token=abc")).toBe(
+      "/join?token=abc&forgotPassword=1",
     );
   });
 

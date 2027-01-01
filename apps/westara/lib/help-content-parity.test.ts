@@ -495,14 +495,14 @@ describe("help content FAQ SSOT parity", () => {
     const deOut = byId(de, "start-self-host-outbound").toLowerCase();
     const deBtc = byId(de, "bitcoin-sovereignty-start9").toLowerCase();
 
-    expect(enHost).toMatch(/in progress/);
-    // Honest availability: from-source today, ready-to-run Docker & Start9 still in progress.
+    expect(enHost).toMatch(/the ready-to-run docker image is available/);
+    // Honest availability: from-source technical setup, ready-to-run Docker image available.
     expect(enHost).toMatch(/self-host from source: technical setup today/);
     expect(enHost).not.toMatch(/bring your own keys for ai and live bank/);
     expect(enHost).not.toMatch(/docker from source/);
     expect(enHost).toMatch(/\*\*not\*\* air-gap/);
     expect(enHost).toMatch(/no license mail/);
-    expect(enHost).not.toMatch(/sideload/);
+    expect(enHost).not.toMatch(/sideload|start9/);
     expect(enOut).toMatch(/yahoo/);
     expect(enOut).toMatch(/bitcoin/);
     expect(enOut).not.toMatch(/coingecko/);
@@ -515,7 +515,7 @@ describe("help content FAQ SSOT parity", () => {
     expect(enBtc).toMatch(/\*\*not\*\* air-gap/);
     expect(enBtc).toMatch(/esplora/);
 
-    expect(deHost).toMatch(/in arbeit/);
+    expect(deHost).toMatch(/das einsatzbereite docker-image ist verfügbar/);
     expect(deHost).toMatch(
       /selbst hosten aus dem quellcode: heute eine technische einrichtung/,
     );

@@ -44,7 +44,13 @@ describe("Aufteilen uses the booking form controls", () => {
       join(__dirname, "cash-split-sheet.tsx"),
       "utf8",
     );
-    expect(source).toContain("BudgetMoneyAmountField");
+    expect(source).toContain("id={`cash-split-amount-${line.key}`}");
+    expect(source).toContain('inputMode="decimal"');
+    expect(source).toContain("value={line.raw}");
+    expect(source).toContain(
+      "updateLine(line.key, { raw: event.target.value })",
+    );
+    expect(source).toContain("parseBudgetMoneyInput(line.raw)");
     expect(source).toContain("BudgetWritableCategoryField");
     expect(source).toContain("equalBudgetSplitAmounts");
     expect(source).toContain('t("split.restStays")');
@@ -85,8 +91,16 @@ describe("Ausgabe note", () => {
     "%s shows a one-line note",
     (name) => {
       const source = readFileSync(join(__dirname, name), "utf8");
-      expect(source).toContain("budget-form-textarea--note");
-      expect(source).toContain("rows={1}");
+      if (name === "cash-spend-sheet.tsx") {
+        const note = source.match(
+          /<input\s+id=\{\x60\$\{uid\}-note\x60\}[\s\S]*?\/>/,
+        );
+        expect(note?.[0]).toContain('type="text"');
+        expect(note?.[0]).toContain("value={notes}");
+      } else {
+        expect(source).toContain("budget-form-textarea--note");
+        expect(source).toContain("rows={1}");
+      }
       expect(source).toContain("BUDGET_BOOKING_NOTE_MAX_LEN");
       expect(source).toContain('t("page.note")');
       expect(source).not.toMatch(
@@ -111,14 +125,27 @@ describe("Ausgabe uses the Aufteilen booking form", () => {
     "%s has the amount, category, remainder and gold Fertig",
     (name) => {
       const source = readFileSync(join(__dirname, name), "utf8");
-      expect(source).toContain("BudgetMoneyAmountField");
+      if (name === "cash-spend-sheet.tsx") {
+        expect(source).toContain("id={`${uid}-amount`}");
+        expect(source).toContain('inputMode="decimal"');
+        expect(source).toContain("value={raw}");
+        expect(source).toContain("parseBudgetMoneyInput(raw)");
+      } else {
+        expect(source).toContain("BudgetMoneyAmountField");
+      }
       expect(source).toContain("BudgetWritableCategoryField");
       expect(source).toContain('t("split.remaining"');
       expect(source).toContain('t("split.restStays")');
       expect(source).toContain('t("actions.done")');
       expect(source).toContain('variant="gold"');
       expect(source).toContain('t("sheet.fillAll")');
-      expect(source).toContain("onFill=");
+      if (name === "cash-spend-sheet.tsx") {
+        expect(source).toContain(
+          "onClick={() => setRaw(formatBudgetMoneyInput(stand))}",
+        );
+      } else {
+        expect(source).toContain("onFill=");
+      }
       expect(source).not.toContain("<select");
       expect(source).not.toContain("BUDGET_CASH_SPENT_CATEGORY");
     },

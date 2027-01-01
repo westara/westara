@@ -68,8 +68,8 @@ function dividendRow(
 }
 
 describe("reportPdfSafeText", () => {
-  it("strips NBSP and unicode minus", () => {
-    expect(reportPdfSafeText("€1\u00A0000\u221250")).toBe("€1 000-50");
+  it("keeps NBSP inside numbers and uses a plain minus", () => {
+    expect(reportPdfSafeText("€1\u00A0000\u221250")).toBe("€1\u00A0000-50");
   });
 
   it("drops word-joiners so signs stay glued to digits", () => {
@@ -82,7 +82,7 @@ describe("reportPdfFormat*", () => {
     expect(reportPdfFormatEur(1200, "en")).toMatch(/1/);
     expect(reportPdfFormatSignedEur(-50, "en")).toMatch(/-/);
     expect(reportPdfFormatPct(12.5, "en")).toMatch(/\+/);
-    expect(reportPdfFormatEur(null, "de")).toBe("—");
+    expect(reportPdfFormatEur(null, "de")).toBe("–");
   });
 });
 

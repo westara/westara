@@ -2,12 +2,12 @@
 
 /**
  * Host for report pages: CaptainPageShell with ⋯ options in header actions.
- * Child panels register CSV/PDF (and optional Add / Import) via
+ * Child panels register CSV (and optional Add / Import) via
  * {@link useRegisterReportsExport} so filtered "export what you see" stays
  * next to table state.
  *
  * Registration uses useLayoutEffect so exportEnabled is correct before paint.
- * Until a panel registers, CSV/PDF stay disabled (handlers also no-op).
+ * Until a panel registers, CSV stays disabled (handlers also no-op).
  */
 
 import {
@@ -34,14 +34,12 @@ export type ReportsExportRegistration = {
   testIdPrefix: string;
   /** Aria for the ⋯ menu trigger. */
   menuAria: string;
-  exportingPdf: boolean;
   /**
-   * When false (empty report / no exportable rows), CSV + PDF menu items are
+   * When false (empty report / no exportable rows), the CSV menu item is
    * disabled. Add / Import stay available when registered.
    */
   exportEnabled?: boolean;
   onExportCsv: () => void;
-  onExportPdf: () => void;
   /** Optional primary action (year-end “Add year”, etc.). */
   onAdd?: () => void;
   addLabel?: string;
@@ -94,7 +92,7 @@ export function ReportsExportHost({
     registration?.addLabel || registration?.importLabel,
   );
   // Until a panel registers, treat export as disabled so empty pages never
-  // flash CSV/PDF as enabled (registration uses useLayoutEffect before paint).
+  // flash CSV as enabled (registration uses useLayoutEffect before paint).
   const exportEnabled =
     registration != null && registration.exportEnabled !== false;
 
@@ -102,13 +100,9 @@ export function ReportsExportHost({
     () => (
       <ReportsExportMenu
         testIdPrefix={registration?.testIdPrefix ?? reportId}
-        exportingPdf={registration?.exportingPdf ?? false}
         exportEnabled={exportEnabled}
         onExportCsv={() => {
           registration?.onExportCsv();
-        }}
-        onExportPdf={() => {
-          void registration?.onExportPdf();
         }}
         onAdd={
           registration?.onAdd
@@ -129,8 +123,6 @@ export function ReportsExportHost({
           actionsSection: hasPrimaryActions ? copy.common.actions : undefined,
           exportSection: copy.common.export,
           csv: copy.common.csv,
-          pdfReport: copy.common.pdfReport,
-          pdfPreparing: copy.common.pdfPreparing,
           addLabel: registration?.addLabel,
           importLabel: registration?.importLabel,
         }}
@@ -181,7 +173,6 @@ export function useRegisterReportsExport(
 
   const testIdPrefix = registration.testIdPrefix;
   const menuAria = registration.menuAria;
-  const exportingPdf = registration.exportingPdf;
   const exportEnabled = registration.exportEnabled !== false;
   const addLabel = registration.addLabel;
   const importLabel = registration.importLabel;
@@ -194,12 +185,10 @@ export function useRegisterReportsExport(
     register({
       testIdPrefix,
       menuAria,
-      exportingPdf,
       exportEnabled,
       addLabel,
       importLabel,
       onExportCsv: () => regRef.current.onExportCsv(),
-      onExportPdf: () => regRef.current.onExportPdf(),
       onAdd: hasAdd
         ? () => {
             regRef.current.onAdd?.();
@@ -216,7 +205,6 @@ export function useRegisterReportsExport(
     register,
     testIdPrefix,
     menuAria,
-    exportingPdf,
     exportEnabled,
     addLabel,
     importLabel,

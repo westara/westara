@@ -26,6 +26,7 @@ import {
   OAUTH_LINK_INTENT_MAX_AGE_SEC,
   parseOauthLinkIntent,
 } from "./oauth-link-intent-shared";
+import { spendOauthLinkIntent } from "./oauth-link-once";
 import {
   shouldRegisterAppleProvider,
   shouldRegisterGoogleProvider,
@@ -94,11 +95,14 @@ export async function evaluateOauthSignIn(input: {
     .some((cookie) => cookie.name.startsWith(sessionCookiePrefix));
   const linkIntentValue = cookieStore.get(OAUTH_LINK_INTENT_COOKIE)?.value;
   const secret = authSecret();
-  const parsedLinkIntent = parseOauthLinkIntent({
+  const signedLinkIntent = parseOauthLinkIntent({
     value: linkIntentValue,
     secret,
     maxAgeSec: OAUTH_LINK_INTENT_MAX_AGE_SEC,
   });
+  // Started for Google, it does not connect Apple.
+  const parsedLinkIntent =
+    signedLinkIntent?.provider === input.provider ? signedLinkIntent : null;
 
   let signedInUserId: string | null = null;
   try {
@@ -165,7 +169,7 @@ export async function evaluateOauthSignIn(input: {
       : [];
     const [sessionRow] = sessionLookupId
       ? await db
-          .select({ email: users.email })
+          .select({ email: users.email, tokenVersion: users.tokenVersion })
           .from(users)
           .where(eq(users.id, sessionLookupId))
           .limit(1)
@@ -173,12 +177,17 @@ export async function evaluateOauthSignIn(input: {
     return [accountRow ?? null, emailRow ?? null, sessionRow ?? null] as const;
   });
 
+  // Signed before an email or password change: that link must not be finished.
+  if (signedInRow?.tokenVersion !== parsedLinkIntent?.tokenVersion) {
+    linkIntent = false;
+  }
+
   const emailVerified =
     input.provider === "google"
       ? googleEmailVerified(input.profile)
       : Boolean(input.email);
 
-  const decision = oauthSignInPolicy({
+  const policyInput = {
     deploymentMode: getDeploymentMode(),
     socialLoginEnabled:
       input.provider === "google"
@@ -205,7 +214,19 @@ export async function evaluateOauthSignIn(input: {
       callbackIsInvite:
         householdInviteTokenFromCallback(callbackPath).length > 0,
     },
-  });
+  };
+  let decision = oauthSignInPolicy(policyInput);
+  // Spent last, so that nothing else can use it up. Good for one account.
+  if (
+    decision.kind === "allow" &&
+    decision.reason === "explicit_link" &&
+    !(await spendOauthLinkIntent({
+      userId: parsedLinkIntent?.userId ?? "",
+      intent: linkIntentValue?.trim() ?? "",
+    }))
+  ) {
+    decision = oauthSignInPolicy({ ...policyInput, linkIntent: false });
+  }
   const skipCallbackHandler =
     hmacSessionStandIn &&
     decision.kind === "allow" &&

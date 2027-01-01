@@ -8,6 +8,7 @@ import {
   isLoanEligibleOther,
 } from "@/lib/captain/accounts/illiquid-shared";
 import {
+  hiddenIlliquidIdsForLoanAbsorption,
   illiquidIdsForLoanAbsorption,
   loanIdsInsideContributingIlliquid,
   standaloneLoanObligations,
@@ -327,6 +328,7 @@ export function accountsOverviewNetWorth(input: {
       baseCurrency: input.baseCurrency,
       statementClosingByAccountId: input.statementClosingByAccountId,
     }),
+    hiddenIlliquidIdsForLoanAbsorption(rows, input.moduleEnabled === true),
   );
   const obligationRows = rows.map((row) => ({
     id: row.id,

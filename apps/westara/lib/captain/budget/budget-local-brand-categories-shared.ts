@@ -57,9 +57,6 @@ const LOCAL_BRAND_NEEDLES: readonly LocalBrandNeedle[] = [
   needle("Groceries", "Lidl", shop("lidl")),
   needle("Groceries", "Kaufland", shop("kaufland")),
   needle("Groceries", "Grocery", shop("grocery")),
-  needle("Groceries", "Drogerie", shop("drogerie")),
-  needle("Groceries", "dm-drogerie", shop("dm[- ]?drogerie")),
-  needle("Groceries", "Rossmann", shop("rossmann")),
   needle("Groceries", "Bäcker", shop("bäcker|baecker")),
   needle("Groceries", "Brötchen", shop("brötchen|broetchen")),
   needle("Groceries", "Brot", shop("brot")),
@@ -120,6 +117,25 @@ const LOCAL_BRAND_NEEDLES: readonly LocalBrandNeedle[] = [
   needle("Health & Medical", "Medical", shop("medical")),
   needle("Health & Medical", "Doctor", shop("doctor")),
   needle("Health & Medical", "Arzt", shop("arzt")),
+  // After the pharmacy, so "Apotheke & Drogerie" stays medical.
+  needle(
+    "Personal Care",
+    "dm-drogerie",
+    shop("dm[- ]?drogerie(?:[- ]?markt)?"),
+  ),
+  needle("Personal Care", "Drogerie", shop("drogerie(?:markt)?")),
+  needle("Personal Care", "Rossmann", shop("rossmann")),
+  needle("Personal Care", "Parfümerie", shop("parfümerie|parfuemerie")),
+  // Douglas alone is also a name.
+  needle(
+    "Personal Care",
+    "Douglas",
+    shop("douglas(?:\\.de| (?:gmbh|cosmetics|filiale|\\d+))"),
+  ),
+  needle("Personal Care", "Sephora", shop("sephora")),
+  needle("Personal Care", "Rituals", shop("rituals")),
+  needle("Personal Care", "Friseur", shop("friseur(?:salon)?|frisör|frisoer")),
+  needle("Personal Care", "Barbershop", shop("barber ?shop")),
   needle("Rent", "Miete", shop("miete")),
   needle("Rent", "Landlord", shop("landlord")),
   needle("Rent", "Wohnung", shop("wohnung")),
@@ -171,6 +187,8 @@ const LOCAL_BRAND_NEEDLES: readonly LocalBrandNeedle[] = [
   needle("Entertainment & Sport", "Cineplex", "\\bcineplex\\b"),
   needle("Entertainment & Sport", "McFit", "\\bmc\\s*fit\\b"),
   needle("Entertainment & Sport", "FitX", "\\bfitx\\b"),
+  // Not "spa" alone: "Enel SpA" is a company form.
+  needle("Personal Care", "Day Spa", shop("day[- ]?spa")),
 ];
 
 /** ä/ö/ü/ß only. é and other accents stay, so Café does not match Cafe. */

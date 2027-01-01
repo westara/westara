@@ -2,6 +2,7 @@
 
 import type { LucideIcon } from "lucide-react";
 
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
 
 export type BridgeInstrumentModeOption<T extends string = string> = {
@@ -24,9 +25,9 @@ type BridgeInstrumentModeToggleProps<T extends string> = {
 };
 
 /**
- * Subtle 2-way mode control for Bridge instruments (allocation · cashflow).
- * Icon pair, or labeled text when no icon is passed.
- * Not a boolean switch — A | B view picker with soft active fill.
+ * Two-way view picker in a card header (allocation, cashflow, categories).
+ * The app's one switch, in its compact size: an icon pair, or words when no
+ * icon is passed.
  */
 export function BridgeInstrumentModeToggle<T extends string>({
   options,
@@ -37,50 +38,24 @@ export function BridgeInstrumentModeToggle<T extends string>({
 }: BridgeInstrumentModeToggleProps<T>) {
   const textMode = options.every((option) => option.icon == null);
   return (
-    <fieldset
+    <SegmentedControl
+      size="compact"
       className={cn(
         "bridge-mode-toggle",
         textMode && "bridge-mode-toggle--text",
         className,
       )}
-    >
-      <legend className="sr-only">{ariaLabel}</legend>
-      <div className="bridge-mode-toggle__track" role="presentation">
-        {options.map((option) => {
-          const active = value === option.id;
-          const Icon = option.icon;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              className={cn(
-                // Desktop face is 40px; phones add ::after 44px (≤639px).
-                // Avoid .captain-touch (forces min-height until 768px).
-                "bridge-mode-toggle__btn captain-focus-ring",
-                active && "bridge-mode-toggle__btn--active",
-              )}
-              aria-pressed={active}
-              aria-label={textMode ? undefined : option.label}
-              title={textMode ? undefined : option.label}
-              onClick={() => {
-                if (!active) onChange(option.id);
-              }}
-            >
-              {textMode || Icon == null ? (
-                <span className="bridge-mode-toggle__label">
-                  {option.label}
-                </span>
-              ) : (
-                <Icon
-                  className="bridge-mode-toggle__icon"
-                  aria-hidden
-                  strokeWidth={1.75}
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
-    </fieldset>
+      aria-label={ariaLabel}
+      value={value}
+      options={options.map((option) => ({
+        value: option.id,
+        label: option.label,
+        icon: option.icon,
+        iconOnly: option.icon != null,
+      }))}
+      onChange={(next) => {
+        if (next !== value) onChange(next);
+      }}
+    />
   );
 }

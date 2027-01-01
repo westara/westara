@@ -9,6 +9,7 @@ import {
 } from "@/lib/captain/contracts/contracts-bookings";
 import {
   bookingPayeeCoreKeys,
+  contractAmountsEqual,
   contractBookingAmountGroups,
   pickSplitAmountReplay,
 } from "@/lib/captain/contracts/contracts-evidence-shared";
@@ -20,6 +21,7 @@ import {
   contractNum,
   mapContractRows,
 } from "@/lib/captain/contracts/contracts-map";
+import { takeOverNewPrice } from "@/lib/captain/contracts/contracts-price-change";
 import {
   buildContractRejectKey,
   isUtilityContractCategory,
@@ -279,6 +281,13 @@ export async function patchHouseholdContract(
           : null;
     const kindChanging =
       input.category !== undefined || input.kind !== undefined;
+    if (
+      input.lastAmount != null &&
+      from === "active" &&
+      !contractAmountsEqual(input.lastAmount, contractNum(existing.lastAmount))
+    ) {
+      await takeOverNewPrice(db, writeUserId, contractId, input.lastAmount);
+    }
 
     const [updated] = await db
       .update(householdContracts)

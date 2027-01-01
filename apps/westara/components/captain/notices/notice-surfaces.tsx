@@ -8,7 +8,6 @@ import { runBankNoticeAction } from "@/components/captain/notices/notice-actions
 import {
   accountsSurfaceNoticeDrafts,
   billingNoticeDrafts,
-  bridgeNoticeDrafts,
   importNoticeDrafts,
   type NoticeAccountRef,
   type NoticeBankConnection,
@@ -37,13 +36,11 @@ export function BudgetCompanionNotices({
 export function AccountsPageNotices({
   rows,
   connections,
-  householdId,
   onOpenAccount,
   onSynced,
 }: {
   rows: readonly NoticeAccountRef[];
   connections: readonly NoticeBankConnection[];
-  householdId: string | null;
   onOpenAccount: (accountId: string) => void;
   onSynced: () => void | Promise<void>;
 }) {
@@ -53,9 +50,8 @@ export function AccountsPageNotices({
         connections,
         accounts: rows,
         now: new Date(),
-        householdId,
       }),
-    [connections, householdId, rows],
+    [connections, rows],
   );
 
   return (
@@ -72,20 +68,6 @@ export function AccountsPageNotices({
       }}
     />
   );
-}
-
-export function BridgeNoticeSlot({
-  hasWatchOnly,
-  householdId,
-}: {
-  hasWatchOnly: boolean;
-  householdId: string | null;
-}) {
-  const drafts = useMemo(
-    () => bridgeNoticeDrafts(hasWatchOnly, householdId),
-    [hasWatchOnly, householdId],
-  );
-  return <CaptainNotices surface="bridge" drafts={drafts} />;
 }
 
 export function BillingPageNotices({
@@ -141,10 +123,8 @@ export function BillingPageNotices({
 
 export function IntegrationsPageNotices({
   connections,
-  householdId,
 }: {
   connections: readonly NoticeBankConnection[];
-  householdId: string | null;
 }) {
   const router = useRouter();
   const drafts = useMemo(
@@ -153,9 +133,8 @@ export function IntegrationsPageNotices({
         connections,
         accounts: [],
         now: new Date(),
-        householdId,
       }),
-    [connections, householdId],
+    [connections],
   );
 
   return (

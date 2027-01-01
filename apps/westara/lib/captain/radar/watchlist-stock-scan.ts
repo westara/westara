@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 
 import type {
   CaptainVerdict,
@@ -151,4 +151,25 @@ export async function getWatchlistStockScansForSymbols(
   }
 
   return map;
+}
+
+/** Newest saved analyses first, for the stock report on Berichte. */
+export async function getRecentWatchlistStockScans(
+  userId: string,
+  limit = 5,
+): Promise<StockIntelligenceResult[]> {
+  const rows = await withUserDb(userId, async (db) =>
+    db
+      .select({
+        symbol: watchlistStockScans.symbol,
+        result: watchlistStockScans.result,
+      })
+      .from(watchlistStockScans)
+      .where(eq(watchlistStockScans.userId, userId))
+      .orderBy(desc(watchlistStockScans.scannedAt))
+      .limit(limit),
+  );
+  return rows.flatMap(
+    (row) => parseStoredStockIntelligenceResult(row.result, row.symbol) ?? [],
+  );
 }

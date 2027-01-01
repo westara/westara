@@ -912,3 +912,45 @@ describe("accountsWithoutBalance", () => {
     expect(answer([{ ...missing, isActive: false }])).toBeNull();
   });
 });
+
+describe("linked-loan absorption when Sachwerte are hidden on Free or self-host", () => {
+  it("does not double-count a linked loan on Free or self-host while keeping standalone loans", () => {
+    const rows = [
+      row("bank_cash", 50_000, { id: "cash" }),
+      row("home", 400_000, {
+        id: "home-1",
+        yourValue: 400_000,
+        yourValueBase: 400_000,
+        includeInTotal: true,
+        linkedLoanAccountId: "mortgage-1",
+      }),
+      row("loan", -200_000, {
+        id: "mortgage-1",
+        remainingPrincipal: 200_000,
+        remainingPrincipalBase: 200_000,
+        loanBalanceKnown: true,
+      }),
+      row("other", -10_000, {
+        id: "car-loan",
+        aisRemoteKind: "loan",
+        loanBalanceKnown: true,
+      }),
+    ];
+
+    const solo = accountsOverviewNetWorth({ rows, moduleEnabled: true });
+    expect(solo.includedNet).toBe(200_000);
+    expect(solo.loanObligation).toBe(-10_000);
+    expect(solo.total).toBe(240_000);
+    expect(solo.absorbedLoanIds.has("mortgage-1")).toBe(true);
+
+    // Downgrade to Free / self-host: home is hidden and excluded from totals,
+    // and its linked mortgage stays absorbed instead of turning into standalone debt.
+    const free = accountsOverviewNetWorth({ rows, moduleEnabled: false });
+    expect(free.includedNet).toBe(0);
+    expect(free.includedCount).toBe(0);
+    expect(free.loanObligation).toBe(-10_000);
+    expect(free.total).toBe(40_000);
+    expect(free.absorbedLoanIds.has("mortgage-1")).toBe(true);
+    expect(free.absorbedLoanIds.has("car-loan")).toBe(false);
+  });
+});

@@ -86,27 +86,33 @@ export function BudgetCategorySummaryMobileList({
         const bar = barFor?.(row) ?? null;
         return (
           <li key={row.key}>
-            <button
-              type="button"
+            <div
               className={cn(
                 BUDGET_CATEGORY_MOBILE_ROW_CLASS,
+                "relative",
                 selected && BUDGET_CATEGORY_FILTER_SELECTED_ROW_CLASS,
                 Boolean(selectedCategory) &&
                   !selected &&
                   BUDGET_CATEGORY_FILTER_MUTED_CLASS,
               )}
               data-selected={selected || undefined}
-              aria-pressed={selected}
-              aria-label={
-                selected
-                  ? clearCategoryAria(categoryName)
-                  : showCategoryAria(categoryName)
-              }
-              onClick={() => onActivate(row.category, row.flow)}
             >
-              <div className="flex min-w-0 items-start gap-3">
+              {/* Covers the row; the savings tip stays a button of its own. */}
+              <button
+                type="button"
+                className="captain-focus-ring absolute inset-0"
+                aria-pressed={selected}
+                aria-label={
+                  selected
+                    ? clearCategoryAria(categoryName)
+                    : showCategoryAria(categoryName)
+                }
+                onClick={() => onActivate(row.category, row.flow)}
+              />
+              <div className="pointer-events-none relative flex min-w-0 items-start gap-3">
                 <BudgetCategoryTile
                   category={row.category}
+                  flow={row.flow}
                   className="mt-0.5"
                 />
                 <div className="min-w-0 flex-1">
@@ -152,7 +158,7 @@ export function BudgetCategorySummaryMobileList({
                   </div>
                 </div>
               </div>
-            </button>
+            </div>
           </li>
         );
       })}

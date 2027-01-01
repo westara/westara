@@ -36,9 +36,6 @@ export class ContractWindowUnavailableError extends Error {
 export async function resolveContractWindowForUser(
   userId: string,
 ): Promise<ContractWindowSnapshot> {
-  // Resolve before any Stripe read. A miss throws — never assume live.
-  const mode = await resolveStripeAccountMode();
-
   const unknown: ContractWindowSnapshot = {
     hasPaidContract: false,
     status: "unknown",
@@ -63,7 +60,18 @@ export async function resolveContractWindowForUser(
     );
     if (!row || !isSaasPlanId(row.planId)) return unknown;
 
-    const subscriptionId = stripeIdForMode(row, mode, "subscription");
+    const hasAnyStripeSub = Boolean(
+      row.stripeSubscriptionId || row.stripeSubscriptionIdSandbox,
+    );
+    if (!hasAnyStripeSub && row.paymentMethod !== "btcpay") {
+      return unknown;
+    }
+
+    // Resolve Stripe mode only when a Stripe subscription actually exists.
+    // A miss throws — never assume live.
+    const subscriptionId = hasAnyStripeSub
+      ? stripeIdForMode(row, await resolveStripeAccountMode(), "subscription")
+      : null;
     const hasPaidContract =
       Boolean(subscriptionId) || row.paymentMethod === "btcpay";
     if (!hasPaidContract) return unknown;

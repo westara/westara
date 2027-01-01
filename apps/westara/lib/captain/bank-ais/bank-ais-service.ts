@@ -87,6 +87,7 @@ import {
   backfillCaptainAccountFromAisConnection,
 } from "@/lib/captain/bank-ais/bank-ais-connection-maintain";
 import {
+  assertTypedLinkCurrencies,
   ensureCaptainCashAccountForAis,
   markBankAisConnectionsRevoked,
   revokeSiblingAisConnections,
@@ -367,6 +368,21 @@ export async function applyBankAisAccountMap(
     items
       .filter((item) => item.action !== "skip")
       .map((item) => item.connectionId),
+  );
+
+  // Before anything is saved, so a refusal leaves no half-applied assignment.
+  await assertTypedLinkCurrencies(
+    userId,
+    items.flatMap((item) => {
+      const accountId = item.accountId?.trim();
+      const row = siblings.find((sibling) => sibling.id === item.connectionId);
+      return item.action === "link" &&
+        accountId &&
+        row &&
+        row.accountId !== accountId
+        ? [{ row, accountId }]
+        : [];
+    }),
   );
 
   const out: BankAisConnectionRow[] = [];
@@ -792,6 +808,7 @@ export async function suggestBankAisAccountMap(
   const draft = buildBankAisMapDraftWithCash(live, cash, {
     revoked,
     actorHolders: actorName ? [actorName] : [],
+    actorUserId: userId,
   });
   const remotes = buildAisMapSuggestRemotes(live, draft);
   if (remotes.length === 0) return [];
@@ -814,6 +831,7 @@ export async function suggestBankAisAccountMap(
         actorUserId,
         { kind: "person", userId },
       ),
+      personFilter: { kind: "person", userId },
     },
   );
   if (!raw || raw.length === 0) return [];

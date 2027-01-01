@@ -12,6 +12,7 @@ import {
 import { BudgetWritableCategoryField } from "@/components/captain/budget/budget-writable-category-field";
 import { CaptainHelpTopicLink } from "@/components/captain/captain-help-topic-link";
 import { CaptainImportDropzone } from "@/components/captain/import/captain-import-dropzone";
+import { NoBuiltInAiHint } from "@/components/captain/intelligence/no-built-in-ai-notice";
 import {
   FormattedAmount,
   FormattedDate,
@@ -22,6 +23,7 @@ import { useBudgetCustomCategories } from "@/hooks/use-budget-custom-categories"
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useFormatLocale } from "@/hooks/use-format-locale";
+import { useNoBuiltInAiSource } from "@/hooks/use-no-built-in-ai-source";
 import type { BudgetCategoryOption } from "@/lib/captain/budget/budget-categories-shared";
 import { BUDGET_ACTUALS_CATEGORY_ICON_STYLE } from "@/lib/captain/budget/budget-category-icons-shared";
 import {
@@ -83,6 +85,7 @@ export function BudgetReceiptSheet({
   const sheet = budgetCopy.receiptSheet;
   const expenseCategories = useBudgetCategoryOptions("expense");
   const { persistNewCategories } = useBudgetCustomCategories();
+  const noAiSource = useNoBuiltInAiSource();
   const { toastCaptainError } = useCaptainErrorToast();
   const { money } = useFormatBaseMoney();
   const formatLocale = useFormatLocale();
@@ -247,6 +250,19 @@ export function BudgetReceiptSheet({
               <p className="captain-type-meta text-muted-foreground text-pretty">
                 {sheet.reviewHint}
               </p>
+              {noAiSource ? (
+                <NoBuiltInAiHint
+                  source={noAiSource}
+                  spot="receipt_leftovers"
+                  show={proposals.some(
+                    (proposal) =>
+                      proposal.coverage === "remainder" ||
+                      proposal.parts.some(
+                        (part) => !part.category || part.category === "other",
+                      ),
+                  )}
+                />
+              ) : null}
             </div>
             <label className="flex items-center gap-2">
               <span className="captain-touch flex size-11 shrink-0 items-center justify-center">
@@ -417,7 +433,7 @@ export function BudgetReceiptSheet({
           <button
             type="button"
             onClick={() => handleOpenChange(false)}
-            className="captain-touch rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+            className="captain-touch rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
           >
             {sheet.close}
           </button>

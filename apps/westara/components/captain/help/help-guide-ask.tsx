@@ -3,7 +3,6 @@
 import { Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
-
 import { useOptionalFeedbackSheet } from "@/components/captain/feedback/feedback-context";
 import {
   HelpAnswerBody,
@@ -13,6 +12,7 @@ import {
 import { AiCompactNote } from "@/components/captain/intelligence/ai-generated-label";
 import { Input } from "@/components/ui/input";
 import type { CaptainSearchCompositionProps } from "@/hooks/use-captain-search-query";
+import { useIsSovereignOptional } from "@/hooks/use-no-built-in-ai-source";
 import {
   CaptainFetchError,
   captainFetchJson,
@@ -128,7 +128,8 @@ export function HelpGuideAsk({
     result && result.status !== "no_match" ? result.sources.slice(0, 3) : [];
   const showContact =
     result?.status === "no_match" || result?.status === "unknown";
-  const showAsk = canAsk && phase === "idle";
+  const sovereign = useIsSovereignOptional();
+  const showAsk = !sovereign && canAsk && phase === "idle";
   const showEmpty =
     filtering && matches.length === 0 && phase !== "loading" && !result;
 
@@ -142,7 +143,8 @@ export function HelpGuideAsk({
         className="space-y-1"
         onSubmit={(event) => {
           event.preventDefault();
-          if (helpQueryLooksLikeQuestion(query)) void submit(query);
+          if (!sovereign && helpQueryLooksLikeQuestion(query))
+            void submit(query);
         }}
       >
         <div className="relative min-w-0">
@@ -340,9 +342,9 @@ export function HelpGuideAsk({
           title={t("noGuides")}
           hint={t("noMatchHint")}
           clearLabel={t("clear")}
-          browseLabel={t("noGuidesAsk")}
+          browseLabel={sovereign ? undefined : t("noGuidesAsk")}
           onClear={clear}
-          onBrowse={() => void submit(query)}
+          onBrowse={sovereign ? undefined : () => void submit(query)}
           contactLabel={t("contact")}
           onContact={feedback ? contactSupport : undefined}
           contactHref={feedback ? undefined : earlyAccessFeedbackHref()}

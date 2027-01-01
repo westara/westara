@@ -1,11 +1,14 @@
-import { describe, expect, it } from "vitest";
+/** @vitest-environment happy-dom */
+import { describe, expect, it, vi } from "vitest";
 
 import {
+  ACCOUNTS_CREATE_HREF,
   ACCOUNTS_LIST_VIEW_DEFAULT,
   ACCOUNTS_OPEN_CREATE_EVENT,
   ACCOUNTS_ROWS_REFRESH_EVENT,
   accountsRowsForSurface,
   ILLIQUID_HELP_HREF,
+  openAccountsCreateFromLink,
   parseAccountsListView,
   parseAccountsSurfaceView,
   resolveAccountsListView,
@@ -82,6 +85,19 @@ describe("accounts page shared", () => {
     expect(
       accountsRowsForSurface(rows, "illiquid").map((row) => row.id),
     ).toEqual(["home", "car"]);
+  });
+
+  it("opens the form once from a link and keeps the rest of the address", () => {
+    const open = vi.fn();
+    window.addEventListener(ACCOUNTS_OPEN_CREATE_EVENT, open);
+    window.history.replaceState(null, "", `${ACCOUNTS_CREATE_HREF}&view=list`);
+    openAccountsCreateFromLink();
+    openAccountsCreateFromLink();
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(window.location.pathname + window.location.search).toBe(
+      "/accounts?view=list",
+    );
+    window.removeEventListener(ACCOUNTS_OPEN_CREATE_EVENT, open);
   });
 
   it("deep-links Help to how illiquid assets work", () => {

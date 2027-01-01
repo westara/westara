@@ -95,14 +95,6 @@ root = Path(sys.argv[1])
 ops = (root / "apps/westara/lib/ops/ops-docs-shared.ts").read_text()
 for rel in re.findall(r'file:\s*"([^"]+\.md)"', ops):
     print(f"docs/{rel}")
-# Brand Lab docs: private repo only (the public export leaves Brand Lab out).
-brand_path = root / "apps/westara/lib/captain/brand-lab/brand-lab-docs-paths-shared.ts"
-brand = brand_path.read_text() if brand_path.exists() else ""
-for rel in re.findall(
-    r'tree:\s*"docs"(?:(?!tree:)[\s\S]){0,200}?under:\s*"([^"]+)"',
-    brand,
-):
-    print(f"docs/{rel}")
 PY
 )
 
@@ -157,10 +149,8 @@ expect skip .github/workflows/ci.yml
 expect skip DONE.md
 expect skip apps/marketing-web/app/page.tsx
 
-# Docs the in-app Ops / Brand Lab sheets read must never sit in an excluded folder.
+# Docs the in-app Ops sheets read must never sit in an excluded folder.
 doc_catalogs="$repo_root/apps/westara/lib/ops/ops-docs-shared.ts"
-brand_catalog="$repo_root/apps/westara/lib/captain/brand-lab/brand-lab-docs-paths-shared.ts"
-[ -f "$brand_catalog" ] && doc_catalogs="$doc_catalogs $brand_catalog"
 # shellcheck disable=SC2086 # word-split the catalog list on purpose
 for f in $(grep -ohE '(file|under): "[^"]+\.md"' $doc_catalogs |
   sed -E 's/.*"(.*)"/\1/'); do

@@ -25,6 +25,11 @@ import {
   resolveBudgetSpendFlowFilter,
   resolveBudgetSpendPeriod,
 } from "@/lib/captain/budget/budget-period-shared";
+import {
+  type BudgetSpendView,
+  resolveBudgetSpendView,
+  withBudgetSpendView,
+} from "@/lib/captain/budget/budget-spend-view-shared";
 import { HOUSEHOLD_PERSON_QUERY } from "@/lib/household/ledger-scope-shared";
 
 type BudgetSpendRow = {
@@ -73,6 +78,7 @@ export function useBudgetSpendUrl({ rows }: UseBudgetSpendUrlOptions) {
     [category, searchParams],
   );
 
+  const view = resolveBudgetSpendView(searchParams);
   const person = searchParams.get(HOUSEHOLD_PERSON_QUERY);
   const accountId = parseBudgetSpendAccountId(searchParams.get("accountId"));
 
@@ -93,6 +99,7 @@ export function useBudgetSpendUrl({ rows }: UseBudgetSpendUrlOptions) {
       category: string | null;
       flow: BudgetFlow | "all";
       accountId?: string | null;
+      view?: BudgetSpendView;
     }) => {
       const href = budgetSpendHref(
         next.year,
@@ -102,17 +109,48 @@ export function useBudgetSpendUrl({ rows }: UseBudgetSpendUrlOptions) {
         person,
         next.accountId === undefined ? accountId : next.accountId,
       );
-      const liveSearch =
-        typeof window === "undefined"
-          ? null
-          : new URLSearchParams(window.location.search).get(
-              BUDGET_INBOX_SEARCH_QUERY,
-            );
-      router.replace(budgetSpendHrefWithInboxSearch(href, liveSearch), {
-        scroll: false,
-      });
+      const live = new URLSearchParams(window.location.search);
+      // Clearing a category keeps the reader in the bookings they came from.
+      const nextView =
+        next.view ??
+        (next.category ? "bookings" : resolveBudgetSpendView(live));
+      router.replace(
+        withBudgetSpendView(
+          budgetSpendHrefWithInboxSearch(
+            href,
+            live.get(BUDGET_INBOX_SEARCH_QUERY),
+          ),
+          nextView,
+        ),
+        { scroll: false },
+      );
     },
     [accountId, person, router],
+  );
+
+  /** Switch the list. Only a picked category needs the server for that. */
+  const setView = useCallback(
+    (nextView: BudgetSpendView) => {
+      if (nextView === "categories" && category) {
+        replaceSpend({
+          year: period.year,
+          month: period.month,
+          category: null,
+          flow: "all",
+          view: nextView,
+        });
+        return;
+      }
+      const { pathname, search, hash } = window.location;
+      // A link to the bookings names them in its hash. Leaving them drops it.
+      const anchor = nextView === "bookings" ? hash : "";
+      window.history.replaceState(
+        null,
+        "",
+        withBudgetSpendView(`${pathname}${search}${anchor}`, nextView),
+      );
+    },
+    [category, period.month, period.year, replaceSpend],
   );
 
   const setMonth = useCallback(
@@ -206,6 +244,8 @@ export function useBudgetSpendUrl({ rows }: UseBudgetSpendUrlOptions) {
     category,
     flow,
     accountId,
+    view,
+    setView,
     setMonth,
     setPeriod,
     setCategoryFilter,

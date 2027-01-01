@@ -1,0 +1,54 @@
+# Build check only: builds the self-host image for linux/amd64 and linux/arm64
+# on pull requests that touch the image, and never publishes or logs in to a
+# registry. Publishing is docker.yml (release tags and manual dispatch).
+name: Docker image build check
+
+on:
+  pull_request:
+    paths:
+      - "packaging/start9/Dockerfile"
+      - "packaging/start9/entrypoint.sh"
+      - "packaging/start9/docker-compose*.yml"
+      - "compose.yaml"
+      - ".github/workflows/docker*.yml"
+      - ".dockerignore"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-image-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Add swap for Next.js production build
+        run: |
+          sudo fallocate -l 8G /swapfile-docker
+          sudo chmod 600 /swapfile-docker
+          sudo mkswap /swapfile-docker
+          sudo swapon /swapfile-docker
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      # A multi-arch result cannot be loaded into the local engine, so the
+      # image stays in the build cache (cacheonly): it proves both builds pass.
+      - name: Build multi-arch image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: packaging/start9/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: false
+          outputs: type=cacheonly
+          build-args: |
+            WESTARA_GIT_COMMIT=${{ github.sha }}
+          cache-from: type=gha,scope=docker-image-check
+          cache-to: type=gha,mode=max,scope=docker-image-check

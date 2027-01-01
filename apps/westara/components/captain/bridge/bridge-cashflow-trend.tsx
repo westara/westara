@@ -11,6 +11,7 @@ import {
 
 import { BridgePrivacyDots } from "@/components/captain/bridge/bridge-privacy-figure";
 import { FormattedAmount } from "@/components/ui/formatted-amount";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useBridgeCopy } from "@/hooks/use-bridge-copy";
 import { useBridgeWealthAmountsHidden } from "@/hooks/use-bridge-wealth-privacy";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
@@ -111,28 +112,18 @@ export function BridgeCashflowTrendWindows({
   };
 
   return (
-    <fieldset className="bridge-cashflow-trend__windows">
-      <legend className="sr-only">{charts.cashflowTrendWindowAria}</legend>
-      {availableWindows.map((id) => {
-        const activeWindow = id === windowId;
-        return (
-          <button
-            key={id}
-            type="button"
-            className={cn(
-              "bridge-cashflow-trend__window captain-focus-ring",
-              activeWindow && "bridge-cashflow-trend__window--active",
-            )}
-            aria-pressed={activeWindow}
-            onClick={() => {
-              if (!activeWindow) writeBridgeCashflowTrendWindow(id);
-            }}
-          >
-            {windowChip(id)}
-          </button>
-        );
-      })}
-    </fieldset>
+    <SegmentedControl
+      size="compact"
+      aria-label={charts.cashflowTrendWindowAria}
+      value={windowId}
+      options={availableWindows.map((id) => ({
+        value: id,
+        label: windowChip(id),
+      }))}
+      onChange={(id) => {
+        if (id !== windowId) writeBridgeCashflowTrendWindow(id);
+      }}
+    />
   );
 }
 

@@ -5,6 +5,10 @@ import {
   plainHeadline,
 } from "./helpers/auth-marketing-copy";
 import {
+  holdCalmSwitchForE2e,
+  skipCalmQuestionsForE2e,
+} from "./helpers/calm-onboarding";
+import {
   deleteUserByEmailForE2e,
   fetchDeploymentRuntime,
 } from "./helpers/deployment";
@@ -23,6 +27,8 @@ const LOGIN_HEADING = plainHeadline(authMarketingCopy("en").stage.login.title);
 const MAX_MAIN_FRAME_NAVIGATIONS_AFTER_SIGNUP = 8;
 
 test.use({ storageState: { cookies: [], origins: [] } });
+// The app as shipped: no stored switch.
+holdCalmSwitchForE2e(null);
 
 function pathnameOf(url: string): string {
   return new URL(url).pathname;
@@ -35,6 +41,19 @@ function recordMainFrameNavigations(page: Page): string[] {
     urls.push(frame.url());
   });
   return urls;
+}
+
+/** From the emailed link through the first questions, all of them skipped. */
+async function passFirstQuestions(page: Page) {
+  await page.waitForURL(
+    (url) => ["/onboarding", "/login"].includes(pathnameOf(url.toString())),
+    { timeout: 30_000 },
+  );
+  expect(
+    pathnameOf(page.url()),
+    `unexpected landing after the link: ${page.url()}`,
+  ).toBe("/onboarding");
+  await skipCalmQuestionsForE2e(page);
 }
 
 async function expectBridgeRendered(page: Page) {
@@ -63,15 +82,12 @@ test("fresh signup reaches /bridge without a login loop", {
     const afterSignupFrom = navigations.length;
     // One email, one link. No password, no name, no second form.
     await signUpByEmailLinkForE2e(page, email);
+    await passFirstQuestions(page);
 
     await page.waitForURL(
       (url) => {
         const path = pathnameOf(url.toString());
-        return (
-          isBridgeHomePathname(path) ||
-          path === "/onboarding" ||
-          path === "/login"
-        );
+        return isBridgeHomePathname(path) || path === "/login";
       },
       { timeout: 30_000 },
     );
@@ -130,15 +146,12 @@ test("stale session cookie clears through /auth/clear-stale to /login", {
 
   try {
     await signUpByEmailLinkForE2e(page, email);
+    await passFirstQuestions(page);
 
     await page.waitForURL(
       (url) => {
         const path = pathnameOf(url.toString());
-        return (
-          isBridgeHomePathname(path) ||
-          path === "/onboarding" ||
-          path === "/login"
-        );
+        return isBridgeHomePathname(path) || path === "/login";
       },
       { timeout: 30_000 },
     );

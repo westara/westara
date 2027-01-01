@@ -89,6 +89,15 @@ describe("reports plan gate", () => {
     ).toEqual([{ href: "/bridge" }]);
   });
 
+  it("keeps the Berichte page itself reachable on Free", () => {
+    expect(
+      filterReportsNavItems(
+        [{ href: "/reports" }, { href: "/reports/aum" }],
+        false,
+      ),
+    ).toEqual([{ href: "/reports" }]);
+  });
+
   it("matches /reports paths only", () => {
     expect(isReportsHref("/reports")).toBe(true);
     expect(isReportsHref("/reports/aum")).toBe(true);

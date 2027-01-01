@@ -54,14 +54,15 @@
       "title": "Bitcoinpris er aktuel",
       "sentence": "Saldoen kommer fra observationsadressen, og prisen er dagens kurs."
     },
-    "etoro": {
-      "title": "eToro læser kun",
-      "sentence": "Nøglen har læserettigheder, og Westara afviser skriverettigheder."
+    "trialEnding": {
+      "title": "Din Solo-test slutter den {date}",
+      "sentence": "Derefter fortsætter din husstand automatisk på Gratis.",
+      "link": "Se planer"
     },
     "family": {
       "title": "Familie deler overblikket",
       "sentence": "Op til seks egne logins deler morgenoverblikket, og Solo forbliver én person.",
-      "link": "Åbn tarifferne"
+      "link": "Se planer"
     },
     "file": {
       "title": "Filen er læst",
@@ -75,7 +76,7 @@
     "uncategorizedBacklog": {
       "title": "Kategoriser posteringer",
       "sentence": "{count} udgiftslinjer er stadig Andet eller uden kategori.",
-      "link": "Gennemse i udgifter"
+      "link": "Se posteringer"
     },
     "staleBookings": {
       "title": "Opdater udgifter",
@@ -86,6 +87,12 @@
       "title": "Ny gentagen modpart",
       "sentence": "{payee} dukker op flere gange i dette kvartal.",
       "link": "Se posteringer"
+    },
+    "namePrompt": {
+      "label": "Hvad må vi kalde dig?",
+      "save": "Gem",
+      "decline": "Spørg ikke igen",
+      "failed": "Dit navn kunne ikke gemmes. Prøv igen."
     }
   }
 }

@@ -8,6 +8,8 @@ import {
 } from "@/lib/captain/ai/ai-generated-marking-shared";
 import { generateCaptainAiInsights } from "@/lib/captain/ai/ai-insights";
 import type { AiInsightsRequest } from "@/lib/captain/ai/ai-insights-shared";
+import { sovereignAiDisabledJson } from "@/lib/captain/ai/sovereign-ai-guard";
+import { isSovereign } from "@/lib/deployment/mode";
 import { resolveRequestLocale } from "@/lib/i18n/resolve-locale";
 import { aiInsightsRequestSchema } from "@/lib/validations";
 
@@ -18,6 +20,7 @@ export async function POST(req: Request) {
   const requestId = resolveRequestId(req);
   const userId = await getApiUserId();
   if (!userId) return unauthorizedJson(requestId);
+  if (isSovereign()) return sovereignAiDisabledJson(requestId);
 
   let body: unknown;
   try {

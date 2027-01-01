@@ -39,7 +39,7 @@ const art9BodySchema = z.object({
  */
 export async function GET(request: Request): Promise<Response> {
   const requestId = resolveRequestId(request);
-  if (!isMcpConnectorEnabled()) {
+  if (!(await isMcpConnectorEnabled())) {
     return jsonApiError(
       { error: "Not found.", code: "NOT_FOUND", requestId },
       404,
@@ -85,7 +85,7 @@ export async function GET(request: Request): Promise<Response> {
 
 export async function DELETE(request: Request): Promise<Response> {
   const requestId = resolveRequestId(request);
-  if (!isMcpConnectorEnabled()) {
+  if (!(await isMcpConnectorEnabled())) {
     return jsonApiError(
       { error: "Not found.", code: "NOT_FOUND", requestId },
       404,
@@ -118,7 +118,7 @@ export async function DELETE(request: Request): Promise<Response> {
 
 export async function PATCH(request: Request): Promise<Response> {
   const requestId = resolveRequestId(request);
-  if (!isMcpConnectorEnabled()) {
+  if (!(await isMcpConnectorEnabled())) {
     return jsonApiError(
       { error: "Not found.", code: "NOT_FOUND", requestId },
       404,

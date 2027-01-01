@@ -83,7 +83,7 @@ export default function OfflinePage() {
         </div>
 
         {snapshot ? (
-          <div className="fleet-command-panel rounded-2xl border border-border/70 bg-card/80 p-5 text-left shadow-sm">
+          <div className="fleet-command-panel rounded-2xl border border-card-line/70 bg-card/80 p-5 text-left shadow-sm">
             <p className="captain-type-label text-muted-foreground">
               {t("cachedAum")}
             </p>

@@ -15,6 +15,7 @@ import QRCode from "react-qr-code";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAppLinkFallback } from "@/hooks/use-app-link-fallback";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { useHouseholdBillingCopy } from "@/hooks/use-household-billing-copy";
 import { captainFetchResult } from "@/lib/api/captain-fetch-shared";
@@ -63,6 +64,7 @@ export function BtcpayCheckoutPanel({ invoiceId }: BtcpayCheckoutPanelProps) {
   const [activeKind, setActiveKind] =
     useState<BtcpayCheckoutPaymentMethodKind>("lightning");
   const [copied, setCopied] = useState(false);
+  const walletLink = useAppLinkFallback();
   const settledNav = useRef(false);
   const pollStartedAt = useRef<number | null>(null);
   const stopPoll = useRef(false);
@@ -250,7 +252,7 @@ export function BtcpayCheckoutPanel({ invoiceId }: BtcpayCheckoutPanelProps) {
   const amountLabel = formatMoney(
     euros,
     checkout.currency || "EUR",
-    false,
+    true,
     formatLocale,
   );
 
@@ -312,7 +314,10 @@ export function BtcpayCheckoutPanel({ invoiceId }: BtcpayCheckoutPanelProps) {
                     ? "border-[var(--captain-gold)]/40 bg-[var(--captain-gold)]/12 text-[var(--captain-gold)]"
                     : "border-border/60 text-muted-foreground hover:border-border hover:text-foreground",
                 )}
-                onClick={() => setActiveKind(method.kind)}
+                onClick={() => {
+                  setActiveKind(method.kind);
+                  walletLink.reset();
+                }}
               >
                 <MethodIcon kind={method.kind} className="size-4" />
                 {label}
@@ -376,11 +381,18 @@ export function BtcpayCheckoutPanel({ invoiceId }: BtcpayCheckoutPanelProps) {
             type="button"
             variant="gold"
             className="captain-touch h-12 w-full"
-            render={<a href={active.paymentLink} />}
+            render={<a href={active.paymentLink} onClick={walletLink.onOpen} />}
           >
             <MethodIcon kind={active.kind} className="size-4" />
             {copy.payBitcoinPayInWallet}
           </Button>
+          <p
+            role="status"
+            className="captain-type-meta text-center text-pretty text-foreground empty:hidden"
+            data-testid="btcpay-no-wallet"
+          >
+            {walletLink.unopened ? copy.payBitcoinNoWallet : null}
+          </p>
         </>
       ) : null}
 

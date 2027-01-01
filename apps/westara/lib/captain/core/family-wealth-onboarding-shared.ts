@@ -33,10 +33,11 @@ export type FamilyWealthOnboardingSnapshot = {
   hasPortfolio: boolean;
   hasHousehold: boolean;
   /**
-   * Real imported or synced budget booking. Manual lines, demo or starter
-   * rows, and a plan amount do not count. Einrichten statement step uses this.
+   * One booking of the captain's own: imported, synced, or entered by hand.
+   * Demo or starter rows and a plan amount do not count. Ticks the Einrichten
+   * step "Buchungen holen".
    */
-  hasImportedSpending?: boolean;
+  hasRealBooking?: boolean;
   /** At least one account row under Accounts. */
   hasAnyAccount: boolean;
   /**
@@ -106,7 +107,7 @@ export function emptyTrackingSnapshotFields(): Pick<
   | "hasOpenBankingSynced"
   | "hasFamilyMember"
   | "hasBudgetPlan"
-  | "hasImportedSpending"
+  | "hasRealBooking"
   | "householdName"
   | "suggestedHouseholdName"
 > {
@@ -122,7 +123,7 @@ export function emptyTrackingSnapshotFields(): Pick<
     hasOpenBankingSynced: false,
     hasFamilyMember: false,
     hasBudgetPlan: false,
-    hasImportedSpending: false,
+    hasRealBooking: false,
     householdName: null,
     suggestedHouseholdName: "Household",
   };
@@ -386,4 +387,31 @@ export function shouldShowFamilyWealthOnboarding(
   if (options?.dismissed || options?.completed) return false;
   const focus = options?.focus ?? DEFAULT_CAPTAIN_FOCUS;
   return !isFamilyWealthPictureComplete(snapshot, focus);
+}
+
+/**
+ * No balance, booking, holding or connection of any kind yet. False while the
+ * snapshot is not there: nobody with figures is taken for a new captain.
+ */
+export function lacksOwnFigures(
+  snapshot:
+    | Pick<
+        FamilyWealthOnboardingSnapshot,
+        | "hasCashLinked"
+        | "hasRealBooking"
+        | "hasPortfolio"
+        | "hasBtcWatchConnected"
+        | "hasOpenBankingConnected"
+      >
+    | null
+    | undefined,
+): boolean {
+  if (!snapshot) return false;
+  return !(
+    snapshot.hasCashLinked ||
+    snapshot.hasRealBooking ||
+    snapshot.hasPortfolio ||
+    snapshot.hasBtcWatchConnected ||
+    snapshot.hasOpenBankingConnected
+  );
 }

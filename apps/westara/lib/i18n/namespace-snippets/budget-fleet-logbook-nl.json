@@ -125,7 +125,7 @@
   },
   "bridge": {
     "bar": {
-      "allocationLine": "{equities} Beleggingen · {cash} {cashLabel} · {btc} Bitcoin BTC",
+      "allocationLine": "{equities} Beleggingen · {cash} {cashLabel} · {btc} Bitcoin",
       "kpiToday": "Vandaag",
       "kpiAum": "AUM",
       "kpiAllocation": "Verdeling",
@@ -444,7 +444,7 @@
       "cashflowPaceClosedUnderPlan": "Onder het plan",
       "cashflowPaceClosedOnPlan": "Op het plan",
       "cashflowPaceClosedOverPlan": "Boven het plan",
-      "cashflowEmptyWithLast": "Niets deze maand — wissel van periode of bekijk de boekingen",
+      "cashflowEmptyWithLast": "Nog geen boekingen deze maand",
       "cashflowEmptyLast": "Vorige maand niets vastgelegd",
       "cashflowPlanUsed": "Van het plan",
       "cashflowPlanHint": "Plan {amount}",
@@ -491,13 +491,35 @@
       "cashflowSpendMultiple": "Uitgaven ≈ {multiple}× inkomsten",
       "cashflowMtdAsOf": "tot {date}",
       "cashflowPriorMtd": "{month} 1–{day}: {net}",
-      "cashflowSavingsOwn": "waarvan {amount} op uw eigen spaarrekeningen"
+      "cashflowSavingsOwn": "waarvan {amount} op uw eigen spaarrekeningen",
+      "change7dAria": "7-dagenverandering {pct}",
+      "change90dAria": "90-dagenverandering {pct}",
+      "change7dShort": "7 d",
+      "change90dShort": "90 d",
+      "changeWindowSwitchAria": "Periode {current}, klik om te wisselen tussen 7, 30 en 90 dagen",
+      "recentTradesFilterAria": "Filter recente transacties: orders of alles",
+      "recentTradesFilterTrades": "Orders"
     },
     "householdOverview": {
       "readyToAssign": "Nog toe te wijzen",
       "cashLinked": "{amount} liquide middelen gekoppeld",
       "fromFleetCash": "Van Posities → Liquide middelen",
       "connectCash": "Liquide middelen koppelen"
+    },
+    "preview": {
+      "heading": "Wat hier komt te staan",
+      "householdTitle": "Nog geen boekingen",
+      "householdText": "Importeer een bankafschrift of voer één uitgave in. Je ziet wat er binnenkwam, wat eruit ging en wat overblijft.",
+      "month": "Wat er van je inkomen overblijft",
+      "accounts": "Elke rekening met het saldo",
+      "allocation": "Hoe je geld verdeeld is",
+      "trades": "Aankopen, verkopen en dividenden",
+      "categories": "Waar je het aan uitgeeft",
+      "spending": "Wat je elke dag uitgeeft",
+      "monthEmpty": "Met de eerste boeking zie je hier wat er overblijft",
+      "bookings": "Wat binnenkwam en eruit ging, nieuwste eerst",
+      "cash": "Briefjes en munten op zak",
+      "example": "Voorbeeld"
     }
   },
   "fleet": {
@@ -979,8 +1001,8 @@
     "export": {
       "export": "Exporteren",
       "exportAria": "Posities exporteren als CSV of PDF-rapport",
-      "csv": "Tabel als CSV",
-      "pdfReport": "Posities als PDF",
+      "csv": "CSV downloaden",
+      "pdfReport": "PDF-rapport downloaden",
       "pdfPreparing": "PDF voorbereiden…"
     },
     "pdf": {
@@ -1189,6 +1211,8 @@
     "mapHolderJointHint": "Gezamenlijke rekening",
     "mapHolderCreateFor": "Nieuwe liquide rekening voor {name}",
     "mapGrokHint": "Grok-suggestie",
+    "mapTypedLinked": "Door u ingevoerd. Het saldo komt nu van de bank",
+    "mapTypedAsk": "Staat deze rekening al in Westara? Kies haar of maak een nieuwe aan",
     "lookbackImport": "Oudere maanden via bestandsimport",
     "returnSyncTitle": "Verbonden bankrekeningen synchroniseren",
     "returnSyncDepotTitle": "Depot ophalen",
@@ -1233,7 +1257,7 @@
     "refresh": "Vernieuwen",
     "loading": "Bankkoppeling laden…",
     "notConfigured": "Live banksynchronisatie is nog niet beschikbaar. Bestandsimport blijft beschikbaar",
-    "notEntitled": "Live banksynchronisatie zit in Solo en Gezin. Bestandsimport blijft in het tarief Gratis",
+    "notEntitled": "Bankkoppeling (alleen-lezen) – beperkt beschikbaar op Solo en Gezin. Bestandsimport blijft in het tarief Gratis",
     "country": "Land",
     "loadBanks": "Banken laden",
     "sandboxHint": "Sandbox-bank",
@@ -1492,7 +1516,7 @@
         "hintAria": "Over regelanalyse",
         "hitRateLabel": "Trefferpercentage",
         "hitRateHint": "{matched} van {total} auto-gecategoriseerd",
-        "hitRateEmpty": "Uitgaven vastleggen of importeren",
+        "hitRateEmpty": "Boekingen vastleggen of importeren",
         "topPayees": "Meest auto-gesorteerde ontvangers",
         "noMatches": "Nog geen treffers deze maand",
         "encouragingStrongLead": "Regels actief —",
@@ -1502,7 +1526,7 @@
         "autoSortedLabel": "Auto-gesorteerd",
         "autoSortedHelp": "Aandeel posten met een passende regel",
         "autoSortedHint": "van de posten deze maand",
-        "autoSortedEmpty": "Uitgaven vastleggen of importeren",
+        "autoSortedEmpty": "Boekingen vastleggen of importeren",
         "linesHandledLabel": "Afgehandeld",
         "linesHandledHelp": "Posten die regels hebben gecategoriseerd",
         "linesHandledHint": "van {total} deze maand",
@@ -1531,15 +1555,15 @@
         "windowEmptyHint": "Regels sorteren nieuwe boekingen zodra ze binnenkomen."
       },
       "form": {
-        "applyPastHint": "Standaard uit. Indien aan, worden passende Uitgaven bijgewerkt",
+        "applyPastHint": "Standaard uit. Indien aan, worden passende boekingen bijgewerkt",
         "applyPastAtmHint": "Geldt vanaf vandaag. Oudere opnames blijven.",
         "atmTransferHint": "Nieuwe opnames met „{needle}” gaan naar de portemonnee. Oudere boekingen blijven. Bij Contant zet Automatisch boeken ze op contant uitgegeven.",
         "atmTransferNamedHint": "Nieuwe opnames met „{needle}” gaan naar de portemonnee ({account}). Oudere boekingen blijven. Bij Contant zet Automatisch boeken ze op contant uitgegeven.",
         "atmSpendingHint": "„{needle}” is een tekst van een geldautomaat. Als uitgave telt het hier en komt het niet in de portemonnee.",
         "displayPayeeLabel": "Boeking hernoemen",
         "displayPayeePlaceholder": "bijv. Apple",
-        "displayPayeeHint": "Zo heet die in Uitgaven. De regel zoekt nog naar de tekst in de bankboeking.",
-        "displayPayeeHintPayee": "Zo heet die in Uitgaven. De regel zoekt nog naar de tekst „{payee}” in de bankboeking.",
+        "displayPayeeHint": "Zo heet die in uw boekingen. De regel zoekt nog naar de tekst in de bankboeking.",
+        "displayPayeeHintPayee": "Zo heet die in uw boekingen. De regel zoekt nog naar de tekst „{payee}” in de bankboeking.",
         "amountModeAnyHint": "Past bij deze ontvanger bij elk bedrag",
         "sourceUser": "Door jou aangemaakt",
         "sourceStarter": "Automatisch aangemaakt",
@@ -1558,7 +1582,6 @@
         "amountRangeToggle": "Alleen een bepaald bedragbereik (optioneel)",
         "minAmount": "Minimumbedrag",
         "maxAmount": "Maximumbedrag",
-        "anyPlaceholder": "0",
         "priorityHint": "Hogere items in de lijst winnen als twee bij dezelfde ontvanger passen. Sleep aan de greep om te herschikken",
         "priorityHintAria": "Over regelprioriteit",
         "saveCreate": "Regel maken",
@@ -1583,12 +1606,12 @@
         "moreOptions": "Meer opties"
       },
       "saveButton": {
-        "applyAlsoLegend": "Passende uitgaven ook toewijzen",
-        "applyExistingLegend": "Passende uitgaven toewijzen",
-        "applyThisMonthAria": "Toepassen op passende uitgaven deze maand",
-        "applyThisYearAria": "Toepassen op passende uitgaven dit jaar",
-        "rememberApplyThisMonthAria": "Onthouden en toepassen op passende uitgaven deze maand",
-        "rememberApplyThisYearAria": "Onthouden en toepassen op passende uitgaven dit jaar",
+        "applyAlsoLegend": "Passende boekingen ook toewijzen",
+        "applyExistingLegend": "Passende boekingen toewijzen",
+        "applyThisMonthAria": "Toepassen op passende boekingen deze maand",
+        "applyThisYearAria": "Toepassen op passende boekingen dit jaar",
+        "rememberApplyThisMonthAria": "Onthouden en toepassen op passende boekingen deze maand",
+        "rememberApplyThisYearAria": "Onthouden en toepassen op passende boekingen dit jaar",
         "label": "Onthouden",
         "aria": "Deze categorisering onthouden voor toekomstige imports",
         "viewAll": "Regels openen",
@@ -1610,7 +1633,7 @@
         "applyThisBookingAria": "Alleen deze boeking opslaan"
       },
       "suggest": {
-        "applyPastHint": "Werkt Uitgaven bij die bij de nieuwe regels passen",
+        "applyPastHint": "Werkt boekingen bij die bij de nieuwe regels passen",
         "open": "Regels voorstellen…",
         "openAria": "Regels voorstellen op basis van uw transacties",
         "postImportCta": "{count} voorgestelde regels bekijken",
@@ -1898,7 +1921,7 @@
       "steadyPerMonth": "{amount} per maand",
       "nearTermPlan": "Plan korte termijn · {period}",
       "yearForecast": "Jaarprognose {year}",
-      "emptyBuildPlan": "{count, plural, one {# bijgehouden maand} other {# bijgehouden maanden}} op Werkelijk — maak een {year}-prognose",
+      "emptyBuildPlan": "Uw boekingen kunnen een plan voor {year} worden.",
       "emptyNoLines": "Geen regels voor {year} — leg uitgaven vast of voeg een regel toe",
       "buildYearPlan": "Jaarplan maken",
       "category": "Categorie",
@@ -1926,13 +1949,17 @@
         "showFullYear": "Heel jaar tonen",
         "showNext3Months": "Komende 3 maanden tonen",
         "ariaFullYear": "Overschakelen naar jaarprognose",
-        "ariaNext3Months": "Overschakelen naar komende 3 maanden"
+        "ariaNext3Months": "Overschakelen naar komende 3 maanden",
+        "focusOption": "3 maanden",
+        "yearOption": "Hele jaar",
+        "ariaGroup": "Kies periode"
       },
       "subtotalsToggle": {
         "hideAria": "Totalen verbergen",
         "showAria": "Totalen tonen",
         "hideTitle": "Totalen verbergen",
-        "showTitle": "Totalen tonen"
+        "showTitle": "Totalen tonen",
+        "label": "Totalen"
       },
       "now": "Nu",
       "monthlyPlanAria": "Maandplan {category}",
@@ -1978,7 +2005,13 @@
         "delta": "Δ"
       },
       "noEntries": "Geen begrotingsposten voor {month} {year}",
-      "categoriesAria": "Begrotingscategorieën"
+      "categoriesAria": "Begrotingscategorieën",
+      "fullscreen": {
+        "open": "Volledig scherm",
+        "close": "Sluiten",
+        "allMonths": "Alle 12"
+      },
+      "perMonthAvg": "Gem. {amount}/mnd"
     },
     "categorySummary": {
       "unbookedShow": "· tonen",
@@ -2101,8 +2134,8 @@
       "kpiPlanUsedLabel": "Van plan",
       "kpiPlannedHint": "U had {amount} gepland",
       "kpiCategoryLinesHint": "{count} regels deze maand",
-      "exportCsv": "CSV exporteren",
-      "exportPdf": "PDF-rapport",
+      "exportCsv": "CSV downloaden",
+      "exportPdf": "PDF-rapport downloaden",
       "exportPdfAria": "Werkelijke bedragen downloaden als PDF",
       "exportPdfPreparing": "PDF voorbereiden…",
       "importBankCsv": "Bankafschrift importeren",
@@ -2128,8 +2161,6 @@
       "transactionsAddFirst": "Eerste boeking toevoegen",
       "quickBarAdd": "Boeking toevoegen",
       "quickBarAddAria": "Boeking toevoegen",
-      "welcomeDismissAria": "Welkomsttip sluiten",
-      "welcomeAria": "Welkomsttip voor de pagina Werkelijk",
       "tableDate": "Dag",
       "tablePayee": "Ontvanger",
       "tablePayer": "Van",
@@ -2224,7 +2255,7 @@
       "addLine": "Regel toevoegen",
       "addLineShort": "+",
       "addLineAria": "Nieuwe planregel voor het jaar toevoegen",
-      "exportPdf": "PDF-rapport",
+      "exportPdf": "PDF-rapport downloaden",
       "exportPdfAria": "Begrotingsplan {year} downloaden als PDF",
       "exportPdfPreparing": "PDF voorbereiden…",
       "sharePdf": "PDF delen",
@@ -2236,16 +2267,17 @@
     "categories": {
       "other": "Niet ingedeeld",
       "otherIncome": "Diversen",
-      "rent": "Huur",
+      "rent": "Huur & wonen",
       "groceries": "Boodschappen",
       "utilities": "Nutsvoorzieningen",
       "childcareSchool": "Kinderopvang & school",
       "transport": "Vervoer",
       "insurance": "Verzekering",
-      "healthMedical": "Gezondheid & zorg",
+      "healthMedical": "Arts & apotheek",
+      "personalCare": "Persoonlijke verzorging",
       "donations": "Donaties",
       "entertainment": "Vrije tijd & sport",
-      "restaurants": "Restaurants",
+      "restaurants": "Restaurants & cafés",
       "subscriptions": "Abonnementen",
       "traveling": "Reizen",
       "clothing": "Kleding",
@@ -2276,7 +2308,8 @@
       "childcareSchool": "Kinderopvang, school of buitenschoolse opvang — vaak een vast contract",
       "transport": "Brandstof, parkeren en ov — flexibel van maand tot maand",
       "insurance": "Auto, inboedel of WA — plan een vast maandelijks bedrag; kies jaarlijks als u één keer per jaar betaalt",
-      "healthMedical": "Arts, apotheek en eigen bijdragen — flexibel van maand tot maand",
+      "healthMedical": "Arts, tandarts, apotheek, hulpmiddelen en aanvullende verzekering",
+      "personalCare": "Drogist, huidverzorging, cosmetica, kapper en spa",
       "donations": "Giften die u elke maand zelf kiest — kerk, goede doelen, sponsoring",
       "entertainment": "Bioscoop, sport, hobby’s — flexibel",
       "restaurants": "Uit eten en cafés — apart van supermarktboodschappen",
@@ -2290,7 +2323,7 @@
       "projects": "Grotere eenmalige klussen — verbouwing, spullen, aannemer",
       "fees": "Bankkosten en rekeningkosten — geen creditcardaflossingen",
       "accountTransfer": "Creditcardafrekeningen, interne overboekingen en familie-SEPA — geen echte uitgaven of inkomsten",
-      "miscellaneous": "Kleine posten — kapper, porto enz.",
+      "miscellaneous": "Kleine posten: huisdieren, porto en kleinigheden",
       "salaryFullTime": "Nettoloon van de hoofdbaan — meestal elke maand hetzelfde",
       "salaryPartTime": "Nettoloon van een baan met minder uren",
       "dividendsInterest": "Uitkeringen uit sparen of beleggingen — tijdstip en bedrag variëren",
@@ -2313,6 +2346,7 @@
       "deleteUndoHint": "U kunt dit ongedaan maken via de balk onderaan het scherm",
       "deleteConfirm": "Verwijderen",
       "editRowAria": "{name} bewerken",
+      "bankDetailsAria": "Bankgegevens van {name}",
       "recategorizeHint": "Klik om opnieuw te categoriseren",
       "deleteRowAria": "{name} verwijderen",
       "undoDeleteLabel": "{name} verwijderen",
@@ -2353,8 +2387,8 @@
       "amountLabel": "Bedrag",
       "amountAria": "Bedrag in euro",
       "payeePlaceholder": "AH, Netflix…",
-      "bankMemoLabel": "Bankmededeling",
-      "originalPayeeLabel": "Bankbegunstigde",
+      "bankMemoLabel": "Omschrijving",
+      "originalPayeeLabel": "Naam volgens de bank",
       "categoryLabel": "Categorie",
       "dateLabel": "Datum",
       "accountLabel": "Rekening",
@@ -2367,7 +2401,7 @@
       "connectedAccountHint": "Gekoppelde rekening",
       "save": "Opslaan",
       "update": "Wijzigingen opslaan",
-      "undoCreateLabel": "{flow} {name}",
+      "undoCreateLabel": "{flow} · {name}",
       "undoEditLabel": "{name} bewerken",
       "toastInvalidAmount": "Voer een bedrag groter dan nul in",
       "toastQueued": "Transactie in wachtrij",
@@ -2625,13 +2659,13 @@
     "recentActivityEmpty": "Nog geen planregels",
     "draftFromActuals": {
       "title": "Plan voor {year}",
-      "sheetDescription": "Bijgehouden maanden kopiëren en de rest van het jaar schatten",
-      "sheetDescriptionNextYear": "Neem de vastgelegde maanden van dit jaar over in het plan voor volgend jaar",
+      "sheetDescription": "Bijgehouden maanden behouden en de rest schatten uit de laatste 12 maanden",
+      "sheetDescriptionNextYear": "Uit uw laatste 12 maanden",
       "yearLabel": "Jaar",
       "yearAria": "Planjaar",
       "yearThisYear": "Dit jaar",
       "yearNextYear": "Volgend jaar",
-      "nextYearScopeHint": "Volgend jaar heeft nog geen vastgelegde maanden — het hele jaar uit Werkelijk van dit jaar",
+      "nextYearScopeHint": "Het hele jaar komt uit uw laatste 12 maanden.",
       "clearYear": "Plan {year} legen…",
       "clearYearTitle": "Plan {year} legen?",
       "clearYearDescription": "Verwijdert alle geplande bedragen voor {year} (elke categorie, elke maand). Vastgelegde boekingen in Werkelijk blijven. Dit kan niet ongedaan worden gemaakt.",
@@ -2696,7 +2730,6 @@
         "plannedIncome": "Geplande inkomsten",
         "plannedSpending": "Geplande uitgaven",
         "linesToWrite": "Te schrijven regels",
-        "sparseBasis": "De meeste categorieën zijn gebaseerd op slechts één bijgehouden maand — controleer de prognoses voordat u toepast",
         "coverage": "Dekking: {coverage}",
         "byCategory": "Per categorie",
         "linesBadge": "{count} regels",
@@ -2705,6 +2738,13 @@
         "yearSuffix": "jr",
         "chipActual": "Van vastgelegde werkelijke bedragen — {amount}",
         "chipEstimated": "Geschat — {amount}"
+      },
+      "basis": {
+        "some": "Basis: {count} van 12 maanden",
+        "full": "Basis: een volledig jaar",
+        "none": "Basis: alleen de lopende maand",
+        "hint": "Jaarlijkse kosten zoals verzekeringen of vakantie kunnen nog ontbreken.",
+        "importOlder": "Oudere afschriften importeren"
       }
     },
     "recentActivityHint": "Overzicht van begrotingsregels (gepland + werkelijk). “Auto”-markeringen betekenen dat het werkelijke bedrag uit transacties in de inbox komt (automatisch bijgewerkt). Tik op een rij om te bewerken.",
@@ -2871,7 +2911,7 @@
       "colFlow": "Stroom",
       "colPlanned": "Gepland",
       "colActual": "Werkelijk",
-      "colVariance": "Δ",
+      "colVariance": "Verschil",
       "colShare": "Aandeel",
       "flowIncome": "Inkomsten",
       "flowExpense": "Uitgaven",
@@ -2903,12 +2943,6 @@
       "incomeHint": "Salaris, uitkeringen",
       "expenseHint": "Huur, eten, lasten"
     },
-    "offlineExplainer": {
-      "title": "Offlinemodus staat aan (Sovereign)",
-      "body": "Begrotingswijzigingen worden eerst op dit apparaat opgeslagen. Wanneer u weer online bent, synchroniseren ze automatisch — u hoeft niets extra te doen. Bekijk Help altijd voor de status van de wachtrij.",
-      "helpLink": "Hoe offlinemodus werkt",
-      "dismissAria": "Offline-uitleg sluiten"
-    },
     "deleteMonth": {
       "title": "Plan voor {period} verwijderen?",
       "description": "Wist het geplande bedrag voor {category} in {period}. Andere maanden blijven ongewijzigd.",
@@ -2916,8 +2950,8 @@
     },
     "bulkDelete": {
       "selectToggle": "Selecteren",
-      "barRegionAria": "Selectie voor bulkverwijdering",
-      "nothingSelected": "Vink boekingen aan om ze samen te verwijderen.",
+      "barRegionAria": "Acties voor de geselecteerde boekingen",
+      "nothingSelected": "Vink boekingen aan om hun categorie in te stellen, de rekening te wijzigen of ze te verwijderen.",
       "selectedSummary": "{count, plural, one {# boeking geselecteerd} other {# boekingen geselecteerd}} · {sum}",
       "clearSelection": "Selectie wissen",
       "deleteSelected": "Geselecteerde verwijderen",
@@ -2978,9 +3012,52 @@
       "moveDefaultError": "Verplaatsen is niet gelukt. Probeer het opnieuw.",
       "moveNoAccounts": "Geen andere rekening kan deze boekingen ontvangen. Voeg eerst een rekening toe.",
       "moveBack": "Andere rekening kiezen"
+    },
+    "review": {
+      "viewAria": "Categorieën of boekingen",
+      "listAria": "Welke boekingen tonen",
+      "toReview": "Zonder categorie",
+      "toReviewCount": "{count} zonder categorie",
+      "all": "Alle",
+      "choose": "Categorie kiezen",
+      "rowAria": "Categorie voor {label}: {category}",
+      "doneTitle": "Alles klaar",
+      "doneBody": "Elke boeking hier heeft een categorie.",
+      "showAll": "Alle boekingen tonen",
+      "bulkSet": "Categorie instellen",
+      "bulkMixed": "Selecteer alleen inkomsten of alleen uitgaven om één categorie in te stellen.",
+      "bulkTooMany": "Selecteer maximaal 500 boekingen om hun categorie in te stellen.",
+      "bulkSyncing": "Sommige geselecteerde boekingen worden nog gesynchroniseerd. Probeer het zo opnieuw.",
+      "bulkDone": "{count, plural, one {# boeking} other {# boekingen}} · {category}",
+      "summary": "{count, plural, one {# boeking heeft nog een categorie nodig} other {# boekingen hebben nog een categorie nodig}}",
+      "undo": "Ongedaan maken",
+      "undoAria": "Categorie voor {label} ongedaan maken",
+      "always": "Altijd zo",
+      "alwaysAria": "{label} altijd boeken als {category}",
+      "alwaysOn": "Regel ingesteld",
+      "alwaysLoading": "Een moment …",
+      "alwaysFailed": "De regel kon niet worden geladen. Probeer het zo opnieuw.",
+      "alwaysExists": "Er is al een regel voor deze naam.",
+      "alwaysOther": "Een regel boekt deze naam als {current}. Wijzigen in {category}?",
+      "alwaysOpen": "Regel openen",
+      "alwaysTitle": "Voortaan altijd boeken als {category}?",
+      "alwaysName": "Voor elke nieuwe boeking met deze naam:",
+      "alwaysSave": "Regel opslaan",
+      "alwaysSaved": "Regel opgeslagen",
+      "alwaysOlder": "{count, plural, one {Ook # oudere boeking wijzigen in {category}?} other {Ook # oudere boekingen wijzigen in {category}?}}",
+      "alwaysKeep": "Zo laten",
+      "alwaysChange": "Wijzigen"
     }
   },
   "accounts": {
+    "statementGap": {
+      "more": "Westara toont op {date} {delta} meer dan je bank",
+      "less": "Westara toont op {date} {delta} minder dan je bank",
+      "file": "Het bankafschrift {period} klopt niet, {delta} is niet verklaard",
+      "hint": "Vergelijkt je laatste bankafschrift met deze rekening. Wijkt het saldo af, neem dan dat van de bank over. Klopt het afschrift zelf niet, dan ontbreken er misschien boekingen in het bestand: exporteer de hele periode opnieuw en importeer die.",
+      "useBank": "Saldo van de bank overnemen",
+      "useBankFor": "Saldo van de bank overnemen: {name}"
+    },
     "picker": {
       "label": "Rekening"
     },
@@ -3333,8 +3410,6 @@
       "connectionDisconnectedAria": "Open Banking ontkoppeld",
       "statementClosing": "Eindsaldo {amount} · per {date}",
       "statementClosingAmount": "Eindsaldo {amount}",
-      "statementGapLine": "Bankafschrift {period}: verschil {delta} — begin + transacties ≠ eindsaldo",
-      "statementGapHint": "Beginsaldo plus geïmporteerde regels komen niet overeen met het eindsaldo van het afschrift. Ontbrekende regels, een onvolledige export of de verkeerde periode kunnen dit veroorzaken. Controleer het bankbestand bij Werkelijk als u opnieuw wilt importeren.",
       "connectionErrorBtc": "Chainkoppeling controleren",
       "connectionConnectedAriaBtc": "Gekoppelde rekening · alleen-volgen",
       "connectionErrorAriaBtc": "Chainkoppeling vraagt aandacht",
@@ -3504,8 +3579,8 @@
       "import": "Importeren",
       "viewAria": "Rekeningindeling",
       "viewList": "Lijst",
-      "viewByOwner": "Per eigenaar",
-      "viewByBank": "Per bank"
+      "viewByOwner": "Eigenaar",
+      "viewByBank": "Bank"
     },
     "empty": {
       "title": "Nog geen rekeningen",
@@ -3521,8 +3596,8 @@
     "export": {
       "export": "Exporteren",
       "exportAria": "Rekeningen exporteren als CSV of PDF-rapport",
-      "csv": "CSV",
-      "pdfReport": "PDF-rapport",
+      "csv": "CSV downloaden",
+      "pdfReport": "PDF-rapport downloaden",
       "pdfPreparing": "PDF voorbereiden…",
       "menuAria": "Opties Rekeningen",
       "actionsSection": "Toevoegen",
@@ -3575,7 +3650,22 @@
       "wealthUnknownBody": "{count, plural, one {Er is één boeking, het saldo ontbreekt} other {Er zijn # boekingen, het saldo ontbreekt}}",
       "wealthWithout": "{count, plural, one {Zonder {name}, daar ontbreekt het saldo} other {Zonder # rekeningen, daar ontbreekt het saldo}}",
       "rowMeta": "{count, plural, one {# boeking, {date}} other {# boekingen tot en met {date}}}",
-      "asOf": "{count, plural, one {# rekening, stand {date}} other {# rekeningen, stand {date}}}"
+      "asOf": "{count, plural, one {# rekening, stand {date}} other {# rekeningen, stand {date}}}",
+      "checkTitle": "{count, plural, one {Klopt uw saldo nog?} other {Kloppen uw saldi nog?}}",
+      "checkOne": "{name}: {amount}, stand {date}",
+      "checkOneHidden": "{name}, stand {date}",
+      "checkMany": "{count, plural, one {# rekening, stand {date}} other {# rekeningen, de oudste stand is van {date}}}",
+      "checkYes": "Klopt nog",
+      "checkChange": "Wijzigen",
+      "checkReview": "{count, plural, one {Saldo controleren} other {Saldi controleren}}",
+      "checkLater": "Overslaan",
+      "checkLaterHint": "Vraagt het over een maand opnieuw",
+      "checkSame": "Bevestigd, stand vandaag",
+      "checkDelta": "{delta} sinds {date}",
+      "checkSheetTitle": "{count, plural, one {Wat staat er vandaag op de rekening?} other {Wat staat er vandaag op uw rekeningen?}}",
+      "checkSheetHint": "Laat staan wat nog klopt",
+      "checkRowAsOf": "Laatst op {date}",
+      "checkSave": "{count, plural, one {Saldo opslaan} other {Saldi opslaan}}"
     }
   },
   "bankCsv": {
@@ -3660,7 +3750,7 @@
     "reviewStepLabel": "Controleren",
     "saveStepLabel": "Opslaan",
     "emptyWaiting": "Sleep uw bankexport hierheen, of kies een bestand",
-    "supportedFormatsLink": "Ondersteunde formaten",
+    "supportedFormatsLink": "Welk bestand heb ik nodig?",
     "supportedFormatsAria": "Ondersteunde bankafschriftformaten",
     "uploadAria": "Bankafschrift uploaden",
     "dragDropHint": "Sleep een bankexport hierheen",
@@ -3907,7 +3997,6 @@
       "openingLabel": "Beginsaldo",
       "closingLabel": "Eindsaldo",
       "manualBalancesHint": "Optioneel — vul beide in om dezelfde afschriftcontrole te doen als saldi in het bestand ontbreken. Blokkeert opslaan nooit.",
-      "gapPlainLine": "Bankafschrift {period}: verschil {delta} — begin + transacties ≠ eindsaldo",
       "printedLabel": "Saldo volgens de bank",
       "printedOn": "op {date}"
     },
@@ -4036,7 +4125,8 @@
       "recurringFound": "{count} gevonden",
       "recurringNone": "Nog geen",
       "recurringNeeds": "Daarvoor heeft Westara boekingen van minstens 3 maanden nodig"
-    }
+    },
+    "historyTip": "Tip: download bij uw bank meteen 12 maanden. Dan klopt ook het budgetontwerp beter."
   },
   "logbook": {
     "toolbar": {
@@ -4197,8 +4287,6 @@
         "btcAmount": "Bitcoin BTC-bedrag",
         "xbtAmount": "Bitcoin XBT-bedrag",
         "amountUnit": "Bedrag ({unit})",
-        "totalPaidPlaceholder": "Totaal betaald, bijv. 27.500,00",
-        "zeroPlaceholder": "0,00",
         "pricePerBtc": "Prijs per Bitcoin BTC ({code})",
         "totalPaid": "Totaal betaald ({code})",
         "pricePerXbt": "Prijs per Bitcoin XBT ({code})"
@@ -4214,9 +4302,7 @@
       },
       "split": {
         "intro": "Voer het aantal aandelen voor en na de split in. Posities werkt uw positie bij op basis van de ratio — geen cashwijzigingen.",
-        "previewFooter": "Posities bouwt het aantal opnieuw op uit de splitratio bij opslaan",
-        "placeholderBefore": "bijv. 5",
-        "placeholderAfter": "bijv. 125"
+        "previewFooter": "Posities bouwt het aantal opnieuw op uit de splitratio bij opslaan"
       },
       "preview": {
         "summary": "Samenvatting",

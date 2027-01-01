@@ -19,12 +19,11 @@ import { useAccountDisplayName } from "@/hooks/use-account-display-name";
 import { useAccountsCopy } from "@/hooks/use-accounts-copy";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { useIsMobile } from "@/hooks/use-mobile";
-import {
-  CaptainFetchError,
-  captainFetchJson,
-} from "@/lib/api/captain-fetch-shared";
 import { maskIban } from "@/lib/captain/accounts/account-iban-shared";
-import { loadAccountStatementPdf } from "@/lib/captain/accounts/account-statement-pdf-lazy";
+import {
+  createAccountStatementPdf,
+  isAccountStatementTooLong,
+} from "@/lib/captain/accounts/account-statement-client";
 import {
   ACCOUNT_STATEMENT_PRESETS,
   type AccountStatementDocument,
@@ -32,7 +31,6 @@ import {
   accountStatementClampDate,
   accountStatementPeriodIssue,
   accountStatementPresetRange,
-  parseAccountStatementDocument,
   probeCanSharePdfFile,
 } from "@/lib/captain/accounts/account-statement-shared";
 import type { AccountSettingsRow } from "@/lib/captain/accounts/accounts-settings-shared";
@@ -43,6 +41,7 @@ import {
   formatMoney,
   formatSignedMoney,
 } from "@/lib/captain/core/formatters";
+import { accountStatementPdfLabelsFromCopy } from "@/lib/captain/reports/pdf/report-pdf-labels-from-copy";
 import { downloadReportPdfBlob } from "@/lib/captain/reports/pdf/report-pdf-shared";
 import { captainToast } from "@/lib/captain/toast/captain-toast";
 import { normalizeCaptainLocale } from "@/lib/i18n/config";
@@ -131,35 +130,25 @@ export function AccountStatementSheet({
     if (issue || creating) return;
     setCreating(true);
     try {
-      const payload = await captainFetchJson<unknown>(
-        `/api/accounts/${account.id}/statement?from=${start}&to=${end}`,
-      );
-      const document = parseAccountStatementDocument(payload);
-      if (!document) {
-        captainToast.error(copy.statement.couldNot);
-        return;
-      }
-      const { buildAccountStatementPdf } = await loadAccountStatementPdf();
-      const result = await buildAccountStatementPdf({
-        statement: document,
-        periodLabel: `${formatDate(document.periodStart, formatLocale)} · ${formatDate(document.periodEnd, formatLocale)}`,
+      const built = await createAccountStatementPdf({
+        accountId: account.id,
+        start,
+        end,
         locale,
-        labels: pdfLabels(copy.statement.pdf),
+        formatLocale,
+        labels: accountStatementPdfLabelsFromCopy(copy),
       });
-      if (!result.ok) {
+      if (!built) {
         captainToast.error(copy.statement.couldNot);
         return;
       }
       replaceReady({
-        document,
-        blob: result.build.blob,
-        filename: result.build.filename,
-        previewUrl: URL.createObjectURL(result.build.blob),
+        ...built,
+        previewUrl: URL.createObjectURL(built.blob),
       });
     } catch (error) {
-      const code = error instanceof CaptainFetchError ? error.code : undefined;
       captainToast.error(
-        code === "STATEMENT_TOO_LONG"
+        isAccountStatementTooLong(error)
           ? copy.statement.tooLong
           : copy.statement.couldNot,
       );
@@ -577,37 +566,4 @@ function Fact({
       ) : null}
     </div>
   );
-}
-
-function pdfLabels(
-  pdf: ReturnType<typeof useAccountsCopy>["statement"]["pdf"],
-) {
-  return {
-    brand: pdf.brand,
-    confidential: pdf.confidential,
-    personalData: pdf.personalData,
-    generatedTemplate: pdf.generated,
-    footer: pdf.footer,
-    footerSecondary: pdf.footerSecondary,
-    pageOf: pdf.pageOf,
-    showingOf: pdf.showingOf,
-    truncatedCsvHint: pdf.truncatedCsv,
-    refTemplate: pdf.ref,
-    title: pdf.title,
-    opening: pdf.opening,
-    closing: pdf.closing,
-    inflow: pdf.inflow,
-    outflow: pdf.outflow,
-    net: pdf.net,
-    movements: pdf.movements,
-    colDate: pdf.colDate,
-    colText: pdf.colText,
-    colAmount: pdf.colAmount,
-    colBalance: pdf.colBalance,
-    empty: pdf.empty,
-    snapshotNote: pdf.snapshotNote,
-    importedNote: pdf.importedNote,
-    loanPrincipal: pdf.loanPrincipal,
-    loanPrincipalHint: pdf.loanPrincipalHint,
-  };
 }

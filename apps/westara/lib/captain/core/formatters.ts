@@ -4,6 +4,7 @@ import {
   formatLocaleForUiLocale,
   numberFormatLocale,
   numericDateFormatLocale,
+  usesEuropeanDateOrder,
 } from "@/lib/i18n/config";
 
 /** Fallback when callers omit formatLocale — matches default UI locale. */
@@ -460,13 +461,19 @@ export function formatDate(
 }
 
 /**
- * Day + month only (`16.09.` / `09/16`). Strips the year from `formatDate`
- * so chart callouts stay dense on a 30-day tape.
+ * Day + month only: `16.09.`, in English `16 Sep` — a dotted day with no year
+ * reads as German. Dense enough for chart callouts on a 30-day tape.
  */
 export function formatDateDayMonth(
   value: string | null | undefined,
   formatLocale = DEFAULT_FORMAT_LOCALE,
 ) {
+  if (
+    isEnglishFormatLocale(formatLocale) &&
+    usesEuropeanDateOrder(formatLocale)
+  ) {
+    return formatDateDayShortMonth(value, formatLocale);
+  }
   const full = formatDate(value, formatLocale);
   if (!value || full === "—" || full === value) return full;
   const noYear = full.replace(/\d{4}$/, "").replace(/[/\u00A0]+$/, "");

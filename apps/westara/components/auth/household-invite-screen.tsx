@@ -32,6 +32,7 @@ import {
 } from "@/components/auth/password-requirements-checklist";
 import { Input } from "@/components/ui/input";
 import { useAuthCopy } from "@/hooks/use-auth-copy";
+import { useLocalizeCaptainError } from "@/hooks/use-captain-error-toast";
 import { useDeployment } from "@/hooks/use-deployment";
 import { useEmailLink } from "@/hooks/use-email-link";
 import {
@@ -51,6 +52,7 @@ import {
 import { signOutCaptain } from "@/lib/auth/sign-out-client";
 import { invalidateHouseholdFilter } from "@/lib/household/household-filter-query-shared";
 import {
+  hasPendingInviteAccept,
   rememberInviteAccept,
   takeInviteAccept,
 } from "@/lib/household/household-invite-accept-client";
@@ -89,6 +91,7 @@ export function HouseholdInviteScreen({
 }: HouseholdInviteScreenProps) {
   const auth = useAuthCopy();
   const t = useTranslations("auth.stage.login");
+  const localizeError = useLocalizeCaptainError();
   const runtime = useDeployment();
   const invite = auth.householdInvite;
   const queryClient = useQueryClient();
@@ -116,8 +119,15 @@ export function HouseholdInviteScreen({
     void (async () => {
       const result = await captainFetchResult<{
         preview?: InvitePreview;
+        alreadyAccepted?: boolean;
       }>(`/api/household/invites/preview?token=${encodeURIComponent(token)}`);
       if (cancelled) return;
+      if (result.ok && result.data?.alreadyAccepted) {
+        takeInviteAccept(token);
+        invalidateHouseholdFilter(queryClient);
+        router.replace("/bridge");
+        return;
+      }
       const found = result.ok ? result.data?.preview : undefined;
       if (found) {
         setPreview(found);
@@ -131,7 +141,13 @@ export function HouseholdInviteScreen({
     return () => {
       cancelled = true;
     };
-  }, [token, invite.errors.expired, invite.errors.notFound]);
+  }, [
+    invite.errors.expired,
+    invite.errors.notFound,
+    queryClient,
+    router,
+    token,
+  ]);
 
   const acceptInvite = useCallback(async () => {
     setError(null);
@@ -175,12 +191,33 @@ export function HouseholdInviteScreen({
     runtime.emailDeliveryConfigured === false;
 
   // Back from the mail in the browser where "accept" was pressed.
+  // Also handles cross-device return when the invite was already accepted in
+  // another browser (preview is gone, but idempotent POST /accept succeeds).
   const resumed = useRef(false);
   useEffect(() => {
-    if (!emailMatches || waitingForMail || resumed.current) return;
+    if (
+      status !== "authenticated" ||
+      loading ||
+      waitingForMail ||
+      resumed.current ||
+      !token
+    ) {
+      return;
+    }
+    const canResume =
+      emailMatches || (!preview && hasPendingInviteAccept(token));
+    if (!canResume) return;
     resumed.current = true;
     if (takeInviteAccept(token)) queueMicrotask(() => void acceptInvite());
-  }, [acceptInvite, emailMatches, token, waitingForMail]);
+  }, [
+    acceptInvite,
+    emailMatches,
+    loading,
+    preview,
+    status,
+    token,
+    waitingForMail,
+  ]);
 
   async function acceptByMail() {
     rememberInviteAccept(token);
@@ -248,7 +285,7 @@ export function HouseholdInviteScreen({
       } catch (err) {
         setError(
           err instanceof CaptainFetchError && err.message.trim()
-            ? err.message
+            ? localizeError(err.message, err.code)
             : auth.errors.couldNotCreateAccount,
         );
       }
@@ -258,7 +295,11 @@ export function HouseholdInviteScreen({
   if (waitingForMail) {
     return (
       <AuthStage siteHomeHref={siteHomeHref} privacyHref={privacyHref}>
-        <AuthInboxStep link={link} addressLocked continueTo="/bridge" />
+        <AuthInboxStep
+          link={link}
+          addressLocked
+          continueTo={householdInviteCallbackPath(token)}
+        />
       </AuthStage>
     );
   }

@@ -1,6 +1,5 @@
 import { CAPTAIN_PWA_CHROME_COLOR } from "@/lib/captain/core/pwa-manifest-shared";
 
-import { installCookieConsentInitScript } from "./helpers/cookie-consent";
 import { expect, test } from "./test";
 
 test.describe("PWA install surface", () => {
@@ -38,7 +37,6 @@ test.describe("PWA install surface", () => {
   test("offline page hides Overview CTA when the browser is offline", async ({
     page,
   }) => {
-    await installCookieConsentInitScript(page);
     await page.goto("/offline");
     await expect(
       page.getByRole("heading", {

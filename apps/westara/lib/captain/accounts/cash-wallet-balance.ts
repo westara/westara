@@ -52,6 +52,8 @@ export async function loadCashWalletBooks(
   db: CaptainDb,
   userIds: readonly string[],
   accountIds: readonly string[],
+  /** Account → last day that counts (YYYY-MM-DD). Omitted: everything. */
+  asOfByAccount?: ReadonlyMap<string, string>,
 ): Promise<Map<string, CashWalletBook>> {
   const out = new Map<string, CashWalletBook>();
   if (accountIds.length === 0 || userIds.length === 0) return out;
@@ -91,6 +93,9 @@ export async function loadCashWalletBooks(
       ),
   ]);
   for (const id of ids) {
+    const asOf = asOfByAccount?.get(id);
+    const counts = (date: string | null) =>
+      asOf == null || (date ?? "") <= asOf;
     const events = logbook
       .filter((row) => row.accountId === id)
       .map((row) => ({
@@ -102,7 +107,8 @@ export async function loadCashWalletBooks(
         }),
         transactionDate: normalizeLedgerEventDate(row.transactionDate),
         createdAt: row.createdAt,
-      }));
+      }))
+      .filter((event) => counts(event.transactionDate));
     const lastOpening = events
       .filter((event) => event.transactionType === "opening_balance")
       .reduce(
@@ -119,6 +125,7 @@ export async function loadCashWalletBooks(
           splitRole: row.splitRole,
           date: normalizeLedgerEventDate(row.date as string | Date | null),
         }))
+        .filter((row) => counts(row.date))
         .filter((row) => !lastOpening || (row.date ?? "") > lastOpening),
     );
     out.set(id, {

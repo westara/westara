@@ -16,6 +16,7 @@ import {
   spendHeroTodayMarkPct,
 } from "@/lib/captain/budget/budget-spend-hero-shared";
 import { formatPercentPoints } from "@/lib/captain/core/formatters";
+import { cn } from "@/lib/utils";
 
 type BudgetSpendAnswerHeroProps = {
   cashFlow: BudgetMonthCashFlow;
@@ -69,7 +70,7 @@ function useSpendHeroAnswer(
 
 /**
  * One-line answer for the pinned period bar, shown once the hero has
- * scrolled away so the figure stays in sight while working in the lists.
+ * scrolled away so the figure stays in sight while reading the categories.
  */
 export function BudgetSpendHeroSummary({
   cashFlow,
@@ -166,6 +167,7 @@ export function BudgetSpendAnswerHero({
   return (
     <CaptainAnswerHero
       testId="spend-answer-hero"
+      calmOnPhone
       label={label}
       tone={tone}
       metaTone="read"
@@ -177,12 +179,12 @@ export function BudgetSpendAnswerHero({
           {metaBookings ? (
             <>
               <span
-                className="hidden text-muted-foreground/50 sm:inline"
+                className="hidden text-muted-foreground/50 md:inline"
                 aria-hidden
               >
                 ·
               </span>
-              <span className="whitespace-nowrap text-muted-foreground/80">
+              <span className="hidden whitespace-nowrap text-muted-foreground/80 md:inline">
                 <FormattedNumericText text={metaBookings} zero="figure" />
               </span>
             </>
@@ -218,9 +220,21 @@ export function BudgetSpendAnswerHero({
                       announce={false}
                     />
                   )}
-                  <span className="captain-answer-hero__of">
+                  {/* A phone drops the line above the bar, so the plan is
+                      named here. */}
+                  <span
+                    className={cn(
+                      "captain-answer-hero__of",
+                      leadSpend && "hidden md:inline",
+                    )}
+                  >
                     {spend.heroPlanOfWord}
                   </span>
+                  {leadSpend ? (
+                    <span className="captain-answer-hero__of md:hidden">
+                      {spend.monthStripKeyPlan}
+                    </span>
+                  ) : null}
                   <FormattedAmount
                     text={money(cashFlow.expensePlanned)}
                     zero="figure"

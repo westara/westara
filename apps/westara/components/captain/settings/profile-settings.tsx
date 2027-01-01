@@ -2,7 +2,6 @@
 
 import { SETTINGS_BILLING_PATH } from "@captain/billing-shared";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { CaptainConfirmDialog } from "@/components/captain/captain-confirm-dialog";
 import { CaptainMotionStagger } from "@/components/captain/captain-motion-stagger";
@@ -33,16 +32,17 @@ import { isCaptainStandaloneDisplay } from "@/hooks/use-captain-app-viewport";
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
 import { useDeployment } from "@/hooks/use-deployment";
 import { useProfileCopy } from "@/hooks/use-profile-copy";
+import { useShowDisplayName } from "@/hooks/use-save-display-name";
 import { useShellCopy } from "@/hooks/use-shell-copy";
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
 import type { CaptainTwoFactorSettingsSnapshot } from "@/lib/auth/two-factor-shared";
+import { hasBothBridgeDashboards } from "@/lib/captain/bridge/bridge-home-shared";
 import { NOTES_CHECKBOX_TEXT_KEY } from "@/lib/captain/comms/email-notes-checkbox-shared";
 import {
   EMPTY_EMAIL_NOTES_CONSENT,
   type EmailNotesConsentSnapshot,
   isNotesConsentToggleOn,
 } from "@/lib/captain/comms/email-notes-consent-shared";
-import type { CaptainFocus } from "@/lib/captain/core/captain-focus-shared";
 import {
   getPwaBipAvailable,
   getPwaBipAvailableServerSnapshot,
@@ -51,12 +51,12 @@ import {
 } from "@/lib/captain/core/pwa-install-shared";
 import { normalizeFleetCurrency } from "@/lib/captain/fleet/market-value-fx-shared";
 import { downloadCaptainDataExport } from "@/lib/captain/profile/data-export-client";
-import { seedCaptainDisplayNameChrome } from "@/lib/captain/profile/display-name-chrome-shared";
 import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
 import type { CaptainProfile } from "@/lib/captain/profile/profile-shared";
 import { isValidIanaTimezone } from "@/lib/captain/profile/timezone-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
 import { withBusy } from "@/lib/react/with-busy-shared";
+import { useCaptainFocus } from "@/providers/captain-focus-provider";
 
 type ProfileSettingsProps = {
   initial: CaptainProfile;
@@ -74,10 +74,12 @@ export function ProfileSettings({
   twoFactor,
 }: ProfileSettingsProps) {
   const router = useRouter();
-  const { data: session, update: updateSession } = useSession();
+  const showDisplayName = useShowDisplayName();
   const copy = useProfileCopy();
   const shell = useShellCopy();
   const { toastCaptainError, localizeError } = useCaptainErrorToast();
+  // The account menu changes the focus too, so the shell's value counts here.
+  const { focus } = useCaptainFocus();
   const [profile, setProfile] = useState(initial);
   // Owned separately from CaptainProfile so product pages never cache data URLs.
   const [avatarImage, setAvatarImage] = useState<string | null>(
@@ -106,7 +108,8 @@ export function ProfileSettings({
 
   const twoFactorEnabled = twoFactor.status === "enabled";
   // Self-hosted servers send no email: no alert-email or notes toggles.
-  const emailSettingsShown = useDeployment().mode !== "sovereign";
+  const { mode, mcpConnectorEnabled } = useDeployment();
+  const emailSettingsShown = mode !== "sovereign";
 
   const [exportingData, setExportingData] = useState(false);
   const [alertEmail, setAlertEmail] = useState(profile.alertEmail);
@@ -197,15 +200,7 @@ export function ProfileSettings({
           setTimezone(data.profile.timezone);
         }
         // Header / account menu read layout identity (can lag). Overlay first.
-        if (savedName) {
-          const uid = session?.user?.id?.trim();
-          if (uid) seedCaptainDisplayNameChrome(uid, savedName);
-          try {
-            await updateSession({ name: savedName });
-          } catch {
-            // Session refresh is best-effort; DB + shell overlay already updated.
-          }
-        }
+        if (savedName) await showDisplayName(savedName);
         toast.success(
           baseCurrencyChanged
             ? copy.toasts.baseCurrencyUpdated(
@@ -225,10 +220,9 @@ export function ProfileSettings({
     copy.toasts,
     displayName,
     router,
-    session,
+    showDisplayName,
     timezone,
     toastCaptainError,
-    updateSession,
   ]);
 
   const saveIdentity = useCallback(() => {
@@ -548,20 +542,17 @@ export function ProfileSettings({
           tipAria={copy.tips.focus.descriptionAria}
         >
           <ProfileCaptainFocusSelect
-            initialFocus={profile.captainFocus}
+            initialFocus={focus}
             optionLabels={copy.tips.focus.options}
             optionDescriptions={copy.tips.focus.optionDescriptions}
             savedToast={copy.tips.focus.saved}
             errorToast={copy.tips.focus.saveFailed}
             ariaLabel={copy.tips.focus.title}
-            onSaved={(focus: CaptainFocus) =>
-              setProfile((p) => ({ ...p, captainFocus: focus }))
-            }
           />
         </ProfileSettingsRow>
 
         {/* Only „Alles“ has two Übersicht dashboards to choose from. */}
-        {profile.captainFocus === "unified" ? (
+        {hasBothBridgeDashboards(focus) ? (
           <ProfileSettingsRow
             id="profile-start-page"
             layout="stack"
@@ -639,10 +630,15 @@ export function ProfileSettings({
             href: "/settings/integrations",
             label: copy.links.integrations,
           },
-          {
-            href: "/settings/connected-apps",
-            label: copy.links.connectedApps,
-          },
+          // No such page while the AI connector is off or paused.
+          ...(mcpConnectorEnabled
+            ? [
+                {
+                  href: "/settings/connected-apps",
+                  label: copy.links.connectedApps,
+                },
+              ]
+            : []),
         ]}
       />
 

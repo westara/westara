@@ -6,10 +6,13 @@
 
 import {
   buildWestaraBrandedEmailHtml,
+  buildWestaraEmailCodeHtml,
   buildWestaraEmailCtaButtonHtml,
+  buildWestaraEmailParagraphHtml,
   escapeEmailHtml,
 } from "@captain/brand-shared";
 
+import type { EmailCodeCopy } from "@/lib/auth/email-code-copy-shared";
 import type { EmailLinkPurpose } from "@/lib/auth/email-link-handoff-shared";
 import { notesVerifyParagraph } from "@/lib/captain/comms/email-notes-checkbox-shared";
 import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
@@ -158,8 +161,8 @@ const MAGIC: Record<
     introHtml: "This link signs {email} in.",
     setPasswordHtml: "Afterwards you can set a new password.",
     ctaLabel: "Sign in now",
-    expiresHtml: "This link is valid for 24 hours and works only once.",
-    ignoreHtml: "If you did not request this, you can ignore this email.",
+    expiresHtml: "The link works only once, within 24 hours.",
+    ignoreHtml: "Not you? Then ignore this email.",
   },
   de: {
     subject: "Dein Anmeldelink für Westara",
@@ -167,8 +170,8 @@ const MAGIC: Record<
     introHtml: "Dieser Link meldet {email} an.",
     setPasswordHtml: "Danach kannst du ein neues Passwort festlegen.",
     ctaLabel: "Jetzt anmelden",
-    expiresHtml: "Dieser Link ist 24 Stunden gültig und nur einmal nutzbar.",
-    ignoreHtml: "Du hast das nicht angefordert? Dann ignoriere diese E-Mail.",
+    expiresHtml: "Der Link gilt 24 Stunden und nur einmal.",
+    ignoreHtml: "Nicht angefordert? Dann ignoriere diese E-Mail.",
   },
   es: {
     subject: "Su enlace de acceso a Westara",
@@ -176,8 +179,8 @@ const MAGIC: Record<
     introHtml: "Este enlace inicia la sesión de {email}.",
     setPasswordHtml: "Después puede definir una contraseña nueva.",
     ctaLabel: "Entrar ahora",
-    expiresHtml: "Este enlace es válido 24 horas y solo funciona una vez.",
-    ignoreHtml: "Si usted no lo ha pedido, ignore este correo.",
+    expiresHtml: "El enlace vale 24 horas y una sola vez.",
+    ignoreHtml: "¿No lo ha pedido? Ignore este correo.",
   },
   fr: {
     subject: "Votre lien de connexion Westara",
@@ -185,9 +188,8 @@ const MAGIC: Record<
     introHtml: "Ce lien connecte {email}.",
     setPasswordHtml: "Vous pourrez ensuite définir un nouveau mot de passe.",
     ctaLabel: "Se connecter maintenant",
-    expiresHtml:
-      "Ce lien est valable 24 heures et ne fonctionne qu’une seule fois.",
-    ignoreHtml: "Vous n’avez pas demandé cet e-mail ? Ignorez-le.",
+    expiresHtml: "Le lien est valable 24 heures, une seule fois.",
+    ignoreHtml: "Vous n’avez rien demandé ? Ignorez cet e-mail.",
   },
   it: {
     subject: "Il Suo link di accesso a Westara",
@@ -195,8 +197,8 @@ const MAGIC: Record<
     introHtml: "Questo link fa entrare {email}.",
     setPasswordHtml: "Poi può impostare una nuova password.",
     ctaLabel: "Accedi ora",
-    expiresHtml: "Questo link è valido 24 ore e funziona una sola volta.",
-    ignoreHtml: "Se non l’ha richiesto Lei, ignori questa e-mail.",
+    expiresHtml: "Il link vale 24 ore e una sola volta.",
+    ignoreHtml: "Non l’ha richiesto Lei? Ignori questa e-mail.",
   },
   pt: {
     subject: "A sua ligação de acesso à Westara",
@@ -204,8 +206,8 @@ const MAGIC: Record<
     introHtml: "Esta ligação inicia a sessão de {email}.",
     setPasswordHtml: "Depois pode definir uma palavra-passe nova.",
     ctaLabel: "Entrar agora",
-    expiresHtml: "Esta ligação é válida 24 horas e funciona uma só vez.",
-    ignoreHtml: "Se não pediu isto, ignore este e-mail.",
+    expiresHtml: "A ligação é válida 24 horas e uma só vez.",
+    ignoreHtml: "Não pediu isto? Ignore este e-mail.",
   },
   nl: {
     subject: "Uw aanmeldlink voor Westara",
@@ -213,8 +215,8 @@ const MAGIC: Record<
     introHtml: "Deze link meldt {email} aan.",
     setPasswordHtml: "Daarna kunt u een nieuw wachtwoord instellen.",
     ctaLabel: "Nu aanmelden",
-    expiresHtml: "Deze link is 24 uur geldig en werkt één keer.",
-    ignoreHtml: "Heeft u dit niet aangevraagd? Negeer dan deze e-mail.",
+    expiresHtml: "De link werkt één keer, binnen 24 uur.",
+    ignoreHtml: "Niet aangevraagd? Negeer deze e-mail.",
   },
   da: {
     subject: "Dit loginlink til Westara",
@@ -222,8 +224,8 @@ const MAGIC: Record<
     introHtml: "Dette link logger {email} ind.",
     setPasswordHtml: "Bagefter kan du vælge en ny adgangskode.",
     ctaLabel: "Log ind nu",
-    expiresHtml: "Dette link er gyldigt i 24 timer og virker kun én gang.",
-    ignoreHtml: "Har du ikke bedt om dette? Så ignorér mailen.",
+    expiresHtml: "Linket virker én gang inden for 24 timer.",
+    ignoreHtml: "Ikke dig? Så ignorér mailen.",
   },
   pl: {
     subject: "Twój link do logowania w Westara",
@@ -231,8 +233,8 @@ const MAGIC: Record<
     introHtml: "Ten link loguje {email}.",
     setPasswordHtml: "Potem możesz ustawić nowe hasło.",
     ctaLabel: "Zaloguj się teraz",
-    expiresHtml: "Ten link jest ważny 24 godziny i działa tylko raz.",
-    ignoreHtml: "Nie prosiłeś o tę wiadomość? Zignoruj ją.",
+    expiresHtml: "Link działa tylko raz, przez 24 godziny.",
+    ignoreHtml: "To nie Ty? Zignoruj tę wiadomość.",
   },
   el: {
     subject: "Ο σύνδεσμος σύνδεσής σας για τη Westara",
@@ -240,8 +242,7 @@ const MAGIC: Record<
     introHtml: "Αυτός ο σύνδεσμος συνδέει τον λογαριασμό {email}.",
     setPasswordHtml: "Μετά μπορείτε να ορίσετε νέο κωδικό.",
     ctaLabel: "Σύνδεση τώρα",
-    expiresHtml:
-      "Αυτός ο σύνδεσμος ισχύει 24 ώρες και λειτουργεί μόνο μία φορά.",
+    expiresHtml: "Ο σύνδεσμος ισχύει 24 ώρες, μόνο μία φορά.",
     ignoreHtml: "Δεν το ζητήσατε; Αγνοήστε αυτό το e-mail.",
   },
   ru: {
@@ -250,8 +251,8 @@ const MAGIC: Record<
     introHtml: "Эта ссылка выполняет вход для {email}.",
     setPasswordHtml: "После этого вы можете задать новый пароль.",
     ctaLabel: "Войти сейчас",
-    expiresHtml: "Ссылка действует 24 часа и срабатывает только один раз.",
-    ignoreHtml: "Если вы этого не запрашивали, проигнорируйте письмо.",
+    expiresHtml: "Ссылка работает один раз в течение 24 часов.",
+    ignoreHtml: "Это не вы? Проигнорируйте письмо.",
   },
 };
 
@@ -269,8 +270,7 @@ const OPEN_ACCOUNT: Record<
     introHtml:
       "Confirm {email} to open your Westara account. No password needed.",
     ctaLabel: "Open my account",
-    ignoreHtml:
-      "If you did not request this, you can ignore this email. No account will be created.",
+    ignoreHtml: "Not you? Then ignore this email.",
   },
   de: {
     subject: "Bestätige deine E-Mail und leg los",
@@ -278,8 +278,7 @@ const OPEN_ACCOUNT: Record<
     introHtml:
       "Bestätige {email}, dann ist dein Westara-Konto offen. Ein Passwort brauchst du nicht.",
     ctaLabel: "Konto öffnen",
-    ignoreHtml:
-      "Du hast das nicht angefordert? Dann ignoriere diese E-Mail. Es wird kein Konto angelegt.",
+    ignoreHtml: "Nicht angefordert? Dann ignoriere diese E-Mail.",
   },
   es: {
     subject: "Confirme su correo y empiece",
@@ -287,8 +286,7 @@ const OPEN_ACCOUNT: Record<
     introHtml:
       "Confirme {email} para abrir su cuenta de Westara. No necesita contraseña.",
     ctaLabel: "Abrir mi cuenta",
-    ignoreHtml:
-      "Si usted no lo ha pedido, ignore este correo. No se creará ninguna cuenta.",
+    ignoreHtml: "¿No lo ha pedido? Ignore este correo.",
   },
   fr: {
     subject: "Confirmez votre e-mail et commencez",
@@ -296,8 +294,7 @@ const OPEN_ACCOUNT: Record<
     introHtml:
       "Confirmez {email} pour ouvrir votre compte Westara. Aucun mot de passe n’est nécessaire.",
     ctaLabel: "Ouvrir mon compte",
-    ignoreHtml:
-      "Vous n’avez pas demandé cet e-mail ? Ignorez-le. Aucun compte ne sera créé.",
+    ignoreHtml: "Vous n’avez rien demandé ? Ignorez cet e-mail.",
   },
   it: {
     subject: "Confermi la Sua e-mail e inizi",
@@ -305,8 +302,7 @@ const OPEN_ACCOUNT: Record<
     introHtml:
       "Confermi {email} per aprire il Suo account Westara. Non serve una password.",
     ctaLabel: "Apri il mio account",
-    ignoreHtml:
-      "Se non l’ha richiesto Lei, ignori questa e-mail. Non verrà creato alcun account.",
+    ignoreHtml: "Non l’ha richiesto Lei? Ignori questa e-mail.",
   },
   pt: {
     subject: "Confirme o seu e-mail e comece",
@@ -314,8 +310,7 @@ const OPEN_ACCOUNT: Record<
     introHtml:
       "Confirme {email} para abrir a sua conta Westara. Não precisa de palavra-passe.",
     ctaLabel: "Abrir a minha conta",
-    ignoreHtml:
-      "Se não pediu isto, ignore este e-mail. Não será criada nenhuma conta.",
+    ignoreHtml: "Não pediu isto? Ignore este e-mail.",
   },
   nl: {
     subject: "Bevestig uw e-mail en begin",
@@ -323,8 +318,7 @@ const OPEN_ACCOUNT: Record<
     introHtml:
       "Bevestig {email} om uw Westara-account te openen. Een wachtwoord is niet nodig.",
     ctaLabel: "Mijn account openen",
-    ignoreHtml:
-      "Heeft u dit niet aangevraagd? Negeer dan deze e-mail. Er wordt geen account aangemaakt.",
+    ignoreHtml: "Niet aangevraagd? Negeer deze e-mail.",
   },
   da: {
     subject: "Bekræft din e-mail, og kom i gang",
@@ -332,8 +326,7 @@ const OPEN_ACCOUNT: Record<
     introHtml:
       "Bekræft {email} for at åbne din Westara-konto. Du behøver ingen adgangskode.",
     ctaLabel: "Åbn min konto",
-    ignoreHtml:
-      "Har du ikke bedt om dette? Så ignorér mailen. Der bliver ikke oprettet en konto.",
+    ignoreHtml: "Ikke dig? Så ignorér mailen.",
   },
   pl: {
     subject: "Potwierdź e-mail i zaczynaj",
@@ -341,8 +334,7 @@ const OPEN_ACCOUNT: Record<
     introHtml:
       "Potwierdź {email}, aby otworzyć konto Westara. Hasło nie jest potrzebne.",
     ctaLabel: "Otwórz konto",
-    ignoreHtml:
-      "To nie Ty? Zignoruj tę wiadomość. Konto nie zostanie założone.",
+    ignoreHtml: "To nie Ty? Zignoruj tę wiadomość.",
   },
   el: {
     subject: "Επιβεβαιώστε το e-mail σας και ξεκινήστε",
@@ -350,8 +342,7 @@ const OPEN_ACCOUNT: Record<
     introHtml:
       "Επιβεβαιώστε το {email} για να ανοίξετε τον λογαριασμό σας στη Westara. Δεν χρειάζεται κωδικός.",
     ctaLabel: "Άνοιγμα λογαριασμού",
-    ignoreHtml:
-      "Δεν το ζητήσατε; Αγνοήστε αυτό το e-mail. Δεν θα δημιουργηθεί λογαριασμός.",
+    ignoreHtml: "Δεν το ζητήσατε; Αγνοήστε αυτό το e-mail.",
   },
   ru: {
     subject: "Подтвердите почту и начните",
@@ -359,8 +350,7 @@ const OPEN_ACCOUNT: Record<
     introHtml:
       "Подтвердите {email}, чтобы открыть аккаунт Westara. Пароль не нужен.",
     ctaLabel: "Открыть аккаунт",
-    ignoreHtml:
-      "Если вы этого не запрашивали, проигнорируйте письмо. Аккаунт не будет создан.",
+    ignoreHtml: "Это не вы? Проигнорируйте письмо.",
   },
 };
 
@@ -564,6 +554,17 @@ export function buildAuthCtaButtonHtml(href: string, label: string): string {
   return buildWestaraEmailCtaButtonHtml(href, label);
 }
 
+/** The code beside the button. Never in the subject or the inbox preview. */
+export type AuthEmailCode = EmailCodeCopy & { code: string };
+
+function authEmailCodeHtml(code: AuthEmailCode): string {
+  return [
+    buildWestaraEmailParagraphHtml(escapeEmailHtml(code.intro), "body"),
+    buildWestaraEmailCodeHtml(code.code),
+    buildWestaraEmailParagraphHtml(escapeEmailHtml(code.note), "whisper"),
+  ].join("");
+}
+
 /** Plain-text alternative for HTML-only auth mail (iCloud / Outlook). */
 export function buildAuthEmailText(parts: {
   intro: string;
@@ -573,6 +574,7 @@ export function buildAuthEmailText(parts: {
   legalFooterText?: string;
   greeting?: string;
   ignore?: string;
+  code?: AuthEmailCode;
 }): string {
   const lines: string[] = [];
   const greeting = parts.greeting?.trim();
@@ -583,6 +585,9 @@ export function buildAuthEmailText(parts: {
     `${parts.ctaLabel}: ${parts.verifyUrl}`,
     parts.expires,
   );
+  if (parts.code) {
+    lines.push("", parts.code.intro, parts.code.code, parts.code.note);
+  }
   const ignore = parts.ignore?.trim();
   if (ignore) lines.push("", ignore);
   const footer = parts.legalFooterText?.trim();
@@ -605,20 +610,27 @@ export function buildAuthEmailHtml(parts: {
   greeting?: string;
   /** Trusted ignore-if-not-you line, its own paragraph under the expiry. */
   ignoreHtml?: string;
+  code?: AuthEmailCode;
 }): string {
   const preheader = parts.introHtml
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+  const joinsIgnore = Boolean(parts.code && parts.ignoreHtml);
   return buildWestaraBrandedEmailHtml({
     assetOrigin: parts.assetOrigin,
     introHtml: parts.introHtml,
-    ctaHtml: parts.ctaHtml,
-    expiresHtml: parts.expiresHtml,
+    ctaHtml: parts.code
+      ? `${parts.ctaHtml}${authEmailCodeHtml(parts.code)}`
+      : parts.ctaHtml,
+    // With a code there is small print above already: one line has to do here.
+    expiresHtml: joinsIgnore
+      ? `${parts.expiresHtml} ${parts.ignoreHtml}`
+      : parts.expiresHtml,
     legalFooterHtml: parts.legalFooterHtml,
     headline: parts.headline,
     greeting: parts.greeting,
-    ignoreHtml: parts.ignoreHtml,
+    ignoreHtml: joinsIgnore ? undefined : parts.ignoreHtml,
     preheader,
     align: "left",
   });

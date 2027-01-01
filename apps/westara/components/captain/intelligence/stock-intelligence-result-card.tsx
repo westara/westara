@@ -4,13 +4,14 @@
  * Shared stock intelligence briefing card — War Room + watchlist deep scan.
  */
 
-import { FileDown } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import {
   AiGeneratedTag,
   AiSourceNote,
 } from "@/components/captain/intelligence/ai-generated-label";
 import { IntelligenceMarkdown } from "@/components/captain/intelligence/intelligence-markdown";
+import { ExportPdfButton } from "@/components/captain/reports/export-pdf-button";
 import { Button } from "@/components/ui/button";
 import { useCaptainLocale } from "@/hooks/use-captain-locale";
 import { useWarRoomCopy } from "@/hooks/use-war-room-copy";
@@ -22,6 +23,7 @@ import {
 } from "@/lib/captain/ai/ai-intelligence-shared";
 import { warRoomHrefForSymbol } from "@/lib/captain/ai/stock-intelligence-client-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
+import { withBusy } from "@/lib/react/with-busy-shared";
 import { cn } from "@/lib/utils";
 
 type StockIntelligenceResultCardProps = {
@@ -95,6 +97,24 @@ export function StockIntelligenceResultCard({
   const copy = useWarRoomCopy();
   const { locale } = useCaptainLocale();
   const aiGenerated = isModelGeneratedSource(result.source);
+  const [exporting, setExporting] = useState(false);
+
+  async function exportPdf() {
+    await withBusy(setExporting, async () => {
+      try {
+        const pdfResult = await exportIntelligencePdf({
+          kind: "stock",
+          captainName,
+          stocks: [result],
+          locale,
+        });
+        if (pdfResult.ok) toast.success(copy.toasts.reportReady);
+        else toast.error(copy.toasts.analysisFailed);
+      } catch {
+        toast.error(copy.toasts.analysisFailed);
+      }
+    });
+  }
 
   return (
     <article
@@ -206,33 +226,12 @@ export function StockIntelligenceResultCard({
         >
           {copy.simulateTrade}
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          className="captain-touch h-10 gap-2"
-          onClick={() => {
-            void (async () => {
-              try {
-                const pdfResult = await exportIntelligencePdf({
-                  kind: "stock",
-                  captainName,
-                  stocks: [result],
-                  locale,
-                });
-                if (pdfResult.ok) {
-                  toast.success(copy.toasts.reportReady);
-                } else {
-                  toast.error(copy.toasts.analysisFailed);
-                }
-              } catch {
-                toast.error(copy.toasts.analysisFailed);
-              }
-            })();
-          }}
-        >
-          <FileDown className="size-4" aria-hidden />
-          {copy.exportPdf}
-        </Button>
+        <ExportPdfButton
+          variant="card"
+          busy={exporting}
+          onExport={() => void exportPdf()}
+          testId="stock-intelligence-export-pdf"
+        />
         {showOpenWarRoom ? (
           <Button
             size="sm"

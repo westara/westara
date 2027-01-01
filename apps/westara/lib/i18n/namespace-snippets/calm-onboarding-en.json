@@ -1,0 +1,65 @@
+{
+  "calmOnboarding": {
+    "back": "Back",
+    "continue": "Continue",
+    "skip": "Skip",
+    "retry": "Try again",
+    "progress": "Step {current} of {total}",
+    "saving": "Setting things up",
+    "savingSub": "This takes a moment.",
+    "failed": "That didn’t work. Your answers are still here. Please try again.",
+    "name": {
+      "title": "What should we <em>call you?</em>",
+      "sub": "Your first name is enough. You can change it later.",
+      "label": "First name",
+      "placeholder": "e.g. Alex"
+    },
+    "focus": {
+      "title": "What do you want <em>Westara for?</em>",
+      "sub": "We recommend “All”. You can change it later."
+    },
+    "assistant": {
+      "title": "Do you use <em>an AI assistant?</em>",
+      "sub": "Your own AI client connected via MCP only reads the data you allow.",
+      "none": "I don’t use AI for finance",
+      "noneHint": "This stops automatic AI processing. AI features you start yourself, such as Ask Westara, still send the data needed for that task to the AI provider when you use them.",
+      "builtin": "Built-in AI assistant",
+      "mcp": "Connect your own AI client via MCP",
+      "builtinHint": "Ask questions about your finances right inside the app.",
+      "mcpHint": "Connect your own AI in read-only mode. Setup steps follow right after."
+    },
+    "data": {
+      "title": "Where do you want <em>to start?</em>",
+      "sub": "You’re in good hands, and always in control.",
+      "import": "Upload a bank file",
+      "importHint": "CSV or CAMT from your bank.",
+      "account": "Add one account",
+      "accountHint": "Enter a name and today’s balance.",
+      "sample": "See a sample overview",
+      "sampleHint": "Made-up figures, just to look around.",
+      "later": "Set up later",
+      "openBanking": "Connect Open Banking",
+      "openBankingSoonBadge": "Coming soon",
+      "openBankingSoonHint": "Sync your bank accounts automatically.",
+      "openBankingCloudBadge": "Westara Cloud",
+      "openBankingCloudHint": "Direct bank sync is only available in Westara Cloud."
+    },
+    "sample": {
+      "title": "This is a sample",
+      "sub": "The figures are made up. None of them are in your account.",
+      "badge": "Sample",
+      "exit": "Start with my own data"
+    },
+    "assistantCard": {
+      "title": "Connect your AI client",
+      "body": "It can read what you allow. It cannot move money or edit bookings.",
+      "cta": "Connect",
+      "dismiss": "Hide this"
+    },
+    "menu": {
+      "upgrade": "Upgrade",
+      "invite": "Invite partner",
+      "members": "{count, plural, one {# member} other {# members}}"
+    }
+  }
+}

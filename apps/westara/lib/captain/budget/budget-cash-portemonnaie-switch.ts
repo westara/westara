@@ -79,7 +79,7 @@ export async function switchCashPortemonnaie(
       );
     await db
       .update(accounts)
-      .set({ isPortemonnaie: true })
+      .set({ isPortemonnaie: true, savingsAccount: false })
       .where(and(eq(accounts.id, row.id), eq(accounts.userId, userId)));
     await retargetCashLinksToTin(db, userId, row.id, today);
     await refreshWalletHoldingWithDb(db, userId, row.id);

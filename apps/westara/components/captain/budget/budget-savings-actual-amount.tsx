@@ -22,7 +22,7 @@ export function BudgetSavingsActualAmount({
         type="button"
         data-testid="savings-line-actual"
         title={tip}
-        className="cursor-help underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
+        className="pointer-events-auto cursor-help underline decoration-dotted decoration-muted-foreground/50 underline-offset-4"
         onClick={(event) => event.stopPropagation()}
       >
         <FormattedAmount text={text} />

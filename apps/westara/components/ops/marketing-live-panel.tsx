@@ -332,12 +332,14 @@ export function OpsMarketingLivePanel({
                 >
                   Demo tenants
                 </Link>
-                <Link
-                  href="/ops/brand#posts"
+                <a
+                  href="https://brand.westara.io"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={buttonVariants({ size: "sm", variant: "outline" })}
                 >
-                  Brand Lab · Posts
-                </Link>
+                  Brand book
+                </a>
                 <Link
                   href="/ops/billing"
                   className={buttonVariants({ size: "sm", variant: "outline" })}

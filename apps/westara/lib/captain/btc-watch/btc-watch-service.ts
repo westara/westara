@@ -42,6 +42,7 @@ import {
 } from "@/lib/captain/btc-watch/btc-watch-slip132-shared";
 import {
   createEsploraIndexer,
+  customEsploraUrlParseOptions,
   isCustomIndexerAllowed,
   platformEsploraBaseUrl,
   xbtPlatformEsploraBaseUrl,
@@ -242,9 +243,10 @@ export async function previewBtcWatchConnect(
   let indexerHost = platformIndexerDisplayHost(platformIndexerForChain(chain));
   if (input.customEsploraUrl?.trim()) {
     if (!isCustomIndexerAllowed()) throw new Error("CUSTOM_INDEXER_DISABLED");
-    const url = parseBtcEsploraBaseUrl(input.customEsploraUrl, {
-      allowHttp: process.env.NODE_ENV === "development",
-    });
+    const url = parseBtcEsploraBaseUrl(
+      input.customEsploraUrl,
+      customEsploraUrlParseOptions(),
+    );
     if (!url.ok) throw new Error(url.code);
     const indexer = createEsploraIndexer(url.baseUrl);
     await indexer.getTipHeight();
@@ -320,9 +322,10 @@ export async function connectBtcWatch(
 
   if (input.customEsploraUrl?.trim()) {
     if (!isCustomIndexerAllowed()) throw new Error("CUSTOM_INDEXER_DISABLED");
-    const url = parseBtcEsploraBaseUrl(input.customEsploraUrl, {
-      allowHttp: process.env.NODE_ENV === "development",
-    });
+    const url = parseBtcEsploraBaseUrl(
+      input.customEsploraUrl,
+      customEsploraUrlParseOptions(),
+    );
     if (!url.ok) throw new Error(url.code);
     const indexer = createEsploraIndexer(url.baseUrl);
     await indexer.getTipHeight();
@@ -666,9 +669,10 @@ export async function loadBtcWatchSecrets(
       }
       const decrypted = decryptBtcWatchSecret(row.indexerUrlEncrypted);
       // Re-validate SSRF denylist at sync time (rules may tighten post-connect)
-      const rechecked = parseBtcEsploraBaseUrl(decrypted, {
-        allowHttp: process.env.NODE_ENV === "development",
-      });
+      const rechecked = parseBtcEsploraBaseUrl(
+        decrypted,
+        customEsploraUrlParseOptions(),
+      );
       if (!rechecked.ok) {
         throw new Error("INDEXER_URL_INVALID");
       }

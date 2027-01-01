@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { OpsBudgetTaxonomyPanel } from "@/components/ops/budget-taxonomy-panel";
+import { OpsPageSkeleton } from "@/components/ops/ops-page-skeleton";
 import {
   getBudgetPlatformOverrides,
   getBudgetSubcategoryRollout,
@@ -25,9 +27,11 @@ export default async function OpsBudgetCategoriesPage() {
   ]);
 
   return (
-    <OpsBudgetTaxonomyPanel
-      initialOverrides={initialOverrides}
-      initialRollout={initialRollout}
-    />
+    <Suspense fallback={<OpsPageSkeleton />}>
+      <OpsBudgetTaxonomyPanel
+        initialOverrides={initialOverrides}
+        initialRollout={initialRollout}
+      />
+    </Suspense>
   );
 }

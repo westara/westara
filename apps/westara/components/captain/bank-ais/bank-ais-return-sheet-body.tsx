@@ -7,10 +7,12 @@ import type { Dispatch, SetStateAction } from "react";
 import { BankAisConnectScopeList } from "@/components/captain/bank-ais/bank-ais-connect-scope-list";
 import { BankAisHolenProgress } from "@/components/captain/bank-ais/bank-ais-holen-progress";
 import { BankAisMapRemoteRow } from "@/components/captain/bank-ais/bank-ais-map-remote-row";
+import { NoBuiltInAiHint } from "@/components/captain/intelligence/no-built-in-ai-notice";
 import { Button } from "@/components/ui/button";
 import { SheetFooter } from "@/components/ui/sheet";
 import type { BankAisCopy } from "@/hooks/use-bank-ais-copy";
 import type { useBankAisHolenSession } from "@/hooks/use-bank-ais-holen-session";
+import { useNoBuiltInAiSource } from "@/hooks/use-no-built-in-ai-source";
 import {
   CaptainFetchError,
   captainFetchJson,
@@ -304,6 +306,7 @@ export function BankAisReturnSheetBody(props: BankAisReturnSheetBodyProps) {
       />
     ) : null;
 
+  const noAiSource = useNoBuiltInAiSource();
   return (
     <>
       <div
@@ -525,6 +528,21 @@ export function BankAisReturnSheetBody(props: BankAisReturnSheetBodyProps) {
               <p className="captain-type-meta text-pretty text-muted-foreground">
                 {copy.mapProgressBody}
               </p>
+              {noAiSource ? (
+                <NoBuiltInAiHint
+                  source={noAiSource}
+                  spot="account_mapping"
+                  show={holderGroups.some((group) =>
+                    group.rows.some(
+                      (row) =>
+                        refineAggregationAccountKind(
+                          row.remoteKind,
+                          row.remoteDisplayName,
+                        ) === "unknown",
+                    ),
+                  )}
+                />
+              ) : null}
               <p
                 className="captain-type-meta text-muted-foreground"
                 data-testid="bank-ais-map-recap"
@@ -611,6 +629,8 @@ export function BankAisReturnSheetBody(props: BankAisReturnSheetBodyProps) {
                       twinHintLink={copy.mapTwinHintLink}
                       holderCreateFor={copy.mapHolderCreateFor}
                       grokHint={copy.mapGrokHint}
+                      typedLinkedHint={copy.mapTypedLinked}
+                      typedAskHint={copy.mapTypedAsk}
                       grokSuggested={grokSuggestedIds.includes(row.id)}
                       closeSheet={closeSheet}
                       editedRemoteIdsRef={editedRemoteIdsRef}
@@ -786,7 +806,7 @@ export function BankAisReturnSheetBody(props: BankAisReturnSheetBodyProps) {
         {needsMap ? null : (
           <button
             type="button"
-            className="captain-touch min-h-11 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+            className="captain-touch min-h-11 rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
             onClick={() => {
               closeSheet();
             }}

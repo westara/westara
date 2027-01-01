@@ -34,8 +34,9 @@ export const BENCHMARK_CURRENCY = "EUR";
 export const BENCHMARK_MIN_BARS = 20;
 
 /**
- * Weekdays without a close between the newest close and the last night, from
- * which the page says the index side runs on an old price. Weekends never
+ * Weekdays without a close between the newest close and the last night (or the
+ * last close due by today), from which the page says the index side runs on an
+ * old price. Weekends never
  * count; 5 covers Xetra's longest closure (24–26 Dec on weekdays, or Good
  * Friday plus Easter Monday) plus one close not fetched yet. The tape
  * refreshes as soon as it misses one weekday (`benchmarkHistoryIsStale`), so
@@ -111,6 +112,8 @@ export type BenchmarkReportData =
       /** Dates of transfers without a value, one entry per booking. */
       unvaluedDates: string[];
       bars: Record<BenchmarkIndexId, BenchmarkBar[]>;
+      /** The captain's calendar day the report was built on. */
+      today: string;
     };
 
 const YMD_LENGTH = 10;
@@ -170,6 +173,21 @@ export function benchmarkCloseOnOrBefore(
   return benchmarkBarOnOrBefore(bars, date)?.close ?? null;
 }
 
+/** Weekdays after `from`, up to and including `to`. Weekends never count. */
+function weekdaysAfter(from: string, to: string): number {
+  const start = Date.parse(`${from}T00:00:00Z`);
+  const end = Date.parse(`${to}T00:00:00Z`);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return 0;
+  let weekdays = 0;
+  const day = new Date(start);
+  while (day.getTime() < end) {
+    day.setUTCDate(day.getUTCDate() + 1);
+    const weekday = day.getUTCDay();
+    if (weekday !== 0 && weekday !== 6) weekdays += 1;
+  }
+  return weekdays;
+}
+
 /**
  * Weekdays after the index close used on the last night, up to and including
  * that night: closes the tape is missing, holidays included. Weekends never
@@ -178,19 +196,29 @@ export function benchmarkCloseOnOrBefore(
 export function benchmarkIndexDaysBehind(
   summary: Pick<BenchmarkSummary, "to" | "indexTo">,
 ): number {
-  const to = Date.parse(`${summary.to}T00:00:00Z`);
-  const indexTo = Date.parse(`${summary.indexTo}T00:00:00Z`);
-  if (!Number.isFinite(to) || !Number.isFinite(indexTo) || to <= indexTo) {
-    return 0;
+  return weekdaysAfter(summary.indexTo, summary.to);
+}
+
+/**
+ * Date the ETF closes stop at when they are behind, else null. Behind means
+ * behind the last wealth night, or behind today: when the wealth tape stopped
+ * on the same old date, comparing the two with each other shows nothing.
+ * `lastBarDate` is the newest stored close, which may be later than `indexTo`.
+ */
+export function benchmarkIndexBehindSince(input: {
+  summary: Pick<BenchmarkSummary, "to" | "indexTo">;
+  lastBarDate: string | null;
+  today: string;
+}): string | null {
+  if (benchmarkIndexDaysBehind(input.summary) >= BENCHMARK_INDEX_BEHIND_DAYS) {
+    return input.summary.indexTo;
   }
-  let weekdays = 0;
-  const day = new Date(indexTo);
-  while (day.getTime() < to) {
-    day.setUTCDate(day.getUTCDate() + 1);
-    const weekday = day.getUTCDay();
-    if (weekday !== 0 && weekday !== 6) weekdays += 1;
-  }
-  return weekdays;
+  const expected = benchmarkExpectedCloseDate(input.today);
+  if (!expected || !input.lastBarDate) return null;
+  return weekdaysAfter(input.lastBarDate, expected) >=
+    BENCHMARK_INDEX_BEHIND_DAYS
+    ? input.lastBarDate
+    : null;
 }
 
 /** Finite nights, oldest first, one per day (the later row wins). */

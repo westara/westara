@@ -1,6 +1,6 @@
 # Self-hosting Westara
 
-Westara can run on your own server in **sovereign mode**: one household per install, no subscriptions, no paywall, and your data stays in your own Postgres database.
+Westara can run on your own server: one household per install, no subscription, and your data stays in your own Postgres database.
 
 This guide has three paths:
 
@@ -12,7 +12,7 @@ All settings are listed in [configuration.md](configuration.md).
 
 ## What you get
 
-Self-hosted Westara has the full app: investments, budget, reports, import, calculators, household sharing, Bitcoin BTC watch-only addresses, and the optional AI assistant and MCP connector.
+Self-hosted Westara includes investments, budget, reports, import, calculators, household sharing, Bitcoin BTC watch-only addresses, and the optional MCP connector for your own AI client. Self-hosted installs have no built-in AI.
 
 A few things only exist on Westara Cloud (the hosted service), because they need commercial contracts or an operations team:
 
@@ -53,14 +53,13 @@ EOF
 
 Back up `.env` safely outside the server. Without `INTEGRATION_SECRETS_KEY` and `BOOK_SECRETS_KEY`, database backups cannot be fully restored.
 
-2. Start the stack. The prebuilt image `ghcr.io/westara/westara` is not published yet, so build it from source locally for now (needs ~6 GB RAM). This compose file reads its settings from `packaging/start9/.env`, so create the file from step 1 there:
+2. Start the stack. Next to the root `compose.yaml` (with the `.env` from step 1), pull the public prebuilt image `ghcr.io/westara/westara` (a tag for each release, such as `ghcr.io/westara/westara:<version>`, plus `latest`; multi-arch for `linux/amd64` and `linux/arm64`) and start it:
 
 ```bash
-cd packaging/start9
-docker compose -f docker-compose.image.yml up --build -d
+docker compose pull && docker compose up -d
 ```
 
-Once the prebuilt image is published, `docker compose up -d` next to the root `compose.yaml` pulls it instead.
+Optionally, you can build the image from source instead (needs ~6 GB RAM) with `packaging/start9/docker-compose.image.yml`; see [packaging/start9](../packaging/start9/README.md).
 
 3. Check readiness and create your owner account:
 
@@ -93,6 +92,43 @@ To disable a login without deleting its data (it is signed out everywhere), and 
 docker compose exec app node scripts/disable-account.mjs --email partner@example.com
 docker compose exec app node scripts/disable-account.mjs --email partner@example.com --enable
 ```
+
+### Backup and update (Docker)
+
+Back up the database and keep `.env` (it holds the keys the backup needs):
+
+```bash
+docker compose exec -T postgres pg_dump -U westara_owner -d westara --format=custom > westara-$(date +%F).dump
+```
+
+Run it next to `compose.yaml`. Take the backup first. To update, pull the new image (if you pin a version, set the new one in `WESTARA_IMAGE` in `.env` first):
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+Migrations run on start.
+
+To restore a dump into the Docker stack (this replaces the current database contents):
+
+```bash
+DUMP=westara-YYYY-MM-DD.dump
+if [ -s "$DUMP" ]; then
+  docker compose stop app cron && \
+  docker compose exec -T postgres dropdb -U westara_owner --force westara && \
+  docker compose exec -T postgres createdb -U westara_owner -O westara_owner westara && \
+  docker compose exec -T postgres pg_restore -U westara_owner -d westara --no-owner < "$DUMP" && \
+  docker compose up -d
+else
+  echo "Backup file $DUMP not found or empty; nothing was changed."
+fi
+```
+
+Restoring drops the existing `westara` database first, so everything stored there now is replaced by the contents of the dump.
+
+Restore the `.env` with the same `INTEGRATION_SECRETS_KEY` and `BOOK_SECRETS_KEY` as when the backup was taken.
+
+Format note: a digest pin has the form `<image>:<version>@sha256:<index digest>`.
 
 ## Try it locally
 
@@ -277,10 +313,10 @@ For LAN-only or Tor installs over plain `http://`, set the URL with `http://`. C
 
 ### 6. Create your admin account
 
-Self-hosted installs are single-household and admin-created. The first login goes through the platform's create-admin action. For the Docker stack, run this from the `packaging/start9` folder:
+Self-hosted installs are single-household and admin-created. The first login goes through the platform's create-admin action. For the Docker stack, run this next to `compose.yaml`:
 
 ```bash
-docker compose -f docker-compose.image.yml exec app node scripts/create-sovereign-admin.mjs --email you@example.com --generate
+docker compose exec app node scripts/create-sovereign-admin.mjs --email you@example.com --generate
 ```
 
 `--generate` prints the password once, so save it right away. Use `--password <pw>` instead to set your own. Optional flags: `--name <displayName>`, `--currency <EUR|USD|CHF|GBP>`, `--timezone <IANA-tz>` and `--json`. The script only refuses an email that is already taken.
@@ -385,16 +421,36 @@ Test a restore once, before you need it.
 
 Self-hosting is not an air gap. There is no license check and no usage reporting to Westara, and analytics and error tracking stay off unless you set your own keys for them. A default install still calls:
 
-| Service                          | Why                                                       | How to change it                                                    |
-| -------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------- |
-| Yahoo Finance, CoinGecko         | Prices for the holdings and watch list you track          | Block it, and prices go stale or stay empty. The rest keeps working |
-| OpenFIGI                         | Finds the ticker for a security you import by ISIN or WKN | Same: you then set the ticker by hand                               |
-| Public exchange-rate source      | Daily exchange rates                                      | Same: the last known rates stay                                     |
-| mempool.space or another Esplora | Only if you add a Bitcoin BTC watch-only wallet           | Point `BTC_ESPLORA_URL` at your own node                            |
-| xbt.westara.io, run by Westara   | Only if you add a Bitcoin XBT watch-only wallet           | Point `XBT_ESPLORA_URL` at your own node                            |
-| Google Fonts, the npm registry   | Only while installing and building                        | Build elsewhere and copy the result                                 |
+| Service                          | Why                                                           | How to change it                                                                    |
+| -------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Yahoo Finance, CoinGecko         | Prices for the holdings and watch list you track              | Block it, and prices go stale or stay empty. The rest keeps working                 |
+| OpenFIGI                         | Finds the ticker for a security you import by ISIN or WKN     | Same: you then set the ticker by hand                                               |
+| Public exchange-rate source      | Daily exchange rates                                          | Same: the last known rates stay                                                     |
+| Have I Been Pwned                | Checks a new password; only a 5-character hash prefix is sent | `HIBP_BREACH_CHECK=off`. Unreachable: the password is accepted                      |
+| mempool.space or another Esplora | Only if you add a Bitcoin BTC watch-only wallet               | Point `BTC_ESPLORA_URL` at your own node, see [Bitcoin explorer](#bitcoin-explorer) |
+| xbt.westara.io, run by Westara   | Only if you add a Bitcoin XBT watch-only wallet               | Point `XBT_ESPLORA_URL` at your own node, see [Bitcoin explorer](#bitcoin-explorer) |
+| Google Fonts, the npm registry   | Only while installing and building                            | Build elsewhere and copy the result                                                 |
 
-Everything else is contacted only after you set it up: other price sources, xAI for the assistant, and broker connections. File import works without any of them.
+Everything else is contacted only after you set it up: other price sources, broker connections and, if you add your own keys, Logo.dev for company logos (company names and tickers are then sent to Logo.dev in the USA). Self-hosted installs have no built-in AI; if you connect your own AI client via MCP, it receives only the read access you allow. File import works without any of them.
+
+### Bitcoin explorer
+
+Watch-only wallets look up addresses on an Esplora / Mempool API. Whoever runs that explorer sees which addresses you ask about. To keep that on your own hardware:
+
+1. Run Mempool or Esplora yourself, for example on the same Start9 box.
+2. Set `BTC_ESPLORA_URL` to its API base, e.g. `http://192.168.1.50:3006/api` or `http://mempool.local/api`. On a self-hosted install plain `http://` and private LAN addresses or hostnames are allowed here. Set `XBT_ESPLORA_URL` the same way if you track Bitcoin XBT.
+3. Set `BTC_ESPLORA_NO_PUBLIC_FALLBACK=true` (or `1`). Westara then asks only that configured explorer. If it is down, the sync fails and tries again later; it never hops to a public explorer. This applies to Bitcoin BTC and Bitcoin XBT.
+
+Without step 3, a busy or failing primary hands the lookup to the next explorer in this order:
+
+| Chain       | Primary (setting, default)                  | Fallbacks, in order (default)                          | Replace the fallbacks with                                 |
+| ----------- | ------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------- |
+| Bitcoin BTC | `BTC_ESPLORA_URL`, default `mempool.space`  | `mempool.space`, `blockstream.info`, `mempool.emzy.de` | `BTC_ESPLORA_FAILOVER_URLS`, else `ESPLORA_FALLBACK_HOSTS` |
+| Bitcoin XBT | `XBT_ESPLORA_URL`, default `xbt.westara.io` | `mempool.guide`, `mempool.kilombino.com`               | `XBT_ESPLORA_FALLBACK_HOSTS`                               |
+
+A fallback is skipped when it is the same host as the primary. Fallback entries must be public `https://` hosts; a private or LAN address there is dropped.
+
+Per wallet, the admin can also enter a custom Esplora URL when connecting it (`BTC_WATCH_ALLOW_CUSTOM_INDEXER`, on by default). On a self-hosted install that field accepts the same LAN addresses and plain `http://`. A custom explorer is used alone: it never falls back to a public one. Cloud metadata addresses (such as `169.254.169.254`), URLs with a user name or password, and schemes other than `http`/`https` are refused everywhere.
 
 ## Security checklist
 
@@ -411,9 +467,9 @@ Your install shows no imprint, terms or privacy links, and its emails have no co
 
 ## Docker image and other platforms
 
-Docker Compose works today with `packaging/start9/docker-compose.image.yml` (local build from source). The root `compose.yaml` pulls the prebuilt image `ghcr.io/westara/westara`, which is not published yet. See [packaging/start9](../packaging/start9/README.md) for image details.
+The prebuilt image `ghcr.io/westara/westara` is public, with a tag for each release (for example `ghcr.io/westara/westara:<version>`) and `latest`, and each is a multi-arch image for `linux/amd64` and `linux/arm64`. Docker Compose pulls it with the root `compose.yaml`; `packaging/start9/docker-compose.image.yml` builds from source. See [packaging/start9](../packaging/start9/README.md) for image details.
 
-Start9 (StartOS) uses the sideload package (.s9pk) from [GitHub Releases](https://github.com/westara/westara-startos/releases/latest). This is a technical setup, x86_64 only; ARM devices are not supported. The install guide is in [westara/westara-startos](https://github.com/westara/westara-startos#readme).
+Start9 (StartOS) uses the sideload package (.s9pk) from [GitHub Releases](https://github.com/westara/westara-startos/releases/latest). This is a technical setup. The sideload package on GitHub Releases is currently published for x86_64 only; ARM (arm64) machines can run the multi-arch Docker image (`ghcr.io/westara/westara`) with the root `compose.yaml` instead. The install guide is in [westara/westara-startos](https://github.com/westara/westara-startos#readme).
 
 ## Troubleshooting
 

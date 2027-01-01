@@ -10,26 +10,24 @@ import { CaptainEmptyState } from "@/components/captain/captain-empty-state";
 import { CaptainGhostOverflowButton } from "@/components/captain/captain-ghost-overflow-button";
 import { CaptainHelpTopicLink } from "@/components/captain/captain-help-topic-link";
 import { CaptainPageShell } from "@/components/captain/captain-page-shell";
-import { BudgetContractStatusIcon } from "@/components/captain/contracts/budget-contract-status-icon";
 import { BudgetContractsFormSheet } from "@/components/captain/contracts/budget-contracts-form-sheet";
 import { BudgetContractsInboxSheet } from "@/components/captain/contracts/budget-contracts-inbox-sheet";
 import {
   BudgetContractsFixedCosts,
   BudgetContractsMobileList,
 } from "@/components/captain/contracts/budget-contracts-mobile-list";
+import { ContractCategoryHeading } from "@/components/captain/contracts/contract-category-heading";
 import {
-  BudgetContractsMobileViewToggle,
-  BudgetContractsViewToggle,
-} from "@/components/captain/contracts/budget-contracts-view-toggle";
+  ContractPill,
+  type ContractPillText,
+  useContractPillText,
+} from "@/components/captain/contracts/contract-pill";
 import { ContractRenewalNote } from "@/components/captain/contracts/contract-renewal-note";
+import { ContractsListBar } from "@/components/captain/contracts/contracts-list-bar";
 import { HouseholdPersonFilterChip } from "@/components/captain/household/household-person-filter-chip";
 import { Illustration } from "@/components/captain/illustration";
 import { useIntroSceneCopy } from "@/components/captain/intro-scene/intro-scene";
 import { BudgetCompanionNotices } from "@/components/captain/notices/notice-surfaces";
-import {
-  TableSortHead,
-  toggleTableSort,
-} from "@/components/captain/table-sort-head";
 import { AmountDisplay } from "@/components/ui/amount-display";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,6 +42,7 @@ import {
   TableBody,
   TableCell,
   TableFooter,
+  TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
@@ -63,12 +62,15 @@ import {
   listHouseholdContractsClient,
   patchHouseholdContractClient,
   scanHouseholdContractsClient,
+  separateContractPriceClient,
   splitHouseholdContractClient,
 } from "@/lib/captain/contracts/contracts-api-client";
 import {
-  contractLastDebitIso,
-  contractShowsPriceIncreaseBadge,
-} from "@/lib/captain/contracts/contracts-row-flags-shared";
+  contractPriceChanges,
+  openContractSuggestions,
+} from "@/lib/captain/contracts/contracts-price-change-shared";
+import { contractRhythmFlag } from "@/lib/captain/contracts/contracts-rhythm-shared";
+import { contractLastDebitIso } from "@/lib/captain/contracts/contracts-row-flags-shared";
 import {
   CONTRACT_HELP_HREF,
   type HouseholdContractRow,
@@ -77,7 +79,6 @@ import {
 import {
   CONTRACT_LIST_VIEW_DEFAULT,
   CONTRACT_TABLE_SORT_DEFAULT,
-  CONTRACT_TABLE_SORT_DEFAULT_DESC,
   type ContractTableSortKey,
   contractListSubtitle,
   contractsHaveMultipleCategories,
@@ -155,11 +156,13 @@ function ContractBookRow({
   row,
   showCategory,
   reminderSoon,
+  pill,
   onOpen,
 }: {
   row: HouseholdContractRow;
   showCategory: boolean;
   reminderSoon: boolean;
+  pill?: ContractPillText;
   onOpen: (row: HouseholdContractRow) => void;
 }) {
   const t = useTranslations("pages.budgetContracts");
@@ -168,7 +171,6 @@ function ContractBookRow({
   const title = visibleContractName(row.displayName, t("untitled"));
   const quiet = row.status === "paused" || row.status === "ended";
   const lastDebitIso = contractLastDebitIso(row);
-  const showPriceBadge = contractShowsPriceIncreaseBadge(row);
   const subtitle = contractListSubtitle({
     status: row.status,
     categoryLabel:
@@ -192,7 +194,7 @@ function ContractBookRow({
         quiet && "text-muted-foreground",
       )}
       tabIndex={0}
-      aria-label={subtitle ? `${title}, ${subtitle}` : title}
+      aria-label={[title, pill?.label, subtitle].filter(Boolean).join(", ")}
       onClick={() => onOpen(row)}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -212,21 +214,10 @@ function ContractBookRow({
               )}
             >
               {title}
-              {showPriceBadge ? (
-                <span className="ml-1.5 inline-flex items-center rounded-full bg-muted px-1.5 py-0.5 text-[var(--captain-gold)] captain-type-meta">
-                  {t("priceIncreaseBadge")}
-                </span>
-              ) : null}
+              {pill ? <ContractPill pill={pill} /> : null}
             </p>
-            {subtitle || noticeDate || row.status !== "active" ? (
+            {subtitle || noticeDate ? (
               <p className="captain-type-meta text-muted-foreground">
-                {row.status !== "active" ? (
-                  <BudgetContractStatusIcon
-                    status={row.status}
-                    label={t(`statuses.${row.status}`)}
-                    className="mr-1.5 align-text-bottom"
-                  />
-                ) : null}
                 {subtitle ? <FormattedNumericText text={subtitle} /> : null}
                 {noticeDate ? (
                   <span className="ml-1.5 inline-flex items-center rounded-full bg-[color-mix(in_srgb,var(--captain-gold)_14%,transparent)] px-1.5 py-0.5 text-[var(--captain-gold)]">
@@ -282,8 +273,8 @@ function ContractStatusTableSection({
   if (rows.length === 0) return null;
   return (
     <TableBody>
-      <TableRow className="hover:bg-transparent">
-        <TableCell colSpan={2} className="border-0 px-2 pt-6 pb-1">
+      <TableRow className="border-0 hover:bg-transparent">
+        <TableCell colSpan={2} className="border-0 px-2 pt-9 pb-1">
           <h2
             id={headingId}
             className="captain-type-label uppercase tracking-[0.12em] text-muted-foreground"
@@ -377,9 +368,22 @@ export function BudgetContractsClient({
     router.replace(query ? `${pathname}?${query}` : pathname);
   }
 
+  const priceChanges = useMemo(() => contractPriceChanges(rows), [rows]);
+  const pillText = useContractPillText();
+  /** A new price explains the missing debit at the old one. */
+  const rhythmOf = (row: HouseholdContractRow) =>
+    priceChanges.byContractId.has(row.id)
+      ? undefined
+      : (contractRhythmFlag(row, today) ?? undefined);
+  const pillFor = (row: HouseholdContractRow) =>
+    pillText({
+      currency: row.currency,
+      change: priceChanges.byContractId.get(row.id),
+      rhythm: rhythmOf(row),
+    });
   const suggested = useMemo(
-    () => rows.filter((row) => row.status === "suggested"),
-    [rows],
+    () => openContractSuggestions(rows, priceChanges),
+    [rows, priceChanges],
   );
   const rejected = useMemo(
     () => rows.filter((row) => row.status === "rejected"),
@@ -472,15 +476,13 @@ export function BudgetContractsClient({
     ? `/budget/spend?${HOUSEHOLD_PERSON_QUERY}=${encodeURIComponent(person)}`
     : "/budget/spend";
 
-  function toggleSort(key: ContractTableSortKey) {
-    toggleTableSort(
-      key,
-      sortKey,
-      sortDesc,
-      setSortKey,
-      setSortDesc,
-      CONTRACT_TABLE_SORT_DEFAULT_DESC,
-    );
+  const amountSort =
+    sortKey !== "lastAmount" ? null : sortDesc ? "descending" : "ascending";
+  /** Largest first, smallest first, then back to A–Z. */
+  function cycleAmountSort() {
+    const backToName = sortKey === "lastAmount" && !sortDesc;
+    setSortKey(backToName ? CONTRACT_TABLE_SORT_DEFAULT : "lastAmount");
+    setSortDesc(sortKey !== "lastAmount");
   }
 
   async function refresh() {
@@ -546,9 +548,9 @@ export function BudgetContractsClient({
         await patchHouseholdContractClient(id, { status }, person);
       }
       const next = await refresh();
-      const stillOpen = next.some(
-        (row) => row.status === "suggested" || row.status === "rejected",
-      );
+      const stillOpen =
+        openContractSuggestions(next, contractPriceChanges(next)).length > 0 ||
+        next.some((row) => row.status === "rejected");
       if (!stillOpen) setInboxOpen(false);
     } catch (err) {
       toastCaptainError(t("saveError"), err);
@@ -565,15 +567,6 @@ export function BudgetContractsClient({
       showDescription
       actions={
         <div className="flex shrink-0 items-center justify-end gap-2">
-          {canGroupByCategory ? (
-            <BudgetContractsViewToggle
-              value={listView}
-              onChange={writeContractListView}
-              viewAria={t("viewAria")}
-              viewList={t("viewList")}
-              viewByCategory={t("viewByCategory")}
-            />
-          ) : null}
           {/* Suggestions waiting: a labelled pill, not a badge on an icon. */}
           {suggested.length > 0 ? (
             <Button
@@ -660,15 +653,6 @@ export function BudgetContractsClient({
         {reminderIds.length > 0 ? (
           <ContractRenewalNote label={t("noticeSoon")} />
         ) : null}
-        {!isEmpty && canGroupByCategory ? (
-          <BudgetContractsMobileViewToggle
-            value={listView}
-            onChange={writeContractListView}
-            viewAria={t("viewAria")}
-            viewList={t("viewList")}
-            viewByCategory={t("viewByCategory")}
-          />
-        ) : null}
 
         {isEmpty ? (
           <CaptainEmptyState
@@ -689,32 +673,31 @@ export function BudgetContractsClient({
             </Link>
           </CaptainEmptyState>
         ) : (
-          <>
+          <div className="min-w-0">
+            <ContractsListBar
+              view={listView}
+              onViewChange={writeContractListView}
+              canGroup={canGroupByCategory}
+              amountSort={amountSort}
+              onAmountSort={cycleAmountSort}
+            />
             <BudgetContractsMobileList
               grouped={groupedListed}
               rows={sortedListed}
               pausedRows={sortedPaused}
               endedRows={sortedEnded}
               reminderSet={reminderSet}
+              pillFor={pillFor}
               onOpen={openRow}
             />
-            <div className="fleet-table-shell fleet-table-shell--calm captain-desktop-only min-w-0 w-full overflow-hidden rounded-none">
+            <div className="fleet-table-shell fleet-table-shell--calm border-t-0! captain-desktop-only min-w-0 w-full overflow-hidden rounded-none">
               <Table className="w-full min-w-0">
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableSortHead
-                      label={t("name")}
-                      active={sortKey === "name"}
-                      desc={sortDesc}
-                      onClick={() => toggleSort("name")}
-                    />
-                    <TableSortHead
-                      label={t("lastAmount")}
-                      active={sortKey === "lastAmount"}
-                      desc={sortDesc}
-                      align="right"
-                      onClick={() => toggleSort("lastAmount")}
-                    />
+                <TableHeader className="sr-only">
+                  <TableRow>
+                    <TableHead>{t("name")}</TableHead>
+                    <TableHead aria-sort={amountSort ?? "none"}>
+                      {t("lastAmount")}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 {groupedListed ? (
@@ -729,39 +712,28 @@ export function BudgetContractsClient({
                       <TableBody key={group.category ?? "uncategorized"}>
                         {groupIndex > 0 ? (
                           <TableRow
-                            className="hover:bg-transparent"
+                            className="border-0 hover:bg-transparent"
                             aria-hidden
                           >
                             <TableCell
                               colSpan={2}
-                              className="h-6 border-0 p-0"
+                              className="h-7 border-0 p-0"
                             />
                           </TableRow>
                         ) : null}
                         <TableRow
-                          className="contracts-category-group-header border-b border-border/45"
+                          className="border-0 hover:bg-transparent"
                           aria-label={t("categoryGroupAria", {
                             category: groupLabel,
                             count: group.rows.length,
                           })}
                         >
-                          <TableCell colSpan={2} className="py-3">
-                            <div className="flex w-full items-baseline justify-between gap-4">
-                              <h2 className="text-base font-semibold leading-6 tracking-tight text-foreground">
-                                {groupLabel}
-                                <span className="ml-2 text-sm font-normal text-muted-foreground">
-                                  ·{" "}
-                                  {t("categoryGroupCount", {
-                                    count: group.rows.length,
-                                  })}
-                                </span>
-                              </h2>
-                              <ContractYearlyPaymentSums
-                                sums={groupSums}
-                                mark={t("perYearMark")}
-                                className="shrink-0 text-foreground"
-                              />
-                            </div>
+                          <TableCell colSpan={2} className="px-2 pt-2 pb-1">
+                            <ContractCategoryHeading
+                              label={groupLabel}
+                              count={group.rows.length}
+                              sums={groupSums}
+                            />
                           </TableCell>
                         </TableRow>
                         {group.rows.map((row) => (
@@ -770,6 +742,7 @@ export function BudgetContractsClient({
                             row={row}
                             showCategory={false}
                             reminderSoon={reminderSet.has(row.id)}
+                            pill={pillFor(row)}
                             onOpen={openRow}
                           />
                         ))}
@@ -784,6 +757,7 @@ export function BudgetContractsClient({
                         row={row}
                         showCategory
                         reminderSoon={reminderSet.has(row.id)}
+                        pill={pillFor(row)}
                         onOpen={openRow}
                       />
                     ))}
@@ -804,8 +778,14 @@ export function BudgetContractsClient({
                   onOpen={openRow}
                 />
                 {yearlyPaymentSums.length > 0 ? (
-                  <TableFooter className="bg-transparent">
-                    <TableRow className="border-t border-border/50 bg-muted/12 hover:bg-muted/12">
+                  <TableFooter className="border-0 bg-transparent">
+                    <TableRow
+                      className="border-0 hover:bg-transparent"
+                      aria-hidden
+                    >
+                      <TableCell colSpan={2} className="h-5 border-0 p-0" />
+                    </TableRow>
+                    <TableRow className="border-t border-border/50 hover:bg-transparent">
                       <TableCell
                         colSpan={2}
                         className={cn(
@@ -833,7 +813,7 @@ export function BudgetContractsClient({
               </Table>
             </div>
             {sortedPaused.length > 0 || sortedEnded.length > 0 ? (
-              <div className="space-y-2">
+              <div className="mt-4 space-y-1 md:px-2">
                 {sortedPaused.length > 0 ? (
                   <p className="captain-type-meta text-pretty text-muted-foreground">
                     {t("pausedFootnote")}
@@ -846,10 +826,10 @@ export function BudgetContractsClient({
                 ) : null}
               </div>
             ) : null}
-          </>
+          </div>
         )}
 
-        <div className="border-t border-border/20 pt-1">
+        <div>
           <CaptainHelpTopicLink
             href={CONTRACT_HELP_HREF}
             label={t("help")}
@@ -890,6 +870,27 @@ export function BudgetContractsClient({
       <BudgetContractsFormSheet
         open={sheetOpen}
         row={editing}
+        priceChange={
+          editing ? priceChanges.byContractId.get(editing.id) : undefined
+        }
+        formerPrice={
+          editing ? priceChanges.formerByContractId.get(editing.id) : undefined
+        }
+        rhythm={editing ? rhythmOf(editing) : undefined}
+        onSeparatePrice={async (change) => {
+          try {
+            await separateContractPriceClient(
+              change.contractId,
+              { amount: change.to, suggestionIds: change.suggestionIds },
+              person,
+            );
+            await refresh();
+            closeSheet();
+            toast.success(t("splitAmountDone"));
+          } catch (err) {
+            toastCaptainError(t("saveError"), err);
+          }
+        }}
         onOpenChange={(open) => {
           if (open) setSheetOpen(true);
           else closeSheet();

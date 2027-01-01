@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  CAPTAIN_TOAST_DESKTOP_BOTTOM_OFFSET_PX,
   CAPTAIN_TOAST_DURATION_MS,
   CAPTAIN_TOAST_GAP_PX,
   CAPTAIN_TOAST_ID,
   CAPTAIN_TOAST_OFFSET_PX,
   CAPTAIN_TOAST_PERSIST,
+  CAPTAIN_TOAST_TOP_OFFSET,
   CAPTAIN_TOAST_VISIBLE,
   CAPTAIN_TOASTER_LIST_SELECTOR,
   captainToastCloseButton,
@@ -46,12 +46,13 @@ describe("captain-toast-shared", () => {
     );
   });
 
-  it("exports stable stack policy and the desktop page-edge offset", () => {
+  it("exports stable stack policy and the top offset below the header", () => {
     expect(CAPTAIN_TOAST_VISIBLE).toBe(2);
     expect(CAPTAIN_TOAST_GAP_PX).toBe(10);
     expect(CAPTAIN_TOAST_OFFSET_PX).toBe(16);
-    // No FAB to clear any more: the stack sits at the page edge (bottom-6).
-    expect(CAPTAIN_TOAST_DESKTOP_BOTTOM_OFFSET_PX).toBe(24);
+    expect(CAPTAIN_TOAST_TOP_OFFSET).toBe(
+      "calc(var(--captain-shell-header-height, 4rem) + var(--captain-toast-banner-height, 0px) + env(safe-area-inset-top, 0px) + var(--captain-ios-header-feather, 0px) + 0.75rem)",
+    );
     expect(CAPTAIN_TOAST_ID.undo).toBe("captain-undo");
   });
 

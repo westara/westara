@@ -604,7 +604,7 @@ export function LogbookTransactionFormSheet({
           </header>
 
           <div className="captain-trade-body">
-            <div className="captain-trade-form-scroll overflow-x-clip overflow-y-auto px-6 py-8 md:px-7 md:py-8">
+            <div className="captain-trade-form-scroll overflow-x-clip overflow-y-auto px-6 py-5 [scrollbar-width:thin] md:px-7 md:py-6">
               {!isCreate && editTransaction ? (
                 <div className="mb-6 space-y-2">
                   <LogbookImportProvenance

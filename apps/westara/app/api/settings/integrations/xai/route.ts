@@ -5,6 +5,7 @@ import { jsonApiError, mapApiError } from "@/lib/api/map-api-error";
 import { resolveRequestId } from "@/lib/api/request-id-shared";
 import { unauthorizedJson } from "@/lib/auth/api-response";
 import { getApiUserId } from "@/lib/auth/session";
+import { sovereignAiDisabledJson } from "@/lib/captain/ai/sovereign-ai-guard";
 import { getXaiIntegrationStatus } from "@/lib/captain/integrations/xai-integration";
 import {
   isValidXaiApiKey,
@@ -15,6 +16,7 @@ import {
   getXaiIntegrationSettings,
   patchXaiIntegrationSettings,
 } from "@/lib/captain/profile/user-settings";
+import { isSovereign } from "@/lib/deployment/mode";
 
 const patchSchema = z.object({
   modelOverride: z.string().nullable().optional(),
@@ -43,6 +45,7 @@ export async function PATCH(request: Request) {
   const requestId = resolveRequestId(request);
   const userId = await getApiUserId();
   if (!userId) return unauthorizedJson(requestId);
+  if (isSovereign()) return sovereignAiDisabledJson(requestId);
 
   let body: z.infer<typeof patchSchema>;
   try {

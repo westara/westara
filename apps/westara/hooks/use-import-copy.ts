@@ -42,6 +42,7 @@ import {
 import { isLogbookOnlyImport } from "@/lib/captain/import/import-preview-shared";
 import type { BrokerPresetId } from "@/lib/captain/import/parsers/broker-presets-shared";
 import type { CsvColumnRole } from "@/lib/captain/import/parsers/generic-csv-mapper";
+import { numberFormatLocale } from "@/lib/i18n/config";
 import { formatMessage } from "@/lib/i18n/message-format";
 
 const COLUMN_ROLES: CsvColumnRole[] = [
@@ -74,7 +75,7 @@ export function useImportCopy() {
   const translate = useMemo(() => createImportTranslator(t), [t]);
 
   const formatCount = useCallback(
-    (count: number) => count.toLocaleString(formatLocale),
+    (count: number) => count.toLocaleString(numberFormatLocale(formatLocale)),
     [formatLocale],
   );
 
@@ -391,7 +392,6 @@ export function useImportCopy() {
         description: t("cash.description"),
         accountLabel: t("cash.accountLabel"),
         balanceLabel: t("cash.balanceLabel"),
-        balancePlaceholder: t("cash.balancePlaceholder"),
         dateLabel: t("cash.dateLabel"),
         saving: t("cash.saving"),
         saveBalance: t("cash.saveBalance"),

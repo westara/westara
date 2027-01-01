@@ -47,6 +47,12 @@ export type IlliquidWealthContribution = {
    * Their linked loans stay out of standalone Restschuld with them.
    */
   fxExcludedHomeIds: string[];
+  /**
+   * Active Sachwerte with includeInTotal = true and a linked loan that are
+   * hidden because the module is off or plan-gated (Free / self-host).
+   * Their linked loans stay out of standalone Restschuld.
+   */
+  hiddenIlliquidIds: string[];
 };
 
 function toNumber(raw: string | number | null | undefined): number | null {
@@ -64,12 +70,36 @@ export async function getIlliquidWealthContribution(
     contributingCount: 0,
     footnotes: [],
     fxExcludedHomeIds: [],
+    hiddenIlliquidIds: [],
   };
-  const enabled = await getIlliquidEnabled(actorUserId);
-  if (!enabled) return empty;
-
   const scope = await resolveHouseholdLedgerScope(actorUserId, personFilter);
   if (scope.filterUserIds.length === 0) return empty;
+
+  const enabled = await getIlliquidEnabled(actorUserId);
+  if (!enabled) {
+    const hiddenIlliquidIds = await withHouseholdLedgerDb(scope, async (db) => {
+      const rows = await db
+        .select({
+          id: accounts.id,
+          accountType: accounts.accountType,
+          isActive: accounts.isActive,
+          includeInTotal: accounts.includeInTotal,
+          linkedLoanAccountId: accounts.linkedLoanAccountId,
+        })
+        .from(accounts)
+        .where(ledgerUserIdPredicate(accounts.userId, scope.filterUserIds));
+      return rows
+        .filter(
+          (row) =>
+            row.isActive !== false &&
+            isIlliquidAccountType(String(row.accountType)) &&
+            row.includeInTotal === true &&
+            Boolean(row.linkedLoanAccountId?.trim()),
+        )
+        .map((row) => row.id);
+    });
+    return { ...empty, hiddenIlliquidIds };
+  }
   const profile = await getCaptainProfile(actorUserId);
   const base = profile.baseCurrency;
 
@@ -264,5 +294,11 @@ export async function getIlliquidWealthContribution(
     });
   }
 
-  return { netSum, contributingCount, footnotes, fxExcludedHomeIds };
+  return {
+    netSum,
+    contributingCount,
+    footnotes,
+    fxExcludedHomeIds,
+    hiddenIlliquidIds: [],
+  };
 }

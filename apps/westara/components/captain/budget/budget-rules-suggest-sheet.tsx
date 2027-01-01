@@ -614,7 +614,10 @@ function BudgetRulesSuggestSheetBody({
                                 )}
                               />
                             </label>
-                            <BudgetCategoryTile category={item.category} />
+                            <BudgetCategoryTile
+                              category={item.category}
+                              flow={item.flow}
+                            />
                             <div className="min-w-0 flex-1 space-y-3 sm:space-y-2.5">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span className="rounded-md border border-border/50 bg-muted/70 px-1.5 py-0.5 captain-type-meta font-medium text-foreground">

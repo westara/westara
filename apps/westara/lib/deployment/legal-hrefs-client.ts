@@ -1,5 +1,5 @@
 /**
- * Client-safe legal + marketing public URLs (billing UI, cookie banner, Brand Lab).
+ * Client-safe legal + marketing public URLs (billing UI, Brand Lab).
  * Prefer NEXT_PUBLIC_MARKETING_SITE_URL; production defaults to www.westara.io.
  */
 import {

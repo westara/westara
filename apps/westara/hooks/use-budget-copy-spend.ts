@@ -241,8 +241,6 @@ export function buildBudgetSpendCopy({ t }: BudgetSpendCopyDeps) {
       transactionsSearchEmptyClear: t("spendPage.transactionsSearchEmptyClear"),
       transactionsHint: t("spendPage.transactionsHint"),
       transactionsHintAria: t("spendPage.transactionsHintAria"),
-      welcomeDismissAria: t("spendPage.welcomeDismissAria"),
-      welcomeAria: t("spendPage.welcomeAria"),
       tableDate: t("spendPage.tableDate"),
       tablePayee: t("spendPage.tablePayee"),
       tablePayer: t("spendPage.tablePayer"),

@@ -26,7 +26,7 @@ import {
   buildAiUsageRecord,
   logAiSoftFailUsage,
 } from "@/lib/captain/ai/ai-usage-telemetry";
-import { skipHouseholdAutomaticAi } from "@/lib/captain/ai/household-ai-auto";
+import { skipAutomaticGrok } from "@/lib/captain/ai/skip-automatic-grok";
 import { createCaptainXaiProvider } from "@/lib/captain/ai/xai-client";
 import type {
   AisMapGrokSuggestion,
@@ -35,6 +35,7 @@ import type {
 } from "@/lib/captain/bank-ais/bank-ais-map-suggest-shared";
 import { AIS_MAP_GROK_MAX_REMOTES } from "@/lib/captain/bank-ais/bank-ais-map-suggest-shared";
 import { buildXaiProviderOptions } from "@/lib/captain/integrations/xai-integration-shared";
+import type { HouseholdPersonFilter } from "@/lib/household/ledger-scope-shared";
 import { logger } from "@/lib/logger";
 
 const TASK = "bank_ais_map_suggest" as const;
@@ -72,10 +73,20 @@ export async function suggestAisMapLinksWithGrok(
      * accounts). Omitted = true (fail closed): own xAI key never used (P0).
      */
     includesOtherMembers?: boolean;
+    /** Person chip the remotes were listed under; scopes the opt-out check. */
+    personFilter?: HouseholdPersonFilter;
   } = {},
 ): Promise<AisMapGrokSuggestion[] | null> {
   if (remotes.length === 0 || candidates.length === 0) return null;
-  if (await skipHouseholdAutomaticAi(userId)) return null;
+  if (
+    await skipAutomaticGrok({
+      actorUserId: userId,
+      includesOtherMembers: options.includesOtherMembers ?? true,
+      personFilter: options.personFilter,
+    })
+  ) {
+    return null;
+  }
   const keyChoice = await resolveXaiKeyForScope(userId, {
     includesOtherMembers: options.includesOtherMembers ?? true,
   });

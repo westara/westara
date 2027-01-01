@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, eq, gte, lt, ne, sql } from "drizzle-orm";
 import { excludesFromBudgetTotals } from "@/lib/captain/budget/budget-categories-shared";
+import { revealBudgetEntryNotes } from "@/lib/captain/budget/budget-entry-notes-crypto";
 import { budgetActualsVisibleClause } from "@/lib/captain/budget/budget-transactions-visibility";
 import { isoDateInTimeZone } from "@/lib/captain/budget/savings-goals-shared";
 import { evidenceBookingsByContractIds } from "@/lib/captain/contracts/contracts-bookings";
@@ -419,6 +420,7 @@ export async function mcpForecastCashflow(
     await withHouseholdLedgerDb(scope, async (db) => {
       const rows = await db
         .select({
+          userId: budgetEntries.userId,
           year: budgetEntries.year,
           month: budgetEntries.month,
           flow: budgetEntries.flow,
@@ -434,7 +436,11 @@ export async function mcpForecastCashflow(
             sql`(${budgetEntries.year} < ${endYear} OR (${budgetEntries.year} = ${endYear} AND ${budgetEntries.month} <= ${endMonth}))`,
           ),
         );
-      for (const row of rows) {
+      const revealed = await revealBudgetEntryNotes(rows);
+      for (const [index, row] of revealed.entries()) {
+        // A sealed plan note that will not decrypt could hide an Art. 9
+        // word; leave that line out, as the Art. 9 filter would.
+        if (mcpUnreadableBookField(rows[index]?.notes, row.notes)) continue;
         planned.push({
           month: `${row.year}-${String(row.month).padStart(2, "0")}`,
           flow: row.flow,

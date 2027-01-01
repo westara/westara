@@ -195,6 +195,32 @@ describe("data export restore plan", () => {
     );
   });
 
+  it("seals plan notes on restore but keeps system marker notes plaintext", () => {
+    const plan = sealPlannedBookFields(
+      {
+        ...planDataExportRestore(
+          parseDataExportZip(buildCaptainDataExportZip(samplePayload())),
+          target,
+        ),
+        inserts: {
+          budgetEntries: [
+            { id: "e1", notes: "Kita fee goes up in May" },
+            { id: "e2", notes: "Auto-rollup from transactions" },
+            { id: "e3", notes: null },
+            { id: "e4", notes: "" },
+          ],
+        },
+      },
+      (plain) => `wrap:book:v1:${plain}`,
+    );
+    expect(plan.inserts.budgetEntries?.map((row) => row.notes)).toEqual([
+      "wrap:book:v1:Kita fee goes up in May",
+      "Auto-rollup from transactions",
+      null,
+      "",
+    ]);
+  });
+
   it("reports a section this version does not know", () => {
     const payload = {
       ...samplePayload(),

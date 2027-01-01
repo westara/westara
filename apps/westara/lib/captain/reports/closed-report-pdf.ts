@@ -2,18 +2,32 @@
 
 import type { ClosedPositionRow } from "@/lib/captain/reports/closed-positions-shared";
 import {
-  reportPdfAutoTable,
-  reportPdfBlobFromDoc,
-  reportPdfContentWidth,
-  reportPdfDrawFooters,
-  reportPdfDrawHeader,
-  reportPdfDrawHero,
-  reportPdfDrawKpiStrip,
-  reportPdfDrawRankBars,
-  reportPdfDrawSectionTitle,
-  reportPdfHairline,
-  reportPdfSetRgb,
-} from "@/lib/captain/reports/pdf/report-pdf-chrome";
+  drawDivergingBars,
+  drawSignedColumns,
+  PDF_BAR_ROW,
+} from "@/lib/captain/reports/pdf/design/pdf-charts";
+import {
+  composeReportPdf,
+  drawChartBlock,
+  drawHero,
+  drawHighlights,
+  drawKpiStrip,
+  drawTable,
+  drawTruncationNote,
+  drawVerdict,
+  type PdfTableCell,
+  pdfToneOf,
+  type ReportPdfFrame,
+} from "@/lib/captain/reports/pdf/design/pdf-components";
+import {
+  fillPdfCopy,
+  loadReportPdfCopy,
+} from "@/lib/captain/reports/pdf/design/pdf-copy";
+import {
+  closedInsights,
+  createPdfFormat,
+  pdfMonthlySums,
+} from "@/lib/captain/reports/pdf/design/pdf-insights";
 import {
   exportReportPdfBuild,
   reportPdfAttachDebugMeta,
@@ -21,16 +35,11 @@ import {
 } from "@/lib/captain/reports/pdf/report-pdf-pipeline";
 import type { ReportPdfResult } from "@/lib/captain/reports/pdf/report-pdf-result-shared";
 import {
-  REPORT_PDF_MARGIN,
-  REPORT_PDF_MUTED,
+  REPORT_PDF_MISSING,
   type ReportPdfBuild,
   type ReportPdfChromeLabels,
-  type ReportPdfKpiItem,
   rankClosedRowsForPdf,
-  reportPdfFormatEur,
-  reportPdfFormatPct,
-  reportPdfFormatShowingOf,
-  reportPdfFormatSignedEur,
+  reportPdfSafeText,
   summarizeClosedPositionsForPdf,
 } from "@/lib/captain/reports/pdf/report-pdf-shared";
 import {
@@ -130,198 +139,181 @@ export async function buildClosedReportPdf(
   );
 }
 
+/** Gains and losses listed in the chart, each side. */
+const CLOSED_PDF_TOP = 5;
+
 async function renderClosedReportPdf(
   input: ClosedReportPdfInput,
   ranked: ReturnType<typeof rankClosedRowsForPdf>,
 ): Promise<ReportPdfBuild> {
-  const { jsPDF } = await import("jspdf");
   const generatedAt = input.generatedAt ?? new Date();
-  const locale = input.locale;
-  const ccy = input.baseCurrency ?? "EUR";
-  const labels = input.labels;
+  const { locale, labels, year } = input;
+  const fmt = createPdfFormat(locale, input.baseCurrency);
+  const copy = await loadReportPdfCopy(locale);
   const summary = summarizeClosedPositionsForPdf(input.rows);
-  const money = (value: number | null | undefined, precise = false) =>
-    reportPdfFormatEur(value, locale, precise, ccy);
-  const signedMoney = (value: number | null | undefined, precise = false) =>
-    reportPdfFormatSignedEur(value, locale, precise, ccy);
+  const days = (value: number | null) =>
+    value == null
+      ? REPORT_PDF_MISSING
+      : `${Math.round(value)} ${labels.daysUnit}`;
+  const signedCell = (value: number): PdfTableCell => ({
+    text: fmt.signed(value, true),
+    tone: pdfToneOf(value),
+  });
 
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const contentWidth = reportPdfContentWidth(doc);
-
-  let y = await reportPdfDrawHeader(doc, {
+  const frame: ReportPdfFrame = {
     title: labels.title,
-    periodLabel: String(input.year),
-    captainName: input.captainName,
-    documentRef: `closed-positions-${input.year}`,
+    periodLabel: String(year),
+    context: [input.captainName],
+    documentRef: `closed-positions-${year}`,
     generatedAt,
     locale,
     labels,
-  });
-
-  const feesAndTax = summary.fees + summary.tradeTax;
-  const scopeHint = labels.scopeLine
-    .replace("{year}", String(input.year))
-    .replace("{count}", String(summary.count))
-    .replace("{fees}", money(feesAndTax, true));
-
-  y = reportPdfDrawHero(
-    doc,
-    y,
-    labels.heroLabel,
-    signedMoney(summary.netPnl, true),
-    scopeHint,
-    summary.netPnl,
-  );
-
-  const kpis: ReportPdfKpiItem[] = [
-    {
-      label: labels.closes,
-      value: String(summary.count),
-      hint: labels.winLossHint
-        .replace("{wins}", String(summary.winCount))
-        .replace("{losses}", String(summary.lossCount)),
-    },
-    {
-      label: labels.grossPnl,
-      value: signedMoney(summary.grossPnl, true),
-      signed: summary.grossPnl,
-      hint: labels.fees.replace("{fees}", money(feesAndTax, true)),
-    },
-    {
-      label: labels.avgHold,
-      value:
-        summary.avgHoldDays != null
-          ? `${Math.round(summary.avgHoldDays)} ${labels.daysUnit}`
-          : "—",
-    },
-    {
-      label: labels.dividends,
-      value: money(summary.dividendsNet, true),
-      signed: summary.dividendsNet,
-    },
-  ];
-  y = reportPdfDrawKpiStrip(doc, y, kpis);
-
-  // Top winners / losers bars — net impact (what the hero optimizes for)
-  const winners = [...input.rows]
-    .filter((r) => r.netPnlEur > 0)
-    .sort((a, b) => b.netPnlEur - a.netPnlEur)
-    .slice(0, 3);
-  const losers = [...input.rows]
-    .filter((r) => r.netPnlEur < 0)
-    .sort((a, b) => a.netPnlEur - b.netPnlEur)
-    .slice(0, 3);
-
-  if (winners.length > 0 || losers.length > 0) {
-    if (winners.length > 0) {
-      y = reportPdfDrawSectionTitle(
-        doc,
-        labels.topWinners,
-        REPORT_PDF_MARGIN,
-        y,
-      );
-      reportPdfHairline(
-        doc,
-        REPORT_PDF_MARGIN,
-        y,
-        REPORT_PDF_MARGIN + contentWidth,
-      );
-      y += 4;
-      y = reportPdfDrawRankBars(
-        doc,
-        y,
-        winners.map((r) => ({
-          label: r.symbol,
-          valueLabel: signedMoney(r.netPnlEur, true),
-          weight: r.netPnlEur,
-        })),
-      );
-    }
-    if (losers.length > 0 && y < 200) {
-      y = reportPdfDrawSectionTitle(
-        doc,
-        labels.topLosers,
-        REPORT_PDF_MARGIN,
-        y,
-      );
-      reportPdfHairline(
-        doc,
-        REPORT_PDF_MARGIN,
-        y,
-        REPORT_PDF_MARGIN + contentWidth,
-      );
-      y += 4;
-      y = reportPdfDrawRankBars(
-        doc,
-        y,
-        losers.map((r) => ({
-          label: r.symbol,
-          valueLabel: signedMoney(r.netPnlEur, true),
-          weight: r.netPnlEur,
-        })),
-      );
-    }
-  }
-
-  // Detail table
-  y = reportPdfDrawSectionTitle(doc, labels.detailTitle, REPORT_PDF_MARGIN, y);
-  reportPdfHairline(
-    doc,
-    REPORT_PDF_MARGIN,
-    y,
-    REPORT_PDF_MARGIN + contentWidth,
-  );
-  y += 3;
-
-  y = await reportPdfAutoTable(doc, {
-    startY: y,
-    head: [
-      [
-        labels.colSymbol,
-        labels.colAccount,
-        labels.colClose,
-        labels.colDays,
-        labels.colNet,
-        labels.colPct,
-      ],
-    ],
-    body: ranked.rows.map((row) => [
-      row.symbol,
-      row.accountName.slice(0, 18),
-      row.closeDate,
-      row.holdingDays != null ? String(row.holdingDays) : "—",
-      signedMoney(row.netPnlEur, true),
-      reportPdfFormatPct(row.realizedPct, locale, 1),
-    ]),
-    columnStyles: {
-      0: { halign: "left" },
-      1: { halign: "left" },
-      2: { halign: "left" },
-      3: { halign: "right" },
-      4: { halign: "right" },
-      5: { halign: "right" },
-    },
-  });
-
-  if (ranked.truncated) {
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    reportPdfSetRgb(doc, "text", REPORT_PDF_MUTED);
-    doc.text(
-      `${reportPdfFormatShowingOf(ranked.rows.length, ranked.total, labels.showingOf)} · ${labels.truncatedCsvHint}`,
-      REPORT_PDF_MARGIN,
-      Math.min(y + 2, 270),
-      { maxWidth: contentWidth },
-    );
-  }
-
-  reportPdfDrawFooters(doc, labels);
-  const built = reportPdfBlobFromDoc(doc, `closed-positions-${input.year}.pdf`);
-  return {
-    blob: built.blob,
-    filename: built.filename,
-    byteLength: built.byteLength,
   };
+  const filename = `closed-positions-${year}.pdf`;
+  return composeReportPdf(frame, filename, async (layout) => {
+    const insights = closedInsights(copy.closed, fmt, {
+      year,
+      net: summary.netPnl,
+      rows: input.rows.map((row) => ({
+        symbol: reportPdfSafeText(row.symbol),
+        net: row.netPnlEur,
+      })),
+    });
+    drawVerdict(layout, insights.verdict);
+    drawHero(layout, {
+      label: labels.heroLabel,
+      value: fmt.signed(summary.netPnl, true),
+      note: labels.scopeLine
+        .replace("{year}", String(year))
+        .replace("{count}", String(summary.count))
+        .replace("{fees}", fmt.money(summary.fees + summary.tradeTax, true)),
+    });
+    drawKpiStrip(layout, [
+      {
+        label: labels.closes,
+        value: String(summary.count),
+        delta: {
+          // Only the counts: the rest of the hint is about the screen.
+          text: (labels.winLossHint.split(" · ")[0] ?? "")
+            .replace("{wins}", String(summary.winCount))
+            .replace("{losses}", String(summary.lossCount)),
+          tone: "none",
+        },
+      },
+      { label: copy.closed.winShare, value: fmt.share(summary.winRatePct) },
+      {
+        label: labels.grossPnl,
+        value: fmt.signed(summary.grossPnl, true),
+        tone: pdfToneOf(summary.grossPnl),
+      },
+      { label: labels.avgHold, value: days(summary.avgHoldDays) },
+      { label: labels.dividends, value: fmt.money(summary.dividendsNet, true) },
+    ]);
+    drawHighlights(layout, copy.common.highlights, insights.takeaways);
+
+    const gains = input.rows
+      .filter((row) => row.netPnlEur > 0)
+      .sort((a, b) => b.netPnlEur - a.netPnlEur);
+    // Losses always get their own places in the chart, however small.
+    const losses = input.rows
+      .filter((row) => row.netPnlEur < 0)
+      .sort((a, b) => a.netPnlEur - b.netPnlEur);
+    const top = [
+      ...gains.slice(0, CLOSED_PDF_TOP),
+      ...losses.slice(0, CLOSED_PDF_TOP).reverse(),
+    ];
+    if (top.length > 0) {
+      drawChartBlock(
+        layout,
+        copy.closed.topTitle,
+        top.length * PDF_BAR_ROW,
+        (area) =>
+          drawDivergingBars(
+            layout.doc,
+            area,
+            top.map((row) => ({
+              label: reportPdfSafeText(row.symbol),
+              value: row.netPnlEur,
+              valueLabel: fmt.signed(row.netPnlEur, true),
+            })),
+          ),
+      );
+    }
+    const sumOf = (
+      rows: ClosedPositionRow[],
+      pick: (row: ClosedPositionRow) => number,
+    ) => rows.reduce((total, row) => total + pick(row), 0);
+    if (gains.length > 0 && losses.length > 0) {
+      const sides = [
+        { label: copy.closed.wins, rows: gains },
+        { label: copy.closed.losses, rows: losses },
+      ].map(({ label, rows }) => {
+        const value = sumOf(rows, (row) => row.netPnlEur);
+        return {
+          label: `${label} (${rows.length})`,
+          value,
+          valueLabel: fmt.signed(value, true),
+        };
+      });
+      drawChartBlock(
+        layout,
+        copy.closed.winLossTitle,
+        sides.length * PDF_BAR_ROW,
+        (area) => drawDivergingBars(layout.doc, area, sides),
+      );
+    }
+    const months = pdfMonthlySums(
+      input.rows,
+      year,
+      (row) => row.closeDate,
+      (row) => row.netPnlEur,
+    );
+    if (months.filter((value) => value !== 0).length >= 2) {
+      drawChartBlock(layout, copy.closed.monthlyTitle, 44, (area) =>
+        drawSignedColumns(layout.doc, area, {
+          categories: months.map((_, index) => fmt.month(index + 1)),
+          values: months,
+          axisFormat: fmt.axis,
+          valueFormat: (value) => fmt.signed(value),
+        }),
+      );
+    }
+
+    const rows: PdfTableCell[][] = ranked.rows.map((row) => [
+      reportPdfSafeText(row.symbol),
+      reportPdfSafeText(row.accountName),
+      fmt.day(row.closeDate),
+      row.holdingDays == null ? REPORT_PDF_MISSING : String(row.holdingDays),
+      signedCell(row.netPnlEur),
+      { text: fmt.change(row.realizedPct), tone: pdfToneOf(row.realizedPct) },
+    ]);
+    if (ranked.truncated) {
+      const listed = new Set(ranked.rows.map((row) => row.id));
+      const others = input.rows.filter((row) => !listed.has(row.id));
+      rows.push([
+        fillPdfCopy(copy.common.otherRows, { count: others.length }),
+        "",
+        "",
+        "",
+        signedCell(sumOf(others, (row) => row.netPnlEur)),
+        "",
+      ]);
+    }
+    await drawTable(layout, {
+      title: labels.detailTitle,
+      columns: [
+        { title: labels.colSymbol, kind: "text" },
+        { title: labels.colAccount, kind: "text" },
+        { title: labels.colClose, kind: "text", narrow: true },
+        { title: labels.colDays, kind: "number" },
+        { title: labels.colNet, kind: "number" },
+        { title: labels.colPct, kind: "number" },
+      ],
+      rows,
+      totals: [copy.common.total, "", "", "", signedCell(summary.netPnl), ""],
+    });
+    drawTruncationNote(layout, ranked, labels);
+  });
 }
 
 export async function exportClosedReportPdf(

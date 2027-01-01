@@ -1,49 +1,23 @@
 "use client";
 
-import { useId, useSyncExternalStore } from "react";
+import { useId } from "react";
 
+import {
+  applyAppThemePalette,
+  useAppThemePalette,
+} from "@/lib/captain/theme/app-palette-client";
 import {
   APP_THEME_PALETTE_DEFAULT,
   APP_THEME_PALETTE_IDS,
   APP_THEME_PALETTE_NAMES,
   APP_THEME_PALETTE_SWATCHES,
   type AppThemePaletteId,
-  appThemePaletteAttribute,
-  buildAppThemePaletteCookie,
-  parseAppThemePalette,
 } from "@/lib/captain/theme/app-palette-shared";
 import { cn } from "@/lib/utils";
 
-const PALETTE_CHANGE_EVENT = "captain-palette-change";
-
-function readPalette(): AppThemePaletteId {
-  if (typeof document === "undefined") return APP_THEME_PALETTE_DEFAULT;
-  return parseAppThemePalette(document.documentElement.dataset.palette);
-}
-
-function subscribePalette(onChange: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-  window.addEventListener(PALETTE_CHANGE_EVENT, onChange);
-  return () => window.removeEventListener(PALETTE_CHANGE_EVENT, onChange);
-}
-
-/** Applies a palette at once and remembers it on this device. */
-export function applyAppThemePalette(palette: AppThemePaletteId): void {
-  const root = document.documentElement;
-  const attribute = appThemePaletteAttribute(palette);
-  if (attribute) root.dataset.palette = attribute;
-  else delete root.dataset.palette;
-  // biome-ignore lint/suspicious/noDocumentCookie: one first-party preference cookie, read by the root layout on the next request.
-  document.cookie = buildAppThemePaletteCookie(
-    palette,
-    window.location.protocol === "https:",
-  );
-  window.dispatchEvent(new Event(PALETTE_CHANGE_EVENT));
-}
-
 /**
  * Profil → Farbpalette (2026-12-21): Espresso (today's look, the
- * default), Kakaobohne and Blau, each with a small day | night preview.
+ * default) and the other palettes, each with a small day | night preview.
  * Real radio buttons, so arrows, Tab and screen readers work as usual.
  */
 export function ProfilePaletteSelect({
@@ -59,11 +33,7 @@ export function ProfilePaletteSelect({
   nameFor?: (id: AppThemePaletteId) => string;
 }) {
   const name = useId();
-  const current = useSyncExternalStore(
-    subscribePalette,
-    readPalette,
-    () => APP_THEME_PALETTE_DEFAULT,
-  );
+  const current = useAppThemePalette();
 
   return (
     <fieldset className="profile-palette">

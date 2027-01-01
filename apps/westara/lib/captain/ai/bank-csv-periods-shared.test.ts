@@ -118,7 +118,7 @@ describe("capBankCsvImportRows / bankCsvSpendHref", () => {
       truncated: 2,
     });
     expect(bankCsvSpendHref({ year: 2026, month: 7 })).toBe(
-      "/budget/spend?year=2026&month=7",
+      "/budget/spend?year=2026&month=7&view=bookings",
     );
   });
 });

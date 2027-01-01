@@ -3,6 +3,7 @@
 import { isLoanEligibleOther } from "@/lib/captain/accounts/illiquid-shared";
 import { isCashAccountType } from "@/lib/captain/accounts/logbook-defaults-shared";
 import { normalizeBudgetCategory } from "@/lib/captain/budget/budget-categories-shared";
+import { numberFormatLocale } from "@/lib/i18n/config";
 
 export const CONTRACT_STATUSES = [
   "suggested",
@@ -101,7 +102,7 @@ export function contractSplitDisplayName(
   formatLocale: string,
 ): string {
   const base = displayName.trim();
-  const amountLabel = new Intl.NumberFormat(formatLocale, {
+  const amountLabel = new Intl.NumberFormat(numberFormatLocale(formatLocale), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(Math.abs(amount));
@@ -149,6 +150,10 @@ export type HouseholdContractRow = {
   monthlyEquivalent: number | null;
   evidenceTransactionIds: string[];
   evidenceBookings: ContractEvidenceBooking[];
+  /** Newest booking on the account of the last debit. Only on the list. */
+  accountBookedUntil?: string | null;
+  /** A newer debit of the same payee that no contract holds. Only on the list. */
+  laterPayeeDebitIso?: string | null;
   createdAt: string;
   updatedAt: string;
 };

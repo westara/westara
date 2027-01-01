@@ -816,17 +816,20 @@ describe("splitCategorySummaryRowsByBooking", () => {
 });
 
 describe("shouldRevealActualsBookings", () => {
-  it("always jumps when categories and bookings are stacked", () => {
-    expect(shouldRevealActualsBookings(false, 2400, 148)).toBe(true);
-    expect(shouldRevealActualsBookings(false, null, 148)).toBe(true);
+  const view = { top: 50, bottom: 850 };
+
+  it("stays put while the bookings start in view", () => {
+    expect(shouldRevealActualsBookings(60, view)).toBe(false);
+    expect(shouldRevealActualsBookings(500, view)).toBe(false);
+    expect(shouldRevealActualsBookings(null, view)).toBe(false);
   });
 
-  it("stays put side by side while the bookings top is in view", () => {
-    expect(shouldRevealActualsBookings(true, 400, 148)).toBe(false);
-    expect(shouldRevealActualsBookings(true, null, 148)).toBe(false);
+  it("moves when the reader is further down the page", () => {
+    expect(shouldRevealActualsBookings(-900, view)).toBe(true);
   });
 
-  it("brings the bookings top back when the reader scrolled past it", () => {
-    expect(shouldRevealActualsBookings(true, -900, 148)).toBe(true);
+  it("moves when the list would only show at the bottom edge", () => {
+    expect(shouldRevealActualsBookings(800, view)).toBe(true);
+    expect(shouldRevealActualsBookings(1400, view)).toBe(true);
   });
 });

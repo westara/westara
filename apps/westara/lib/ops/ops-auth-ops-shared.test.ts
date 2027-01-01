@@ -15,6 +15,8 @@ function controls(
     turnstile: Partial<OpsCockpitAuthControls["turnstile"]>;
     registration: Partial<OpsCockpitAuthControls["registration"]>;
     social: Partial<OpsCockpitAuthControls["social"]>;
+    passkeys: OpsCockpitAuthControls["passkeys"];
+    calmOnboarding: OpsCockpitAuthControls["calmOnboarding"];
   }> = {},
 ): OpsCockpitAuthControls {
   return {
@@ -39,6 +41,8 @@ function controls(
       preview: false,
       ...overrides.social,
     },
+    passkeys: overrides.passkeys ?? { enabled: true },
+    calmOnboarding: overrides.calmOnboarding ?? { enabled: true },
   };
 }
 
@@ -50,6 +54,8 @@ describe("buildOpsAuthGateRows", () => {
       ["Registration", "Invite-only", "idle"],
       ["Google", "Keys unset", "not_configured"],
       ["Apple", "Keys unset", "not_configured"],
+      ["Passkeys", "On", "enabled"],
+      ["New sign-up", "On", "enabled"],
     ]);
   });
 
@@ -66,7 +72,30 @@ describe("buildOpsAuthGateRows", () => {
       ["registration", "Open", "enabled"],
       ["google", "On", "enabled"],
       ["apple", "Keys unset", "not_configured"],
+      ["passkeys", "On", "enabled"],
+      ["calmOnboarding", "On", "enabled"],
     ]);
+  });
+
+  it("shows passkeys off as a choice, not as a problem", () => {
+    const off = controls({ passkeys: { enabled: false } });
+    expect(
+      buildOpsAuthGateRows(off).find((row) => row.id === "passkeys"),
+    ).toMatchObject({
+      value: "Off",
+      status: "disabled",
+      checked: false,
+      disabled: false,
+    });
+    expect(buildOpsAuthTips(off)).toEqual(buildOpsAuthTips(controls()));
+  });
+
+  it("shows the earlier sign-up as a choice, not as a problem", () => {
+    const off = controls({ calmOnboarding: { enabled: false } });
+    expect(
+      buildOpsAuthGateRows(off).find((row) => row.id === "calmOnboarding"),
+    ).toMatchObject({ value: "Off", status: "disabled", checked: false });
+    expect(buildOpsAuthTips(off)).toEqual(buildOpsAuthTips(controls()));
   });
 
   it("shows keys unset in red when a provider is on", () => {

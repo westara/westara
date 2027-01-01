@@ -112,7 +112,8 @@ export async function promoteCashAccountToPortemonnaie(
     assertPortemonnaieBalance(balance);
     await db
       .update(accounts)
-      .set({ isPortemonnaie: true })
+      // Cash in hand is never a savings account, and the form has no switch.
+      .set({ isPortemonnaie: true, savingsAccount: false })
       .where(and(eq(accounts.id, row.id), eq(accounts.userId, userId)));
     await refreshWalletHoldingWithDb(db, userId, row.id);
   });

@@ -76,7 +76,7 @@ export function BudgetTransactionMiniSheetPayeeField(props: {
         className="budget-form-textarea budget-form-textarea--payee w-full"
         placeholder={mini.payeePlaceholder}
         rows={1}
-        enterKeyHint="done"
+        enterKeyHint="next"
         autoFocus={autoFocus}
         onFocus={onFocus}
         onBlur={onBlur}

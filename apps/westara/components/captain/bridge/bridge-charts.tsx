@@ -1,34 +1,33 @@
 "use client";
 
-import { LayoutList, Shapes } from "lucide-react";
+import { ChevronDown, LayoutList, Shapes } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
+  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
 } from "react";
-import { Cell, Pie, PieChart } from "recharts";
-
+import {
+  BridgeAllocationDonut,
+  BridgeHeatmapPanel,
+} from "@/components/captain/bridge/bridge-allocation-donut";
 import { BridgeCashflowOverview } from "@/components/captain/bridge/bridge-cashflow-overview";
 import {
   allocationGoldFill,
   chartConfig,
-  heatmapTone,
   holdingDisplayLabel,
   holdingFill,
   legendSwatchColor,
   type PieSlice,
-  pieCellFill,
-  scoreTextColor,
 } from "@/components/captain/bridge/bridge-charts-helpers";
 import { useBridgeDisplayedWealth } from "@/components/captain/bridge/bridge-displayed-wealth";
 import { BridgeInstrumentModeToggle } from "@/components/captain/bridge/bridge-instrument-mode-toggle";
-import { BridgePrivacyDots } from "@/components/captain/bridge/bridge-privacy-figure";
-import { type ChartConfig, ChartContainer } from "@/components/ui/chart";
+import type { ChartConfig } from "@/components/ui/chart";
 import { FormattedAmount } from "@/components/ui/formatted-amount";
 import { useBridgeCopy } from "@/hooks/use-bridge-copy";
 import { useBridgeWealthAmountsHidden } from "@/hooks/use-bridge-wealth-privacy";
@@ -37,12 +36,10 @@ import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useMaxWidth } from "@/hooks/use-min-width";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { useUebersichtDonutAria } from "@/hooks/use-uebersicht-copy";
-import {
-  allocationDonutPaddingAngle,
-  assignUniqueHoldingEquityFills,
-} from "@/lib/captain/bridge/bridge-allocation-fills-shared";
+import { assignUniqueHoldingEquityFills } from "@/lib/captain/bridge/bridge-allocation-fills-shared";
 import type { BridgeAllocationFact } from "@/lib/captain/bridge/bridge-allocation-insight-shared";
 import {
+  allocationChangeForWindow,
   allocationChangeIsNotable,
   allocationClassLabel,
   allocationHasChangeColumn,
@@ -54,6 +51,13 @@ import {
   leanAllocationHoldings,
 } from "@/lib/captain/bridge/bridge-allocation-legend-shared";
 import type { BridgeCashflowOverviewPair } from "@/lib/captain/bridge/bridge-cashflow-overview-shared";
+import {
+  highlightTargetForAllocationKey,
+  readBridgeHighlightTarget,
+  resolveAllocationSliceKeyForHighlight,
+  subscribeBridgeHighlightTarget,
+  writeBridgeHighlightTarget,
+} from "@/lib/captain/bridge/bridge-highlight-shared";
 import type {
   BridgeAllocationHoldingRow,
   BridgeAllocationSlice,
@@ -61,19 +65,22 @@ import type {
   BridgeHeatmapCell,
 } from "@/lib/captain/bridge/bridge-shared";
 import {
+  BRIDGE_ALLOCATION_DELTA_WINDOW_DEFAULT,
   BRIDGE_ALLOCATION_VIEW_DEFAULT,
+  nextBridgeAllocationDeltaWindow,
+  readBridgeAllocationDeltaWindow,
   readBridgeAllocationViewMode,
+  subscribeBridgeAllocationDeltaWindow,
   subscribeBridgeAllocationViewMode,
+  writeBridgeAllocationDeltaWindow,
   writeBridgeAllocationViewMode,
 } from "@/lib/captain/bridge/bridge-shared";
-import { captainCoinTicker } from "@/lib/captain/bridge/treasury-shared";
 import {
   cashCurrencyChartTheme,
   chartColorCssKey,
 } from "@/lib/captain/core/chart-colors-shared";
 import {
   formatEurAxisTick,
-  formatPctPoints,
   formatPercentPoints,
   formatSignedDeltaPct,
 } from "@/lib/captain/core/formatters";
@@ -140,28 +147,6 @@ const ALLOCATION_CHART = {
   hero: { size: 148, inner: 46, outer: 70 },
 } as const;
 
-/** Same band as the live donut, when every slice is empty. */
-function AllocationGhostRing({
-  inner,
-  outer,
-}: {
-  inner: number;
-  outer: number;
-}) {
-  return (
-    <div
-      className="bridge-allocation-chart__ghost"
-      style={
-        {
-          "--bridge-alloc-inner": `${inner}px`,
-          "--bridge-alloc-outer": `${outer}px`,
-        } as CSSProperties
-      }
-      aria-hidden
-    />
-  );
-}
-
 export function BridgeCharts({
   allocation,
   allocationHoldings = [],
@@ -222,9 +207,8 @@ export function BridgeCharts({
   const canToggleHoldings =
     !isPreview && allocationHoldings.length > 0 && allocation.length > 0;
   /**
-   * Vermögen dashboard (2026-12-21, mockup F): five rows and „Sonstige“,
-   * the household ring's gold shades, the count in the ring, and a 30-day
-   * change only where it is notable.
+   * Vermögen dashboard (2026-12-21, mockup F): eight rows and „Sonstige“,
+   * the household ring's gold shades and the count in the ring.
    */
   const dashboardLean = besideTrades && !isPreview;
   const shownHoldings = useMemo(
@@ -241,13 +225,35 @@ export function BridgeCharts({
     readBridgeAllocationViewMode,
     () => BRIDGE_ALLOCATION_VIEW_DEFAULT,
   );
+  const deltaWindow = useSyncExternalStore(
+    subscribeBridgeAllocationDeltaWindow,
+    readBridgeAllocationDeltaWindow,
+    () => BRIDGE_ALLOCATION_DELTA_WINDOW_DEFAULT,
+  );
 
   /** Shared highlight for donut segment + legend row (hover / tap). */
   const [activeSliceKey, setActiveSliceKey] = useState<string | null>(null);
+  const crossHighlightTarget = useSyncExternalStore(
+    subscribeBridgeHighlightTarget,
+    readBridgeHighlightTarget,
+    () => null,
+  );
+  const updateActiveSliceKey = (next: string | null) => {
+    setActiveSliceKey(next);
+    if (!isPreview) {
+      writeBridgeHighlightTarget(highlightTargetForAllocationKey(next));
+    }
+  };
+
+  useEffect(() => {
+    if (maskProductAmounts && !isPreview) {
+      writeBridgeHighlightTarget(null);
+    }
+  }, [isPreview, maskProductAmounts]);
 
   const onViewModeChange = (next: BridgeAllocationViewMode) => {
     writeBridgeAllocationViewMode(next);
-    setActiveSliceKey(null);
+    updateActiveSliceKey(null);
   };
 
   const showHoldings = canToggleHoldings && viewMode === "holdings";
@@ -326,7 +332,9 @@ export function BridgeCharts({
         href: row.href,
         /* Ticker is muted via CSS; short name / Bargeld use the UI face. */
         monoLabel: false,
+        change7dPct: row.change7dPct ?? null,
         change30dPct: row.change30dPct ?? null,
+        change90dPct: row.change90dPct ?? null,
       };
     });
   }, [shownHoldings, copy]);
@@ -371,22 +379,53 @@ export function BridgeCharts({
    * Narrow phones keep share + 30d delta only.
    */
   const showSliceValue = !isPreview && !isCompactAllocation;
-  /** No column of dashes: the 30 T column shows when a row has a change. */
+  /**
+   * Show the return column when any of 7d / 30d / 90d has changes and amounts
+   * are open, so cycling to a sparser window never hides the period toggle.
+   */
   const showDeltaColumn =
-    !isPreview && !dashboardLean && allocationHasChangeColumn(pieData);
+    !isPreview &&
+    !maskProductAmounts &&
+    (allocationHasChangeColumn(pieData, deltaWindow) ||
+      allocationHasChangeColumn(pieData, "30d") ||
+      allocationHasChangeColumn(pieData, "7d") ||
+      allocationHasChangeColumn(pieData, "90d"));
+  const deltaWindowShortLabel =
+    deltaWindow === "7d"
+      ? copy.charts.change7dShort
+      : deltaWindow === "90d"
+        ? copy.charts.change90dShort
+        : copy.charts.change30dShort;
+  const formatDeltaAria = (pctText: string) =>
+    deltaWindow === "7d"
+      ? copy.charts.change7dAria(pctText)
+      : deltaWindow === "90d"
+        ? copy.charts.change90dAria(pctText)
+        : copy.charts.change30dAria(pctText);
   const maskSliceValue = showSliceValue && maskProductAmounts;
   /** Donut name: every segment with its share, no amounts. */
   const donutAria = useUebersichtDonutAria(pieData, formatLocale);
+  const effectiveActiveKey = maskProductAmounts
+    ? null
+    : (activeSliceKey ??
+      (isPreview
+        ? null
+        : resolveAllocationSliceKeyForHighlight(
+            pieData,
+            crossHighlightTarget,
+          )));
   const activeSlice =
-    activeSliceKey == null
+    effectiveActiveKey == null
       ? null
-      : (pieData.find((slice) => slice.key === activeSliceKey) ?? null);
+      : (pieData.find((slice) => slice.key === effectiveActiveKey) ?? null);
   const activePctText =
     activeSlice == null
       ? null
       : formatPercentPoints(activeSlice.pct, formatLocale);
   const activeValueText =
-    activeSlice == null ? null : money(activeSlice.value, preciseMoney);
+    activeSlice == null
+      ? null
+      : money(activeSlice.value, dashboardLean ? false : preciseMoney);
   /**
    * Chart config drives themed CSS vars (`--color-*` under .light / .dark).
    * - Keep standard class keys from BRIDGE_ALLOCATION_CHART_CONFIG (theme pairs).
@@ -483,12 +522,12 @@ export function BridgeCharts({
                   {
                     id: "categories" as const,
                     label: copy.charts.viewCategories,
-                    icon: Shapes,
+                    icon: isPhone ? Shapes : undefined,
                   },
                   {
                     id: "holdings" as const,
                     label: copy.charts.viewHoldings,
-                    icon: LayoutList,
+                    icon: isPhone ? LayoutList : undefined,
                   },
                 ]}
               />
@@ -510,7 +549,15 @@ export function BridgeCharts({
             } as CSSProperties
           }
           onMouseLeave={() => {
-            if (!isPreview) setActiveSliceKey(null);
+            if (!isPreview) updateActiveSliceKey(null);
+          }}
+          onBlur={(event) => {
+            if (
+              !isPreview &&
+              !event.currentTarget.contains(event.relatedTarget as Node | null)
+            ) {
+              updateActiveSliceKey(null);
+            }
           }}
         >
           <ul
@@ -521,15 +568,36 @@ export function BridgeCharts({
             )}
           >
             {showDeltaColumn ? (
-              <li className="bridge-allocation-legend-header" aria-hidden>
-                <span className="bridge-allocation-legend-label" />
-                {showSliceValue ? (
-                  <span className="bridge-allocation-legend-value" />
-                ) : null}
+              <li className="bridge-allocation-legend-header">
+                <span className="bridge-allocation-legend-label" aria-hidden />
                 <span className="bridge-allocation-legend-delta-col bridge-allocation-legend-delta-col--head">
-                  {copy.charts.change30dShort}
+                  <button
+                    type="button"
+                    className="bridge-allocation-delta-switch captain-focus-ring"
+                    aria-label={copy.charts.changeWindowSwitchAria(
+                      deltaWindowShortLabel,
+                    )}
+                    data-allocation-delta-window={deltaWindow}
+                    onClick={() =>
+                      writeBridgeAllocationDeltaWindow(
+                        nextBridgeAllocationDeltaWindow(deltaWindow),
+                      )
+                    }
+                  >
+                    <span>{deltaWindowShortLabel}</span>
+                    <ChevronDown
+                      className="bridge-allocation-delta-switch__chevron"
+                      aria-hidden
+                    />
+                  </button>
                 </span>
-                <span className="bridge-allocation-legend-pct" />
+                {showSliceValue ? (
+                  <span
+                    className="bridge-allocation-legend-value"
+                    aria-hidden
+                  />
+                ) : null}
+                <span className="bridge-allocation-legend-pct" aria-hidden />
               </li>
             ) : null}
             {pieData.map((slice) => {
@@ -539,29 +607,18 @@ export function BridgeCharts({
                 formatLocale,
                 isPreview ? 0 : 1,
               );
-              const rawChange = slice.change30dPct;
+              const rawChange = allocationChangeForWindow(slice, deltaWindow);
               const hasSignedChange =
                 showDeltaColumn &&
-                !maskProductAmounts &&
                 rawChange != null &&
                 Number.isFinite(rawChange) &&
                 rawChange !== 0;
               const changeText = hasSignedChange
                 ? formatSignedDeltaPct(rawChange, formatLocale)
                 : null;
-              /**
-               * Lean: every position shows its 30-day move as a chip
-               * (2026-12-21); a notable one (±10 %) takes gold or rose.
-               */
-              const chipText =
-                dashboardLean &&
-                !maskProductAmounts &&
-                rawChange != null &&
-                Number.isFinite(rawChange) &&
-                rawChange !== 0
-                  ? formatSignedDeltaPct(rawChange, formatLocale)
-                  : null;
-              const chipNotable = allocationChangeIsNotable(rawChange);
+              const changeAria = changeText
+                ? formatDeltaAria(changeText)
+                : null;
               const valueText = showSliceValue
                 ? money(slice.value, false)
                 : null;
@@ -571,8 +628,7 @@ export function BridgeCharts({
                 displayLabel,
                 // Eye on: the amount must not reach the accessibility tree.
                 maskSliceValue ? null : valueText,
-                changeText ? copy.charts.change30dAria(changeText) : null,
-                chipText ? copy.charts.change30dAria(chipText) : null,
+                changeAria,
                 // The share is dotted on screen when amounts are hidden, so
                 // it stays out of the spoken label too (2026-12-22).
                 maskProductAmounts ? null : pctText,
@@ -611,15 +667,6 @@ export function BridgeCharts({
                   ) : (
                     displayLabel
                   )}
-                  {chipText ? (
-                    <span
-                      className="bridge-allocation-legend-chip"
-                      data-sign={(rawChange ?? 0) > 0 ? "up" : "down"}
-                      data-notable={chipNotable ? "1" : undefined}
-                    >
-                      {chipText}
-                    </span>
-                  ) : null}
                 </span>
               );
               const face = (
@@ -631,16 +678,16 @@ export function BridgeCharts({
               const highlightHandlers = isPreview
                 ? undefined
                 : {
-                    onMouseEnter: () => setActiveSliceKey(slice.key),
-                    onFocus: () => setActiveSliceKey(slice.key),
+                    onMouseEnter: () => updateActiveSliceKey(slice.key),
+                    onFocus: () => updateActiveSliceKey(slice.key),
                     onClick: (event: ReactMouseEvent<HTMLLIElement>) => {
                       if (slice.href) {
                         if ((event.target as HTMLElement).closest("a")) return;
                         router.push(slice.href);
                         return;
                       }
-                      setActiveSliceKey((prev) =>
-                        prev === slice.key ? null : slice.key,
+                      updateActiveSliceKey(
+                        activeSliceKey === slice.key ? null : slice.key,
                       );
                     },
                   };
@@ -664,7 +711,15 @@ export function BridgeCharts({
                           ? slice.label
                           : slice.key === "precious_metals"
                             ? copy.charts.preciousMetalsOpenAria(pctText)
-                            : copy.charts.holdingOpenAria(slice.label, pctText)
+                            : [
+                                copy.charts.holdingOpenAria(
+                                  slice.label,
+                                  pctText,
+                                ),
+                                changeAria,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")
                       }
                       title={slice.label}
                     >
@@ -679,6 +734,27 @@ export function BridgeCharts({
                       {face}
                     </span>
                   )}
+                  {showDeltaColumn ? (
+                    /* A notable move (±10 %) takes gold or rose. */
+                    <span
+                      className="bridge-allocation-legend-delta-col"
+                      aria-hidden
+                    >
+                      {changeText ? (
+                        <span
+                          className="bridge-allocation-legend-chip"
+                          data-sign={(rawChange ?? 0) > 0 ? "up" : "down"}
+                          data-notable={
+                            allocationChangeIsNotable(rawChange, deltaWindow)
+                              ? "1"
+                              : undefined
+                          }
+                        >
+                          {changeText}
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : null}
                   {valueText ? (
                     <span
                       className="bridge-allocation-legend-value"
@@ -691,15 +767,6 @@ export function BridgeCharts({
                       ) : (
                         <FormattedAmount text={valueText} announce={false} />
                       )}
-                    </span>
-                  ) : null}
-                  {showDeltaColumn ? (
-                    <span
-                      /* Quiet info only: one light grey, never green/red. */
-                      className="bridge-allocation-legend-delta-col"
-                      aria-hidden
-                    >
-                      {changeText ?? "–"}
                     </span>
                   ) : null}
                   <span className="bridge-allocation-legend-pct" aria-hidden>
@@ -717,169 +784,28 @@ export function BridgeCharts({
           {showDonut || allocationGlanceLabel ? (
             <div className="bridge-allocation-donut-col">
               {showDonut ? (
-                <div
-                  className={cn(
-                    "bridge-allocation-chart aspect-square shrink-0",
-                    donutEmpty && "bridge-allocation-chart--empty",
-                  )}
-                  style={
-                    {
-                      height: chartDims.size,
-                      width: chartDims.size,
-                      // Drive CSS max-size so grid column stays side-by-side on mobile
-                      "--bridge-alloc-chart-size": `${chartDims.size}px`,
-                    } as CSSProperties
-                  }
-                >
-                  {donutEmpty ? (
-                    <AllocationGhostRing
-                      inner={chartDims.inner}
-                      outer={chartDims.outer}
-                    />
-                  ) : (
-                    <ChartContainer
-                      config={pieConfig}
-                      role="img"
-                      aria-label={donutAria}
-                      className="size-full aspect-square"
-                      /* Fixed seed size — avoids Recharts 0×0 warn before layout settles. */
-                      initialDimension={{
-                        width: chartDims.size,
-                        height: chartDims.size,
-                      }}
-                    >
-                      <PieChart accessibilityLayer={isPreview}>
-                        <Pie
-                          key={showHoldings ? "holdings" : "categories"}
-                          data={pieData}
-                          dataKey="value"
-                          nameKey="label"
-                          innerRadius={chartDims.inner}
-                          outerRadius={chartDims.outer}
-                          strokeWidth={1.5}
-                          /* Preview sits on a card; product morning sheet is paper. */
-                          stroke={
-                            isPreview ? "var(--card)" : "var(--background)"
-                          }
-                          paddingAngle={allocationDonutPaddingAngle(
-                            chartDims.outer,
-                            2,
-                          )}
-                          isAnimationActive={pieAnimate}
-                          animationBegin={0}
-                          /** Recharts default is ~1500ms — keep the pre-refactor calm grow-in. */
-                          animationDuration={1500}
-                          animationEasing="ease"
-                          onMouseEnter={(_, index) => {
-                            if (isPreview) return;
-                            const key = pieData[index]?.key;
-                            if (key) setActiveSliceKey(key);
-                          }}
-                          onClick={(_, index) => {
-                            if (isPreview) return;
-                            const slice = pieData[index];
-                            if (!slice) return;
-                            if (slice.href) {
-                              router.push(slice.href);
-                              return;
-                            }
-                            setActiveSliceKey((prev) =>
-                              prev === slice.key ? null : slice.key,
-                            );
-                          }}
-                        >
-                          {pieData.map((entry) => {
-                            const dimmed =
-                              activeSlice != null &&
-                              activeSlice.key !== entry.key;
-                            return (
-                              <Cell
-                                key={entry.key}
-                                fill={
-                                  dashboardLean
-                                    ? entry.fill
-                                    : pieCellFill(entry)
-                                }
-                                style={{
-                                  opacity: dimmed ? 0.38 : 1,
-                                  cursor:
-                                    !isPreview && entry.href
-                                      ? "pointer"
-                                      : undefined,
-                                  outline: "none",
-                                  transition: prefersReducedMotion
-                                    ? undefined
-                                    : "opacity 160ms ease",
-                                }}
-                              />
-                            );
-                          })}
-                        </Pie>
-                      </PieChart>
-                    </ChartContainer>
-                  )}
-                  {!isPreview &&
-                  activeSlice &&
-                  activeValueText != null &&
-                  activePctText != null ? (
-                    <span
-                      className="bridge-net-worth-trend__tip bridge-allocation-tip"
-                      aria-hidden
-                    >
-                      {maskProductAmounts ? (
-                        <BridgePrivacyDots text={activeValueText} />
-                      ) : (
-                        <FormattedAmount
-                          text={activeValueText}
-                          announce={false}
-                        />
-                      )}
-                      <span className="bridge-net-worth-trend__hover-sep">
-                        ·
-                      </span>
-                      {maskProductAmounts ? (
-                        <span className="bridge-allocation-legend-mask">
-                          •••
-                        </span>
-                      ) : (
-                        <FormattedAmount
-                          text={activePctText}
-                          announce={false}
-                        />
-                      )}
-                    </span>
-                  ) : null}
-                  {dashboardLean && centerCount != null ? (
-                    // The total is the hero's: the ring says what it holds.
-                    <div className="bridge-allocation-center bridge-allocation-center--count">
-                      <span className="bridge-allocation-center__count font-mono tabular-nums">
-                        {centerCount.value}
-                      </span>
-                      <span className="bridge-allocation-center__label text-muted-foreground">
-                        {centerCount.label}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="bridge-allocation-center">
-                      <span className="bridge-allocation-center__label captain-type-label text-muted-foreground">
-                        {copy.charts.aumCenter}
-                      </span>
-                      {maskProductAmounts ? (
-                        <BridgePrivacyDots
-                          text={centerAumLabel}
-                          dots="••••••"
-                          className="bridge-allocation-center__value font-semibold tabular-nums text-[var(--captain-gold)]"
-                        />
-                      ) : (
-                        <FormattedAmount
-                          text={centerAumLabel}
-                          surface="hero"
-                          className="bridge-allocation-center__value font-semibold tabular-nums text-[var(--captain-gold)]"
-                        />
-                      )}
-                    </div>
-                  )}
-                </div>
+                <BridgeAllocationDonut
+                  chartDims={chartDims}
+                  donutEmpty={donutEmpty}
+                  pieConfig={pieConfig}
+                  donutAria={donutAria}
+                  isPreview={isPreview}
+                  showHoldings={showHoldings}
+                  pieData={pieData}
+                  pieAnimate={pieAnimate}
+                  dashboardLean={dashboardLean}
+                  activeSlice={activeSlice}
+                  activeSliceKey={activeSliceKey}
+                  activeValueText={activeValueText}
+                  activePctText={activePctText}
+                  maskProductAmounts={maskProductAmounts}
+                  prefersReducedMotion={prefersReducedMotion}
+                  centerCount={centerCount}
+                  centerAumLabel={centerAumLabel}
+                  aumCenterLabel={copy.charts.aumCenter}
+                  onSelectSliceKey={updateActiveSliceKey}
+                  onOpenHref={(href) => router.push(href)}
+                />
               ) : null}
               {allocationGlanceLabel && !dashboardLean ? (
                 <p className="bridge-allocation-glance captain-type-meta text-muted-foreground">
@@ -909,77 +835,15 @@ export function BridgeCharts({
       ) : null}
 
       {showHeatmapPanel ? (
-        <section
-          className={cn("bridge-panel space-y-5", isPreview && "space-y-3")}
-        >
-          <div>
-            <p className="bridge-section-label">
-              {copy.charts.momentumHeatmap}
-            </p>
-            <p
-              className={cn(
-                "captain-type-meta mt-1 text-muted-foreground",
-                isPreview && "bridge-heatmap-subtitle",
-              )}
-            >
-              {copy.charts.heatmapSubtitle}
-            </p>
-          </div>
-          {heatmap.length > 0 ? (
-            <div className="bridge-heatmap-grid">
-              {heatmap.map((cell) => {
-                const tone = heatmapTone(cell.score);
-                return (
-                  <div
-                    key={cell.id}
-                    className={cn(
-                      "bridge-heatmap-cell",
-                      tone === "strong" && "bridge-heatmap-cell--strong",
-                      tone === "neutral" && "bridge-heatmap-cell--neutral",
-                      tone === "weak" && "bridge-heatmap-cell--weak",
-                    )}
-                  >
-                    <p
-                      className={cn(
-                        "font-mono font-semibold tracking-tight",
-                        "text-sm leading-tight sm:text-xs",
-                      )}
-                    >
-                      {captainCoinTicker(cell.symbol)}
-                    </p>
-                    <p
-                      className={cn(
-                        "font-mono font-semibold tabular-nums leading-none",
-                        isPreview ? "mt-1 text-base" : "mt-1.5 text-lg",
-                        scoreTextColor(cell.score),
-                      )}
-                    >
-                      {Math.round(cell.score)}
-                    </p>
-                    <p
-                      className={cn(
-                        "font-mono tabular-nums text-muted-foreground",
-                        isPreview
-                          ? "captain-type-meta mt-1"
-                          : "captain-type-meta mt-2",
-                      )}
-                    >
-                      {isPreview
-                        ? formatPercentPoints(cell.weightPct, formatLocale, 0)
-                        : copy.charts.weightSuffix(
-                            formatPctPoints(cell.weightPct, formatLocale),
-                          )}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {copy.charts.noScoredHoldings}
-            </p>
-          )}
-        </section>
+        <BridgeHeatmapPanel
+          heatmap={heatmap}
+          isPreview={isPreview}
+          formatLocale={formatLocale}
+          title={copy.charts.momentumHeatmap}
+          subtitle={copy.charts.heatmapSubtitle}
+          noScoredHoldings={copy.charts.noScoredHoldings}
+          weightSuffix={copy.charts.weightSuffix}
+        />
       ) : null}
     </div>
   );

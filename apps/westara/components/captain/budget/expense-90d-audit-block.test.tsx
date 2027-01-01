@@ -120,7 +120,6 @@ describe("Expense90dAuditBlock rows", () => {
     expect(html).toContain('aria-label="Warum?"');
     expect(html).toContain('aria-label="Hinweis ausblenden"');
     expect(html).toContain('data-testid="expense-90d-audit-chrome"');
-    expect(html).toContain("gap-3");
     expect(html).toContain("size-11");
     expect(html).toContain("captain-touch");
     expect(html).not.toContain("overview-insight-line__x");
@@ -163,8 +162,8 @@ describe("Expense90dAuditBlock rows", () => {
     expect(first).toContain("200,00 €");
     expect(first).toContain("+160,00 €");
     expect(first).toContain("über dem üblichen Betrag");
-    // Phones move ⓘ to the link line; both keep a hook for it.
-    expect(html).toContain("expense-90d-audit__why");
+    // The ⓘ ends the sentence it explains.
+    expect(first).toContain("expense-90d-audit__why");
     expect(html).toContain("expense-90d-audit__dismiss");
   });
 

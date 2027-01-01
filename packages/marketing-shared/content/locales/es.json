@@ -127,7 +127,7 @@
         {
           "id": "ai-choice",
           "title": "IA solo cuando usted lo decide",
-          "description": "La ayuda por chat es opcional. Sus datos se almacenan en la UE. Cuando hace una pregunta en el chat, y automáticamente en algunas funciones de IA (p. ej., al clasificar nuevos movimientos bancarios o en el resumen diario de la lista de seguimiento), enviamos los datos necesarios para esa tarea a un proveedor de IA en EE. UU. Encontrará los detalles en nuestra política de privacidad."
+          "description": "La ayuda por chat es opcional. Cuando hace una pregunta en el chat, y automáticamente en algunas funciones de IA (p. ej., al clasificar nuevos movimientos bancarios o en el resumen diario de la lista de seguimiento), enviamos los datos necesarios para esa tarea a un proveedor de IA en EE. UU. Encontrará los detalles en nuestra política de privacidad."
         }
       ],
       "helpLink": "Cómo protegemos sus datos",
@@ -289,7 +289,7 @@
   "grokPrivacy": {
     "title": "Qué ve la ayuda por chat",
     "summary": "La ayuda por chat (IA) está incluida en Solo y Familia, no en Gratis.",
-    "dpaLine": "Sus datos se almacenan en la UE. Cuando hace una pregunta en el chat, y automáticamente en algunas funciones de IA (p. ej., al clasificar nuevos movimientos bancarios o en el resumen diario de la lista de seguimiento), enviamos los datos necesarios para esa tarea a un proveedor de IA en EE. UU. Encontrará los detalles en nuestra política de privacidad.",
+    "dpaLine": "Cuando hace una pregunta en el chat, y automáticamente en algunas funciones de IA (p. ej., al clasificar nuevos movimientos bancarios o en el resumen diario de la lista de seguimiento), enviamos los datos necesarios para esa tarea a un proveedor de IA en EE. UU. Encontrará los detalles en nuestra política de privacidad.",
     "bullets": [
       "Sobre inversiones: qué valores tiene y cómo van — no el patrimonio total, el saldo bancario ni el Bitcoin en el chat",
       "Sobre gastos: plan y gasto real solo de la pantalla abierta",
@@ -345,7 +345,7 @@
     "footnote": "Precios finales. No se cobra IVA conforme al art. 19 de la ley alemana del IVA (UStG, régimen de pequeñas empresas). Las versiones en servidor doméstico incluyen todas las funciones; las donaciones son opcionales. La tarifa de pago se gestiona en su cuenta. Prueba, cancelación y desistimiento: ver {terms}.",
     "sovereignLine": "La misma aplicación completa en casa, sin suscripción.",
     "sovereignBlockTitle": "Su propio servidor",
-    "sovereignBlockBody": "Autoalojamiento desde el código fuente (configuración técnica); imagen Docker lista para usar y Start9 en desarrollo. La misma aplicación completa, sin muro de pago. No es air-gap: las marcas por defecto siguen llamando a Yahoo y CoinGecko cuando hay clearnet; el AIS en vivo sigue compartiendo las líneas brutas con el AISP. Las donaciones son opcionales. La Ayuda tiene el camino de instalación honesto.",
+    "sovereignBlockBody": "Autoalojamiento desde el código fuente (configuración técnica). La imagen Docker lista para usar está disponible. La misma aplicación completa, sin muro de pago. No es air-gap: las marcas por defecto siguen llamando a Yahoo y CoinGecko cuando hay clearnet; la conexión bancaria (AIS) aún no está disponible de forma general y compartiría las líneas brutas con el AISP. Las donaciones son opcionales. La Ayuda tiene el camino de instalación honesto.",
     "sovereignLink": "Cómo alojarlo usted mismo",
     "faqTitle": "Preguntas frecuentes",
     "helpLink": "Más respuestas en Ayuda",
@@ -460,7 +460,7 @@
       {
         "id": "privacy",
         "question": "¿Quién puede ver mis datos financieros?",
-        "answer": "Solo usted — con su acceso. No vendemos sus datos. No utilizamos sus datos financieros para publicidad, ni propia ni de terceros. Solo recibe novedades del producto por correo electrónico si da su consentimiento. Otros hogares no ven sus cifras. Las personas que invite en la tarifa Familia solo ven lo que usted decida. Sus datos se almacenan en la UE. Cuando hace una pregunta en el chat, y automáticamente en algunas funciones de IA (p. ej., al clasificar nuevos movimientos bancarios o en el resumen diario de la lista de seguimiento), enviamos los datos necesarios para esa tarea a un proveedor de IA en EE. UU. Encontrará los detalles en nuestra política de privacidad."
+        "answer": "Solo usted — con su acceso. No vendemos sus datos. No utilizamos sus datos financieros para publicidad, ni propia ni de terceros. Solo recibe novedades del producto por correo electrónico si da su consentimiento. Otros hogares no ven sus cifras. Las personas que invite en la tarifa Familia solo ven lo que usted decida. Cuando hace una pregunta en el chat, y automáticamente en algunas funciones de IA (p. ej., al clasificar nuevos movimientos bancarios o en el resumen diario de la lista de seguimiento), enviamos los datos necesarios para esa tarea a un proveedor de IA en EE. UU. Encontrará los detalles en nuestra política de privacidad."
       },
       {
         "id": "proOrFamily",
@@ -485,7 +485,7 @@
       {
         "id": "sovereign",
         "question": "¿Puedo alojar Westara yo mismo?",
-        "answer": "Sí: autoalojamiento desde el código fuente (configuración técnica); una imagen Docker lista para usar y Start9 están en desarrollo. La misma aplicación completa, sin suscripción ni límites; las donaciones son opcionales. Las conexiones de salida opcionales (precios, AIS, IA) son su elección; el AIS en vivo en un servidor doméstico sigue compartiendo las líneas brutas con el AISP. El SaaS en la nube sigue siendo el camino más sencillo para la mayoría."
+        "answer": "Sí: autoalojamiento desde el código fuente (configuración técnica). La imagen Docker lista para usar está disponible. La misma aplicación completa, sin suscripción ni límites; las donaciones son opcionales. Las conexiones de salida opcionales (precios, AIS, IA) son su elección; la conexión bancaria (AIS) aún no está disponible de forma general y compartiría las líneas brutas con el AISP también en un servidor doméstico. El SaaS en la nube sigue siendo el camino más sencillo para la mayoría."
       }
     ],
     "comparisonAiMessages": "{count} / mes"

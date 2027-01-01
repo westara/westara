@@ -32,6 +32,22 @@ export async function emailLinkForE2e(
   return buildMagicLinkConfirmUrl(callback.toString(), { newAccount: true });
 }
 
+/**
+ * The form was sent. The code field opens on the same card; the earlier flow
+ * repeats the address on an inbox step. Both look the same for every address.
+ */
+export async function expectEmailLinkSent(
+  page: Page,
+  email: string,
+): Promise<void> {
+  await expect(
+    page
+      .locator("#auth-email-code")
+      .or(page.getByText(email, { exact: true }))
+      .first(),
+  ).toBeVisible({ timeout: 30_000 });
+}
+
 /** Sign up the way a person does: one email, then the link in the same browser. */
 export async function signUpByEmailLinkForE2e(
   page: Page,
@@ -42,10 +58,7 @@ export async function signUpByEmailLinkForE2e(
   await field.fill(email);
   await expect(field).toHaveValue(email);
   await field.press("Enter");
-  // The inbox step repeats the address. It is the same for every address.
-  await expect(page.getByText(email, { exact: true })).toBeVisible({
-    timeout: 30_000,
-  });
+  await expectEmailLinkSent(page, email);
   await page.goto(await emailLinkForE2e(new URL(page.url()).origin, email), {
     waitUntil: "domcontentloaded",
   });

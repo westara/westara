@@ -37,6 +37,7 @@ import {
   type BrokerPresetId,
   brokerPresetById,
 } from "@/lib/captain/import/parsers/broker-presets-shared";
+import { numberFormatLocale } from "@/lib/i18n/config";
 import { formatMessage } from "@/lib/i18n/message-format";
 
 export type ImportGateReason = {
@@ -200,11 +201,13 @@ export function formatLogbookImportPreviewSummary(
   manual = 0,
 ): string {
   return t("preview.logbookSummary", {
-    total: total.toLocaleString(formatLocale),
-    importable: importable.toLocaleString(formatLocale),
-    duplicates: duplicates.toLocaleString(formatLocale),
-    manual: manual.toLocaleString(formatLocale),
-    mappedAccounts: mappedAccounts.toLocaleString(formatLocale),
+    total: total.toLocaleString(numberFormatLocale(formatLocale)),
+    importable: importable.toLocaleString(numberFormatLocale(formatLocale)),
+    duplicates: duplicates.toLocaleString(numberFormatLocale(formatLocale)),
+    manual: manual.toLocaleString(numberFormatLocale(formatLocale)),
+    mappedAccounts: mappedAccounts.toLocaleString(
+      numberFormatLocale(formatLocale),
+    ),
   });
 }
 

@@ -570,11 +570,13 @@ export function BudgetRulesClient({
                           >
                             <h3 className="flex items-center gap-2.5 px-3 py-1.5 text-base font-semibold leading-5 text-foreground sm:px-4 md:text-sm">
                               {/* The category's colour, once per group. */}
-                              {/* Saturated: the wash tile mixes onto the page
-                                background, which is the bar's own tone. */}
                               <BudgetCategoryTile
                                 category={group.category}
-                                tone="saturated"
+                                flow={
+                                  group.rules.every((r) => r.flow === "income")
+                                    ? "income"
+                                    : undefined
+                                }
                                 className="size-7"
                               />
                               <span className="min-w-0 truncate">

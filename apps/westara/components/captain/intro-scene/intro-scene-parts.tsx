@@ -1,17 +1,44 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 import { CaptainProgress } from "@/components/captain/captain-progress";
 import { FormattedAmount } from "@/components/ui/formatted-amount";
 import { useFormatLocale } from "@/hooks/use-format-locale";
-import { formatEur, formatSignedEur } from "@/lib/captain/core/formatters";
+import { formatMoney, formatSignedMoney } from "@/lib/captain/core/formatters";
 import type { IntroSceneBudgetTone } from "@/lib/captain/intro-scene/intro-scene-demo-data";
 import { cn } from "@/lib/utils";
 
+const IntroSceneCurrencyContext = createContext<string>("EUR");
+
+export function IntroSceneCurrencyProvider({
+  currency,
+  children,
+}: {
+  currency?: string;
+  children: ReactNode;
+}) {
+  const code = currency?.trim().toUpperCase() || "EUR";
+  return (
+    <IntroSceneCurrencyContext.Provider value={code}>
+      {children}
+    </IntroSceneCurrencyContext.Provider>
+  );
+}
+
+export function useIntroSceneCurrency(): string {
+  return useContext(IntroSceneCurrencyContext);
+}
+
 const CARD =
-  "intro-scene-card relative z-[1] w-full max-w-[13.25rem] rounded-2xl border border-border/70 bg-card p-2.5 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.45)]";
+  "intro-scene-card relative z-[1] w-full max-w-[15.5rem] rounded-2xl border border-border/70 bg-card p-2.5 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.45)]";
 
 export function SceneCard({
   children,
@@ -35,9 +62,10 @@ export function SceneAmount({
   className?: string;
 }) {
   const locale = useFormatLocale();
+  const currency = useIntroSceneCurrency();
   const text = signed
-    ? formatSignedEur(amount, locale)
-    : formatEur(amount, precise, locale);
+    ? formatSignedMoney(amount, currency, locale)
+    : formatMoney(amount, currency, precise, locale);
   return (
     <FormattedAmount
       text={text}

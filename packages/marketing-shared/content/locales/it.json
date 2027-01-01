@@ -127,7 +127,7 @@
         {
           "id": "ai-choice",
           "title": "IA solo quando la sceglie",
-          "description": "L’aiuto in chat è opzionale. I suoi dati sono conservati nell’UE. Quando pone una domanda in chat, e automaticamente per alcune funzioni di IA (ad es. la classificazione dei nuovi movimenti bancari o il riepilogo giornaliero della watchlist), inviamo i dati necessari per quell’attività a un fornitore di IA negli Stati Uniti. I dettagli sono nella nostra informativa sulla privacy."
+          "description": "L’aiuto in chat è opzionale. Quando pone una domanda in chat, e automaticamente per alcune funzioni di IA (ad es. la classificazione dei nuovi movimenti bancari o il riepilogo giornaliero della watchlist), inviamo i dati necessari per quell’attività a un fornitore di IA negli Stati Uniti. I dettagli sono nella nostra informativa sulla privacy."
         }
       ],
       "helpLink": "Come proteggiamo i suoi dati",
@@ -289,7 +289,7 @@
   "grokPrivacy": {
     "title": "Cosa vede l’aiuto in chat",
     "summary": "L’aiuto in chat (IA) è incluso in Solo e Famiglia, non in Gratis.",
-    "dpaLine": "I suoi dati sono conservati nell’UE. Quando pone una domanda in chat, e automaticamente per alcune funzioni di IA (ad es. la classificazione dei nuovi movimenti bancari o il riepilogo giornaliero della watchlist), inviamo i dati necessari per quell’attività a un fornitore di IA negli Stati Uniti. I dettagli sono nella nostra informativa sulla privacy.",
+    "dpaLine": "Quando pone una domanda in chat, e automaticamente per alcune funzioni di IA (ad es. la classificazione dei nuovi movimenti bancari o il riepilogo giornaliero della watchlist), inviamo i dati necessari per quell’attività a un fornitore di IA negli Stati Uniti. I dettagli sono nella nostra informativa sulla privacy.",
     "bullets": [
       "Domande sugli investimenti: quali azioni detiene e come vanno — non patrimonio totale, saldo bancario o Bitcoin in chat",
       "Domande sulle spese: piano e consuntivo solo per la schermata aperta",
@@ -345,7 +345,7 @@
     "footnote": "Prezzi finali. Nessuna IVA addebitata ai sensi del § 19 della legge tedesca sull'IVA (UStG, regime delle piccole imprese). Le versioni su server domestico includono tutte le funzioni; le donazioni sono opzionali. La tariffa a pagamento si gestisce nell’account. Prova, recesso e disdetta: vedi {terms}.",
     "sovereignLine": "La stessa app completa a casa — senza abbonamento.",
     "sovereignBlockTitle": "Il suo server",
-    "sovereignBlockBody": "Installazione in proprio dal codice sorgente (configurazione tecnica); immagine Docker pronta all’uso e Start9 in lavorazione. Stessa app completa, senza abbonamento. Non è air-gap: le marche di default chiamano ancora Yahoo e CoinGecko quando c’è clearnet; l’AIS in diretta condivide comunque le righe grezze con l’AISP. Donazioni opzionali. La Guida ha il percorso di installazione onesto.",
+    "sovereignBlockBody": "Installazione in proprio dal codice sorgente (configurazione tecnica). L’immagine Docker pronta all’uso è disponibile. Stessa app completa, senza abbonamento. Non è air-gap: le marche di default chiamano ancora Yahoo e CoinGecko quando c’è clearnet; il collegamento bancario (AIS) non è ancora disponibile in generale e condividerebbe le righe grezze con l’AISP. Donazioni opzionali. La Guida ha il percorso di installazione onesto.",
     "sovereignLink": "Come installarlo in proprio",
     "faqTitle": "Domande frequenti",
     "helpLink": "Altre risposte in Aiuto",
@@ -460,7 +460,7 @@
       {
         "id": "privacy",
         "question": "Chi può vedere i miei dati finanziari?",
-        "answer": "Solo lei — con il suo accesso. Non vendiamo i suoi dati. Non usiamo i suoi dati finanziari per la pubblicità, né nostra né di terzi. Riceve novità sul prodotto via e-mail solo se acconsente. Altre famiglie non vedono mai i suoi numeri. Il partner vede solo ciò a cui lo invita nella tariffa Famiglia. I suoi dati sono conservati nell’UE. Quando pone una domanda in chat, e automaticamente per alcune funzioni di IA (ad es. la classificazione dei nuovi movimenti bancari o il riepilogo giornaliero della watchlist), inviamo i dati necessari per quell’attività a un fornitore di IA negli Stati Uniti. I dettagli sono nella nostra informativa sulla privacy."
+        "answer": "Solo lei — con il suo accesso. Non vendiamo i suoi dati. Non usiamo i suoi dati finanziari per la pubblicità, né nostra né di terzi. Riceve novità sul prodotto via e-mail solo se acconsente. Altre famiglie non vedono mai i suoi numeri. Il partner vede solo ciò a cui lo invita nella tariffa Famiglia. Quando pone una domanda in chat, e automaticamente per alcune funzioni di IA (ad es. la classificazione dei nuovi movimenti bancari o il riepilogo giornaliero della watchlist), inviamo i dati necessari per quell’attività a un fornitore di IA negli Stati Uniti. I dettagli sono nella nostra informativa sulla privacy."
       },
       {
         "id": "proOrFamily",
@@ -485,7 +485,7 @@
       {
         "id": "sovereign",
         "question": "Posso installare Westara in proprio?",
-        "answer": "Sì — installazione in proprio dal codice sorgente (configurazione tecnica); un’immagine Docker pronta all’uso e Start9 sono in lavorazione. Stessa app completa, niente abbonamento né limiti; donazioni opzionali. Le connessioni in uscita facoltative (prezzi, AIS, IA) sono una sua scelta; l’AIS in diretta su un server di casa condivide comunque le righe grezze con l’AISP. Il SaaS cloud resta il percorso più semplice per la maggior parte delle persone."
+        "answer": "Sì, installazione in proprio dal codice sorgente (configurazione tecnica). L’immagine Docker pronta all’uso è disponibile. Stessa app completa, niente abbonamento né limiti; donazioni opzionali. Le connessioni in uscita facoltative (prezzi, AIS, IA) sono una sua scelta; il collegamento bancario (AIS) non è ancora disponibile in generale e condividerebbe le righe grezze con l’AISP anche su un server di casa. Il SaaS cloud resta il percorso più semplice per la maggior parte delle persone."
       }
     ],
     "comparisonAiMessages": "{count} / mese"

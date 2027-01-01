@@ -17,7 +17,7 @@ import { introSceneFill } from "@/lib/captain/intro-scene/intro-scene-shared";
 
 const RING = 2 * Math.PI * 16;
 
-function SleeveRing({ large = false }: { large?: boolean }) {
+function SleeveRing() {
   const sleeves = [
     {
       pct: INTRO_SCENE_DEMO.sleeves[0].pct,
@@ -35,11 +35,7 @@ function SleeveRing({ large = false }: { large?: boolean }) {
   ];
   let cursor = 0;
   return (
-    <svg
-      viewBox="0 0 44 44"
-      className={large ? "size-14 shrink-0" : "size-10 shrink-0"}
-      aria-hidden
-    >
+    <svg viewBox="0 0 44 44" className="size-11 shrink-0" aria-hidden>
       <title>62 / 23 / 15</title>
       {sleeves.map((sleeve) => {
         const length = (sleeve.pct / 100) * RING;
@@ -76,34 +72,82 @@ export function SceneDepotSlides({
 }: {
   copy: IntroSceneCopy;
 }): ReactNode[] {
-  const holding = INTRO_SCENE_DEMO.positions[0];
+  const depotTotal = INTRO_SCENE_DEMO.positions.reduce(
+    (sum, item) => sum + item.amount,
+    0,
+  );
   const positions = (
-    <SceneCard className="flex flex-col gap-3 py-2">
-      <span className="flex items-center gap-2">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground/8 text-foreground">
-          <CandlestickChart className="size-4" aria-hidden />
+    <SceneCard className="flex flex-col gap-2.5 px-3.5 py-3">
+      {INTRO_SCENE_DEMO.positions.map((holding) => (
+        <div
+          key={holding.id}
+          className="flex items-center justify-between gap-2.5"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-foreground/8 text-foreground">
+              <CandlestickChart className="size-3.5" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <div className="truncate text-xs font-medium leading-tight text-foreground">
+                {sleeveLabel(copy, holding.id)}
+              </div>
+              <div className="truncate text-[0.6875rem] leading-tight text-muted-foreground">
+                {introSceneFill(copy.shares, {
+                  count: String(holding.shares),
+                })}
+              </div>
+            </div>
+          </div>
+          <SceneAmount
+            amount={holding.amount}
+            precise={false}
+            className="text-xs font-medium text-foreground"
+          />
+        </div>
+      ))}
+      <div className="flex items-center justify-between gap-2 border-t border-border/70 pt-2">
+        <span className="text-xs font-medium text-[var(--captain-gold-dim)]">
+          {copy.total}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-xs text-foreground">
-            {sleeveLabel(copy, holding.id)}
-          </span>
-          <span className="block text-xs text-muted-foreground">
-            {introSceneFill(copy.shares, {
-              count: String(holding.shares),
-            })}
-          </span>
-        </span>
-        <SceneAmount amount={holding.amount} precise={false} />
-      </span>
-      <span className="w-fit rounded-md bg-[var(--captain-gold)] px-1.5 py-0.5 text-xs font-semibold text-[var(--captain-on-gold)]">
-        {copy.csv}
-      </span>
+        <SceneAmount
+          amount={depotTotal}
+          precise={false}
+          className="text-xs font-semibold text-[var(--captain-gold-dim)]"
+        />
+      </div>
     </SceneCard>
   );
 
+  const sleeveDots = [
+    "bg-[var(--captain-navy)] dark:bg-[hsl(210_55%_78%)]",
+    "bg-foreground/45",
+    "bg-[color-mix(in_srgb,var(--captain-gold)_40%,var(--muted-foreground))]",
+  ] as const;
+
   const ring = (
-    <SceneCard className="flex items-center justify-center py-3">
-      <SleeveRing large />
+    <SceneCard className="flex items-center gap-3 px-3.5 py-3">
+      <SleeveRing />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        {INTRO_SCENE_DEMO.sleeves.map((sleeve, idx) => (
+          <div
+            key={sleeve.id}
+            className="flex items-center justify-between gap-2 text-xs"
+          >
+            <span className="flex min-w-0 items-center gap-1.5">
+              <span
+                className={`size-2 shrink-0 rounded-full ${sleeveDots[idx] ?? sleeveDots[1]}`}
+                aria-hidden
+              />
+              <span className="truncate text-foreground">
+                {sleeveLabel(copy, sleeve.id)}
+              </span>
+            </span>
+            <span className="shrink-0 tabular-nums text-muted-foreground">
+              {sleeve.pct}%
+            </span>
+          </div>
+        ))}
+      </div>
     </SceneCard>
   );
 
@@ -142,35 +186,38 @@ export function SceneContractSlides({
 }: {
   copy: IntroSceneCopy;
 }): ReactNode[] {
+  const featured = INTRO_SCENE_DEMO.contracts.slice(0, 2);
+  const featuredTotal = featured.reduce((sum, row) => sum + row.amount, 0);
   const list = (
-    <SceneCard className="flex flex-col gap-3 py-2">
-      <span className="flex items-start justify-between gap-1">
-        {INTRO_SCENE_DEMO.contracts.map((row) => (
-          <span
-            key={row.id}
-            className="flex min-w-0 flex-1 flex-col items-center gap-1"
-          >
-            <BudgetCategoryTile
-              category={contractCategory(row.id)}
-              tone="wash"
-            />
-            <span className="text-sm font-medium tabular-nums text-foreground">
-              {row.day}
-            </span>
-            <span className="line-clamp-2 text-center text-xs leading-snug text-muted-foreground">
-              {contractLabel(copy, row.id)}
-            </span>
-          </span>
-        ))}
-      </span>
+    <SceneCard className="flex flex-col gap-2.5 px-3.5 py-3">
+      {featured.map((row) => (
+        <div key={row.id} className="flex items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <BudgetCategoryTile category={contractCategory(row.id)} />
+            <div className="min-w-0">
+              <div className="truncate text-xs font-medium leading-tight text-foreground">
+                {contractLabel(copy, row.id)}
+              </div>
+              <div className="truncate text-[0.6875rem] leading-tight text-muted-foreground">
+                {introSceneFill(copy.onDay, { day: String(row.day) })}
+              </div>
+            </div>
+          </div>
+          <SceneAmount
+            amount={row.amount}
+            precise={false}
+            className="text-xs font-medium text-foreground"
+          />
+        </div>
+      ))}
       <div className="flex items-center justify-between gap-2 border-t border-border/70 pt-2">
-        <span className="text-xs text-[var(--captain-gold-dim)]">
+        <span className="text-xs font-medium text-[var(--captain-gold-dim)]">
           {copy.fixedMonth}
         </span>
         <SceneAmount
-          amount={INTRO_SCENE_DEMO.contractTotal}
-          precise
-          className="text-[var(--captain-gold-dim)]"
+          amount={featuredTotal}
+          precise={false}
+          className="text-xs font-semibold text-[var(--captain-gold-dim)]"
         />
       </div>
     </SceneCard>
@@ -179,7 +226,7 @@ export function SceneContractSlides({
   const marked = (
     <SceneCard className="flex flex-col items-center gap-2 py-2">
       <span className="flex w-full items-center justify-between gap-2">
-        <BudgetCategoryTile category="Utilities" tone="wash" />
+        <BudgetCategoryTile category="Utilities" />
         <span className="min-w-0 flex-1 truncate text-xs text-foreground">
           {copy.payeeUtility}
         </span>

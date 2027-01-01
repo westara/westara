@@ -171,6 +171,22 @@ describe("countBridgeFxMissingItems", () => {
     ).toBe(4);
   });
 
+  it("ignores a foreign-currency loan linked to a hidden Sachwert on Free/self-host", () => {
+    expect(
+      countBridgeFxMissingItems({
+        holdingFxMissingCount: 0,
+        fxExcludedHomeIds: [],
+        contributingHomeIds: [],
+        hiddenIlliquidIds: ["hidden-home"],
+        accounts: [
+          { id: "hidden-home", linkedLoanAccountId: "fx-mortgage" },
+          { id: "fx-mortgage", loanFxMissing: true },
+          { id: "standalone-fx-loan", loanFxMissing: true },
+        ],
+      }),
+    ).toBe(1);
+  });
+
   it("lets a loan with no linked home set the count on its own", () => {
     expect(
       countBridgeFxMissingItems({
@@ -337,8 +353,8 @@ describe("projectBridgeAccountCard", () => {
     expect(card?.groups[1]?.rows.map((item) => item.id)).toEqual(["loan"]);
     expect(card?.groups[2]?.rows).toMatchObject([
       { id: "depot", count: 1, value: 1000 },
-      { id: "membership", count: 1, value: -5 },
       { id: "bitcoin", count: 2, value: 10 },
+      { id: "membership", count: 1, value: -5 },
     ]);
     expect(card?.net).toBe(1120);
   });

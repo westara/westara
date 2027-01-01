@@ -485,6 +485,96 @@ export async function getInvitePreviewByToken(
   });
 }
 
+/**
+ * True when a live (unaccepted, unrevoked, unexpired) household invite exists
+ * for this email address (and optional specific token). Used during signup
+ * bootstrap so invited joiners do not burn their personal 34-day Solo trial.
+ */
+export async function hasLivePendingHouseholdInviteForEmail(
+  email: string | null | undefined,
+  token?: string | null,
+): Promise<boolean> {
+  const normalized = email ? normalizeEmail(email) : "";
+  if (!normalized) return false;
+  const trimmedToken = token?.trim() ?? "";
+  return withServiceDb(async (db) => {
+    const conditions = [
+      sql`lower(${householdInvites.email}) = ${normalized}`,
+      isNull(householdInvites.acceptedAt),
+      isNull(householdInvites.revokedAt),
+      gt(householdInvites.expiresAt, new Date()),
+    ];
+    if (trimmedToken) {
+      conditions.push(eq(householdInvites.tokenHash, hashToken(trimmedToken)));
+    }
+    const [row] = await db
+      .select({ id: householdInvites.id })
+      .from(householdInvites)
+      .where(and(...conditions))
+      .limit(1);
+    return Boolean(row);
+  });
+}
+
+/**
+ * True when an authenticated user is already a member of the household for an
+ * accepted, non-revoked invite addressed to their email. Allows returning tabs
+ * on `/invite?token=...` to redirect smoothly instead of showing "not found".
+ */
+export async function isInviteAlreadyAcceptedByUser(
+  token: string,
+  userId: string,
+): Promise<boolean> {
+  const hashed = hashToken(token);
+  return withServiceDb(async (db) => {
+    const [row] = await db
+      .select({ id: householdInvites.id })
+      .from(householdInvites)
+      .innerJoin(
+        users,
+        and(
+          eq(users.id, userId),
+          sql`lower(${users.email}) = lower(${householdInvites.email})`,
+        ),
+      )
+      .innerJoin(
+        householdMembers,
+        and(
+          eq(householdMembers.householdId, householdInvites.householdId),
+          eq(householdMembers.userId, userId),
+        ),
+      )
+      .where(
+        and(
+          eq(householdInvites.tokenHash, hashed),
+          isNull(householdInvites.revokedAt),
+        ),
+      )
+      .limit(1);
+    return Boolean(row);
+  });
+}
+
+async function markInviteeOnboardingComplete(userId: string): Promise<void> {
+  try {
+    await withServiceDb(async (db) => {
+      await db.execute(sql`
+        WITH updated_profile AS (
+          UPDATE profiles
+          SET onboarding_completed_at = COALESCE(onboarding_completed_at, NOW())
+          WHERE id = ${userId}::uuid
+        )
+        INSERT INTO user_settings (user_id, setup_dismissed_at)
+        VALUES (${userId}::uuid, NOW())
+        ON CONFLICT (user_id) DO UPDATE
+        SET setup_dismissed_at = COALESCE(user_settings.setup_dismissed_at, NOW())
+      `);
+    });
+  } catch {
+    // Non-fatal in unit mocks or transient DB blips; membership already committed.
+  }
+}
+
 export async function acceptHouseholdInvite(input: {
   userId: string;
   userEmail: string;
@@ -500,9 +590,7 @@ export async function acceptHouseholdInvite(input: {
       .where(
         and(
           eq(householdInvites.tokenHash, hashed),
-          isNull(householdInvites.acceptedAt),
           isNull(householdInvites.revokedAt),
-          gt(householdInvites.expiresAt, new Date()),
         ),
       )
       .limit(1);
@@ -516,7 +604,44 @@ export async function acceptHouseholdInvite(input: {
     );
   }
 
-  if (normalizeEmail(invite.email) !== normalizedEmail) {
+  const emailMatches = normalizeEmail(invite.email) === normalizedEmail;
+  const expired = Boolean(invite.expiresAt && invite.expiresAt <= new Date());
+
+  // Check invite liveness before surfacing EMAIL_MISMATCH so wrong-email
+  // callers cannot probe expired or already-accepted invites.
+  if (invite.acceptedAt != null) {
+    if (emailMatches) {
+      const existing = await getActorHouseholdRoleForUser(
+        input.userId,
+        invite.householdId,
+      );
+      if (existing) {
+        const householdName = await withServiceDb(async (db) => {
+          const [row] = await db
+            .select({ name: households.name })
+            .from(households)
+            .where(eq(households.id, invite.householdId))
+            .limit(1);
+          return row?.name ?? "Household";
+        });
+        await markInviteeOnboardingComplete(input.userId);
+        return { householdId: invite.householdId, householdName };
+      }
+    }
+    throw new HouseholdInviteError(
+      "INVALID",
+      "Invite is invalid, expired, or already used.",
+    );
+  }
+
+  if (expired) {
+    throw new HouseholdInviteError(
+      "INVALID",
+      "Invite is invalid, expired, or already used.",
+    );
+  }
+
+  if (!emailMatches) {
     throw new HouseholdInviteError(
       "EMAIL_MISMATCH",
       "Sign in with the email address that received this invite.",
@@ -528,28 +653,64 @@ export async function acceptHouseholdInvite(input: {
     invite.householdId,
   );
   if (existing) {
-    throw new HouseholdInviteError(
-      "ALREADY_MEMBER",
-      "You are already a member of this household.",
-    );
+    // Idempotent repeat accept (e.g. cross-device return after another tab or
+    // browser already accepted this invite): never error or duplicate membership.
+    const householdName = await withServiceDb(async (db) => {
+      const [row] = await db
+        .select({ name: households.name })
+        .from(households)
+        .where(eq(households.id, invite.householdId))
+        .limit(1);
+      return row?.name ?? "Household";
+    });
+    await markInviteeOnboardingComplete(input.userId);
+    return { householdId: invite.householdId, householdName };
   }
 
   const householdName = await withServiceDbTransaction(async (db) => {
     await lockHouseholdSeats(db, invite.householdId);
+    const findAlreadyMemberName = async (): Promise<string | null> => {
+      const [member] = await db
+        .select({ role: householdMembers.role })
+        .from(householdMembers)
+        .where(
+          and(
+            eq(householdMembers.householdId, invite.householdId),
+            eq(householdMembers.userId, input.userId),
+          ),
+        )
+        .limit(1);
+      if (!member) return null;
+      const [household] = await db
+        .select({ name: households.name })
+        .from(households)
+        .where(eq(households.id, invite.householdId))
+        .limit(1);
+      return household?.name ?? "Household";
+    };
+
     if (!isSovereign()) {
       // Under the lock: members + other pending invites; accepting turns this
       // invite into one member (inclusive limit).
-      await assertHouseholdQuota(
-        invite.invitedBy,
-        invite.householdId,
-        "max_household_members",
-        await countHouseholdSeatsInTx(db, invite.householdId, invite.id),
-        1,
-      );
+      try {
+        await assertHouseholdQuota(
+          invite.invitedBy,
+          invite.householdId,
+          "max_household_members",
+          await countHouseholdSeatsInTx(db, invite.householdId, invite.id),
+          1,
+        );
+      } catch (error) {
+        if (error instanceof EntitlementError) {
+          const alreadyMemberName = await findAlreadyMemberName();
+          if (alreadyMemberName) return alreadyMemberName;
+        }
+        throw error;
+      }
     }
 
-    // Claim the invite only while still pending: a concurrent or repeated
-    // accept affects 0 rows and is rejected (transaction rolls back).
+    // Claim the invite only while still pending: a concurrent accept by the
+    // same user returns idempotently; any other 0-row claim is rejected.
     const claimed = await db
       .update(householdInvites)
       .set({ acceptedAt: new Date() })
@@ -563,6 +724,8 @@ export async function acceptHouseholdInvite(input: {
       )
       .returning({ id: householdInvites.id });
     if (claimed.length === 0) {
+      const alreadyMemberName = await findAlreadyMemberName();
+      if (alreadyMemberName) return alreadyMemberName;
       throw new HouseholdInviteError(
         "INVALID",
         "Invite is invalid, expired, or already used.",
@@ -583,6 +746,8 @@ export async function acceptHouseholdInvite(input: {
 
     return household?.name ?? "Household";
   });
+
+  await markInviteeOnboardingComplete(input.userId);
 
   return { householdId: invite.householdId, householdName };
 }

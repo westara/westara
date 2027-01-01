@@ -16,6 +16,7 @@ import {
   isSafeDevVerifyPath,
   matchesEmailVerifiedAck,
   normalizeAuthEmailParam,
+  normalizeSignInEmail,
   readDevVerifyPathFromStorage,
   readEmailVerifiedAck,
   shouldBackfillEmailVerifiedByLink,
@@ -239,6 +240,33 @@ describe("normalizeAuthEmailParam", () => {
     expect(normalizeAuthEmailParam("not-an-email")).toBe("");
     expect(normalizeAuthEmailParam(null)).toBe("");
     expect(normalizeAuthEmailParam(`${"a".repeat(400)}@x.com`)).toBe("");
+  });
+});
+
+describe("normalizeSignInEmail", () => {
+  it("keeps what NextAuth accepts", () => {
+    expect(normalizeSignInEmail("  Mia+Bank@Example.COM ")).toBe(
+      "mia+bank@example.com",
+    );
+    expect(normalizeSignInEmail("mia@example.com,eve")).toBe("mia@example.com");
+  });
+
+  it.each([
+    "email-change:11111111-1111-4111-8111-111111111111:eve@example.com",
+    "code:mia@example.com:browser.x",
+    "verified:mia@example.com",
+    // Becomes a normal colon once it is stored.
+    "verified\uFF1Amia@example.com",
+    "mia@example.com:25",
+    '"mia"@example.com',
+    "mia@example",
+    "mia@@example.com",
+    "@example.com",
+    "mia@",
+    "",
+    undefined,
+  ])("refuses %j", (raw) => {
+    expect(() => normalizeSignInEmail(raw)).toThrow();
   });
 });
 

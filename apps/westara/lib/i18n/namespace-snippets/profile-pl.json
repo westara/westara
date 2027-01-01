@@ -7,7 +7,7 @@
       "google": "Google",
       "apple": "Apple",
       "googleHint": "Tylko jeśli ten e-mail jest kontem Google",
-      "connected": "Aktywne",
+      "connected": "Połączono",
       "connect": "Dodaj",
       "disconnect": "Usuń",
       "connecting": "Dodawanie…",
@@ -20,13 +20,14 @@
       },
       "confirmUnlinkTitle": "Usunąć logowanie {provider}?",
       "confirmUnlinkDesc": "Nadal możesz logować się innymi metodami.",
-      "confirmUnlink": "Usuń"
+      "confirmUnlink": "Usuń",
+      "notConnected": "Nie połączono"
     },
     "twoFactor": {
       "title": "Uwierzytelnianie dwuskładnikowe",
-      "hint": "Dodatkowe potwierdzenie przy logowaniu",
+      "hint": "Dodatkowy kod po haśle, linku z e-maila lub Google/Apple. Z kluczem dostępu nie jest potrzebny",
       "hintAria": "O uwierzytelnianiu dwuskładnikowym",
-      "description": "Po haśle, linku z e-maila lub Google/Apple Westara poprosi o kod z aplikacji uwierzytelniającej",
+      "description": "Kod po e-mailu, Google, Apple lub haśle. Z kluczem dostępu nie jest potrzebny.",
       "enable": "Włącz",
       "enableDesc": "Google Authenticator, Microsoft Authenticator lub 1Password",
       "enabled": "Włączone",
@@ -61,7 +62,9 @@
         "regenerated": "Nowe kody odzyskiwania gotowe",
         "regenerateFailed": "Nie udało się utworzyć nowych kodów odzyskiwania"
       },
-      "authenticator": "Aplikacja uwierzytelniająca"
+      "authenticator": "Aplikacja uwierzytelniająca",
+      "off": "Wyłączone. Opcjonalny dodatkowy kod po e-mailu, Google, Apple lub haśle. Z kluczem dostępu nie jest potrzebny.",
+      "newCodes": "Nowe kody"
     },
     "defaultCategories": {
       "help": "Jak działają własne kategorie",
@@ -95,11 +98,11 @@
       "removeConfirm": "Usuń kategorię"
     },
     "sessions": {
-      "revokeOthersLabel": "Inne urządzenia",
       "revokeOthersTitle": "Wylogować wszystkie inne urządzenia?",
       "revokeOthersDesc": "Na pozostałych urządzeniach trzeba będzie zalogować się ponownie. To urządzenie zostaje zalogowane.",
       "revokeOthersConfirm": "Wyloguj pozostałe",
-      "revokeOthersFailed": "Nie udało się wylogować pozostałych urządzeń."
+      "revokeOthersFailed": "Nie udało się wylogować pozostałych urządzeń.",
+      "loadFailed": "Nie udało się wczytać sesji. Odśwież stronę, aby spróbować ponownie."
     },
     "yourData": {
       "title": "Twoje dane",
@@ -158,10 +161,11 @@
       "paletteDefault": "Domyślna",
       "paletteNames": {
         "espresso": "Espresso",
-        "kakaobohne": "Ziarno kakao",
+        "chocolate": "Chocolate",
         "rose": "Rosé",
-        "blau": "Niebieski",
-        "graphit": "Grafit"
+        "deep-ocean": "Deep Ocean",
+        "graphit": "Grafit",
+        "salbei": "Salbei"
       }
     },
     "preferences": {
@@ -240,7 +244,12 @@
       "newPlaceholder": "Wpisz nowy e-mail…",
       "currentPassword": "Aktualne hasło",
       "update": "Zmień e-mail",
-      "needPassword": "Najpierw ustaw hasło, zanim zmienisz e-mail"
+      "needPassword": "Najpierw ustaw hasło, zanim zmienisz e-mail",
+      "linkDescription": "Wyślemy link na nowy adres. Dopóki go nie otworzysz, działa obecny e-mail.",
+      "sendLink": "Wyślij link",
+      "pending": "Jeszcze niepotwierdzony: {email}. Otwórz link, który tam wysłaliśmy.",
+      "resend": "Wyślij ponownie",
+      "cancelChange": "Anuluj zmianę"
     },
     "password": {
       "changeTitle": "Hasło",
@@ -273,7 +282,9 @@
       "set": "Ustaw hasło",
       "magicLinkDescription": "Zalogowano linkiem. Wybierz nowe hasło",
       "stepUpHint": "To logowanie jest za stare, by pominąć obecne hasło.",
-      "stepUpLink": "Poproś o link logowania"
+      "stepUpLink": "Poproś o link logowania",
+      "optional": "Nie jest potrzebne. Hasło lub klucz dostępu możesz dodać tutaj w każdej chwili.",
+      "optionalNoPasskey": "Nie jest potrzebne. Hasło możesz dodać tutaj w każdej chwili."
     },
     "advanced": {
       "title": "Zaawansowane",
@@ -287,15 +298,11 @@
       "descriptionAria": "O edycjach budżetu offline"
     },
     "security": {
-      "title": "Logowanie",
-      "description": "E-mail, hasło oraz Google lub Apple",
+      "title": "Sposoby logowania",
+      "description": "Każdy skonfigurowany sposób otwiera Twoje konto.",
       "descriptionAria": "O logowaniu",
-      "checklistAria": "Lista zabezpieczeń",
-      "passwordSet": "Hasło ustawione",
-      "emailVerified": "E-mail zweryfikowany",
+      "passwordSet": "Ustawione",
       "passwordMissing": "Hasło jeszcze nie ustawione",
-      "authenticatorOn": "Authenticator włączony",
-      "authenticatorOff": "Authenticator wyłączony",
       "alertEmailsOn": "E-maile z alertami włączone",
       "alertEmailsTitle": "E-maile z alertami Śledzenia",
       "alertEmailsDesc": "Otrzymuj alerty na {email}",
@@ -400,6 +407,8 @@
       "emailUpdated": "E-mail logowania zaktualizowany",
       "emailUpdatedDesc": "Przy następnym logowaniu użyj nowego adresu",
       "emailUpdateFailed": "Nie udało się zaktualizować e-maila",
+      "emailLinkSent": "Wysłano link",
+      "emailChangeCancelled": "Zmiana anulowana. Twój e-mail pozostaje bez zmian.",
       "passwordChanged": "Hasło zmienione",
       "passwordSet": "Hasło ustawione",
       "passwordUpdateFailed": "Nie udało się zaktualizować hasła",
@@ -435,6 +444,56 @@
       "english": "English",
       "german": "Deutsch",
       "saveFailed": "Nie udało się zapisać języka — spróbuj ponownie"
+    },
+    "passkeys": {
+      "title": "Klucze dostępu",
+      "hint": "Sposób logowania bez hasła i linku z e-maila: twarzą, odciskiem palca lub kodem PIN urządzenia. Urządzenie sprawdza, że to Ty, dlatego nie prosimy o kod z aplikacji uwierzytelniającej. Logowanie przez e-mail zawsze pozostaje dostępne.",
+      "hintAria": "O kluczach dostępu",
+      "neverUsed": "Jeszcze nieużywany",
+      "addedAt": "Dodano {when}",
+      "lastUsed": "Ostatnio użyto {when}",
+      "add": "Dodaj klucz dostępu",
+      "unsupported": "Ta przeglądarka nie może tworzyć kluczy dostępu. Otwórz Westarę w Safari lub Chrome albo nadal loguj się przez e-mail.",
+      "paused": "Klucze dostępu są na razie wyłączone. Twoje pozostają zapisane, a zalogować się możesz przez e-mail.",
+      "edit": "Edytuj",
+      "addTitle": "Dodaj klucz dostępu",
+      "addDesc": "Urządzenie poprosi o twarz, odcisk palca lub PIN. Dzięki nazwie później rozpoznasz ten klucz.",
+      "nameOptional": "Nazwa (opcjonalnie)",
+      "name": "Nazwa",
+      "namePlaceholder": "np. Mój telefon",
+      "save": "Zapisz",
+      "editTitle": "Edytuj klucz dostępu",
+      "delete": "Usuń klucz dostępu",
+      "deleteTitle": "Usunąć ten klucz dostępu?",
+      "deleteDesc": "Nie będzie już można zalogować się nim na Twoje konto. Na urządzeniu może być nadal widoczny, dopóki nie usuniesz go również tam.",
+      "deleteConfirm": "Usuń",
+      "reauthTitle": "Zaloguj się ponownie",
+      "reauthDesc": "Wymaga to logowania z ostatnich 15 minut. Wylogujemy Cię tutaj, a po zalogowaniu wrócisz na tę stronę.",
+      "reauthConfirm": "Zaloguj się ponownie",
+      "confirmTitle": "Czy to Ty?",
+      "confirmDesc": "Od logowania minęło więcej niż 15 minut. Potwierdź kluczem dostępu, aby kontynuować tutaj. Jeśli wolisz zalogować się ponownie, wylogujemy Cię, a potem wrócisz na tę stronę.",
+      "confirmAction": "Potwierdź kluczem dostępu",
+      "confirmRefused": "Nie udało się potwierdzić tego klucza dostępu. Spróbuj ponownie z kluczem dostępu do tego konta albo zaloguj się ponownie.",
+      "confirmRateLimited": "Zbyt wiele prób. Poczekaj 15 minut albo zaloguj się ponownie.",
+      "confirmNoAnswer": "Nie udało się teraz sprawdzić klucza dostępu. Sprawdź połączenie i spróbuj ponownie albo zaloguj się ponownie.",
+      "confirmUnavailable": "Potwierdzenie kluczem dostępu nie jest teraz możliwe.",
+      "toasts": {
+        "added": "Dodano klucz dostępu",
+        "saved": "Zapisano nazwę",
+        "deleted": "Usunięto klucz dostępu",
+        "addFailed": "Nie udało się dodać klucza dostępu. Spróbuj ponownie.",
+        "saveFailed": "Nie udało się zapisać nazwy. Spróbuj ponownie.",
+        "deleteFailed": "Nie udało się usunąć klucza dostępu. Spróbuj ponownie.",
+        "exists": "To urządzenie ma już klucz dostępu do Twojego konta.",
+        "wrongCode": "Kod jest nieprawidłowy. Spróbuj ponownie.",
+        "rateLimited": "Zbyt wiele prób. Poczekaj chwilę i spróbuj ponownie.",
+        "limit": "Osiągnięto limit 20 kluczy dostępu. Najpierw usuń jeden z nich."
+      },
+      "cancelled": "Nie dodano klucza dostępu. Możesz spróbować ponownie.",
+      "count": "{count, plural, one {# klucz dostępu} few {# klucze dostępu} many {# kluczy dostępu} other {# klucza dostępu}}",
+      "none": "Twarz, odcisk palca lub kod PIN urządzenia",
+      "manage": "Zarządzaj",
+      "close": "Zamknij"
     }
   }
 }

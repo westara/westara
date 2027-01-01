@@ -362,7 +362,9 @@ describe("notice copy", () => {
   it("keeps titles short and sentences closed", () => {
     for (const locale of LOCALES) {
       for (const leaf of leaves(snippet(locale))) {
-        expect(leaf.text, `${locale}:${leaf.path}`).not.toMatch(/[!?]/);
+        // The name card asks something. A notice never does.
+        const mark = leaf.path === "notices.namePrompt.label" ? /!/ : /[!?]/;
+        expect(leaf.text, `${locale}:${leaf.path}`).not.toMatch(mark);
         expect(
           leaf.text.trim().length,
           `${locale}:${leaf.path}`,

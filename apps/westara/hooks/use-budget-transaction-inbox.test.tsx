@@ -36,6 +36,11 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => params.current,
 }));
 
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string, values?: { count?: number }) =>
+    values?.count == null ? key : `${key} ${values.count}`,
+}));
+
 vi.mock("@/hooks/use-budget-copy", () => ({
   useBudgetCopy: () => copyStub(),
 }));
@@ -290,3 +295,103 @@ describe("useBudgetTransactionInbox paging", () => {
     expect(paging?.showPagination).toBe(true);
   });
 });
+
+type ReviewApi = Pick<
+  ReturnType<typeof useBudgetTransactionInbox>,
+  "pageRows" | "liveSummary" | "review" | "mergeRow" | "toggleSort"
+>;
+let list: ReviewApi;
+
+function ReviewProbe({ month }: { month: number | "all" }) {
+  const inbox = useBudgetTransactionInbox({
+    initialRows: REVIEW_ROWS,
+    year: 2026,
+    month,
+  });
+  useEffect(() => {
+    list = inbox;
+  });
+  return null;
+}
+const REVIEW_ROWS = [
+  tx("a", "2026-12-03"),
+  tx("b", "2026-12-02"),
+  { ...tx("c", "2026-12-02"), category: "Rent" },
+  tx("d", "2026-12-01"),
+];
+const ids = () => list.pageRows.map((row) => row.id);
+const sorted = (id: string, category: string) => {
+  const row = REVIEW_ROWS.find((entry) => entry.id === id);
+  if (!row) throw new Error(id);
+  return act(async () => list.mergeRow({ ...row, category }));
+};
+
+describe.each([12, "all" as const])(
+  "the list without a category (%s)",
+  (month) => {
+    let root: Root;
+    beforeEach(async () => {
+      params.current = new URLSearchParams();
+      fetchPage.mockReset();
+      fetchPage.mockResolvedValue({
+        rows: [],
+        hasMore: false,
+        nextCursor: null,
+      });
+      root = createRoot(document.createElement("div"));
+      await act(async () => root.render(createElement(ReviewProbe, { month })));
+    });
+    afterEach(() => act(() => root.unmount()));
+
+    it("keeps a sorted booking in its place and counts it as done", async () => {
+      expect(ids()).toEqual(["a", "b", "d"]);
+      expect(list.liveSummary).toContain("summary 3");
+      await sorted("b", "Groceries");
+      expect(ids()).toEqual(["a", "b", "d"]);
+      expect(list.pageRows[1]?.category).toBe("Groceries");
+      expect(list.review.kept.has("b")).toBe(true);
+      expect(list.review.count).toBe(2);
+      expect(list.liveSummary).toContain("summary 2");
+    });
+
+    it("does not move it either while the list is sorted by category", async () => {
+      act(() => list.toggleSort("category"));
+      const before = ids();
+      await sorted("b", "Groceries");
+      expect(ids()).toEqual(before);
+    });
+
+    it("leaves it out once the list opens again, and shows it under All", async () => {
+      await sorted("b", "Groceries");
+      act(() => list.review.setChoice("all"));
+      expect(ids()).toEqual(["a", "c", "b", "d"]);
+      act(() => list.review.setChoice("review"));
+      expect(ids()).toEqual(["a", "d"]);
+    });
+
+    it("opens it again after an undo", async () => {
+      await sorted("b", "Groceries");
+      await sorted("b", "Other");
+      expect(list.review.kept.size).toBe(0);
+      expect(list.review.count).toBe(3);
+    });
+
+    it("does not hold on to a booking that moved to another year", async () => {
+      const [first] = REVIEW_ROWS;
+      if (!first) throw new Error("no row");
+      await act(async () =>
+        list.mergeRow({ ...first, category: "Rent", date: "2025-12-03" }),
+      );
+      expect(ids()).toEqual(["b", "d"]);
+    });
+
+    it("says that everything is done while the ticked ones still show", async () => {
+      for (const id of ["a", "b", "d"]) await sorted(id, "Groceries");
+      expect(ids()).toEqual(["a", "b", "d"]);
+      expect(list.review.done).toBe(false);
+      expect(list.liveSummary).toBe("doneBody");
+      act(() => list.review.setChoice("review"));
+      expect(list.review.done).toBe(true);
+    });
+  },
+);

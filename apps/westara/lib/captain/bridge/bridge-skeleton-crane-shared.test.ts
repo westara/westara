@@ -73,8 +73,14 @@ describe("Übersicht loading", () => {
       ).toBe(false);
     }
     expect(loading).toContain("bridgeLoadingDashboard(");
-    expect(loading).toContain("<BridgeWealthDashboardSkeleton />");
-    expect(loading).toContain("<BridgeHouseholdDashboardSkeleton />");
+    // The phone switch only where the page has one (2026-12-25).
+    expect(loading).toContain(
+      "<BridgeWealthDashboardSkeleton showSwitch={showSwitch} />",
+    );
+    expect(loading).toContain("phoneLabel={!showSwitch}");
+    expect(loading).toContain(
+      "<BridgeHouseholdDashboardSkeleton showSwitch={showSwitch} />",
+    );
     // Not the old Übersicht skeleton, and sync (an async one bubbles up).
     expect(loading).not.toContain("BridgeContentSkeleton");
     const code = loading.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");

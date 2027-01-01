@@ -9,8 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-const { focus, echo } = vi.hoisted(() => ({
-  focus: { value: "household" as "household" | "unified" | "portfolio" },
+const { echo } = vi.hoisted(() => ({
   /** Copy hooks echo the key, so the test reads which line is shown. */
   echo: () =>
     new Proxy({}, { get: (_target, key) => String(key) }) as Record<
@@ -21,9 +20,6 @@ const { focus, echo } = vi.hoisted(() => ({
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
-}));
-vi.mock("@/providers/captain-focus-provider", () => ({
-  useCaptainFocus: () => ({ focus: focus.value }),
 }));
 vi.mock("@/hooks/use-family-wealth-copy", () => ({
   useFamilyWealthCopy: echo,
@@ -49,7 +45,6 @@ afterEach(() => {
   host?.remove();
   root = null;
   host = null;
-  focus.value = "household";
 });
 
 function render(props: Parameters<typeof FleetEmptyState>[0]) {
@@ -59,24 +54,19 @@ function render(props: Parameters<typeof FleetEmptyState>[0]) {
   return host as HTMLDivElement;
 }
 
-describe("FleetEmptyState on Vermögen in household focus (2026-12-22)", () => {
-  it("offers the accounts Vermögen adds up, not Haushalt's first expense", () => {
-    const view = render({ variant: "bridge", hasPortfolioAccount: false });
-    const text = view.textContent ?? "";
-    expect(text).toContain("bridgeEmptyTitleWealthHousehold");
-    expect(text).toContain("bridgeEmptyWealthAccountsCta");
-    expect(text).not.toContain("bridgeEmptyTitleHousehold");
-    const hrefs = [...view.querySelectorAll("a")].map((a) =>
-      a.getAttribute("href"),
-    );
-    expect(hrefs).toEqual(["/accounts", "/bridge/household"]);
+describe("FleetEmptyState on Vermögen", () => {
+  const hrefs = (view: HTMLElement) =>
+    [...view.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+
+  it("offers the broker file once a depot exists", () => {
+    const view = render({ variant: "bridge", hasPortfolioAccount: true });
+    expect(view.textContent).toContain("emptyCtaImport");
+    expect(hrefs(view)).toContain("/import");
   });
 
-  it("keeps the investment steps outside household focus", () => {
-    focus.value = "unified";
-    const view = render({ variant: "bridge", hasPortfolioAccount: true });
-    const text = view.textContent ?? "";
-    expect(text).not.toContain("bridgeEmptyTitleWealthHousehold");
-    expect(text).toContain("emptyCtaImport");
+  it("asks for the depot first without one", () => {
+    const view = render({ variant: "bridge", hasPortfolioAccount: false });
+    expect(view.textContent).toContain("onboardingSetupPortfolioCta");
+    expect(view.textContent).not.toContain("emptyCtaLogbook");
   });
 });

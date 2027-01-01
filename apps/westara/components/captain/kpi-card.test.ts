@@ -379,10 +379,12 @@ describe("KpiCard labelHelp", () => {
   });
 
   it("shows Übersicht allocation pie with the list; activity is not a paired column", () => {
-    const charts = readFileSync(
-      path.join(process.cwd(), "components/captain/bridge/bridge-charts.tsx"),
-      "utf8",
-    );
+    const charts = [
+      "components/captain/bridge/bridge-charts.tsx",
+      "components/captain/bridge/bridge-allocation-donut.tsx",
+    ]
+      .map((rel) => readFileSync(path.join(process.cwd(), rel), "utf8"))
+      .join("\n");
     const page = readBridgePageSources();
     const css = readFileSync(
       path.join(process.cwd(), "app/globals.css"),
@@ -542,9 +544,8 @@ describe("KpiCard labelHelp", () => {
     expect(overview).toContain("actualsDetailHref()");
     expect(overview).toContain("person = null");
     // Each Kategorien row opens its own bookings.
-    expect(overview).toContain(
-      'rowHref={(category) => actualsDetailHref("expense", category)}',
-    );
+    expect(overview).toContain("rowHref={categoryHref}");
+    expect(overview).toContain(': actualsDetailHref("expense", category)');
     expect(overview).toContain("netHref={actualsDetailHref()}");
     expect(overview).not.toContain("ArrowDownRight");
     const page = readBridgePageSources();

@@ -53,7 +53,7 @@ export function BudgetForecastCategoryCell({
             .join(" · ")}
           onClick={onSelect}
         >
-          <BudgetCategoryTile category={line.category} />
+          <BudgetCategoryTile category={line.category} flow={line.flow} />
           <span className="line-clamp-2 text-base leading-snug sm:text-sm">
             {categoryLabel}
             {person ? (

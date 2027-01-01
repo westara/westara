@@ -62,7 +62,7 @@ describe("btcOpeningBasePriceFromRow", () => {
 
 describe("formatBtcQuantityAsSats", () => {
   it("formats satoshis for fractional BTC", () => {
-    expect(formatBtcQuantityAsSats(1.5)).toBe("150.000.000 sats");
+    expect(formatBtcQuantityAsSats(1.5, "de-DE")).toBe("150.000.000 sats");
   });
 });
 

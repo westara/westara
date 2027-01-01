@@ -10,6 +10,7 @@ import {
 
 import {
   normalizeIlliquidEnabled,
+  resolveIlliquidModuleEnabled,
   shouldEnableIlliquidOnFocusChange,
 } from "@/lib/captain/core/illiquid-preference-shared";
 import type { PricingIntegrationSettings } from "@/lib/captain/integrations/pricing-integration-shared";
@@ -28,6 +29,7 @@ import {
 import { withUserDb } from "@/lib/db";
 import { userSettings } from "@/lib/db/auth-schema";
 import { aiInsightsCache, auditLog } from "@/lib/db/domain-schema";
+import { userHasFeature } from "@/lib/entitlements/access";
 import {
   type CaptainLocale,
   DEFAULT_CAPTAIN_LOCALE,
@@ -171,6 +173,7 @@ export type UserShellSettings = {
   theme: CaptainTheme;
   captainFocus: CaptainFocus;
   illiquidEnabled: boolean;
+  aiAutoInsightsOff: boolean;
 };
 
 export async function getUserShellSettings(
@@ -183,6 +186,7 @@ export async function getUserShellSettings(
         theme: userSettings.theme,
         captainFocus: userSettings.captainFocus,
         illiquidEnabled: userSettings.illiquidEnabled,
+        aiAutoInsightsOff: userSettings.aiAutoInsightsOff,
       })
       .from(userSettings)
       .where(eq(userSettings.userId, userId))
@@ -191,19 +195,26 @@ export async function getUserShellSettings(
     return {
       theme: normalizeTheme(row?.theme),
       captainFocus: normalizeCaptainFocus(row?.captainFocus),
-      illiquidEnabled: normalizeIlliquidEnabled(row?.illiquidEnabled),
+      illiquidEnabled:
+        row == null ? true : normalizeIlliquidEnabled(row.illiquidEnabled),
+      aiAutoInsightsOff: row?.aiAutoInsightsOff === true,
     };
   });
 }
 
 export async function getIlliquidEnabled(userId: string): Promise<boolean> {
+  const entitled = await userHasFeature(userId, "illiquid_assets");
+  if (!entitled) return false;
   return withUserDb(userId, async (db) => {
     const [row] = await db
       .select({ illiquidEnabled: userSettings.illiquidEnabled })
       .from(userSettings)
       .where(eq(userSettings.userId, userId))
       .limit(1);
-    return normalizeIlliquidEnabled(row?.illiquidEnabled);
+    return resolveIlliquidModuleEnabled({
+      entitled: true,
+      preference: row == null ? null : row.illiquidEnabled,
+    });
   });
 }
 

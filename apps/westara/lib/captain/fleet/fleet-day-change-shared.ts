@@ -81,6 +81,22 @@ export function buildFleetDayChangeBySymbol(
   return map;
 }
 
+/** The vendor's trade time (ISO) for the same rows, under the same keys. */
+export function buildFleetMarketTimeBySymbol(
+  rows: readonly (FleetDayChangeCacheRow & { marketTime: Date | null })[],
+  nowMs?: number,
+): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const row of rows) {
+    if (!row.marketTime || sharedDayChangePct(row, nowMs) == null) continue;
+    map.set(
+      priceFeedCacheKey(row.symbol, row.assetClass),
+      row.marketTime.toISOString(),
+    );
+  }
+  return map;
+}
+
 /**
  * Day % for one holding. A different Price listing is the only row read —
  * the book symbol may be another company, or a stale null that would hide
@@ -92,6 +108,44 @@ export function fleetHoldingDayChangePct(
   listing?: { assetClass?: string; pricingTicker?: string | null } | null,
 ): number | null {
   return resolveHoldingPriceCache(map, holding, listing) ?? null;
+}
+
+/** Day % and trade time from the one row that prices this holding. */
+export function fleetHoldingDayMark(
+  marks: {
+    dayChangeBySymbol: ReadonlyMap<string, number>;
+    marketTimeBySymbol: ReadonlyMap<string, string>;
+  },
+  /** A statement fund has a report value, no day. */
+  statementQuote: boolean,
+  row: { symbol: string; assetClass: string },
+  instrument:
+    | { assetClass?: string; pricingTicker?: string | null }
+    | null
+    | undefined,
+): { dayChangePct: number | null; marketTime: string | null } {
+  if (statementQuote) return { dayChangePct: null, marketTime: null };
+  const holding = {
+    symbol: row.symbol,
+    assetClass: row.assetClass,
+    pricingTicker: instrument?.pricingTicker ?? null,
+  };
+  const listing = instrument
+    ? {
+        assetClass: instrument.assetClass,
+        pricingTicker: instrument.pricingTicker,
+      }
+    : null;
+  return {
+    dayChangePct: fleetHoldingDayChangePct(
+      marks.dayChangeBySymbol,
+      holding,
+      listing,
+    ),
+    marketTime:
+      resolveHoldingPriceCache(marks.marketTimeBySymbol, holding, listing) ??
+      null,
+  };
 }
 
 /**

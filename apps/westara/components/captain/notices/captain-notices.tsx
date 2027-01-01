@@ -81,10 +81,6 @@ function noticeFields(
         sentence: t("payment.sentence"),
         actionLabel: t("payment.action"),
       };
-    case "btc":
-      return { title: t("btc.title"), sentence: t("btc.sentence") };
-    case "etoro":
-      return { title: t("etoro.title"), sentence: t("etoro.sentence") };
     case "family":
       return {
         title: t("family.title"),
@@ -295,17 +291,28 @@ export function CaptainNotices({
     () => new Set(),
   );
 
-  const handleHide = useCallback(
-    (draft: NoticeDraft) => {
+  const handleHideMany = useCallback(
+    (items: readonly NoticeDraft[]) => {
+      if (items.length === 0) return;
       // Hide for this visit even before a user id exists, then persist when it does.
       const now = Date.now();
       setVisitHides((current) =>
-        applyNoticeHide(current, draft.id, draft.kind, now),
+        items.reduce(
+          (acc, item) => applyNoticeHide(acc, item.id, item.kind, now),
+          current,
+        ),
       );
-      if (userId) snooze(draft.id, draft.kind);
-      setLive(draft.kind === "action" ? t("snoozed") : t("dismissed"));
+      if (userId) {
+        for (const item of items) snooze(item.id, item.kind);
+      }
+      setLive(items[0]?.kind === "action" ? t("snoozed") : t("dismissed"));
     },
     [snooze, t, userId],
+  );
+
+  const handleHide = useCallback(
+    (draft: NoticeDraft) => handleHideMany([draft]),
+    [handleHideMany],
   );
 
   useEffect(() => {
@@ -373,13 +380,32 @@ export function CaptainNotices({
   }
 
   const inFlow = selected.filter((item) => item.placement !== "toast");
+  // Collapse visually identical action bars (e.g. multiple unnamed failed-sync accounts) into one bar.
+  const collapsedInFlow: Array<{
+    draft: NoticeDraft;
+    group: NoticeDraft[];
+  }> = [];
+  const actionSignatureIndex = new Map<string, number>();
+  for (const draft of inFlow) {
+    if (draft.kind === "action") {
+      const fields = noticeFields(t, draft);
+      const sig = `${draft.copyKey}\0${fields.title}\0${fields.sentence}`;
+      const existing = actionSignatureIndex.get(sig);
+      if (existing !== undefined) {
+        collapsedInFlow[existing]?.group.push(draft);
+        continue;
+      }
+      actionSignatureIndex.set(sig, collapsedInFlow.length);
+    }
+    collapsedInFlow.push({ draft, group: [draft] });
+  }
   const toast = selected.find((item) => item.placement === "toast") ?? null;
 
   return (
     <>
-      {inFlow.length > 0 ? (
+      {collapsedInFlow.length > 0 ? (
         <div className="flex flex-col gap-3">
-          {inFlow.map((draft) => (
+          {collapsedInFlow.map(({ draft, group }) => (
             <NoticeRow
               key={draft.id}
               draft={draft}
@@ -388,8 +414,8 @@ export function CaptainNotices({
               announcedThisVisit={visitAlertIds.has(draft.id)}
               busy={busyId === draft.id}
               onAction={() => void handleAction(draft)}
-              onLater={() => handleHide(draft)}
-              onDismiss={() => handleHide(draft)}
+              onLater={() => handleHideMany(group)}
+              onDismiss={() => handleHideMany(group)}
               onLink={
                 onHintLink && (draft.copyKey === "family" || draft.href != null)
                   ? () => onHintLink(draft)

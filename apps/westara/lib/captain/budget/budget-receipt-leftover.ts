@@ -15,7 +15,7 @@ import { BANK_CSV_GROK_CHUNK_TIMEOUT_MS } from "@/lib/captain/ai/ai-task-registr
 import { buildAiUsageRecord } from "@/lib/captain/ai/ai-usage-telemetry";
 import { art9MatcherHitsPayee } from "@/lib/captain/ai/art9-xai-outbound-shared";
 import { uniqueLocalCategoryForPayee } from "@/lib/captain/ai/bank-csv-analysis-shared";
-import { skipHouseholdAutomaticAi } from "@/lib/captain/ai/household-ai-auto";
+import { skipAutomaticGrok } from "@/lib/captain/ai/skip-automatic-grok";
 import { createCaptainXaiProvider } from "@/lib/captain/ai/xai-client";
 import {
   BUDGET_EXPENSE_CATEGORY_VALUES,
@@ -72,10 +72,21 @@ async function grokLeftoverTitles(
   categories: readonly string[],
   /** Categories include another member's custom labels (person chip). */
   includesOtherMembers: boolean,
+  personFilter: HouseholdPersonFilter,
 ): Promise<Map<string, string>> {
   const assigned = new Map<string, string>();
   if (leftovers.length === 0) return assigned;
-  if (await skipHouseholdAutomaticAi(userId)) return assigned;
+  // The category labels belong to the people in the chip, so every member in
+  // that view counts for the opt-out, not only the actor.
+  if (
+    await skipAutomaticGrok({
+      actorUserId: userId,
+      includesOtherMembers: true,
+      personFilter,
+    })
+  ) {
+    return assigned;
+  }
   const keyChoice = await resolveXaiKeyForScope(userId, {
     includesOtherMembers,
   });
@@ -181,6 +192,7 @@ export async function categorizeAmazonReceiptTitles(
       ]),
     ],
     personFilter.kind === "person" && personFilter.userId !== actorUserId,
+    personFilter,
   );
   for (const item of leftovers) {
     byHash.set(

@@ -34,6 +34,7 @@ import {
   buildInvestedBridgeAllocationHoldings,
 } from "@/lib/captain/bridge/bridge-allocation-scope-shared";
 import { allocationTapeCurrency } from "@/lib/captain/bridge/bridge-allocation-tape-shared";
+import { tradableMoversFromFleetRows } from "@/lib/captain/bridge/bridge-day-movers-shared";
 import {
   bridgeHoldingsBook,
   includedStatementSleeveAccountIds,
@@ -48,10 +49,8 @@ import {
   type BridgeDayDrivers,
   type BridgeHeatmapCell,
   type BridgeMover,
-  type BridgeMoverSourceRow,
   buildBridgeAllocationHoldings,
   buildBridgeDayDrivers,
-  buildBridgeTradableMovers,
   resolveQuotedBridgeDayChange,
 } from "@/lib/captain/bridge/bridge-shared";
 import {
@@ -150,6 +149,8 @@ export type BridgePageData = {
    * Linked loans are absorbed with these ids and are not a second Restschuld.
    */
   fxExcludedHomeIds: string[];
+  /** Hidden Sachwerte (plan-gated / module off) whose linked loans stay absorbed. */
+  hiddenIlliquidIds: string[];
   /**
    * True when a home or a holding was left out of the gold total for a missing rate.
    * The Übersicht page also counts a standalone loan before it shows the note.
@@ -260,8 +261,9 @@ function buildAllocation(
 ): BridgeAllocationSlice[] {
   const buckets = new Map<string, number>();
   for (const row of rows) {
+    // An overdrawn card takes away from Bargeld, as it does from the total.
     const value = row.marketValue ?? 0;
-    if (!(value > 0)) continue;
+    if (!Number.isFinite(value) || value === 0) continue;
     const key = allocationClassKeyForHolding({
       assetClass: row.assetClass,
       isin: row.instrumentIsin,
@@ -310,35 +312,6 @@ function buildAllocation(
       pct: folded.pct,
     }),
   });
-}
-
-/**
- * Day % from Fleet marks (listing-aware price_cache) — never unrealized total
- * P&L and never AUM-vs-yesterday. Missing marks are omitted so Tag can stay
- * hidden instead of printing a fake flat day.
- */
-function tradableMoversFromFleetRows(rows: FleetRow[]): BridgeMover[] {
-  if (!rows.length) return [];
-  const sources: BridgeMoverSourceRow[] = [];
-  for (const row of rows) {
-    const changePct = row.dayChangePct;
-    const marketValue = row.marketValue ?? 0;
-    if (row.quoteMode === "statement") continue;
-    if (marketValue <= 0 || changePct == null || !Number.isFinite(changePct)) {
-      continue;
-    }
-    sources.push({
-      id: row.id,
-      accountId: row.accountId,
-      symbol: row.symbol,
-      name: row.name,
-      assetClass: row.assetClass,
-      changePct,
-      momentumScore: row.momentum.score,
-      marketValue,
-    });
-  }
-  return buildBridgeTradableMovers(sources);
 }
 
 /** Intraday |%| leaders for AI context (BTC reserved, equities fill to 8). */
@@ -403,6 +376,7 @@ function emptyBridgeData(
     receivableNet: 0,
     illiquidFootnotes: [],
     fxExcludedHomeIds: [],
+    hiddenIlliquidIds: [],
     fxRateMissing: false,
     fxMissingHoldingCount: 0,
     totalWealth: 0,
@@ -596,11 +570,14 @@ export async function getBridgePageData(
           totals.receivableNet === 0 &&
           totals.statementNet === 0
         ) {
-          if (!fxRateMissing) return empty;
+          if (!fxRateMissing && illiquid.hiddenIlliquidIds.length === 0) {
+            return empty;
+          }
           return {
             ...empty,
             fxExcludedHomeIds: illiquid.fxExcludedHomeIds,
-            fxRateMissing: true,
+            hiddenIlliquidIds: illiquid.hiddenIlliquidIds,
+            fxRateMissing,
           };
         }
         return {
@@ -611,6 +588,7 @@ export async function getBridgePageData(
           receivableCount: receivable.includedCount,
           illiquidFootnotes: illiquid.footnotes,
           fxExcludedHomeIds: illiquid.fxExcludedHomeIds,
+          hiddenIlliquidIds: illiquid.hiddenIlliquidIds,
           fxRateMissing,
           totalWealth: totals.totalWealth,
           totalAum: totals.marketAum,
@@ -660,7 +638,10 @@ export async function getBridgePageData(
         statementNet: book.statementNet,
       });
       const marketAum = totals.marketAum;
-      const tradableMovers = tradableMoversFromFleetRows(portfolio.rows);
+      const tradableMovers = tradableMoversFromFleetRows(
+        portfolio.rows,
+        profile.timezone,
+      );
       const topMovers = pickTopMoversByDayPct(tradableMovers);
       const quotedDay = resolveQuotedBridgeDayChange({
         movers: tradableMovers,
@@ -724,6 +705,7 @@ export async function getBridgePageData(
         receivableCount: receivable.includedCount,
         illiquidFootnotes: illiquid.footnotes,
         fxExcludedHomeIds: illiquid.fxExcludedHomeIds,
+        hiddenIlliquidIds: illiquid.hiddenIlliquidIds,
         fxMissingHoldingCount: portfolio.fxMissingCount,
         fxRateMissing:
           portfolio.fxMissingCount > 0 ||
@@ -813,8 +795,8 @@ export async function getBridgePageData(
         previousMonthChange,
       };
     },
-    // v31: Anlagen counts report funds and Strategien; Positionen add to 100 %.
-    ["bridge-page-data-v31"],
+    // v32: Heute only counts markets that traded on the captain's own day.
+    ["bridge-page-data-v32"],
     { revalidate: 30, tags: [`bridge-page-${userId}`] },
   )(userId, locale, personKey);
 }
@@ -846,6 +828,7 @@ export async function getBridgeBarStats(
         illiquidIdsForLoanAbsorption(
           illiquid.footnotes.map((note) => note.accountId),
           illiquid.fxExcludedHomeIds,
+          illiquid.hiddenIlliquidIds,
         ),
       ).total;
       const { formatMoney } = await import("@/lib/captain/core/formatters");
@@ -933,7 +916,10 @@ export async function getBridgeBarStats(
       });
       const marketAum = totals.marketAum;
       const totalWealth = totals.totalWealth + loanObligation;
-      const tradableMovers = tradableMoversFromFleetRows(portfolio.rows);
+      const tradableMovers = tradableMoversFromFleetRows(
+        portfolio.rows,
+        profile.timezone,
+      );
       const quotedDay = resolveQuotedBridgeDayChange({
         movers: tradableMovers,
         totalAum: marketAum,
@@ -978,8 +964,8 @@ export async function getBridgeBarStats(
         needsFeedCount: marketFreshness.needsFeedCount,
       };
     },
-    // v9: statement books count in the gold total and stay out of Tag.
-    ["bridge-bar-stats-v9"],
+    // v10: Heute only counts markets that traded on the captain's own day.
+    ["bridge-bar-stats-v10"],
     { revalidate: 30, tags: [`bridge-bar-${userId}`] },
   )(userId, locale);
 }

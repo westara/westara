@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { CashHomeVisibilityRow } from "@/components/captain/cash/cash-home-visibility-row";
 import { ProfileToggleSwitch } from "@/components/captain/settings/profile-toggle-switch";
 import { useLocalizeCaptainError } from "@/hooks/use-captain-error-toast";
 import { CaptainFetchError } from "@/lib/api/captain-fetch-shared";
@@ -267,6 +268,7 @@ export function CashSettingsCard({
             />
           </span>
         </div>
+        <CashHomeVisibilityRow />
       </div>
     </section>
   );

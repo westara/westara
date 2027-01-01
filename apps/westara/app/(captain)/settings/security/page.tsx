@@ -3,10 +3,13 @@ import { getTranslations } from "next-intl/server";
 
 import { CaptainPageShell } from "@/components/captain/captain-page-shell";
 import { SecuritySettings } from "@/components/captain/settings/security-settings";
+import { pendingEmailChange } from "@/lib/auth/email-change";
+import { getPasskeySettings } from "@/lib/auth/passkey-settings";
 import { passwordSheetAuthFromSession } from "@/lib/auth/password-session-strength-shared";
 import { getSession } from "@/lib/auth/session";
 import { getCaptainTwoFactorSettings } from "@/lib/auth/two-factor";
 import { getCaptainProfile } from "@/lib/captain/profile";
+import { isSaaS } from "@/lib/deployment/mode";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.settingsSecurity");
@@ -32,9 +35,12 @@ export default async function SecuritySettingsPage({
     provider: session.signInProvider,
     signInAtMs: session.signInAt,
   });
-  const [profile, twoFactor, t] = await Promise.all([
+  const byLink = isSaaS();
+  const [profile, twoFactor, passkeys, pendingEmail, t] = await Promise.all([
     getCaptainProfile(userId),
     getCaptainTwoFactorSettings(userId),
+    getPasskeySettings(userId),
+    byLink ? pendingEmailChange(userId) : null,
     getTranslations("pages.settingsSecurity"),
   ]);
 
@@ -50,6 +56,12 @@ export default async function SecuritySettingsPage({
       <SecuritySettings
         initial={profile}
         twoFactor={twoFactor}
+        passkeys={passkeys}
+        emailChange={{
+          byLink,
+          pendingEmail,
+          recentSignIn: passkeys.recentSignIn,
+        }}
         openPassword={params.password === "1"}
         passwordAuth={passwordAuth}
       />

@@ -202,6 +202,19 @@ describe("SaaS keeps POST /api/auth/register", () => {
     expect(res.status).toBe(403);
     expect(fns.registerCaptainAccount).not.toHaveBeenCalled();
   });
+
+  it("answers 400 BREACHED_PASSWORD (not a 500) for a breached password", async () => {
+    fns.registerCaptainAccount.mockRejectedValue(
+      new Error("BREACHED_PASSWORD"),
+    );
+    const res = await registerPost(registerRequest());
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toMatchObject({
+      code: "BREACHED_PASSWORD",
+      error:
+        "This password has appeared in a known data breach. Choose a different password.",
+    });
+  });
 });
 
 describe("sovereign registration lockdown — POST /api/setup/sovereign", () => {

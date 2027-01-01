@@ -54,6 +54,7 @@ import {
   buildAskArt9ModelMaskContext,
   createAskArt9ModelMaskState,
 } from "@/lib/captain/ai/ask-art9-category-mask-shared";
+import { askVisibleBookingRow } from "@/lib/captain/ai/bank-csv-stored-text-shared";
 import { getCfoPackSnapshot } from "@/lib/captain/ai/cfo-pack";
 import { monthWealthToExplainContext } from "@/lib/captain/ai/explain-my-numbers-prompts-shared";
 import { computeBridgeMonthWealthChange } from "@/lib/captain/bridge/bridge-month-wealth-change";
@@ -223,7 +224,7 @@ async function runQueryActuals(
   if (!parsed.success) return invalidToolInput("query_actuals");
   const { year, month } = resolveAiToolPeriod(parsed.data, period);
   const personFilter = householdPersonFilterFromAiScope(scope);
-  const [rows, accounts, rules] = await Promise.all([
+  const [ledgerRows, accounts, rules] = await Promise.all([
     getBudgetTransactions(
       scope.actorUserId,
       { year, month, category: parsed.data.category },
@@ -232,6 +233,7 @@ async function runQueryActuals(
     getFleetAccountsForLedger(scope.actorUserId, personFilter),
     getBudgetRules(scope.actorUserId, personFilter),
   ]);
+  const rows = ledgerRows.map(askVisibleBookingRow);
   const output = projectQueryActuals({
     rows,
     accounts: maskAccountsForXaiOutbound(accounts),

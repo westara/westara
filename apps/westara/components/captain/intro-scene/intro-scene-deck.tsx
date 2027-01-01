@@ -83,47 +83,49 @@ export function IntroSceneDeck({
           </p>
         </div>
       ) : null}
-      <div className="mt-1 flex items-center justify-center gap-1">
-        <button
-          type="button"
-          className="captain-touch inline-flex size-11 items-center justify-center rounded-full text-foreground/80"
-          aria-label={copy.deckPrev}
-          onClick={() => go(safe - 1)}
-        >
-          <ChevronLeft className="size-4" aria-hidden />
-        </button>
-        {slides.map((dotSlide, dot) => {
-          const current = dot === safe;
-          return (
-            <button
-              key={dotSlide.id}
-              type="button"
-              className="captain-touch inline-flex size-11 items-center justify-center"
-              aria-label={`${introSceneFill(copy.deckDot, {
-                n: String(dot + 1),
-                total: String(total),
-              })}: ${dotSlide.title}`}
-              aria-current={current ? "true" : undefined}
-              onClick={() => go(dot)}
-            >
-              <span
-                className={cn(
-                  "block size-1.5 rounded-full",
-                  current ? "bg-[var(--captain-gold)]" : "bg-foreground/25",
-                )}
-              />
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          className="captain-touch inline-flex size-11 items-center justify-center rounded-full text-foreground/80"
-          aria-label={copy.deckNext}
-          onClick={() => go(safe + 1)}
-        >
-          <ChevronRight className="size-4" aria-hidden />
-        </button>
-      </div>
+      {total > 1 ? (
+        <div className="mt-1 flex items-center justify-center gap-1">
+          <button
+            type="button"
+            className="captain-touch inline-flex size-11 items-center justify-center rounded-full text-foreground/80"
+            aria-label={copy.deckPrev}
+            onClick={() => go(safe - 1)}
+          >
+            <ChevronLeft className="size-4" aria-hidden />
+          </button>
+          {slides.map((dotSlide, dot) => {
+            const current = dot === safe;
+            return (
+              <button
+                key={dotSlide.id}
+                type="button"
+                className="captain-touch inline-flex size-11 items-center justify-center"
+                aria-label={`${introSceneFill(copy.deckDot, {
+                  n: String(dot + 1),
+                  total: String(total),
+                })}: ${dotSlide.title}`}
+                aria-current={current ? "true" : undefined}
+                onClick={() => go(dot)}
+              >
+                <span
+                  className={cn(
+                    "block size-1.5 rounded-full",
+                    current ? "bg-[var(--captain-gold)]" : "bg-foreground/25",
+                  )}
+                />
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            className="captain-touch inline-flex size-11 items-center justify-center rounded-full text-foreground/80"
+            aria-label={copy.deckNext}
+            onClick={() => go(safe + 1)}
+          >
+            <ChevronRight className="size-4" aria-hidden />
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }

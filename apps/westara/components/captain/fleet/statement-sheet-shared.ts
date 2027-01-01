@@ -1,4 +1,7 @@
-import { formatNumberForGermanInput } from "@/lib/captain/core/number-input-shared";
+import {
+  formatNumberForGermanInput,
+  parseGermanPriceInput,
+} from "@/lib/captain/core/number-input-shared";
 import {
   previousMonthEndIso,
   type StatementCadence,
@@ -47,6 +50,14 @@ export function statementMoneyText(value: number | null | undefined): string {
     grouping: false,
   });
 }
+
+/** Price per unit: up to six decimals, `1,095` is not 1095. Same as Kurs. */
+export const STATEMENT_NAV_FORMAT = {
+  minFractionDigits: 0,
+  maxFractionDigits: 6,
+  trimTrailingZeros: true,
+  parseValue: parseGermanPriceInput,
+} as const;
 
 /** Pick a fresh default report date that avoids colliding with the latest mark. */
 export function defaultNextReportDate(

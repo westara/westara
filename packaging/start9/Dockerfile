@@ -14,6 +14,7 @@ RUN corepack enable
 FROM base AS deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY patches/@sentry__bundler-plugins.patch ./patches/@sentry__bundler-plugins.patch
 # Only the product app: marketing-web is not part of the image (and not in
 # the public repo), and the frozen install works without it.
 COPY apps/westara/package.json ./apps/westara/

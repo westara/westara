@@ -29,6 +29,8 @@ type BudgetDraftFromActualsPreviewProps = {
   year: number;
   plan: BudgetDraftFromActualsPlan;
   scopeMode: BudgetDraftScopeMode;
+  /** When true, omits the top PreviewCard because the parent renders a live Hero at the top. */
+  hideSummary?: boolean;
 };
 
 type PreviewCategoryGroup = {
@@ -120,6 +122,7 @@ export function BudgetDraftFromActualsPreview({
   year,
   plan,
   scopeMode,
+  hideSummary = false,
 }: BudgetDraftFromActualsPreviewProps) {
   const copy = useBudgetCopy();
   const { money, signed, formatLocale } = useFormatBaseMoney();
@@ -164,93 +167,90 @@ export function BudgetDraftFromActualsPreview({
 
   return (
     <div className="space-y-3">
-      <PreviewCard
-        variant="impact"
-        title={p.title}
-        subtitle={
-          scopeMode === "full_year" ? p.fullYearSubtitle : p.actualsOnlySubtitle
-        }
-        hero={
-          <div className="space-y-1">
-            <p className="fleet-kpi-value min-w-0 font-mono text-xl font-semibold tabular-nums tracking-tight sm:text-2xl">
-              <FormattedAmount
-                text={signed(totals.netTotal)}
-                className="font-mono"
-                zero="figure"
-              />
-            </p>
-            <p className="captain-type-meta text-muted-foreground">
-              {p.netPlanTotal(heroMonths)}
-            </p>
-          </div>
-        }
-        rows={[
-          {
-            label: p.fromActuals,
-            value: (
-              <FormattedAmount
-                text={signed(totals.netFromActuals)}
-                className="font-mono"
-                announce={false}
-              />
-            ),
-            changeKey: String(totals.netFromActuals),
-          },
-          {
-            label: p.projected,
-            value: (
-              <FormattedAmount
-                text={signed(totals.netProjected)}
-                className="font-mono"
-                announce={false}
-              />
-            ),
-            changeKey: String(totals.netProjected),
-          },
-          {
-            label: p.plannedIncome,
-            value: (
-              <FormattedAmount
-                text={money(totals.incomePlanned)}
-                className="font-mono"
-                announce={false}
-              />
-            ),
-            changeKey: String(totals.incomePlanned),
-          },
-          {
-            label: p.plannedSpending,
-            value: (
-              <FormattedAmount
-                text={money(totals.expensePlanned)}
-                className="font-mono"
-                announce={false}
-              />
-            ),
-            changeKey: String(totals.expensePlanned),
-          },
-        ]}
-        totalRows={[
-          {
-            label: p.linesToWrite,
-            value: `${plan.stats.actualLineCount + plan.stats.projectedLineCount}`,
-            emphasize: true,
-            changeKey: String(
-              plan.stats.actualLineCount + plan.stats.projectedLineCount,
-            ),
-          },
-        ]}
-        footer={
-          plan.stats.sparseBasis ? (
-            <span>{p.sparseBasis}</span>
-          ) : coverage ? (
-            <span>{p.coverage(coverage)}</span>
-          ) : undefined
-        }
-        footerVariant={plan.stats.sparseBasis ? "warning" : "default"}
-        className="border border-[var(--captain-gold)]/20 bg-card/40"
-        floating={false}
-      />
+      {hideSummary ? null : (
+        <PreviewCard
+          variant="impact"
+          title={p.title}
+          subtitle={
+            scopeMode === "full_year"
+              ? p.fullYearSubtitle
+              : p.actualsOnlySubtitle
+          }
+          hero={
+            <div className="space-y-1">
+              <p className="fleet-kpi-value min-w-0 font-mono text-xl font-semibold tabular-nums tracking-tight sm:text-2xl">
+                <FormattedAmount
+                  text={signed(totals.netTotal)}
+                  className="font-mono"
+                  zero="figure"
+                />
+              </p>
+              <p className="captain-type-meta text-muted-foreground">
+                {p.netPlanTotal(heroMonths)}
+              </p>
+            </div>
+          }
+          rows={[
+            {
+              label: p.fromActuals,
+              value: (
+                <FormattedAmount
+                  text={signed(totals.netFromActuals)}
+                  className="font-mono"
+                  announce={false}
+                />
+              ),
+              changeKey: String(totals.netFromActuals),
+            },
+            {
+              label: p.projected,
+              value: (
+                <FormattedAmount
+                  text={signed(totals.netProjected)}
+                  className="font-mono"
+                  announce={false}
+                />
+              ),
+              changeKey: String(totals.netProjected),
+            },
+            {
+              label: p.plannedIncome,
+              value: (
+                <FormattedAmount
+                  text={money(totals.incomePlanned)}
+                  className="font-mono"
+                  announce={false}
+                />
+              ),
+              changeKey: String(totals.incomePlanned),
+            },
+            {
+              label: p.plannedSpending,
+              value: (
+                <FormattedAmount
+                  text={money(totals.expensePlanned)}
+                  className="font-mono"
+                  announce={false}
+                />
+              ),
+              changeKey: String(totals.expensePlanned),
+            },
+          ]}
+          totalRows={[
+            {
+              label: p.linesToWrite,
+              value: `${plan.stats.actualLineCount + plan.stats.projectedLineCount}`,
+              emphasize: true,
+              changeKey: String(
+                plan.stats.actualLineCount + plan.stats.projectedLineCount,
+              ),
+            },
+          ]}
+          footer={coverage ? <span>{p.coverage(coverage)}</span> : undefined}
+          className="border border-[var(--captain-gold)]/20 bg-card/40"
+          floating={false}
+        />
+      )}
 
       <details className="captain-disclosure group rounded-xl border border-border/50 bg-muted/10">
         <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-medium text-foreground marker:content-none [&::-webkit-details-marker]:hidden">

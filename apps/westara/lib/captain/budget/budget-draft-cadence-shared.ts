@@ -31,6 +31,7 @@ const CADENCE_INFER_SKIP_CATEGORIES = new Set([
   "Savings",
   "Entertainment & Sport",
   "Health & Medical",
+  "Personal Care",
   "Miscellaneous",
   "Donations",
   "Fees",

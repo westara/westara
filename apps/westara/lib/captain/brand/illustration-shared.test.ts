@@ -15,6 +15,7 @@ import { noticeArt } from "@/lib/captain/notices/notice-art-shared";
 import {
   ILLUSTRATION_GROUP,
   ILLUSTRATION_NAMES,
+  ILLUSTRATION_ROOT_ID,
   illustrationSrc,
 } from "./illustration-shared";
 
@@ -37,6 +38,43 @@ describe("app illustrations", () => {
         expect(illustrationSrc(name, theme)).toBe(
           `/illustrations/${group}/${name}-${theme}.svg`,
         );
+      }
+    }
+  });
+
+  it("lets every palette colour the paper", () => {
+    const css = readFileSync(
+      join(illustrationsDir, "../../app/globals.css"),
+      "utf8",
+    );
+    const used = new Set<string>();
+    for (const name of ILLUSTRATION_NAMES) {
+      for (const theme of ["light", "dark"] as const) {
+        const file = join(
+          illustrationsDir,
+          ILLUSTRATION_GROUP[name],
+          `${name}-${theme}.svg`,
+        );
+        const svg = readFileSync(file, "utf8");
+        expect(svg, file).toContain(`<svg id="${ILLUSTRATION_ROOT_ID}"`);
+        // A bare brown would stay brown in Deep Ocean.
+        expect(svg, file).not.toMatch(
+          /="#(?:F1E5CF|E8D9BE|D8C5A3|C1AA82|A58C66|94806B|7A6753|5D4C3D|46382C|382D23)"/i,
+        );
+        for (const [, tone] of svg.matchAll(/var\((--art-[a-z0-9-]+),#/g)) {
+          if (tone) used.add(tone);
+        }
+      }
+    }
+    expect(used.size).toBe(13);
+    for (const palette of ["rose", "deep-ocean", "graphit", "salbei"]) {
+      const start = css.indexOf(
+        `html[data-palette="${palette}"] {\n  --art-day-1`,
+      );
+      expect(start, palette).toBeGreaterThan(-1);
+      const block = css.slice(start, css.indexOf("}", start));
+      for (const tone of used) {
+        expect(block, `${palette} ${tone}`).toContain(`${tone}: #`);
       }
     }
   });

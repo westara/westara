@@ -125,7 +125,7 @@
   },
   "bridge": {
     "bar": {
-      "allocationLine": "{equities} Inwestycje · {cash} {cashLabel} · {btc} Bitcoin BTC",
+      "allocationLine": "{equities} Inwestycje · {cash} {cashLabel} · {btc} Bitcoin",
       "kpiToday": "Dziś",
       "kpiAum": "AUM",
       "kpiAllocation": "Alokacja",
@@ -444,7 +444,7 @@
       "cashflowPaceClosedUnderPlan": "Poniżej planu",
       "cashflowPaceClosedOnPlan": "W planie",
       "cashflowPaceClosedOverPlan": "Ponad plan",
-      "cashflowEmptyWithLast": "Nic w tym miesiącu — zmień okres albo zobacz księgowania",
+      "cashflowEmptyWithLast": "W tym miesiącu nie ma jeszcze księgowań",
       "cashflowEmptyLast": "Nic nie zapisano w zeszłym miesiącu",
       "cashflowPlanUsed": "Z planu",
       "cashflowPlanHint": "Plan {amount}",
@@ -491,13 +491,35 @@
       "cashflowSpendMultiple": "Wydatki ≈ {multiple}× wpływy",
       "cashflowMtdAsOf": "do {date}",
       "cashflowPriorMtd": "{month} 1–{day}: {net}",
-      "cashflowSavingsOwn": "w tym {amount} na Państwa własnych kontach"
+      "cashflowSavingsOwn": "w tym {amount} na Państwa własnych kontach",
+      "change7dAria": "Zmiana 7-dniowa {pct}",
+      "change90dAria": "Zmiana 90-dniowa {pct}",
+      "change7dShort": "7 d",
+      "change90dShort": "90 d",
+      "changeWindowSwitchAria": "Okres {current}, kliknij, aby przełączyć między 7, 30 i 90 dniami",
+      "recentTradesFilterAria": "Filtruj ostatnie transakcje: zlecenia lub wszystkie",
+      "recentTradesFilterTrades": "Zlecenia"
     },
     "householdOverview": {
       "readyToAssign": "Do przypisania",
       "cashLinked": "{amount} powiązanej płynności",
       "fromFleetCash": "Z Pozycje → Płynność",
       "connectCash": "Połącz płynność"
+    },
+    "preview": {
+      "heading": "Co się tu pojawi",
+      "householdTitle": "Nie ma jeszcze księgowań",
+      "householdText": "Zaimportuj wyciąg bankowy lub zapisz jeden wydatek. Zobaczysz, co wpłynęło, co wypłynęło i co zostało.",
+      "month": "Ile zostaje z dochodu",
+      "accounts": "Każde konto ze swoim saldem",
+      "allocation": "Jak rozkładają się twoje pieniądze",
+      "trades": "Zakupy, sprzedaże i dywidendy",
+      "categories": "Na co je wydajesz",
+      "spending": "Ile wydajesz każdego dnia",
+      "monthEmpty": "Po pierwszym księgowaniu zobaczysz tu, ile zostaje",
+      "bookings": "Wpływy i wydatki, od najnowszych",
+      "cash": "Banknoty i monety w kieszeni",
+      "example": "Przykład"
     }
   },
   "fleet": {
@@ -979,8 +1001,8 @@
     "export": {
       "export": "Eksportuj",
       "exportAria": "Eksportuj pozycje jako CSV lub raport PDF",
-      "csv": "Tabela jako CSV",
-      "pdfReport": "Pozycje jako PDF",
+      "csv": "Pobierz CSV",
+      "pdfReport": "Pobierz raport PDF",
       "pdfPreparing": "Przygotowuję PDF…"
     },
     "pdf": {
@@ -1189,6 +1211,8 @@
     "mapHolderJointHint": "Konto wspólne",
     "mapHolderCreateFor": "Nowe konto gotówkowe dla {name}",
     "mapGrokHint": "Propozycja Grok",
+    "mapTypedLinked": "Wpisane przez Ciebie. Saldo pochodzi teraz z banku",
+    "mapTypedAsk": "Czy to konto jest już w Westara? Wybierz je albo utwórz nowe",
     "lookbackImport": "Starsze miesiące przez import pliku",
     "returnSyncTitle": "Synchronizuj połączone konta bankowe",
     "returnSyncDepotTitle": "Pobierz depot",
@@ -1233,7 +1257,7 @@
     "refresh": "Odśwież",
     "loading": "Ładujemy połączenie z bankiem…",
     "notConfigured": "Synchronizacja na żywo jeszcze niedostępna. Import pliku zostaje",
-    "notEntitled": "Synchronizacja na żywo jest w pakietach Solo i Rodzina. Import pliku zostaje w pakiecie Free",
+    "notEntitled": "Połączenie z bankiem (tylko do odczytu) – ograniczona dostępność w Solo i Rodzinie. Import pliku zostaje w pakiecie Free",
     "country": "Kraj",
     "loadBanks": "Wczytaj banki",
     "sandboxHint": "Bank testowy",
@@ -1492,7 +1516,7 @@
         "hintAria": "O statystykach reguł",
         "hitRateLabel": "Skuteczność",
         "hitRateHint": "{matched} z {total} automatycznie",
-        "hitRateEmpty": "Dodaj albo zaimportuj wydatki",
+        "hitRateEmpty": "Dodaj albo zaimportuj transakcje",
         "topPayees": "Najczęstsi auto-odbiorcy",
         "noMatches": "Brak trafień w tym miesiącu",
         "encouragingStrongLead": "Reguły działają —",
@@ -1502,7 +1526,7 @@
         "autoSortedLabel": "Automatycznie",
         "autoSortedHelp": "Udział pozycji z pasującą regułą",
         "autoSortedHint": "pozycji w tym miesiącu",
-        "autoSortedEmpty": "Dodaj albo zaimportuj wydatki",
+        "autoSortedEmpty": "Dodaj albo zaimportuj transakcje",
         "linesHandledLabel": "Przypisane",
         "linesHandledHelp": "Pozycje, które reguły skategoryzowały",
         "linesHandledHint": "z {total} w tym miesiącu",
@@ -1531,15 +1555,15 @@
         "windowEmptyHint": "Reguły sortują nowe księgowania, gdy tylko się pojawią."
       },
       "form": {
-        "applyPastHint": "Domyślnie wyłączone. Gdy włączysz, zaktualizuje pasujące Wydatki",
+        "applyPastHint": "Domyślnie wyłączone. Gdy włączysz, zaktualizuje pasujące transakcje",
         "applyPastAtmHint": "Obowiązuje od dziś. Starsze wypłaty zostają.",
         "atmTransferHint": "Nowe wypłaty z „{needle}” trafiają do portfela. Starsze księgowania zostają. W Gotówce automatyczne księgowanie oznacza je jako wydaną gotówkę.",
         "atmTransferNamedHint": "Nowe wypłaty z „{needle}” trafiają do portfela ({account}). Starsze księgowania zostają. W Gotówce automatyczne księgowanie oznacza je jako wydaną gotówkę.",
         "atmSpendingHint": "„{needle}” to tekst bankomatu. Jako wydatek liczy się tutaj i nie trafia do portfela.",
         "displayPayeeLabel": "Zmień nazwę księgowania",
         "displayPayeePlaceholder": "np. Apple",
-        "displayPayeeHint": "Tak nazywa się w Wydatkach. Reguła nadal szuka tekstu w księgowaniu banku.",
-        "displayPayeeHintPayee": "Tak nazywa się w Wydatkach. Reguła nadal szuka tekstu „{payee}” w księgowaniu banku.",
+        "displayPayeeHint": "Tak nazywa się w Twoich transakcjach. Reguła nadal szuka tekstu w księgowaniu banku.",
+        "displayPayeeHintPayee": "Tak nazywa się w Twoich transakcjach. Reguła nadal szuka tekstu „{payee}” w księgowaniu banku.",
         "amountModeAnyHint": "Pasuje do tego odbiorcy przy każdej kwocie",
         "sourceUser": "Utworzona przez Ciebie",
         "sourceStarter": "Utworzona automatycznie",
@@ -1558,7 +1582,6 @@
         "amountRangeToggle": "Tylko w określonym zakresie kwot (opcjonalnie)",
         "minAmount": "Kwota min.",
         "maxAmount": "Kwota maks.",
-        "anyPlaceholder": "0",
         "priorityHint": "Wyższe na liście wygrywają, gdy dwie pasują do tego samego odbiorcy. Przeciągnij uchwyt, żeby zmienić kolejność",
         "priorityHintAria": "O priorytecie reguł",
         "saveCreate": "Utwórz regułę",
@@ -1583,12 +1606,12 @@
         "moreOptions": "Więcej opcji"
       },
       "saveButton": {
-        "applyAlsoLegend": "Przypisz też pasujące Wydatki",
-        "applyExistingLegend": "Przypisz pasujące Wydatki",
-        "applyThisMonthAria": "Zastosuj do pasujących Wydatków w tym miesiącu",
-        "applyThisYearAria": "Zastosuj do pasujących Wydatków w tym roku",
-        "rememberApplyThisMonthAria": "Zapamiętaj i zastosuj do pasujących Wydatków w tym miesiącu",
-        "rememberApplyThisYearAria": "Zapamiętaj i zastosuj do pasujących Wydatków w tym roku",
+        "applyAlsoLegend": "Przypisz też pasujące transakcje",
+        "applyExistingLegend": "Przypisz pasujące transakcje",
+        "applyThisMonthAria": "Zastosuj do pasujących transakcji w tym miesiącu",
+        "applyThisYearAria": "Zastosuj do pasujących transakcji w tym roku",
+        "rememberApplyThisMonthAria": "Zapamiętaj i zastosuj do pasujących transakcji w tym miesiącu",
+        "rememberApplyThisYearAria": "Zapamiętaj i zastosuj do pasujących transakcji w tym roku",
         "label": "Zapamiętaj",
         "aria": "Zapamiętaj tę kategoryzację na kolejne importy",
         "viewAll": "Otwórz reguły",
@@ -1610,7 +1633,7 @@
         "applyThisBookingAria": "Zapisz tylko to księgowanie"
       },
       "suggest": {
-        "applyPastHint": "Aktualizuje Wydatki pasujące do nowych reguł",
+        "applyPastHint": "Aktualizuje transakcje pasujące do nowych reguł",
         "open": "Zaproponuj reguły…",
         "openAria": "Zaproponuj reguły na podstawie transakcji",
         "postImportCta": "Przejrzyj {count} proponowanych reguł",
@@ -1898,7 +1921,7 @@
       "steadyPerMonth": "{amount} miesięcznie",
       "nearTermPlan": "Plan na najbliższe · {period}",
       "yearForecast": "Prognoza roku {year}",
-      "emptyBuildPlan": "{count, plural, one {# zapisany miesiąc} few {# zapisane miesiące} many {# zapisanych miesięcy} other {# zapisanego miesiąca}} w Rzeczywistych — zrób prognozę na {year}",
+      "emptyBuildPlan": "Z Twoich transakcji może powstać plan na {year}.",
       "emptyNoLines": "Brak pozycji na {year} — zapisz wydatki albo dodaj pozycję",
       "buildYearPlan": "Zbuduj plan roku",
       "category": "Kategoria",
@@ -1926,13 +1949,17 @@
         "showFullYear": "Pokaż cały rok",
         "showNext3Months": "Pokaż najbliższe 3 miesiące",
         "ariaFullYear": "Przełącz na prognozę całego roku",
-        "ariaNext3Months": "Przełącz na najbliższe 3 miesiące"
+        "ariaNext3Months": "Przełącz na najbliższe 3 miesiące",
+        "focusOption": "3 miesiące",
+        "yearOption": "Cały rok",
+        "ariaGroup": "Wybierz okres"
       },
       "subtotalsToggle": {
         "hideAria": "Ukryj sumy",
         "showAria": "Pokaż sumy",
         "hideTitle": "Ukryj sumy",
-        "showTitle": "Pokaż sumy"
+        "showTitle": "Pokaż sumy",
+        "label": "Sumy"
       },
       "now": "Teraz",
       "monthlyPlanAria": "Miesięczny plan: {category}",
@@ -1978,7 +2005,13 @@
         "delta": "Δ"
       },
       "noEntries": "Brak pozycji budżetu za {month} {year}",
-      "categoriesAria": "Kategorie budżetu"
+      "categoriesAria": "Kategorie budżetu",
+      "fullscreen": {
+        "open": "Pełny ekran",
+        "close": "Zamknij",
+        "allMonths": "Wszystkie 12"
+      },
+      "perMonthAvg": "Śr. {amount}/mies."
     },
     "categorySummary": {
       "unbookedShow": "· pokaż",
@@ -2101,8 +2134,8 @@
       "kpiPlanUsedLabel": "Z planu",
       "kpiPlannedHint": "W planie {amount}",
       "kpiCategoryLinesHint": "{count} pozycji w tym miesiącu",
-      "exportCsv": "Eksportuj CSV",
-      "exportPdf": "Raport PDF",
+      "exportCsv": "Pobierz CSV",
+      "exportPdf": "Pobierz raport PDF",
       "exportPdfAria": "Pobierz Rzeczywiste jako PDF",
       "exportPdfPreparing": "Przygotowuję PDF…",
       "importBankCsv": "Importuj wyciąg",
@@ -2128,8 +2161,6 @@
       "transactionsAddFirst": "Dodaj pierwszą transakcję",
       "quickBarAdd": "Dodaj transakcję",
       "quickBarAddAria": "Dodaj transakcję",
-      "welcomeDismissAria": "Zamknij wskazówkę powitalną",
-      "welcomeAria": "Wskazówka powitalna na stronie Rzeczywiste",
       "tableDate": "Dzień",
       "tablePayee": "Odbiorca",
       "tablePayer": "Od",
@@ -2224,7 +2255,7 @@
       "addLine": "Dodaj pozycję",
       "addLineShort": "+",
       "addLineAria": "Dodaj nową pozycję planu na rok",
-      "exportPdf": "Raport PDF",
+      "exportPdf": "Pobierz raport PDF",
       "exportPdfAria": "Pobierz plan budżetu {year} jako PDF",
       "exportPdfPreparing": "Przygotowuję PDF…",
       "sharePdf": "Udostępnij PDF",
@@ -2236,16 +2267,17 @@
     "categories": {
       "other": "Bez kategorii",
       "otherIncome": "Różne",
-      "rent": "Czynsz",
+      "rent": "Czynsz i mieszkanie",
       "groceries": "Zakupy",
       "utilities": "Media",
       "childcareSchool": "Opieka i szkoła",
       "transport": "Transport",
       "insurance": "Ubezpieczenia",
-      "healthMedical": "Zdrowie",
+      "healthMedical": "Lekarz i apteka",
+      "personalCare": "Drogeria i pielęgnacja",
       "donations": "Darowizny",
       "entertainment": "Rozrywka i sport",
-      "restaurants": "Restauracje",
+      "restaurants": "Restauracje i kawiarnie",
       "subscriptions": "Subskrypcje",
       "traveling": "Podróże",
       "clothing": "Ubrania",
@@ -2276,7 +2308,8 @@
       "childcareSchool": "Żłobek, przedszkole albo szkoła — często z umową",
       "transport": "Paliwo, parking i komunikacja — elastycznie z miesiąca na miesiąc",
       "insurance": "OC, mieszkanie albo NNW — odkładaj co miesiąc; ustaw na rok, jeśli płacisz raz w roku",
-      "healthMedical": "Lekarz, apteka i dopłaty — elastycznie z miesiąca na miesiąc",
+      "healthMedical": "Lekarz, dentysta, apteka, wyroby medyczne i ubezpieczenie dodatkowe",
+      "personalCare": "Drogeria, pielęgnacja skóry, kosmetyki, fryzjer i spa",
       "donations": "To, co dajesz co miesiąc — kościół, zbiórka, sponsoring",
       "entertainment": "Kino, sport, hobby — elastycznie",
       "restaurants": "Jedzenie na mieście i kawiarnie — osobno od zakupów spożywczych",
@@ -2290,7 +2323,7 @@
       "projects": "Większe jednorazowe rzeczy — remont, sprzęt, ekipa",
       "fees": "Opłaty bankowe i za prowadzenie konta — nie spłaty karty",
       "accountTransfer": "Spłaty karty, przelewy wewnętrzne i SEPA w rodzinie — to nie wydatek ani przychód",
-      "miscellaneous": "Drobiazgi — fryzjer, znaczki itd.",
+      "miscellaneous": "Drobiazgi: zwierzęta, przesyłki i inne małe wydatki",
       "salaryFullTime": "Netto z głównej pracy — zwykle co miesiąc tyle samo",
       "salaryPartTime": "Netto z etatu na część etatu",
       "dividendsInterest": "Wypłaty z oszczędności albo inwestycji — termin i kwota skaczą",
@@ -2313,6 +2346,7 @@
       "deleteUndoHint": "Możesz to cofnąć z paska na dole ekranu",
       "deleteConfirm": "Usuń",
       "editRowAria": "Edytuj {name}",
+      "bankDetailsAria": "Dane z banku: {name}",
       "recategorizeHint": "Kliknij, żeby zmienić kategorię",
       "deleteRowAria": "Usuń {name}",
       "undoDeleteLabel": "Usuń {name}",
@@ -2354,7 +2388,7 @@
       "amountAria": "Kwota w euro",
       "payeePlaceholder": "Biedronka, Netflix…",
       "bankMemoLabel": "Tytuł z banku",
-      "originalPayeeLabel": "Odbiorca bankowy",
+      "originalPayeeLabel": "Nazwa według banku",
       "categoryLabel": "Kategoria",
       "dateLabel": "Data",
       "accountLabel": "Konto",
@@ -2367,7 +2401,7 @@
       "connectedAccountHint": "Konto połączone",
       "save": "Zapisz",
       "update": "Zapisz zmiany",
-      "undoCreateLabel": "{flow} {name}",
+      "undoCreateLabel": "{flow} · {name}",
       "undoEditLabel": "Edycja {name}",
       "toastInvalidAmount": "Podaj kwotę większą od zera",
       "toastQueued": "Transakcja w kolejce",
@@ -2625,13 +2659,13 @@
     "recentActivityEmpty": "Brak pozycji planu",
     "draftFromActuals": {
       "title": "Plan na {year}",
-      "sheetDescription": "Skopiuj zapisane miesiące i oszacuj resztę roku",
-      "sheetDescriptionNextYear": "Przenieś zapisane miesiące tego roku do planu na przyszły rok",
+      "sheetDescription": "Zachowaj zapisane miesiące, a resztę oszacuj z ostatnich 12 miesięcy",
+      "sheetDescriptionNextYear": "Z Twoich ostatnich 12 miesięcy",
       "yearLabel": "Rok",
       "yearAria": "Rok planu",
       "yearThisYear": "Ten rok",
       "yearNextYear": "Następny rok",
-      "nextYearScopeHint": "Przyszły rok nie ma jeszcze zapisanych miesięcy — cały rok z Rzeczywiste tego roku",
+      "nextYearScopeHint": "Cały rok powstaje z Twoich ostatnich 12 miesięcy.",
       "clearYear": "Wyczyść Plan {year}…",
       "clearYearTitle": "Wyczyścić Plan {year}?",
       "clearYearDescription": "Usuwa wszystkie zaplanowane kwoty dla {year} (każda kategoria, każdy miesiąc). Zapisane księgowania w Rzeczywiste zostają. Tego nie można cofnąć.",
@@ -2696,7 +2730,6 @@
         "plannedIncome": "Planowane przychody",
         "plannedSpending": "Planowane wydatki",
         "linesToWrite": "Pozycje do zapisu",
-        "sparseBasis": "Większość kategorii opiera się na jednym zapisanym miesiącu — sprawdź projekcje przed zastosowaniem",
         "coverage": "Pokrycie: {coverage}",
         "byCategory": "Według kategorii",
         "linesBadge": "{count} pozycji",
@@ -2705,6 +2738,13 @@
         "yearSuffix": "rok",
         "chipActual": "Z zapisanych rzeczywistych — {amount}",
         "chipEstimated": "Szacunek — {amount}"
+      },
+      "basis": {
+        "some": "Podstawa: {count} z 12 miesięcy",
+        "full": "Podstawa: pełny rok",
+        "none": "Podstawa: tylko bieżący miesiąc",
+        "hint": "Może jeszcze brakować rocznych kosztów, na przykład ubezpieczenia lub urlopu.",
+        "importOlder": "Importuj starsze wyciągi"
       }
     },
     "recentActivityHint": "Przegląd pozycji budżetu (plan + rzeczywiste). Znacznik «Auto» znaczy, że rzeczywista kwota bierze się z transakcji w skrzynce (aktualizuje się sama). Stuknij wiersz, żeby edytować",
@@ -2871,7 +2911,7 @@
       "colFlow": "Strona",
       "colPlanned": "Plan",
       "colActual": "Rzeczywiste",
-      "colVariance": "Δ",
+      "colVariance": "Odchylenie",
       "colShare": "Udział",
       "flowIncome": "Przychód",
       "flowExpense": "Wydatek",
@@ -2903,12 +2943,6 @@
       "incomeHint": "Pensja, świadczenia",
       "expenseHint": "Czynsz, jedzenie, rachunki"
     },
-    "offlineExplainer": {
-      "title": "Tryb offline jest włączony (Sovereign)",
-      "body": "Zmiany budżetu zapisują się najpierw na tym urządzeniu. Gdy wrócisz online, zsynchronizują się same — nic więcej nie trzeba. Status kolejki zawsze znajdziesz w Pomocy",
-      "helpLink": "Jak działa tryb offline",
-      "dismissAria": "Zamknij wyjaśnienie trybu offline"
-    },
     "deleteMonth": {
       "title": "Usunąć plan na {period}?",
       "description": "Czyści planowaną kwotę dla {category} w {period}. Inne miesiące zostają",
@@ -2916,8 +2950,8 @@
     },
     "bulkDelete": {
       "selectToggle": "Zaznacz",
-      "barRegionAria": "Zaznaczenie do zbiorczego usuwania",
-      "nothingSelected": "Zaznacz transakcje, aby usunąć je razem.",
+      "barRegionAria": "Działania dla zaznaczonych transakcji",
+      "nothingSelected": "Zaznacz transakcje, aby ustawić kategorię, zmienić konto lub je usunąć.",
       "selectedSummary": "{count, plural, one {# transakcja zaznaczona} few {# transakcje zaznaczone} many {# transakcji zaznaczonych} other {# transakcji zaznaczonych}} · {sum}",
       "clearSelection": "Wyczyść zaznaczenie",
       "deleteSelected": "Usuń zaznaczone",
@@ -2978,9 +3012,52 @@
       "moveDefaultError": "Przeniesienie się nie udało. Spróbuj ponownie.",
       "moveNoAccounts": "Żadne inne konto nie może przyjąć tych operacji. Najpierw dodaj konto.",
       "moveBack": "Wybierz inne konto"
+    },
+    "review": {
+      "viewAria": "Kategorie lub transakcje",
+      "listAria": "Które transakcje pokazać",
+      "toReview": "Bez kategorii",
+      "toReviewCount": "{count} bez kategorii",
+      "all": "Wszystkie",
+      "choose": "Wybierz kategorię",
+      "rowAria": "Kategoria dla {label}: {category}",
+      "doneTitle": "Wszystko gotowe",
+      "doneBody": "Każda transakcja na tej liście ma kategorię.",
+      "showAll": "Pokaż wszystkie transakcje",
+      "bulkSet": "Ustaw kategorię",
+      "bulkMixed": "Zaznacz tylko wpływy albo tylko wydatki, aby ustawić jedną kategorię.",
+      "bulkTooMany": "Zaznacz najwyżej 500 transakcji, aby ustawić ich kategorię.",
+      "bulkSyncing": "Niektóre zaznaczone transakcje są jeszcze synchronizowane. Spróbuj ponownie za chwilę.",
+      "bulkDone": "{count, plural, one {# transakcja} few {# transakcje} many {# transakcji} other {# transakcji}} · {category}",
+      "summary": "{count, plural, one {# transakcja nie ma jeszcze kategorii} few {# transakcje nie mają jeszcze kategorii} many {# transakcji nie ma jeszcze kategorii} other {# transakcji nie ma jeszcze kategorii}}",
+      "undo": "Cofnij",
+      "undoAria": "Cofnij kategorię dla {label}",
+      "always": "Zawsze tak",
+      "alwaysAria": "Zawsze księguj {label} jako {category}",
+      "alwaysOn": "Reguła ustawiona",
+      "alwaysLoading": "Chwileczkę …",
+      "alwaysFailed": "Nie udało się wczytać reguły. Spróbuj ponownie za chwilę.",
+      "alwaysExists": "Dla tej nazwy jest już reguła.",
+      "alwaysOther": "Reguła księguje tę nazwę jako {current}. Zmienić na {category}?",
+      "alwaysOpen": "Otwórz regułę",
+      "alwaysTitle": "Od teraz zawsze księgować jako {category}?",
+      "alwaysName": "Dla każdego nowego księgowania z tą nazwą:",
+      "alwaysSave": "Zapisz regułę",
+      "alwaysSaved": "Reguła zapisana",
+      "alwaysOlder": "{count, plural, one {Zmienić też # starsze księgowanie na {category}?} few {Zmienić też # starsze księgowania na {category}?} many {Zmienić też # starszych księgowań na {category}?} other {Zmienić też # starszego księgowania na {category}?}}",
+      "alwaysKeep": "Zostaw",
+      "alwaysChange": "Zmień"
     }
   },
   "accounts": {
+    "statementGap": {
+      "more": "Westara pokazuje o {delta} więcej niż Twój bank, stan na {date}",
+      "less": "Westara pokazuje o {delta} mniej niż Twój bank, stan na {date}",
+      "file": "Wyciąg {period} się nie zgadza, niewyjaśniona różnica: {delta}",
+      "hint": "Porównuje ostatni wyciąg bankowy z tym kontem. Jeśli saldo się różni, przejmij saldo z banku. Jeśli sam wyciąg się nie zgadza, w pliku może brakować transakcji: wyeksportuj cały okres ponownie i zaimportuj go.",
+      "useBank": "Użyj salda z banku",
+      "useBankFor": "Użyj salda z banku: {name}"
+    },
     "picker": {
       "label": "Konto"
     },
@@ -3333,8 +3410,6 @@
       "connectionDisconnectedAria": "Open Banking rozłączony",
       "statementClosing": "Saldo końcowe {amount} · na {date}",
       "statementClosingAmount": "Saldo końcowe {amount}",
-      "statementGapLine": "Wyciąg {period}: różnica {delta} — otwarcie + transakcje ≠ zamknięcie",
-      "statementGapHint": "Saldo otwarcia plus zaimportowane linie nie zgadzają się z saldem końcowym wyciągu. Przyczyną mogą być brakujące linie, częściowy eksport albo zły okres. Sprawdź plik banku w Rzeczywistych, jeśli chcesz zaimportować ponownie.",
       "connectionErrorBtc": "Sprawdź połączenie z łańcuchem",
       "connectionConnectedAriaBtc": "Konto połączone · tylko śledzenie",
       "connectionErrorAriaBtc": "Połączenie z łańcuchem wymaga uwagi",
@@ -3504,8 +3579,8 @@
       "import": "Importuj",
       "viewAria": "Układ kont",
       "viewList": "Lista",
-      "viewByOwner": "Według właściciela",
-      "viewByBank": "Według banku"
+      "viewByOwner": "Właściciel",
+      "viewByBank": "Bank"
     },
     "empty": {
       "title": "Nie ma jeszcze kont",
@@ -3521,8 +3596,8 @@
     "export": {
       "export": "Eksportuj",
       "exportAria": "Eksportuj konta jako CSV lub raport PDF",
-      "csv": "CSV",
-      "pdfReport": "Raport PDF",
+      "csv": "Pobierz CSV",
+      "pdfReport": "Pobierz raport PDF",
       "pdfPreparing": "Przygotowuję PDF…",
       "menuAria": "Opcje kont",
       "actionsSection": "Dodaj",
@@ -3575,7 +3650,22 @@
       "wealthUnknownBody": "{count, plural, one {Jest # księgowanie, brakuje salda konta} few {Są # księgowania, brakuje salda konta} many {Jest # księgowań, brakuje salda konta} other {Jest # księgowania, brakuje salda konta}}",
       "wealthWithout": "{count, plural, one {Bez konta {name}, brakuje jego salda} few {Bez # kont, brakuje ich salda} many {Bez # kont, brakuje ich salda} other {Bez # konta, brakuje ich salda}}",
       "rowMeta": "{count, plural, one {# księgowanie, {date}} few {# księgowania do {date}} many {# księgowań do {date}} other {# księgowania do {date}}}",
-      "asOf": "{count, plural, one {# konto, stan na {date}} few {# konta, stan na {date}} many {# kont, stan na {date}} other {# konta, stan na {date}}}"
+      "asOf": "{count, plural, one {# konto, stan na {date}} few {# konta, stan na {date}} many {# kont, stan na {date}} other {# konta, stan na {date}}}",
+      "checkTitle": "{count, plural, one {Czy saldo nadal się zgadza?} few {Czy salda nadal się zgadzają?} many {Czy salda nadal się zgadzają?} other {Czy salda nadal się zgadzają?}}",
+      "checkOne": "{name}: {amount}, stan na {date}",
+      "checkOneHidden": "{name}, stan na {date}",
+      "checkMany": "{count, plural, one {# konto, stan na {date}} few {# konta, najstarszy stan na {date}} many {# kont, najstarszy stan na {date}} other {# konta, najstarszy stan na {date}}}",
+      "checkYes": "Zgadza się",
+      "checkChange": "Zmień",
+      "checkReview": "{count, plural, one {Sprawdź saldo} few {Sprawdź salda} many {Sprawdź salda} other {Sprawdź salda}}",
+      "checkLater": "Pomiń",
+      "checkLaterHint": "Zapyta ponownie za miesiąc",
+      "checkSame": "Potwierdzone, stan na dziś",
+      "checkDelta": "{delta} od {date}",
+      "checkSheetTitle": "{count, plural, one {Ile jest dziś na koncie?} few {Ile jest dziś na Twoich kontach?} many {Ile jest dziś na Twoich kontach?} other {Ile jest dziś na Twoich kontach?}}",
+      "checkSheetHint": "Zostaw bez zmian to, co się zgadza",
+      "checkRowAsOf": "Ostatnio {date}",
+      "checkSave": "{count, plural, one {Zapisz saldo} few {Zapisz salda} many {Zapisz salda} other {Zapisz salda}}"
     }
   },
   "bankCsv": {
@@ -3660,7 +3750,7 @@
     "reviewStepLabel": "Sprawdź",
     "saveStepLabel": "Zapisz",
     "emptyWaiting": "Upuść tu eksport z banku albo wybierz plik",
-    "supportedFormatsLink": "Obsługiwane formaty",
+    "supportedFormatsLink": "Jakiego pliku potrzebuję?",
     "supportedFormatsAria": "Obsługiwane formaty wyciągów bankowych",
     "uploadAria": "Wgraj wyciąg bankowy",
     "dragDropHint": "Przeciągnij tu eksport z banku",
@@ -3907,7 +3997,6 @@
       "openingLabel": "Saldo otwarcia",
       "closingLabel": "Saldo końcowe",
       "manualBalancesHint": "Opcjonalnie — podaj oba, żeby uruchomić tę samą kontrolę, gdy w pliku nie ma sald. Nigdy nie blokuje zapisu.",
-      "gapPlainLine": "Wyciąg {period}: różnica {delta} — otwarcie + transakcje ≠ zamknięcie",
       "printedLabel": "Saldo według banku",
       "printedOn": "na {date}"
     },
@@ -4036,7 +4125,8 @@
       "recurringFound": "Znaleziono {count}",
       "recurringNone": "Jeszcze nic",
       "recurringNeeds": "Westara potrzebuje do tego księgowań z co najmniej 3 miesięcy"
-    }
+    },
+    "historyTip": "Wskazówka: pobierz z banku od razu 12 miesięcy. Wtedy szkic budżetu też będzie dokładniejszy."
   },
   "logbook": {
     "toolbar": {
@@ -4197,8 +4287,6 @@
         "btcAmount": "Kwota Bitcoin BTC",
         "xbtAmount": "Kwota Bitcoin XBT",
         "amountUnit": "Kwota ({unit})",
-        "totalPaidPlaceholder": "Łącznie zapłacono, np. 27.500,00",
-        "zeroPlaceholder": "0,00",
         "pricePerBtc": "Cena za Bitcoin BTC ({code})",
         "totalPaid": "Łącznie zapłacono ({code})",
         "pricePerXbt": "Cena za Bitcoin XBT ({code})"
@@ -4214,9 +4302,7 @@
       },
       "split": {
         "intro": "Podaj liczby akcji przed splitem i po. Pozycje zaktualizują ilość ze współczynnika — bez zmian w gotówce.",
-        "previewFooter": "Pozycje przebudują ilość ze współczynnika splitu przy zapisie",
-        "placeholderBefore": "np. 5",
-        "placeholderAfter": "np. 125"
+        "previewFooter": "Pozycje przebudują ilość ze współczynnika splitu przy zapisie"
       },
       "preview": {
         "summary": "Podsumowanie",

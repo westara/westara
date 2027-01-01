@@ -8,7 +8,6 @@ import { BudgetActualsCategoryPanel } from "@/components/captain/budget/budget-a
 import { BudgetActualsEmptyInbox } from "@/components/captain/budget/budget-actuals-empty-inbox";
 import { BudgetActualsOnboardingTip } from "@/components/captain/budget/budget-actuals-onboarding-tip";
 import type { BudgetSpendProps } from "@/components/captain/budget/budget-deep-dive-props";
-import { BudgetFiltersPanel } from "@/components/captain/budget/budget-filters-panel";
 import { BudgetOrphansSheet } from "@/components/captain/budget/budget-orphans-sheet";
 import { BudgetReceiptSheet } from "@/components/captain/budget/budget-receipt-sheet";
 import { BudgetReconcileSheet } from "@/components/captain/budget/budget-reconcile-sheet";
@@ -24,11 +23,12 @@ import {
   BudgetSpendPeriodDock,
   type BudgetSpendPeriodDockChip,
 } from "@/components/captain/budget/budget-spend-period-dock";
+import { BudgetSpendPeriodStepper } from "@/components/captain/budget/budget-spend-period-stepper";
 import { BudgetSpendToolbarActions } from "@/components/captain/budget/budget-spend-toolbar-actions";
-import { BudgetStatementCheckBadge } from "@/components/captain/budget/budget-statement-check-badge";
+import { BudgetSpendViewTabs } from "@/components/captain/budget/budget-spend-view-tabs";
+import { BudgetStatementGaps } from "@/components/captain/budget/budget-statement-gaps";
 import { BudgetTransactionInbox } from "@/components/captain/budget/budget-transaction-inbox";
 import { BudgetTransactionMiniSheet } from "@/components/captain/budget/budget-transaction-mini-sheet";
-import { BudgetWelcomeHero } from "@/components/captain/budget/budget-welcome-hero";
 import { SavingsTransferSuggestion } from "@/components/captain/budget/savings-transfer-suggestion";
 import { useBudgetSpendUrl } from "@/components/captain/budget/use-budget-spend-url";
 import { CaptainHelpTopicLink } from "@/components/captain/captain-help-topic-link";
@@ -51,6 +51,7 @@ import {
   BUDGET_SPEND_IMPORT_PARAM,
   isBudgetSpendImportOpen,
 } from "@/lib/captain/budget/budget-bank-import-shared";
+import { budgetPdfCategoryLabels } from "@/lib/captain/reports/pdf/report-pdf-labels-from-copy";
 
 const BudgetTrendChart = dynamic(
   () =>
@@ -75,7 +76,6 @@ import {
 import { countBudgetInboxAccountTransfers } from "@/lib/captain/budget/budget-inbox-list-shared";
 import {
   BUDGET_SPEND_CREATE_QUERY,
-  BUDGET_SPEND_MONTH_ALL,
   budgetSpendHref,
   defaultMonthForSpendCreate,
   isBudgetSpendCreateOpen,
@@ -96,7 +96,6 @@ import {
   spendHeroPeriodProgress,
   spendHeroTodayIso,
 } from "@/lib/captain/budget/budget-spend-hero-shared";
-import { selectStatementForPeriod } from "@/lib/captain/budget/budget-statement-shared";
 import {
   appendBudgetTransactionPages,
   type BudgetTransactionRow,
@@ -123,7 +122,6 @@ import {
   serializeHouseholdPersonFilter,
 } from "@/lib/household/ledger-scope-shared";
 import { withBusy } from "@/lib/react/with-busy-shared";
-import { cn } from "@/lib/utils";
 import { useCaptainActualsSplit } from "@/providers/captain-actuals-split-provider";
 
 export function BudgetSpend({
@@ -193,7 +191,8 @@ export function BudgetSpend({
     month,
     category: activityCategoryFilter,
     flow: categoryFlowFilter,
-    setMonth,
+    view: urlView,
+    setView,
     setPeriod,
     setCategoryFilter,
     setFlowFilter: setCategoryFlowFilter,
@@ -203,6 +202,7 @@ export function BudgetSpend({
     toggleTransferCategory,
   } = useBudgetSpendUrl({ rows });
   const scopedAccountId = accountFilter?.id ?? null;
+  const view = scopedAccountId ? "bookings" : urlView;
 
   const personFilter = useMemo(
     () => parseHouseholdPersonFilter(searchParams.get(HOUSEHOLD_PERSON_QUERY)),
@@ -231,7 +231,8 @@ export function BudgetSpend({
       personQuery,
       transactions: filterTransactionsLast90d(transactions, spendAsOf),
       audit: companionAudit,
-    });
+      // The Bookings tab counts them; only a long year has no count there.
+    }).filter((d) => txHasMore || d.copyKey !== "uncategorizedBacklog");
   }, [
     companionAudit,
     month,
@@ -240,6 +241,7 @@ export function BudgetSpend({
     scopedAccountId,
     spendAsOf,
     transactions,
+    txHasMore,
     year,
   ]);
 
@@ -262,19 +264,16 @@ export function BudgetSpend({
   const refreshMonth = viewedMonth ?? undefined;
   const chartActiveMonth = viewedMonth ?? undefined;
 
-  const prevCategoryFilter = useRef<string | null>(null);
+  // The bookings take the place of the categories. Follow the reader there
+  // when the list starts out of sight, but leave a fresh page at its top.
+  const shownView = useRef(view);
   useEffect(() => {
-    // Category pick → bookings. Side by side on wide screens nothing jumps.
-    if (
-      activityCategoryFilter &&
-      activityCategoryFilter !== prevCategoryFilter.current
-    ) {
-      revealActualsBookings();
-    }
-    prevCategoryFilter.current = activityCategoryFilter;
-  }, [activityCategoryFilter]);
+    if (shownView.current === view) return;
+    shownView.current = view;
+    if (view === "bookings") revealActualsBookings();
+  }, [view]);
 
-  useBudgetInboxHashFollow();
+  useBudgetInboxHashFollow(() => setView("bookings"));
 
   useEffect(() => {
     if (importDeepLinkHandled.current) return;
@@ -329,11 +328,6 @@ export function BudgetSpend({
     dismissed: reconcileDismissed,
     status: reconcileStatus,
   });
-
-  const statementForPeriod = useMemo(
-    () => selectStatementForPeriod(initialStatements, year, viewedMonth),
-    [initialStatements, year, viewedMonth],
-  );
 
   const yearOptions = useMemo(
     () => years.map((y) => y.year).sort((a, b) => b - a),
@@ -525,6 +519,8 @@ export function BudgetSpend({
     flowFilter: categoryFlowFilter,
     offPlanOnly: categoryOffPlanOnly,
   });
+  const bookingsOnly =
+    !scopedAccountId && !showEarlyTxEmpty && view === "bookings";
 
   const refreshBudgetData = useBudgetRefresh({
     scope: "spend",
@@ -570,18 +566,6 @@ export function BudgetSpend({
     onReconciled: refreshBudgetData,
   });
 
-  function handleYearChange(nextYear: number) {
-    if (viewedMonth == null) {
-      setPeriod(nextYear, BUDGET_SPEND_MONTH_ALL);
-      return;
-    }
-    const nextMonths = listBudgetSpendMonthsForYear(rows, nextYear);
-    const nextMonth = nextMonths.includes(viewedMonth)
-      ? viewedMonth
-      : (nextMonths[nextMonths.length - 1] ?? 1);
-    setPeriod(nextYear, nextMonth);
-  }
-
   function openCreate() {
     setMiniCreateOpen(true);
   }
@@ -610,15 +594,10 @@ export function BudgetSpend({
     [budgetCopy.actualsPdf, budgetCopy.pdf],
   );
 
-  const categoryLabels = useMemo(() => {
-    const labels: Record<string, string> = {};
-    for (const row of rows) {
-      if (row.year !== year) continue;
-      if (labels[row.category] != null) continue;
-      labels[row.category] = budgetCopy.categoryLabel(row.category);
-    }
-    return labels;
-  }, [budgetCopy, rows, year]);
+  const categoryLabels = useMemo(
+    () => budgetPdfCategoryLabels(budgetCopy, rows, year),
+    [budgetCopy, rows, year],
+  );
 
   function handleExport() {
     if (!canExportCsv || scopedAccountId) return;
@@ -800,49 +779,38 @@ export function BudgetSpend({
       title={shell.title}
       titleCompact={shell.titleCompact}
       titleBadge={<HouseholdPersonFilterChip />}
-      scope={periodScope}
+      scope={
+        <BudgetSpendPeriodStepper
+          tone="title"
+          year={year}
+          month={month}
+          years={yearOptions}
+          monthsForYear={monthsForAnyYear}
+          periodLabel={pinnedPeriodLabel}
+          onPeriodChange={setPeriod}
+        />
+      }
       wide
       compact
       actions={pageActions}
       meta={aisMeta}
     >
       <div className="budget-spend household-page-calm fleet-stagger">
-        {showEarlyTxEmpty || scopedAccountId ? null : (
-          <BudgetWelcomeHero monthLabel={periodName} />
-        )}
-
-        {showEarlyTxEmpty || scopedAccountId ? null : (
-          <BudgetSpendHints
-            drafts={companionDrafts}
-            expense90dFacts={expense90dFacts}
-          />
-        )}
-
-        <div ref={periodFilterRef} className="flex min-w-0 flex-col gap-2.5">
+        <div ref={periodFilterRef} className="budget-spend-lead">
           {accountFilter ? (
             <BudgetSpendAccountChip
               name={accountFilter.name}
               onClear={clearAccountFilter}
             />
           ) : null}
-          <div className="budget-toolbar-row flex min-w-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-2">
-            <BudgetFiltersPanel
+          {showEarlyTxEmpty ? null : (
+            <BudgetStatementGaps
+              statements={initialStatements}
+              accounts={savingsAccounts}
               year={year}
-              month={month}
-              years={yearOptions}
-              monthsForYear={monthsForYear}
-              onYearChange={handleYearChange}
-              onMonthChange={setMonth}
+              month={viewedMonth}
             />
-            {showEarlyTxEmpty ? null : (
-              <BudgetStatementCheckBadge
-                statement={statementForPeriod}
-                hideUnknown
-                onlyGap
-                className="w-full sm:w-auto sm:max-w-md"
-              />
-            )}
-          </div>
+          )}
         </div>
 
         <BudgetSpendPeriodDock
@@ -854,9 +822,10 @@ export function BudgetSpend({
           periodLabel={pinnedPeriodLabel}
           onPeriodChange={setPeriod}
           chips={pinnedChips}
-          showCategoriesJump={!scopedAccountId && !showEarlyTxEmpty}
+          view={scopedAccountId || showEarlyTxEmpty ? null : view}
+          onViewChange={setView}
           summary={
-            showEarlyTxEmpty ? null : (
+            showEarlyTxEmpty || bookingsOnly ? null : (
               <BudgetSpendHeroSummary
                 cashFlow={cashFlow}
                 periodProgress={periodProgress}
@@ -866,8 +835,16 @@ export function BudgetSpend({
           summaryHeroTestId="spend-answer-hero"
         />
 
+        {scopedAccountId || showEarlyTxEmpty ? null : (
+          <BudgetSpendViewTabs
+            view={view}
+            onChange={setView}
+            transactions={txHasMore ? null : transactions}
+          />
+        )}
+
         {showEarlyTxEmpty ? null : (
-          <>
+          <div className="budget-spend-overview" hidden={bookingsOnly}>
             <BudgetSpendAnswerHero
               cashFlow={cashFlow}
               bookingCount={txHasMore ? null : transactions.length}
@@ -893,6 +870,14 @@ export function BudgetSpend({
               />
             )}
 
+            {/* The answer first, then what still needs a hand, then the work. */}
+            {scopedAccountId ? null : (
+              <BudgetSpendHints
+                drafts={companionDrafts}
+                expense90dFacts={expense90dFacts}
+              />
+            )}
+
             {scopedAccountId ? null : (
               <BudgetActualsOnboardingTip
                 year={year}
@@ -900,7 +885,7 @@ export function BudgetSpend({
                 bookingCount={transactions.length}
               />
             )}
-          </>
+          </div>
         )}
 
         {showEarlyTxEmpty ? (
@@ -912,14 +897,11 @@ export function BudgetSpend({
             />
           </div>
         ) : (
-          <div
-            className={cn(
-              "budget-spend-split",
-              scopedAccountId && "budget-spend-split--single",
-            )}
-          >
+          <div className="budget-spend-views">
+            {/* Both lists stay mounted, so a search or a selection survives a
+                look at the other one. */}
             {scopedAccountId ? null : (
-              <div className="budget-spend-split__categories">
+              <div hidden={view !== "categories"}>
                 <BudgetActualsCategoryPanel
                   year={year}
                   yearAll={yearAll}
@@ -943,7 +925,8 @@ export function BudgetSpend({
             )}
             <div
               id={BUDGET_TRANSACTIONS_INBOX_ID}
-              className="budget-spend-split__bookings scroll-mt-24 space-y-3"
+              className="scroll-mt-24 space-y-3"
+              hidden={view !== "bookings"}
             >
               <SavingsTransferSuggestion onChanged={refreshBudgetData} />
               <BudgetTransactionInbox

@@ -81,14 +81,29 @@ describe.skipIf(!hasDb)("switch the flagged cash tin", () => {
       return booking?.id ?? "";
     });
 
+    await withUserDb(captain.id, (db) =>
+      db
+        .update(accounts)
+        .set({ savingsAccount: true })
+        .where(eq(accounts.id, nextId)),
+    );
+
     await switchCashPortemonnaie(captain.id, nextId);
 
     const today = berlinCashToday();
     await withUserDb(captain.id, async (db) => {
       const flags = await db
-        .select({ id: accounts.id, isPortemonnaie: accounts.isPortemonnaie })
+        .select({
+          id: accounts.id,
+          isPortemonnaie: accounts.isPortemonnaie,
+          savingsAccount: accounts.savingsAccount,
+        })
         .from(accounts)
         .where(eq(accounts.userId, captain.id));
+      // Cash in a wallet is not saved money.
+      expect(flags.find((row) => row.id === nextId)?.savingsAccount).toBe(
+        false,
+      );
       expect(flags.find((row) => row.id === tinId)?.isPortemonnaie).toBe(false);
       expect(flags.find((row) => row.id === nextId)?.isPortemonnaie).toBe(true);
       const [link] = await db

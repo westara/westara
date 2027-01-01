@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { RECENT_SIGN_IN_REQUIRED } from "@/lib/api/domain-error-catalog-shared";
 import { jsonApiError, mapApiError } from "@/lib/api/map-api-error";
 import { resolveRequestId } from "@/lib/api/request-id-shared";
 import { unauthorizedJson } from "@/lib/auth/api-response";
@@ -8,7 +9,8 @@ import {
   setOauthLinkIntentCookie,
 } from "@/lib/auth/connected-accounts";
 import type { OauthUnlinkProvider } from "@/lib/auth/oauth-unlink-policy-shared";
-import { getApiUserId } from "@/lib/auth/session";
+import { recentPersonProof } from "@/lib/auth/passkey-step-up";
+import { getApiUserId, getSession } from "@/lib/auth/session";
 
 function parseProvider(raw: unknown): OauthUnlinkProvider | null {
   return raw === "google" || raw === "apple" ? raw : null;
@@ -41,13 +43,17 @@ export async function POST(request: Request) {
   }
 
   try {
-    await setOauthLinkIntentCookie(userId);
+    // A connected login is a new way in: an old open session is not enough.
+    const session = await getSession();
+    await recentPersonProof({ userId, session }).spend();
+    await setOauthLinkIntentCookie({ userId, sid: session?.sid, provider });
     return NextResponse.json({ ok: true, provider });
   } catch (error) {
     return mapApiError(error, {
       route: "settings.connected-accounts.link",
       userId,
       requestId,
+      domainMessages: { RECENT_SIGN_IN_REQUIRED },
       fallbackMessage: "Could not start connecting.",
     });
   }

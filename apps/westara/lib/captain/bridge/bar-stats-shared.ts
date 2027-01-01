@@ -34,7 +34,8 @@ export function formatBarTreasuryStats(
     "cash",
   );
   const xbtPct = treasury.xbtPct;
-  const allocationLabel = `${fmt(treasury.equitiesPct)} Investments · ${fmt(treasury.cashPct)} ${cashLabel} · ${fmt(treasury.btcPct)} Bitcoin`;
+  const bitcoin =
+    xbtPct > 0 && treasury.btcPct === 0 ? "Bitcoin XBT" : "Bitcoin";
   return {
     cashPct: treasury.cashPct,
     btcPct: treasury.btcPct,
@@ -42,10 +43,7 @@ export function formatBarTreasuryStats(
     xbtPct,
     cashCurrencies: treasury.cashCurrencies,
     cashAsOfDate: treasury.cashAsOfDate,
-    allocationLabel:
-      xbtPct > 0
-        ? `${allocationLabel} · ${fmt(xbtPct)} Bitcoin XBT`
-        : allocationLabel,
+    allocationLabel: `${fmt(treasury.equitiesPct)} Investments · ${fmt(treasury.cashPct)} ${cashLabel} · ${fmt(treasury.btcPct + xbtPct)} ${bitcoin}`,
   };
 }
 

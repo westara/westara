@@ -10,12 +10,8 @@ import { loadDataStatusSnapshot } from "@/lib/captain/integrations/data-status";
 import { buildDataStatusRows } from "@/lib/captain/integrations/data-status-shared";
 import { getPricingIntegrationStatus } from "@/lib/captain/integrations/pricing-integration";
 import { getXaiIntegrationStatus } from "@/lib/captain/integrations/xai-integration";
-import {
-  XAI_DAILY_MESSAGE_LIMIT,
-  XAI_DEFAULT_MODEL_ID,
-} from "@/lib/captain/integrations/xai-integration-shared";
-import { isSaaS } from "@/lib/deployment/mode";
-import { getHouseholdForDataScope } from "@/lib/entitlements/household";
+import { XAI_DEFAULT_MODEL_ID } from "@/lib/captain/integrations/xai-integration-shared";
+import { isSovereign } from "@/lib/deployment/mode";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.settingsIntegrations");
@@ -25,27 +21,30 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function IntegrationsSettingsPage() {
   const session = await getSession();
   const userId = session?.user?.id;
-  const [xai, pricing, bankAis, t, household] = await Promise.all([
-    userId != null
-      ? getXaiIntegrationStatus(userId)
-      : Promise.resolve({
-          modelOverride: null,
-          useHeavyForTrading: false,
-          configured: false,
-          keySource: "none" as const,
-          apiKeyMasked: null,
-          hasUserApiKey: false,
-          modelId: XAI_DEFAULT_MODEL_ID,
-          envModelId: XAI_DEFAULT_MODEL_ID,
-          // SaaS: monthly KI credits, no daily cap. Self-host keeps 80/day.
-          dailyLimit: isSaaS() ? 0 : XAI_DAILY_MESSAGE_LIMIT,
-          dailyUsed: 0,
-          hasConversation: false,
-          conversationUpdatedAt: null,
-          planId: null,
-          grokIncludedWithPlan: false,
-          platformGrokEnabled: false,
-        }),
+  const [xai, pricing, bankAis, t] = await Promise.all([
+    // Self-host shows no AI card, so its status is not loaded either.
+    isSovereign()
+      ? Promise.resolve(null)
+      : userId != null
+        ? getXaiIntegrationStatus(userId)
+        : Promise.resolve({
+            modelOverride: null,
+            useHeavyForTrading: false,
+            configured: false,
+            keySource: "none" as const,
+            apiKeyMasked: null,
+            hasUserApiKey: false,
+            modelId: XAI_DEFAULT_MODEL_ID,
+            envModelId: XAI_DEFAULT_MODEL_ID,
+            // Monthly KI credits, no daily cap.
+            dailyLimit: 0,
+            dailyUsed: 0,
+            hasConversation: false,
+            conversationUpdatedAt: null,
+            planId: null,
+            grokIncludedWithPlan: false,
+            platformGrokEnabled: false,
+          }),
     userId != null
       ? getPricingIntegrationStatus(userId)
       : Promise.resolve({
@@ -84,7 +83,6 @@ export default async function IntegrationsSettingsPage() {
           connections: [],
         }),
     getTranslations("pages.settingsIntegrations"),
-    userId != null ? getHouseholdForDataScope(userId) : Promise.resolve(null),
   ]);
 
   const now = new Date();
@@ -115,7 +113,6 @@ export default async function IntegrationsSettingsPage() {
           pricing={pricing}
           bankAis={bankAis}
           syncNowIso={syncNowIso}
-          householdId={household?.id ?? null}
           dataStatus={dataStatus}
         />
       </Suspense>

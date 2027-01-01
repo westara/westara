@@ -102,4 +102,29 @@ describe("BridgeCategorySpendCard", () => {
     expect(host.textContent).not.toMatch(/\d,\d\d/);
     expect(host.textContent).toContain("Kategorie Rent");
   });
+
+  it("omits the 100% comparison bar when only a single category is present", async () => {
+    const single = bridgeCategorySpend([
+      { category: "Insurance", actual: 456, planned: 0 },
+    ]);
+    if (!single) throw new Error("expected spend");
+    await act(async () =>
+      root.render(
+        <NextIntlClientProvider
+          locale="de"
+          timeZone="Europe/Berlin"
+          messages={de}
+        >
+          <BridgeCategorySpendCard
+            spend={single}
+            categoryLabel={(category) => `Kategorie ${category}`}
+            rowHref={(category) => `/spend?category=${category ?? "alle"}`}
+            amountsHidden={false}
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+    expect(host.textContent).toContain("Kategorie Insurance");
+    expect(host.querySelector(".bridge-category-spend__bar")).toBeNull();
+  });
 });

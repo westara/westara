@@ -2,7 +2,7 @@
  * Public product version. One string for the app, the site, health, and Sentry.
  * Grammar: MAJOR.MINOR.PATCH with optional -beta.N or -rc.N (N starts at 1).
  * Every merge to main is tagged vX.Y.Z by scripts/release-version.mjs
- * (patch 0-50, then the minor goes up). next.config.ts inlines that version as
+ * (patch 0-150, then the minor goes up). next.config.ts inlines that version as
  * NEXT_PUBLIC_WESTARA_PRODUCT_VERSION; the constant below is the fallback.
  * pnpm version:beta, version:rc, version:release, version:patch cut a fallback.
  * The build stamp (date · commit) stays a separate line.

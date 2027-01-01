@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { BankAisLogbookWhisper } from "@/components/captain/bank-ais/bank-ais-actuals-whisper";
@@ -7,6 +8,7 @@ import { LogbookContentSkeleton } from "@/components/captain/captain-loading-ske
 import { HouseholdPersonFilterChip } from "@/components/captain/household/household-person-filter-chip";
 import { LogbookPageClient } from "@/components/captain/logbook-page-client";
 import { getSession } from "@/lib/auth/session";
+import { accountListIsPortemonnaie } from "@/lib/captain/accounts/account-type-mark-shared";
 import {
   parseLogbookAccountIdsFromParams,
   parseLogbookYearsFromSearchParams,
@@ -36,7 +38,10 @@ import {
   parseLogbookTransactionId,
   parseLogbookTypesFromSearchParams,
 } from "@/lib/captain/reports/logbook-table-shared";
-import { parseHouseholdPersonFilter } from "@/lib/household/ledger-scope-shared";
+import {
+  parseHouseholdPersonFilter,
+  withHouseholdPersonQuery,
+} from "@/lib/household/ledger-scope-shared";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.logbook");
@@ -100,9 +105,9 @@ export default async function LogPage({ searchParams }: LogPageProps) {
   let initialQuery = normalizeLogbookSearchQuery(rawQuery) ?? "";
 
   const [
-    allAccounts,
+    ledgerAccounts,
     initialHighlightTransaction,
-    accountTransactionCounts,
+    ledgerCounts,
     transactionYears,
     instruments,
     profile,
@@ -120,6 +125,28 @@ export default async function LogPage({ searchParams }: LogPageProps) {
     getTranslations("pages.logbook"),
     getCaptainPlanEyebrowLabel(userId),
   ]);
+  // A link that asks for the Portemonnaie alone goes to its own page.
+  const requestedAccounts = new Set(
+    parseLogbookAccountIdsFromParams(
+      { accounts: rawAccounts, accountId: legacyAccountId },
+      new Set(ledgerAccounts.map((account) => account.id)),
+    ),
+  );
+  if (
+    requestedAccounts.size > 0 &&
+    ledgerAccounts
+      .filter((account) => requestedAccounts.has(account.id))
+      .every(accountListIsPortemonnaie)
+  ) {
+    redirect(withHouseholdPersonQuery("/cash", person ?? null));
+  }
+  // The Portemonnaie is not in Activity: no rows, no filter, no booking target.
+  const allAccounts = ledgerAccounts.filter(
+    (account) => !accountListIsPortemonnaie(account),
+  );
+  const accountTransactionCounts = Object.fromEntries(
+    allAccounts.map((account) => [account.id, ledgerCounts[account.id] ?? 0]),
+  );
   const filterAccounts = allAccounts.map((account) => ({
     id: account.id,
     name: account.name,

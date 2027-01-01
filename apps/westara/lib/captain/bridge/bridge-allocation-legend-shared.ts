@@ -8,7 +8,10 @@
  */
 
 import { formatHoldingShortDisplayName } from "@/lib/captain/bridge/bridge-allocation-class-shared";
-import type { BridgeAllocationHoldingRow } from "@/lib/captain/bridge/bridge-shared";
+import type {
+  BridgeAllocationDeltaWindow,
+  BridgeAllocationHoldingRow,
+} from "@/lib/captain/bridge/bridge-shared";
 
 /** Cash legend: codes only — no "Cash ·" / "Bargeld ·" prefix. */
 export function formatAllocationLegendCash(
@@ -89,16 +92,33 @@ export function allocationClassLabel(
   return serverLabel?.trim() || translate(key);
 }
 
-/** True when at least one row has a 30-day change to show. */
+/** Read the active period's price delta from a holding or slice row. */
+export function allocationChangeForWindow(
+  row: {
+    change7dPct?: number | null;
+    change30dPct?: number | null;
+    change90dPct?: number | null;
+  },
+  window: BridgeAllocationDeltaWindow = "30d",
+): number | null {
+  if (window === "7d") return row.change7dPct ?? null;
+  if (window === "90d") return row.change90dPct ?? null;
+  return row.change30dPct ?? null;
+}
+
+/** True when at least one row has a change to show for the active window. */
 export function allocationHasChangeColumn(
-  rows: readonly { change30dPct?: number | null }[],
+  rows: readonly {
+    change7dPct?: number | null;
+    change30dPct?: number | null;
+    change90dPct?: number | null;
+  }[],
+  window: BridgeAllocationDeltaWindow = "30d",
 ): boolean {
-  return rows.some(
-    (row) =>
-      row.change30dPct != null &&
-      Number.isFinite(row.change30dPct) &&
-      row.change30dPct !== 0,
-  );
+  return rows.some((row) => {
+    const value = allocationChangeForWindow(row, window);
+    return value != null && Number.isFinite(value) && value !== 0;
+  });
 }
 
 export function formatAllocationLegendLabel(
@@ -179,16 +199,19 @@ export function formatHoldingLegendLabel(
   return rest ? `${ticker} · ${rest}` : ticker;
 }
 
-/** Vermögen dashboard (2026-12-21, mockup F): rows before „Sonstige“. */
-export const BRIDGE_ALLOCATION_LEAN_TOP = 5;
+/** Vermögen dashboard: 8 top positions + „Sonstige“ = 9 rows filling the card cleanly beside the donut. */
+export const BRIDGE_ALLOCATION_LEAN_TOP = 8;
 
-/** A 30-day move worth a chip on the dashboard (percent points, either way). */
-export const BRIDGE_ALLOCATION_CHIP_MIN_PCT = 10;
+/** A 7d / 30d move worth a colour pill on the dashboard (percent points, either way). */
+export const BRIDGE_ALLOCATION_CHIP_MIN_PCT = 5;
+
+/** A 90d move worth a colour pill on the dashboard (percent points, either way). */
+export const BRIDGE_ALLOCATION_CHIP_MIN_PCT_90D = 10;
 
 /**
- * The five largest positions, the rest folded into one „Sonstige (n)“ row
+ * The eight largest positions, the rest folded into one „Sonstige (n)“ row
  * with their value and share. Rows arrive largest first with any existing
- * „Other“ row last; fewer than six positions come back unchanged.
+ * „Other“ row last; up to eight positions come back unchanged.
  */
 export function leanAllocationHoldings(
   rows: readonly BridgeAllocationHoldingRow[],
@@ -196,7 +219,9 @@ export function leanAllocationHoldings(
 ): BridgeAllocationHoldingRow[] {
   const positions = rows.filter((row) => row.kind !== "other");
   const other = rows.find((row) => row.kind === "other") ?? null;
-  if (positions.length <= top) return [...rows];
+  if (positions.length <= top || (!other && positions.length === top + 1)) {
+    return [...rows];
+  }
   const kept = positions.slice(0, top);
   const folded = positions.slice(top);
   const otherCount =
@@ -209,21 +234,24 @@ export function leanAllocationHoldings(
       name: null,
       value: folded.reduce((sum, row) => sum + row.value, other?.value ?? 0),
       pct: folded.reduce((sum, row) => sum + row.pct, other?.pct ?? 0),
-      href: other?.href ?? null,
+      href: other?.href ?? "/fleet",
       kind: "other",
       otherCount,
+      change7dPct: null,
       change30dPct: null,
+      change90dPct: null,
     },
   ];
 }
 
-/** True when a 30-day change is large enough to earn a chip. */
+/** True when a move is large enough to earn a semantic colour pill. */
 export function allocationChangeIsNotable(
   change: number | null | undefined,
+  window: BridgeAllocationDeltaWindow = "30d",
 ): boolean {
-  return (
-    change != null &&
-    Number.isFinite(change) &&
-    Math.abs(change) >= BRIDGE_ALLOCATION_CHIP_MIN_PCT
-  );
+  const floor =
+    window === "90d"
+      ? BRIDGE_ALLOCATION_CHIP_MIN_PCT_90D
+      : BRIDGE_ALLOCATION_CHIP_MIN_PCT;
+  return change != null && Number.isFinite(change) && Math.abs(change) >= floor;
 }

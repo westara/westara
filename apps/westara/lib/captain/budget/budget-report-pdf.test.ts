@@ -7,7 +7,6 @@ import {
   rankBudgetLinesForPdf,
   summarizeBudgetYearForPdf,
   topExpenseCategoriesForPdf,
-  truncateBudgetPdfCategoryLabel,
 } from "@/lib/captain/budget/budget-report-pdf";
 import type { BudgetEntryRow } from "@/lib/captain/budget/budget-shared";
 
@@ -163,17 +162,6 @@ describe("hasBudgetPlanPdfSignal", () => {
 
   it("is true when plan lines exist", () => {
     expect(hasBudgetPlanPdfSignal([sampleRow()], 2026)).toBe(true);
-  });
-});
-
-describe("truncateBudgetPdfCategoryLabel", () => {
-  it("keeps short labels and truncates long ones with ASCII ellipsis", () => {
-    expect(truncateBudgetPdfCategoryLabel("Rent")).toBe("Rent");
-    const long =
-      "Sehr langer Kategorie-Name der im PDF abgeschnitten werden muss";
-    const out = truncateBudgetPdfCategoryLabel(long, 28);
-    expect(out.length).toBe(28);
-    expect(out.endsWith("...")).toBe(true);
   });
 });
 

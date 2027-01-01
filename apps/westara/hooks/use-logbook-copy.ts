@@ -24,6 +24,7 @@ import type {
   LogbookPayloadErrorCode,
   LogbookPayloadErrorParams,
 } from "@/lib/captain/reports/logbook-form-shared";
+import { numberFormatLocale } from "@/lib/i18n/config";
 import { formatMessage } from "@/lib/i18n/message-format";
 
 const LOGBOOK_TYPE_KEYS = [
@@ -285,7 +286,8 @@ export function useLogbookCopy() {
   );
 
   const formatCount = useCallback(
-    (count: number, formatLocale: string) => count.toLocaleString(formatLocale),
+    (count: number, formatLocale: string) =>
+      count.toLocaleString(numberFormatLocale(formatLocale)),
     [],
   );
 
@@ -469,8 +471,6 @@ export function useLogbookCopy() {
           btcOpeningAsset: t("form.fields.btcOpeningAsset"),
         },
         ledger: {
-          totalPaidPlaceholder: t("form.ledger.totalPaidPlaceholder"),
-          zeroPlaceholder: t("form.ledger.zeroPlaceholder"),
           btcAmount: t("form.ledger.btcAmount"),
         },
         btcOpening: {
@@ -486,8 +486,6 @@ export function useLogbookCopy() {
         split: {
           intro: t("form.split.intro"),
           previewFooter: t("form.split.previewFooter"),
-          placeholderBefore: t("form.split.placeholderBefore"),
-          placeholderAfter: t("form.split.placeholderAfter"),
         },
         preview: {
           summary: t("form.preview.summary"),

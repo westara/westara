@@ -3,7 +3,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getTableColumns, getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
+import { strFromU8, unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
+import { buildCaptainDataExportZip } from "@/lib/captain/core/data-export-archive";
 
 import { DATA_EXPORT_TABLES } from "@/lib/captain/core/data-export-coverage-shared";
 import * as authSchema from "@/lib/db/auth-schema";
@@ -13,6 +15,7 @@ import * as captainSessionsSchema from "@/lib/db/captain-sessions-schema";
 import * as contactSchema from "@/lib/db/contact-schema";
 import * as domainSchema from "@/lib/db/domain-schema";
 import * as entitlementsSchema from "@/lib/db/entitlements-schema";
+import * as passkeySchema from "@/lib/db/passkey-schema";
 import * as platformSchema from "@/lib/db/platform-schema";
 import * as referralSchema from "@/lib/db/referral-schema";
 import * as staffSchema from "@/lib/db/staff-schema";
@@ -27,6 +30,7 @@ const SCHEMA_MODULES = [
   contactSchema,
   domainSchema,
   entitlementsSchema,
+  passkeySchema,
   platformSchema,
   referralSchema,
   staffSchema,
@@ -86,6 +90,8 @@ describe("data export table coverage", () => {
       "passwordHash",
       "bookDekWrapped",
       "codeHash",
+      "credentialId",
+      "publicKey",
       "sessionToken",
     ]) {
       expect(source, secret).not.toContain(secret);
@@ -101,4 +107,76 @@ describe("data export table coverage", () => {
       expect(source).toContain(households.query);
     }
   });
+});
+
+describe("Sachwerte data export portability", () => {
+  it("keeps Sachwerte in data export regardless of plan gate", () => {
+    const exportSrc = readFileSync(
+      path.join(process.cwd(), "lib/captain/core/data-export.ts"),
+      "utf8",
+    );
+    const routeSrc = readFileSync(
+      path.join(process.cwd(), "app/api/settings/export/route.ts"),
+      "utf8",
+    );
+    expect(exportSrc).not.toContain("getIlliquidEnabled");
+    expect(exportSrc).not.toContain("illiquid_assets");
+    expect(routeSrc).not.toContain("getIlliquidEnabled");
+    expect(routeSrc).not.toContain("illiquid_assets");
+  });
+});
+
+describe("Sachwerte ZIP archive export behaviour on Free and self-host", () => {
+  it.each(["saas_free", "sovereign_full"] as const)(
+    "preserves hidden Sachwerte rows and includeInTotal in the exported archive (%s)",
+    (planId) => {
+      const zip = buildCaptainDataExportZip({
+        exportedAt: "2026-12-31T19:00:00.000Z",
+        userId: "u-test",
+        householdBilling: [{ planId }],
+        accounts: [
+          {
+            id: "a-cash",
+            accountType: "bank_cash",
+            name: "Giro",
+            includeInTotal: false,
+          },
+          {
+            id: "a-home",
+            accountType: "home",
+            name: "Wohnung",
+            yourValue: "350000",
+            includeInTotal: true,
+          },
+          {
+            id: "a-car",
+            accountType: "vehicle",
+            name: "Auto",
+            yourValue: "18000",
+            includeInTotal: false,
+          },
+        ],
+      });
+      const files = unzipSync(zip);
+      const accountsEntry = Object.entries(files).find(([k]) =>
+        k.endsWith("accounts.json"),
+      );
+      expect(accountsEntry).toBeDefined();
+      const exportedAccounts = JSON.parse(
+        strFromU8(accountsEntry![1]),
+      ) as Array<{
+        id: string;
+        accountType: string;
+        includeInTotal: boolean;
+      }>;
+      expect(exportedAccounts.map((a) => a.accountType)).toEqual([
+        "bank_cash",
+        "home",
+        "vehicle",
+      ]);
+      expect(
+        exportedAccounts.find((a) => a.id === "a-home")?.includeInTotal,
+      ).toBe(true);
+    },
+  );
 });

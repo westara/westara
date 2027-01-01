@@ -12,6 +12,7 @@ import {
 } from "@/components/captain/integration-shell";
 import { DataStatusPanel } from "@/components/captain/integrations/data-status-panel";
 import { TradingViewSignalsPanel } from "@/components/captain/integrations/tradingview-signals-panel";
+import { NoBuiltInAiNotice } from "@/components/captain/intelligence/no-built-in-ai-notice";
 import { IntelligenceIntegrationStatus } from "@/components/captain/intelligence-integration-status";
 import { MarketDataIntegrationPanel } from "@/components/captain/market-data-integration-panel";
 import { IntegrationsPageNotices } from "@/components/captain/notices/notice-surfaces";
@@ -31,13 +32,13 @@ import type { XaiIntegrationStatus } from "@/lib/captain/integrations/xai-integr
 import type { TradingViewWebhookStatus } from "@/lib/captain/tradingview/tradingview-types-shared";
 
 type IntegrationsPanelProps = {
-  xai: XaiIntegrationStatus;
+  /** Null hides the AI card and its strip item (self-host). */
+  xai: XaiIntegrationStatus | null;
   pricing: PricingIntegrationStatus;
   bankAis?: BankAisPlatformStatus | null;
   /** Server render instant forwarded to bank sync whispers. */
   syncNowIso: string;
   /** Data-scope household. Account notices snooze per household. */
-  householdId: string | null;
   /** Datenstand rows (signed-in only). */
   dataStatus?: readonly DataStatusRow[] | null;
 };
@@ -94,7 +95,6 @@ export function IntegrationsPanel({
   pricing,
   bankAis = null,
   syncNowIso,
-  householdId,
   dataStatus = null,
 }: IntegrationsPanelProps) {
   const copy = useIntegrationsCopy();
@@ -131,15 +131,18 @@ export function IntegrationsPanel({
     }
   }, [searchParams]);
 
-  const grokPath = resolveGrokConnectionPath({
-    configured: xai.configured,
-    keySource: xai.keySource,
-    grokIncludedWithPlan: xai.grokIncludedWithPlan,
-    platformGrokEnabled: xai.platformGrokEnabled,
-    hasUserApiKey: xai.hasUserApiKey,
-    planId: xai.planId,
-  });
-  const grokStatus = grokPathToIntegrationStatus(grokPath.kind);
+  const grokStatus = xai
+    ? grokPathToIntegrationStatus(
+        resolveGrokConnectionPath({
+          configured: xai.configured,
+          keySource: xai.keySource,
+          grokIncludedWithPlan: xai.grokIncludedWithPlan,
+          platformGrokEnabled: xai.platformGrokEnabled,
+          hasUserApiKey: xai.hasUserApiKey,
+          planId: xai.planId,
+        }).kind,
+      )
+    : null;
 
   const statusShort = {
     connected: null as string | null,
@@ -156,12 +159,16 @@ export function IntegrationsPanel({
     : "idle";
 
   const statusItems = [
-    {
-      id: "xai",
-      label: copy.strip.grok,
-      status: grokStatus,
-      shortLabel: statusShort[grokStatus],
-    },
+    ...(grokStatus
+      ? [
+          {
+            id: "xai",
+            label: copy.strip.grok,
+            status: grokStatus,
+            shortLabel: statusShort[grokStatus],
+          },
+        ]
+      : []),
     {
       id: "market-data",
       label: copy.strip.marketData,
@@ -192,10 +199,7 @@ export function IntegrationsPanel({
       staggerKpis={false}
       className="profile-settings-root profile-settings-root--stack"
     >
-      <IntegrationsPageNotices
-        connections={bankAis?.connections ?? []}
-        householdId={householdId}
-      />
+      <IntegrationsPageNotices connections={bankAis?.connections ?? []} />
 
       <IntegrationStatusStrip
         items={statusItems}
@@ -204,7 +208,13 @@ export function IntegrationsPanel({
 
       {dataStatus ? <DataStatusPanel rows={dataStatus} /> : null}
 
-      <IntelligenceIntegrationStatus initial={xai} />
+      {xai ? (
+        <IntelligenceIntegrationStatus initial={xai} />
+      ) : (
+        <section id="intelligence" className="scroll-mt-28">
+          <NoBuiltInAiNotice source="self_hosted" />
+        </section>
+      )}
 
       <MarketDataIntegrationPanel initial={pricing} />
 

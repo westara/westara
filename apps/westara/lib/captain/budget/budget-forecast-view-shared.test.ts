@@ -41,9 +41,9 @@ describe("buildFocusMonths", () => {
     expect(buildFocusMonths(7)).toEqual([7, 8, 9]);
   });
 
-  it("clamps at December", () => {
-    expect(buildFocusMonths(11)).toEqual([11, 12]);
-    expect(buildFocusMonths(12)).toEqual([12]);
+  it("backs up to Oct–Dec in November and December so three months always show", () => {
+    expect(buildFocusMonths(11)).toEqual([10, 11, 12]);
+    expect(buildFocusMonths(12)).toEqual([10, 11, 12]);
   });
 });
 

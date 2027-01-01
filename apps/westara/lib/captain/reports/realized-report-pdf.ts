@@ -1,18 +1,32 @@
 /** Client-safe realized P&L PDF report. */
 
 import {
-  type JsPdfDoc,
-  reportPdfAutoTable,
-  reportPdfBlobFromDoc,
-  reportPdfContentWidth,
-  reportPdfDrawFooters,
-  reportPdfDrawHeader,
-  reportPdfDrawHero,
-  reportPdfDrawKpiStrip,
-  reportPdfDrawSectionTitle,
-  reportPdfHairline,
-  reportPdfSetRgb,
-} from "@/lib/captain/reports/pdf/report-pdf-chrome";
+  drawDivergingBars,
+  drawRankBars,
+  drawSignedColumns,
+  drawTrendChart,
+  PDF_BAR_ROW,
+} from "@/lib/captain/reports/pdf/design/pdf-charts";
+import {
+  composeReportPdf,
+  drawChartBlock,
+  drawChartPair,
+  drawHero,
+  drawHighlights,
+  drawKpiStrip,
+  drawTable,
+  drawVerdict,
+  type PdfChartArea,
+  type PdfTableCell,
+  pdfToneOf,
+  type ReportPdfFrame,
+} from "@/lib/captain/reports/pdf/design/pdf-components";
+import { loadReportPdfCopy } from "@/lib/captain/reports/pdf/design/pdf-copy";
+import {
+  createPdfFormat,
+  realizedInsights,
+} from "@/lib/captain/reports/pdf/design/pdf-insights";
+import { pdfSeriesFill } from "@/lib/captain/reports/pdf/design/pdf-tokens";
 import {
   exportReportPdfBuild,
   reportPdfAttachDebugMeta,
@@ -20,17 +34,10 @@ import {
 } from "@/lib/captain/reports/pdf/report-pdf-pipeline";
 import type { ReportPdfResult } from "@/lib/captain/reports/pdf/report-pdf-result-shared";
 import {
-  REPORT_PDF_MARGIN,
-  REPORT_PDF_MUTED,
-  REPORT_PDF_NEGATIVE,
-  REPORT_PDF_PAPER,
-  REPORT_PDF_POSITIVE,
-  REPORT_PDF_SUBTLE,
+  REPORT_PDF_MISSING,
   type ReportPdfBuild,
   type ReportPdfChromeLabels,
-  type ReportPdfKpiItem,
-  reportPdfFormatPct,
-  reportPdfFormatSignedEur,
+  reportPdfSafeText,
 } from "@/lib/captain/reports/pdf/report-pdf-shared";
 import {
   firstValidationFailure,
@@ -70,6 +77,8 @@ export type RealizedReportPdfLabels = ReportPdfChromeLabels & {
 export type RealizedReportPdfInput = {
   years: RealizedYearSummary[];
   totals: RealizedReportTotals;
+  /** Result per position; shown when the report covers a single year. */
+  breakdown?: ReadonlyArray<{ symbol: string; net: number }>;
   captainName?: string | null;
   generatedAt?: Date;
   locale: CaptainLocale;
@@ -98,39 +107,6 @@ const REALIZED_LABEL_KEYS = [
   "daysUnit",
 ] as const;
 
-function drawNetSparkline(
-  doc: JsPdfDoc,
-  years: RealizedYearSummary[],
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-) {
-  const points = [...years]
-    .sort((a, b) => a.year - b.year)
-    .map((row) => row.totalNetPnl);
-  if (points.length < 2) return;
-  const min = Math.min(...points);
-  const max = Math.max(...points);
-  const range = max - min || 1;
-  const first = points[0] ?? 0;
-  const last = points[points.length - 1] ?? first;
-  const color = last >= first ? REPORT_PDF_POSITIVE : REPORT_PDF_NEGATIVE;
-  reportPdfSetRgb(doc, "draw", color);
-  doc.setLineWidth(0.55);
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1];
-    const b = points[i];
-    if (a == null || b == null) continue;
-    doc.line(
-      x + ((i - 1) / (points.length - 1)) * width,
-      y + (1 - (a - min) / range) * height,
-      x + (i / (points.length - 1)) * width,
-      y + (1 - (b - min) / range) * height,
-    );
-  }
-}
-
 export async function buildRealizedReportPdf(
   input: RealizedReportPdfInput,
 ): Promise<ReportPdfResult> {
@@ -157,175 +133,214 @@ export async function buildRealizedReportPdf(
   );
 }
 
+/** Positions listed when the report covers a single year. */
+const REALIZED_PDF_TOP = 10;
+/** Up to this many years fit two charts side by side. */
+const REALIZED_PDF_PAIR_YEARS = 6;
+
 async function renderRealizedReportPdf(
   input: RealizedReportPdfInput,
 ): Promise<ReportPdfBuild> {
-  const { jsPDF } = await import("jspdf");
   const generatedAt = input.generatedAt ?? new Date();
-  const locale = input.locale;
-  const labels = input.labels;
-  const totals = input.totals;
-  const years = [...input.years].sort((a, b) => b.year - a.year);
+  const { locale, labels, totals } = input;
+  const fmt = createPdfFormat(locale);
+  const copy = await loadReportPdfCopy(locale);
+  const years = [...input.years].sort((a, b) => a.year - b.year);
+  const first = years[0]?.year ?? totals.ytdYear;
+  const last = years[years.length - 1]?.year ?? totals.ytdYear;
+  const signedCell = (value: number): PdfTableCell => ({
+    text: fmt.signed(value, true),
+    tone: pdfToneOf(value),
+  });
+  const pctCell = (value: number | null): PdfTableCell => ({
+    text: fmt.change(value),
+    tone: pdfToneOf(value),
+  });
+  const vsCost = (pct: number | null) =>
+    pct == null
+      ? null
+      : {
+          text: fmt.change(pct),
+          tone: pdfToneOf(pct),
+          basis: copy.common.vsCost,
+        };
 
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const contentWidth = reportPdfContentWidth(doc);
-
-  let y = await reportPdfDrawHeader(doc, {
+  const frame: ReportPdfFrame = {
     title: labels.title,
-    periodLabel: String(totals.ytdYear),
-    captainName: input.captainName,
+    periodLabel: first === last ? String(last) : `${first}–${last}`,
+    context: [input.captainName],
     documentRef: `realized-pnl-${totals.ytdYear}`,
     generatedAt,
     locale,
     labels,
-  });
+  };
+  const filename = `realized-pnl-${first}-${last}.pdf`;
+  return composeReportPdf(frame, filename, async (layout) => {
+    const insights = realizedInsights(copy.realized, fmt, {
+      net: totals.allTimeNetPnl,
+      gross: totals.allTimeGrossPnl,
+      years: years.map((row) => ({
+        year: row.year,
+        net: row.totalNetPnl,
+        winners: row.winners,
+        losers: row.losers,
+      })),
+    });
+    drawVerdict(layout, insights.verdict);
+    drawHero(layout, {
+      label: labels.heroLabel,
+      value: fmt.signed(totals.allTimeNetPnl, true),
+      delta: vsCost(totals.allTimeNetPct),
+    });
+    const [only] = years;
+    drawKpiStrip(layout, [
+      {
+        label: labels.allTimeGross,
+        value: fmt.signed(totals.allTimeGrossPnl, true),
+        tone: pdfToneOf(totals.allTimeGrossPnl),
+        delta: vsCost(totals.allTimeGrossPct),
+      },
+      {
+        label: labels.ytdNet,
+        value: fmt.signed(totals.ytdNetPnl, true),
+        tone: pdfToneOf(totals.ytdNetPnl),
+        delta: vsCost(totals.ytdNetPct),
+      },
+      { label: labels.sells, value: String(totals.sellCount) },
+      years.length === 1 && only
+        ? {
+            label: labels.colAvgHold,
+            value:
+              only.avgHoldingDays == null
+                ? REPORT_PDF_MISSING
+                : `${Math.round(only.avgHoldingDays)} ${labels.daysUnit}`,
+          }
+        : { label: labels.years, value: String(totals.yearCount) },
+    ]);
+    drawHighlights(layout, copy.common.highlights, insights.takeaways);
 
-  y = reportPdfDrawHero(
-    doc,
-    y,
-    labels.heroLabel,
-    reportPdfFormatSignedEur(totals.allTimeNetPnl, locale, true),
-    `${labels.ytdNet}: ${reportPdfFormatSignedEur(totals.ytdNetPnl, locale, true)}`,
-    totals.allTimeNetPnl,
-  );
-
-  const kpis: ReportPdfKpiItem[] = [
-    {
-      label: labels.allTimeGross,
-      value: reportPdfFormatSignedEur(totals.allTimeGrossPnl, locale, true),
-      hint:
-        totals.allTimeGrossPct != null
-          ? reportPdfFormatPct(totals.allTimeGrossPct, locale)
-          : null,
-      signed: totals.allTimeGrossPnl,
-    },
-    {
-      label: labels.ytdGross,
-      value: reportPdfFormatSignedEur(totals.ytdGrossPnl, locale, true),
-      hint:
-        totals.ytdGrossPct != null
-          ? reportPdfFormatPct(totals.ytdGrossPct, locale)
-          : null,
-      signed: totals.ytdGrossPnl,
-    },
-    {
-      label: labels.sells,
-      value: String(totals.sellCount),
-    },
-    {
-      label: labels.years,
-      value: String(totals.yearCount),
-    },
-  ];
-  y = reportPdfDrawKpiStrip(doc, y, kpis);
-
-  if (years.length >= 2 && y < 220) {
-    y = reportPdfDrawSectionTitle(doc, labels.chartTitle, REPORT_PDF_MARGIN, y);
-    reportPdfHairline(
-      doc,
-      REPORT_PDF_MARGIN,
-      y,
-      REPORT_PDF_MARGIN + contentWidth,
-    );
-    y += 4;
-    const chartH = 28;
-    reportPdfSetRgb(doc, "fill", REPORT_PDF_PAPER);
-    doc.roundedRect(
-      REPORT_PDF_MARGIN,
-      y,
-      contentWidth,
-      chartH + 4,
-      1.2,
-      1.2,
-      "F",
-    );
-    drawNetSparkline(
-      doc,
-      years,
-      REPORT_PDF_MARGIN + 8,
-      y + 4,
-      contentWidth - 16,
-      chartH - 4,
-    );
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
-    reportPdfSetRgb(doc, "text", REPORT_PDF_SUBTLE);
-    const sortedAsc = [...years].sort((a, b) => a.year - b.year);
-    const firstY = sortedAsc[0]?.year;
-    const lastY = sortedAsc[sortedAsc.length - 1]?.year;
-    if (firstY != null && lastY != null) {
-      doc.text(String(firstY), REPORT_PDF_MARGIN + 8, y + chartH + 1);
-      doc.text(
-        String(lastY),
-        REPORT_PDF_MARGIN + contentWidth - 8,
-        y + chartH + 1,
-        {
-          align: "right",
-        },
+    const drawYears = (area: PdfChartArea) =>
+      drawSignedColumns(layout.doc, area, {
+        categories: years.map((row) => String(row.year)),
+        values: years.map((row) => row.totalNetPnl),
+        axisFormat: fmt.axis,
+        valueFormat: (value) => fmt.signed(value),
+      });
+    if (years.length === 2) {
+      drawChartBlock(layout, labels.chartTitle, 52, drawYears);
+    } else if (years.length > 2) {
+      let running = 0;
+      const points = years.map((row) => {
+        running += row.totalNetPnl;
+        return { value: running };
+      });
+      const drawAddedUp = (area: PdfChartArea) =>
+        drawTrendChart(layout.doc, area, {
+          points,
+          axisFormat: fmt.axis,
+          axisLabels: years.map((row, index) => ({
+            at: index / (years.length - 1),
+            text: String(row.year),
+          })),
+          endLabel: fmt.signed(running),
+          fromZero: true,
+        });
+      if (years.length <= REALIZED_PDF_PAIR_YEARS) {
+        drawChartPair(layout, 56, [
+          { title: labels.chartTitle, draw: drawYears },
+          { title: copy.realized.cumulativeTitle, draw: drawAddedUp },
+        ]);
+      } else {
+        drawChartBlock(layout, labels.chartTitle, 48, drawYears);
+        drawChartBlock(layout, copy.realized.cumulativeTitle, 40, drawAddedUp);
+      }
+    }
+    const breakdown = [...(input.breakdown ?? [])]
+      .filter((row) => row.net !== 0)
+      .sort((a, b) => Math.abs(b.net) - Math.abs(a.net))
+      .slice(0, REALIZED_PDF_TOP)
+      .sort((a, b) => b.net - a.net);
+    if (years.length === 1 && breakdown.length > 0) {
+      drawChartBlock(
+        layout,
+        copy.realized.breakdownTitle,
+        breakdown.length * PDF_BAR_ROW,
+        (area) =>
+          drawDivergingBars(
+            layout.doc,
+            area,
+            breakdown.map((row) => ({
+              label: reportPdfSafeText(row.symbol),
+              value: row.net,
+              valueLabel: fmt.signed(row.net, true),
+            })),
+          ),
+      );
+    } else if (years.length === 1) {
+      const steps = [
+        { label: labels.colGross, value: totals.allTimeGrossPnl },
+        { label: labels.colNet, value: totals.allTimeNetPnl },
+      ];
+      drawChartBlock(
+        layout,
+        copy.realized.summaryTitle,
+        steps.length * PDF_BAR_ROW,
+        (area) =>
+          drawRankBars(
+            layout.doc,
+            area,
+            steps.map((step) => ({
+              ...step,
+              valueLabel: fmt.signed(step.value, true),
+            })),
+            pdfSeriesFill(0),
+          ),
       );
     }
-    y += chartH + 10;
-  }
 
-  y = reportPdfDrawSectionTitle(doc, labels.detailTitle, REPORT_PDF_MARGIN, y);
-  reportPdfHairline(
-    doc,
-    REPORT_PDF_MARGIN,
-    y,
-    REPORT_PDF_MARGIN + contentWidth,
-  );
-  y += 3;
-
-  await reportPdfAutoTable(doc, {
-    startY: y,
-    head: [
-      [
-        labels.colYear,
-        labels.colSells,
-        labels.colWinLoss,
-        labels.colGross,
-        labels.colGrossPct,
-        labels.colNet,
-        labels.colNetPct,
-        labels.colAvgHold,
+    const winners = years.reduce((sum, row) => sum + row.winners, 0);
+    const losers = years.reduce((sum, row) => sum + row.losers, 0);
+    await drawTable(layout, {
+      title: labels.detailTitle,
+      columns: [
+        { title: labels.colYear, kind: "text", narrow: true },
+        { title: labels.colSells, kind: "number" },
+        { title: labels.colWinLoss, kind: "number" },
+        { title: labels.colGross, kind: "number" },
+        { title: labels.colGrossPct, kind: "number" },
+        { title: labels.colNet, kind: "number" },
+        { title: labels.colNetPct, kind: "number" },
+        { title: labels.colAvgHold, kind: "number" },
       ],
-    ],
-    body: years.map((row) => [
-      String(row.year),
-      String(row.count),
-      `${row.winners}/${row.losers}`,
-      reportPdfFormatSignedEur(row.totalGrossPnl, locale, true),
-      reportPdfFormatPct(row.grossPct, locale),
-      reportPdfFormatSignedEur(row.totalNetPnl, locale, true),
-      reportPdfFormatPct(row.netPct, locale),
-      row.avgHoldingDays != null
-        ? `${Math.round(row.avgHoldingDays)} ${labels.daysUnit}`
-        : "—",
-    ]),
-    columnStyles: {
-      0: { halign: "left" },
-      1: { halign: "right" },
-      2: { halign: "right" },
-      3: { halign: "right" },
-      4: { halign: "right" },
-      5: { halign: "right" },
-      6: { halign: "right" },
-      7: { halign: "right" },
-    },
+      rows: [...years]
+        .reverse()
+        .map((row) => [
+          String(row.year),
+          String(row.count),
+          `${row.winners}/${row.losers}`,
+          signedCell(row.totalGrossPnl),
+          pctCell(row.grossPct),
+          signedCell(row.totalNetPnl),
+          pctCell(row.netPct),
+          row.avgHoldingDays != null
+            ? `${Math.round(row.avgHoldingDays)} ${labels.daysUnit}`
+            : REPORT_PDF_MISSING,
+        ]),
+      totals:
+        years.length > 1
+          ? [
+              copy.common.total,
+              String(totals.sellCount),
+              `${winners}/${losers}`,
+              signedCell(totals.allTimeGrossPnl),
+              pctCell(totals.allTimeGrossPct),
+              signedCell(totals.allTimeNetPnl),
+              pctCell(totals.allTimeNetPct),
+              "",
+            ]
+          : null,
+    });
   });
-
-  void REPORT_PDF_MUTED;
-  reportPdfDrawFooters(doc, labels);
-  const first = years[years.length - 1]?.year;
-  const last = years[0]?.year;
-  const span =
-    first != null && last != null ? `${first}-${last}` : String(totals.ytdYear);
-  const built = reportPdfBlobFromDoc(doc, `realized-pnl-${span}.pdf`);
-  return {
-    blob: built.blob,
-    filename: built.filename,
-    byteLength: built.byteLength,
-  };
 }
 
 export async function exportRealizedReportPdf(

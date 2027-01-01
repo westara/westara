@@ -208,7 +208,7 @@ export type BudgetTransactionCreateInput = {
   cleared?: boolean;
   /**
    * Bulk bank import only: full parsed booking text for the C-1 card slip
-   * window match. Never stored; absent = match on `payee` as before.
+   * window match, and the text the saved row keeps. Absent = `payee` alone.
    */
   slotMatchText?: string;
 };

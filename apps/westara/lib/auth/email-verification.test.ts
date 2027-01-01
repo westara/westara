@@ -45,7 +45,9 @@ type MockDb = {
   select: () => {
     from: () => {
       where: () => {
-        limit: () => Promise<unknown[]>;
+        limit: () => Promise<unknown[]> & {
+          for: (mode: "update") => Promise<unknown[]>;
+        };
       };
     };
   };
@@ -70,10 +72,13 @@ function createMockDb(state: MockState): MockDb {
     select: () => ({
       from: () => ({
         where: () => ({
-          limit: async () => {
+          limit: () => {
             const batch = state.selectResults[state.selectCall] ?? [];
             state.selectCall += 1;
-            return batch;
+            // Plain, or as a row lock: `.limit(1).for("update")`.
+            return Object.assign(Promise.resolve(batch), {
+              for: async () => batch,
+            });
           },
         }),
       }),
@@ -175,17 +180,19 @@ describe("verifyEmailToken", () => {
   it("confirms a valid unexpired token, stores a consumed marker, records funnel", async () => {
     const raw = "a".repeat(64);
     const state = emptyState({
-      selectResults: [],
-      // Claim wins → returning non-empty; cleanup deletes have no returning.
-      deleteReturningResults: [[{ identifier: "user@example.com" }]],
+      // The link is there, and no unconfirmed account with a password.
+      selectResults: [[{ identifier: "user@example.com" }], []],
+      deleteReturningResults: [],
     });
     withServiceDbMock.mockImplementation(async (fn) => fn(createMockDb(state)));
 
     const { verifyEmailToken } = await import("./email-verification");
-    await expect(verifyEmailToken("user@example.com", raw)).resolves.toBe(true);
+    await expect(verifyEmailToken("user@example.com", raw)).resolves.toBe(
+      "confirmed",
+    );
     expect(state.updatedEmails).toEqual(["updated"]);
-    // claim delete + sibling cleanup + prior consumed marker cleanup
-    expect(state.deletedIdentifiers).toHaveLength(3);
+    // Google/Apple, passkeys, AI apps, this link and its siblings, old marker
+    expect(state.deletedIdentifiers).toHaveLength(5);
     expect(state.inserted).toEqual([
       expect.objectContaining({
         identifier: "verified:user@example.com",
@@ -195,47 +202,48 @@ describe("verifyEmailToken", () => {
     expect(funnelMock).toHaveBeenCalledWith("email_verified");
   });
 
-  it("returns false for invalid token when no consumed marker matches", async () => {
+  it("is invalid when no consumed marker matches", async () => {
     const state = emptyState({
-      selectResults: [[]],
-      deleteReturningResults: [[]],
+      selectResults: [[], []],
+      deleteReturningResults: [],
     });
     withServiceDbMock.mockImplementation(async (fn) => fn(createMockDb(state)));
 
     const { verifyEmailToken } = await import("./email-verification");
     await expect(
       verifyEmailToken("user@example.com", "deadbeef"),
-    ).resolves.toBe(false);
+    ).resolves.toBe("invalid");
     expect(state.updatedEmails).toEqual([]);
     expect(funnelMock).not.toHaveBeenCalled();
   });
 
-  it("returns false for a wrong token even when the account is verified", async () => {
+  it("is invalid for a wrong token even when the account is verified", async () => {
     const state = emptyState({
-      // Only the consumed-marker lookup runs; account state is never consulted.
-      selectResults: [[]],
-      deleteReturningResults: [[]],
+      // The link and its marker are looked up; account state never is.
+      selectResults: [[], []],
+      deleteReturningResults: [],
     });
     withServiceDbMock.mockImplementation(async (fn) => fn(createMockDb(state)));
 
     const { verifyEmailToken } = await import("./email-verification");
     await expect(
       verifyEmailToken("verified@example.com", "wrong-token"),
-    ).resolves.toBe(false);
-    expect(state.selectCall).toBe(1);
+    ).resolves.toBe("invalid");
+    expect(state.selectCall).toBe(2);
   });
 
   it("treats a re-opened consumed link as success (idempotent re-open)", async () => {
     const state = emptyState({
-      selectResults: [[{ identifier: "verified:user@example.com" }]],
-      deleteReturningResults: [[]], // claim missed — token already consumed
+      // The link is used up, its marker is there.
+      selectResults: [[], [{ identifier: "verified:user@example.com" }]],
+      deleteReturningResults: [],
     });
     withServiceDbMock.mockImplementation(async (fn) => fn(createMockDb(state)));
 
     const { verifyEmailToken } = await import("./email-verification");
     await expect(
       verifyEmailToken("user@example.com", "already-used-token"),
-    ).resolves.toBe(true);
+    ).resolves.toBe("confirmed");
     // Same link, second open: no second funnel event. The link flag is
     // stamped again so a consumed click still counts as verified-by-link.
     expect(state.updatedEmails).toEqual(["updated"]);

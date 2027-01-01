@@ -114,6 +114,32 @@ describe("buildCashArrivalTape", () => {
     );
   });
 
+  it("lets only a deposit without its withdrawal be removed", () => {
+    const id = "00000000-0000-4000-8000-0000000000aa";
+    const kind = (category: string | null) =>
+      buildCashArrivalTape({
+        balance: 50,
+        walletAccountIds: [WALLET],
+        logbook: [
+          {
+            id: "dep",
+            accountId: WALLET,
+            date: "2026-03-01",
+            createdAt: "2026-03-01T09:00:00.000Z",
+            transactionType: "transfer_in",
+            amountEur: 50,
+            externalRef: `atm:${id}`,
+          },
+        ],
+        budget: category
+          ? [budget(id, 50, category, { accountId: "giro", atm: true })]
+          : [],
+      }).find((row) => row.signed === 50)?.ledgerEdit?.kind ?? null;
+    expect(kind(null)).toBe("remove");
+    expect(kind("Groceries")).toBe("remove");
+    expect(kind(BUDGET_ACCOUNT_TRANSFER_CATEGORY)).toBeNull();
+  });
+
   it("keeps a fully spent ATM in the tape without moving the face", () => {
     const entries = buildCashArrivalTape({
       balance: 0,

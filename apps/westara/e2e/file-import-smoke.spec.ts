@@ -458,7 +458,10 @@ test.describe("file import smoke", () => {
         expect(Number(income?.amount)).toBeCloseTo(40, 2);
       }).toPass({ timeout: 20_000 });
 
-      await gotoCaptain(page, budgetSpendHref(CAMT_YEAR, CAMT_MONTH));
+      await gotoCaptain(
+        page,
+        `${budgetSpendHref(CAMT_YEAR, CAMT_MONTH)}&view=bookings`,
+      );
       await waitForSpendReady(page);
       await findBudgetInboxRow(page, "E2ECAMT GROCER");
       await findBudgetInboxRow(page, "E2ECAMT SALARY");

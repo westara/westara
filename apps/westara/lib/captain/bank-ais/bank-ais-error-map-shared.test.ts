@@ -29,6 +29,9 @@ describe("mapBankAisError", () => {
     expect(mapBankAisError(new Error("DISCONNECT_PENDING")).body.code).toBe(
       "DISCONNECT_PENDING",
     );
+    expect(
+      mapBankAisError(new Error("AIS_ACCOUNT_CURRENCY_MISMATCH")).body.code,
+    ).toBe("BANK_ACCOUNT_CURRENCY_MISMATCH");
     expect(mapBankAisError(new Error("WIPE_CONFIRM_MISMATCH")).status).toBe(
       400,
     );

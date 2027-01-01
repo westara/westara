@@ -352,6 +352,12 @@ export const budgetEntries = pgTable(
     actual: numeric("actual", { precision: 18, scale: 2 })
       .notNull()
       .default("0"),
+    /**
+     * Plan note — `enc:book:v1:` (user's book household) or leftover
+     * plaintext. System marker notes (`Auto-rollup from transactions` and
+     * the others in `budget-entry-notes-shared.ts`) stay plaintext so code
+     * and SQL can match them.
+     */
     notes: text("notes"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

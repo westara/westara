@@ -36,6 +36,7 @@ import {
 } from "@/lib/captain/bank-ais/bank-ais-connection-store";
 import { backfillMissingInstitutionLogos } from "@/lib/captain/bank-ais/bank-ais-institution-catalog";
 import {
+  aisRemoteMayBeTypedAccount,
   ensureCaptainCashAccountForAis,
   fetchAisRemoteDetailsByExternalId,
   findExistingCashForAisIban,
@@ -444,7 +445,18 @@ export async function completeBankAisRequisition(
           remoteCount: insertableRemoteCount,
           existingAccountId: existing.accountId,
           kind: remoteKind,
-        })
+        }) &&
+        !(await aisRemoteMayBeTypedAccount(
+          userId,
+          {
+            kind: remoteKind,
+            displayName,
+            holderName,
+            institutionName: existing.institutionName,
+            currency,
+          },
+          taken,
+        ))
       ) {
         try {
           captainAccountId = await ensureCaptainCashAccountForAis(userId, {

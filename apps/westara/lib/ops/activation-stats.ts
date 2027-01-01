@@ -1,6 +1,8 @@
 import "server-only";
 
-import { and, eq, gte, inArray, or, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, ne, or, sql } from "drizzle-orm";
+import { isFiatAccountCurrency } from "@/lib/captain/accounts/account-currency-shared";
+import { isLogbookCashSymbol } from "@/lib/captain/pricing/cash-symbol-shared";
 import { withOwnerDb } from "@/lib/db";
 import { profiles, userSettings, users } from "@/lib/db/auth-schema";
 import {
@@ -84,11 +86,21 @@ export async function getMarketingActivationStats(options?: {
           .where(
             and(inArray(accounts.userId, userIds), eq(accounts.isActive, true)),
           ),
-        // Broker/portfolio proxy: any holdings row for user.
+        // Broker/portfolio proxy: real investment holdings only (exclude cash
+        // and currency balance rows such as checking first-balance snapshots).
         db
-          .selectDistinct({ userId: holdings.userId })
+          .selectDistinct({
+            userId: holdings.userId,
+            symbol: holdings.symbol,
+          })
           .from(holdings)
-          .where(inArray(holdings.userId, userIds)),
+          .where(
+            and(
+              inArray(holdings.userId, userIds),
+              ne(holdings.assetClass, "cash"),
+              sql`${holdings.quantity}::numeric <> 0`,
+            ),
+          ),
         // Match product setup: active or error (not disconnected).
         db
           .selectDistinct({ userId: btcWatchConnections.userId })
@@ -151,7 +163,15 @@ export async function getMarketingActivationStats(options?: {
 
       const bankSet = new Set(bankRows.map((r) => r.userId));
       const accountsSet = new Set(accountRows.map((r) => r.userId));
-      const brokerSet = new Set(brokerRows.map((r) => r.userId));
+      const brokerSet = new Set(
+        brokerRows
+          .filter(
+            (r) =>
+              !isLogbookCashSymbol(r.symbol) &&
+              !isFiatAccountCurrency(r.symbol),
+          )
+          .map((r) => r.userId),
+      );
       const btcSet = new Set(btcRows.map((r) => r.userId));
 
       const multiMemberHouseholds = new Set(

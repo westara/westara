@@ -88,7 +88,6 @@ describe("YearEndAumPanel", () => {
               worstYoyPct: null,
               lastUpdatedAt: null,
             }}
-            chartSeries={[]}
             liveSnapshot={{
               hasData: false,
               asOfDate: "2026-12-22",
@@ -101,7 +100,6 @@ describe("YearEndAumPanel", () => {
               omittedCount: 0,
             }}
             snapshotYear={2026}
-            captainName="Test"
           />
         </NextIntlClientProvider>,
       ),

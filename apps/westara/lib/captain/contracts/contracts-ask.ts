@@ -15,6 +15,7 @@ import {
   type ContractsAskScope,
   contractsAskPayload,
 } from "@/lib/captain/contracts/contracts-ask-shared";
+import { contractPriceChanges } from "@/lib/captain/contracts/contracts-price-change-shared";
 import type { HouseholdPersonFilter } from "@/lib/household/ledger-scope-shared";
 
 export async function buildContractsAskSystemBlock(
@@ -30,7 +31,11 @@ export async function buildContractsAskSystemBlock(
       listHouseholdContracts(userId, personFilter),
       getBudgetRows(userId, personFilter),
     ]);
-    const safe = stripContractSecretsForAsk(rows);
+    // A new or former price is not a second contract.
+    const { priceSuggestionIds } = contractPriceChanges(rows);
+    const safe = stripContractSecretsForAsk(
+      rows.filter((row) => !priceSuggestionIds.has(row.id)),
+    );
     const monthRows = filterBudgetByYearMonth(budgetRows, year, month);
     const cashFlow = summarizeMonthCashFlow(monthRows);
     const scope: ContractsAskScope = personFilter.kind;

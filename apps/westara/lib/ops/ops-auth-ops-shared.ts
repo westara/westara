@@ -14,7 +14,13 @@ export type OpsAuthTip = {
   detail: string;
 };
 
-export type OpsAuthGateId = "turnstile" | "registration" | "google" | "apple";
+export type OpsAuthGateId =
+  | "turnstile"
+  | "registration"
+  | "google"
+  | "apple"
+  | "passkeys"
+  | "calmOnboarding";
 
 export type OpsAuthGateRow = {
   id: OpsAuthGateId;
@@ -43,6 +49,8 @@ export function buildOpsAuthGateRows(
     registrationGate(controls),
     socialGate(controls, "google"),
     socialGate(controls, "apple"),
+    passkeysGate(controls),
+    calmOnboardingGate(controls),
   ];
 }
 
@@ -176,6 +184,30 @@ function socialGate(
     value: "Off",
     status: "disabled",
     checked: false,
+    disabled: false,
+  };
+}
+
+function passkeysGate(controls: OpsCockpitAuthControls): OpsAuthGateRow {
+  const { enabled } = controls.passkeys;
+  return {
+    id: "passkeys",
+    label: "Passkeys",
+    value: enabled ? "On" : "Off",
+    status: enabled ? "enabled" : "disabled",
+    checked: enabled,
+    disabled: false,
+  };
+}
+
+function calmOnboardingGate(controls: OpsCockpitAuthControls): OpsAuthGateRow {
+  const { enabled } = controls.calmOnboarding;
+  return {
+    id: "calmOnboarding",
+    label: "New sign-up",
+    value: enabled ? "On" : "Off",
+    status: enabled ? "enabled" : "disabled",
+    checked: enabled,
     disabled: false,
   };
 }

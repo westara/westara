@@ -1,6 +1,7 @@
 import "server-only";
 
 import { isNonBookableFxSource } from "@/lib/captain/fx/fx-shared";
+import { vendorMarketTime } from "@/lib/captain/pricing/market-session-shared";
 import { YAHOO_FX_CACHE_SOURCE } from "@/lib/captain/pricing/price-cache-source-shared";
 import { toYfinanceSymbol } from "@/lib/captain/pricing/pricing-ticker-shared";
 import {
@@ -28,6 +29,8 @@ export type YfinanceQuote = {
   nativeCurrency: string;
   /** Yahoo long/short name when present — for wrong-company soft checks. */
   displayName: string | null;
+  /** When the listing last traded. */
+  marketTime: Date | null;
 };
 
 type YahooChartResponse = {
@@ -35,6 +38,7 @@ type YahooChartResponse = {
     result?: Array<{
       meta?: {
         regularMarketPrice?: number;
+        regularMarketTime?: number;
         chartPreviousClose?: number;
         previousClose?: number;
         currency?: string;
@@ -139,6 +143,7 @@ export async function fetchYfinanceQuote(
       source: YAHOO_FX_CACHE_SOURCE,
       nativeCurrency,
       displayName,
+      marketTime: vendorMarketTime(meta?.regularMarketTime),
     };
   } catch {
     return null;

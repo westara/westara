@@ -5,6 +5,7 @@
  */
 
 import { detectMarket } from "@/lib/captain/pricing/pricing-ticker-shared";
+import { calendarDayYmdInTimeZone } from "@/lib/captain/profile/timezone-shared";
 
 export const EU_EQUITY_SESSION_TIMEZONE = "Europe/Berlin";
 
@@ -135,4 +136,83 @@ export function isEquitySessionClosedForFeed(
   const kind = resolveMarketSessionKind(assetClass, pricingTicker);
   if (kind !== "eu_equity" && kind !== "us_equity") return false;
   return isMarketSessionOpen(kind, at) === false;
+}
+
+/** Xetra trading hours. The day % moves here, not in the wider label window. */
+const EU_EQUITY_TRADING_START_MINUTES = 9 * 60;
+const EU_EQUITY_TRADING_END_MINUTES = 17 * 60 + 30;
+
+/** Free quotes run about a quarter of an hour behind the tape. */
+const VENDOR_QUOTE_DELAY_MINUTES = 15;
+
+/**
+ * Last moment a quote fetched `at` can reflect: `at` itself while the market
+ * trades, else the previous weekday close. Public holidays are not known here.
+ */
+export function lastEquityTradeAt(
+  kind: "us_equity" | "eu_equity",
+  at: Date,
+): Date {
+  const us = kind === "us_equity";
+  const start =
+    (us ? US_EQUITY_SESSION_START_MINUTES : EU_EQUITY_TRADING_START_MINUTES) +
+    VENDOR_QUOTE_DELAY_MINUTES;
+  const end = us
+    ? US_EQUITY_SESSION_END_MINUTES
+    : EU_EQUITY_TRADING_END_MINUTES;
+  const { hour, minute, weekday } = zonedParts(
+    at,
+    us ? US_EQUITY_SESSION_TIMEZONE : EU_EQUITY_SESSION_TIMEZONE,
+  );
+  // en-GB prints midnight as 24 on some ICU builds.
+  const minutes = (hour % 24) * 60 + minute;
+  const minutesAgo = (ago: number) => new Date(at.getTime() - ago * 60_000);
+
+  if (isWeekday(weekday) && minutes >= start) {
+    return minutes < end ? at : minutesAgo(minutes - end);
+  }
+  const daysBack = weekday === 1 ? 3 : weekday === 0 ? 2 : 1;
+  return minutesAgo(daysBack * 24 * 60 + minutes - end);
+}
+
+/**
+ * A vendor's trade time (Unix seconds). Null when it is missing or lies ahead
+ * of the clock, which no trade can.
+ */
+export function vendorMarketTime(
+  seconds: unknown,
+  now: Date = new Date(),
+): Date | null {
+  if (typeof seconds !== "number" || !Number.isFinite(seconds)) return null;
+  const ms = seconds * 1000;
+  return ms > 0 && ms <= now.getTime() + 60_000 ? new Date(ms) : null;
+}
+
+/**
+ * Did this instrument's market trade on `now`'s calendar day in the captain's
+ * zone? Coins trade around the clock. The vendor's trade time decides, public
+ * holidays included; opening hours stand in where it is missing. A session
+ * that runs past the captain's midnight counts for the day it ends on.
+ */
+export function hasMarketTradedOnDayOf(input: {
+  assetClass: string;
+  pricingTicker?: string | null;
+  /** When the quote was fetched. */
+  quotedAt: Date;
+  /** When the listing last traded, per the vendor. */
+  marketTime?: string | null;
+  timeZone: string | null | undefined;
+  now: Date;
+}): boolean {
+  const kind = resolveMarketSessionKind(input.assetClass, input.pricingTicker);
+  if (kind === "none" || kind === "crypto") return true;
+  const stated = input.marketTime ? new Date(input.marketTime) : null;
+  const tradedAt =
+    stated && Number.isFinite(stated.getTime())
+      ? stated
+      : lastEquityTradeAt(kind, input.quotedAt);
+  return (
+    calendarDayYmdInTimeZone(input.timeZone, tradedAt) ===
+    calendarDayYmdInTimeZone(input.timeZone, input.now)
+  );
 }

@@ -1,4 +1,3 @@
-import { installCookieConsentInitScript } from "./helpers/cookie-consent";
 import { expect, test } from "./test";
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -7,8 +6,6 @@ test.describe("Notes consent public pages", () => {
   test("GET confirm does not complete DOI and invalid tokens stay invalid", async ({
     page,
   }) => {
-    await installCookieConsentInitScript(page);
-
     const token = "a".repeat(64);
     await page.goto(`/notes/confirm?token=${token}`);
     await expect(

@@ -6,6 +6,7 @@ import {
 } from "@/lib/captain/core/formatters";
 import type { TransactionType } from "@/lib/captain/core/types";
 import { DEFAULT_PORTFOLIO_BASE } from "@/lib/captain/fx/fx-shared";
+import { numberFormatLocale } from "@/lib/i18n/config";
 
 export { isBtcExchangeAccountType };
 
@@ -80,10 +81,11 @@ export function normalizeBtcExchangeOpeningSubmitValues<
 
 export function formatBtcQuantityAsSats(
   btc: number | null | undefined,
+  formatLocale: string,
 ): string | null {
   if (btc == null || !Number.isFinite(btc) || btc <= 0) return null;
   const sats = Math.round(btc * 1e8);
-  return `${new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 }).format(sats)} sats`;
+  return `${new Intl.NumberFormat(numberFormatLocale(formatLocale), { maximumFractionDigits: 0 }).format(sats)} sats`;
 }
 
 export function formatBtcOpeningPreviewRows(input: {
@@ -114,7 +116,7 @@ export function formatBtcOpeningPreviewRows(input: {
       input.total != null
         ? formatMoney(input.total, code, true, formatLocale)
         : "—",
-    sats: formatBtcQuantityAsSats(input.quantity),
+    sats: formatBtcQuantityAsSats(input.quantity, formatLocale),
   };
 }
 

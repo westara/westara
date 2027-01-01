@@ -18,10 +18,7 @@ import {
 } from "@/components/ui/sheet";
 import { useBridgeSetupProgress } from "@/hooks/use-bridge-setup-progress";
 import { useFamilyWealthCopy } from "@/hooks/use-family-wealth-copy";
-import {
-  activationGoalLabel,
-  activationStepsRemaining,
-} from "@/lib/captain/bridge/bridge-activation-card-shared";
+import { activationGoalLabel } from "@/lib/captain/bridge/bridge-activation-card-shared";
 import {
   BRIDGE_SETUP_HREF,
   BRIDGE_SETUP_OPEN_EVENT,
@@ -154,25 +151,15 @@ export function CaptainBarGettingStarted({
   if (!enabled || !model) return null;
   if (!showNav && !setupMenuKeepsHeader(model.steps)) return null;
 
-  const remaining =
-    model.goalRemaining ?? activationStepsRemaining(model.steps);
+  const remaining = model.goalRemaining;
   const progressLabel = activationGoalLabel(
-    remaining,
-    model.goalPromisesNumber ?? true,
-    {
-      promise: copy.activationGoal,
-      promiseOne: copy.activationGoalOne,
-      later: copy.activationGoalLater,
-      laterOne: copy.activationGoalLaterOne,
-      done: copy.activationCompleteTitle,
-    },
-    (template, count) => formatFamilyWealthMessage(template, { k: count }),
+    model,
+    copy,
+    formatFamilyWealthMessage,
   );
-  const goalTotal = model.goalTotal ?? model.total;
-  const goalCompleted = model.goalCompleted ?? model.completed;
   const ring = setupChromeRingModel({
-    completed: goalCompleted,
-    total: goalTotal,
+    completed: model.goalCompleted,
+    total: model.goalTotal,
     allResolved: model.allResolved,
   });
   const remainingLabel = remaining > 9 ? "9+" : String(Math.max(0, remaining));

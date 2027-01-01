@@ -8,7 +8,6 @@
  */
 
 import { useSession } from "next-auth/react";
-import { useMemo } from "react";
 
 import { useBankCsvCopy } from "@/hooks/use-bank-csv-copy";
 import { useBankCsvImportAccount } from "@/hooks/use-bank-csv-import-account";
@@ -27,16 +26,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import type { BudgetIntelligenceResult } from "@/lib/captain/ai/ai-intelligence-shared";
 import type { BankTransactionPeriod } from "@/lib/captain/ai/bank-csv-shared";
 import type { BankImportModalSaveChrome } from "@/lib/captain/budget/budget-bank-import-shared";
-import { inputNumberFormatLocale } from "@/lib/i18n/config";
 import { useCaptainContracts } from "@/providers/captain-contracts-provider";
-
-/** Manual balance inputs accept European separators in every UI language. */
-export function bankBalancePlaceholder(formatLocale: string): string {
-  return new Intl.NumberFormat(inputNumberFormatLocale(formatLocale), {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(0);
-}
 
 export type UseBankCsvImportOptions = {
   onOpenScenarios?: () => void;
@@ -66,10 +56,6 @@ export function useBankCsvImport({
   const { toastCaptainError } = useCaptainErrorToast();
   const formatLocale = useFormatLocale();
   const isMobile = useIsMobile();
-  const balancePlaceholder = useMemo(
-    () => bankBalancePlaceholder(formatLocale),
-    [formatLocale],
-  );
   const { contractsEnabled } = useCaptainContracts();
   const autopilotCopy = useBudgetAutopilotCopy();
   const { categoryLabel } = useBudgetCopy();
@@ -168,7 +154,6 @@ export function useBankCsvImport({
     setManualOpening: state.setManualOpening,
     manualClosing: state.manualClosing,
     setManualClosing: state.setManualClosing,
-    balancePlaceholder,
     fleetCashEligibility: commit.fleetCashEligibility,
     updateFleetCash: commit.updateFleetCash,
     printedBalance: commit.printedBalance,

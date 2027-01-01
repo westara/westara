@@ -34,9 +34,10 @@ function yearFromSellDate(sellDate: string): number {
 async function getRealizedSellSlices(
   actorUserId: string,
   personFilter: HouseholdPersonFilter = { kind: "all" },
-): Promise<RealizedSellSlice[]> {
+): Promise<{ slices: RealizedSellSlice[]; netBySymbol: Map<string, number> }> {
   const scope = await resolveHouseholdLedgerScope(actorUserId, personFilter);
-  if (scope.filterUserIds.length === 0) return [];
+  const netBySymbol = new Map<string, number>();
+  if (scope.filterUserIds.length === 0) return { slices: [], netBySymbol };
   const slices = await withHouseholdLedgerDb(scope, async (db) => {
     const [{ groups }, methods] = await Promise.all([
       loadPositionEventGroupsFromDbForUserIds(db, scope.filterUserIds, {
@@ -48,11 +49,21 @@ async function getRealizedSellSlices(
     for (const group of groups) {
       const method =
         methods.get(group.userId) ?? normalizeCostBasisMethod(undefined);
-      out.push(...computeRealizedSlicesFromEvents(group.events, method));
+      const groupSlices = computeRealizedSlicesFromEvents(group.events, method);
+      out.push(...groupSlices);
+      if (groupSlices.length === 0) continue;
+      const net = groupSlices.reduce(
+        (sum, slice) => sum + slice.netRealizedPnl,
+        netBySymbol.get(group.symbol) ?? 0,
+      );
+      netBySymbol.set(group.symbol, net);
     }
     return out;
   });
-  return slices.sort((a, b) => b.sellDate.localeCompare(a.sellDate));
+  return {
+    slices: slices.sort((a, b) => b.sellDate.localeCompare(a.sellDate)),
+    netBySymbol,
+  };
 }
 
 export function buildRealizedYearSummaries(
@@ -91,8 +102,13 @@ export async function getRealizedReportData(
 ): Promise<{
   years: RealizedYearSummary[];
   totals: RealizedReportTotals;
+  /** Net result per symbol over all years, for a report of a single year. */
+  bySymbol: { symbol: string; net: number }[];
 }> {
-  const slices = await getRealizedSellSlices(userId, personFilter);
+  const { slices, netBySymbol } = await getRealizedSellSlices(
+    userId,
+    personFilter,
+  );
   const years = buildRealizedYearSummaries(slices);
   const allTotals = summarizeRealizedSlices(slices);
   const ytdYear = ytdYearBerlin();
@@ -103,6 +119,7 @@ export async function getRealizedReportData(
 
   return {
     years,
+    bySymbol: [...netBySymbol].map(([symbol, net]) => ({ symbol, net })),
     totals: {
       allTimeGrossPnl: allTotals.totalGrossPnl,
       allTimeNetPnl: allTotals.totalNetPnl,

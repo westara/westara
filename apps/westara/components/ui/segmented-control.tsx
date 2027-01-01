@@ -9,7 +9,13 @@ export type SegmentedOption<T extends string> = {
   value: T;
   label: string;
   icon?: LucideIcon;
+  /** Show only the icon. The label stays as tooltip and spoken name. */
+  iconOnly?: boolean;
   disabled?: boolean;
+  /** How many are behind this choice. A badge of its own, never label text. */
+  count?: string | null;
+  /** Gold badge: these still need the captain. */
+  countNeedsWork?: boolean;
   /** Optional secondary line under the label (e.g. Profile app-focus cards). */
   description?: string;
   /** Extra `data-*` hooks. Keys are the suffix: `budget-period-year` → `data-budget-period-year`. */
@@ -21,6 +27,8 @@ type SegmentedControlProps<T extends string> = {
   value: T;
   onChange: (value: T) => void;
   disabled?: boolean;
+  /** `compact` sizes to its labels: card headers, charts, form rows. */
+  size?: "default" | "compact";
   className?: string;
   "aria-label": string;
 };
@@ -42,6 +50,7 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   disabled = false,
+  size = "default",
   className,
   "aria-label": ariaLabel,
 }: SegmentedControlProps<T>) {
@@ -80,6 +89,10 @@ export function SegmentedControl<T extends string>({
     const frame = requestAnimationFrame(() => measure(fieldset));
     const observer = new ResizeObserver(() => measure(fieldset));
     observer.observe(fieldset);
+    // A count that appears or shrinks moves the segments, not the frame.
+    for (const item of fieldset.querySelectorAll("[data-segment]")) {
+      observer.observe(item);
+    }
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
@@ -89,7 +102,11 @@ export function SegmentedControl<T extends string>({
   return (
     <fieldset
       ref={rootRef}
-      className={cn("captain-segmented w-full border-0 p-1", className)}
+      className={cn(
+        "captain-segmented w-full border-0 p-1",
+        size === "compact" && "captain-segmented--compact w-auto",
+        className,
+      )}
       aria-label={ariaLabel}
       disabled={disabled}
       data-has-descriptions={hasDescriptions ? "true" : undefined}
@@ -118,6 +135,7 @@ export function SegmentedControl<T extends string>({
          * keep icon inline with the label.
          */
         const isDescribed = Boolean(description);
+        const iconOnly = Boolean(Icon && option.iconOnly);
 
         return (
           <button
@@ -135,7 +153,13 @@ export function SegmentedControl<T extends string>({
                 )
               : null)}
             disabled={disabled || option.disabled}
-            title={description ? `${option.label}. ${description}` : undefined}
+            title={
+              description
+                ? `${option.label}. ${description}`
+                : iconOnly
+                  ? option.label
+                  : undefined
+            }
             className={cn(
               "captain-segmented-item captain-focus-ring",
               /* Unlocks height:auto — base .captain-segmented-item is fixed 2.5rem */
@@ -175,9 +199,29 @@ export function SegmentedControl<T extends string>({
                   No truncate: that utility beats the component-layer wrap
                   on full-width lenses. CSS ellipsizes .w-auto tracks.
                 */}
-                <span className="captain-segmented-item__label min-w-0">
+                <span
+                  className={
+                    iconOnly
+                      ? "sr-only"
+                      : "captain-segmented-item__label min-w-0"
+                  }
+                >
                   {option.label}
                 </span>
+                {option.count == null ? null : (
+                  <span
+                    className={cn(
+                      "inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[0.6875rem] leading-none font-semibold tabular-nums",
+                      option.countNeedsWork
+                        ? "bg-[var(--captain-gold-cta)] text-[var(--captain-on-gold)]"
+                        : "bg-[color-mix(in_srgb,var(--foreground)_12%,transparent)] text-foreground",
+                    )}
+                    data-segment-count
+                  >
+                    <span className="sr-only"> </span>
+                    {option.count}
+                  </span>
+                )}
               </span>
             )}
           </button>

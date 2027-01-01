@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getTranslations } from "next-intl/server";
+import { loadSignupTrialReminder } from "@/lib/billing/signup-trial-reminder";
 import { getAccountsSettings } from "@/lib/captain/accounts/accounts-settings-query";
 import { accountTypeMessageKey } from "@/lib/captain/accounts/accounts-settings-shared";
 import {
@@ -29,6 +30,7 @@ import {
 } from "@/lib/captain/bridge/bridge-loan-repaid-shared";
 import {
   bridgeBalancesAsOf,
+  bridgeDueBalances,
   bridgeMissingBalances,
 } from "@/lib/captain/bridge/bridge-missing-balance-shared";
 import {
@@ -69,7 +71,6 @@ import {
   loadBridgeIlliquidLoanTips,
   loadBridgeStandaloneLoanTip,
 } from "@/lib/captain/bridge/illiquid-loan-links";
-import { shouldShowPendingSettlementWhisper } from "@/lib/captain/bridge/pending-settlement-shared";
 import { budgetCategoryMessageKey } from "@/lib/captain/budget/budget-category-slugs";
 import { isPortemonnaieEnabledForUser } from "@/lib/captain/budget/portemonnaie-enabled";
 import { getSavingsGoalsPage } from "@/lib/captain/budget/savings-goals";
@@ -82,10 +83,13 @@ import {
 } from "@/lib/captain/core/captain-focus-shared";
 import { getFamilyWealthCopy } from "@/lib/captain/core/family-wealth-copy-server";
 import { formatMoney } from "@/lib/captain/core/formatters";
+import { shouldAskForName } from "@/lib/captain/profile/name-prompt";
+import { givenDisplayName } from "@/lib/captain/profile/placeholder-name-shared";
 import { hasFeatureAccess } from "@/lib/entitlements/catalog-shared";
 import { parseHouseholdPersonFilter } from "@/lib/household/ledger-scope-shared";
 import { formatLocaleForUiLocale } from "@/lib/i18n/config";
 import { logger } from "@/lib/logger";
+import { offersCalmAssistantCard } from "@/lib/onboarding/calm-onboarding-landing";
 
 /**
  * One load for the two Übersicht dashboards (Vermögen, Haushalt); `/bridge`
@@ -152,6 +156,7 @@ export async function loadBridgePageModel({
       const contributingIlliquidIds = illiquidIdsForLoanAbsorption(
         morning.bridge.illiquidFootnotes.map((note) => note.accountId),
         morning.bridge.fxExcludedHomeIds,
+        morning.bridge.hiddenIlliquidIds,
       );
       const [loanTips, financingTip] = await Promise.all([
         loadBridgeIlliquidLoanTips({
@@ -283,6 +288,27 @@ export async function loadBridgePageModel({
     }),
     copy,
   });
+  const trialReminder = await loadSignupTrialReminder(
+    userId,
+    entitlements,
+  ).catch(() => null);
+  // One quiet line at a time: the end of the trial comes first.
+  const asksForName =
+    !trialReminder &&
+    !givenDisplayName(displayName) &&
+    (await shouldAskForName(
+      userId,
+      Boolean(
+        onboardingSnapshot.hasAnyAccount || onboardingSnapshot.hasRealBooking,
+      ),
+    ).catch((error: unknown) => {
+      logger.warn("bridge.name_prompt_failed", {
+        userId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return false;
+    }));
+  const offersAssistant = await offersCalmAssistantCard();
   // Fail-closed commercial gates when entitlements cannot be resolved.
   const activationFeatures: ActivationFeatureAccess = entitlements
     ? {
@@ -300,12 +326,17 @@ export async function loadBridgePageModel({
   );
   const loanObligation = standaloneLoanObligations(
     accountRows,
-    illiquidIdsForLoanAbsorption(contributingHomeIds, data.fxExcludedHomeIds),
+    illiquidIdsForLoanAbsorption(
+      contributingHomeIds,
+      data.fxExcludedHomeIds,
+      data.hiddenIlliquidIds,
+    ),
   );
   const fxMissingCount = countBridgeFxMissingItems({
     holdingFxMissingCount: data.fxMissingHoldingCount,
     fxExcludedHomeIds: data.fxExcludedHomeIds,
     contributingHomeIds,
+    hiddenIlliquidIds: data.hiddenIlliquidIds,
     accounts: accountRows,
   });
   const fxRateMissing = fxMissingCount > 0 || data.fxRateMissing;
@@ -450,7 +481,7 @@ export async function loadBridgePageModel({
   // An empty 0 wallet under Set up is a second story. Show it once a booking
   // or a non-zero Portemonnaie stand exists.
   const showCashSection =
-    onboardingSnapshot.hasImportedSpending ||
+    onboardingSnapshot.hasRealBooking ||
     onboardingSnapshot.hasCashLinked ||
     onboardingSnapshot.hasOpenBankingSynced;
   const householdOverviewSnapshot = showHouseholdOverview
@@ -530,8 +561,6 @@ export async function loadBridgePageModel({
           : null,
       }
     : null;
-  const showUnsettledExplain =
-    shouldShowPendingSettlementWhisper(pendingSettlement);
 
   const localizeBudgetCategory = (category: string): string => {
     const slug = budgetCategoryMessageKey(category);
@@ -693,9 +722,6 @@ export async function loadBridgePageModel({
     (anchor) => anchor === "cashflow" || anchor === "contracts",
   );
 
-  const unsettledExplain =
-    showBookDay && showUnsettledExplain ? pendingSettlement : null;
-  const unsettledLabels = unsettledExplain?.citations.map((row) => row.label);
   return {
     userId,
     person,
@@ -716,6 +742,9 @@ export async function loadBridgePageModel({
     captainFocus,
     greeting,
     activationFeatures,
+    trialReminder,
+    asksForName,
+    offersAssistant,
     wealthScope,
     investedAum,
     fxRateMissing,
@@ -734,6 +763,11 @@ export async function loadBridgePageModel({
     missingBalances,
     wealthUnknown,
     balancesAsOf: bridgeBalancesAsOf(accountRows),
+    // One question at a time: a balance that is missing comes first.
+    dueBalances:
+      wealthScope === "portfolio" || missingBalances.length > 0
+        ? []
+        : bridgeDueBalances(accountRows, userId, bridgeNetWorthTodayYmd()),
     showHouseholdChrome,
     showHouseholdOverview,
     hideEmptyChromeCandidate,
@@ -752,8 +786,6 @@ export async function loadBridgePageModel({
     allocationBook,
     insightAnchors,
     insightLineAnchors,
-    unsettledExplain,
-    unsettledLabels,
     overviewInsightsPromise,
     loanDetailPromise,
     savingsGoalsPromise,

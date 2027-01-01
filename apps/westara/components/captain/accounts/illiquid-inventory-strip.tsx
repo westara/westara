@@ -31,7 +31,7 @@ export function IlliquidInventoryStrip({
     >
       <div
         data-testid="illiquid-inventory-strip"
-        className="captain-kpi-card accounts-kpi overflow-hidden border-border/60 px-4 py-3 sm:px-6 sm:py-4"
+        className="captain-kpi-card accounts-kpi overflow-hidden border-card-line/60 px-4 py-3 sm:px-6 sm:py-4"
       >
         <div className="grid min-w-0 grid-cols-2 items-start gap-x-3 lg:gap-x-6">
           <div className="flex min-w-0 flex-col gap-1">

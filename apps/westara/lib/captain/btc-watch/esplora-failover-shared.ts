@@ -70,6 +70,8 @@ function splitFailoverEnv(raw: string | null | undefined): string[] | null {
  * default tail when set. Invalid, credentialed, and non-public entries are
  * dropped. An env that sets nothing public leaves the primary alone (no
  * silent hop to the public defaults). Same hostname is kept once.
+ * `primaryOnly` (`BTC_ESPLORA_NO_PUBLIC_FALLBACK`) drops the whole tail: a
+ * down primary fails the sync instead of asking another explorer.
  */
 export function buildPlatformEsploraFailoverUrls(input: {
   primary: string;
@@ -77,11 +79,13 @@ export function buildPlatformEsploraFailoverUrls(input: {
   defaults?: readonly string[];
   /** Operator-configured LAN / Start9 Esplora primary on sovereign/local. */
   allowPrivatePrimary?: boolean;
+  /** Strict mode: no failover tail at all. */
+  primaryOnly?: boolean;
 }): string[] {
   const envParts = splitFailoverEnv(input.failoverUrlsEnv);
-  const tail = envParts ?? [
-    ...(input.defaults ?? PLATFORM_ESPLORA_FAILOVER_DEFAULTS),
-  ];
+  const tail = input.primaryOnly
+    ? []
+    : (envParts ?? [...(input.defaults ?? PLATFORM_ESPLORA_FAILOVER_DEFAULTS)]);
   const primaryAllowHttp = input.primary
     .trim()
     .toLowerCase()

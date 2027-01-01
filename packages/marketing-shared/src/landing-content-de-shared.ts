@@ -189,7 +189,7 @@ export const MARKETING_LANDING_DE = {
     ],
     helpLink: "So schützen wir deine Daten",
     footnote:
-      "Keine Finanzberatung. KI nur, wenn du sie einschaltest. Selbst hosten aus dem Quellcode: heute eine technische Einrichtung. Ein einsatzbereites Docker-Image und das Start9-Paket sind in Arbeit.",
+      "Keine Finanzberatung. KI nur, wenn du sie einschaltest. Selbst hosten aus dem Quellcode: heute eine technische Einrichtung. Das einsatzbereite Docker-Image ist verfügbar.",
   },
   /** Structural parity with paths.steps — homepage folds into paths (id=how-it-works). */
   howItWorks: {
@@ -585,7 +585,7 @@ export const MARKETING_PLANS_PAGE_DE = {
   sovereignLine: "Dieselbe volle App zu Hause — ohne Abo.",
   sovereignBlockTitle: "Eigener Server",
   sovereignBlockBody:
-    "Selbst hosten aus dem Quellcode (technische Einrichtung); einsatzbereites Docker-Image und Start9 in Arbeit. Dieselbe volle App, ohne Abo-Schranke. Kein Air-Gap: Standard-Kurse rufen weiter Yahoo und CoinGecko, wenn die Box Clearnet hat; Live-AIS teilt Rohbuchungen weiterhin mit dem AISP. Optionale Spenden unterstützen das Projekt. Die Hilfe hat den ehrlichen Installationsweg.",
+    "Selbst hosten aus dem Quellcode (technische Einrichtung). Das einsatzbereite Docker-Image ist verfügbar. Dieselbe volle App, ohne Abo-Schranke. Kein Air-Gap: Standard-Kurse rufen weiter Yahoo und CoinGecko, wenn die Box Clearnet hat; der Bankabruf (AIS) ist noch nicht allgemein verfügbar und würde Rohbuchungen mit dem AISP teilen. Optionale Spenden unterstützen das Projekt. Die Hilfe hat den ehrlichen Installationsweg.",
   sovereignLink: "So hostest du selbst",
   /** Kept for structured data / tests; not rendered on /plans (Hilfe owns Q&A). */
   faqTitle: "Häufige Fragen",
@@ -715,7 +715,7 @@ export const MARKETING_PLANS_PAGE_DE = {
       id: "privacy",
       question: "Wer kann deine Finanzdaten sehen?",
       answer:
-        "Nur du — mit deinem Login. Wir verkaufen deine Daten nicht. Deine Finanzdaten nutzen wir nicht für Werbung – auch nicht für Werbung Dritter. Produkt-News per E-Mail bekommst du nur, wenn du zustimmst. Live-Open-Banking ist nicht Westara-blind: der von der BaFin beaufsichtigte Kontoinformationsdienst (finAPI) sieht die Rohbuchungen. Andere Haushalte sehen deine Zahlen nie. Eingeladene Personen im Familien-Tarif sehen nur, was du freigibst. Deine Bücher speichern wir in der EU. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung.",
+        "Nur du — mit deinem Login. Wir verkaufen deine Daten nicht. Deine Finanzdaten nutzen wir nicht für Werbung – auch nicht für Werbung Dritter. Produkt-News per E-Mail bekommst du nur, wenn du zustimmst. Bankabruf (nur lesend) – in den Tarifen Solo und Familie noch nicht allgemein verfügbar. Er wird nicht Westara-blind sein: der von der BaFin beaufsichtigte Kontoinformationsdienst (finAPI) wird die Rohbuchungen sehen. Andere Haushalte sehen deine Zahlen nie. Eingeladene Personen im Familien-Tarif sehen nur, was du freigibst. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung.",
     },
     {
       id: "proOrFamily",
@@ -745,7 +745,7 @@ export const MARKETING_PLANS_PAGE_DE = {
       id: "sovereign",
       question: "Kann ich Westara selbst hosten?",
       answer:
-        "Ja — selbst hosten aus dem Quellcode (technische Einrichtung); ein einsatzbereites Docker-Image und Start9 sind in Arbeit. Dieselbe volle App, kein Abo, keine Funktionsgrenzen; optionale Spenden unterstützen das Projekt. Verbindungen nach außen (Kurse, AIS, KI) sind optional; Live-AIS auf einem Heimserver teilt die Rohbuchungen weiterhin mit dem AISP. Cloud-SaaS bleibt für die meisten der einfachste Weg.",
+        "Ja, selbst hosten aus dem Quellcode (technische Einrichtung). Das einsatzbereite Docker-Image ist verfügbar. Dieselbe volle App, kein Abo, keine Funktionsgrenzen; optionale Spenden unterstützen das Projekt. Verbindungen nach außen (Kurse, AIS, KI) sind optional; der Bankabruf (AIS) ist noch nicht allgemein verfügbar und würde die Rohbuchungen auch auf einem Heimserver mit dem AISP teilen. Cloud-SaaS bleibt für die meisten der einfachste Weg.",
     },
   ],
 } as const;
@@ -755,7 +755,7 @@ export const MARKETING_GROK_PRIVACY_DE = {
   summary:
     "Westara fragen ist ein KI-Chat, enthalten in Solo und Familie (nicht im Kostenlos-Tarif).",
   dpaLine:
-    "Deine Bücher speichern wir in der EU. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung.",
+    "Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung.",
   bullets: [
     "Westara fragen nutzt Zahlen, die du schon siehst — Positionen, Ausgaben, Bargeld nach Kontoname. Schlüssel oder einen Tresor-Export gibt Westara nie in den Inhalt einer KI-Anfrage. Was du selbst eintippst oder einfügst, geht so an den KI-Anbieter, wie du es schreibst. Erkannte IBANs entfernen wir vorher; das gelingt nicht in jedem Fall",
     "Derselbe Filter Ich / Person / Alle wie auf deinen Geldseiten. Nichts wird ohne Bestätigung in deine Bücher geschrieben",

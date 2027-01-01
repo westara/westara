@@ -1,6 +1,7 @@
 /**
  * Canonical household budget categories — single source for dropdowns & seeds.
- * Transport = fuel & transit; Insurance = car/home/liability; Health & Medical = care & supplemental health.
+ * Transport = fuel & transit; Insurance = car/home/liability; Health & Medical = clinical care, pharmacy &
+ * supplemental health; Personal Care = drugstore, cosmetics, hair & spa.
  */
 
 import type { BudgetCustomCategory } from "@/lib/captain/budget/budget-custom-categories-shared";
@@ -169,7 +170,13 @@ export const BUDGET_EXPENSE_CATEGORY_OPTIONS: readonly BudgetCategoryOption[] =
       value: "Health & Medical",
       defaultKind: "variable",
       defaultRecurrence: "monthly",
-      hint: "Co-pays, dental, pharmacy, supplemental health",
+      hint: "Doctors, dentists, pharmacy, medical aids, supplemental health",
+    },
+    {
+      value: "Personal Care",
+      defaultKind: "variable",
+      defaultRecurrence: "monthly",
+      hint: "Drugstore, skincare, cosmetics, haircuts, spa",
     },
     {
       value: "Donations",
@@ -253,7 +260,7 @@ export const BUDGET_EXPENSE_CATEGORY_OPTIONS: readonly BudgetCategoryOption[] =
       value: "Miscellaneous",
       defaultKind: "variable",
       defaultRecurrence: "monthly",
-      hint: "Small items — haircut, postage, uncategorized",
+      hint: "Small items — pets, postage, odds and ends",
     },
     {
       value: UNCATEGORIZED_BUDGET_CATEGORY,

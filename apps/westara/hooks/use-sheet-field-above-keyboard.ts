@@ -51,12 +51,12 @@ export function useSheetFieldAboveKeyboard() {
   }, []);
 
   return {
-    onFocus(event: FocusEvent<HTMLTextAreaElement>) {
+    onFocus(event: FocusEvent<HTMLElement>) {
       const field = event.currentTarget;
       fieldRef.current = field;
       requestAnimationFrame(() => scrollFocusedSheetField(field));
     },
-    onBlur(event: FocusEvent<HTMLTextAreaElement>) {
+    onBlur(event: FocusEvent<HTMLElement>) {
       if (fieldRef.current === event.currentTarget) fieldRef.current = null;
     },
   };

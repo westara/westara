@@ -58,7 +58,7 @@ function tokenError(
 
 export async function POST(request: Request): Promise<Response> {
   const requestId = resolveRequestId(request);
-  if (!isMcpConnectorEnabled()) {
+  if (!(await isMcpConnectorEnabled())) {
     return tokenError("invalid_request", "Not found.", requestId, 404);
   }
   const body = await readBody(request);

@@ -7,6 +7,7 @@ import {
   getBridgeSignalsVisibilityClientSnapshot,
   resolveBridgeSignalsVisibility,
 } from "@/lib/captain/bridge/bridge-signals-shared";
+import * as firstNetWorthClient from "@/lib/captain/bridge/first-net-worth-client-shared";
 import { emptyTrackingSnapshotFields } from "@/lib/captain/core/family-wealth-onboarding-shared";
 
 describe("bridge-signals-shared", () => {
@@ -142,7 +143,7 @@ describe("bridge-signals-shared", () => {
         hasOpenBankingSynced: true,
         hasFamilyMember: true,
         hasBudgetPlan: true,
-        hasImportedSpending: true,
+        hasRealBooking: true,
         householdName: "Done Household",
         year: 2026,
         month: 7,
@@ -185,7 +186,7 @@ describe("bridge-signals-shared", () => {
         hasOpenBankingMapped: true,
         hasOpenBankingSynced: true,
         hasFamilyMember: true,
-        hasImportedSpending: true,
+        hasRealBooking: true,
         hasBudgetPlan: true,
         householdName: "Done Household",
         year: 2026,
@@ -227,7 +228,7 @@ describe("bridge-signals-shared", () => {
       hasBtcWatchConnected: true,
       hasOpenBankingConnected: true,
       hasFamilyMember: true,
-      hasImportedSpending: true,
+      hasRealBooking: true,
       householdName: "Done Household",
       year: 2026,
       month: 7,
@@ -294,6 +295,52 @@ describe("bridge-signals-shared", () => {
     });
     expect(visible.activationChecklist).toBe(true);
     expect(visible.trackingCompleteness).toBe(false);
+    expect(visible.notesPrompt).toBe(false);
+    activationSpy.mockRestore();
+  });
+
+  it("asks for the notes by e-mail only after the first total had its moment", () => {
+    const activationSpy = vi.spyOn(
+      activationClient,
+      "getActivationClientState",
+    );
+    activationSpy.mockReturnValue({
+      dismissed: true,
+      skipped: {},
+      journeyActive: true,
+      householdNameConfirmed: false,
+      confirmedHouseholdName: null,
+    });
+    const recordSpy = vi.spyOn(firstNetWorthClient, "readFirstNetWorthRecord");
+    const notesPrompt = () =>
+      resolveBridgeSignalsVisibility({
+        onboardingSnapshot: {
+          hasPortfolio: false,
+          hasHousehold: false,
+          hasAnyAccount: true,
+          hasCashLinked: true,
+          ...emptyTrackingSnapshotFields(),
+          hasPortfolioAccount: false,
+          year: 2026,
+          month: 12,
+        },
+        captainFocus: "unified",
+        dismiss: { trackingCompletenessDismissed: true },
+        firstNetWorthFacts: {
+          hasFileImport: false,
+          hasManualAccount: true,
+          hasBargeldKonto: true,
+          hasSachwert: false,
+          realTotalShown: true,
+          total: 2340.5,
+          currency: "EUR",
+        },
+      }).notesPrompt;
+    recordSpy.mockReturnValue("active");
+    expect(notesPrompt()).toBe(false);
+    recordSpy.mockReturnValue("celebrated");
+    expect(notesPrompt()).toBe(true);
+    recordSpy.mockRestore();
     activationSpy.mockRestore();
   });
 

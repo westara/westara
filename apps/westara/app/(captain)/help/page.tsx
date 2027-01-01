@@ -7,12 +7,19 @@ import { Suspense } from "react";
 import { HelpFaqSkeleton } from "@/components/captain/captain-loading-skeletons";
 import { CaptainPageShell } from "@/components/captain/captain-page-shell";
 import { CaptainHelpView } from "@/components/captain/help/captain-help-view";
+import {
+  NoBuiltInAiNotice,
+  type NoBuiltInAiSource,
+} from "@/components/captain/intelligence/no-built-in-ai-notice";
 import { getSession } from "@/lib/auth/session";
 import { sourceQueryFromSearchRecord } from "@/lib/captain/core/pwa-display-shared";
+import { resolveGrokConnectionPath } from "@/lib/captain/integrations/grok-connection-path-shared";
+import { getXaiIntegrationStatus } from "@/lib/captain/integrations/xai-integration";
 import {
   getMarketingCutoverRedirectUrl,
   redirectToMarketingSite,
 } from "@/lib/deployment/marketing-site";
+import { isSovereign } from "@/lib/deployment/mode";
 import { redirectStandalonePwaSignedOutToLogin } from "@/lib/deployment/pwa-standalone";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,10 +56,20 @@ export default async function CaptainHelpPage({ searchParams }: HelpPageProps) {
     redirect(`/login?callbackUrl=${encodeURIComponent(callback)}`);
   }
 
-  const [tPage, tHeader] = await Promise.all([
+  const [tPage, tHeader, xai] = await Promise.all([
     getTranslations("pages.help"),
     getTranslations("help.ui.header"),
+    isSovereign() ? Promise.resolve(null) : getXaiIntegrationStatus(userId),
   ]);
+
+  let noAiSource: NoBuiltInAiSource | null = null;
+  if (isSovereign()) {
+    noAiSource = "self_hosted";
+  } else if (xai) {
+    const path = resolveGrokConnectionPath(xai);
+    if (path.kind === "plan_required") noAiSource = "free";
+    else if (xai.autoInsightsOff === true) noAiSource = "no_ai";
+  }
 
   return (
     <CaptainPageShell
@@ -63,6 +80,11 @@ export default async function CaptainHelpPage({ searchParams }: HelpPageProps) {
       showDescription
       className="profile-page-shell"
     >
+      {noAiSource ? (
+        <div className="mb-4">
+          <NoBuiltInAiNotice source={noAiSource} variant="help" />
+        </div>
+      ) : null}
       <Suspense fallback={<HelpFaqSkeleton />}>
         <CaptainHelpView />
       </Suspense>

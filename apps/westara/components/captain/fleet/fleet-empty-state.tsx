@@ -1,6 +1,6 @@
 "use client";
 
-import { FileSpreadsheet, Landmark, Plus } from "lucide-react";
+import { FileSpreadsheet, Plus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -10,7 +10,6 @@ import { IntroScene } from "@/components/captain/intro-scene/intro-scene";
 import { Button } from "@/components/ui/button";
 import { useFamilyWealthCopy } from "@/hooks/use-family-wealth-copy";
 import { useFleetCopy } from "@/hooks/use-fleet-copy";
-import { bridgeHomeHref } from "@/lib/captain/bridge/bridge-home-shared";
 import {
   FAMILY_WEALTH_ACCOUNTS_HREF,
   resolveInvestCaptureHref,
@@ -20,8 +19,6 @@ import {
   CAPTAIN_EMPTY_BTN_OUTLINE,
   CAPTAIN_EMPTY_LINK_CLASS,
 } from "@/lib/captain/core/ui-classes-shared";
-import { withHouseholdPersonQuery } from "@/lib/household/ledger-scope-shared";
-import { useCaptainFocus } from "@/providers/captain-focus-provider";
 
 type FleetEmptyStateProps = {
   variant?: "fleet" | "bridge" | "radar";
@@ -30,8 +27,6 @@ type FleetEmptyStateProps = {
   onOpenStatement?: () => void;
   /** When false, primary log CTA routes to Accounts instead of logbook. */
   hasPortfolioAccount?: boolean;
-  /** The viewed `?person=`; the Vermögen first-step links keep it. */
-  person?: string | null;
 };
 
 export function FleetEmptyState({
@@ -40,18 +35,11 @@ export function FleetEmptyState({
   onAddPosition,
   onOpenStatement,
   hasPortfolioAccount = true,
-  person = null,
 }: FleetEmptyStateProps) {
   const familyCopy = useFamilyWealthCopy();
   const fleetCopy = useFleetCopy();
   const tFleet = useTranslations("fleet");
-  const { focus } = useCaptainFocus();
   const isBridge = variant === "bridge";
-  /**
-   * Vermögen in household focus (2026-12-22): its own first step, the
-   * accounts it adds up. It used to show Haushalt's empty state here.
-   */
-  const householdBridge = isBridge && focus === "household";
   const canLogTrade = hasPortfolioAccount;
   const logHref = resolveInvestCaptureHref({ hasPortfolioAccount });
   const primaryLogLabel = canLogTrade
@@ -59,33 +47,7 @@ export function FleetEmptyState({
     : familyCopy.onboardingSetupPortfolioCta;
 
   let actions: ReactNode;
-  if (householdBridge) {
-    actions = (
-      <>
-        <Button
-          variant="gold"
-          className={CAPTAIN_EMPTY_BTN_GOLD}
-          render={
-            <Link
-              href={withHouseholdPersonQuery(
-                FAMILY_WEALTH_ACCOUNTS_HREF,
-                person,
-              )}
-            />
-          }
-        >
-          <Plus className="size-3.5" aria-hidden />
-          {familyCopy.bridgeEmptyWealthAccountsCta}
-        </Button>
-        <Link
-          href={bridgeHomeHref("household", person ? { person } : {})}
-          className={CAPTAIN_EMPTY_LINK_CLASS}
-        >
-          {familyCopy.bridgeEmptyWealthHouseholdLink}
-        </Link>
-      </>
-    );
-  } else if (onAddPosition && canLogTrade) {
+  if (onAddPosition && canLogTrade) {
     actions = (
       <>
         <Button
@@ -188,19 +150,7 @@ export function FleetEmptyState({
   }
 
   return (
-    <CaptainEmptyState
-      className={className}
-      icon={householdBridge ? Landmark : undefined}
-      picture={householdBridge ? undefined : <IntroScene id="s4" />}
-      title={
-        householdBridge ? familyCopy.bridgeEmptyTitleWealthHousehold : undefined
-      }
-      description={
-        householdBridge
-          ? familyCopy.bridgeEmptyDescriptionWealthHousehold
-          : undefined
-      }
-    >
+    <CaptainEmptyState className={className} picture={<IntroScene id="s4" />}>
       {actions}
     </CaptainEmptyState>
   );

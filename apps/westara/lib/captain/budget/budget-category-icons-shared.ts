@@ -35,6 +35,7 @@ export const BUDGET_CATEGORY_ICON_KEYS = [
   "transport",
   "insurance",
   "healthMedical",
+  "personalCare",
   "donations",
   "entertainment",
   "restaurants",
@@ -59,6 +60,7 @@ export const BUDGET_CATEGORY_ICON_KEYS = [
   "transfersIn",
   "assetSaleProceeds",
   "refunds",
+  "cashSpent",
   "fallback",
 ] as const;
 
@@ -104,6 +106,7 @@ const CATEGORY_EMOJI: Record<string, string> = {
   Transport: "🚗",
   Insurance: "🛡️",
   "Health & Medical": "🏥",
+  "Personal Care": "🧴",
   Donations: "💛",
   "Entertainment & Sport": "🎬",
   Entertainment: "🎬",
@@ -152,6 +155,7 @@ export function resolveBudgetCategoryIconKey(
   category: string,
 ): BudgetCategoryIconKey {
   const normalized = normalizeBudgetCategoryForIcon(category);
+  if (normalized === "cash_spent") return "cashSpent";
   const slug =
     BUDGET_CATEGORY_SLUGS[normalized] ?? BUDGET_CATEGORY_SLUGS[category.trim()];
   if (slug && isBudgetCategoryIconKey(slug)) return slug;

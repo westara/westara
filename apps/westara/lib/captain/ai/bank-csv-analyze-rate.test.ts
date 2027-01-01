@@ -22,8 +22,8 @@ vi.mock("ai", () => {
 vi.mock("@/lib/rate-limit", () => ({
   consumeUserRateLimit: vi.fn(async () => undefined),
 }));
-vi.mock("@/lib/captain/ai/household-ai-auto", () => ({
-  skipHouseholdAutomaticAi: vi.fn(async () => false),
+vi.mock("@/lib/captain/ai/skip-automatic-grok", () => ({
+  skipAutomaticGrok: vi.fn(async () => false),
 }));
 vi.mock("@/lib/captain/ai/ai-assistant", () => ({
   resolveXaiKeyForScope: vi.fn(async () => ({ kind: "env", apiKey: "key" })),
@@ -58,7 +58,7 @@ import {
   resolveXaiKeyForScope,
 } from "@/lib/captain/ai/ai-assistant";
 import { categorizeBankStatement } from "@/lib/captain/ai/bank-csv-analyze";
-import { skipHouseholdAutomaticAi } from "@/lib/captain/ai/household-ai-auto";
+import { skipAutomaticGrok } from "@/lib/captain/ai/skip-automatic-grok";
 import { consumeUserRateLimit } from "@/lib/rate-limit";
 
 const unmatched = {
@@ -82,8 +82,8 @@ const request = {
 beforeEach(() => {
   vi.mocked(consumeUserRateLimit).mockClear();
   vi.mocked(generateText).mockReset();
-  vi.mocked(skipHouseholdAutomaticAi).mockReset();
-  vi.mocked(skipHouseholdAutomaticAi).mockResolvedValue(false);
+  vi.mocked(skipAutomaticGrok).mockReset();
+  vi.mocked(skipAutomaticGrok).mockResolvedValue(false);
   vi.mocked(resolveXaiKeyForScope).mockResolvedValue({
     kind: "env",
     apiKey: "key",
@@ -92,7 +92,7 @@ beforeEach(() => {
 
 describe("analyze_csv meter", () => {
   it("does not consume the limit when no model call will run", async () => {
-    vi.mocked(skipHouseholdAutomaticAi).mockResolvedValue(true);
+    vi.mocked(skipAutomaticGrok).mockResolvedValue(true);
     const outcome = await categorizeBankStatement("user-1", request, "en", {
       meterAnalyzeCsv: true,
       grokLeftovers: true,

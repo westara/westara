@@ -7,6 +7,8 @@ import {
   type ImportFileRouteCardCopy,
 } from "@/components/captain/import/import-file-route-card";
 
+import { APP_REQUEST_LOCALES } from "@/lib/i18n/app-request-locale-shared";
+
 const COPY: ImportFileRouteCardCopy = {
   ambiguousTitle: "Where does this file belong?",
   ambiguousDetail: (fileName) =>
@@ -73,5 +75,19 @@ describe("ImportFileRouteCard", () => {
     );
     expect(sheetHtml).toContain("Save spreadsheets as CSV first");
     expect(sheetHtml).toContain("depot.xlsx");
+  });
+
+  it("says in every language what to do with a PDF, and names no provider", async () => {
+    for (const locale of APP_REQUEST_LOCALES) {
+      const { default: messages } = await import(`@/messages/${locale}.json`);
+      const { unsupportedPdfTitle, unsupportedPdfDetail } =
+        messages.import.wizard.autoRoute;
+      expect(unsupportedPdfTitle, locale).toContain("PDF");
+      expect(unsupportedPdfDetail, locale).toMatch(/CSV.*CAMT \(XML\)/);
+      // The way by hand is under Accounts, by the name the menu uses.
+      expect(unsupportedPdfDetail.toLowerCase(), locale).toContain(
+        messages.nav.items.accounts.toLowerCase().slice(0, 5),
+      );
+    }
   });
 });

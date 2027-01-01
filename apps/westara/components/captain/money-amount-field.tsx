@@ -87,7 +87,7 @@ export const MoneyAmountField = forwardRef<
     "aria-describedby": ariaDescribedBy,
     value,
     onChange,
-    placeholder = "0",
+    placeholder,
     disabled = false,
     required = false,
     name,

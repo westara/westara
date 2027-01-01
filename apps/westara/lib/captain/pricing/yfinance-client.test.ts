@@ -105,6 +105,21 @@ describe("fetchYfinanceQuote EUR conversion", () => {
     expect(q?.nativeCurrency).toBe("CHF");
   });
 
+  it("carries when the listing last traded, or null", async () => {
+    stubYahoo({
+      currency: "EUR",
+      regularMarketPrice: 100,
+      regularMarketTime: 1_766_595_600,
+    });
+    expect(
+      (await fetchYfinanceQuote("SAP.DE", USD_EUR))?.marketTime?.toISOString(),
+    ).toBe("2025-12-24T17:00:00.000Z");
+    stubYahoo({ currency: "EUR", regularMarketPrice: 100 });
+    expect(
+      (await fetchYfinanceQuote("SAP.DE", USD_EUR))?.marketTime,
+    ).toBeNull();
+  });
+
   it("treats London GBp as pence (÷100) before FX", async () => {
     stubYahoo({ currency: "GBp", regularMarketPrice: 3520 });
     const q = await fetchYfinanceQuote("SHEL.L", USD_EUR);

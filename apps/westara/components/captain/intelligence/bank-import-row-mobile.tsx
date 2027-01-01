@@ -1,16 +1,21 @@
 "use client";
 
 import { Check, Minus, Plus } from "lucide-react";
+import { useState } from "react";
+import {
+  BookingBankDetails,
+  BookingBankDetailsToggle,
+} from "@/components/captain/budget/booking-bank-details";
 import { BudgetSaveAsRuleButton } from "@/components/captain/budget/budget-save-as-rule-button";
 import { BudgetWritableCategoryField } from "@/components/captain/budget/budget-writable-category-field";
 import { Badge } from "@/components/ui/badge";
 import type { BudgetCopy } from "@/hooks/use-budget-copy";
 import { formatBankCsvFlagLabels } from "@/lib/captain/ai/bank-csv-import-ui-shared";
 import type { BankCsvTransactionRow } from "@/lib/captain/ai/bank-csv-shared";
+import { bankCsvReviewDisplay } from "@/lib/captain/ai/bank-csv-stored-text-shared";
 import type { BudgetCategoryOption } from "@/lib/captain/budget/budget-categories-shared";
-import { budgetInboxPayeeDisplay } from "@/lib/captain/budget/budget-inbox-payee-display-shared";
 import type { BudgetRuleRow } from "@/lib/captain/budget/budget-rules-shared";
-import { formatEur } from "@/lib/captain/core/formatters";
+import { formatDate, formatEur } from "@/lib/captain/core/formatters";
 import { cn } from "@/lib/utils";
 
 type BankImportRowMobileCopy = {
@@ -56,7 +61,9 @@ export function BankImportRowMobile({
   onRuleSaved,
 }: BankImportRowMobileProps) {
   const isIncome = row.flow === "income";
-  const payeeDisplay = budgetInboxPayeeDisplay(row.description);
+  const { fullText, details, ...payeeDisplay } = bankCsvReviewDisplay(row);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsId = `bank-import-details-${row.id}`;
   const payee = payeeDisplay.title || row.description?.trim() || "—";
   const hasSuggestion = Boolean(row.suggestedCategory && !row.applied);
   const flagsText = formatBankCsvFlagLabels(row.flags, copy.flagLabel);
@@ -89,7 +96,7 @@ export function BankImportRowMobile({
               "truncate text-base font-medium",
               skipLabel ? "text-muted-foreground" : "text-foreground",
             )}
-            title={row.description?.trim() || undefined}
+            title={fullText || undefined}
           >
             {payee}
           </p>
@@ -108,7 +115,7 @@ export function BankImportRowMobile({
                 skipLabel && "text-muted-foreground",
               )}
             >
-              {row.date}
+              {formatDate(row.date, formatLocale)}
             </span>
             {skipLabel ? (
               <>
@@ -165,7 +172,24 @@ export function BankImportRowMobile({
           )}
           {formatEur(row.amount, true, formatLocale)}
         </span>
+        {details ? (
+          <BookingBankDetailsToggle
+            open={detailsOpen}
+            controls={detailsId}
+            label={budgetCopy.inbox.bankDetailsAria(payee)}
+            onToggle={() => setDetailsOpen((open) => !open)}
+            className="captain-touch -mr-2 -mt-2 size-11 shrink-0"
+          />
+        ) : null}
       </div>
+      {details && detailsOpen ? (
+        <BookingBankDetails
+          id={detailsId}
+          details={details}
+          labels={budgetCopy.miniSheet}
+          className="mt-2 pl-2"
+        />
+      ) : null}
 
       <div className="mt-2.5 space-y-2 pl-2">
         <BudgetWritableCategoryField

@@ -8,7 +8,10 @@ import {
   CaptainPageLoadingShell,
 } from "@/components/captain/captain-loading-skeletons";
 import { useBridgeHomeCookie } from "@/hooks/use-bridge-home-href";
-import { bridgeLoadingDashboard } from "@/lib/captain/bridge/bridge-home-shared";
+import {
+  bridgeLoadingDashboard,
+  hasBothBridgeDashboards,
+} from "@/lib/captain/bridge/bridge-home-shared";
 import { useCaptainFocus } from "@/providers/captain-focus-provider";
 
 /**
@@ -27,18 +30,21 @@ export default function BridgeLoading() {
   const pathname = usePathname();
   const { focus } = useCaptainFocus();
   const cookie = useBridgeHomeCookie();
+  // A single focus has one dashboard: no phone switch, so the label stays.
+  const showSwitch = hasBothBridgeDashboards(focus);
   const dashboard = bridgeLoadingDashboard({ pathname, focus, cookie });
   return (
     <CaptainPageLoadingShell
       wealth
       greeting
+      phoneLabel={!showSwitch}
       actionCount={1}
       className="bridge-dashboard-shell"
     >
       {dashboard === "household" ? (
-        <BridgeHouseholdDashboardSkeleton />
+        <BridgeHouseholdDashboardSkeleton showSwitch={showSwitch} />
       ) : (
-        <BridgeWealthDashboardSkeleton />
+        <BridgeWealthDashboardSkeleton showSwitch={showSwitch} />
       )}
     </CaptainPageLoadingShell>
   );

@@ -71,6 +71,7 @@ export type MarketplaceQaAccountSpec = {
   name: string;
   accountType: "bank_portfolio" | "bank_cash" | "vehicle" | "valuable";
   yourValue: string | null;
+  includeInTotal: boolean;
 };
 
 export type MarketplaceQaHoldingSpec = {
@@ -115,24 +116,28 @@ export function marketplaceQaAccounts(): readonly MarketplaceQaAccountSpec[] {
       name: "QA SYNTHETIC DEPOT",
       accountType: "bank_portfolio",
       yourValue: null,
+      includeInTotal: false,
     },
     {
       slug: QA_MARKETPLACE_GIRO_SLUG,
       name: "QA SYNTHETIC GIRO",
       accountType: "bank_cash",
       yourValue: null,
+      includeInTotal: false,
     },
     {
       slug: QA_MARKETPLACE_VEHICLE_SLUG,
       name: "QA SYNTHETIC AUTO",
       accountType: "vehicle",
       yourValue: "18000.00",
+      includeInTotal: true,
     },
     {
       slug: QA_MARKETPLACE_VALUABLE_SLUG,
       name: "QA SYNTHETIC MUENZE",
       accountType: "valuable",
       yourValue: "900.00",
+      includeInTotal: true,
     },
   ];
 }

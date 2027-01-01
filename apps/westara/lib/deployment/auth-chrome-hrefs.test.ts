@@ -34,23 +34,33 @@ describe("getAuthChromeHrefs", () => {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }
+    vi.unstubAllEnvs();
     cookieValues.clear();
     headerValues.clear();
     vi.resetModules();
   });
 
-  it("keeps product home alias but points legal at marketing origin", async () => {
+  it("points home and legal at the website when its redirects are off", async () => {
     delete process.env.MARKETING_SITE_URL;
     delete process.env.NEXT_PUBLIC_MARKETING_SITE_URL;
     process.env.NEXTAUTH_URL = "http://localhost:3003";
     const { getAuthChromeHrefs } = await import("./auth-chrome-hrefs");
     const hrefs = await getAuthChromeHrefs();
-    expect(hrefs.siteHomeHref).toBe("/welcome");
+    expect(hrefs.siteHomeHref).toBe("http://localhost:3004/");
     // Dev without cutover uses local marketing :3004 or production default when NODE_ENV=production.
     expect(hrefs.privacyHref).toMatch(/\/privacy$/);
     expect(hrefs.imprintHref).toMatch(/\/imprint$/);
     expect(hrefs.termsHref).toMatch(/\/terms$/);
     expect(hrefs.privacyHref.startsWith("http")).toBe(true);
+  });
+
+  it("keeps the product alias on a self-hosted install", async () => {
+    delete process.env.MARKETING_SITE_URL;
+    delete process.env.NEXT_PUBLIC_MARKETING_SITE_URL;
+    process.env.NEXTAUTH_URL = "http://localhost:3003";
+    vi.stubEnv("DEPLOYMENT_MODE", "sovereign");
+    const { getAuthChromeHrefs } = await import("./auth-chrome-hrefs");
+    expect((await getAuthChromeHrefs()).siteHomeHref).toBe("/welcome");
   });
 
   it("keeps home on product login when the request is an installed PWA", async () => {

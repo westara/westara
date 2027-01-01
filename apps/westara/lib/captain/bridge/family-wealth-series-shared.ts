@@ -14,8 +14,9 @@ export const BRIDGE_NET_WORTH_SERIES_VIEW_H = 100;
 export const BRIDGE_NET_WORTH_SERIES_PAD = {
   left: 0,
   right: 0,
-  top: 10,
-  bottom: 8,
+  // Room for the high and low prices above and below the line.
+  top: 16,
+  bottom: 16,
 } as const;
 
 export type BridgeNetWorthSeriesPoint = {

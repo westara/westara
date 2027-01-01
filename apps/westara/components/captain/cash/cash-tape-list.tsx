@@ -61,17 +61,21 @@ function deltaText(value: number, money: (n: number) => string): string {
 type CashArrivalHistoryProps = {
   entries: readonly CashArrivalEntry[];
   onEdit: (budgetId: string) => void;
+  /** Opening balance or a hand-typed movement. */
+  onEditLedger: (entry: CashArrivalEntry) => void;
   onUndo: (identityId: string) => void;
 };
 
 /**
  * Portemonnaie Verlauf. One card per day, newest first.
  * A week stays open. Rein / Raus filters when both exist.
- * A wallet Ausgabe is the row button. The plug and arrivals are read-only.
+ * A wallet Ausgabe, the opening and a hand-typed movement are row buttons.
+ * The plug, withdrawals and deposits are read-only.
  */
 export function CashArrivalHistory({
   entries,
   onEdit,
+  onEditLedger,
   onUndo,
 }: CashArrivalHistoryProps) {
   const t = useTranslations("cash");
@@ -121,6 +125,7 @@ export function CashArrivalHistory({
             date={group.date}
             entries={group.entries}
             onEdit={onEdit}
+            onEditLedger={onEditLedger}
             onUndo={onUndo}
           />
         ))
@@ -144,11 +149,13 @@ function CashTapeDay({
   date,
   entries,
   onEdit,
+  onEditLedger,
   onUndo,
 }: {
   date: string;
   entries: readonly CashArrivalEntry[];
   onEdit: (budgetId: string) => void;
+  onEditLedger: (entry: CashArrivalEntry) => void;
   onUndo: (identityId: string) => void;
 }) {
   const t = useTranslations("cash");
@@ -189,6 +196,7 @@ function CashTapeDay({
             key={entry.id}
             entry={entry}
             onEdit={onEdit}
+            onEditLedger={onEditLedger}
             onUndo={onUndo}
           />
         ))}
@@ -229,16 +237,18 @@ function CashTapeMark({ entry }: { entry: CashArrivalEntry }) {
 function CashTapeRow({
   entry,
   onEdit,
+  onEditLedger,
   onUndo,
 }: {
   entry: CashArrivalEntry;
   onEdit: (budgetId: string) => void;
+  onEditLedger: (entry: CashArrivalEntry) => void;
   onUndo: (identityId: string) => void;
 }) {
   const t = useTranslations("cash");
   const budgetCopy = useBudgetCopy();
   const { money } = useFormatBaseMoney();
-  const editable = Boolean(entry.budgetId);
+  const editable = Boolean(entry.budgetId ?? entry.ledgerEdit);
   const title = tapeTitle(entry, t, budgetCopy.categoryLabel);
   const whisper = tapeWhisper(entry, t);
   const amount = deltaText(entry.signed, money);
@@ -259,7 +269,9 @@ function CashTapeRow({
             type="button"
             className="cash-tape__hit"
             aria-label={t("history.editAria", { title, amount, stand })}
-            onClick={() => onEdit(entry.budgetId as string)}
+            onClick={() =>
+              entry.budgetId ? onEdit(entry.budgetId) : onEditLedger(entry)
+            }
           >
             <span className="cash-tape__title">{title}</span>
           </button>

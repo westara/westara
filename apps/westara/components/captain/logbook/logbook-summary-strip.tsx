@@ -80,7 +80,7 @@ export function LogbookSummaryStrip({
   return (
     <div
       className={cn(
-        "captain-kpi-card overflow-hidden rounded-xl border border-border/70 bg-card/40",
+        "captain-kpi-card overflow-hidden rounded-xl border border-card-line/70 bg-card/40",
         className,
       )}
     >

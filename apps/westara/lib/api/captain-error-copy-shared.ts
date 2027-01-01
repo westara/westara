@@ -62,6 +62,7 @@ const MESSAGE_KEYS: Record<string, string> = {
     "bankLinked",
   "The bank service is busy. Try again in a few minutes.": "bankBusy",
   "Too many requests. Try again shortly.": "rateLimited",
+  "The confirmation email could not be sent.": "couldNot",
   "Choose a category from the household list.": "chooseCategory",
   "Enter an amount greater than zero.": "amountPositive",
   "Enter an amount.": "amountPositive",
@@ -82,6 +83,10 @@ const MESSAGE_KEYS: Record<string, string> = {
   "Some selected bookings can't be moved (another member's or no longer there). Nothing was moved.":
     "moveRowsNotWritable",
   "Move at most 500 bookings at once.": "moveTooMany",
+  "Some selected bookings can't be changed (another member's or no longer there). Nothing was changed.":
+    "categorizeRowsNotWritable",
+  "Set the category for at most 500 bookings at once.": "categorizeTooMany",
+  "The account at the bank is in another currency.": "bankAccountCurrency",
   "The target account has another currency. Nothing was moved.":
     "accountCurrencyMismatch",
   "Those two lines cannot be reconciled together.": "reconcilePair",
@@ -99,6 +104,15 @@ const MESSAGE_KEYS: Record<string, string> = {
     "walletNotCash",
   "This person already has a wallet.": "walletExists",
   "This wallet stays. Change it in cash settings.": "walletKeep",
+  "Cash wallet entries are edited on the wallet page.": "walletUsePage",
+  "This wallet already has an opening balance. Edit that one.":
+    "walletOpeningExists",
+  "The opening balance has to be before the first entry.":
+    "walletOpeningAfterEntry",
+  "No exchange rate is available for this day yet. Try again shortly.":
+    "walletNoRate",
+  "This entry comes from a withdrawal or an import.": "walletEntryLocked",
+  "Pick today or an earlier day.": "walletDateFuture",
   "This cash rule stays. You can still edit its words.": "cashRuleLocked",
   "Link a loan contract.": "linkLoanContract",
   "A rule with this pattern already exists.": "ruleDuplicate",
@@ -164,6 +178,8 @@ const MESSAGE_KEYS: Record<string, string> = {
   "Choose a photo to upload.": "photoEmpty",
   "That photo could not be used. Try another image.": "photoInvalid",
   "Password must be at least 10 characters and hard to guess.": "weakPassword",
+  "This password has appeared in a known data breach. Choose a different password.":
+    "breachedPassword",
   "Choose a different password than your current one.": "passwordUnchanged",
   "Current password is incorrect.": "currentPasswordWrong",
   "Enter your current password.": "currentPasswordRequired",
@@ -319,6 +335,7 @@ const MESSAGE_KEYS: Record<string, string> = {
 };
 
 const CODE_KEYS: Record<string, string> = {
+  BREACHED_PASSWORD: "breachedPassword",
   INVITE_EMAIL_NOT_CONFIGURED: "inviteEmailOff",
   INVITE_EMAIL_FAILED: "inviteEmailFailed",
   CASH_WALLET_OWN_ONLY: "walletOwnOnly",
@@ -330,6 +347,11 @@ const CODE_KEYS: Record<string, string> = {
   PORTEMONNAIE_NOT_CASH: "walletNotCash",
   PORTEMONNAIE_EXISTS: "walletExists",
   PORTEMONNAIE_KEEP: "walletKeep",
+  PORTEMONNAIE_USE_CASH_PAGE: "walletUsePage",
+  CASH_OPENING_EXISTS: "walletOpeningExists",
+  CASH_OPENING_AFTER_MOVEMENT: "walletOpeningAfterEntry",
+  CASH_ENTRY_LOCKED: "walletEntryLocked",
+  CASH_DATE_IN_FUTURE: "walletDateFuture",
   CASH_RULE_LOCKED: "cashRuleLocked",
   INVALID_LINKED_CONTRACT: "linkLoanContract",
   RULE_DUPLICATE: "ruleDuplicate",
@@ -361,11 +383,14 @@ const CODE_KEYS: Record<string, string> = {
   QUOTA_EXCEEDED: "quotaExceeded",
   AI_MONTHLY_LIMIT_REACHED: "aiCreditsUsed",
   ACCOUNT_NOT_FOUND: "accountNotFound",
+  BANK_ACCOUNT_CURRENCY_MISMATCH: "bankAccountCurrency",
   IMPORT_IBAN_MISMATCH: "importIbanMismatch",
   IMPORT_MIXED_STATEMENT: "importMixedStatement",
   IMPORT_HASH_CONFLICT: "importHashConflict",
   MOVE_ROWS_NOT_WRITABLE: "moveRowsNotWritable",
   MOVE_TOO_MANY: "moveTooMany",
+  CATEGORIZE_ROWS_NOT_WRITABLE: "categorizeRowsNotWritable",
+  CATEGORIZE_TOO_MANY: "categorizeTooMany",
   ACCOUNT_CURRENCY_MISMATCH: "accountCurrencyMismatch",
   CONNECTION_NOT_FOUND: "connectionNotFound",
   INVALID_STATUS: "contractStatus",

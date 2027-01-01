@@ -76,7 +76,10 @@ test.describe("budget outbox offline flush", () => {
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await mockSovereignRuntime(page);
-    await gotoCaptain(page, `/budget/spend?year=${TX_YEAR}&month=${TX_MONTH}`);
+    await gotoCaptain(
+      page,
+      `/budget/spend?year=${TX_YEAR}&month=${TX_MONTH}&view=bookings`,
+    );
     await waitForSpendReady(page);
     await resetBudgetOutboxDb(page);
     await waitForSpendReady(page);

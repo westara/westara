@@ -16,7 +16,6 @@ export function useBenchmarkReportCopy() {
 
   return useMemo(
     () => ({
-      intro: t("intro"),
       controls: {
         indexAria: t("controls.indexAria"),
         scopeAria: t("controls.scopeAria"),
@@ -24,6 +23,7 @@ export function useBenchmarkReportCopy() {
       },
       indexName: (id: BenchmarkIndexId) => t(`indexes.${id}`),
       scope: (scope: BenchmarkScope) => t(`scopes.${scope}`),
+      scopeWealthHint: t("scopes.wealthHint"),
       window: (window: BenchmarkWindow) => t(`windows.${window}`),
       chart: {
         aria: (values: {
@@ -56,6 +56,8 @@ export function useBenchmarkReportCopy() {
       },
       flows: (moneyIn: string, moneyOut: string) =>
         formatMessage(t.raw("flows"), { in: moneyIn, out: moneyOut }),
+      flowsHint: t("flowsHint"),
+      flowsHintAria: t("flowsHintAria"),
       notes: {
         shortfall: (amount: string) =>
           formatMessage(t.raw("notes.shortfall"), { amount }),

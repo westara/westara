@@ -51,6 +51,12 @@ export const householdContractConfirmSchema = z.object({
   ids: z.array(z.string().uuid()).min(1).max(CONTRACT_CONFIRM_MAX),
 });
 
+/** A price change as the captain saw it, to become its own contract. */
+export const householdContractSeparatePriceSchema = z.object({
+  amount: z.number().finite().positive(),
+  suggestionIds: z.array(z.string().uuid()).min(1).max(CONTRACT_CONFIRM_MAX),
+});
+
 export const householdContractSplitAmountSchema = z.object({
   amount: z.number().finite().positive(),
   displayName: art9GuardedContractDisplayNameSchema(),
@@ -68,4 +74,7 @@ export type HouseholdContractWriteInput = z.infer<
 >;
 export type HouseholdContractPatchInput = z.infer<
   typeof householdContractPatchSchema
+>;
+export type HouseholdContractSeparatePriceInput = z.infer<
+  typeof householdContractSeparatePriceSchema
 >;

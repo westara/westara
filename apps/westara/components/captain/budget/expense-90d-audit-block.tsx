@@ -135,7 +135,15 @@ export function Expense90dAuditBlock({ facts }: Expense90dAuditBlockProps) {
                   {" · "}
                 </span>
                 <span className="captain-hint-row__sentence">
-                  {t(`reasons.${fact.kind}`)}
+                  {t(`reasons.${fact.kind}`)}{" "}
+                  <CaptainHelpInfotip
+                    ariaLabel={t("why")}
+                    help={whyText(fact)}
+                    side="top"
+                    align="center"
+                    triggerClassName="expense-90d-audit__why captain-touch"
+                    iconClassName="size-3.5"
+                  />
                 </span>
               </p>
               <Link
@@ -147,17 +155,9 @@ export function Expense90dAuditBlock({ facts }: Expense90dAuditBlockProps) {
                 <ChevronRight aria-hidden />
               </Link>
               <div
-                className="captain-hint-row__chrome flex shrink-0 items-center gap-3 sm:gap-1"
+                className="captain-hint-row__chrome flex shrink-0 items-center"
                 data-testid="expense-90d-audit-chrome"
               >
-                <CaptainHelpInfotip
-                  ariaLabel={t("why")}
-                  help={whyText(fact)}
-                  side="top"
-                  align="end"
-                  triggerClassName="expense-90d-audit__why captain-touch size-11 sm:size-10"
-                  iconClassName="size-4"
-                />
                 <button
                   type="button"
                   className="expense-90d-audit__dismiss captain-focus-ring captain-touch inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground sm:size-10"

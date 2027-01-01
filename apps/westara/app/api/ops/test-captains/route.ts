@@ -10,7 +10,9 @@ import { opsTestCaptainProvisionSchema } from "@/lib/validations/ops";
 
 function mapProvisionError(error: TestCaptainProvisionError): Response {
   const status =
-    error.code === "WEAK_PASSWORD" || error.code === "INVALID_INPUT"
+    error.code === "WEAK_PASSWORD" ||
+    error.code === "BREACHED_PASSWORD" ||
+    error.code === "INVALID_INPUT"
       ? 400
       : error.code === "HOUSEHOLD_NOT_FOUND"
         ? 404

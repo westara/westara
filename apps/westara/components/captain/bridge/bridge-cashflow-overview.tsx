@@ -13,6 +13,7 @@ import {
 import { BridgeCategoryPlanCard } from "@/components/captain/bridge/bridge-category-plan-card";
 import { BridgeCategorySpendCard } from "@/components/captain/bridge/bridge-category-spend-card";
 import { BridgeContractNextName } from "@/components/captain/bridge/bridge-contract-next-name";
+import { BridgeEmptyMonth } from "@/components/captain/bridge/bridge-empty-month";
 import { BridgeHouseholdHero } from "@/components/captain/bridge/bridge-household-hero";
 import { BridgeInstrumentModeToggle } from "@/components/captain/bridge/bridge-instrument-mode-toggle";
 import { BridgeOverviewPulse } from "@/components/captain/bridge/bridge-overview-pulse";
@@ -31,6 +32,7 @@ import { useBridgeWealthAmountsHidden } from "@/hooks/use-bridge-wealth-privacy"
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import type { CfoPackOutput } from "@/lib/captain/ai/cfo-pack-shared";
+import { ACTIVATION_FETCH_HAND_HREF } from "@/lib/captain/bridge/bridge-activation-checklist-shared";
 import type { BridgeCashflowDailyPair } from "@/lib/captain/bridge/bridge-cashflow-daily-shared";
 import {
   formatSpendMultipleFigure,
@@ -64,12 +66,15 @@ import {
   subscribeBridgeCashflowTrendWindow,
 } from "@/lib/captain/bridge/bridge-cashflow-trend-shared";
 import {
+  BRIDGE_CATEGORY_UNASSIGNED,
   bridgeCategorySpend,
   bridgeCategoryWatch,
 } from "@/lib/captain/bridge/bridge-category-plan-shared";
 import { bridgeMonthSavingsRate } from "@/lib/captain/bridge/bridge-month-savings-shared";
 import { buildBridgePlanGauge } from "@/lib/captain/bridge/bridge-plan-gauge-shared";
 import type { OverviewInsightsPayload } from "@/lib/captain/bridge/overview-insights-payload-shared";
+import { BUDGET_TRANSACTIONS_INBOX_ID } from "@/lib/captain/budget/budget-category-summary-shared";
+import { withBudgetSpendView } from "@/lib/captain/budget/budget-spend-view-shared";
 import {
   formatDateDayMonth,
   formatDateDayShortMonth,
@@ -275,6 +280,7 @@ export function BridgeCashflowOverview({
     expenseActual: activeSnapshot.expenseActual,
     expensePlanned: activeSnapshot.expensePlanned,
     spendGravity: activeSnapshot.spendGravity,
+    categoryActuals: activeSnapshot.categoryPlan,
   });
   const planRoomLabel =
     planGauge?.room != null
@@ -385,7 +391,17 @@ export function BridgeCashflowOverview({
   /** Kategorien card: each category of this month against its plan. */
   const categoryPlan = bridgeCategoryWatch(activeSnapshot.categoryPlan ?? []);
   /** Without a plan: where the month's money went. */
-  const categorySpend = bridgeCategorySpend(activeSnapshot.categoryPlan ?? []);
+  const rawCategorySpend = bridgeCategorySpend(
+    activeSnapshot.categoryPlan ?? [],
+  );
+  // A spending breakdown needs at least 2 distinct categories (or an unassigned
+  // bucket) to compare; with a single booking/category, Latest bookings carries it.
+  const categorySpend =
+    rawCategorySpend &&
+    (rawCategorySpend.rows.length + (rawCategorySpend.rest ? 1 : 0) >= 2 ||
+      Boolean(rawCategorySpend.unassigned))
+      ? rawCategorySpend
+      : null;
   /** The contract debited next, as its own line in „Monat im Blick“. */
   const contractNext = contractsCommitted?.next ?? null;
 
@@ -400,6 +416,11 @@ export function BridgeCashflowOverview({
       category,
       person,
     });
+  /** What has no category yet opens on the list where it gets one. */
+  const categoryHref = (category: string | null) =>
+    category === BRIDGE_CATEGORY_UNASSIGNED
+      ? `${withBudgetSpendView(actualsDetailHref(), "bookings")}#${BUDGET_TRANSACTIONS_INBOX_ID}`
+      : actualsDetailHref("expense", category);
 
   /**
    * „Monat im Blick“: the month's other facts as one list, label over the
@@ -411,6 +432,8 @@ export function BridgeCashflowOverview({
     key: string;
     label: string;
     figure: ReactNode;
+    /** Longer phrase figures (e.g. spend-multiple) step down a notch to avoid crowding. */
+    compactFigure?: boolean;
     /** How the figure is worked out, behind a quiet ⓘ (2026-12-21). */
     help: string;
     sub?: ReactNode;
@@ -441,6 +464,7 @@ export function BridgeCashflowOverview({
       label: charts.cashflowSavingsMonth,
       help: charts.glanceSavingsHelp,
       figure: masked(monthSpendMultiple),
+      compactFigure: true,
       sub: cfoGlance?.savingsText
         ? masked(`${charts.cashflowSavings} ${cfoGlance.savingsText}`)
         : undefined,
@@ -520,6 +544,7 @@ export function BridgeCashflowOverview({
             <li
               key={fact.key}
               data-glance-fact={fact.key}
+              data-compact-figure={fact.compactFigure ? "1" : undefined}
               className={cn(
                 "bridge-hh-glance__row",
                 fact.href && "bridge-hh-glance__row--link",
@@ -692,40 +717,53 @@ export function BridgeCashflowOverview({
       {isEmpty ? (
         <div
           className={cn(
-            "bridge-cashflow-empty",
+            "bridge-cashflow-empty bridge-hh",
             compactEmpty && "bridge-cashflow-empty--compact",
           )}
         >
-          <p className="bridge-cashflow-empty__copy">{emptyCopy}</p>
-          {/* A plan but no spending yet: the whole plan is still free. */}
-          {planGauge && planFigure != null ? (
-            <div className="bridge-cashflow-empty__plan">
-              <p className="captain-type-label text-muted-foreground">
-                {charts.cashflowPlanUsed}
-              </p>
-              <BridgePlanGauge
-                gauge={planGauge}
-                masked={amountsHidden}
-                pace={planPace}
-                roomLabel={planRoomLabel}
-                figure={planFigure}
-              />
-            </div>
-          ) : null}
-          {trendPoints ? (
-            <BridgeCashflowTrend
-              points={trendPoints}
-              className="bridge-cashflow-trend--band"
+          {compactEmpty ? (
+            <>
+              <p className="bridge-cashflow-empty__copy">{emptyCopy}</p>
+              <div className="bridge-cashflow-actions">
+                <Link
+                  href={actualsDetailHref()}
+                  className="bridge-cashflow-cta captain-focus-ring"
+                >
+                  {charts.cashflowActualsCta}
+                </Link>
+              </div>
+            </>
+          ) : (
+            <BridgeEmptyMonth
+              title={emptyCopy}
+              addHref={
+                period === "previous"
+                  ? null
+                  : withHouseholdPersonQuery(ACTIVATION_FETCH_HAND_HREF, person)
+              }
+              bookingsHref={actualsDetailHref()}
+              /* A plan but no spending yet: the whole plan is still free. */
+              plan={
+                planGauge && planFigure != null ? (
+                  <div className="bridge-cashflow-empty__plan">
+                    <p className="captain-type-label text-muted-foreground">
+                      {charts.cashflowPlanUsed}
+                    </p>
+                    <BridgePlanGauge
+                      gauge={planGauge}
+                      masked={amountsHidden}
+                      pace={planPace}
+                      roomLabel={planRoomLabel}
+                      figure={planFigure}
+                    />
+                  </div>
+                ) : null
+              }
+              glance={glanceCard}
+              chart={showMonthly ? chartCard : null}
+              goals={sideSlot}
             />
-          ) : null}
-          <div className="bridge-cashflow-actions">
-            <Link
-              href={actualsDetailHref()}
-              className="bridge-cashflow-cta captain-focus-ring"
-            >
-              {charts.cashflowActualsCta}
-            </Link>
-          </div>
+          )}
           {insightSlot ?? (
             <>
               <OverviewInsightLine payload={insights} anchor="cashflow" />
@@ -733,16 +771,6 @@ export function BridgeCashflowOverview({
             </>
           )}
           {aside ? <div className="bridge-household-lower">{aside}</div> : null}
-          {/* An empty month keeps the goals in view (2026-12-21). */}
-          {sideSlot ? (
-            <div
-              className="bridge-hh-row bridge-hh-row--goals-only"
-              data-row="trend"
-              data-split="0"
-            >
-              <div className="bridge-hh-row__side">{sideSlot}</div>
-            </div>
-          ) : null}
         </div>
       ) : (
         <div className="bridge-cashflow-body bridge-hh">
@@ -773,7 +801,8 @@ export function BridgeCashflowOverview({
               onAmountsHiddenChange={setAmountsHidden}
               explain={
                 <ExplainNumberLink
-                  variant="icon"
+                  showIcon
+                  className="bridge-hh-help__explain"
                   context={{
                     topic: "household-kpi",
                     highlightId: "household-net",
@@ -798,7 +827,7 @@ export function BridgeCashflowOverview({
                 <BridgeCategoryPlanCard
                   watch={categoryPlan}
                   categoryLabel={categoryLabel}
-                  rowHref={(category) => actualsDetailHref("expense", category)}
+                  rowHref={categoryHref}
                   planHref={withHouseholdPersonQuery(
                     activeSnapshot.planHref,
                     person,
@@ -809,7 +838,7 @@ export function BridgeCashflowOverview({
                 <BridgeCategorySpendCard
                   spend={categorySpend}
                   categoryLabel={categoryLabel}
-                  rowHref={(category) => actualsDetailHref("expense", category)}
+                  rowHref={categoryHref}
                   amountsHidden={amountsHidden}
                 />
               ) : null}

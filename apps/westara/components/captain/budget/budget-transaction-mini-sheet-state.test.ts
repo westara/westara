@@ -5,8 +5,10 @@ import {
   initialMiniSheetState,
   localTodayIso,
   miniSheetKontoMovable,
+  untouchedMiniSheetCategory,
 } from "@/components/captain/budget/budget-transaction-mini-sheet-state";
 import { prepareBudgetBookingEditSave } from "@/lib/captain/budget/budget-booking-edit-shared";
+import { budgetCategoryOptionsForFlow } from "@/lib/captain/budget/budget-categories-shared";
 import { resolveBudgetTransactionAccountForSave } from "@/lib/captain/budget/budget-transaction-account-shared";
 import type { BudgetTransactionRow } from "@/lib/captain/budget/budget-transactions-shared";
 
@@ -140,5 +142,39 @@ describe("miniSheetKontoMovable", () => {
         miniSheetKontoMovable("edit", false, open, { ...imported, splitRole }),
       ).toBe(false);
     }
+  });
+});
+
+describe("category of a new booking before one is picked", () => {
+  const expense = budgetCategoryOptionsForFlow("expense");
+
+  it("stays open instead of filing under the first category", () => {
+    expect(initialMiniSheetState("create", 2026, 12, null, "expense")).toEqual(
+      expect.objectContaining({ category: "Other" }),
+    );
+  });
+
+  it("takes the shop's category from the payee", () => {
+    expect(untouchedMiniSheetCategory("expense", "REWE", expense)).toBe(
+      "Groceries",
+    );
+    expect(untouchedMiniSheetCategory("expense", "Rew", expense)).toBe("Other");
+    expect(untouchedMiniSheetCategory("expense", "Netflix", expense)).toBe(
+      "Subscriptions",
+    );
+  });
+
+  it("stays open when the shop's category is hidden", () => {
+    const offered = expense.filter((row) => row.value !== "Subscriptions");
+    expect(untouchedMiniSheetCategory("expense", "Netflix", offered)).toBe(
+      "Other",
+    );
+  });
+
+  it("keeps the first source for income", () => {
+    const income = budgetCategoryOptionsForFlow("income");
+    expect(untouchedMiniSheetCategory("income", "REWE", income)).toBe(
+      income[0]?.value,
+    );
   });
 });

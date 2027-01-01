@@ -127,7 +127,7 @@
         {
           "id": "ai-choice",
           "title": "AI kun når du vælger det",
-          "description": "Hjælp via chat er valgfri. Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
+          "description": "Hjælp via chat er valgfri. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
         }
       ],
       "helpLink": "Sådan beskytter vi dine data",
@@ -289,7 +289,7 @@
   "grokPrivacy": {
     "title": "Hvad chathjælpen ser",
     "summary": "Chathjælp (AI) er inkluderet i Solo og Familie, ikke i Gratis.",
-    "dpaLine": "Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik.",
+    "dpaLine": "Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik.",
     "bullets": [
       "Spørgsmål om investeringer: hvilke aktier du har, og hvordan de klarer sig — ikke din samlede formue, banksaldo eller Bitcoin i chatten",
       "Spørgsmål om forbrug: plan og faktisk kun for den åbne skærm",
@@ -345,7 +345,7 @@
     "footnote": "Slutpriser. Der opkræves ikke moms i henhold til § 19 i den tyske momslov (UStG, ordning for små virksomheder). Hjemmeserverudgaver inkluderer alle funktioner; donationer er valgfrie. Det betalte abonnement administrerer du på din konto. Prøve, opsigelse og fortrydelse: se {terms}.",
     "sovereignLine": "Samme fulde app derhjemme — uden abonnement.",
     "sovereignBlockTitle": "Din egen server",
-    "sovereignBlockBody": "Selvhosting fra kildekoden (teknisk opsætning); et klar-til-brug Docker-image og Start9 er under udvikling. Samme fulde app, uden betalingsmur. Ikke air-gap: standardkurser kalder stadig Yahoo og CoinGecko, når boksen har clearnet; live AIS deler stadig rå linjer med AISP. Valgfrie donationer støtter projektet. Hjælp har den ærlige installationsvej.",
+    "sovereignBlockBody": "Selvhosting fra kildekoden (teknisk opsætning). Det klar-til-brug Docker-image er tilgængeligt. Samme fulde app, uden betalingsmur. Ikke air-gap: standardkurser kalder stadig Yahoo og CoinGecko, når boksen har clearnet; bankforbindelsen (AIS) er endnu ikke generelt tilgængelig og ville dele rå linjer med AISP. Valgfrie donationer støtter projektet. Hjælp har den ærlige installationsvej.",
     "sovereignLink": "Sådan selvhoster du",
     "faqTitle": "Ofte stillede spørgsmål",
     "helpLink": "Flere svar under Hjælp",
@@ -460,7 +460,7 @@
       {
         "id": "privacy",
         "question": "Hvem kan se mine økonomiske data?",
-        "answer": "Kun du — med dine loginoplysninger. Vi sælger ikke dine data. Vi bruger ikke dine økonomiske data til reklame – hverken vores egen eller andres. Produktnyheder på e-mail får du kun, hvis du siger ja til det. Andre husstande ser aldrig dine tal. Partnere ser kun det, du inviterer til på Familie. Vi opbevarer dine data i EU. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
+        "answer": "Kun du — med dine loginoplysninger. Vi sælger ikke dine data. Vi bruger ikke dine økonomiske data til reklame – hverken vores egen eller andres. Produktnyheder på e-mail får du kun, hvis du siger ja til det. Andre husstande ser aldrig dine tal. Partnere ser kun det, du inviterer til på Familie. Når du stiller et spørgsmål i chatten, og automatisk ved nogle AI-funktioner (f.eks. når nye banktransaktioner kategoriseres, eller ved det daglige resumé af din overvågningsliste), sender vi de data, der skal til for opgaven, til en AI-udbyder i USA. Detaljer står i vores privatlivspolitik."
       },
       {
         "id": "proOrFamily",
@@ -485,7 +485,7 @@
       {
         "id": "sovereign",
         "question": "Kan jeg selv hoste Westara?",
-        "answer": "Ja — selvhosting fra kildekoden (teknisk opsætning); et klar-til-brug Docker-image og Start9 er under udvikling. Samme fulde app, intet abonnement eller grænser; donationer er valgfrie. Valgfri udgående forbindelser (kurser, AIS, AI) er dit valg; live AIS på en hjemmeserver deler stadig rå linjer med AISP. Cloud-SaaS er stadig det nemmeste for de fleste."
+        "answer": "Ja, selvhosting fra kildekoden (teknisk opsætning). Det klar-til-brug Docker-image er tilgængeligt. Samme fulde app, intet abonnement eller grænser; donationer er valgfrie. Valgfri udgående forbindelser (kurser, AIS, AI) er dit valg; bankforbindelsen (AIS) er endnu ikke generelt tilgængelig og ville også på en hjemmeserver dele rå linjer med AISP. Cloud-SaaS er stadig det nemmeste for de fleste."
       }
     ],
     "comparisonAiMessages": "{count} / måned"

@@ -70,4 +70,5 @@ export const OPS_AUTH_KILL_LINES: readonly string[] = [
   "Google off or Apple off on this page hides that button without a redeploy.",
   "SOCIAL_LOGIN_ENABLED=false is a deploy hard-off Ops cannot override.",
   "Challenge off skips Turnstile. Registration off is invite-only.",
+  "Passkeys off refuses passkey sign-in and new passkeys. Saved ones stay and work again when it is back on.",
 ];

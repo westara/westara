@@ -57,15 +57,13 @@ import { CRON_PATHS, isCronAuthorized } from "@/lib/cron-auth";
 import { isSaaS } from "@/lib/deployment/mode";
 import { authSecret, secureAuthCookiesEnabled } from "@/lib/env";
 import { logger } from "@/lib/logger";
+import { opensOnboardingPage } from "@/lib/onboarding/calm-onboarding-switch";
 import { CAPTAIN_REQUEST_PATH_HEADER } from "@/lib/onboarding/captain-request-path-shared";
 import {
   getOnboardingStatus,
   unknownOnboardingStatus,
 } from "@/lib/onboarding/onboarding-service";
-import {
-  isPreferenceWizardEnabled,
-  resolveParkedCaptainEntry,
-} from "@/lib/onboarding/preference-wizard-shared";
+import { resolveParkedCaptainEntry } from "@/lib/onboarding/preference-wizard-shared";
 import {
   BOT_DIGEST_TOKEN_ENV,
   verifyBotDigestToken,
@@ -585,9 +583,23 @@ export async function proxy(request: NextRequest) {
       unknownOnboardingStatus(),
     );
     if (onboarding.requiresOnboarding) {
-      const target = isPreferenceWizardEnabled()
-        ? "/onboarding"
-        : resolveParkedCaptainEntry(`${path}${request.nextUrl.search}`);
+      let target: string | null;
+      if (await opensOnboardingPage()) {
+        target = "/onboarding";
+      } else {
+        const focus = bridgeFocusPromise
+          ? await bridgeFocusPromise
+          : await getCaptainFocus(token.sub).catch(() => "unified" as const);
+        const dashboard = resolveBridgeHome({
+          focus,
+          pinned: request.cookies.get(BRIDGE_HOME_PIN_COOKIE)?.value,
+          last: request.cookies.get(BRIDGE_HOME_LAST_COOKIE)?.value,
+        });
+        target = resolveParkedCaptainEntry(
+          `${path}${request.nextUrl.search}`,
+          bridgeDashboardPath(dashboard),
+        );
+      }
       if (target) {
         return redirectWithThemeHandoff(request, new URL(target, request.url));
       }

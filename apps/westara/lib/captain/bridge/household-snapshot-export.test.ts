@@ -5,8 +5,12 @@ import {
   householdSnapshotPdfLabelsFromCopy,
 } from "@/lib/captain/bridge/household-snapshot-export";
 import type { HouseholdSnapshotExportInput } from "@/lib/captain/bridge/household-snapshot-export-shared";
-import { buildMonthPlanTableRows } from "@/lib/captain/bridge/household-snapshot-pdf-draw";
 import { EN_FAMILY_WEALTH_COPY_EXPORT } from "@/lib/captain/core/family-wealth-copy-shared";
+import { readPdfText } from "@/lib/captain/reports/pdf/report-pdf-test-helpers";
+
+async function pdfText(blob: Blob): Promise<string> {
+  return (await readPdfText(blob)).map((page) => page.text).join("\n");
+}
 
 const labels = householdSnapshotPdfLabelsFromCopy(EN_FAMILY_WEALTH_COPY_EXPORT);
 
@@ -113,16 +117,12 @@ describe("buildHouseholdSnapshotPdf", () => {
       await result.build.blob.slice(0, 5).arrayBuffer(),
     );
     expect(String.fromCharCode(...header)).toBe("%PDF-");
-    const text = new TextDecoder("latin1").decode(
-      await result.build.blob.arrayBuffer(),
-    );
+    const text = await pdfText(result.build.blob);
     expect(text).toContain("Page 2 of 2");
     expect(text).toContain("March 2026");
     expect(text).not.toContain("On track this month");
     expect(text).toContain("VWCE");
-    expect(buildMonthPlanTableRows(fullInput, labels)[0]?.[0]).toBe(
-      labels.income,
-    );
+    expect(text).toContain(labels.income);
   });
 
   it("keeps activity on a dense briefing instead of dropping it", async () => {
@@ -156,9 +156,7 @@ describe("buildHouseholdSnapshotPdf", () => {
     const result = await buildHouseholdSnapshotPdf(dense, labels);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    const text = new TextDecoder("latin1").decode(
-      await result.build.blob.arrayBuffer(),
-    );
+    const text = await pdfText(result.build.blob);
     expect(text).toContain("Rewe dense");
   });
 

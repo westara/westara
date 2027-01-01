@@ -1,0 +1,201 @@
+/*
+ * Calm sign-up and login (Ops switch). On a phone everything sits on one centre
+ * line. On a wide screen the offer and the form are two equal blocks: same width,
+ * same headline size, same top and bottom edge. Without the switch none of these
+ * rules apply.
+ */
+
+.auth-stage[data-calm] .auth-stage__inner,
+.auth-stage[data-calm] .auth-stage__panel-inner {
+  text-align: center;
+}
+
+.auth-stage[data-calm] .auth-stage__sub,
+.auth-stage[data-calm] .auth-stage__fine {
+  text-wrap: balance;
+}
+
+.auth-stage[data-calm] .auth-stage__links {
+  justify-content: center;
+}
+
+/* Labels belong to their field, and longer notes read from the left. */
+.auth-stage[data-calm]
+  :is(
+    .auth-field,
+    .auth-stage__note,
+    .auth-stage__plan-note,
+    .auth-stage__facts
+  ) {
+  text-align: start;
+}
+
+.auth-stage[data-calm] .auth-stage__switch {
+  margin-top: 1rem;
+}
+
+/* The field is what the page asks for: seen first, with room around it. */
+.auth-stage[data-calm] .auth-field > label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.auth-stage[data-calm] .auth-field {
+  gap: 0.4375rem;
+}
+
+@media (min-width: 900px) {
+  /*
+   * Two equal halves that each center their own content vertically, so the
+   * form stays poised in its canvas regardless of the left panel's height.
+   */
+  .auth-stage[data-calm] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr;
+  }
+
+  .auth-stage[data-calm] .auth-stage__panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5rem clamp(2.5rem, 5vw, 4.75rem) 4.5rem;
+  }
+
+  .auth-stage[data-calm] .auth-stage__form {
+    display: flex;
+    flex-direction: column;
+    padding: 5.5rem 2rem 1.5rem;
+  }
+
+  .auth-stage[data-calm]
+    :is(
+      .auth-stage__panel-inner,
+      .auth-stage__inner,
+      .auth-stage__inner > .auth-stage__swap
+    ) {
+    text-align: start;
+  }
+
+  /* As wide as the form beside it, so visual rhythm and margins match. */
+  .auth-stage[data-calm] .auth-stage__panel-inner {
+    width: 100%;
+    max-width: 25rem;
+    margin-inline: auto;
+  }
+
+  /* Brand sanctuary gets a wider editorial measure so headline and lead sit on 2 poised lines. */
+  .auth-stage[data-calm] .auth-stage__panel--brand .auth-stage__panel-inner {
+    max-width: 29rem;
+  }
+
+  .auth-stage[data-calm] .auth-stage__inner {
+    width: 100%;
+    max-width: 25rem;
+    margin: auto;
+  }
+
+  .auth-stage[data-calm] :is(.auth-stage__headline, .auth-stage__title) {
+    font-size: 2.375rem;
+  }
+
+  .auth-stage[data-calm] .auth-stage__panel--brand .auth-stage__headline {
+    font-size: clamp(2.375rem, 3.1vw, 2.875rem);
+    line-height: 1.1;
+  }
+
+  .auth-stage[data-calm] :is(.auth-stage__lead, .auth-stage__sub) {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    text-wrap: balance;
+  }
+
+  .auth-stage[data-calm] .auth-stage__panel--brand .auth-stage__lead {
+    margin-top: 1.375rem;
+    max-width: 25.5rem;
+    font-size: 1rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .auth-stage[data-calm] .auth-stage__timeline {
+    margin-top: 2rem;
+  }
+
+  .auth-stage[data-calm] .auth-stage__body {
+    margin-top: 1.75rem;
+  }
+
+  .auth-stage[data-calm] .auth-stage__timeline li {
+    padding-bottom: 1.125rem;
+  }
+
+  .auth-stage[data-calm] .auth-stage__foot {
+    display: block;
+    padding-top: 1.5rem;
+  }
+
+  .auth-stage[data-calm] .auth-stage__foot > :first-child {
+    padding-top: 0;
+  }
+
+  /* The two quiet links share one line, on the edges of the form. */
+  .auth-stage[data-calm] .auth-stage__body:has(> .auth-link) {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 0.75rem;
+  }
+
+  .auth-stage[data-calm]
+    .auth-stage__body:has(> .auth-link)
+    > .auth-stage__switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35ch;
+  }
+
+  .auth-stage[data-calm]
+    .auth-stage__body:has(> .auth-link)
+    > :not(.auth-link, .auth-stage__switch) {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+
+  .auth-stage[data-calm]
+    .auth-stage__body
+    > :is(.auth-link, .auth-stage__switch) {
+    min-height: 2rem;
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .auth-stage[data-calm]
+    .auth-stage__body
+    > :not(.auth-link, .auth-stage__switch):has(
+      + :is(.auth-link, .auth-stage__switch)
+    ) {
+    margin-bottom: 0.5rem;
+  }
+
+  .auth-stage[data-calm] .auth-stage__switch .auth-link {
+    display: inline;
+    min-height: 0;
+    font-size: inherit;
+  }
+
+  .auth-stage[data-calm]
+    .auth-stage__body:not(:has(> .auth-link))
+    > .auth-stage__switch {
+    margin-top: 1.25rem;
+  }
+
+  .auth-stage[data-calm] .auth-stage__links {
+    justify-content: space-between;
+  }
+
+  .auth-stage[data-calm] .auth-stage__on-card > .auth-stage__fine {
+    text-align: start;
+  }
+}

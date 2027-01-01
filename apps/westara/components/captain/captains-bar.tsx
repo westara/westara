@@ -64,7 +64,11 @@ import { useFormatLocale } from "@/hooks/use-format-locale";
 import { useMainScrolledPast } from "@/hooks/use-main-scrolled-past";
 import { useUebersichtCopy } from "@/hooks/use-uebersicht-copy";
 import type { BarTreasuryPct } from "@/lib/captain/bridge/bar-allocation-copy-shared";
-import { formatBarAllocationLine } from "@/lib/captain/bridge/bar-allocation-copy-shared";
+import {
+  barTreasuryWithOneBitcoin,
+  formatBarAllocationLine,
+  formatBarBitcoinSplit,
+} from "@/lib/captain/bridge/bar-allocation-copy-shared";
 import { resolveBridgeChromeCopy } from "@/lib/captain/core/bridge-focus-copy-shared";
 import {
   isCaptainBridgeRoute,
@@ -387,6 +391,12 @@ export function CaptainsBar({
         formatLocale,
       )
     : btcDominanceLabel;
+  const bitcoinSplit = treasuryStats
+    ? formatBarBitcoinSplit(treasuryStats, formatLocale)
+    : null;
+  const allocationDetail = bitcoinSplit
+    ? `${allocationValue} (${bitcoinSplit})`
+    : allocationValue;
 
   const refreshDetail =
     lastUpdatedTitle && lastUpdatedTitle.trim().length > 0
@@ -490,6 +500,7 @@ export function CaptainsBar({
           href={bridgeHomeHref}
           className="captain-bar__brand-mobile rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/40 md:hidden"
           aria-label={brandLinkAria}
+          data-wst-logo
           data-testid="captain-bar-brand-mobile"
         >
           <CaptainMark
@@ -545,14 +556,16 @@ export function CaptainsBar({
                     label={allocationLabel}
                     labelIcon={
                       hasTreasuryAllocation && treasuryStats ? (
-                        <BarTreasuryMiniDonut treasury={treasuryStats} />
+                        <BarTreasuryMiniDonut
+                          treasury={barTreasuryWithOneBitcoin(treasuryStats)}
+                        />
                       ) : undefined
                     }
                     value={allocationValue}
                     tone="flat"
                     className="captain-bar-kpi-badge--truncate hidden min-w-0 lg:inline-flex"
-                    title={allocationValue}
-                    ariaLabel={`${allocationLabel}: ${allocationValue}`}
+                    title={allocationDetail}
+                    ariaLabel={`${allocationLabel}: ${allocationDetail}`}
                     masked={maskBarAmounts}
                   />
                 ) : null}

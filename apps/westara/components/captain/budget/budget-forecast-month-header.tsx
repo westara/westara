@@ -1,5 +1,6 @@
 "use client";
 
+import { useFormatLocale } from "@/hooks/use-format-locale";
 import { forecastNowHeaderClass } from "@/lib/captain/budget/budget-forecast-view-shared";
 import { monthLabel } from "@/lib/captain/budget/budget-shared";
 import { cn } from "@/lib/utils";
@@ -18,12 +19,15 @@ export function BudgetForecastMonthHeader({
   showNowBand,
   nowLabel,
 }: BudgetForecastMonthHeaderProps) {
+  const formatLocale = useFormatLocale();
   const isNow =
     showNowBand && highlightMonth != null && month === highlightMonth;
 
   return (
     <div className="flex w-full flex-col items-end gap-0.5 px-1.5 py-1">
-      <span className="w-full text-right">{monthLabel(month)}</span>
+      <span className="w-full text-right">
+        {monthLabel(month, formatLocale)}
+      </span>
       {isNow ? (
         <span className="captain-type-chrome w-full text-right font-medium text-[var(--captain-gold)]/75">
           {nowLabel}

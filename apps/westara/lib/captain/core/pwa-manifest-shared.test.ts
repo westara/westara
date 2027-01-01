@@ -4,7 +4,7 @@ import path from "node:path";
 import { WESTARA_BRAND } from "@captain/brand-shared";
 import { describe, expect, it } from "vitest";
 
-import { CAPTAIN_THEME_COLOR_DARK } from "@/lib/captain/theme/theme-color-shared";
+import { CAPTAIN_THEME_COLORS } from "@/lib/captain/theme/theme-color-shared";
 
 import {
   CAPTAIN_PWA_CHROME_COLOR,
@@ -32,7 +32,7 @@ describe("withPwaSourcePath", () => {
 
 describe("install catalog", () => {
   it("matches the dark app room (#10100e), not marketing navy or gold", () => {
-    expect(CAPTAIN_PWA_CHROME_COLOR).toBe(CAPTAIN_THEME_COLOR_DARK);
+    expect(CAPTAIN_PWA_CHROME_COLOR).toBe(CAPTAIN_THEME_COLORS.espresso.dark);
     expect(CAPTAIN_PWA_CHROME_COLOR).toBe("#10100e");
     expect(CAPTAIN_PWA_CHROME_COLOR).not.toBe(WESTARA_BRAND.navy);
     expect(CAPTAIN_PWA_CHROME_COLOR).not.toBe(WESTARA_BRAND.gold);

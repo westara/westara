@@ -1,3 +1,4 @@
+import { isIlliquidAccountType } from "@/lib/captain/accounts/illiquid-shared";
 /**
  * Public `list_accounts`.
  *
@@ -79,12 +80,20 @@ export function projectMcpAccounts(input: {
   currency: string;
   unmaskOwn: boolean;
   limit: number;
+  /** When false (Free / self-host / module off), illiquid rows are omitted. */
+  illiquidEnabled?: boolean;
 }): { accounts: McpAccountPublic[]; truncated: boolean; total: number } {
   const currency = /^[A-Z]{3}$/.test(input.currency.trim().toUpperCase())
     ? input.currency.trim().toUpperCase()
     : "EUR";
   const shown: McpAccountPublic[] = [];
   for (const row of input.accounts) {
+    if (
+      input.illiquidEnabled === false &&
+      isIlliquidAccountType(row.accountType)
+    ) {
+      continue;
+    }
     if (
       !mcpHouseholdAccountVisible(
         {

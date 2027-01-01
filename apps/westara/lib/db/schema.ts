@@ -8,6 +8,7 @@ export * from "./contract-requests-schema";
 export * from "./domain-schema";
 export * from "./entitlements-schema";
 export * from "./help-public-votes-schema";
+export * from "./passkey-schema";
 export * from "./platform-schema";
 export * from "./referral-schema";
 export * from "./rls";

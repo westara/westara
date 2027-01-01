@@ -6,6 +6,7 @@ import {
   IntroSceneDeck,
   type IntroSceneSlide,
 } from "@/components/captain/intro-scene/intro-scene-deck";
+import { IntroSceneCurrencyProvider } from "@/components/captain/intro-scene/intro-scene-parts";
 import { IntroSceneStage } from "@/components/captain/intro-scene/intro-scene-stage";
 import {
   SceneAccounts,
@@ -59,6 +60,7 @@ export function IntroScene({
   focus = "unified",
   caption = "pair",
   slideLimit,
+  currency,
   className,
   ...rest
 }: {
@@ -70,13 +72,18 @@ export function IntroScene({
   caption?: "pair" | "line" | "none";
   /** Drop later slides. Einrichten budget keeps the first two. */
   slideLimit?: number;
+  /** Currency code for example amounts (defaults to EUR). */
+  currency?: string;
   /** Picture only. No circle, swooshes, or dots. */
   plain?: boolean;
+  /** Names the picture as an example: its figures could pass for real ones. */
+  example?: boolean;
   className?: string;
 }) {
   // Avoid defaulted boolean bindings — Safari Fast Refresh (JAVASCRIPT-NEXTJS-6W).
   const plainStage = rest.plain === true;
   const shortScreenHidden = rest.shortScreenHidden === true;
+  const example = rest.example === true;
   const copy = useIntroSceneCopy();
   const compact = size === "compact" || id === "s8";
   const deck = id === "s2" || id === "s4" || id === "s5";
@@ -145,16 +152,19 @@ export function IntroScene({
   }
 
   return (
-    <div
-      data-testid="intro-scene"
-      data-scene={id}
-      className={cn(
-        deck ? "w-full" : "mx-auto w-full max-w-[16rem]",
-        shortScreenHidden && ONBOARDING_PICTURE_SHORT_SCREEN_HIDDEN,
-        className,
-      )}
-    >
-      {picture}
-    </div>
+    <IntroSceneCurrencyProvider currency={currency}>
+      <div
+        data-testid="intro-scene"
+        data-scene={id}
+        className={cn(
+          deck ? "w-full" : "mx-auto w-full max-w-[16rem]",
+          shortScreenHidden && ONBOARDING_PICTURE_SHORT_SCREEN_HIDDEN,
+          className,
+        )}
+      >
+        {picture}
+        {example ? <p className="intro-scene-example">{copy.example}</p> : null}
+      </div>
+    </IntroSceneCurrencyProvider>
   );
 }

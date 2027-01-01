@@ -63,6 +63,8 @@ export type OpsPlatformAuthReadiness = {
   googleSecretsPresent: boolean;
   appleSecretsPresent: boolean;
   vercelPreview: boolean;
+  passkeysEnabled: boolean;
+  calmOnboardingEnabled: boolean;
   status: OpsHealthStatus;
   detail: string;
 };
@@ -178,6 +180,10 @@ export function buildOpsAuthReadiness(input: {
   googleSecretsPresent?: boolean;
   appleSecretsPresent?: boolean;
   vercelPreview?: boolean;
+  /** On unless Ops turned them off. */
+  passkeysEnabled?: boolean;
+  /** On unless Ops turned it off. */
+  calmOnboardingEnabled?: boolean;
 }): OpsPlatformAuthReadiness {
   const turnstileConfigured = input.turnstileConfigured;
   const turnstileEnforced = input.turnstileEnforced;
@@ -194,6 +200,8 @@ export function buildOpsAuthReadiness(input: {
   const googleSecretsPresent = input.googleSecretsPresent === true;
   const appleSecretsPresent = input.appleSecretsPresent === true;
   const vercelPreview = input.vercelPreview === true;
+  const passkeysEnabled = input.passkeysEnabled !== false;
+  const calmOnboardingEnabled = input.calmOnboardingEnabled !== false;
   const socialBit = socialEnvHardOff
     ? "social env-off"
     : googleEnabled && appleEnabled
@@ -246,8 +254,10 @@ export function buildOpsAuthReadiness(input: {
       googleSecretsPresent,
       appleSecretsPresent,
       vercelPreview,
+      passkeysEnabled,
+      calmOnboardingEnabled,
       status: nextStatus,
-      detail: `${nextDetail} · ${socialBit}`,
+      detail: `${nextDetail} · ${socialBit}${passkeysEnabled ? "" : " · passkeys off"}`,
     };
   };
 

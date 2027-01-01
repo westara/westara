@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   isIpLiteralHost,
+  isMetadataIpAddress,
   isNonPublicIpAddress,
   parseBtcEsploraBaseUrl,
   platformIndexerDisplayHost,
@@ -108,4 +109,75 @@ describe("isNonPublicIpAddress", () => {
     expect(isIpLiteralHost("[2606:4700::1]")).toBe(true);
     expect(isIpLiteralHost("8.8.8.8")).toBe(true);
   });
+});
+
+describe("parseBtcEsploraBaseUrl with allowPrivateHosts (self-hosted explorer)", () => {
+  const selfHosted = { allowHttp: true, allowPrivateHosts: true };
+
+  it.each([
+    "http://192.168.1.50:3006/api",
+    "http://10.0.0.5/api",
+    "https://mempool.local/api",
+    "http://mempool-start9.internal:8080/api",
+    "http://[fd12:3456::7]/api",
+  ])("allows %s for the configured explorer", (url) => {
+    const r = parseBtcEsploraBaseUrl(url, selfHosted);
+    expect(r.ok).toBe(true);
+  });
+
+  it.each([
+    "http://192.168.1.50:3006/api",
+    "https://10.0.0.5/api",
+    "https://mempool.local/api",
+    "https://[fd12:3456::7]/api",
+  ])("rejects %s without allowPrivateHosts (SaaS)", (url) => {
+    const r = parseBtcEsploraBaseUrl(url, { allowHttp: true });
+    expect(r).toMatchObject({ ok: false, code: "SSRF_BLOCKED" });
+  });
+
+  it.each([
+    "http://169.254.169.254/latest/meta-data",
+    "http://metadata.google.internal/computeMetadata/v1",
+    "http://metadata/",
+    "http://[::ffff:169.254.169.254]/",
+    "http://[fe80::1]/api",
+    "http://[fd00:ec2::254]/",
+    "http://2852039166/",
+    "http://999.1.1.1/api",
+  ])("still blocks metadata or malformed host %s", (url) => {
+    const r = parseBtcEsploraBaseUrl(url, selfHosted);
+    expect(r.ok).toBe(false);
+  });
+
+  it("still blocks credentials and non-http schemes", () => {
+    expect(
+      parseBtcEsploraBaseUrl("http://user:pw@192.168.1.50/api", selfHosted),
+    ).toMatchObject({ ok: false, code: "INVALID_URL" });
+    expect(
+      parseBtcEsploraBaseUrl("ftp://192.168.1.50/api", selfHosted),
+    ).toMatchObject({ ok: false, code: "UNSUPPORTED_SCHEME" });
+    expect(
+      parseBtcEsploraBaseUrl("file:///etc/passwd", selfHosted),
+    ).toMatchObject({ ok: false, code: "UNSUPPORTED_SCHEME" });
+  });
+});
+
+describe("isMetadataIpAddress", () => {
+  it.each([
+    "169.254.169.254",
+    "169.254.0.1",
+    "::ffff:169.254.169.254",
+    "[::ffff:a9fe:a9fe]",
+    "fe80::1",
+    "fd00:ec2::254",
+  ])("flags %s", (ip) => {
+    expect(isMetadataIpAddress(ip)).toBe(true);
+  });
+
+  it.each(["192.168.1.50", "10.0.0.5", "127.0.0.1", "fd12::1", "8.8.8.8"])(
+    "does not flag %s",
+    (ip) => {
+      expect(isMetadataIpAddress(ip)).toBe(false);
+    },
+  );
 });

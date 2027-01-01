@@ -181,7 +181,7 @@ export function BridgeCashSplitSheet({
               autoComplete="off"
               value={raw}
               onChange={(event) => setRaw(event.target.value)}
-              placeholder={formatBudgetMoneyInput(0)}
+              placeholder="€"
               aria-invalid={issue != null}
               className="w-full bg-transparent text-center font-mono text-[40px] font-semibold leading-tight tabular-nums outline-none"
             />
@@ -234,11 +234,7 @@ export function BridgeCashSplitSheet({
                       : "border-border",
                   )}
                 >
-                  <BudgetCategoryTile
-                    category={value}
-                    tone="wash"
-                    className="size-6"
-                  />
+                  <BudgetCategoryTile category={value} className="size-6" />
                   {budgetCopy.categoryLabel(value)}
                 </button>
               ))}

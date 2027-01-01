@@ -71,7 +71,6 @@ const SOURCE: readonly SourceRow[] = [
   ["feesFines", "Fees", false],
   ["groceriesSupermarket", "Groceries", false],
   ["groceriesMarket", "Groceries", false],
-  ["groceriesDrugstore", "Groceries", false],
   ["restaurantsDining", "Restaurants", false],
   ["restaurantsCafe", "Restaurants", false],
   ["restaurantsDelivery", "Restaurants", false],
@@ -98,6 +97,9 @@ const SOURCE: readonly SourceRow[] = [
   ["healthPharmacy", "Health & Medical", true],
   ["healthAids", "Health & Medical", true],
   ["healthTopUp", "Health & Medical", true],
+  ["personalCareDrugstore", "Personal Care", false],
+  ["personalCareGrooming", "Personal Care", false],
+  ["personalCareWellness", "Personal Care", false],
   ["donationsCharity", "Donations", true],
   ["donationsSponsorship", "Donations", true],
   ["donationsOther", "Donations", true],
@@ -109,7 +111,6 @@ const SOURCE: readonly SourceRow[] = [
   ["debtCard", "Debt Repayment", false],
   ["debtPrivate", "Debt Repayment", false],
   ["miscPets", "Miscellaneous", false],
-  ["miscGrooming", "Miscellaneous", false],
   ["miscPostage", "Miscellaneous", false],
   ["salaryPay", "Salary — Full-time", false],
   ["salaryBonus", "Salary — Full-time", false],
@@ -161,12 +162,26 @@ export const BUDGET_SUBCATEGORIES: readonly BudgetSubcategory[] = SOURCE.map(
   }),
 );
 
+/** Keys from before Personal Care existed. They still resolve. */
+const MOVED_SUBCATEGORY_KEYS: Readonly<Record<string, string>> = {
+  miscGrooming: "personalCareGrooming",
+  groceriesDrugstore: "personalCareDrugstore",
+};
+
+/** Key in use today for a key that may be an older one. */
+export function currentBudgetSubcategoryKey(key: string): string {
+  const trimmed = key.trim();
+  return Object.hasOwn(MOVED_SUBCATEGORY_KEYS, trimmed)
+    ? (MOVED_SUBCATEGORY_KEYS[trimmed] ?? trimmed)
+    : trimmed;
+}
+
 const BY_KEY = new Map(BUDGET_SUBCATEGORIES.map((row) => [row.key, row]));
 
 export function findBudgetSubcategory(
   key: string,
 ): BudgetSubcategory | undefined {
-  return BY_KEY.get(key.trim());
+  return BY_KEY.get(currentBudgetSubcategoryKey(key));
 }
 
 export function budgetSubcategoriesForParent(

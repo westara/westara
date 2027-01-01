@@ -186,6 +186,8 @@ describe("buildCfoPack", () => {
     expect(pack.savingsParts.d30.actual).toBe(800);
     expect(pack.burn).toBe(700);
     expect(pack.runwayMonths).toBe(12.9);
+    // From the rent on 10 June to 31 August.
+    expect(pack.spendingDays).toBe(83);
     expect(pack.categoryGravity[0]).toEqual({
       category: "Groceries",
       weightPct: 100,
@@ -205,6 +207,7 @@ describe("buildCfoPack", () => {
     });
     expect(pack.burn).toBe(0);
     expect(pack.runwayMonths).toBeNull();
+    expect(pack.spendingDays).toBe(0);
     expect(pack.savingsRate).toEqual({ d30: null, d90: null, d365: null });
     expect(pack.emptyReason).toBe("need-90d");
   });

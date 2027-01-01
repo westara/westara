@@ -239,9 +239,9 @@ describe("buildLocalBankCsvAnalysis categorization", () => {
   });
 
   it("maps a named drugstore and leaves the two-letter token open", () => {
-    expect(categorize("Rossmann")).toBe("Groceries");
-    expect(categorize("dm-drogerie markt")).toBe("Groceries");
-    expect(categorize("DM DROGERIEMARKT SAGT DANKE")).toBe("Other");
+    expect(categorize("Rossmann")).toBe("Personal Care");
+    expect(categorize("dm-drogerie markt")).toBe("Personal Care");
+    expect(categorize("DM DROGERIEMARKT SAGT DANKE")).toBe("Personal Care");
     expect(categorize("DM FIL.2416 SAGT DANKE")).toBe("Other");
     expect(categorize("DM SAGT DANKE")).toBe("Other");
   });
@@ -1816,7 +1816,7 @@ describe("listBankCsvSavePeriods", () => {
       { year: 2026, month: 7 },
     ]);
     expect(bankCsvSpendHref({ year: 2026, month: 7 })).toBe(
-      "/budget/spend?year=2026&month=7",
+      "/budget/spend?year=2026&month=7&view=bookings",
     );
   });
 });

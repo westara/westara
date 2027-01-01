@@ -67,10 +67,6 @@ vi.mock("@/components/captain/captain-mark", () => ({
   CaptainMark: () => null,
 }));
 
-vi.mock("@/components/captain/cookie-consent-bar", () => ({
-  ProductCookieSettingsButton: () => createElement("span", null, "Cookies"),
-}));
-
 import { AuthMarketingSiteFooter } from "@/components/auth/auth-marketing-site-footer";
 import { AuthStage } from "@/components/auth/auth-stage";
 import { CaptainLegalNav } from "@/components/captain/captain-legal-nav";

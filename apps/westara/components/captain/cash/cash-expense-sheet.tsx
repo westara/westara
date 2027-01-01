@@ -1,8 +1,8 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
-
 import { BudgetMoneyAmountField } from "@/components/captain/budget/budget-money-amount-field";
 import {
   BudgetSheetBody,
@@ -10,7 +10,9 @@ import {
   BudgetSheetHeader,
 } from "@/components/captain/budget/budget-sheet-shell";
 import { BudgetWritableCategoryField } from "@/components/captain/budget/budget-writable-category-field";
+import { CaptainConfirmDialog } from "@/components/captain/captain-confirm-dialog";
 import { CaptainDecisionRow } from "@/components/captain/captain-decision-row";
+import { CaptainDeleteButton } from "@/components/captain/captain-delete-button";
 import { CashFormSheet } from "@/components/captain/cash/cash-form-sheet";
 import { formatCashSigned } from "@/components/captain/cash/cash-wallet-face";
 import { moneyCurrencySymbol } from "@/components/captain/money-amount-field";
@@ -22,6 +24,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { useBaseCurrency } from "@/hooks/use-base-currency";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { invalidateCaptainBarStats } from "@/lib/captain/bridge/bar-stats-query-shared";
+import { invalidateBridgeSetupProgress } from "@/lib/captain/bridge/setup-progress-query-shared";
 import { BUDGET_BOOKING_NOTE_MAX_LEN } from "@/lib/captain/budget/budget-booking-note-shared";
 import {
   cashSplitCategoryOptions,
@@ -117,9 +122,11 @@ export function CashExpenseSheet({
   const row = mode.kind === "create" ? null : mode.row;
   const categoryOnly = mode.kind === "category";
   const uid = useId();
+  const queryClient = useQueryClient();
   const [raw, setRaw] = useState(
     row ? formatBudgetMoneyInput(Math.abs(row.amount)) : "",
   );
+  const isMobile = useIsMobile();
   const [category, setCategory] = useState(
     row?.category?.trim()
       ? row.category
@@ -187,6 +194,7 @@ export function CashExpenseSheet({
           },
           person,
         );
+        void invalidateBridgeSetupProgress(queryClient);
       } else if (mode.kind === "category") {
         await patchBudgetTransactionClient(mode.row.id, { category }, person);
       } else {
@@ -203,6 +211,7 @@ export function CashExpenseSheet({
       }
       toast.success(t("toast.saved"));
       onOpenChange(false);
+      invalidateCaptainBarStats(queryClient);
       await onSaved();
     } catch (err) {
       if (
@@ -220,10 +229,6 @@ export function CashExpenseSheet({
 
   const remove = async () => {
     if (!row) return;
-    if (!confirmDelete) {
-      setConfirmDelete(true);
-      return;
-    }
     setSaving(true);
     try {
       await deleteBudgetTransactionClient(row.id, person);
@@ -231,6 +236,7 @@ export function CashExpenseSheet({
         row.flow === "income" ? t("page.deletedDeposit") : t("page.deleted"),
       );
       onOpenChange(false);
+      invalidateCaptainBarStats(queryClient);
       await onSaved();
     } catch (err) {
       if (
@@ -275,7 +281,7 @@ export function CashExpenseSheet({
               value={raw}
               onChange={setRaw}
               format="money"
-              autoFocus
+              autoFocus={!isMobile}
               aria-invalid={tooMuch}
               className="min-w-0"
               fillLabel={
@@ -369,15 +375,12 @@ export function CashExpenseSheet({
           </div>
         ) : null}
         {mode.kind === "edit" ? (
-          <Button
-            type="button"
-            variant={confirmDelete ? "destructive" : "ghost"}
-            className="captain-touch h-11 justify-start px-0"
-            onClick={() => void remove()}
+          <CaptainDeleteButton
+            onClick={() => setConfirmDelete(true)}
             disabled={saving}
           >
-            {confirmDelete ? t("page.deleteConfirm") : t("page.delete")}
-          </Button>
+            {t("page.delete")}
+          </CaptainDeleteButton>
         ) : null}
         <CaptainDecisionRow>
           <Button
@@ -399,6 +402,17 @@ export function CashExpenseSheet({
           </Button>
         </CaptainDecisionRow>
       </BudgetSheetFooter>
+      <CaptainConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title={t("page.deleteConfirm")}
+        description={row ? formatCashSigned(row.amount, money) : null}
+        confirmLabel={t("page.delete")}
+        cancelLabel={t("actions.cancel")}
+        variant="destructive"
+        loading={saving}
+        onConfirm={() => remove().finally(() => setConfirmDelete(false))}
+      />
     </CashFormSheet>
   );
 }

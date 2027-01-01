@@ -3,10 +3,10 @@
     "marketing": {
       "signUp": {
         "badge": "Velkommen",
-        "subtitle": "Det er gratis at starte · beskyttet i Tyskland.",
+        "subtitle": "Det er gratis at starte.",
         "bullets": {
           "freePlan": "Gratis: morgenoverblik — portefølje (inkl. Bitcoin), totaler i flere valutaer og husstandsbudget.",
-          "euVault": "Beskyttet i Tyskland — kun med dine loginoplysninger; sælges eller deles ikke",
+          "euVault": "Kun med dine loginoplysninger; sælges eller deles ikke",
           "familyPlan": "Familieabonnement, når du vil dele adgang med andre"
         }
       },

@@ -42,7 +42,9 @@ function menuRow(
     optional: step.tier === "optional",
     planLocked: step.status === "plan_locked",
     href: activationStepRowHref(step),
-    opensBank: activationStepOpensBankConnect(step),
+    // „Umsätze holen“ leads to the statement import, as its button does.
+    opensBank:
+      step.id !== "fetch-activity" && activationStepOpensBankConnect(step),
   };
 }
 

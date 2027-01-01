@@ -13,10 +13,11 @@
       "paletteDefault": "Standard",
       "paletteNames": {
         "espresso": "Espresso",
-        "kakaobohne": "Kakaobohne",
+        "chocolate": "Chocolate",
         "rose": "Rosé",
-        "blau": "Blau",
-        "graphit": "Graphit"
+        "deep-ocean": "Deep Ocean",
+        "graphit": "Graphit",
+        "salbei": "Salbei"
       }
     },
     "preferences": {
@@ -95,7 +96,12 @@
       "newPlaceholder": "Neue E-Mail eingeben…",
       "currentPassword": "Aktuelles Passwort",
       "update": "E-Mail ändern",
-      "needPassword": "Leg zuerst ein Passwort fest, bevor du deine E-Mail änderst"
+      "needPassword": "Leg zuerst ein Passwort fest, bevor du deine E-Mail änderst",
+      "linkDescription": "Wir schicken einen Link an die neue Adresse. Bis du ihn öffnest, gilt deine bisherige E-Mail.",
+      "sendLink": "Link senden",
+      "pending": "Noch nicht bestätigt: {email}. Öffne den Link, den wir dorthin geschickt haben.",
+      "resend": "Erneut senden",
+      "cancelChange": "Änderung abbrechen"
     },
     "password": {
       "changeTitle": "Passwort",
@@ -128,7 +134,9 @@
       "set": "Passwort festlegen",
       "magicLinkDescription": "Anmeldung per Link. Wähle ein neues Passwort",
       "stepUpHint": "Diese Anmeldung ist zu alt, um das aktuelle Passwort zu überspringen.",
-      "stepUpLink": "Anmeldelink anfordern"
+      "stepUpLink": "Anmeldelink anfordern",
+      "optional": "Du brauchst keins. Passwort oder Passkey kannst du hier jederzeit hinzufügen.",
+      "optionalNoPasskey": "Du brauchst keins. Wenn du magst, legst du hier jederzeit eins fest."
     },
     "advanced": {
       "title": "Erweitert",
@@ -148,7 +156,7 @@
       "google": "Google",
       "apple": "Apple",
       "googleHint": "Nur wenn diese E-Mail ein Google-Konto ist",
-      "connected": "Aktiv",
+      "connected": "Verbunden",
       "connect": "Hinzufügen",
       "disconnect": "Entfernen",
       "connecting": "Hinzufügen…",
@@ -161,18 +169,15 @@
       },
       "confirmUnlinkTitle": "{provider}-Anmeldung entfernen?",
       "confirmUnlinkDesc": "Die Anmeldung mit deinen anderen Methoden bleibt möglich.",
-      "confirmUnlink": "Entfernen"
+      "confirmUnlink": "Entfernen",
+      "notConnected": "Nicht verbunden"
     },
     "security": {
-      "title": "Anmeldung",
-      "description": "E-Mail, Passwort, Google und Apple",
+      "title": "Anmeldemöglichkeiten",
+      "description": "Jede, die du einrichtest, öffnet dein Konto.",
       "descriptionAria": "Hinweis zur Anmeldung",
-      "checklistAria": "Sicherheits-Checkliste",
-      "passwordSet": "Passwort gesetzt",
-      "emailVerified": "E-Mail verifiziert",
+      "passwordSet": "Festgelegt",
       "passwordMissing": "Noch kein Passwort",
-      "authenticatorOn": "Authenticator an",
-      "authenticatorOff": "Authenticator aus",
       "alertEmailsOn": "Alert-E-Mails an",
       "alertEmailsTitle": "Radar-Alert-E-Mails",
       "alertEmailsDesc": "Ausgelöste Alerts an {email} erhalten",
@@ -189,10 +194,10 @@
     },
     "twoFactor": {
       "title": "Zwei-Faktor-Authentifizierung",
-      "hint": "Zusätzlicher Nachweis bei der Anmeldung",
+      "hint": "Ein zusätzlicher Code nach Passwort, E-Mail-Link oder Google/Apple. Mit einem Passkey entfällt er",
       "hintAria": "Hinweis zur Zwei-Faktor-Authentifizierung",
-      "description": "Nach Passwort, E-Mail-Link oder Google/Apple fragt Westara nach einem Code aus einer Authenticator-App",
-      "authenticator": "Authenticator",
+      "description": "Code nach E-Mail, Google, Apple oder Passwort. Mit Passkey nicht nötig.",
+      "authenticator": "Authenticator-App",
       "enable": "Aktivieren",
       "enableDesc": "Google Authenticator, Microsoft Authenticator oder 1Password",
       "enabled": "An",
@@ -226,7 +231,9 @@
         "disableFailed": "Authenticator nicht deaktiviert",
         "regenerated": "Neue Wiederherstellungscodes bereit",
         "regenerateFailed": "Neue Wiederherstellungscodes nicht erstellt"
-      }
+      },
+      "off": "Aus. Optionaler Zusatzcode nach E-Mail, Google, Apple oder Passwort. Mit Passkey nicht nötig.",
+      "newCodes": "Neue Codes"
     },
     "yourData": {
       "title": "Deine Daten",
@@ -240,7 +247,7 @@
       "failed": "Datenexport konnte nicht heruntergeladen werden",
       "restore": {
         "label": "Aus Datenexport wiederherstellen",
-        "meta": "Nur in einen leeren Haushalt. Vorhandene Daten werden erst nach Ihrer Bestätigung ersetzt",
+        "meta": "Nur in einen leeren Haushalt. Vorhandene Daten werden erst nach deiner Bestätigung ersetzt",
         "choose": "Export wählen…",
         "reading": "Export wird gelesen…",
         "chooseAnother": "Andere Datei wählen",
@@ -393,6 +400,8 @@
       "emailUpdated": "Anmelde-E-Mail aktualisiert",
       "emailUpdatedDesc": "Verwende die neue Adresse bei der nächsten Anmeldung",
       "emailUpdateFailed": "E-Mail konnte nicht aktualisiert werden",
+      "emailLinkSent": "Link gesendet",
+      "emailChangeCancelled": "Änderung abgebrochen. Deine E-Mail bleibt gleich.",
       "passwordChanged": "Passwort geändert",
       "passwordSet": "Passwort festgelegt",
       "passwordUpdateFailed": "Passwort konnte nicht aktualisiert werden",
@@ -430,11 +439,61 @@
       "saveFailed": "Sprache konnte nicht gespeichert werden — bitte erneut versuchen"
     },
     "sessions": {
-      "revokeOthersLabel": "Andere Geräte",
       "revokeOthersTitle": "Von allen anderen Geräten abmelden?",
       "revokeOthersDesc": "Auf allen anderen Geräten ist danach eine neue Anmeldung nötig. Dieses Gerät bleibt angemeldet.",
       "revokeOthersConfirm": "Andere abmelden",
-      "revokeOthersFailed": "Die anderen Geräte konnten nicht abgemeldet werden."
+      "revokeOthersFailed": "Die anderen Geräte konnten nicht abgemeldet werden.",
+      "loadFailed": "Sitzungen konnten nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen."
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "hint": "Ein Weg, dich ohne Passwort oder E-Mail-Link anzumelden: mit Gesicht, Fingerabdruck oder Geräte-PIN. Das Gerät prüft, dass du es bist, deshalb fragen wir keinen Authenticator-Code ab. Per E-Mail kommst du immer hinein.",
+      "hintAria": "Über Passkeys",
+      "neverUsed": "Noch nicht benutzt",
+      "addedAt": "Hinzugefügt {when}",
+      "lastUsed": "Zuletzt benutzt {when}",
+      "add": "Passkey hinzufügen",
+      "unsupported": "Dieser Browser kann keine Passkeys anlegen. Öffne Westara in Safari oder Chrome, oder melde dich weiter per E-Mail an.",
+      "paused": "Passkeys sind gerade abgeschaltet. Deine bleiben gespeichert, und du kannst dich per E-Mail anmelden.",
+      "edit": "Bearbeiten",
+      "addTitle": "Passkey hinzufügen",
+      "addDesc": "Dein Gerät fragt nach Gesicht, Fingerabdruck oder PIN. Mit einem Namen erkennst du den Passkey später wieder.",
+      "nameOptional": "Name (freiwillig)",
+      "name": "Name",
+      "namePlaceholder": "z. B. Mein Handy",
+      "save": "Speichern",
+      "editTitle": "Passkey bearbeiten",
+      "delete": "Passkey löschen",
+      "deleteTitle": "Diesen Passkey löschen?",
+      "deleteDesc": "Damit kann man sich nicht mehr bei deinem Konto anmelden. Auf deinem Gerät steht er vielleicht noch, bis du ihn auch dort löschst.",
+      "deleteConfirm": "Löschen",
+      "reauthTitle": "Bitte melde dich neu an",
+      "reauthDesc": "Dafür darf deine Anmeldung höchstens 15 Minuten alt sein. Wir melden dich hier ab, und nach der Anmeldung bist du wieder auf dieser Seite.",
+      "reauthConfirm": "Neu anmelden",
+      "confirmTitle": "Bist du es?",
+      "confirmDesc": "Deine Anmeldung ist mehr als 15 Minuten her. Bestätige mit deinem Passkey, dann geht es hier weiter. Meldest du dich stattdessen neu an, melden wir dich hier ab und bringen dich auf diese Seite zurück.",
+      "confirmAction": "Mit Passkey bestätigen",
+      "confirmRefused": "Dieser Passkey konnte nicht bestätigt werden. Versuche es mit einem Passkey dieses Kontos noch einmal, oder melde dich neu an.",
+      "confirmRateLimited": "Zu viele Versuche. Warte 15 Minuten, oder melde dich neu an.",
+      "confirmNoAnswer": "Der Passkey konnte gerade nicht geprüft werden. Prüfe deine Verbindung und versuche es noch einmal, oder melde dich neu an.",
+      "confirmUnavailable": "Mit einem Passkey bestätigen geht gerade nicht.",
+      "toasts": {
+        "added": "Passkey hinzugefügt",
+        "saved": "Name gespeichert",
+        "deleted": "Passkey gelöscht",
+        "addFailed": "Der Passkey konnte nicht hinzugefügt werden. Bitte versuche es noch einmal.",
+        "saveFailed": "Der Name konnte nicht gespeichert werden. Bitte versuche es noch einmal.",
+        "deleteFailed": "Der Passkey konnte nicht gelöscht werden. Bitte versuche es noch einmal.",
+        "exists": "Dieses Gerät hat schon einen Passkey für dein Konto.",
+        "wrongCode": "Der Code stimmt nicht. Bitte versuche es noch einmal.",
+        "rateLimited": "Zu viele Versuche. Warte einen Moment und versuche es erneut.",
+        "limit": "Mehr als 20 Passkeys gehen nicht. Lösche zuerst einen."
+      },
+      "cancelled": "Es wurde kein Passkey hinzugefügt. Du kannst es noch einmal versuchen.",
+      "count": "{count, plural, one {# Passkey} other {# Passkeys}}",
+      "none": "Dein Gesicht, Fingerabdruck oder die Geräte-PIN",
+      "manage": "Verwalten",
+      "close": "Schließen"
     }
   }
 }

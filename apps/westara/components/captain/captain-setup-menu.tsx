@@ -2,7 +2,7 @@
 
 import { Check, ChevronRight, Landmark } from "lucide-react";
 import Link from "next/link";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import { dispatchBankAisConnect } from "@/lib/captain/bank-ais/bank-ais-ui-shared";
@@ -22,10 +22,18 @@ import {
   type SetupMenuStep,
   setupMenuSteps,
 } from "@/lib/captain/bridge/bridge-activation-menu-shared";
+import {
+  getFirstBalanceAsk,
+  getServerFirstBalanceAsk,
+  subscribeFirstBalanceAsk,
+} from "@/lib/captain/bridge/first-balance-ask-client";
 import type { FamilyWealthCopy } from "@/lib/captain/core/family-wealth-copy-keys";
 import { formatFamilyWealthMessage } from "@/lib/captain/core/family-wealth-copy-loader";
 
 import { cn } from "@/lib/utils";
+
+/** The popover and the phone sheet are gone after this. */
+const MENU_CLOSE_MS = 320;
 
 type CaptainSetupMenuProps = {
   model: ActivationChecklistModel;
@@ -138,15 +146,19 @@ export function CaptainSetupMenu({
   onOpenOverview,
   onNavigate,
 }: CaptainSetupMenuProps) {
-  const rows = setupMenuSteps(model.listedSteps ?? model.steps);
+  const rows = setupMenuSteps(model.steps);
   const byId = new Map(model.steps.map((step) => [step.id, step]));
   const mainRows = rows.filter((row) => !(row.optional && row.role === "open"));
   const optionalRows = rows.filter(
     (row) => row.optional && row.role === "open",
   );
   const [optionalOpen, setOptionalOpen] = useState(false);
-  const goalTotal = model.goalTotal ?? model.total;
-  const goalCompleted = model.goalCompleted ?? model.completed;
+  const answerBalance = useSyncExternalStore(
+    subscribeFirstBalanceAsk,
+    getFirstBalanceAsk,
+    getServerFirstBalanceAsk,
+  );
+  const { goalTotal, goalCompleted } = model;
   const ratio = goalTotal > 0 ? goalCompleted / goalTotal : 0;
 
   return (
@@ -192,6 +204,9 @@ export function CaptainSetupMenu({
                   row={row}
                   copy={copy}
                   onNavigate={onNavigate}
+                  answerBalance={
+                    row.id === "setup-accounts" ? answerBalance : null
+                  }
                 />
               );
             }
@@ -336,13 +351,16 @@ function NextStep({
   row,
   copy,
   onNavigate,
+  answerBalance,
 }: {
   step: ActivationChecklistStep;
   row: SetupMenuStep;
   copy: FamilyWealthCopy;
   onNavigate: () => void;
+  /** The card on this page asks for the first balance: ask the same here. */
+  answerBalance: (() => void) | null;
 }) {
-  const benefit = stepBenefit(step, copy);
+  const benefit = answerBalance ? "" : stepBenefit(step, copy);
   const badge = planBadge(step, copy);
   return (
     <li className="captain-setup-menu__item">
@@ -353,7 +371,11 @@ function NextStep({
         />
         <div className="captain-setup-menu__body">
           <div className="captain-setup-menu__lead">
-            <p className="captain-setup-menu__label">{stepTitle(step, copy)}</p>
+            <p className="captain-setup-menu__label">
+              {answerBalance
+                ? copy.activationFirstBalanceTitle
+                : stepTitle(step, copy)}
+            </p>
             {row.optional ? (
               <span className="captain-setup-menu__meta">
                 {badge ?? copy.activationOptionalBadge}
@@ -367,7 +389,26 @@ function NextStep({
               {benefit}
             </p>
           ) : null}
-          <NextActions step={step} copy={copy} onNavigate={onNavigate} />
+          {answerBalance ? (
+            <div className="captain-setup-menu__actions">
+              <Button
+                variant="gold"
+                type="button"
+                className="captain-touch h-11 px-3.5"
+                data-testid={`captain-setup-menu-step-${step.id}`}
+                onClick={() => {
+                  onNavigate();
+                  // After the menu has given the focus back to its button.
+                  window.setTimeout(answerBalance, MENU_CLOSE_MS);
+                }}
+              >
+                {copy.activationOpenCta}
+              </Button>
+              <LaterButton stepId={step.id} copy={copy} />
+            </div>
+          ) : (
+            <NextActions step={step} copy={copy} onNavigate={onNavigate} />
+          )}
         </div>
       </div>
     </li>
@@ -464,7 +505,7 @@ function OpenStep({
   row: SetupMenuStep;
   copy: FamilyWealthCopy;
   onNavigate: () => void;
-  /** Later required step. Visible, not a second choice. */
+  /** Later required step: open to press, in a quieter weight. */
   quiet?: boolean;
 }) {
   const badge = planBadge(step, copy);
@@ -486,20 +527,16 @@ function OpenStep({
           {meta ? (
             <span className="captain-setup-menu__meta">{meta}</span>
           ) : null}
+          {row.opensBank || row.href ? (
+            <ChevronRight
+              className="size-3.5 shrink-0 self-center text-muted-foreground/60"
+              aria-hidden
+            />
+          ) : null}
         </span>
       </span>
     </>
   );
-
-  if (quiet) {
-    return (
-      <li className="captain-setup-menu__item">
-        <div className="captain-setup-menu__row captain-setup-menu__row--static">
-          {body}
-        </div>
-      </li>
-    );
-  }
 
   if (row.opensBank) {
     return (

@@ -11,7 +11,6 @@
       "footerContact": "Contact",
       "footerSecurity": "Beveiliging",
       "footerAria": "Voettekst",
-      "cookieSettings": "Cookie-instellingen",
       "footerPrivacy": "Privacy",
       "footerImprint": "Impressum",
       "footerTerms": "Voorwaarden",
@@ -59,7 +58,7 @@
       "turnstileFailed": "Dat is niet gelukt. Probeer het opnieuw."
     },
     "login": {
-      "forgotPassword": "Wachtwoord vergeten?",
+      "forgotPassword": "Vergeten of nog geen?",
       "magicIntro": "We sturen u een aanmeldlink. Eén klik meldt u aan, zonder wachtwoord.",
       "sendMagicLink": "Aanmeldlink versturen",
       "forgotSent": "We hebben een link naar {maskedEmail} gestuurd. Eén klik meldt u aan, zonder wachtwoord. Daarna kunt u een nieuw wachtwoord instellen.",
@@ -108,7 +107,15 @@
       "newHere": "Nieuw hier?",
       "createAnAccount": "Account aanmaken",
       "needAccount": "Account nodig?",
-      "createOne": "Aanmaken"
+      "createOne": "Aanmaken",
+      "passkeyOffer": {
+        "text": "Meld u volgende keer aan met uw gezicht, vingerafdruk of apparaatpincode.",
+        "action": "Passkey toevoegen",
+        "decline": "Nee, niet meer vragen",
+        "password": "of stel een wachtwoord in",
+        "cancelled": "Er is geen passkey toegevoegd. U kunt het altijd opnieuw proberen.",
+        "anotherDevice": "Ook voor dit apparaat een passkey toevoegen?"
+      }
     },
     "marketing": {
       "brand": {
@@ -268,7 +275,6 @@
       "missingEmail": "Deze link is onvolledig. Open hem opnieuw vanuit de e-mail.",
       "missingEmailHint": "Geen link bij de hand? Ga terug naar inloggen, of maak een account aan als u zich nog niet hebt geregistreerd",
       "goSignUp": "Account aanmaken",
-      "confirmCta": "E-mail bevestigen",
       "steps": {
         "confirmLink": "Open het bericht dat we naar dit adres stuurden",
         "signIn": "Log in op uw account",
@@ -321,7 +327,7 @@
           },
           "2": {
             "title": "U kiest wat AI ziet",
-            "description": "AI-chathulp is optioneel; ingebouwde tips werken zonder. Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
+            "description": "AI-chathulp is optioneel; ingebouwde tips werken zonder. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
           }
         },
         "helpLink": "Hoe we uw gegevens beschermen",
@@ -447,7 +453,7 @@
         },
         "privacy": {
           "q": "Wie kan mijn financiële gegevens zien?",
-          "a": "Wij verkopen uw gegevens niet. Wij gebruiken uw financiële gegevens niet voor reclame, niet voor die van ons en niet voor die van anderen. Productnieuws per e-mail ontvangt u alleen als u daarmee instemt. Andere huishoudens zien uw cijfers nooit. Mensen die u uitnodigt op tarief Gezin zien alleen wat u met hen deelt. Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
+          "a": "Wij verkopen uw gegevens niet. Wij gebruiken uw financiële gegevens niet voor reclame, niet voor die van ons en niet voor die van anderen. Productnieuws per e-mail ontvangt u alleen als u daarmee instemt. Andere huishoudens zien uw cijfers nooit. Mensen die u uitnodigt op tarief Gezin zien alleen wat u met hen deelt. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring."
         },
         "proOrFamily": {
           "q": "Solo of Gezin — wat past bij mij?",
@@ -483,7 +489,7 @@
       "trustLine": "Achter uw inlog",
       "sovereignLine": "Dezelfde volledige app thuis — zonder abonnement.",
       "sovereignBlockTitle": "Uw eigen server",
-      "sovereignBlockBody": "Zelf hosten vanaf de broncode (technische installatie); kant-en-klaar Docker-image en Start9 in de maak. Dezelfde volledige app, zonder betaalmuur. Geen air-gap: standaardkoersen bellen nog Yahoo en CoinGecko als de box clearnet heeft; live AIS deelt nog steeds ruwe regels met de AISP. Optionele donaties steunen het project. Help heeft het eerlijke installatiepad.",
+      "sovereignBlockBody": "Zelf hosten vanaf de broncode (technische installatie). Het kant-en-klare Docker-image is beschikbaar. Dezelfde volledige app, zonder betaalmuur. Geen air-gap: standaardkoersen bellen nog Yahoo en CoinGecko als de box clearnet heeft; de bankkoppeling (AIS) is nog niet algemeen beschikbaar en zou ruwe regels met de AISP delen. Optionele donaties steunen het project. Help heeft het eerlijke installatiepad.",
       "brokerLine": "eToro en CSV-import van brokers",
       "comparisonTitle": "Tarieven vergelijken",
       "comparisonIncluded": "Ja",
@@ -494,7 +500,7 @@
       "comparisonSolo": "Eén persoon",
       "comparisonMembers": "Tot {count} personen",
       "comparisonAiMessages": "{count} / maand",
-      "footnote": "Versies voor de thuisserver bevatten alle functies met optionele donaties. Betaalde tarieven beheert u in uw account.",
+      "footnote": "Versies voor uw eigen server draaien zonder abonnement, met optionele donaties. Betaalde tarieven beheert u in uw account.",
       "plans": {
         "free": {
           "label": "Gratis",
@@ -571,8 +577,8 @@
     },
     "grokPrivacy": {
       "title": "Wat Vraag Westara verstuurt",
-      "summary": "Chathulp (AI) is inbegrepen bij Solo en Gezin, niet bij Gratis. Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring.",
-      "dpaLine": "Uw gegevens worden opgeslagen in de EU. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring.",
+      "summary": "Chathulp (AI) is inbegrepen bij Solo en Gezin, niet bij Gratis. Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring.",
+      "dpaLine": "Als u een vraag stelt in de chat, en automatisch bij sommige AI-functies (bijv. het categoriseren van nieuwe banktransacties of de dagelijkse samenvatting van uw volglijst), sturen we de gegevens die voor die taak nodig zijn naar een AI-aanbieder in de VS. Details staan in onze privacyverklaring.",
       "bullets": {
         "equities": "Vraag Westara gebruikt cijfers die al op het scherm staan — posities, uitgaven, liquide middelen per rekeningsnaam. Westara zet nooit sleutels of een export van de kluis in de inhoud van een AI-verzoek. Wat u zelf typt of plakt, gaat ongewijzigd naar de AI-aanbieder. IBAN’s die we herkennen, verwijderen we vooraf; dat lukt niet in alle gevallen",
         "budget": "Hetzelfde filter Ik / persoon / Alle als op uw geldpagina's. Niets wordt in uw boeken geschreven zonder Bevestigen",
@@ -623,55 +629,122 @@
     },
     "stage": {
       "offer": {
-        "aria": "Dit krijgt u",
-        "headline": "{days} dagen <em>gratis.</em>",
-        "lead": "Zonder betaalgegevens. Stopt vanzelf.",
-        "todayTitle": "Vandaag",
-        "todayBody": "Solo is open: vermogen, huishoudboekje, contracten en AI.",
-        "endTitle": "Na {days} dagen",
-        "endBody": "U gaat automatisch verder met Gratis: € 0, zonder abonnement.",
-        "anytimeTitle": "Altijd",
-        "anytimeBody": "Uw gegevens exporteren of het account verwijderen."
+        "aria": "What you get with your account",
+        "headline": "Your wealth. <em>Under control.</em>",
+        "lead": "Your household’s accounts and portfolio in one number.",
+        "leadPhone": "Your household’s accounts and portfolio in one number.",
+        "todayLabel": "Today",
+        "todayTitle": "{days} days of Solo free",
+        "todayBody": "No card, no payment details.",
+        "endLabel": "After {days} days",
+        "endTitle": "Automatically on the Free plan",
+        "endBody": "€0, no subscription.",
+        "anytimeLabel": "Any time",
+        "anytimeTitle": "Export your data or delete your account yourself",
+        "anytimeBody": "Under your control.",
+        "trustLine": "Lezen, niet overboeken. · Volledig gefinancierd door abonnementen – geen advertenties, geen productcommissies, geen verkoop van uw gegevens."
       },
       "brand": {
         "aria": "Over Westara",
-        "headline": "Weten waar u <em>staat.</em>",
-        "lead": "Vermogen en huishoudboekje op één plek.",
+        "headline": "Als uw financiën helder zijn, wordt uw hoofd <em>rustig.</em>",
+        "lead": "Weten waar u staat – zelfverzekerd, privé en direct ter zake. Uw vermogen, uw huishouden, uw overzicht.",
         "netWorth": "Nettowaarde",
         "sample": "Voorbeeldgegevens"
       },
       "signUp": {
         "sub": "Alleen uw e-mail. Geen wachtwoord nodig.",
-        "terms": "Als u een account aanmaakt, gaat u akkoord met onze <terms>voorwaarden</terms>. Hoe wij gegevens verwerken, staat in het <privacy>privacybeleid</privacy>.",
+        "familyNote": "De gratis proefperiode geldt voor Solo. Gezin kunt u later kiezen bij de facturering.",
+        "terms": "Als u een account aanmaakt, gaat u akkoord met onze <terms>voorwaarden</terms>. <privacyRow>Hoe wij gegevens verwerken, staat in het <privacy>privacybeleid</privacy>.</privacyRow>",
         "inviteCode": "Uitnodigingscode invoeren"
       },
       "inbox": {
         "title": "Kijk in uw <em>inbox.</em>",
-        "sent": "We hebben u een link gestuurd. Eén klik en u bent binnen.",
+        "sent": "We hebben u een link en een code gestuurd. Gebruik wat u het makkelijkst vindt.",
         "setPassword": "Daarna kunt u een nieuw wachtwoord kiezen.",
         "spam": "Niets ontvangen? Kijk in de spammap.",
         "openProvider": "{provider} openen",
         "changeEmail": "Ander e-mailadres",
         "resend": "Opnieuw sturen",
-        "resendIn": "Opnieuw sturen over {seconds} s"
+        "resendIn": "Opnieuw sturen over {seconds} s",
+        "codeLabel": "Code uit de e-mail",
+        "codeInvalid": "De code klopt niet of is verlopen. Gebruik die uit de nieuwste e-mail.",
+        "codeBlocked": "Te veel pogingen. Gebruik de link in de e-mail.",
+        "codeFailed": "Dat is niet gelukt. Probeer het opnieuw.",
+        "codeContinue": "Doorgaan",
+        "codeChecking": "Code wordt gecontroleerd…",
+        "noPassword": "U hebt geen wachtwoord nodig. Later kunt u onder Beveiliging een passkey of wachtwoord toevoegen.",
+        "noPasswordNoPasskey": "U hebt geen wachtwoord nodig. Later kunt u er onder Beveiliging een toevoegen."
       },
       "login": {
         "title": "Welkom <em>terug.</em>",
         "linkInstead": "Link per e-mail in plaats van wachtwoord",
         "linkTitle": "Inloggen met een <em>link.</em>",
         "linkSub": "We sturen u een link. Eén klik en u bent binnen.",
-        "forgotTitle": "Wachtwoord <em>vergeten?</em>",
-        "forgotSub": "We sturen u een link. Daarna kunt u een nieuw wachtwoord kiezen.",
+        "forgotTitle": "Kies uw <em>wachtwoord</em>",
+        "forgotSub": "We sturen u een link. Daarna kunt u uw wachtwoord kiezen.",
         "sendLink": "Link sturen",
         "usePassword": "Inloggen met wachtwoord",
         "noEmailRecoveryHint": "E-mailverzending is niet ingesteld op deze server. Neem contact op met de serverbeheerder of gebruik de herstelactie om een wachtwoord te resetten.",
-        "adminCreatesAccounts": "Nog geen account? De serverbeheerder maakt accounts op deze server aan."
+        "adminCreatesAccounts": "Nog geen account? De serverbeheerder maakt accounts op deze server aan.",
+        "passkey": "Aanmelden met een passkey",
+        "passkeyFailed": "We konden deze passkey niet bevestigen. Probeer het nog eens, of meld u aan met uw e-mail en voeg een nieuwe toe bij Instellingen.",
+        "passkeyUnchecked": "We kunnen passkeys op dit moment niet controleren. Meld u aan met uw e-mail.",
+        "passkeyHint": "Met uw gezicht, vingerafdruk of apparaatpincode.",
+        "passkeyCancelled": "Geen passkey gebruikt. U kunt zich nog steeds aanmelden met uw e-mail."
       },
       "confirm": {
         "newTitle": "Bijna <em>klaar.</em>",
         "newCta": "Mijn account openen",
         "invalidTitle": "Deze link <em>werkt niet meer.</em>",
         "newLink": "Nieuwe link sturen"
+      },
+      "confirmEmail": {
+        "passwordMissing": "Voer uw wachtwoord in.",
+        "wrongPassword": "Dat wachtwoord klopt niet. Probeer het opnieuw.",
+        "confirmAndSignIn": "Bevestigen en aanmelden",
+        "signupSub": "Voer het wachtwoord van dit account in. Zo weten we dat het account van u is.",
+        "noPassword": "Ik weet het wachtwoord niet",
+        "noPasswordHint": "Het wachtwoord wordt dan verwijderd en u meldt u aan met een code per e-mail.",
+        "changeTitle": "Bevestig uw <em>nieuwe e-mail.</em>",
+        "changeSub": "Daarna meldt u zich aan met dit adres. Op uw andere apparaten meldt u zich opnieuw aan.",
+        "changePasswordSub": "Voer het wachtwoord van uw account in. Zo weten we dat het account van u is.",
+        "changeCta": "Dit adres gebruiken",
+        "doneTitle": "Uw nieuwe e-mail <em>is actief.</em>",
+        "doneSub": "Vanaf nu meldt u zich aan met dit adres.",
+        "invalidSub": "De link is ouder dan 24 uur of al gebruikt. Onder Beveiliging kunt u de wijziging opnieuw starten.",
+        "taken": "Dit adres hoort al bij een ander Westara-account. Kies een ander adres onder Beveiliging.",
+        "toSecurity": "Naar Beveiliging",
+        "signInFirstSub": "Meld u eerst aan met uw huidige e-mail. Daarna bevestigt u hier de nieuwe.",
+        "otherWay": "Op een andere manier aanmelden"
+      },
+      "aiClient": {
+        "aria": "AI client connection",
+        "headline": "Your AI client. <em>Connected read-only.</em>",
+        "lead": "Connect your AI tool via MCP to the Westara data you grant.",
+        "step1Label": "Connect",
+        "step1Title": "Read-only access (MCP)",
+        "step1Body": "Reads what you grant – cannot move money, trade, or edit bookings.",
+        "step2Label": "Scope",
+        "step2Title": "{days} days of Solo free, then Free",
+        "step2Body": "No card. Readable on the Free plan: net worth, budget, and savings goals.",
+        "step3Label": "Any time",
+        "step3Title": "Revoke access or export your data",
+        "step3Body": "End signed-in sessions, export your data, or delete your account yourself."
+      },
+      "selfHosted": {
+        "aria": "Self-hosted Westara",
+        "headline": "Westara on <em>your own server.</em>",
+        "lead": "The same open-source app (AGPL-3.0) – no subscription on this install.",
+        "step1Label": "Your server",
+        "step1Title": "Your own keys, no subscription",
+        "step1Body": "Market data and broker connections run on your own keys.",
+        "step2Label": "AI clients (MCP)",
+        "step2Title": "No built-in AI",
+        "step2Body": "Connect your own AI client via MCP (read-only) to this install.",
+        "step2BodyMcpOff": "For AI help, you can connect your own AI client via MCP (read-only) if the operator turns on the MCP connector.",
+        "step3Label": "Any time",
+        "step3Title": "Export your data or delete your account yourself",
+        "step3Body": "Ready-to-run Docker image and published source code (AGPL-3.0)."
       }
     }
   }

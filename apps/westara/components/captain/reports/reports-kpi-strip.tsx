@@ -27,7 +27,7 @@ export function ReportsKpiStrip({
 
   return (
     <div className={cn("fleet-kpi-strip", className)}>
-      <div className="captain-kpi-card overflow-hidden border-border/60 p-0">
+      <div className="captain-kpi-card overflow-hidden border-card-line/60 p-0">
         <button
           type="button"
           className={cn(

@@ -50,8 +50,8 @@ export function BankCsvSupercharger({
   const rootClass = embedded
     ? inModal
       ? "space-y-4"
-      : "fleet-command-panel space-y-5 rounded-xl border border-border/70 bg-card p-4 shadow-sm sm:p-5"
-    : "space-y-4 rounded-xl border border-border/70 bg-card p-4 shadow-sm";
+      : "fleet-command-panel space-y-5 rounded-xl border border-card-line/70 bg-card p-4 shadow-sm sm:p-5"
+    : "space-y-4 rounded-xl border border-card-line/70 bg-card p-4 shadow-sm";
 
   // Once saved, the import is over: only the result is left on screen.
   if (imp.savedImport) {

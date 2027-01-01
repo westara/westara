@@ -1,5 +1,5 @@
 /**
- * Category drawings used from the budget symbol map.
+ * Drawings shared by account marks and rules.
  * Stroke frame lives in westara-glyph.tsx.
  */
 
@@ -9,7 +9,7 @@ import {
 } from "@/components/captain/budget/westara-glyph";
 
 /**
- * Side-view car — transport, and the Fahrzeug account mark.
+ * Side-view car — the Fahrzeug account mark.
  * Cabin, hood, and wheels follow Lucide `car` (ISC), on the Westara stroke.
  */
 export function CarSymbol({ className, ...rest }: WestaraSymbolProps) {
@@ -33,18 +33,6 @@ export function BankSymbol({ className, ...rest }: WestaraSymbolProps) {
       <path d="M12 10.5V17" />
       <path d="M16.5 10.5V17" />
       <path d="M4.5 17h15" />
-    </WestaraGlyph>
-  );
-}
-
-/** Three bars on a baseline — capital returns. */
-export function ChartBarsSymbol({ className, ...rest }: WestaraSymbolProps) {
-  return (
-    <WestaraGlyph className={className} {...rest}>
-      <path d="M5 18.5h14" />
-      <path d="M7.5 18.5V11" />
-      <path d="M12 18.5V7" />
-      <path d="M16.5 18.5V13" />
     </WestaraGlyph>
   );
 }

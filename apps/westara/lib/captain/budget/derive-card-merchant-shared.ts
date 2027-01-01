@@ -232,6 +232,15 @@ function stripLegalForms(name: string): string {
   return current;
 }
 
+/** "GmbH & Co. KG" and nothing else. */
+export function isLegalFormOnly(text: string): boolean {
+  const rest = text
+    .replace(COMPOUND_LEGAL_FORM, " ")
+    .replace(EK_LEGAL_FORM, " ")
+    .replace(SIMPLE_LEGAL_FORM, " ");
+  return text.trim().length > 0 && !/[\p{L}\p{N}]/u.test(rest);
+}
+
 function stripStoreNumbers(name: string): string {
   const parts = name.split(" ").filter(Boolean);
   const kept: string[] = [];

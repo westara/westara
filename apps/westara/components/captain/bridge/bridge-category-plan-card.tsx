@@ -3,7 +3,7 @@
 import { ChartBarBig, LayoutList } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useId, useSyncExternalStore } from "react";
+import { type CSSProperties, useId, useSyncExternalStore } from "react";
 
 import { BridgeInstrumentModeToggle } from "@/components/captain/bridge/bridge-instrument-mode-toggle";
 import { BridgePrivacyDots } from "@/components/captain/bridge/bridge-privacy-figure";
@@ -11,6 +11,7 @@ import { CaptainHelpInfotip } from "@/components/captain/captain-help-infotip";
 import { FormattedAmount } from "@/components/ui/formatted-amount";
 import { useBridgeCopy } from "@/hooks/use-bridge-copy";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
+import { useMaxWidth } from "@/hooks/use-min-width";
 import {
   BRIDGE_CATEGORY_UNASSIGNED,
   BRIDGE_CATEGORY_VIEW_DEFAULT,
@@ -20,6 +21,13 @@ import {
   subscribeBridgeCategoryViewMode,
   writeBridgeCategoryViewMode,
 } from "@/lib/captain/bridge/bridge-category-plan-shared";
+import {
+  householdCategoryMatchesHighlight,
+  readBridgeHouseholdCategoryHighlight,
+  resolveHouseholdTachoCategoryTint,
+  subscribeBridgeHouseholdCategoryHighlight,
+  writeBridgeHouseholdCategoryHighlight,
+} from "@/lib/captain/bridge/bridge-household-highlight-shared";
 import { formatMessage } from "@/lib/i18n/message-format";
 
 /**
@@ -48,10 +56,16 @@ export function BridgeCategoryPlanCard({
   const charts = useBridgeCopy().charts;
   const tCommon = useTranslations("common");
   const { money } = useFormatBaseMoney();
+  const isPhone = useMaxWidth(639);
   const view = useSyncExternalStore(
     subscribeBridgeCategoryViewMode,
     readBridgeCategoryViewMode,
     () => BRIDGE_CATEGORY_VIEW_DEFAULT,
+  );
+  const hoveredCategoryKey = useSyncExternalStore(
+    subscribeBridgeHouseholdCategoryHighlight,
+    readBridgeHouseholdCategoryHighlight,
+    () => null,
   );
   const amount = (value: number) =>
     amountsHidden ? (
@@ -106,12 +120,12 @@ export function BridgeCategoryPlanCard({
               {
                 id: "table",
                 label: charts.categoriesViewTable,
-                icon: LayoutList,
+                icon: isPhone ? LayoutList : undefined,
               },
               {
                 id: "deviation",
                 label: charts.categoriesViewDeviation,
-                icon: ChartBarBig,
+                icon: isPhone ? ChartBarBig : undefined,
               },
             ]}
           />
@@ -208,14 +222,66 @@ export function BridgeCategoryPlanCard({
                       money(row.overBy),
                     )
                   : `${charts.categoriesRowNoPlanAria(label)}, ${money(row.actual)}`;
+              const isCrossActive = householdCategoryMatchesHighlight(
+                row.category,
+                hoveredCategoryKey,
+              );
+              const isNotableOverrun =
+                row.overBy >= 100 ||
+                (row.planned > 0 && row.overBy / row.planned >= 0.35);
               return (
                 <li key={row.category}>
                   <Link
                     href={rowHref(row.category)}
                     className="bridge-category-watch__row captain-focus-ring"
                     aria-label={spoken}
+                    data-cross-active={isCrossActive ? "1" : undefined}
+                    onPointerEnter={() =>
+                      writeBridgeHouseholdCategoryHighlight(row.category)
+                    }
+                    onPointerLeave={() => {
+                      if (
+                        householdCategoryMatchesHighlight(
+                          row.category,
+                          readBridgeHouseholdCategoryHighlight(),
+                        )
+                      ) {
+                        writeBridgeHouseholdCategoryHighlight(null);
+                      }
+                    }}
+                    onFocus={() =>
+                      writeBridgeHouseholdCategoryHighlight(row.category)
+                    }
+                    onBlur={() => {
+                      if (
+                        householdCategoryMatchesHighlight(
+                          row.category,
+                          readBridgeHouseholdCategoryHighlight(),
+                        )
+                      ) {
+                        writeBridgeHouseholdCategoryHighlight(null);
+                      }
+                    }}
                   >
-                    <span className="bridge-category-watch__name">{label}</span>
+                    <span className="bridge-category-watch__name">
+                      <span
+                        className="bridge-category-watch__dot"
+                        style={
+                          isCrossActive
+                            ? ({
+                                backgroundColor:
+                                  resolveHouseholdTachoCategoryTint(
+                                    row.category,
+                                  ),
+                              } as CSSProperties)
+                            : undefined
+                        }
+                        aria-hidden
+                      />
+                      <span className="bridge-category-watch__name-text">
+                        {label}
+                      </span>
+                    </span>
                     <span className="bridge-category-watch__ist">
                       {amount(row.actual)}
                     </span>
@@ -226,7 +292,10 @@ export function BridgeCategoryPlanCard({
                       {amountsHidden ? (
                         <BridgePrivacyDots />
                       ) : (
-                        <span className="bridge-category-watch__chip">
+                        <span
+                          className="bridge-category-watch__chip"
+                          data-notable={isNotableOverrun ? "1" : undefined}
+                        >
                           +<FormattedAmount text={money(row.overBy)} />
                         </span>
                       )}

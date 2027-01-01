@@ -5,7 +5,10 @@ import { useCallback, useMemo } from "react";
 
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { formatAiCreditsResetDate } from "@/lib/captain/ai/ai-monthly-credits-shared";
-import { isSaasGrokIncludedPlan } from "@/lib/captain/integrations/grok-plan-shared";
+import {
+  isSaasGrokIncludedPlan,
+  isSelfHostedGrokContext,
+} from "@/lib/captain/integrations/grok-plan-shared";
 import {
   XAI_CONSOLE_API_KEYS_URL,
   XAI_CONSOLE_BILLING_URL,
@@ -16,16 +19,42 @@ import {
 } from "@/lib/captain/integrations/xai-integration-shared";
 import { aiMonthlyResetAt } from "@/lib/entitlements/catalog-shared";
 import { formatMessage } from "@/lib/i18n/message-format";
+import { useOptionalDeploymentRuntime } from "@/providers/deployment-provider";
+
+const BILLING_HREF = "/settings/billing";
+const AI_STATUS_HREF = "/settings/integrations#intelligence";
+
+/** Self-hosted installs have no SaaS billing: never link to it. */
+function withoutBillingLinks(
+  guidance: XaiErrorGuidance,
+  statusLabel: string,
+): XaiErrorGuidance {
+  if (
+    guidance.primaryHref !== BILLING_HREF &&
+    guidance.secondaryHref !== BILLING_HREF
+  ) {
+    return guidance;
+  }
+  if (guidance.primaryHref === BILLING_HREF) {
+    const { secondaryHref, secondaryLabel, ...rest } = guidance;
+    return secondaryHref === AI_STATUS_HREF && secondaryLabel
+      ? { ...rest, primaryHref: AI_STATUS_HREF, primaryLabel: secondaryLabel }
+      : { ...rest, primaryHref: AI_STATUS_HREF, primaryLabel: statusLabel };
+  }
+  const { secondaryHref: _href, secondaryLabel: _label, ...rest } = guidance;
+  return rest;
+}
 
 export function useGrokErrorsCopy() {
   const t = useTranslations("grokErrors");
   const formatLocale = useFormatLocale();
+  const deploymentMode = useOptionalDeploymentRuntime()?.mode;
 
-  const getGrokErrorGuidance = useCallback(
+  const buildGuidance = useCallback(
     (
       kind: XaiErrorKind,
-      captainName = "You",
-      context: XaiErrorContext = {},
+      captainName: string,
+      context: XaiErrorContext,
     ): XaiErrorGuidance => {
       const included =
         context.grokIncludedWithPlan === true ||
@@ -33,6 +62,18 @@ export function useGrokErrorsCopy() {
 
       switch (kind) {
         case "no_key":
+          if (isSelfHostedGrokContext(context.planId, deploymentMode)) {
+            return {
+              kind,
+              title: t("noKey.selfHosted.title"),
+              message: formatMessage(t.raw("noKey.selfHosted.message"), {
+                captainName,
+              }),
+              steps: t.raw("noKey.selfHosted.steps") as string[],
+              primaryHref: "/settings/integrations#intelligence",
+              primaryLabel: t("noKey.selfHosted.primaryLabel"),
+            };
+          }
           if (included) {
             return {
               kind,
@@ -223,7 +264,22 @@ export function useGrokErrorsCopy() {
           };
       }
     },
-    [t, formatLocale],
+    [t, formatLocale, deploymentMode],
+  );
+
+  const getGrokErrorGuidance = useCallback(
+    (
+      kind: XaiErrorKind,
+      captainName = "You",
+      context: XaiErrorContext = {},
+    ): XaiErrorGuidance => {
+      const guidance = buildGuidance(kind, captainName, context);
+      if (!isSelfHostedGrokContext(context.planId, deploymentMode)) {
+        return guidance;
+      }
+      return withoutBillingLinks(guidance, t("noKey.selfHosted.primaryLabel"));
+    },
+    [buildGuidance, deploymentMode, t],
   );
 
   return useMemo(() => ({ getGrokErrorGuidance }), [getGrokErrorGuidance]);

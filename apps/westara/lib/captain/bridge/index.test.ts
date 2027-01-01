@@ -220,6 +220,28 @@ describe("getBridgePageData with report funds and Strategien", () => {
     expect(sumPct(data.allocationHoldingsInvested)).toBeCloseTo(100, 6);
   });
 
+  it("Klassen take an overdrawn card off Bargeld and add up to 100 %", async () => {
+    fleetRows.current = [
+      ...fleetRows.current,
+      fleetRow({
+        id: "h-card",
+        accountId: "card-1",
+        symbol: "EUR",
+        assetClass: "cash",
+        marketValue: -400,
+      }),
+    ];
+    const data = await getBridgePageData("user-1");
+    expect(data.totalWealth).toBe(7_100);
+    expect(data.allocation.find((slice) => slice.key === "cash")?.value).toBe(
+      600,
+    );
+    expect(data.allocation.reduce((sum, slice) => sum + slice.value, 0)).toBe(
+      data.totalWealth,
+    );
+    expect(sumPct(data.allocation)).toBeCloseTo(100, 6);
+  });
+
   it("Konten on Anlagen: one Depot, no Sonstiges, Netto = hero", async () => {
     const data = await getBridgePageData("user-1");
     const total = bridgeScopedWealthTotal({

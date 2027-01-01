@@ -41,19 +41,29 @@ export type ProductHelpBuildOptions = {
   includeLab?: boolean;
 };
 
+/** Help topic "AI clients" (MCP connector). */
+const MCP_HELP_SECTION_ID = "mcp";
+
 export function buildHelpFaqSections(
   payload: HelpContentPayload,
   surface: HelpSurface = PRODUCT_HELP_SURFACE,
   depth: HelpDepthFilter = "all",
   productMode: HelpProductModeFilter = "all",
   includeLab = false,
+  /** Self-hosted with the MCP connector off: drop the "AI clients" topic and links to it. */
+  hideMcpHelp = false,
 ): HelpFaqSection[] {
-  return buildSharedSections(payload, {
+  const sections = buildSharedSections(payload, {
     surface,
     depth,
     productMode,
     includeLab,
-  }).map((section) => ({
+  }).filter((section) => !(hideMcpHelp && section.id === MCP_HELP_SECTION_ID));
+  const visibleItemIds = new Set(
+    sections.flatMap((section) => section.items.map((item) => item.id)),
+  );
+  const visibleSectionIds = new Set(sections.map((section) => section.id));
+  return sections.map((section) => ({
     id: section.id,
     title: section.title,
     description: section.description,
@@ -64,14 +74,37 @@ export function buildHelpFaqSections(
         answer: item.answer,
         keywords: item.keywords || undefined,
         depth: item.depth,
-        links: item.links?.map((link) => ({
-          label: link.label,
-          href: link.href,
-          external: link.external,
-        })),
+        links: item.links
+          ?.filter((link) =>
+            helpLinkTargetVisible(link, visibleItemIds, visibleSectionIds),
+          )
+          .map((link) => ({
+            label: link.label,
+            href: link.href,
+            external: link.external,
+          })),
       }),
     ),
   }));
+}
+
+/**
+ * Drops in-app help links whose target article or topic was filtered out for
+ * this surface or deployment mode (e.g. the "Ask Westara" topic on
+ * self-hosted installs, card 364692625). External links always stay.
+ */
+function helpLinkTargetVisible(
+  link: { href: string; external?: boolean },
+  itemIds: Set<string>,
+  sectionIds: Set<string>,
+): boolean {
+  if (link.external || !link.href.startsWith("/help?")) return true;
+  const params = new URLSearchParams(link.href.slice("/help?".length));
+  const item = params.get("item");
+  if (item && !itemIds.has(item)) return false;
+  const topic = params.get("topic");
+  if (topic && !sectionIds.has(topic)) return false;
+  return true;
 }
 
 export function buildHelpResources(

@@ -47,6 +47,7 @@ export function CaptainSidebarBrand({
             className="captain-sidebar-expand"
             onClick={onExpand}
             aria-label={expandLabel}
+            data-wst-logo
             data-testid="captain-sidebar-expand"
           >
             <CaptainMark
@@ -84,19 +85,20 @@ export function CaptainSidebarBrand({
           "transition-opacity duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]",
           "hover:opacity-90",
-          isCollapsed ? "size-10 shrink-0 justify-center" : "min-w-0 gap-2",
+          isCollapsed ? "size-10 shrink-0 justify-center" : "min-w-0 gap-1.5",
         )}
         aria-label={linkAria}
+        data-wst-logo
       >
         {/* Transparent field — no medallion ring / outline card (matches captains bar). */}
         <CaptainMark
-          size={isCollapsed ? 32 : 36}
+          size={isCollapsed ? 32 : 44}
           framed={false}
           className="shrink-0"
           priority
         />
         {isCollapsed ? null : (
-          <span className="captain-sidebar-brand-wordmark block min-w-0 truncate text-[1.125rem] font-semibold tracking-tight text-foreground transition-[max-width,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none">
+          <span className="captain-sidebar-brand-wordmark captain-wordmark block min-w-0 truncate text-[1.25rem] text-foreground transition-[max-width,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none">
             {t("brandTitle")}
           </span>
         )}

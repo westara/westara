@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { FEATURE_KEYS, hasFeatureAccess } from "./catalog-shared";
+import {
+  FEATURE_KEYS,
+  hasFeatureAccess,
+  SOVEREIGN_EXCLUDED_FEATURE_KEYS,
+} from "./catalog-shared";
 import { mergeEntitlements } from "./merge-shared";
 import {
   defaultPlanForDeploymentMode,
@@ -43,13 +47,44 @@ describe("mergeEntitlements", () => {
     expect(snap.features.ai_chat).toBe(true);
   });
 
-  it("grants all features in sovereign mode regardless of plan flags", () => {
+  it("grants self-host catalog features in sovereign mode except sovereign-excluded keys", () => {
+    const excluded = new Set<string>(SOVEREIGN_EXCLUDED_FEATURE_KEYS);
     const snap = mergeEntitlements({
       mode: "sovereign",
       planId: "sovereign_full",
     });
     for (const key of FEATURE_KEYS) {
-      expect(snap.features[key]).toBe(true);
+      expect(snap.features[key], key).toBe(!excluded.has(key));
+    }
+  });
+
+  it("gates illiquid_assets to paid plans (Solo, Family, trial) and hides it on Free and self-host", () => {
+    const freeSnap = mergeEntitlements({ mode: "saas", planId: "saas_free" });
+    expect(hasFeatureAccess(freeSnap, "illiquid_assets")).toBe(false);
+
+    const soloSnap = mergeEntitlements({ mode: "saas", planId: "saas_pro" });
+    expect(hasFeatureAccess(soloSnap, "illiquid_assets")).toBe(true);
+
+    const familySnap = mergeEntitlements({
+      mode: "saas",
+      planId: "saas_family",
+    });
+    expect(hasFeatureAccess(familySnap, "illiquid_assets")).toBe(true);
+
+    const trialSnap = mergeEntitlements({
+      mode: "saas",
+      planId: "saas_free",
+      billingMode: "trial",
+    });
+    expect(hasFeatureAccess(trialSnap, "illiquid_assets")).toBe(true);
+
+    for (const planId of ["sovereign_full", "sovereign_supporter"] as const) {
+      const sovSnap = mergeEntitlements({
+        mode: "sovereign",
+        planId,
+        overrides: { illiquid_assets: true },
+      });
+      expect(hasFeatureAccess(sovSnap, "illiquid_assets"), planId).toBe(false);
     }
   });
 

@@ -24,6 +24,7 @@ import {
   normalizeLogbookSymbol,
   toDecimalString,
 } from "@/lib/captain/reports/logbook-form-shared";
+import { assertNotPortemonnaieLogbookWrite } from "@/lib/captain/reports/logbook-portemonnaie";
 import type { LogbookRow } from "@/lib/captain/reports/logbook-row-shared";
 import { findLogbookNearDuplicates } from "@/lib/captain/reports/logbook-transactions-duplicates";
 import {
@@ -358,9 +359,10 @@ export async function createLogbookTransaction(
   }
 
   const transactionId = await withDeadlockRetry(() =>
-    withHouseholdLedgerWrite(scope, async (db) =>
-      insertLogbookTransaction(db, userId, input),
-    ),
+    withHouseholdLedgerWrite(scope, async (db) => {
+      await assertNotPortemonnaieLogbookWrite(db, [input.accountId]);
+      return insertLogbookTransaction(db, userId, input);
+    }),
   );
 
   if (!transactionId) {
@@ -450,6 +452,10 @@ export async function updateLogbookTransaction(
       if (!(await accountExists(db, userId, nextAccountId))) {
         throw new Error("ACCOUNT_NOT_FOUND");
       }
+      await assertNotPortemonnaieLogbookWrite(db, [
+        existing.accountId,
+        nextAccountId,
+      ]);
 
       const nextTransactionType = (patch.transactionType ??
         existing.transactionType) as TransactionType;
@@ -759,6 +765,7 @@ export async function deleteLogbookTransaction(
       }
       const userId = row.userId;
       rowOwnerId = userId;
+      await assertNotPortemonnaieLogbookWrite(db, [row.accountId]);
 
       await db
         .delete(transactions)

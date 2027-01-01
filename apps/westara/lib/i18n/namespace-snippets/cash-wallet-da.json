@@ -1,6 +1,11 @@
 {
   "cash": {
     "card": {
+      "addExpense": "Tilføj kontantudgift",
+      "recentAria": "Seneste kontantudgifter",
+      "menuAria": "Indstillinger for pungen",
+      "hide": "Skjul indtil videre",
+      "hiddenToast": "Pungen er skjult. Du kan slå den til igen under Pung.",
       "title": "Kontanter",
       "openOther": "{count} hævninger åbne · {amount}",
       "split": "Fordel",
@@ -73,6 +78,10 @@
     },
     "categoryName": "Kontanter brugt",
     "settings": {
+      "home": {
+        "title": "Vis på overblikket",
+        "body": "Pungen på dit overblik, på denne enhed. Dine posteringer bliver, som de er."
+      },
       "autoCategory": {
         "label": "Bogfør hævninger automatisk som »{category}«",
         "helper": "Kun for åbne hævninger, der ikke er fordelt endnu. Beløbet trækkes fra pungen og tæller ikke dobbelt.",
@@ -273,6 +282,21 @@
     },
     "partner": {
       "ownOnly": "Her lander kun hævninger fra dine egne konti."
+    },
+    "opening": {
+      "add": "Angiv startsaldo",
+      "hint": "Så meget var der i pungen ved dagens slutning. Udgifter fra dagen efter trækkes fra.",
+      "standAfter": "Saldo derefter: {amount}",
+      "future": "Vælg i dag eller en tidligere dag.",
+      "deleted": "Posten er slettet."
+    },
+    "created": {
+      "hintEmpty": "Angiv, hvor mange kontanter der er i den nu, så saldoen passer.",
+      "hintReady": "Din pung er klar. Den tæller nu med i din formue.",
+      "name": "Navn",
+      "stand": "Saldo",
+      "firstExpense": "Tilføj første udgift",
+      "open": "Åbn pungen"
     }
   }
 }

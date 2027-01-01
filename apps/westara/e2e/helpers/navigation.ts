@@ -1,10 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
 import { dismissToastPointerCapture } from "./clicks";
-import {
-  dismissCookieConsentIfVisible,
-  installCookieConsentInitScript,
-} from "./cookie-consent";
 import { isBridgeHomePathname } from "./pages";
 import {
   dismissPwaInstallIfVisible,
@@ -24,15 +20,7 @@ function queryParamsMatch(url: URL, expected: URLSearchParams): boolean {
   return true;
 }
 
-const cookieConsentInit = new WeakSet<Page>();
 const pwaPromptInit = new WeakSet<Page>();
-
-async function ensureCookieConsentSeeded(page: Page): Promise<void> {
-  if (!cookieConsentInit.has(page)) {
-    await installCookieConsentInitScript(page);
-    cookieConsentInit.add(page);
-  }
-}
 
 async function ensurePwaPromptDismissed(page: Page): Promise<void> {
   if (!pwaPromptInit.has(page)) {
@@ -71,7 +59,6 @@ export async function gotoCaptain(
     searchMayBeConsumed?: boolean;
   },
 ) {
-  await ensureCookieConsentSeeded(page);
   await ensurePwaPromptDismissed(page);
   const waitUntil = options?.waitUntil ?? "domcontentloaded";
 
@@ -120,7 +107,6 @@ export async function gotoCaptain(
   }
 
   await page.waitForLoadState("domcontentloaded");
-  await dismissCookieConsentIfVisible(page);
   await dismissPwaInstallIfVisible(page);
   await dismissWhatsNewIfPresent(page);
   await dismissToastPointerCapture(page);

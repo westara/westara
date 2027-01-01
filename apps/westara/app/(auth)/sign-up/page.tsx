@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 
 import { SignUpScreen } from "@/components/auth/sign-up-screen";
-import { Skeleton } from "@/components/ui/skeleton";
 import { safeAuthCallbackPath } from "@/lib/auth/auth-callback-shared";
+import { resolveAuthPanelVariant } from "@/lib/auth/auth-panel-variant-shared";
 import { getSession } from "@/lib/auth/session";
 import { isCaptainTwoFactorPendingSession } from "@/lib/auth/two-factor-shared";
 import { getSaasTrialDays } from "@/lib/billing/config";
@@ -21,14 +20,6 @@ import { getInvitePreviewByToken } from "@/lib/household/invites";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages.signUp");
   return { title: t("title"), description: t("description") };
-}
-
-function SignUpFallback() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-6">
-      <Skeleton className="h-[480px] w-full max-w-[420px] rounded-2xl" />
-    </div>
-  );
 }
 
 function firstSearchParam(value: string | string[] | undefined): string {
@@ -78,15 +69,25 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
     redirect(saas ? "/login?registration=closed" : "/login");
   }
 
+  const trialDays = saas ? getSaasTrialDays() : 0;
+  const panelVariant = resolveAuthPanelVariant({
+    isSaas: saas,
+    isSignUpPage: true,
+    trialDays: liveInviteToken ? 0 : trialDays,
+    callbackUrl: firstSearchParam(params.callbackUrl),
+    via: firstSearchParam(params.via),
+  });
+
+  // No Suspense around the screen: nothing in it waits, and React would send
+  // the placeholder first, which is an empty page in the app's black.
   return (
-    <Suspense fallback={<SignUpFallback />}>
-      <SignUpScreen
-        trialDays={saas ? getSaasTrialDays() : 0}
-        privacyHref={chrome.privacyHref}
-        siteHomeHref={chrome.siteHomeHref}
-        lockedEmail={lockedEmail || undefined}
-        householdInviteToken={liveInviteToken || undefined}
-      />
-    </Suspense>
+    <SignUpScreen
+      trialDays={trialDays}
+      panelVariant={panelVariant}
+      privacyHref={chrome.privacyHref}
+      siteHomeHref={chrome.siteHomeHref}
+      lockedEmail={lockedEmail || undefined}
+      householdInviteToken={liveInviteToken || undefined}
+    />
   );
 }

@@ -14,6 +14,8 @@ type BridgeSignalsPanelProps = {
   /** Empty Overview when setup dismissed with no data. */
   hasFleetData?: boolean;
   hasHouseholdOverview?: boolean;
+  /** Nothing on this dashboard yet: the preview cards name the first steps. */
+  emptyDashboard?: boolean;
 };
 
 /** Signals beside Einrichten. */
@@ -22,9 +24,11 @@ export function BridgeSignalsPanel({
   activationFeatures,
   hasFleetData = false,
   hasHouseholdOverview = false,
+  emptyDashboard = false,
 }: BridgeSignalsPanelProps) {
   const { signals } = useBridgeMorningStory();
 
+  if (emptyDashboard) return null;
   return (
     <>
       <BridgeSetupEmptyNudge
@@ -37,7 +41,15 @@ export function BridgeSignalsPanel({
         snapshot={onboardingSnapshot}
         visible={signals.trackingCompleteness}
       />
-      <BridgeNotesPrompt visible={!signals.activationChecklist} />
     </>
   );
+}
+
+/**
+ * Notes by e-mail, last on both dashboards (2026-12-25): it asks for
+ * something, so the captain's own figures come first.
+ */
+export function BridgeNotesSlot() {
+  const { signals } = useBridgeMorningStory();
+  return <BridgeNotesPrompt visible={signals.notesPrompt} />;
 }

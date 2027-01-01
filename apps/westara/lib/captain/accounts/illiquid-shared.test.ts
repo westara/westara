@@ -11,6 +11,7 @@ import {
   illiquidIncludeInTotalDefault,
   illiquidListDisplayValue,
   illiquidPhysicalMetaForType,
+  illiquidTypeForAccountPatch,
   illiquidWriteBlocked,
   isIlliquidAccountType,
   isIlliquidPickerAccountType,
@@ -49,11 +50,11 @@ describe("illiquid picker type", () => {
 });
 
 describe("illiquidIncludeInTotalDefault", () => {
-  it("is off for home and on for the other three", () => {
+  it("is off by default for every illiquid type", () => {
     expect(illiquidIncludeInTotalDefault("home")).toBe(false);
-    expect(illiquidIncludeInTotalDefault("property")).toBe(true);
-    expect(illiquidIncludeInTotalDefault("vehicle")).toBe(true);
-    expect(illiquidIncludeInTotalDefault("valuable")).toBe(true);
+    expect(illiquidIncludeInTotalDefault("property")).toBe(false);
+    expect(illiquidIncludeInTotalDefault("vehicle")).toBe(false);
+    expect(illiquidIncludeInTotalDefault("valuable")).toBe(false);
     expect(illiquidIncludeInTotalDefault("other")).toBe(false);
   });
 });
@@ -76,15 +77,15 @@ describe("nextIlliquidIncludeInTotal", () => {
     ).toBe(true);
   });
 
-  it("applies the type default on the first Sachwert pick", () => {
+  it("defaults include to false on the first Sachwert pick for every type", () => {
     expect(
       illiquidIncludeForTypePick({
         firstPick: true,
         fromType: "home",
         toType: "valuable",
-        current: false,
+        current: true,
       }),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       illiquidIncludeForTypePick({
         firstPick: true,
@@ -98,9 +99,9 @@ describe("nextIlliquidIncludeInTotal", () => {
         firstPick: false,
         fromType: "home",
         toType: "valuable",
-        current: false,
+        current: true,
       }),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("stamps today on a new Sachwert and keeps a date that is already set", () => {
@@ -133,21 +134,21 @@ describe("nextIlliquidIncludeInTotal", () => {
     expect(illiquidCurrencyFieldVisible("USD", "USD")).toBe(true);
   });
 
-  it("applies the type default when entering the four", () => {
+  it("defaults include to false when entering any of the four", () => {
     expect(
       nextIlliquidIncludeInTotal({
         fromType: "bank_cash",
         toType: "home",
-        current: false,
+        current: true,
       }),
     ).toBe(false);
     expect(
       nextIlliquidIncludeInTotal({
         fromType: "bank_cash",
         toType: "vehicle",
-        current: false,
+        current: true,
       }),
-    ).toBe(true);
+    ).toBe(false);
   });
 });
 
@@ -262,7 +263,7 @@ describe("accountTypeColumnClears", () => {
   it("re-defaults include when entering the four", () => {
     expect(
       accountTypeColumnClears({ fromType: "bank_cash", toType: "vehicle" }),
-    ).toEqual({ includeInTotal: true });
+    ).toEqual({ includeInTotal: false });
     expect(
       accountTypeColumnClears({ fromType: "other", toType: "home" })
         .includeInTotal,
@@ -467,7 +468,24 @@ describe("illiquid physical meta", () => {
       illiquidIncludeForFormPick({
         firstPick: true,
         toPick: "land",
-        current: false,
+        current: true,
+      }),
+    ).toBe(false);
+    for (const pick of ["home", "land", "vehicle", "valuable", "misc"]) {
+      expect(
+        illiquidIncludeForFormPick({
+          firstPick: true,
+          toPick: pick,
+          current: true,
+        }),
+        pick,
+      ).toBe(false);
+    }
+    expect(
+      illiquidIncludeForFormPick({
+        firstPick: false,
+        toPick: "vehicle",
+        current: true,
       }),
     ).toBe(true);
     expect(
@@ -484,5 +502,26 @@ describe("illiquid physical meta", () => {
         current: false,
       }),
     ).toBe(false);
+  });
+});
+
+describe("illiquidTypeForAccountPatch", () => {
+  it("flags an omitted-accountType PATCH on an existing Sachwert", () => {
+    for (const stored of ["home", "property", "vehicle", "valuable"]) {
+      const touched = illiquidTypeForAccountPatch({
+        storedAccountType: stored,
+      });
+      expect(touched).toBe(stored);
+      expect(illiquidWriteBlocked(false, touched)).toBe(true);
+      expect(illiquidWriteBlocked(true, touched)).toBe(false);
+    }
+  });
+
+  it("allows PATCH on non-illiquid accounts when module is off", () => {
+    const touched = illiquidTypeForAccountPatch({
+      storedAccountType: "bank_cash",
+    });
+    expect(touched).toBeNull();
+    expect(illiquidWriteBlocked(false, touched)).toBe(false);
   });
 });

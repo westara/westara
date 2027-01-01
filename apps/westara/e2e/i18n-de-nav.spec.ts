@@ -183,6 +183,25 @@ test.describe("German locale — public marketing", () => {
       }),
     ).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(
+      page.getByRole("heading", {
+        name: authDe.marketing.brand.headline,
+      }),
+    ).toHaveCount(0);
+
+    // SaaS opens passwordless-first when the server can send mail; switching to
+    // password reveals the password form. Without mail (CI) it opens there.
+    const canSendMail = await page.locator("#magic-email").isVisible();
+    if (canSendMail) {
+      await expect(
+        page.getByRole("button", {
+          name: authDe.stage.login.sendLink,
+          exact: true,
+        }),
+      ).toBeVisible();
+      await page.getByTestId("login-use-password").click();
+    }
+
     await expect(page.locator("#signin-email")).toBeVisible();
     await expect(page.locator("#signin-password")).toBeVisible();
     await expect(
@@ -191,25 +210,23 @@ test.describe("German locale — public marketing", () => {
         exact: true,
       }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("heading", {
-        name: authDe.marketing.brand.headline,
-      }),
-    ).toHaveCount(0);
 
-    // Password is default. Forgot-password sits under the password field.
-    await expect(
-      page.getByRole("button", {
-        name: authDe.login.forgotPassword,
-        exact: true,
-      }),
-    ).toBeVisible();
-    await page
-      .getByRole("button", {
-        name: authDe.login.forgotPassword,
-        exact: true,
-      })
-      .click();
+    const forgotPassword = page.getByRole("button", {
+      name: authDe.login.forgotPassword,
+      exact: true,
+    });
+    if (!canSendMail) {
+      // No link can be sent, so the page says how to recover instead.
+      await expect(
+        page.getByText(authDe.stage.login.noEmailRecoveryHint, { exact: true }),
+      ).toBeVisible();
+      await expect(forgotPassword).toHaveCount(0);
+      return;
+    }
+
+    // Forgot-password sits under the password field.
+    await expect(forgotPassword).toBeVisible();
+    await forgotPassword.click();
     await expect(page.locator("#magic-email")).toBeVisible();
     await expect(page.locator("#signin-password")).toHaveCount(0);
   });
@@ -232,11 +249,11 @@ test.describe("Spanish locale — public auth funnel", () => {
       await page.goto("/login");
     }
 
-    // Password mode primary CTA
+    // Primary CTA (email-link default on SaaS or password on self-hosted)
     await expect(
       page
         .getByRole("button", {
-          name: /Iniciar sesión|Signing in|Anmelden|Sign in/i,
+          name: /Enviar enlace|Iniciar sesión|Signing in|Anmelden|Sign in/i,
         })
         .first(),
     ).toBeVisible();

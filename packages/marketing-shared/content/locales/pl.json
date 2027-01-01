@@ -127,7 +127,7 @@
         {
           "id": "ai-choice",
           "title": "AI tylko gdy Ty zdecydujesz",
-          "description": "Pomoc w czacie jest opcjonalna. Twoje dane przechowujemy w UE. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności."
+          "description": "Pomoc w czacie jest opcjonalna. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności."
         }
       ],
       "helpLink": "Jak chronimy Twoje dane",
@@ -289,7 +289,7 @@
   "grokPrivacy": {
     "title": "Co widzi pomoc w czacie",
     "summary": "Pomoc w czacie (AI) jest wliczona w Solo i Rodzinę, nie w pakiet Za darmo.",
-    "dpaLine": "Twoje dane przechowujemy w UE. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności.",
+    "dpaLine": "Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności.",
     "bullets": [
       "O inwestycjach: jakie akcje masz i jak idą — nie cały majątek, saldo bankowe ani Bitcoin w czacie",
       "O wydatkach: plan i fakty tylko dla otwartego ekranu",
@@ -345,7 +345,7 @@
     "footnote": "Ceny końcowe. Nie naliczamy VAT na podstawie § 19 niemieckiej ustawy o VAT (UStG, zwolnienie dla małych przedsiębiorców). Wersje na serwer domowy obejmują wszystkie funkcje; darowizny są opcjonalne. Pakietem płatnym zarządzasz na koncie. Okres próbny, rezygnacja i odstąpienie: zob. {terms}.",
     "sovereignLine": "Ta sama pełna aplikacja w domu — bez subskrypcji.",
     "sovereignBlockTitle": "Własny serwer",
-    "sovereignBlockBody": "Własny hosting ze źródeł (konfiguracja techniczna); gotowy obraz Docker i Start9 w przygotowaniu. Ta sama pełna aplikacja, bez paywalla. To nie air-gap: domyślne kursy nadal wołają Yahoo i CoinGecko, gdy jest clearnet; żywy AIS nadal udostępnia surowe wiersze AISP. Opcjonalne darowizny wspierają projekt. Pomoc ma uczciwą ścieżkę instalacji.",
+    "sovereignBlockBody": "Własny hosting ze źródeł (konfiguracja techniczna). Gotowy obraz Docker jest dostępny. Ta sama pełna aplikacja, bez paywalla. To nie air-gap: domyślne kursy nadal wołają Yahoo i CoinGecko, gdy jest clearnet; połączenie z bankiem (AIS) nie jest jeszcze ogólnie dostępne i udostępniałoby surowe wiersze AISP. Opcjonalne darowizny wspierają projekt. Pomoc ma uczciwą ścieżkę instalacji.",
     "sovereignLink": "Jak hostować samodzielnie",
     "faqTitle": "Częste pytania",
     "helpLink": "Więcej odpowiedzi w Pomocy",
@@ -460,7 +460,7 @@
       {
         "id": "privacy",
         "question": "Kto może widzieć moje dane finansowe?",
-        "answer": "Tylko Ty — ze swoim logowaniem. Nie sprzedajemy Państwa danych. Danych finansowych nie wykorzystujemy do reklam – ani własnych, ani cudzych. Informacje o produkcie e-mailem wysyłamy wyłącznie po wyrażeniu zgody. Inne domy nie widzą Twoich liczb. Partner widzi tylko to, do czego go zaprosisz w pakiecie Rodzina. Twoje dane przechowujemy w UE. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności."
+        "answer": "Tylko Ty — ze swoim logowaniem. Nie sprzedajemy Państwa danych. Danych finansowych nie wykorzystujemy do reklam – ani własnych, ani cudzych. Informacje o produkcie e-mailem wysyłamy wyłącznie po wyrażeniu zgody. Inne domy nie widzą Twoich liczb. Partner widzi tylko to, do czego go zaprosisz w pakiecie Rodzina. Gdy zadajesz pytanie na czacie, a także automatycznie przy niektórych funkcjach AI (np. przy kategoryzowaniu nowych transakcji bankowych lub dziennym podsumowaniu listy obserwowanych), wysyłamy dane potrzebne do tego zadania do dostawcy AI w USA. Szczegóły znajdziesz w naszej polityce prywatności."
       },
       {
         "id": "proOrFamily",
@@ -485,7 +485,7 @@
       {
         "id": "sovereign",
         "question": "Czy mogę hostować Westarę samodzielnie?",
-        "answer": "Tak — własny hosting ze źródeł (konfiguracja techniczna); gotowy obraz Docker i Start9 są w przygotowaniu. Ta sama pełna aplikacja, bez subskrypcji i limitów; darowizny opcjonalne. Opcjonalne połączenia wychodzące (kursy, AIS, AI) są Twoim wyborem; żywy AIS na serwerze domowym nadal udostępnia surowe wiersze AISP. SaaS w chmurze pozostaje najprostszą ścieżką dla większości osób."
+        "answer": "Tak, własny hosting ze źródeł (konfiguracja techniczna). Gotowy obraz Docker jest dostępny. Ta sama pełna aplikacja, bez subskrypcji i limitów; darowizny opcjonalne. Opcjonalne połączenia wychodzące (kursy, AIS, AI) są Twoim wyborem; połączenie z bankiem (AIS) nie jest jeszcze ogólnie dostępne i także na serwerze domowym udostępniałoby surowe wiersze AISP. SaaS w chmurze pozostaje najprostszą ścieżką dla większości osób."
       }
     ],
     "comparisonAiMessages": "{count} / miesiąc"

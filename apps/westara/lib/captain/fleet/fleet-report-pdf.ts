@@ -2,18 +2,36 @@
 
 import type { FleetRow } from "@/lib/captain/fleet/fleet-shared";
 import {
-  reportPdfAutoTable,
-  reportPdfBlobFromDoc,
-  reportPdfContentWidth,
-  reportPdfDrawFooters,
-  reportPdfDrawHeader,
-  reportPdfDrawHero,
-  reportPdfDrawKpiStrip,
-  reportPdfDrawRankBars,
-  reportPdfDrawSectionTitle,
-  reportPdfHairline,
-  reportPdfSetRgb,
-} from "@/lib/captain/reports/pdf/report-pdf-chrome";
+  allocationBarHeight,
+  drawAllocationBar,
+} from "@/lib/captain/reports/pdf/design/pdf-charts";
+import {
+  composeReportPdf,
+  drawCallout,
+  drawChartBlock,
+  drawHero,
+  drawHighlights,
+  drawKpiStrip,
+  drawTable,
+  drawTruncationNote,
+  drawVerdict,
+  type PdfTableCell,
+  pdfToneOf,
+  type ReportPdfFrame,
+} from "@/lib/captain/reports/pdf/design/pdf-components";
+import {
+  fillPdfCopy,
+  loadReportPdfCopy,
+} from "@/lib/captain/reports/pdf/design/pdf-copy";
+import {
+  createPdfFormat,
+  holdingsInsights,
+  pdfSharesTo100,
+} from "@/lib/captain/reports/pdf/design/pdf-insights";
+import {
+  PDF_FILL_OTHER,
+  pdfSeriesFill,
+} from "@/lib/captain/reports/pdf/design/pdf-tokens";
 import {
   exportReportPdfBuild,
   reportPdfAttachDebugMeta,
@@ -21,15 +39,9 @@ import {
 } from "@/lib/captain/reports/pdf/report-pdf-pipeline";
 import type { ReportPdfResult } from "@/lib/captain/reports/pdf/report-pdf-result-shared";
 import {
-  REPORT_PDF_MARGIN,
-  REPORT_PDF_MUTED,
+  REPORT_PDF_MISSING,
   type ReportPdfBuild,
   type ReportPdfChromeLabels,
-  type ReportPdfKpiItem,
-  reportPdfFormatEur,
-  reportPdfFormatPct,
-  reportPdfFormatShowingOf,
-  reportPdfFormatSignedEur,
   reportPdfLocaleString,
   reportPdfSafeText,
 } from "@/lib/captain/reports/pdf/report-pdf-shared";
@@ -41,6 +53,7 @@ import {
   validateRequiredLabelKeys,
 } from "@/lib/captain/reports/pdf/report-pdf-validate-shared";
 import type { CaptainLocale } from "@/lib/i18n/config";
+import { numberFormatLocale } from "@/lib/i18n/config";
 
 export const FLEET_PDF_MAX_ROWS = 80;
 export const FLEET_PDF_TOP_HOLDINGS = 5;
@@ -145,9 +158,9 @@ function reportPdfFormatQty(
   value: number | null | undefined,
   locale: CaptainLocale,
 ): string {
-  if (value == null || !Number.isFinite(value)) return "—";
+  if (value == null || !Number.isFinite(value)) return REPORT_PDF_MISSING;
   return reportPdfSafeText(
-    new Intl.NumberFormat(reportPdfLocaleString(locale), {
+    new Intl.NumberFormat(numberFormatLocale(reportPdfLocaleString(locale)), {
       maximumFractionDigits: 4,
     }).format(value),
   );
@@ -185,162 +198,170 @@ async function renderFleetReportPdf(
   input: FleetReportPdfInput,
   ranked: ReturnType<typeof rankFleetRowsForPdf>,
 ): Promise<ReportPdfBuild> {
-  const { jsPDF } = await import("jspdf");
   const generatedAt = input.generatedAt ?? new Date();
-  const locale = input.locale;
-  const ccy = input.baseCurrency ?? "EUR";
-  const labels = input.labels;
+  const { locale, labels } = input;
+  const fmt = createPdfFormat(locale, input.baseCurrency);
+  const copy = await loadReportPdfCopy(locale);
   const summary = summarizeFleetRowsForPdf(input.rows, input.totalAum);
-  const money = (value: number | null | undefined, precise = false) =>
-    reportPdfFormatEur(value, locale, precise, ccy);
-  const signedMoney = (value: number | null | undefined, precise = false) =>
-    reportPdfFormatSignedEur(value, locale, precise, ccy);
-
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const contentWidth = reportPdfContentWidth(doc);
   const dateStem = generatedAt.toISOString().slice(0, 10);
+  const pnlPct =
+    summary.costBasis > 0
+      ? (summary.unrealizedPnl / summary.costBasis) * 100
+      : null;
 
-  let y = await reportPdfDrawHeader(doc, {
+  const frame: ReportPdfFrame = {
     title: labels.title,
-    periodLabel: dateStem,
-    captainName: input.captainName,
+    periodLabel: fmt.day(generatedAt),
+    context: [input.captainName],
     documentRef: `holdings-${dateStem}`,
     generatedAt,
     locale,
     labels,
-  });
-
-  y = reportPdfDrawHero(
-    doc,
-    y,
-    labels.heroLabel,
-    money(summary.marketValue, true),
-    reportPdfFormatShowingOf(
-      ranked.rows.length,
-      ranked.total,
-      labels.showingOf,
-    ),
-    summary.unrealizedPnl,
-  );
-
-  const kpis: ReportPdfKpiItem[] = [
-    {
-      label: labels.positions,
-      value: String(summary.count),
-    },
-    {
-      label: labels.unrealized,
-      value: signedMoney(summary.unrealizedPnl, true),
-      signed: summary.unrealizedPnl,
-    },
-    {
-      label: labels.costBasis,
-      value: money(summary.costBasis, true),
-    },
-    {
-      label: labels.weightOfAum,
-      value:
-        summary.weightOfAumPct != null
-          ? reportPdfFormatPct(summary.weightOfAumPct, locale, 1).replace(
-              /^\+/,
-              "",
-            )
-          : "—",
-    },
-  ];
-  y = reportPdfDrawKpiStrip(doc, y, kpis);
-
-  const top = [...input.rows]
-    .filter((r) => (r.marketValue ?? 0) > 0)
-    .sort((a, b) => (b.marketValue ?? 0) - (a.marketValue ?? 0))
-    .slice(0, FLEET_PDF_TOP_HOLDINGS);
-
-  if (top.length > 0) {
-    y = reportPdfDrawSectionTitle(
-      doc,
-      labels.topHoldings,
-      REPORT_PDF_MARGIN,
-      y,
-    );
-    reportPdfHairline(
-      doc,
-      REPORT_PDF_MARGIN,
-      y,
-      REPORT_PDF_MARGIN + contentWidth,
-    );
-    y += 4;
-    y = reportPdfDrawRankBars(
-      doc,
-      y,
-      top.map((r) => ({
-        label: r.symbol,
-        valueLabel: money(r.marketValue, true),
-        weight: r.marketValue ?? 0,
-      })),
-    );
-  }
-
-  y = reportPdfDrawSectionTitle(doc, labels.detailTitle, REPORT_PDF_MARGIN, y);
-  reportPdfHairline(
-    doc,
-    REPORT_PDF_MARGIN,
-    y,
-    REPORT_PDF_MARGIN + contentWidth,
-  );
-  y += 3;
-
-  y = await reportPdfAutoTable(doc, {
-    startY: y,
-    head: [
-      [
-        labels.colSymbol,
-        labels.colAccount,
-        labels.colQty,
-        labels.colMarketValue,
-        labels.colUnrealized,
-        labels.colUnrealizedPct,
-        labels.colWeight,
-      ],
-    ],
-    body: ranked.rows.map((row) => [
-      row.symbol,
-      row.accountName.slice(0, 16),
-      reportPdfFormatQty(row.quantity, locale),
-      money(row.marketValue, true),
-      signedMoney(row.unrealizedPnl, true),
-      reportPdfFormatPct(row.unrealizedPct, locale, 1),
-      reportPdfFormatPct(row.weightPct, locale, 1).replace(/^\+/, ""),
-    ]),
-    columnStyles: {
-      0: { halign: "left" },
-      1: { halign: "left" },
-      2: { halign: "right" },
-      3: { halign: "right" },
-      4: { halign: "right" },
-      5: { halign: "right" },
-      6: { halign: "right" },
-    },
-  });
-
-  if (ranked.truncated) {
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    reportPdfSetRgb(doc, "text", REPORT_PDF_MUTED);
-    doc.text(
-      `${reportPdfFormatShowingOf(ranked.rows.length, ranked.total, labels.showingOf)} · ${labels.truncatedCsvHint}`,
-      REPORT_PDF_MARGIN,
-      Math.min(y + 2, 270),
-      { maxWidth: contentWidth },
-    );
-  }
-
-  reportPdfDrawFooters(doc, labels);
-  const built = reportPdfBlobFromDoc(doc, `holdings-${dateStem}.pdf`);
-  return {
-    blob: built.blob,
-    filename: built.filename,
-    byteLength: built.byteLength,
   };
+  return composeReportPdf(frame, `holdings-${dateStem}.pdf`, async (layout) => {
+    const byValue = [...input.rows].sort(
+      (a, b) => (b.marketValue ?? 0) - (a.marketValue ?? 0),
+    );
+    const others = byValue.slice(ranked.rows.length);
+    const sum = (rows: FleetRow[], pick: (row: FleetRow) => number | null) =>
+      rows.reduce((total, row) => total + (pick(row) ?? 0), 0);
+    const weights = pdfSharesTo100([
+      ...ranked.rows.map((row) => row.marketValue ?? 0),
+      sum(others, (row) => row.marketValue),
+    ]);
+    const insights = holdingsInsights(copy.holdings, fmt, {
+      value: summary.marketValue,
+      cost: summary.costBasis,
+      pnl: summary.unrealizedPnl,
+      rows: ranked.rows.map((row, index) => ({
+        symbol: row.symbol,
+        pct: weights[index] ?? 0,
+        pnl: row.unrealizedPnl,
+      })),
+    });
+    drawVerdict(layout, insights.verdict);
+    const pnlDelta = {
+      text: fmt.change(pnlPct),
+      tone: pdfToneOf(summary.unrealizedPnl),
+      basis: copy.common.vsCost,
+    };
+    drawHero(layout, {
+      label: labels.heroLabel,
+      value: fmt.money(summary.marketValue, true),
+      delta: {
+        ...pnlDelta,
+        text: `${fmt.signed(summary.unrealizedPnl, true)} (${pnlDelta.text})`,
+      },
+    });
+    drawKpiStrip(layout, [
+      { label: labels.positions, value: String(summary.count) },
+      {
+        label: labels.unrealized,
+        value: fmt.signed(summary.unrealizedPnl, true),
+        tone: pdfToneOf(summary.unrealizedPnl),
+      },
+      { label: labels.costBasis, value: fmt.money(summary.costBasis, true) },
+      { label: labels.weightOfAum, value: fmt.share(summary.weightOfAumPct) },
+    ]);
+    drawHighlights(layout, copy.common.highlights, insights.takeaways);
+
+    const top = byValue
+      .filter((row) => (row.marketValue ?? 0) > 0)
+      .slice(0, FLEET_PDF_TOP_HOLDINGS);
+    if (top.length > 0) {
+      const topValues = top.map((row) => row.marketValue ?? 0);
+      const rest =
+        summary.marketValue - topValues.reduce((sum, value) => sum + value, 0);
+      const values = rest > 0.005 ? [...topValues, rest] : topValues;
+      // Same rounding as the table below, so a position reads the same twice.
+      const shares = weights.slice(0, top.length);
+      shares.push(100 - shares.reduce((total, share) => total + share, 0));
+      const segments = values.map((value, index) => ({
+        label: top[index]
+          ? holdingName(top[index])
+          : copy.holdings.otherPositions,
+        value,
+        valueLabel: fmt.money(value),
+        shareLabel: fmt.share(shares[index]),
+        fill: top[index] ? pdfSeriesFill(index) : PDF_FILL_OTHER,
+      }));
+      drawChartBlock(
+        layout,
+        labels.topHoldings,
+        allocationBarHeight(segments.length),
+        (area) => drawAllocationBar(layout.doc, area, segments),
+      );
+    }
+    if (insights.concentration) {
+      drawCallout(layout, copy.holdings.concentrationTitle, [
+        insights.concentration,
+      ]);
+    }
+
+    const rows: PdfTableCell[][] = ranked.rows.map((row, index) => [
+      reportPdfSafeText(row.symbol),
+      reportPdfSafeText(row.accountName),
+      reportPdfFormatQty(row.quantity, locale),
+      fmt.money(row.marketValue, true),
+      {
+        text: fmt.signed(row.unrealizedPnl, true),
+        tone: pdfToneOf(row.unrealizedPnl),
+      },
+      {
+        text: fmt.change(row.unrealizedPct),
+        tone: pdfToneOf(row.unrealizedPct),
+      },
+      row.marketValue == null ? REPORT_PDF_MISSING : fmt.share(weights[index]),
+    ]);
+    if (others.length > 0) {
+      const pnl = sum(others, (row) => row.unrealizedPnl);
+      rows.push([
+        fillPdfCopy(copy.common.otherRows, { count: others.length }),
+        "",
+        "",
+        fmt.money(
+          sum(others, (row) => row.marketValue),
+          true,
+        ),
+        { text: fmt.signed(pnl, true), tone: pdfToneOf(pnl) },
+        "",
+        fmt.share(weights[ranked.rows.length]),
+      ]);
+    }
+    await drawTable(layout, {
+      title: labels.detailTitle,
+      columns: [
+        { title: labels.colSymbol, kind: "text" },
+        { title: labels.colAccount, kind: "text" },
+        { title: labels.colQty, kind: "number" },
+        { title: labels.colMarketValue, kind: "number" },
+        { title: labels.colUnrealized, kind: "number" },
+        { title: labels.colUnrealizedPct, kind: "number" },
+        { title: labels.colWeight, kind: "number" },
+      ],
+      rows,
+      totals: [
+        copy.common.total,
+        "",
+        "",
+        fmt.money(summary.marketValue, true),
+        {
+          text: fmt.signed(summary.unrealizedPnl, true),
+          tone: pdfToneOf(summary.unrealizedPnl),
+        },
+        { text: fmt.change(pnlPct), tone: pdfToneOf(pnlPct) },
+        summary.marketValue > 0 ? fmt.share(100) : REPORT_PDF_MISSING,
+      ],
+    });
+    drawTruncationNote(layout, ranked, labels);
+  });
+}
+
+/** "SAP" once, but "MSFT · Microsoft" when the name says more. */
+function holdingName(row: FleetRow): string {
+  const symbol = reportPdfSafeText(row.symbol);
+  const name = reportPdfSafeText(row.name ?? "");
+  return name && name !== symbol ? `${symbol} · ${name}` : symbol;
 }
 
 export async function exportFleetReportPdf(

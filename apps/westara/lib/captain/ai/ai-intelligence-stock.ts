@@ -8,6 +8,7 @@ import "server-only";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import {
+  noXaiKeyMessage,
   recordAiChatFailure,
   requireXaiApiKey,
   reserveAiTaskBudget,
@@ -217,10 +218,7 @@ export async function generateStockIntelligence(
         message,
       );
     }
-    throw new StockIntelligenceGenerateError(
-      "no_key",
-      "No xAI API key configured. Upgrade to Pro for included Grok, or check status under Integrations → AI.",
-    );
+    throw new StockIntelligenceGenerateError("no_key", noXaiKeyMessage());
   }
 
   const reservation = await reserveAiTaskBudget(userId, task);

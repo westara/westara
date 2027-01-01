@@ -119,12 +119,12 @@ async function refreshOneIndex(
       targetDays: FULL_TAPE_DAYS,
       requireFullTarget: true,
     });
-    logger.info("reports.benchmark.history_seeded", {
-      symbol: index.symbol,
-      inserted: seeded.inserted,
-      source: seeded.source,
-    });
-    return;
+    // "cache": enough rows are stored, but a price break cut the usable tape
+    // short. The seed fetches nothing then, so catch up the newest days below.
+    if (seeded.source !== "cache") {
+      logRefresh(index, seeded, "reports.benchmark.history_seeded");
+      return;
+    }
   }
 
   const { bars, source } = await fetchStockDailyHistory(
@@ -155,11 +155,22 @@ async function refreshOneIndex(
     );
     inserted += written.filter(Boolean).length;
   }
-  logger.info("reports.benchmark.history_caught_up", {
-    symbol: index.symbol,
-    inserted,
-    source,
-  });
+  logRefresh(
+    index,
+    { inserted, source },
+    "reports.benchmark.history_caught_up",
+  );
+}
+
+/** A refresh only runs on a stale tape, so one that adds nothing has failed. */
+function logRefresh(
+  index: BenchmarkIndex,
+  result: { inserted: number; source: string },
+  event: string,
+): void {
+  const meta = { symbol: index.symbol, ...result };
+  if (result.inserted > 0) logger.info(event, meta);
+  else logger.warn("reports.benchmark.history_refresh_empty", meta);
 }
 
 /** Each index on its own: one vendor failure does not stop the others. */

@@ -18,6 +18,7 @@ import {
   accountStatements,
   accounts,
   bankAisConnections,
+  budgetEntries,
   budgetReceiptLines,
   budgetTransactions,
   householdContracts,
@@ -317,6 +318,18 @@ export async function rekeyHouseholdBookBeforeDelete(
           .from(budgetReceiptLines)
           .where(inArray(budgetReceiptLines.userId, survivingList));
 
+  const planRows =
+    survivingList.length === 0
+      ? []
+      : await tx
+          .select({
+            id: budgetEntries.id,
+            userId: budgetEntries.userId,
+            notes: budgetEntries.notes,
+          })
+          .from(budgetEntries)
+          .where(inArray(budgetEntries.userId, survivingList));
+
   const destinationFor = async (
     userId: string,
   ): Promise<Destination | null> => {
@@ -331,6 +344,7 @@ export async function rekeyHouseholdBookBeforeDelete(
   let holdersMoved = 0;
   let contractsMoved = 0;
   let receiptsMoved = 0;
+  let planNotesMoved = 0;
 
   for (const row of statementRows) {
     if (row.userId === departingUserId) continue;
@@ -482,6 +496,23 @@ export async function rekeyHouseholdBookBeforeDelete(
     receiptsMoved += 1;
   }
 
+  for (const row of planRows) {
+    const destination = await destinationFor(row.userId);
+    const moved = moveField(
+      row.notes,
+      fromDek,
+      householdId,
+      destination,
+      false,
+    );
+    if (!moved.changed) continue;
+    await tx
+      .update(budgetEntries)
+      .set({ notes: moved.value })
+      .where(eq(budgetEntries.id, row.id));
+    planNotesMoved += 1;
+  }
+
   logger.info("book.envelope.rekey_before_delete", {
     householdId,
     departing: Boolean(departingUserId),
@@ -492,5 +523,6 @@ export async function rekeyHouseholdBookBeforeDelete(
     holdersMoved,
     contractsMoved,
     receiptsMoved,
+    planNotesMoved,
   });
 }

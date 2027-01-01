@@ -10,6 +10,7 @@ import {
   type QuotaKey,
   type QuotaLimits,
   SIGNUP_TRIAL_OVERRIDABLE_FEATURE_KEYS,
+  SOVEREIGN_EXCLUDED_FEATURE_KEYS,
 } from "./catalog-shared";
 import {
   defaultPlanForDeploymentMode,
@@ -28,14 +29,21 @@ function cloneQuotas(quotas: QuotaLimits): QuotaLimits {
   return { ...quotas };
 }
 
-/** Sovereign mode never hard-paywalls — all catalog features stay enabled. */
+const SOVEREIGN_EXCLUDED_SET = new Set<FeatureKey>(
+  SOVEREIGN_EXCLUDED_FEATURE_KEYS,
+);
+
+/**
+ * Sovereign mode enables self-host catalog features without a subscription,
+ * except features explicitly gated out of self-host (e.g. illiquid_assets).
+ */
 export function grantAllFeaturesInSovereignMode(
   mode: DeploymentMode,
   features: FeatureFlags,
 ): void {
   if (mode !== "sovereign") return;
   for (const key of FEATURE_KEYS) {
-    features[key] = true;
+    features[key] = !SOVEREIGN_EXCLUDED_SET.has(key);
   }
 }
 

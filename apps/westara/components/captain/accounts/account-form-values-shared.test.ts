@@ -197,3 +197,54 @@ describe("weight in grams", () => {
     },
   );
 });
+
+describe("accountFormWritePayload: savings switch", () => {
+  function flag(
+    mode: "create" | "edit",
+    patch: Partial<ReturnType<typeof emptyAccountForm>>,
+    accountType: "bank_cash" | "bank_portfolio" = "bank_cash",
+  ) {
+    const values = {
+      ...emptyAccountForm("EUR", accountType),
+      name: "Commerzbank",
+      ...patch,
+    };
+    const payload = accountFormWritePayload({
+      mode,
+      name: values.name,
+      values,
+      baseCode: "EUR",
+      isIlliquid: false,
+      isLoanOther: false,
+      initialIban: "",
+      initialAccountType: accountType,
+      walletChain: null,
+    }) as Record<string, unknown>;
+    return payload.savingsAccount;
+  }
+
+  it("saves a new cash account as savings", () => {
+    expect(flag("create", {})).toBe(true);
+  });
+
+  it("saves a new current account as not savings", () => {
+    expect(flag("create", { name: "Girokonto" })).toBe(false);
+    expect(flag("create", { name: "ING Giro" })).toBe(false);
+  });
+
+  it("keeps an explicit tick on a current account", () => {
+    expect(flag("create", { name: "Girokonto", savingsAccount: true })).toBe(
+      true,
+    );
+  });
+
+  it("keeps an explicit untick", () => {
+    expect(flag("create", { savingsAccount: false })).toBe(false);
+  });
+
+  it("leaves Portemonnaie, depots and existing accounts alone", () => {
+    expect(flag("create", { asPortemonnaie: true })).toBeUndefined();
+    expect(flag("create", {}, "bank_portfolio")).toBeUndefined();
+    expect(flag("edit", {})).toBeUndefined();
+  });
+});

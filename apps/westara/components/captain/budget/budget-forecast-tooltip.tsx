@@ -7,6 +7,7 @@ import { TooltipContent } from "@/components/ui/tooltip";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 
+import type { BudgetFlow } from "@/lib/captain/budget/budget-categories-shared";
 import type {
   ForecastAmountTooltipModel,
   ForecastCategoryTooltipModel,
@@ -57,13 +58,15 @@ function TooltipPeriodHeader({ period }: { period: string }) {
 function TooltipCategoryTitle({
   categoryKey,
   categoryLabel,
+  flow,
 }: {
   categoryKey: string;
   categoryLabel: string;
+  flow?: BudgetFlow;
 }) {
   return (
     <div className="flex items-center gap-2 px-3 pt-2.5 pb-1">
-      <BudgetCategoryTile category={categoryKey} />
+      <BudgetCategoryTile category={categoryKey} flow={flow} />
       <p className="min-w-0 text-sm font-medium leading-snug text-foreground">
         {categoryLabel}
       </p>
@@ -172,6 +175,7 @@ export function ForecastCategoryTooltipPanel({
       <TooltipCategoryTitle
         categoryKey={model.categoryKey}
         categoryLabel={model.category}
+        flow={model.flow}
       />
       {/* No Rhythmus / entry-kind chip — section headers already frame the line. */}
       {model.hint ? (

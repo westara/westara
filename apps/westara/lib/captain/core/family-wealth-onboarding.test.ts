@@ -1,3 +1,4 @@
+import { PgDialect } from "drizzle-orm/pg-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { EntitlementSnapshot } from "@/lib/entitlements/catalog-shared";
@@ -47,6 +48,7 @@ vi.mock("@/lib/captain/fleet/fleet-state", () => ({
 import {
   getFamilyWealthOnboardingSnapshot,
   getFamilyWealthSetupSnapshot,
+  realBudgetBookingClause,
 } from "@/lib/captain/core/family-wealth-onboarding";
 
 function overview(fields: Partial<HouseholdOverview>): HouseholdOverview {
@@ -126,5 +128,24 @@ describe("family-wealth onboarding: one household overview per load", () => {
     expect(snapshot.hasFamilyMember).toBe(false);
     expect(snapshot.householdName).toBeNull();
     expect(snapshot.suggestedHouseholdName).not.toBe("");
+  });
+});
+
+describe("the booking that ticks Buchungen holen", () => {
+  const { sql, params } = new PgDialect().sqlToQuery(realBudgetBookingClause());
+
+  it("counts a booking entered by hand, which has no import marker", () => {
+    expect(sql).toContain("coalesce(");
+    expect(sql).not.toMatch(/is not null|length\(/);
+  });
+
+  it("leaves out rows the app wrote itself and split legs", () => {
+    expect(params).toEqual([
+      "demo:%",
+      "legacy-bucket:%",
+      "reconcile:drop:%",
+      "starter:%",
+    ]);
+    expect(sql).toContain("is distinct from 'leg'");
   });
 });

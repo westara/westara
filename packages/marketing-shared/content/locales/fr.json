@@ -127,7 +127,7 @@
         {
           "id": "ai-choice",
           "title": "L’IA, seulement si vous le choisissez",
-          "description": "L’aide par chat est facultative. Vos données sont stockées dans l’UE. Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité."
+          "description": "L’aide par chat est facultative. Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité."
         }
       ],
       "helpLink": "Comment nous protégeons vos données",
@@ -289,7 +289,7 @@
   "grokPrivacy": {
     "title": "Ce que voit l’aide par chat",
     "summary": "L’aide par chat (IA) est incluse dans Solo et Famille, pas dans l’offre Gratuit.",
-    "dpaLine": "Vos données sont stockées dans l’UE. Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité.",
+    "dpaLine": "Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité.",
     "bullets": [
       "Questions sur les investissements : quelles actions vous détenez et comment elles évoluent — pas le patrimoine total, le solde bancaire ni le Bitcoin dans le chat",
       "Questions sur les dépenses : plan et réalisé, uniquement pour l’écran ouvert",
@@ -345,7 +345,7 @@
     "footnote": "Prix finaux. Aucune TVA n'est facturée en vertu de l'article 19 de la loi allemande sur la TVA (UStG, régime des petites entreprises). Les versions pour serveur personnel incluent toutes les fonctions ; les dons sont facultatifs. L’offre payante se gère dans votre compte. Essai, résiliation et rétractation : voir {terms}.",
     "sovereignLine": "La même application complète chez vous — sans abonnement.",
     "sovereignBlockTitle": "Votre propre serveur",
-    "sovereignBlockBody": "Auto-hébergement depuis les sources (installation technique) ; image Docker prête à l’emploi et Start9 en préparation. La même application, sans barrière payante. Pas d’air-gap : les marques par défaut appellent encore Yahoo et CoinGecko quand le boîtier a du clearnet ; l’AIS en direct partage toujours les écritures brutes avec l’AISP. Les dons sont facultatifs. L’Aide a le chemin d’installation honnête.",
+    "sovereignBlockBody": "Auto-hébergement depuis les sources (installation technique). L’image Docker prête à l’emploi est disponible. La même application, sans barrière payante. Pas d’air-gap : les marques par défaut appellent encore Yahoo et CoinGecko quand le boîtier a du clearnet ; la connexion bancaire (AIS) n’est pas encore disponible de manière générale et partagerait les écritures brutes avec l’AISP. Les dons sont facultatifs. L’Aide a le chemin d’installation honnête.",
     "sovereignLink": "Comment l’héberger vous-même",
     "faqTitle": "Questions fréquentes",
     "helpLink": "Plus de réponses dans l’aide",
@@ -460,7 +460,7 @@
       {
         "id": "privacy",
         "question": "Qui peut voir mes données financières ?",
-        "answer": "Uniquement vous — avec votre connexion. Nous ne vendons pas vos données. Nous n’utilisons pas vos données financières à des fins publicitaires, ni pour nous ni pour des tiers. Vous recevez nos actualités produit par e-mail uniquement si vous y consentez. Les autres foyers ne voient jamais vos chiffres. En Famille, chacun ne voit que ce à quoi vous l’invitez. Vos données sont stockées dans l’UE. Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité."
+        "answer": "Uniquement vous — avec votre connexion. Nous ne vendons pas vos données. Nous n’utilisons pas vos données financières à des fins publicitaires, ni pour nous ni pour des tiers. Vous recevez nos actualités produit par e-mail uniquement si vous y consentez. Les autres foyers ne voient jamais vos chiffres. En Famille, chacun ne voit que ce à quoi vous l’invitez. Lorsque vous posez une question dans le chat, et automatiquement pour certaines fonctions d’IA (par ex. le classement des nouvelles opérations bancaires ou le résumé quotidien de la liste de suivi), nous envoyons les données nécessaires à cette tâche à un fournisseur d’IA aux États-Unis. Les détails figurent dans notre politique de confidentialité."
       },
       {
         "id": "proOrFamily",
@@ -485,7 +485,7 @@
       {
         "id": "sovereign",
         "question": "Puis-je héberger Westara moi-même ?",
-        "answer": "Oui — auto-hébergement depuis les sources (installation technique) ; une image Docker prête à l’emploi et Start9 sont en préparation. La même application complète, sans abonnement ni limites ; les dons sont facultatifs. Les connexions sortantes facultatives (cours, AIS, IA) sont votre choix ; l’AIS en direct sur un serveur à domicile partage toujours les écritures brutes avec l’AISP. Le SaaS cloud reste le plus simple pour la plupart des gens."
+        "answer": "Oui, auto-hébergement depuis les sources (installation technique). L’image Docker prête à l’emploi est disponible. La même application complète, sans abonnement ni limites ; les dons sont facultatifs. Les connexions sortantes facultatives (cours, AIS, IA) sont votre choix ; la connexion bancaire (AIS) n’est pas encore disponible de manière générale et partagerait les écritures brutes avec l’AISP, y compris sur un serveur à domicile. Le SaaS cloud reste le plus simple pour la plupart des gens."
       }
     ],
     "comparisonAiMessages": "{count} / mois"

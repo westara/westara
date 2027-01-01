@@ -69,7 +69,6 @@ export const INTERNAL_CRON_JOBS: readonly InternalCronJob[] = [
     schedule: { dailyAt: "06:45" },
     onlyWhen: "IBKR_CONNECT_ENABLED",
   },
-  { path: "/api/watchlist/pulse-cron", schedule: { dailyAt: "07:00" } },
 ];
 
 export const INTERNAL_CRON_TIME_ZONE = "Europe/Berlin";

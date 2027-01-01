@@ -59,16 +59,19 @@ export type OnboardingCompleteInput = {
   /** Optional partner invite — Monarch-style early collaboration (Family/sovereign). */
   partnerEmail?: string;
   captainFocus?: CaptainFocus;
+  /** The assistant answer. "none" switches automatic AI insights off. */
+  assistant?: "builtin" | "mcp" | "none";
   analytics?: {
     totalDurationMs?: number;
     exploreFirst?: boolean;
-    skippedAtStep?: OnboardingStep;
+    skippedAtStep?: OnboardingStep | "assistant";
   };
 };
 
 export const ONBOARDING_EXEMPT_PATHS = new Set([
   "/onboarding",
   "/verify-email",
+  "/confirm-email",
   "/login",
   "/sign-up",
   "/setup",

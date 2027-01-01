@@ -1,9 +1,11 @@
 /**
  * Browser state for the Übersicht Einrichten card.
- * localStorage hides the card before the server prefs load. The server wins after that.
+ * localStorage holds what was closed or put off until the server prefs load.
+ * The server wins after that.
  */
 
 import {
+  ACTIVATION_STEP_IDS,
   type ActivationClientState,
   type ActivationStepId,
   BRIDGE_ACTIVATION_CHANGE_EVENT,
@@ -57,17 +59,6 @@ function scopedStorageKey(baseKey: string): string | null {
   if (!activationStorageUserId) return null;
   return activationStorageKeyForUser(baseKey, activationStorageUserId);
 }
-const ALL_STEP_IDS: readonly ActivationStepId[] = [
-  "household-name",
-  "setup-accounts",
-  "connect-bank",
-  "open-banking",
-  "fetch-activity",
-  "plan-budget",
-  "broker-holdings",
-  "invite-family",
-  "btc-watch",
-] as const;
 
 type ActivationServerFlags = {
   loaded: boolean;
@@ -84,6 +75,14 @@ let activationServerFlags: ActivationServerFlags = {
 let activationForceOpen = false;
 /** Ignore a stale setup-progress GET while dismiss or resume is in flight. */
 let activationPrefsDirty = false;
+/** „Später“ writes on their way to the server. */
+let skipWritesInFlight = 0;
+/** Moves on when a skip write lands; older setup-progress answers are stale. */
+let skipGeneration = 0;
+/** The server holds a „Später“ list for this captain. False until it says so. */
+let skipListStored = false;
+/** One write after the other: skip and „Doch machen“ must not swap places. */
+let skipQueue: Promise<void> = Promise.resolve();
 
 function clearActivationSessionFlags(): void {
   activationServerFlags = {
@@ -93,6 +92,9 @@ function clearActivationSessionFlags(): void {
   };
   activationForceOpen = false;
   activationPrefsDirty = false;
+  skipWritesInFlight = 0;
+  skipGeneration += 1;
+  skipListStored = false;
 }
 
 /** Switch the storage captain. A previous captain's dismiss must not leak. */
@@ -107,9 +109,9 @@ function assignActivationStorageUserId(userId: string | null): boolean {
 /** Apply server Einrichten prefs. No-op while a dismiss or resume POST is in flight. */
 export function bindActivationServerFlags(next: ActivationServerFlags): void {
   if (activationPrefsDirty) return;
-  const keepDismiss = !next.dismissed && readDismissPending();
+  const keepDismiss = !next.dismissed && readPending(DISMISS_PENDING_KEY);
   const dismissed = next.dismissed || keepDismiss;
-  if (next.dismissed) writeDismissPending(false);
+  if (next.dismissed) writePending(DISMISS_PENDING_KEY, false);
   const resolved: ActivationServerFlags = {
     loaded: true,
     dismissed,
@@ -215,7 +217,7 @@ function writeStepMap(
 }
 
 export function isActivationStepId(value: string): value is ActivationStepId {
-  return (ALL_STEP_IDS as readonly string[]).includes(value);
+  return (ACTIVATION_STEP_IDS as readonly string[]).includes(value);
 }
 
 /** Stored household name. Legacy `"1"` is not a name the captain set. */
@@ -294,16 +296,18 @@ export function subscribeActivationChecklist(onChange: () => void): () => void {
 
 const SETUP_PROGRESS_URL = "/api/bridge/setup-progress";
 const DISMISS_PENDING_KEY = "captain.bridge.setup-dismiss-pending";
-const DISMISS_PENDING_MS = 15_000;
+const SKIP_PENDING_KEY = "captain.bridge.setup-skip-pending";
+const PENDING_MS = 15_000;
 
-function readDismissPending(): boolean {
+/** A write that a reload may have overtaken. Trusted for a few seconds. */
+function readPending(key: string): boolean {
   if (typeof window === "undefined") return false;
   try {
-    const raw = window.sessionStorage.getItem(DISMISS_PENDING_KEY);
+    const raw = window.sessionStorage.getItem(key);
     if (!raw) return false;
     const at = Number(raw);
-    if (!Number.isFinite(at) || Date.now() - at > DISMISS_PENDING_MS) {
-      window.sessionStorage.removeItem(DISMISS_PENDING_KEY);
+    if (!Number.isFinite(at) || Date.now() - at > PENDING_MS) {
+      window.sessionStorage.removeItem(key);
       return false;
     }
     return true;
@@ -312,13 +316,13 @@ function readDismissPending(): boolean {
   }
 }
 
-function writeDismissPending(on: boolean): void {
+function writePending(key: string, on: boolean): void {
   if (typeof window === "undefined") return;
   try {
     if (on) {
-      window.sessionStorage.setItem(DISMISS_PENDING_KEY, String(Date.now()));
+      window.sessionStorage.setItem(key, String(Date.now()));
     } else {
-      window.sessionStorage.removeItem(DISMISS_PENDING_KEY);
+      window.sessionStorage.removeItem(key);
     }
   } catch {
     // Private browsing — the POST still runs.
@@ -361,7 +365,7 @@ export function dismissActivationChecklist(): void {
     dismissed: true,
     completionSeen: activationServerFlags.completionSeen,
   };
-  writeDismissPending(true);
+  writePending(DISMISS_PENDING_KEY, true);
   if (!readFlag(BRIDGE_ACTIVATION_JOURNEY_KEY)) {
     writeFlag(BRIDGE_ACTIVATION_JOURNEY_KEY, true);
   }
@@ -386,7 +390,7 @@ export function resumeActivationChecklist(options?: {
       !activationForceOpen);
   const count = options?.countReopen ?? hidden;
   activationForceOpen = true;
-  writeDismissPending(false);
+  writePending(DISMISS_PENDING_KEY, false);
   activationServerFlags = {
     loaded: true,
     dismissed: false,
@@ -394,6 +398,15 @@ export function resumeActivationChecklist(options?: {
   };
   writeFlag(BRIDGE_ACTIVATION_DISMISSED_KEY, false);
   if (count) postSetupChecklistAction({ action: "resume" });
+}
+
+/** Stop showing the card on request: the captain put its last step off. */
+export function releaseActivationForceOpen(): void {
+  if (!activationForceOpen) return;
+  activationForceOpen = false;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(BRIDGE_ACTIVATION_CHANGE_EVENT));
+  }
 }
 
 /**
@@ -411,9 +424,104 @@ export function isActivationChecklistDismissed(): boolean {
   return readFlag(BRIDGE_ACTIVATION_DISMISSED_KEY);
 }
 
+type SkipAction =
+  | { action: "skip" | "unskip"; stepId: ActivationStepId }
+  | { action: "adopt-skips"; stepIds: ActivationStepId[] };
+
+/** Store a „Später“ for every device. The card has already moved on. */
+function postSkipAction(body: SkipAction): void {
+  if (typeof window === "undefined") return;
+  const owner = activationStorageUserId;
+  skipWritesInFlight += 1;
+  writePending(SKIP_PENDING_KEY, true);
+  const send = async () => {
+    try {
+      // Another captain signed in meanwhile: this list is not theirs.
+      if (owner !== activationStorageUserId) return;
+      const res = await fetch(SETUP_PROGRESS_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        credentials: "same-origin",
+        keepalive: true,
+        body: JSON.stringify(body),
+      });
+      if (res.ok && owner === activationStorageUserId) skipListStored = true;
+    } catch {
+      // Stays on this device. The next GET reconciles.
+    } finally {
+      skipGeneration += 1;
+      skipWritesInFlight = Math.max(0, skipWritesInFlight - 1);
+      if (skipWritesInFlight === 0) writePending(SKIP_PENDING_KEY, false);
+    }
+  };
+  // The first write leaves at once, so it survives a page that closes.
+  skipQueue = skipWritesInFlight === 1 ? send() : skipQueue.then(send);
+}
+
+/** Read before a setup-progress GET; pass it back with that answer. */
+export function peekActivationSkipGeneration(): number {
+  return skipGeneration;
+}
+
+/**
+ * Take over the stored „Später“ list. An answer older than the last write here
+ * is ignored. A captain with nothing stored yet keeps this browser's list, and
+ * the server learns it once.
+ */
+export function bindActivationServerSkips(
+  skippedSteps: readonly string[] | null | undefined,
+  generation: number,
+): void {
+  if (skippedSteps === undefined || !activationStorageUserId) return;
+  if (generation !== skipGeneration) return;
+  // Counted here as well: the pending mark needs storage and runs out.
+  if (skipWritesInFlight > 0 || readPending(SKIP_PENDING_KEY)) return;
+  const local = new Set(
+    Object.keys(
+      readStepMap(BRIDGE_ACTIVATION_SKIPPED_KEY),
+    ) as ActivationStepId[],
+  );
+  if (skippedSteps === null) {
+    if (local.size > 0) {
+      postSkipAction({ action: "adopt-skips", stepIds: [...local] });
+    }
+    return;
+  }
+  skipListStored = true;
+  const stored = skippedSteps.filter(isActivationStepId);
+  if (stored.length === local.size && stored.every((id) => local.has(id))) {
+    return;
+  }
+  writeStepMap(
+    BRIDGE_ACTIVATION_SKIPPED_KEY,
+    Object.fromEntries(stored.map((id) => [id, true as const])),
+  );
+}
+
+/**
+ * Send one change. Until the server is known to hold a list, this browser's
+ * whole list goes first: the change alone would start one without the steps
+ * put off earlier. The server takes it only while it has none.
+ */
+function postSkipChange(
+  action: "skip" | "unskip",
+  stepId: ActivationStepId,
+  list: Partial<Record<ActivationStepId, true>>,
+): void {
+  const stepIds = Object.keys(list).filter(isActivationStepId);
+  if (!skipListStored && stepIds.some((id) => id !== stepId)) {
+    postSkipAction({ action: "adopt-skips", stepIds });
+  }
+  postSkipAction({ action, stepId });
+}
+
 export function skipActivationStep(id: ActivationStepId): void {
-  const next = { ...readStepMap(BRIDGE_ACTIVATION_SKIPPED_KEY), [id]: true };
+  const next = {
+    ...readStepMap(BRIDGE_ACTIVATION_SKIPPED_KEY),
+    [id]: true as const,
+  };
   writeStepMap(BRIDGE_ACTIVATION_SKIPPED_KEY, next);
+  postSkipChange("skip", id, next);
 }
 
 /** Restore a skipped step to todo (captain changed their mind). */
@@ -423,6 +531,7 @@ export function unskipActivationStep(id: ActivationStepId): void {
   const next = { ...current };
   delete next[id];
   writeStepMap(BRIDGE_ACTIVATION_SKIPPED_KEY, next);
+  postSkipChange("unskip", id, next);
 }
 
 /** Call when the setup checklist is shown with open steps. */

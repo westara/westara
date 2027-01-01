@@ -7,6 +7,8 @@ import {
   withAiGeneratedHeader,
 } from "@/lib/captain/ai/ai-generated-marking-shared";
 import { generateBudgetIntelligence } from "@/lib/captain/ai/ai-intelligence-budget";
+import { sovereignAiDisabledJson } from "@/lib/captain/ai/sovereign-ai-guard";
+import { isSovereign } from "@/lib/deployment/mode";
 import { assertBudgetIntelligenceFeature } from "@/lib/entitlements/enforce";
 import { resolveRequestLocale } from "@/lib/i18n/resolve-locale";
 import { budgetIntelligenceRequestSchema } from "@/lib/validations";
@@ -17,6 +19,7 @@ export async function POST(req: Request) {
   const requestId = resolveRequestId(req);
   const userId = await getApiUserId();
   if (!userId) return unauthorizedJson(requestId);
+  if (isSovereign()) return sovereignAiDisabledJson(requestId);
 
   try {
     await assertBudgetIntelligenceFeature(userId);

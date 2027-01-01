@@ -1,7 +1,11 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 
+import {
+  ACTIVATION_STEP_IDS,
+  type ActivationStepId,
+} from "@/lib/captain/bridge/bridge-activation-checklist-shared";
 import { withEnsuredUserSettingsWrite } from "@/lib/captain/profile/ensure-captain-profile";
 import { withUserDb } from "@/lib/db";
 import { userSettings } from "@/lib/db/auth-schema";
@@ -24,7 +28,11 @@ export type SetupChecklistAction =
   | { action: "resume" }
   | { action: "completion-seen" }
   | { action: "card-seen" }
-  | { action: "cta"; stepId: SetupChecklistCtaStepId };
+  | { action: "cta"; stepId: SetupChecklistCtaStepId }
+  /** „Später“, and taking it back. */
+  | { action: "skip" | "unskip"; stepId: ActivationStepId }
+  /** One browser's list from before skips were stored here. First one wins. */
+  | { action: "adopt-skips"; stepIds: ActivationStepId[] };
 
 /** Server prefs for the Übersicht Einrichten card. Booleans and ids only. */
 export type SetupChecklistPrefs = {
@@ -34,6 +42,8 @@ export type SetupChecklistPrefs = {
   reopenCount: number;
   ctaSteps: string[];
   coreCompletedAt: string | null;
+  /** Steps put off with „Später“. Null until this captain stored any. */
+  skippedSteps: ActivationStepId[] | null;
 };
 
 type PrefsRow = {
@@ -43,6 +53,7 @@ type PrefsRow = {
   setupCardSeenAt: Date | null;
   setupReopenCount: number;
   setupCtaSteps: string[] | null;
+  setupSkippedSteps: string[] | null;
 };
 
 const EMPTY_PREFS: SetupChecklistPrefs = {
@@ -52,7 +63,14 @@ const EMPTY_PREFS: SetupChecklistPrefs = {
   reopenCount: 0,
   ctaSteps: [],
   coreCompletedAt: null,
+  skippedSteps: null,
 };
+
+/** Only known ids, each once. Null stays null: nothing was stored yet. */
+function mapSkippedSteps(stored: string[] | null): ActivationStepId[] | null {
+  if (!Array.isArray(stored)) return null;
+  return ACTIVATION_STEP_IDS.filter((id) => stored.includes(id));
+}
 
 function mapPrefs(row: PrefsRow | undefined): SetupChecklistPrefs {
   if (!row) return EMPTY_PREFS;
@@ -66,6 +84,7 @@ function mapPrefs(row: PrefsRow | undefined): SetupChecklistPrefs {
     reopenCount: row.setupReopenCount ?? 0,
     ctaSteps,
     coreCompletedAt: row.setupCoreCompletedAt?.toISOString() ?? null,
+    skippedSteps: mapSkippedSteps(row.setupSkippedSteps),
   };
 }
 
@@ -76,6 +95,7 @@ const PREFS_COLUMNS = {
   setupCardSeenAt: userSettings.setupCardSeenAt,
   setupReopenCount: userSettings.setupReopenCount,
   setupCtaSteps: userSettings.setupCtaSteps,
+  setupSkippedSteps: userSettings.setupSkippedSteps,
 };
 
 export function isSetupChecklistCtaStepId(
@@ -119,6 +139,34 @@ export async function applySetupChecklistAction(
 ): Promise<SetupChecklistPrefs> {
   await withEnsuredUserSettingsWrite(userId, async (db) => {
     const now = new Date();
+    // One statement each, so two devices never write over each other's list.
+    if (action.action === "skip" || action.action === "unskip") {
+      const stored = sql`COALESCE(${userSettings.setupSkippedSteps}, '[]'::jsonb)`;
+      const without = sql`${stored} - ${action.stepId}::text`;
+      await db
+        .update(userSettings)
+        .set({
+          setupSkippedSteps:
+            action.action === "unskip"
+              ? without
+              : sql`(${without}) || jsonb_build_array(${action.stepId}::text)`,
+          updatedAt: now,
+        })
+        .where(eq(userSettings.userId, userId));
+      return;
+    }
+    if (action.action === "adopt-skips") {
+      await db
+        .update(userSettings)
+        .set({ setupSkippedSteps: action.stepIds, updatedAt: now })
+        .where(
+          and(
+            eq(userSettings.userId, userId),
+            isNull(userSettings.setupSkippedSteps),
+          ),
+        );
+      return;
+    }
     if (action.action === "dismiss") {
       await db
         .update(userSettings)

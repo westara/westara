@@ -4,7 +4,7 @@ import path from "node:path";
 const ALLOWED = new Set(["192", "512"]);
 
 /**
- * PWA manifest icons — navy Westara crane/W tiles from `public/brand`.
+ * PWA manifest icons — dark cacao Westara crane/W tiles from `public/brand`.
  * 512 is also referenced as maskable (mark already has safe padding).
  */
 export async function GET(

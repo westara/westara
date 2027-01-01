@@ -17,7 +17,7 @@ export const CALCULATOR_RESULTS_CLASS =
 
 /** Framed card for calculator inputs and fact rows, same chrome as the charts. */
 export const CALCULATOR_CARD_CLASS =
-  "fleet-command-panel rounded-xl border border-border/70";
+  "fleet-command-panel rounded-xl border border-card-line/70";
 
 /**
  * One or two lead figures; the first carries the gold accent. Splits by the

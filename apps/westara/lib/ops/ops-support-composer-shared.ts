@@ -95,8 +95,8 @@ export const OPS_SUPPORT_REPLY_TEMPLATES: readonly OpsSupportReplyTemplate[] = [
     id: "self_host",
     label: { en: "Self-hosting", de: "Self-Hosting" },
     body: {
-      en: "Hi,\n\nThanks for your interest in self-hosting Westara. Today you can run it on your own server from source (technical setup). A Docker image is in progress. If you run into a specific error, reply with the log line and we will help you troubleshoot.\n\nBest regards,\nWestara Support",
-      de: "Guten Tag,\n\nvielen Dank für dein Interesse am Self-Hosting von Westara. Heute kannst du Westara aus dem Quellcode (technisches Setup) auf deinem eigenen Server betreiben. Ein Docker-Image ist in Arbeit. Falls beim Start ein konkreter Fehler auftritt, schick uns gern die betreffende Log-Zeile, dann helfen wir weiter.\n\nMit freundlichen Grüßen\nWestara Support",
+      en: "Hi,\n\nThanks for your interest in self-hosting Westara. Today you can run it on your own server from source (technical setup). The ready-to-run Docker image is available. If you run into a specific error, reply with the log line and we will help you troubleshoot.\n\nBest regards,\nWestara Support",
+      de: "Guten Tag,\n\nvielen Dank für dein Interesse am Self-Hosting von Westara. Heute kannst du Westara aus dem Quellcode (technisches Setup) auf deinem eigenen Server betreiben. Das einsatzbereite Docker-Image ist verfügbar. Falls beim Start ein konkreter Fehler auftritt, schick uns gern die betreffende Log-Zeile, dann helfen wir weiter.\n\nMit freundlichen Grüßen\nWestara Support",
     },
   },
 ] as const;

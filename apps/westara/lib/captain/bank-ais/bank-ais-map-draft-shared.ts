@@ -4,6 +4,7 @@
  */
 
 import {
+  bankAisHolderLooksJoint,
   bankAisHolderRelation,
   bankAisHoldersAllowAutoLink,
   bankAisInferSelfHolderKeys,
@@ -23,6 +24,11 @@ import {
   pickUniqueAisIbanSibling,
   refineAggregationAccountKind,
 } from "@/lib/captain/bank-ais/bank-ais-shared";
+import {
+  type BankAisTypedAccountRow,
+  listTypedAccountsForAisRemote,
+  pickTypedAccountForAisRemote,
+} from "@/lib/captain/bank-ais/bank-ais-typed-account-shared";
 
 /**
  * Pre-selected Westara row (connect started from that account) takes the
@@ -393,16 +399,9 @@ export function buildBankAisMapDraftWithCash(
     remoteDisplayName?: string | null;
     providerAccountId?: string | null;
     institutionId?: string | null;
+    institutionName?: string | null;
   }[],
-  cash: readonly {
-    id: string;
-    name?: string | null;
-    iban?: string | null;
-    ibanLast4?: string | null;
-    nativeCurrency?: string | null;
-    accountType?: string | null;
-    ownerLabel?: string | null;
-  }[],
+  cash: readonly BankAisTypedAccountRow[],
   options?: {
     revoked?: readonly {
       status: string;
@@ -416,6 +415,8 @@ export function buildBankAisMapDraftWithCash(
     /** Connecting captain — own vs Vollmacht, not majority Inhaber. */
     actorHolders?: readonly (string | null | undefined)[];
     preferredAccountId?: string | null;
+    /** The connecting captain. Another person's typed account is never offered. */
+    actorUserId?: string | null;
   },
 ): Record<string, BankAisMapDraft> {
   const taken = new Set<string>();
@@ -523,6 +524,49 @@ export function buildBankAisMapDraftWithCash(
       takenIds: taken,
       householdAlreadyLinked: alreadyLinkedCash || [...taken].some(hostsCash),
     });
+  }
+  // Only what would become a new account: it may be one the captain typed in.
+  for (const typedKind of ["cash", "savings"] as const) {
+    const open = ordered.flatMap((row) => {
+      const kind = refineAggregationAccountKind(
+        row.remoteKind,
+        row.remoteDisplayName,
+      );
+      if (kind !== typedKind || draft[row.id]?.action !== "create") return [];
+      const relation = bankAisHolderRelation({
+        holder: row.remoteHolderName,
+        selfKeys,
+        householdKeys,
+      });
+      // Someone else's account. Without a known own name nobody is "else".
+      if (relation === "other" && selfKeys.size > 0) return [];
+      const remote = {
+        kind,
+        displayName: row.remoteDisplayName,
+        holderName: row.remoteHolderName,
+        institutionName: row.institutionName,
+      };
+      const candidates = listTypedAccountsForAisRemote({
+        remote,
+        accounts: cash,
+        takenIds: taken,
+        ownerUserId: options?.actorUserId,
+      });
+      return candidates.length > 0
+        ? [{ id: row.id, relation, remote, candidates }]
+        : [];
+    });
+    for (const item of open) {
+      const sure =
+        open.length === 1 &&
+        (item.relation === "self" || item.relation === "unknown") &&
+        !bankAisHolderLooksJoint(item.remote.holderName)
+          ? pickTypedAccountForAisRemote(item.candidates, item.remote)
+          : null;
+      if (sure) taken.add(sure.id);
+      // Not sure: nothing is chosen, and saving waits for the captain's answer.
+      draft[item.id] = { action: "link", accountId: sure?.id ?? null };
+    }
   }
   const plasticSkips = bankAisCardPlasticSkipIds(
     ordered.map((row) => ({

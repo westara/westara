@@ -70,8 +70,6 @@ const FORM_CONTROL = `${LOGBOOK_FORM_INPUT_CLS} captain-touch h-11 min-h-11 sm:h
 const FORM_SELECT = `${LOGBOOK_FORM_SELECT_CLS} captain-touch h-11 min-h-11 sm:h-10 sm:min-h-10`;
 const CHIP =
   "captain-touch captain-focus-ring inline-flex h-11 min-h-11 items-center rounded-md border border-border/60 px-3 text-sm text-foreground sm:h-10 sm:min-h-10";
-const CHECK =
-  "captain-touch captain-focus-ring flex min-h-11 cursor-pointer items-center gap-3 rounded-md py-2";
 
 export function ReceivableFormSheet({
   open,
@@ -232,97 +230,142 @@ export function ReceivableFormSheet({
         </SheetHeader>
         <form
           id={formId}
-          className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-6 md:px-7"
+          className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 md:px-6 md:py-5"
           onSubmit={(event) => {
             event.preventDefault();
             void save();
           }}
         >
-          <div className={FIELD}>
-            <Label htmlFor="receivable-who">{copy.who}</Label>
-            <Input
-              id="receivable-who"
-              autoFocus
-              maxLength={32}
-              value={label}
-              placeholder={copy.whoPlaceholder}
-              aria-invalid={labelError}
-              aria-describedby="receivable-who-hint"
-              disabled={saving}
-              className={FORM_CONTROL}
-              onChange={(event) => setLabel(event.target.value)}
-            />
-            <p id="receivable-who-hint" className={FIELD_HINT}>
-              {copy.whoHint}
-            </p>
-            {borrowerChips.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                {borrowerChips.map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    aria-pressed={label === chip}
-                    className={cn(CHIP, label === chip && "bg-muted")}
-                    onClick={() => setLabel(chip)}
-                  >
-                    {chip}
-                  </button>
-                ))}
-              </div>
+          {/* North Star: Hero Amount at top + Grouped Card (Phone) / Hairline Rows (Desktop). */}
+          <div className="flex flex-col items-center gap-1 pt-1 pb-0.5">
+            <label
+              htmlFor="receivable-amount"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              {copy.amount}
+            </label>
+            <div className="inline-flex cursor-text items-baseline justify-center gap-1.5 border-b border-transparent pb-0.5 transition-colors focus-within:border-[var(--captain-gold)]/55">
+              <input
+                id="receivable-amount"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                aria-label={`${copy.amount} · ${currency}`}
+                aria-invalid={amountError}
+                disabled={locked || saving}
+                value={amount}
+                placeholder="0,00"
+                onChange={(event) => setAmount(event.target.value)}
+                className="w-44 bg-transparent text-center font-mono text-3xl font-semibold tracking-tight text-foreground placeholder:text-placeholder outline-none disabled:opacity-50 sm:text-4xl"
+              />
+              <span
+                aria-hidden
+                className="font-mono text-xl font-medium text-muted-foreground/70 sm:text-2xl"
+              >
+                {moneyCurrencySymbol(currency)}
+              </span>
+            </div>
+            {locked ? (
+              <p className={cn(FIELD_HINT, "text-center")}>
+                {copy.payoutLocked}
+              </p>
             ) : null}
           </div>
-          <div className={FIELD}>
-            <Label htmlFor="receivable-owner">{copy.owner}</Label>
-            <Input
-              id="receivable-owner"
-              maxLength={64}
-              value={owner}
-              placeholder={copy.ownerPlaceholder}
-              disabled={saving}
-              className={FORM_CONTROL}
-              onChange={(event) => setOwner(event.target.value)}
-            />
-            {ownerChips.length > 1 ? (
-              <div className="flex flex-wrap gap-2">
-                {ownerChips.map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    aria-pressed={owner === chip}
-                    className={cn(CHIP, owner === chip && "bg-muted")}
-                    onClick={() => setOwner(chip)}
-                  >
-                    {chip}
-                  </button>
-                ))}
+
+          <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/70 md:rounded-none md:border-x-0 md:border-t md:border-b-0 md:bg-transparent">
+            <div className="space-y-1.5 px-4 py-2.5 md:px-0 md:py-3">
+              <div className="flex min-h-10 items-center justify-between gap-3">
+                <Label
+                  htmlFor="receivable-who"
+                  className="shrink-0 text-xs font-medium text-muted-foreground"
+                >
+                  {copy.who}
+                </Label>
+                <input
+                  id="receivable-who"
+                  maxLength={32}
+                  value={label}
+                  placeholder={copy.whoPlaceholder}
+                  aria-invalid={labelError}
+                  aria-describedby="receivable-who-hint"
+                  disabled={saving}
+                  onChange={(event) => setLabel(event.target.value)}
+                  className="h-9 min-w-0 flex-1 rounded-lg border border-border/50 bg-muted/25 px-2.5 text-left text-sm font-medium text-foreground placeholder:text-placeholder transition-colors hover:border-border focus-visible:border-[var(--captain-gold)]/60 focus-visible:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/20"
+                />
               </div>
-            ) : null}
+              <p id="receivable-who-hint" className={FIELD_HINT}>
+                {copy.whoHint}
+              </p>
+              {borrowerChips.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {borrowerChips.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      aria-pressed={label === chip}
+                      className={cn(CHIP, label === chip && "bg-muted")}
+                      onClick={() => setLabel(chip)}
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5 px-4 py-2.5 md:px-0 md:py-3">
+              <div className="flex min-h-10 items-center justify-between gap-3">
+                <Label
+                  htmlFor="receivable-owner"
+                  className="shrink-0 text-xs font-medium text-muted-foreground"
+                >
+                  {copy.owner}
+                </Label>
+                <input
+                  id="receivable-owner"
+                  maxLength={64}
+                  value={owner}
+                  placeholder={copy.ownerPlaceholder}
+                  disabled={saving}
+                  onChange={(event) => setOwner(event.target.value)}
+                  className="h-9 min-w-0 flex-1 rounded-lg border border-border/50 bg-muted/25 px-2.5 text-left text-sm text-foreground placeholder:text-placeholder transition-colors hover:border-border focus-visible:border-[var(--captain-gold)]/60 focus-visible:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--captain-gold)]/20"
+                />
+              </div>
+              {ownerChips.length > 1 ? (
+                <div className="flex flex-wrap gap-2">
+                  {ownerChips.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      aria-pressed={owner === chip}
+                      className={cn(CHIP, owner === chip && "bg-muted")}
+                      onClick={() => setOwner(chip)}
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="flex min-h-11 items-center justify-between gap-3 px-4 py-2 md:px-0">
+              <Label
+                htmlFor="receivable-date"
+                className="shrink-0 text-xs font-medium text-muted-foreground"
+              >
+                {copy.date}
+              </Label>
+              <LocaleDateInput
+                id="receivable-date"
+                value={date}
+                disabled={locked || saving}
+                onChange={setDate}
+                wrapperClassName="w-[10.5rem] shrink-0"
+                className="budget-form-input budget-form-date h-9 w-full py-0 font-mono text-sm"
+              />
+            </div>
           </div>
-          <div className={FIELD}>
-            <MoneyAmountField
-              id="receivable-amount"
-              label={copy.amount}
-              currencyCode={currency}
-              currencySymbol={moneyCurrencySymbol(currency)}
-              labelClassName="captain-field-label"
-              value={amount}
-              onChange={setAmount}
-              disabled={locked || saving}
-              aria-invalid={amountError}
-              parseValue={parseGermanMoneyInput}
-            />
-            {locked ? <p className={FIELD_HINT}>{copy.payoutLocked}</p> : null}
-          </div>
-          <div className={FIELD}>
-            <Label htmlFor="receivable-date">{copy.date}</Label>
-            <LocaleDateInput
-              id="receivable-date"
-              value={date}
-              disabled={locked || saving}
-              onChange={setDate}
-              className={FORM_CONTROL}
-            />
-          </div>
+
           <AccountFormCollapsibleSection
             title={copy.more}
             open={more}
@@ -333,8 +376,10 @@ export function ReceivableFormSheet({
             summary={null}
           >
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">{copy.plan}</legend>
-              <div className="grid grid-cols-3 gap-2">
+              <legend className="text-xs font-medium text-muted-foreground">
+                {copy.plan}
+              </legend>
+              <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted/50 p-1">
                 {(
                   [
                     ["open", copy.planOpen],
@@ -345,10 +390,10 @@ export function ReceivableFormSheet({
                   <label
                     key={kind}
                     className={cn(
-                      "captain-touch flex h-11 cursor-pointer items-center justify-center rounded-md border px-2 text-center text-sm sm:h-10",
+                      "flex min-h-9 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-xs font-medium transition-colors",
                       planKind === kind
-                        ? "border-foreground/40 bg-muted"
-                        : "border-border",
+                        ? "bg-card text-foreground shadow-2xs"
+                        : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     <input
@@ -400,18 +445,32 @@ export function ReceivableFormSheet({
                 />
               </div>
             ) : null}
-            <label className={CHECK}>
-              <input
-                type="checkbox"
-                className="size-4 shrink-0 rounded border-border accent-[var(--captain-gold)]"
-                checked={interestOn}
-                disabled={saving}
-                onChange={(event) => setInterestOn(event.target.checked)}
-              />
-              <span className="text-sm font-medium leading-snug">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={interestOn}
+              disabled={saving}
+              onClick={() => setInterestOn((prev) => !prev)}
+              className="captain-touch captain-focus-ring flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-border/60 bg-card/60 px-3.5 py-2 text-left transition-colors hover:bg-muted/30 disabled:opacity-50"
+            >
+              <span className="text-sm font-medium leading-snug text-foreground">
                 {copy.interest}
               </span>
-            </label>
+              <span
+                aria-hidden
+                className={cn(
+                  "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
+                  interestOn ? "bg-[var(--captain-gold)]" : "bg-muted",
+                )}
+              >
+                <span
+                  className={cn(
+                    "inline-block size-4.5 rounded-full bg-white shadow-xs transition-transform",
+                    interestOn ? "translate-x-5.5" : "translate-x-1",
+                  )}
+                />
+              </span>
+            </button>
             {interestOn ? (
               <div className={FIELD}>
                 <Label htmlFor="receivable-rate">{copy.interestRate}</Label>
@@ -453,18 +512,32 @@ export function ReceivableFormSheet({
                 onChange={(event) => setNotes(event.target.value)}
               />
             </div>
-            <label className={CHECK}>
-              <input
-                type="checkbox"
-                className="size-4 shrink-0 rounded border-border accent-[var(--captain-gold)]"
-                checked={includeInTotal}
-                disabled={saving}
-                onChange={(event) => setIncludeInTotal(event.target.checked)}
-              />
-              <span className="text-sm font-medium leading-snug">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={includeInTotal}
+              disabled={saving}
+              onClick={() => setIncludeInTotal((prev) => !prev)}
+              className="captain-touch captain-focus-ring flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-border/60 bg-card/60 px-3.5 py-2 text-left transition-colors hover:bg-muted/30 disabled:opacity-50"
+            >
+              <span className="text-sm font-medium leading-snug text-foreground">
                 {copy.include}
               </span>
-            </label>
+              <span
+                aria-hidden
+                className={cn(
+                  "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
+                  includeInTotal ? "bg-[var(--captain-gold)]" : "bg-muted",
+                )}
+              >
+                <span
+                  className={cn(
+                    "inline-block size-4.5 rounded-full bg-white shadow-xs transition-transform",
+                    includeInTotal ? "translate-x-5.5" : "translate-x-1",
+                  )}
+                />
+              </span>
+            </button>
           </AccountFormCollapsibleSection>
         </form>
         <SheetFooter className="accounts-hub-footer shrink-0 gap-3 border-t border-border/30 px-6 py-4 md:px-7 sm:flex-col sm:items-stretch">

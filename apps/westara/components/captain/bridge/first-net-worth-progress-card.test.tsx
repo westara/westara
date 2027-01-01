@@ -10,7 +10,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { bindActivationStorageUserIdSilent } from "@/lib/captain/bridge/bridge-activation-client-shared";
 import { writeBridgeWealthAmountsHidden } from "@/lib/captain/bridge/bridge-wealth-privacy-shared";
-import { writeFirstNetWorthRecord } from "@/lib/captain/bridge/first-net-worth-client-shared";
+import {
+  readFirstNetWorthRecord,
+  writeFirstNetWorthRecord,
+} from "@/lib/captain/bridge/first-net-worth-client-shared";
 import type { FirstNetWorthFacts } from "@/lib/captain/bridge/first-net-worth-progress-shared";
 
 (
@@ -28,6 +31,7 @@ vi.mock("next/link", () => ({
   }) => createElement("a", { href, ...props }, children),
 }));
 
+import { FirstNetWorthMoment } from "@/components/captain/bridge/first-net-worth-moment";
 import { FirstNetWorthProgressCard } from "@/components/captain/bridge/first-net-worth-progress-card";
 
 const messages = JSON.parse(
@@ -63,6 +67,7 @@ function tree(cardFacts: FirstNetWorthFacts, href?: string) {
         <h2 id="bridge-activation-heading">Set up</h2>
       ) : null}
       {card}
+      {href ? null : <FirstNetWorthMoment facts={cardFacts} />}
     </>
   );
   return (
@@ -100,14 +105,6 @@ function rerender(cardFacts: FirstNetWorthFacts) {
   if (!root) throw new Error("mount first");
   act(() => {
     root?.render(tree(cardFacts));
-  });
-}
-
-function clickTestId(id: string) {
-  const el = document.querySelector(`[data-testid="${id}"]`);
-  if (!(el instanceof HTMLElement)) throw new Error(`missing ${id}`);
-  act(() => {
-    el.click();
   });
 }
 
@@ -175,34 +172,29 @@ describe("FirstNetWorthProgressCard", () => {
     expect(document.activeElement).toBe(prior);
   });
 
-  it("celebrates an active card once the total is on screen, then Continue moves focus", () => {
-    writeFirstNetWorthRecord("active");
+  it("marks the first total in the wealth card, once, without a second card", () => {
     const waiting = facts({ hasManualAccount: true, hasBargeldKonto: true });
     mount(waiting);
-    expect(document.querySelector("[data-phase='progress']")).toBeNull();
+    expect(readFirstNetWorthRecord()).toBe("active");
+    const moment = () =>
+      document.querySelector("[data-testid='first-net-worth-moment']");
+    expect(moment()).toBeNull();
 
-    rerender(
-      facts({
-        ...waiting,
-        realTotalShown: true,
-        total: 1480,
-      }),
-    );
-
-    expect(document.querySelector("[data-phase='celebrate']")).not.toBeNull();
-    expect(
-      document.getElementById("first-net-worth-heading")?.textContent,
-    ).toBe("Your net worth");
-    expect(
-      document.querySelector("[data-testid='first-net-worth-total']"),
-    ).not.toBeNull();
-
-    clickTestId("first-net-worth-continue");
-
+    const known = facts({ ...waiting, realTotalShown: true, total: 1480 });
+    rerender(known);
+    expect(moment()?.textContent).toBe("This total is yours");
     expect(
       document.querySelector("[data-testid='first-net-worth-progress']"),
     ).toBeNull();
-    expect(document.activeElement?.id).toBe("bridge-activation-heading");
+    // Still the same visit: a refresh of the page keeps it.
+    rerender({ ...known, total: 1500 });
+    expect(moment()).not.toBeNull();
+
+    act(() => root?.unmount());
+    roots.length = 0;
+    expect(readFirstNetWorthRecord()).toBe("celebrated");
+    mount(known);
+    expect(moment()).toBeNull();
   });
 
   it("stays hidden when the record is already dismissed", () => {

@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import { resolveBridgeDayChange } from "@/lib/captain/bridge/bridge-shared";
 import {
   buildFleetDayChangeBySymbol,
+  buildFleetMarketTimeBySymbol,
   computeSleeveDayChange,
   estimateSleeveRowDayChange,
   fleetHoldingDayChangePct,
+  fleetHoldingDayMark,
 } from "@/lib/captain/fleet/fleet-day-change-shared";
 
 describe("computeSleeveDayChange", () => {
@@ -175,5 +177,75 @@ describe("buildFleetDayChangeBySymbol", () => {
         pricingTicker: "BTC",
       }),
     ).toBeCloseTo(1.3119, 4);
+  });
+});
+
+describe("fleetHoldingDayMark", () => {
+  const now = Date.parse("2026-10-05T12:00:00Z");
+  const fresh = new Date(now - 5 * 60 * 1000);
+  const stale = new Date(now - 2 * 60 * 60 * 1000);
+  const rows = [
+    {
+      symbol: "AMZN",
+      assetClass: "eu_equity",
+      changePct: "9",
+      fetchedAt: stale,
+      marketTime: new Date("2026-10-02T20:00:00Z"),
+    },
+    {
+      symbol: "AMZ.DE",
+      assetClass: "eu_equity",
+      changePct: "0.5",
+      fetchedAt: fresh,
+      marketTime: new Date("2026-10-05T11:50:00Z"),
+    },
+    {
+      symbol: "SAP.DE",
+      assetClass: "eu_equity",
+      changePct: "1",
+      fetchedAt: fresh,
+      marketTime: null,
+    },
+  ];
+  const marks = {
+    dayChangeBySymbol: buildFleetDayChangeBySymbol(rows, now),
+    marketTimeBySymbol: buildFleetMarketTimeBySymbol(rows, now),
+  };
+  const listing = (pricingTicker: string) => ({
+    assetClass: "eu_equity",
+    pricingTicker,
+  });
+
+  it("takes both from the row that prices the holding", () => {
+    expect(
+      fleetHoldingDayMark(
+        marks,
+        false,
+        { symbol: "AMZN", assetClass: "eu_equity" },
+        listing("AMZ.DE"),
+      ),
+    ).toEqual({ dayChangePct: 0.5, marketTime: "2026-10-05T11:50:00.000Z" });
+  });
+
+  it("keeps the day % when the vendor gave no trade time", () => {
+    expect(
+      fleetHoldingDayMark(
+        marks,
+        false,
+        { symbol: "SAP", assetClass: "eu_equity" },
+        listing("SAP.DE"),
+      ),
+    ).toEqual({ dayChangePct: 1, marketTime: null });
+  });
+
+  it("has no day for a statement fund", () => {
+    expect(
+      fleetHoldingDayMark(
+        marks,
+        true,
+        { symbol: "AMZN", assetClass: "eu_equity" },
+        listing("AMZ.DE"),
+      ),
+    ).toEqual({ dayChangePct: null, marketTime: null });
   });
 });

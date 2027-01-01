@@ -27,6 +27,12 @@ const ALL_FEATURES_TRUE: FeatureFlags = {
   household_contracts: true,
   two_factor: true,
   receivables: true,
+  illiquid_assets: true,
+};
+
+const SOVEREIGN_FEATURES: FeatureFlags = {
+  ...ALL_FEATURES_TRUE,
+  illiquid_assets: false,
 };
 
 const UNLIMITED_QUOTAS: QuotaLimits = {
@@ -41,14 +47,14 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     id: "sovereign_full",
     label: "Sovereign — Full",
     billingMode: "none",
-    features: ALL_FEATURES_TRUE,
+    features: SOVEREIGN_FEATURES,
     quotas: UNLIMITED_QUOTAS,
   },
   sovereign_supporter: {
     id: "sovereign_supporter",
     label: "Sovereign — Supporter",
     billingMode: "donation",
-    features: ALL_FEATURES_TRUE,
+    features: SOVEREIGN_FEATURES,
     quotas: UNLIMITED_QUOTAS,
   },
   saas_free: {
@@ -68,6 +74,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
       household_contracts: false,
       two_factor: true,
       receivables: true,
+      illiquid_assets: false,
     },
     quotas: {
       max_symbols: 25,
@@ -93,6 +100,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
       household_contracts: true,
       two_factor: true,
       receivables: true,
+      illiquid_assets: true,
     },
     quotas: {
       max_symbols: 150,

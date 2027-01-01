@@ -2,6 +2,7 @@
 
 import { Sparkles } from "lucide-react";
 import { useFamilyWealthCopy } from "@/hooks/use-family-wealth-copy";
+import { useIsSovereignOptional } from "@/hooks/use-no-built-in-ai-source";
 import { useOpenExplainKpiAsk } from "@/hooks/use-open-explain-kpi-ask";
 import type { ExplainMyNumbersContext } from "@/lib/captain/ai/explain-my-numbers-prompts-shared";
 import { cn } from "@/lib/utils";
@@ -22,8 +23,10 @@ export function ExplainNumberLink({
   variant = "text",
   showIcon = false,
 }: ExplainNumberLinkProps) {
+  const sovereign = useIsSovereignOptional();
   const copy = useFamilyWealthCopy();
   const openExplainAsk = useOpenExplainKpiAsk();
+  if (sovereign) return null;
   const topicLabel = context.topic.replace(/-/g, " ");
 
   return (

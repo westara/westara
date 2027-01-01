@@ -23,6 +23,7 @@ import {
   logbookEurClass,
   logbookTypeBadgeClass,
 } from "@/lib/captain/reports/logbook-table-shared";
+import { numberFormatLocale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 type LogbookSymbolHeaderRowProps = {
@@ -137,7 +138,9 @@ export function LogbookSymbolSubtotalRows({
                 {logbookCopy.typeFilterLabel(typeTotals.transactionType)}
               </Badge>
               <span className="font-mono tabular-nums text-muted-foreground">
-                {typeTotals.count.toLocaleString(formatLocale)}
+                {typeTotals.count.toLocaleString(
+                  numberFormatLocale(formatLocale),
+                )}
               </span>
             </div>
           </TableCell>
@@ -351,7 +354,9 @@ export function LogbookSymbolMobileSubtotals({
               {logbookCopy.typeFilterLabel(typeTotals.transactionType)}
             </Badge>
             <span className="font-mono tabular-nums text-muted-foreground">
-              {typeTotals.count.toLocaleString(formatLocale)}
+              {typeTotals.count.toLocaleString(
+                numberFormatLocale(formatLocale),
+              )}
             </span>
           </div>
           <span

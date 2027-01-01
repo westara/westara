@@ -7,6 +7,7 @@ import {
   detectMarket,
   toYfinanceSymbol,
 } from "@/lib/captain/pricing/pricing-ticker-shared";
+import { numberFormatLocale } from "@/lib/i18n/config";
 
 /**
  * Vendor / cache provenance.
@@ -287,7 +288,7 @@ export function formatFundamentalsMetric(
   value: number,
   locale = "en",
 ): string {
-  const nf = new Intl.NumberFormat(locale, {
+  const nf = new Intl.NumberFormat(numberFormatLocale(locale), {
     maximumFractionDigits: 1,
     minimumFractionDigits: 0,
   });

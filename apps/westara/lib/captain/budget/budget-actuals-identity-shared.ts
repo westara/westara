@@ -19,7 +19,10 @@ import {
   isBankAisImportHash,
   parseBankAisCashImportHash,
 } from "@/lib/captain/bank-ais/bank-ais-shared";
-import { healBankBookingPayee } from "@/lib/captain/budget/bank-booking-identity-shared";
+import {
+  bankFileRowNames,
+  healBankBookingPayee,
+} from "@/lib/captain/budget/bank-booking-identity-shared";
 import { budgetTransactionOccupiesImportSkipSlot } from "@/lib/captain/budget/budget-split-shared";
 import { budgetTransactionIsInboxHidden } from "@/lib/captain/budget/budget-transactions-shared";
 import { parseGermanDateInput } from "@/lib/captain/core/date-input-shared";
@@ -155,7 +158,7 @@ function typedIdentifiersConflict(
   return Boolean(left && right && left !== right);
 }
 
-/** Stable bank refs — WKN / ISIN / REF / EREF / ELV / order id / long digits. */
+/** Stable bank refs — WKN / ISIN / REF / EREF / ELV / order id / digits. */
 export function payeeBookingIdentifiers(
   value: string | null | undefined,
 ): PayeeBookingIdentifiers {
@@ -347,18 +350,15 @@ function hiddenSlotText(value: string | null | undefined): string {
   return (value ?? "").replace(/\s+/g, " ").trim().toUpperCase();
 }
 
-/** Normalized booking texts of a stored row: bank text, then payee. */
-function slotRowTexts(
-  row: Pick<BudgetActualsSoftIdentitySlotRow, "payee" | "bankPayee">,
-): string[] {
-  return [row.bankPayee, row.payee].map(hiddenSlotText).filter(Boolean);
+/** Normalized booking texts of a stored row: bank text, payee, file names. */
+function slotRowTexts(row: BudgetActualsSoftIdentitySlotRow): string[] {
+  const names = bankFileRowNames(row);
+  return [row.bankPayee, row.payee, ...names]
+    .map(hiddenSlotText)
+    .filter(Boolean);
 }
 
-/**
- * Incoming shop/payee text of a file line for a C-1 text slot, preview and
- * persist alike: the shop line (`payee`, preview `description`), not the
- * frozen card-processor label (`bankPayee`), which is only a fallback.
- */
+/** C-1 text of a file line: the shop, else the card-processor label. */
 export function budgetActualsIncomingSlotText(line: {
   payee?: string | null;
   description?: string | null;

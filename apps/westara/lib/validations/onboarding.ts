@@ -23,6 +23,7 @@ export const onboardingCompleteSchema = z
       .union([z.string().trim().email().max(255), z.literal("")])
       .optional(),
     captainFocus: z.enum(CAPTAIN_FOCUS_VALUES).optional(),
+    assistant: z.enum(["builtin", "mcp", "none"]).optional(),
     analytics: z
       .object({
         totalDurationMs: z.number().int().nonnegative().max(3_600_000),
@@ -53,6 +54,24 @@ export const onboardingFunnelAnalyticsSchema = z.discriminatedUnion("event", [
     })
     .strict(),
 ]);
+
+/** The link from the confirmation email, and the answer about the password. */
+export const verifyEmailSchema = z
+  .object({
+    email: z.string().trim().min(1).max(320),
+    token: z.string().trim().min(1).max(200),
+    password: z.string().max(200).optional(),
+    withoutPassword: z.boolean().optional(),
+  })
+  .strict();
+
+/** The link to a new sign-in email. The password only when signed out. */
+export const confirmEmailChangeSchema = z
+  .object({
+    token: z.string().trim().min(1).max(200),
+    password: z.string().max(200).optional(),
+  })
+  .strict();
 
 export const resendVerificationSchema = z
   .object({

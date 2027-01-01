@@ -1,6 +1,11 @@
 {
   "cash": {
     "card": {
+      "addExpense": "Aggiungi spesa in contanti",
+      "recentAria": "Ultime spese in contanti",
+      "menuAria": "Opzioni del portafoglio",
+      "hide": "Nascondi per ora",
+      "hiddenToast": "Portafoglio nascosto. Può riattivarlo in Portafoglio.",
       "title": "Contanti",
       "openOther": "{count} prelievi aperti · {amount}",
       "split": "Suddividi",
@@ -20,7 +25,7 @@
       "assign": "Assegna",
       "openHint": "Già nel budget come contanti spesi. Suddividere è facoltativo.",
       "negativeHint": "Speso più di quanto c’è nel portafoglio.",
-      "yourStand": "Il tuo saldo",
+      "yourStand": "Il Suo saldo",
       "ownerWallet": "Portafoglio · {name}",
       "settingsLink": "Impostazioni",
       "depositOpen": "Versamento {amount} · da quale portafoglio?",
@@ -73,6 +78,10 @@
     },
     "categoryName": "Contanti spesi",
     "settings": {
+      "home": {
+        "title": "Mostra nella panoramica",
+        "body": "La scheda del portafoglio nella Sua panoramica, su questo dispositivo. I Suoi movimenti restano invariati."
+      },
       "autoCategory": {
         "label": "Registra automaticamente i prelievi come «{category}»",
         "helper": "Solo per prelievi in sospeso non ancora suddivisi. L'importo viene scalato dal portafoglio e non conta due volte.",
@@ -273,6 +282,21 @@
     },
     "partner": {
       "ownOnly": "Qui compaiono solo i prelievi dai Suoi conti."
+    },
+    "opening": {
+      "add": "Inserisci saldo iniziale",
+      "hint": "Quanto c’era nel portafoglio alla fine di quel giorno. Le spese dal giorno dopo vengono detratte.",
+      "standAfter": "Saldo dopo: {amount}",
+      "future": "Scelga oggi o un giorno precedente.",
+      "deleted": "Voce eliminata."
+    },
+    "created": {
+      "hintEmpty": "Inserisca quanti contanti ci sono ora, così il saldo è corretto.",
+      "hintReady": "Il Suo portafoglio è pronto. Ora conta nel Suo patrimonio.",
+      "name": "Nome",
+      "stand": "Saldo",
+      "firstExpense": "Aggiungi la prima spesa",
+      "open": "Apri portafoglio"
     }
   }
 }

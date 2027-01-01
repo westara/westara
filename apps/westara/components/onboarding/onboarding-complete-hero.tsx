@@ -3,22 +3,17 @@
 import { CaptainMark } from "@/components/captain/captain-mark";
 import { IntroScene } from "@/components/captain/intro-scene/intro-scene";
 import { useFamilyWealthCopy } from "@/hooks/use-family-wealth-copy";
-import { activationStepsRemainingForFreshFocus } from "@/lib/captain/bridge/bridge-activation-checklist-shared";
 import type { CaptainFocus } from "@/lib/captain/core/captain-focus-shared";
-import { formatFamilyWealthMessage } from "@/lib/captain/core/family-wealth-copy-loader";
 
 /**
- * Finish-step preview of Übersicht. The step count is the same source as
- * the Einrichten goal line, for a captain who has not started.
+ * Finish-step preview of Übersicht. The sentence is the Einrichten goal line
+ * of the dashboard this captain lands on.
  * Short screens fall back to the crane so the finish CTA stays above the fold.
  */
 export function OnboardingCompleteHero({ focus }: { focus: CaptainFocus }) {
   const copy = useFamilyWealthCopy();
-  const remaining = activationStepsRemainingForFreshFocus(focus);
   const goal =
-    remaining === 1
-      ? copy.activationGoalOne
-      : formatFamilyWealthMessage(copy.activationGoal, { k: remaining });
+    focus === "household" ? copy.activationGoalBooking : copy.activationGoal;
 
   return (
     <div className="onboarding-complete-hero-enter">

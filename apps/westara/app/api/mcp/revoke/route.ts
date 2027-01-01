@@ -38,7 +38,7 @@ async function readBody(request: Request): Promise<Record<string, string>> {
 
 export async function POST(request: Request): Promise<Response> {
   const requestId = resolveRequestId(request);
-  if (!isMcpConnectorEnabled()) {
+  if (!(await isMcpConnectorEnabled())) {
     return NextResponse.json(
       { error: "not_found", error_description: "Not found.", requestId },
       { status: 404, headers: { "cache-control": "no-store" } },

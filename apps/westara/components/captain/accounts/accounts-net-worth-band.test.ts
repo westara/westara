@@ -80,7 +80,7 @@ describe("Konten summary card", () => {
       "utf8",
     );
     const allocations = css.match(/--captain-alloc-bitcoin:\s*[^;]+;/g);
-    // Light and dark roots. The Brand Lab force-light copy lives in brand-lab.css.
+    // Light and dark roots.
     expect(allocations).toEqual([
       "--captain-alloc-bitcoin: var(--captain-btc);",
       "--captain-alloc-bitcoin: var(--captain-btc);",

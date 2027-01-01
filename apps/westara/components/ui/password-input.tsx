@@ -124,7 +124,7 @@ export const PasswordInput = React.forwardRef<
         aria-controls={id}
         title={visible ? hideLabel : showLabel}
         data-slot="password-toggle"
-        className="captain-touch absolute right-0.5 top-1/2 z-10 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="captain-touch absolute right-0.5 top-1/2 z-10 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {visible ? (
           <EyeOff className="pointer-events-none size-4" aria-hidden />

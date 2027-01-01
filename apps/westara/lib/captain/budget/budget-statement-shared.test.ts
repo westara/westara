@@ -4,25 +4,18 @@ import type { AccountStatementRow } from "@/lib/captain/budget/budget-statement-
 import {
   accountStatementClosingMeta,
   buildAccountStatementGapLine,
-  buildAccountStatementTrustLine,
   formatAccountStatementPeriodLabel,
   isStatementGapSupersededByCashSnapshot,
   latestStatementByAccountId,
-  selectStatementForPeriod,
-  statementStatusLabel,
+  recheckStatementGap,
+  selectStatementGapsForPeriod,
 } from "@/lib/captain/budget/budget-statement-shared";
 
+/** Period and delta only: what most of these tests look at. */
 const copy = {
-  label: "Statement check",
-  balanced: "Balanced",
-  gap: (delta: string) => `Off by ${delta}`,
-  unknownNoBalances: "No balances in file",
-  unknownPartial: "Partial",
-  unknownMulti: "Multi",
-  unknownCurrency: "Currency",
-  unknownEmpty: "Empty",
-  periodLine: (period: string, status: string) => `${period} · ${status}`,
-  lastImport: "Last import",
+  more: (delta: string, date: string) => `more ${delta} on ${date}`,
+  less: (delta: string, date: string) => `less ${delta} on ${date}`,
+  file: (period: string, delta: string) => `${period}: ${delta}`,
 };
 
 function row(
@@ -99,29 +92,6 @@ describe("formatAccountStatementPeriodLabel", () => {
   });
 });
 
-describe("buildAccountStatementTrustLine", () => {
-  it("builds calm period · status line", () => {
-    const line = buildAccountStatementTrustLine(
-      row({
-        id: "1",
-        periodStart: "2026-01-01",
-        periodEnd: "2026-01-31",
-        integrityStatus: "balanced",
-      }),
-      copy,
-      "en-US",
-    );
-    expect(line).toContain("·");
-    expect(line).toContain("Balanced");
-  });
-
-  it("shows gap delta with cents", () => {
-    const label = statementStatusLabel("gap", 42.35, copy, "en-US");
-    expect(label.startsWith("Off by")).toBe(true);
-    expect(label).toMatch(/42\.35/);
-  });
-});
-
 describe("buildAccountStatementGapLine", () => {
   it("returns null when balanced", () => {
     expect(
@@ -133,7 +103,7 @@ describe("buildAccountStatementGapLine", () => {
           periodEnd: "2026-07-31",
         }),
         "en-US",
-        (period, delta) => `${period}: off by ${delta}`,
+        copy,
       ),
     ).toBeNull();
   });
@@ -148,8 +118,7 @@ describe("buildAccountStatementGapLine", () => {
         periodEnd: "2026-07-31",
       }),
       "en-US",
-      (period, delta) =>
-        `Bank statement ${period}: off by ${delta} — opening + txs ≠ closing`,
+      copy,
     );
     expect(line).toContain("Jul");
     expect(line).toMatch(/42/);
@@ -166,7 +135,7 @@ describe("buildAccountStatementGapLine", () => {
         periodEnd: "2026-07-31",
       }),
       "en-US",
-      (_period, delta) => delta,
+      copy,
     );
     expect(line).toMatch(/\$|USD|US\$/);
     expect(line).toContain("12.50");
@@ -182,7 +151,7 @@ describe("buildAccountStatementGapLine", () => {
         periodEnd: "2026-12-23",
       }),
       "de-DE",
-      (_period, delta) => delta,
+      copy,
     );
     expect(deLine).toContain("3,42");
   });
@@ -205,44 +174,26 @@ describe("buildAccountStatementGapLine", () => {
       }),
     ).toBe(true);
     expect(
-      buildAccountStatementGapLine(
-        gapRow,
-        "de-DE",
-        (period, delta) => `${period}: ${delta}`,
-        undefined,
-        {
-          asOfDate: "2026-12-23",
-          updatedAt: "2026-12-23T10:05:00.000Z",
-        },
-      ),
+      buildAccountStatementGapLine(gapRow, "de-DE", copy, {
+        asOfDate: "2026-12-23",
+        updatedAt: "2026-12-23T10:05:00.000Z",
+      }),
     ).toBeNull();
 
     // Not superseded when cash snapshot is for an older date
     expect(
-      buildAccountStatementGapLine(
-        gapRow,
-        "de-DE",
-        (period, delta) => `${period}: ${delta}`,
-        undefined,
-        {
-          asOfDate: "2026-11-30",
-          updatedAt: "2026-12-23T10:05:00.000Z",
-        },
-      ),
+      buildAccountStatementGapLine(gapRow, "de-DE", copy, {
+        asOfDate: "2026-11-30",
+        updatedAt: "2026-12-23T10:05:00.000Z",
+      }),
     ).toContain("12,34");
 
     // Not superseded when a fresh gapped statement is imported after an older balance write
     expect(
-      buildAccountStatementGapLine(
-        gapRow,
-        "de-DE",
-        (period, delta) => `${period}: ${delta}`,
-        undefined,
-        {
-          asOfDate: "2026-12-23",
-          updatedAt: "2026-12-23T09:55:00.000Z",
-        },
-      ),
+      buildAccountStatementGapLine(gapRow, "de-DE", copy, {
+        asOfDate: "2026-12-23",
+        updatedAt: "2026-12-23T09:55:00.000Z",
+      }),
     ).toContain("12,34");
   });
 
@@ -255,7 +206,6 @@ describe("buildAccountStatementGapLine", () => {
       periodEnd: "2026-12-23",
       createdAt: "2026-12-23T10:00:00.000Z",
     });
-    const fmt = (period: string, delta: string) => `${period}: ${delta}`;
 
     it.each([
       ["undefined", undefined],
@@ -269,13 +219,7 @@ describe("buildAccountStatementGapLine", () => {
         false,
       );
       expect(
-        buildAccountStatementGapLine(
-          gapRow,
-          "de-DE",
-          fmt,
-          undefined,
-          cashOpening,
-        ),
+        buildAccountStatementGapLine(gapRow, "de-DE", copy, cashOpening),
       ).toContain("12,34");
     });
 
@@ -289,13 +233,7 @@ describe("buildAccountStatementGapLine", () => {
         isStatementGapSupersededByCashSnapshot(badCreated, cashOpening),
       ).toBe(false);
       expect(
-        buildAccountStatementGapLine(
-          badCreated,
-          "de-DE",
-          fmt,
-          undefined,
-          cashOpening,
-        ),
+        buildAccountStatementGapLine(badCreated, "de-DE", copy, cashOpening),
       ).toContain("12,34");
     });
   });
@@ -320,13 +258,7 @@ describe("buildAccountStatementGapLine", () => {
       false,
     );
     expect(
-      buildAccountStatementGapLine(
-        gapRow,
-        "de-DE",
-        (period, delta) => `${period}: ${delta}`,
-        undefined,
-        restored,
-      ),
+      buildAccountStatementGapLine(gapRow, "de-DE", copy, restored),
     ).toContain("12,34");
 
     // The old behaviour (updated_at = now) wrongly hid the gap.
@@ -339,47 +271,201 @@ describe("buildAccountStatementGapLine", () => {
   });
 });
 
-describe("selectStatementForPeriod", () => {
-  it("prefers overlapping period over older", () => {
-    const selected = selectStatementForPeriod(
-      [
-        row({
-          id: "old",
-          periodStart: "2026-01-01",
-          periodEnd: "2026-01-31",
-          createdAt: "2026-02-01T00:00:00.000Z",
-        }),
-        row({
-          id: "mar",
-          periodStart: "2026-03-01",
-          periodEnd: "2026-03-31",
-          createdAt: "2026-04-01T00:00:00.000Z",
-          integrityStatus: "gap",
-          integrityDelta: 5,
-        }),
-      ],
-      2026,
-      3,
-    );
-    expect(selected?.id).toBe("mar");
+/** Opening 1000.00, rows −106.67, closing 893.33: the file adds up. */
+const BALANCE_GAP = {
+  id: "gap",
+  accountId: "acc-a",
+  periodStart: "2026-12-01",
+  periodEnd: "2026-12-08",
+  openingBalance: 1000,
+  signedTxSum: -106.67,
+  closingBalance: 893.33,
+  integrityStatus: "gap" as const,
+  integrityDelta: -4.17,
+  createdAt: "2026-12-08T10:00:00.000Z",
+};
+const EARLIER_OPENING = {
+  asOfDate: "2026-12-07",
+  updatedAt: "2026-12-07T10:00:00.000Z",
+};
+
+describe("recheckStatementGap", () => {
+  const live = (
+    balance: number | null,
+    cashOpening: {
+      asOfDate: string;
+      updatedAt: string;
+    } | null = EARLIER_OPENING,
+    manualCash = true,
+  ) => ({ manualCash, balance, cashOpening });
+
+  it("says how far the balance is off today, not at the import", () => {
+    expect(recheckStatementGap(row(BALANCE_GAP), live(900))).toMatchObject({
+      integrityStatus: "gap",
+      gapKind: "balance",
+      integrityDelta: -6.67,
+    });
   });
 
-  it("returns most recent when none overlap", () => {
-    const selected = selectStatementForPeriod(
-      [
-        row({
-          id: "a",
-          createdAt: "2026-01-01T00:00:00.000Z",
+  it("closes once the account shows the bank's balance", () => {
+    expect(recheckStatementGap(row(BALANCE_GAP), live(893.33))).toMatchObject({
+      integrityStatus: "balanced",
+      integrityDelta: 0,
+    });
+  });
+
+  it("closes when the balance was confirmed after the import", () => {
+    expect(
+      recheckStatementGap(
+        row(BALANCE_GAP),
+        live(890, {
+          asOfDate: "2026-12-08",
+          updatedAt: "2026-12-08T10:05:00.000Z",
         }),
-        row({
-          id: "b",
-          createdAt: "2026-06-01T00:00:00.000Z",
-        }),
-      ],
-      2025,
-      1,
+      ).integrityStatus,
+    ).toBe("balanced");
+  });
+
+  it.each([
+    [
+      "the shown balance starts later",
+      live(5, {
+        asOfDate: "2026-12-09",
+        updatedAt: "2026-12-01T00:00:00.000Z",
+      }),
+    ],
+    ["the bank owns the balance now", live(900, EARLIER_OPENING, false)],
+    ["the account has no balance", live(null, null)],
+  ])("closes when %s", (_label, state) => {
+    expect(recheckStatementGap(row(BALANCE_GAP), state).integrityStatus).toBe(
+      "balanced",
     );
-    expect(selected?.id).toBe("b");
+  });
+
+  it("keeps a file that does not add up, whatever the balance says", () => {
+    const file = row({ ...BALANCE_GAP, signedTxSum: -100, integrityDelta: 1 });
+    expect(recheckStatementGap(file, live(893.33))).toMatchObject({
+      integrityStatus: "gap",
+      gapKind: "file",
+      integrityDelta: -6.67,
+    });
+  });
+
+  it.each(["USD", " usd "])(
+    "never reads a %j closing against the EUR balance",
+    (currency) => {
+      const usd = row({ ...BALANCE_GAP, currency, gapKind: "balance" });
+      const checked = recheckStatementGap(usd, live(900));
+      expect(checked).toMatchObject({
+        integrityStatus: "unknown",
+        integrityDelta: -4.17,
+      });
+      expect(checked.gapKind).toBeUndefined();
+      expect(buildAccountStatementGapLine(checked, "en-US", copy)).toBeNull();
+      expect(selectStatementGapsForPeriod([checked], 2026, 12)).toEqual([]);
+    },
+  );
+
+  it("keeps a USD file that does not add up, in its own currency", () => {
+    const file = row({
+      ...BALANCE_GAP,
+      currency: "USD",
+      signedTxSum: -100,
+      integrityDelta: 1,
+    });
+    expect(recheckStatementGap(file, live(893.33))).toMatchObject({
+      integrityStatus: "gap",
+      gapKind: "file",
+      integrityDelta: -6.67,
+    });
+  });
+
+  it.each(["eur", " EUR ", ""])("reads a %j closing as EUR", (currency) => {
+    expect(
+      recheckStatementGap(row({ ...BALANCE_GAP, currency }), live(900)),
+    ).toMatchObject({ gapKind: "balance", integrityDelta: -6.67 });
+  });
+
+  it("leaves a statement without a gap alone", () => {
+    const ok = row({ ...BALANCE_GAP, integrityStatus: "balanced" });
+    expect(recheckStatementGap(ok, live(1))).toBe(ok);
+  });
+});
+
+describe("gap line for another currency", () => {
+  const usd = (partial: Partial<AccountStatementRow>) =>
+    row({ ...BALANCE_GAP, id: "usd", currency: "USD", ...partial });
+
+  it.each([
+    ["a balance gap", { gapKind: "balance" as const }],
+    ["an unchecked gap whose file adds up", { gapKind: undefined }],
+  ])("shows no line for %s", (_label, partial) => {
+    expect(
+      buildAccountStatementGapLine(usd(partial), "en-US", copy),
+    ).toBeNull();
+  });
+
+  it("still shows a file that does not add up, in USD", () => {
+    const line = buildAccountStatementGapLine(
+      usd({ gapKind: "file", signedTxSum: -100, integrityDelta: -6.67 }),
+      "en-US",
+      copy,
+    );
+    expect(line).toMatch(/\$|USD/);
+    expect(line).toContain("6.67");
+    expect(line).not.toMatch(/^(more|less) /);
+  });
+
+  it("leaves EUR balance lines as they were", () => {
+    expect(
+      buildAccountStatementGapLine(
+        row({ ...BALANCE_GAP, id: "eur", gapKind: "balance" }),
+        "en-US",
+        copy,
+      ),
+    ).toMatch(/^more /);
+  });
+});
+
+describe("gap wording", () => {
+  it("tells more from less, and a balance from a file", () => {
+    const line = (partial: Partial<AccountStatementRow>) =>
+      buildAccountStatementGapLine(
+        row({ ...BALANCE_GAP, gapKind: "balance", ...partial }),
+        "en-US",
+        copy,
+      );
+    expect(line({})).toMatch(/^more .*4\.17 on 8\sDecember/);
+    expect(line({ integrityDelta: 4.17 })).toMatch(/^less .*4\.17/);
+    expect(line({ gapKind: "file" })).toMatch(/^Dec 2026: /);
+  });
+});
+
+describe("selectStatementGapsForPeriod", () => {
+  const rows = [
+    row(BALANCE_GAP),
+    row({ ...BALANCE_GAP, id: "b", accountId: "acc-b" }),
+    // A newer statement of the same account that is fine.
+    row({
+      ...BALANCE_GAP,
+      id: "b2",
+      accountId: "acc-b",
+      integrityStatus: "balanced",
+      createdAt: "2026-12-09T10:00:00.000Z",
+    }),
+    row({ ...BALANCE_GAP, id: "c", accountId: "acc-c" }),
+  ];
+
+  it("lists every account whose newest statement has a gap", () => {
+    expect(
+      selectStatementGapsForPeriod(rows, 2026, 12).map((r) => r.id),
+    ).toEqual(["gap", "c"]);
+    expect(selectStatementGapsForPeriod(rows, 2026, null)).toHaveLength(2);
+  });
+
+  it("shows nothing from another month", () => {
+    expect(selectStatementGapsForPeriod(rows, 2026, 11)).toEqual([]);
+    expect(selectStatementGapsForPeriod(rows, 2025, null)).toEqual([]);
   });
 });
 

@@ -14,6 +14,7 @@ import {
   isBankAisContentImportHash,
   isBankAisImportHash,
 } from "@/lib/captain/bank-ais/bank-ais-import-hash-shared";
+import { bankFileRowNames } from "@/lib/captain/budget/bank-booking-identity-shared";
 import { budgetActualsSoftIdentityKey } from "@/lib/captain/budget/budget-actuals-identity-shared";
 import { budgetTransactionIsInboxHidden } from "@/lib/captain/budget/budget-transactions-shared";
 
@@ -135,14 +136,12 @@ export function budgetActualsHolenDedupeIndex(
     const date = String(row.date);
     const amount = Number(row.amount);
     const set = contentSeen.get(row.accountId) ?? new Set<string>();
-    set.add(
-      budgetActualsContentKey({
-        date,
-        amount,
-        description: row.bankPayee || row.payee || "",
-        flow,
-      }),
-    );
+    for (const description of [
+      row.bankPayee || row.payee || "",
+      ...bankFileRowNames(row).slice(0, 1),
+    ]) {
+      set.add(budgetActualsContentKey({ date, amount, description, flow }));
+    }
     contentSeen.set(row.accountId, set);
     const hash = row.importHash;
     if (!hash || !isBankAisImportHash(hash) || isBankAisContentImportHash(hash))

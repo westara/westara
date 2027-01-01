@@ -5,6 +5,7 @@ import { type KeyboardEvent, type Ref, useEffect } from "react";
 
 import { BudgetCategoryTile } from "@/components/captain/budget/budget-category-tile";
 import { Input } from "@/components/ui/input";
+import type { BudgetFlow } from "@/lib/captain/budget/budget-categories-shared";
 import type {
   CategoryPickerModel,
   CategoryPickerSection,
@@ -33,6 +34,7 @@ type BudgetCategoryPickerMenuProps = {
   onSelect: (value: string) => void;
   onInputKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
   compact?: boolean;
+  flow?: BudgetFlow;
 };
 
 export function BudgetCategoryPickerMenu({
@@ -49,14 +51,16 @@ export function BudgetCategoryPickerMenu({
   onSelect,
   onInputKeyDown,
   compact = false,
+  flow,
 }: BudgetCategoryPickerMenuProps) {
   const activeId =
     model.rows.length > 0 ? optionDomId(listId, activeIndex) : undefined;
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new search starts at its best match, also when the first row stays the active one
   useEffect(() => {
     if (!activeId) return;
     document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
-  }, [activeId]);
+  }, [activeId, query]);
 
   let cursor = 0;
 
@@ -128,6 +132,7 @@ export function BudgetCategoryPickerMenu({
                 selectedValue={selectedValue}
                 suggestionLabel={labels.suggestion}
                 compact={compact}
+                flow={flow}
                 onHighlight={onHighlight}
                 onSelect={onSelect}
               />
@@ -149,6 +154,7 @@ function SectionBlock({
   selectedValue,
   suggestionLabel,
   compact,
+  flow,
   onHighlight,
   onSelect,
 }: {
@@ -159,6 +165,7 @@ function SectionBlock({
   selectedValue: string;
   suggestionLabel: string;
   compact: boolean;
+  flow?: BudgetFlow;
   onHighlight: (index: number) => void;
   onSelect: (value: string) => void;
 }) {
@@ -172,6 +179,7 @@ function SectionBlock({
         selected={selectedValue === section.row.value}
         suggestionLabel={suggestionLabel}
         compact={compact}
+        flow={flow}
         onHighlight={onHighlight}
         onSelect={onSelect}
       />
@@ -192,6 +200,7 @@ function SectionBlock({
         selected={selectedValue === row.value}
         suggestionLabel={suggestionLabel}
         compact={compact}
+        flow={flow}
         onHighlight={onHighlight}
         onSelect={onSelect}
       />
@@ -224,6 +233,7 @@ function PickerOption({
   selected,
   suggestionLabel,
   compact,
+  flow,
   onHighlight,
   onSelect,
 }: {
@@ -234,6 +244,7 @@ function PickerOption({
   selected: boolean;
   suggestionLabel: string;
   compact: boolean;
+  flow?: BudgetFlow;
   onHighlight: (index: number) => void;
   onSelect: (value: string) => void;
 }) {
@@ -257,7 +268,9 @@ function PickerOption({
       onClick={() => onSelect(row.value)}
     >
       <span className="flex min-w-0 flex-1 items-center gap-2">
-        {row.icon ? <BudgetCategoryTile category={row.value} /> : null}
+        {row.icon ? (
+          <BudgetCategoryTile category={row.value} flow={flow} />
+        ) : null}
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-2">
             <span

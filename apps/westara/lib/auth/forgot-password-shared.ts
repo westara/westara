@@ -31,12 +31,18 @@ export function isSilentEmailSignInError(code: string): boolean {
   return SILENT_EMAIL_SIGN_IN_ERRORS.has(code);
 }
 
-/** Append the forgot-password flag to an already-safe callback path. */
+/**
+ * Where the link leads after “Forgot or no password?”: straight to the
+ * password sheet. Someone on the way to a certain page (an invite, a report)
+ * still lands there and gets the banner instead.
+ */
 export function withForgotPasswordCallback(
   callbackPath: string | null | undefined,
 ): string {
   const safe = safeAuthCallbackPath(callbackPath);
-  const url = new URL(safe, "https://placeholder.invalid");
+  const target =
+    safe === safeAuthCallbackPath(null) ? profilePasswordSettingsHref() : safe;
+  const url = new URL(target, "https://placeholder.invalid");
   url.searchParams.set(FORGOT_PASSWORD_QUERY, "1");
   return `${url.pathname}${url.search}${url.hash}`;
 }

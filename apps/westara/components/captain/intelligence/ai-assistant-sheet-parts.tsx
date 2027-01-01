@@ -26,6 +26,7 @@ import {
   toolNamesFromMessage,
 } from "@/components/captain/intelligence/ai-assistant-sheet-shared";
 import { AiGeneratedTag } from "@/components/captain/intelligence/ai-generated-label";
+import { AskSetupStarters } from "@/components/captain/intelligence/ask-setup-starters";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -398,6 +399,8 @@ export function AskStartScreen({
   planLocked,
   starters,
   onStarter,
+  noData = false,
+  onNavigate,
   monthLabel,
   onRecap,
 }: {
@@ -408,6 +411,9 @@ export function AskStartScreen({
   planLocked: boolean;
   starters: readonly { tag: string; q: string }[];
   onStarter: (text: string) => void;
+  /** Nothing of the captain's own yet: the first questions are about setup. */
+  noData?: boolean;
+  onNavigate: () => void;
   monthLabel: string;
   onRecap: () => void;
 }) {
@@ -438,22 +444,32 @@ export function AskStartScreen({
       </div>
       {planLocked ? (
         <div className="ask-starters" data-testid="ai-assistant-plan-locked">
-          <p className="ask-starters__label">{copy.lockedExamplesLabel}</p>
-          {starters.map((starter) => (
-            <div key={starter.q} className="ask-starter is-static">
-              <span className="ask-starter__tag">
-                <AskSparkle />
-                {starter.tag}
-              </span>
-              <span className="ask-starter__q">{starter.q}</span>
-            </div>
-          ))}
+          {noData ? (
+            <AskSetupStarters onNavigate={onNavigate} />
+          ) : (
+            <>
+              <p className="ask-starters__label">{copy.lockedExamplesLabel}</p>
+              {starters.map((starter) => (
+                <div key={starter.q} className="ask-starter is-static">
+                  <span className="ask-starter__tag">
+                    <AskSparkle />
+                    {starter.tag}
+                  </span>
+                  <span className="ask-starter__q">{starter.q}</span>
+                </div>
+              ))}
+            </>
+          )}
           <Link
             href="/settings/billing?plan=solo&source=ai_gate"
             className="ask-first-use__more"
           >
             {copy.lockedDemoLink}
           </Link>
+        </div>
+      ) : noData ? (
+        <div className="ask-starters" data-testid="ask-setup-starters">
+          <AskSetupStarters onNavigate={onNavigate} />
         </div>
       ) : (
         <div className="ask-starters">

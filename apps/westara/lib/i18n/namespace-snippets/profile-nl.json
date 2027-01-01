@@ -7,7 +7,7 @@
       "google": "Google",
       "apple": "Apple",
       "googleHint": "Alleen als dit e-mailadres een Google-account is",
-      "connected": "Actief",
+      "connected": "Gekoppeld",
       "connect": "Toevoegen",
       "disconnect": "Verwijderen",
       "connecting": "Toevoegen…",
@@ -20,13 +20,14 @@
       },
       "confirmUnlinkTitle": "{provider}-aanmelding verwijderen?",
       "confirmUnlinkDesc": "U kunt nog aanmelden met uw andere methoden.",
-      "confirmUnlink": "Verwijderen"
+      "confirmUnlink": "Verwijderen",
+      "notConnected": "Niet gekoppeld"
     },
     "twoFactor": {
       "title": "Tweestapsverificatie",
-      "hint": "Extra bewijs bij inloggen",
+      "hint": "Een extra code na uw wachtwoord, e-maillink of Google/Apple. Met een passkey is die niet nodig",
       "hintAria": "Over tweestapsverificatie",
-      "description": "Na uw wachtwoord, e-maillink of Google/Apple vraagt Westara om een code uit een authenticator-app",
+      "description": "Code na e-mail, Google, Apple of wachtwoord. Niet nodig met een passkey.",
       "enable": "Inschakelen",
       "enableDesc": "Google Authenticator, Microsoft Authenticator of 1Password",
       "enabled": "Aan",
@@ -61,7 +62,9 @@
         "regenerated": "Nieuwe herstelcodes klaar",
         "regenerateFailed": "Kan geen nieuwe herstelcodes maken"
       },
-      "authenticator": "Authenticator-app"
+      "authenticator": "Authenticator-app",
+      "off": "Uit. Optionele extra code na e-mail, Google, Apple of wachtwoord. Niet nodig met een passkey.",
+      "newCodes": "Nieuwe codes"
     },
     "defaultCategories": {
       "help": "Hoe eigen categorieën werken",
@@ -95,11 +98,11 @@
       "removeConfirm": "Categorie verwijderen"
     },
     "sessions": {
-      "revokeOthersLabel": "Andere apparaten",
       "revokeOthersTitle": "Alle andere apparaten afmelden?",
       "revokeOthersDesc": "Op alle andere apparaten is daarna een nieuwe aanmelding nodig. Dit apparaat blijft aangemeld.",
       "revokeOthersConfirm": "Andere afmelden",
-      "revokeOthersFailed": "Afmelden van de andere apparaten is mislukt."
+      "revokeOthersFailed": "Afmelden van de andere apparaten is mislukt.",
+      "loadFailed": "Sessies konden niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen."
     },
     "yourData": {
       "title": "Uw gegevens",
@@ -158,10 +161,11 @@
       "paletteDefault": "Standaard",
       "paletteNames": {
         "espresso": "Espresso",
-        "kakaobohne": "Cacaoboon",
+        "chocolate": "Chocolate",
         "rose": "Rosé",
-        "blau": "Blauw",
-        "graphit": "Grafiet"
+        "deep-ocean": "Deep Ocean",
+        "graphit": "Grafiet",
+        "salbei": "Salbei"
       }
     },
     "preferences": {
@@ -240,7 +244,12 @@
       "newPlaceholder": "Nieuw e-mailadres invoeren…",
       "currentPassword": "Huidig wachtwoord",
       "update": "E-mail wijzigen",
-      "needPassword": "Stel eerst een wachtwoord in voordat u uw e-mail wijzigt"
+      "needPassword": "Stel eerst een wachtwoord in voordat u uw e-mail wijzigt",
+      "linkDescription": "We sturen een link naar het nieuwe adres. Uw huidige e-mail blijft werken tot u de link opent.",
+      "sendLink": "Link sturen",
+      "pending": "Nog niet bevestigd: {email}. Open de link die we daarheen hebben gestuurd.",
+      "resend": "Opnieuw sturen",
+      "cancelChange": "Wijziging annuleren"
     },
     "password": {
       "changeTitle": "Wachtwoord",
@@ -273,7 +282,9 @@
       "set": "Wachtwoord instellen",
       "magicLinkDescription": "Ingelogd via een link. Kies een nieuw wachtwoord",
       "stepUpHint": "Deze aanmelding is te oud om het huidige wachtwoord over te slaan.",
-      "stepUpLink": "Inloglink aanvragen"
+      "stepUpLink": "Inloglink aanvragen",
+      "optional": "U hebt er geen nodig. Voeg hier een wachtwoord of passkey toe wanneer u wilt.",
+      "optionalNoPasskey": "U hebt er geen nodig. Voeg hier een wachtwoord toe wanneer u wilt."
     },
     "advanced": {
       "title": "Geavanceerd",
@@ -287,15 +298,11 @@
       "descriptionAria": "Over offline begrotingswijzigingen"
     },
     "security": {
-      "title": "Aanmelden",
-      "description": "E-mail, wachtwoord en Google of Apple",
+      "title": "Manieren om aan te melden",
+      "description": "Elke manier die u instelt, opent uw account.",
       "descriptionAria": "Over aanmelden",
-      "checklistAria": "Beveiligingschecklist",
-      "passwordSet": "Wachtwoord ingesteld",
-      "emailVerified": "E-mail geverifieerd",
+      "passwordSet": "Ingesteld",
       "passwordMissing": "Nog geen wachtwoord",
-      "authenticatorOn": "Authenticator aan",
-      "authenticatorOff": "Authenticator uit",
       "alertEmailsOn": "Meldingsmails aan",
       "alertEmailsTitle": "Meldingsmails van Volgen",
       "alertEmailsDesc": "Ontvang geactiveerde meldingen op {email}",
@@ -400,6 +407,8 @@
       "emailUpdated": "Aanmeld-e-mail bijgewerkt",
       "emailUpdatedDesc": "Gebruik het nieuwe adres bij uw volgende aanmelding",
       "emailUpdateFailed": "E-mail bijwerken niet gelukt",
+      "emailLinkSent": "Link gestuurd",
+      "emailChangeCancelled": "Wijziging geannuleerd. Uw e-mail blijft hetzelfde.",
       "passwordChanged": "Wachtwoord gewijzigd",
       "passwordSet": "Wachtwoord ingesteld",
       "passwordUpdateFailed": "Wachtwoord bijwerken niet gelukt",
@@ -435,6 +444,56 @@
       "english": "English",
       "german": "Deutsch",
       "saveFailed": "Taal opslaan niet gelukt — probeer het opnieuw"
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "hint": "Een manier om aan te melden zonder wachtwoord of e-maillink: met uw gezicht, vingerafdruk of apparaatpincode. Het apparaat controleert dat u het bent, daarom vragen we geen authenticator-code. Via e-mail kunt u altijd aanmelden.",
+      "hintAria": "Over passkeys",
+      "neverUsed": "Nog niet gebruikt",
+      "addedAt": "Toegevoegd {when}",
+      "lastUsed": "Laatst gebruikt {when}",
+      "add": "Passkey toevoegen",
+      "unsupported": "Deze browser kan geen passkeys maken. Open Westara in Safari of Chrome, of blijf u aanmelden met uw e-mail.",
+      "paused": "Passkeys staan voorlopig uit. Die van u blijven bewaard en u kunt via e-mail aanmelden.",
+      "edit": "Bewerken",
+      "addTitle": "Een passkey toevoegen",
+      "addDesc": "Uw apparaat vraagt om uw gezicht, vingerafdruk of pincode. Met een naam herkent u de passkey later.",
+      "nameOptional": "Naam (optioneel)",
+      "name": "Naam",
+      "namePlaceholder": "bijv. Mijn telefoon",
+      "save": "Opslaan",
+      "editTitle": "Passkey bewerken",
+      "delete": "Passkey verwijderen",
+      "deleteTitle": "Deze passkey verwijderen?",
+      "deleteDesc": "Hiermee kan niet meer worden aangemeld bij uw account. Op uw apparaat kan de passkey zichtbaar blijven tot u hem ook daar verwijdert.",
+      "deleteConfirm": "Verwijderen",
+      "reauthTitle": "Meld u opnieuw aan",
+      "reauthDesc": "Hiervoor mag uw aanmelding hooguit 15 minuten oud zijn. We melden u hier af en na het aanmelden bent u terug op deze pagina.",
+      "reauthConfirm": "Opnieuw aanmelden",
+      "confirmTitle": "Bent u het?",
+      "confirmDesc": "U bent langer dan 15 minuten geleden aangemeld. Bevestig met uw passkey om hier verder te gaan. Meldt u zich liever opnieuw aan, dan melden we u af en brengen we u terug naar deze pagina.",
+      "confirmAction": "Bevestigen met passkey",
+      "confirmRefused": "Deze passkey kon niet worden bevestigd. Probeer het opnieuw met een passkey van dit account of meld u opnieuw aan.",
+      "confirmRateLimited": "Te veel pogingen. Wacht 15 minuten of meld u opnieuw aan.",
+      "confirmNoAnswer": "De passkey kon nu niet worden gecontroleerd. Controleer uw verbinding en probeer het opnieuw, of meld u opnieuw aan.",
+      "confirmUnavailable": "Bevestigen met een passkey is nu niet mogelijk.",
+      "toasts": {
+        "added": "Passkey toegevoegd",
+        "saved": "Naam opgeslagen",
+        "deleted": "Passkey verwijderd",
+        "addFailed": "De passkey kon niet worden toegevoegd. Probeer het opnieuw.",
+        "saveFailed": "De naam kon niet worden opgeslagen. Probeer het opnieuw.",
+        "deleteFailed": "De passkey kon niet worden verwijderd. Probeer het opnieuw.",
+        "exists": "Dit apparaat heeft al een passkey voor uw account.",
+        "wrongCode": "De code klopt niet. Probeer het opnieuw.",
+        "rateLimited": "Te veel pogingen. Wacht even en probeer het opnieuw.",
+        "limit": "U hebt de limiet van 20 passkeys bereikt. Verwijder er eerst een."
+      },
+      "cancelled": "Er is geen passkey toegevoegd. U kunt het opnieuw proberen.",
+      "count": "{count, plural, one {# passkey} other {# passkeys}}",
+      "none": "Uw gezicht, vingerafdruk of apparaatpincode",
+      "manage": "Beheren",
+      "close": "Sluiten"
     }
   }
 }

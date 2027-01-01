@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -18,11 +19,13 @@ import {
 import { captainFetchJson } from "@/lib/api/captain-fetch-shared";
 import {
   type ActivationFeatureAccess,
+  type ActivationStepId,
   activationDismissHref,
   applyLiveSetupProgressToOnboardingSnapshot,
   BRIDGE_SETUP_OPEN_EVENT,
   buildActivationChecklist,
   DEFAULT_ACTIVATION_FEATURE_ACCESS,
+  shouldScrollSetupCardIntoView,
 } from "@/lib/captain/bridge/bridge-activation-checklist-shared";
 import {
   dismissActivationChecklist,
@@ -30,46 +33,17 @@ import {
   getActivationServerState,
   markActivationJourneyActive,
   postSetupChecklistAction,
+  releaseActivationForceOpen,
   resumeActivationChecklist,
   subscribeActivationChecklist,
 } from "@/lib/captain/bridge/bridge-activation-client-shared";
+import {
+  type SetupCardStatus,
+  setupCardStatus,
+} from "@/lib/captain/bridge/bridge-preview-cards-shared";
 import type { FamilyWealthOnboardingSnapshot } from "@/lib/captain/core/family-wealth-onboarding-shared";
-import { PARKED_FOCUS_HINT_STORAGE_KEY } from "@/lib/onboarding/preference-wizard-shared";
 import { cn } from "@/lib/utils";
 import { useCaptainFocus } from "@/providers/captain-focus-provider";
-
-const FOCUS_HINT_EVENT = "westara-focus-hint";
-
-function subscribeFocusHint(onChange: () => void): () => void {
-  window.addEventListener(FOCUS_HINT_EVENT, onChange);
-  return () => window.removeEventListener(FOCUS_HINT_EVENT, onChange);
-}
-
-function readFocusHint(): boolean {
-  try {
-    return sessionStorage.getItem(PARKED_FOCUS_HINT_STORAGE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function writeFocusHint(): void {
-  try {
-    sessionStorage.setItem(PARKED_FOCUS_HINT_STORAGE_KEY, "1");
-  } catch {
-    // Private mode: the handoff query still shows the line once.
-  }
-  window.dispatchEvent(new Event(FOCUS_HINT_EVENT));
-}
-
-function clearFocusHint(): void {
-  try {
-    sessionStorage.removeItem(PARKED_FOCUS_HINT_STORAGE_KEY);
-  } catch {
-    // Ignore.
-  }
-  window.dispatchEvent(new Event(FOCUS_HINT_EVENT));
-}
 
 type BridgeActivationChecklistProps = {
   snapshot: FamilyWealthOnboardingSnapshot;
@@ -79,6 +53,12 @@ type BridgeActivationChecklistProps = {
   visible: boolean;
   /** Another card on the page asks first. */
   quietCta?: boolean;
+  /** The dashboard has no cards yet: open steps take its first slot. */
+  emptyDashboard?: boolean;
+  /** The step that fills this dashboard; it opens first. */
+  leadStep?: ActivationStepId;
+  /** Before paint, once this device knows whether a card is on the page. */
+  onStatus?: (status: SetupCardStatus) => void;
   className?: string;
 };
 
@@ -91,6 +71,9 @@ export function BridgeActivationChecklist({
   features: featuresProp,
   visible,
   quietCta,
+  emptyDashboard = false,
+  leadStep,
+  onStatus,
   className,
 }: BridgeActivationChecklistProps) {
   const { focus } = useCaptainFocus();
@@ -102,11 +85,6 @@ export function BridgeActivationChecklist({
     searchParams.get("from") === "onboarding" && setupFromUrl;
   const [setupForced, setSetupForced] = useState(false);
   const [handoffWelcome, setHandoffWelcome] = useState(fromOnboarding);
-  const focusHintStored = useSyncExternalStore(
-    subscribeFocusHint,
-    readFocusHint,
-    () => false,
-  );
   const [ignoreSetupUrl, setIgnoreSetupUrl] = useState(false);
   const [openNonce, setOpenNonce] = useState(0);
   const [finishLatched, setFinishLatched] = useState(false);
@@ -210,7 +188,22 @@ export function BridgeActivationChecklist({
     ],
   );
 
+  // „Später“ on the last step of an empty dashboard ends an asked-for card
+  // too: the cards to come take over, not „Fertig eingerichtet“.
+  const [putOffAt, setPutOffAt] = useState<number | null>(null);
+  const [hadOpenSteps, setHadOpenSteps] = useState(model.hasOpenSteps);
+  if (model.hasOpenSteps !== hadOpenSteps) {
+    setHadOpenSteps(model.hasOpenSteps);
+    setPutOffAt(emptyDashboard && !model.hasOpenSteps ? openNonce : null);
+  }
+  const putOff = putOffAt === openNonce;
+  useEffect(() => {
+    if (putOff) releaseActivationForceOpen();
+  }, [putOff]);
+
+  // Not on an empty dashboard: with every step put off, nothing is finished.
   const canLatchFinish =
+    !emptyDashboard &&
     clientState.serverPrefsLoaded &&
     model.allResolved &&
     !clientState.completionSeen &&
@@ -240,9 +233,22 @@ export function BridgeActivationChecklist({
     const gen = openNonce;
     const timer = window.setTimeout(() => {
       if (gen !== scrollGeneration.current) return;
-      sectionRef.current?.scrollIntoView({
+      const el = sectionRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (
+        !shouldScrollSetupCardIntoView({
+          cardTop: rect.top,
+          cardBottom: rect.bottom,
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+        })
+      ) {
+        return;
+      }
+      el.scrollIntoView({
         behavior: "smooth",
-        block: "start",
+        block: window.innerWidth < 768 ? "nearest" : "start",
       });
     }, 100);
     return () => window.clearTimeout(timer);
@@ -250,7 +256,6 @@ export function BridgeActivationChecklist({
 
   useEffect(() => {
     if (!fromOnboarding) return;
-    writeFocusHint();
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
@@ -290,7 +295,6 @@ export function BridgeActivationChecklist({
     setSetupForced(false);
     setHandoffWelcome(false);
     setFinishLatched(false);
-    clearFocusHint();
     dismissActivationChecklist();
     clearOpsForceIfNeeded();
     if (stripSetupQuery) {
@@ -308,14 +312,22 @@ export function BridgeActivationChecklist({
     setupFromUrl,
   ]);
 
-  const show =
-    model.goalPromisesNumber ||
-    model.holdsPage === true ||
-    visible ||
-    effectiveForceSetup ||
-    handoffWelcome ||
-    clientState.forceOpen ||
-    (setupDeepLink && !clientState.dismissed);
+  const status = setupCardStatus({
+    emptyDashboard,
+    hasOpenSteps: model.hasOpenSteps,
+    visible,
+    asked:
+      !putOff &&
+      (effectiveForceSetup ||
+        handoffWelcome ||
+        clientState.forceOpen === true ||
+        (setupDeepLink && !clientState.dismissed)),
+  });
+  const show = status !== "none";
+
+  useLayoutEffect(() => {
+    if (clientReady) onStatus?.(status);
+  }, [clientReady, onStatus, status]);
 
   useEffect(() => {
     if (!show || !model.hasOpenSteps || cardSeenRef.current) return;
@@ -337,14 +349,10 @@ export function BridgeActivationChecklist({
       focus={focus}
       mode={mode}
       handoffWelcome={handoffWelcome && mode === "live"}
-      showFocusHint={
-        mode === "live" &&
-        focus === "unified" &&
-        (handoffWelcome || focusHintStored)
-      }
       onDismiss={onDismiss}
       sectionRef={sectionRef}
       quietCta={quietCta}
+      leadStep={leadStep}
       className={cn(
         handoffWelcome &&
           "bridge-activation-panel--handoff captain-whisper-enter",

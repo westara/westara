@@ -60,6 +60,18 @@ describe("activation-stats-shared", () => {
         }),
       ),
     ).toBe(false);
+    // Portfolio focus requires accounts + broker only (never blocked by bank bookings).
+    expect(
+      isActivationFullyDone(
+        flags({
+          planId: "saas_pro",
+          focus: "portfolio",
+          hasAccounts: true,
+          hasBroker: true,
+          hasBank: false,
+        }),
+      ),
+    ).toBe(true);
   });
 
   it("aggregates funnel without PII", () => {

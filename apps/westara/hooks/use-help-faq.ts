@@ -25,8 +25,10 @@ type UseHelpFaqOptions = {
  */
 export function useHelpFaq({ enabled }: UseHelpFaqOptions) {
   const locale = useLocale();
-  const { mode } = useDeployment();
+  const { mode, mcpConnectorEnabled } = useDeployment();
   const productMode = mode === "sovereign" ? "sovereign" : "saas";
+  const hideMcpHelp =
+    productMode === "sovereign" && mcpConnectorEnabled !== true;
   const [payload, setPayload] = useState<HelpContentPayload | null>(null);
   const [loadedLocale, setLoadedLocale] = useState<string | null>(null);
 
@@ -65,6 +67,7 @@ export function useHelpFaq({ enabled }: UseHelpFaqOptions) {
         "all",
         productMode,
         false,
+        hideMcpHelp,
       ),
       resources: buildHelpResources(
         payload,
@@ -75,5 +78,5 @@ export function useHelpFaq({ enabled }: UseHelpFaqOptions) {
       ),
       loading,
     };
-  }, [loading, payload, productMode]);
+  }, [loading, payload, productMode, hideMcpHelp]);
 }

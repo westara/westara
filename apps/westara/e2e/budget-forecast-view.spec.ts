@@ -79,31 +79,39 @@ test("Budget forecast view toggle and focus deep link", {
   await expect(visibleForecastLabel(forecast, `Jan–Mar ${year}`)).toBeVisible();
   await expectVisibleTrailingColumn(main, "3-month total");
 
+  const period = forecast
+    .getByRole("group", { name: "Choose period" })
+    .filter({ visible: true });
+  const yearToggle = period.getByRole("button", {
+    name: "Full year",
+    exact: true,
+  });
+  const focusToggle = period.getByRole("button", {
+    name: "3 months",
+    exact: true,
+  });
+  await expect(focusToggle).toHaveAttribute("aria-pressed", "true");
+
   await expect(async () => {
-    const toggle = forecast
-      .getByRole("button", { name: "Switch to full year forecast" })
-      .filter({ visible: true });
-    await clickReact(toggle);
+    await clickReact(yearToggle);
     await expect(page).toHaveURL(/view=year/, { timeout: 5_000 });
     await expect(visibleForecastLabel(forecast, "Year forecast")).toBeVisible({
       timeout: 5_000,
     });
-    await expect(
-      forecast.getByRole("button", { name: "Switch to next 3 months" }),
-    ).toBeVisible({ timeout: 5_000 });
+    await expect(yearToggle).toHaveAttribute("aria-pressed", "true", {
+      timeout: 5_000,
+    });
+    await expect(focusToggle).toBeVisible({ timeout: 5_000 });
   }).toPass({ timeout: 45_000 });
   await expectVisibleTrailingColumn(main, "Annual");
 
-  await clickReact(
-    forecast
-      .getByRole("button", { name: "Switch to next 3 months" })
-      .filter({ visible: true }),
-  );
+  await clickReact(focusToggle);
   await expect(async () => {
     await expect(page).not.toHaveURL(/view=year/);
     await expect(visibleForecastLabel(forecast, "Near-term plan")).toBeVisible({
       timeout: 3_000,
     });
+    await expect(focusToggle).toHaveAttribute("aria-pressed", "true");
   }).toPass({ timeout: 30_000 });
 });
 
@@ -137,11 +145,14 @@ test("Budget plan PDF export downloads a file", async ({ page, request }) => {
   await gotoCaptain(page, `/budget?year=${year}`);
   await waitForBudgetReady(page);
 
-  const optionsMenu = page.getByTestId("budget-forecast-options-menu");
-  await expect(optionsMenu).toBeVisible({ timeout: 30_000 });
-  await clickReact(optionsMenu);
+  const menuBtn = page.getByTestId("budget-forecast-options-menu");
+  await expect(menuBtn).toBeEnabled({ timeout: 30_000 });
+  await clickReact(menuBtn);
   const exportBtn = page.getByTestId("budget-forecast-export-pdf");
-  await expect(exportBtn).toBeEnabled({ timeout: 10_000 });
+  await expect(exportBtn).toBeVisible();
+  await expect(exportBtn).not.toHaveAttribute("aria-disabled", "true", {
+    timeout: 30_000,
+  });
 
   const downloadPromise = page.waitForEvent("download", { timeout: 30_000 });
   await clickReact(exportBtn);

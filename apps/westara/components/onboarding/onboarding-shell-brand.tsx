@@ -34,7 +34,10 @@ export function OnboardingShellBrand() {
         title={BRAND_NAME}
         priority
       />
-      <span className="auth-conversion-chrome-name" translate="no">
+      <span
+        className="auth-conversion-chrome-name captain-wordmark"
+        translate="no"
+      >
         {BRAND_NAME}
       </span>
     </Link>

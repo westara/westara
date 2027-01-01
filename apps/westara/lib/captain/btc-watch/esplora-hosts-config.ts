@@ -29,6 +29,20 @@ export const XBT_PLATFORM_ESPLORA_FAILOVER_DEFAULTS = [
 
 export const ESPLORA_FALLBACK_HOSTS_ENV = "ESPLORA_FALLBACK_HOSTS";
 export const XBT_ESPLORA_FALLBACK_HOSTS_ENV = "XBT_ESPLORA_FALLBACK_HOSTS";
+/**
+ * `true` / `1`: the platform list is the configured primary only, for both
+ * Bitcoin BTC and Bitcoin XBT. No code default and no env tail is tried.
+ */
+export const BTC_ESPLORA_NO_PUBLIC_FALLBACK_ENV =
+  "BTC_ESPLORA_NO_PUBLIC_FALLBACK";
+
+/** Truthy only for `true` or `1` (trimmed, case-insensitive). */
+export function isEsploraNoPublicFallback(
+  raw: string | null | undefined,
+): boolean {
+  const v = raw?.trim().toLowerCase() ?? "";
+  return v === "true" || v === "1";
+}
 
 /** Code defaults plus the env names that replace each tail. */
 export const ESPLORA_HOSTS_CONFIG = {

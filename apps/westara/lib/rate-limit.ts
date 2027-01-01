@@ -29,7 +29,7 @@ export const RATE_LIMITS = {
   /** Profile danger: permanent account self-delete. */
   account_delete: { max: 3, windowMs: 60 * 60_000 },
   password_change: { max: 5, windowMs: 60 * 60_000 },
-  email_change: { max: 3, windowMs: 60 * 60_000 },
+  email_change: { max: 5, windowMs: 60 * 60_000 },
   /** Profile photo upload / remove (data URL write). */
   avatar_update: { max: 20, windowMs: 60 * 60_000 },
   momentum_compute: { max: 2, windowMs: 15 * 60_000 },

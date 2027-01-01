@@ -3,11 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   buildSaasHouseholdBillingInsert,
   CHECKOUT_TRIAL_PLAN_IDS,
+  formatSignupTrialUntilLabel,
   hasConsumedSignupTrial,
   isCheckoutTrialPlanId,
   isComplimentaryBillingMode,
   isSignupTrialActive,
   isSignupTrialBillingMode,
+  isSignupTrialReminderDue,
   resolveCheckoutTrialDays,
   SIGNUP_TRIAL_BILLING_MODE,
   SIGNUP_TRIAL_NOTE,
@@ -211,12 +213,89 @@ describe("Stripe trial history", () => {
 });
 
 describe("signupTrialDaysRemaining", () => {
-  it("ceils remaining calendar days and floors at 0", () => {
-    const now = new Date("2026-01-01T00:00:00.000Z");
-    expect(signupTrialDaysRemaining("2026-01-02T00:00:00.000Z", now)).toBe(1);
-    expect(signupTrialDaysRemaining("2026-02-04T12:00:00.000Z", now)).toBe(35);
-    expect(signupTrialDaysRemaining("2025-12-01T00:00:00.000Z", now)).toBe(0);
-    expect(signupTrialDaysRemaining(null, now)).toBeNull();
+  const start = new Date("2026-01-01T12:00:00.000Z");
+  const endsAt = signupTrialEndsAt(start, 34);
+  const onDay = (day: number) => signupTrialEndsAt(start, day);
+
+  it("counts Berlin calendar days from signup to the last day", () => {
+    expect(signupTrialDaysRemaining(endsAt, start)).toBe(34);
+    expect(signupTrialDaysRemaining(endsAt, onDay(1))).toBe(33);
+    expect(signupTrialDaysRemaining(endsAt, onDay(26))).toBe(8);
+    expect(signupTrialDaysRemaining(endsAt, onDay(27))).toBe(7);
+    expect(signupTrialDaysRemaining(endsAt, onDay(33))).toBe(1);
+    expect(
+      signupTrialDaysRemaining(endsAt, new Date("2026-02-04T08:00:00.000Z")),
+    ).toBe(0);
+  });
+
+  it("never goes below 0 after expiry, and is null without an end", () => {
+    expect(signupTrialDaysRemaining(endsAt, onDay(40))).toBe(0);
+    expect(signupTrialDaysRemaining(null, start)).toBeNull();
+    expect(signupTrialDaysRemaining("not a date", start)).toBeNull();
+  });
+
+  it("turns at Berlin midnight, not at UTC midnight", () => {
+    const end = "2026-02-04T12:00:00.000Z";
+    // 23:59 and 00:00 in Berlin (CET), one minute apart.
+    expect(
+      signupTrialDaysRemaining(end, new Date("2026-02-02T22:59:00.000Z")),
+    ).toBe(2);
+    expect(
+      signupTrialDaysRemaining(end, new Date("2026-02-02T23:00:00.000Z")),
+    ).toBe(1);
+  });
+
+  it("does not drift across the switch to summer time", () => {
+    expect(
+      signupTrialDaysRemaining(
+        "2026-04-02T22:30:00.000Z",
+        new Date("2026-03-27T22:30:00.000Z"),
+      ),
+    ).toBe(7);
+  });
+});
+
+describe("isSignupTrialReminderDue", () => {
+  const start = new Date("2026-01-01T12:00:00.000Z");
+  const endsAt = signupTrialEndsAt(start, 34).toISOString();
+  const due = (day: number, billingMode = "trial") =>
+    isSignupTrialReminderDue({
+      billingMode,
+      endsAt,
+      now: signupTrialEndsAt(start, day),
+    });
+
+  it("starts on Day 27 and stops when the trial ends", () => {
+    expect(due(0)).toBe(false);
+    expect(due(26)).toBe(false);
+    expect(due(27)).toBe(true);
+    expect(due(33)).toBe(true);
+    expect(
+      isSignupTrialReminderDue({
+        billingMode: "trial",
+        endsAt,
+        now: new Date("2026-02-04T08:00:00.000Z"),
+      }),
+    ).toBe(true);
+    expect(due(34)).toBe(false);
+    expect(due(35)).toBe(false);
+  });
+
+  it("stays away from paid, free and comped households", () => {
+    for (const mode of ["subscription", "none", "comped"]) {
+      expect(due(30, mode)).toBe(false);
+    }
+    expect(
+      isSignupTrialReminderDue({ billingMode: "trial", endsAt: null }),
+    ).toBe(false);
+  });
+});
+
+describe("formatSignupTrialUntilLabel", () => {
+  it("names the Berlin day the count runs to", () => {
+    expect(
+      formatSignupTrialUntilLabel("2026-02-03T23:30:00.000Z", "en-GB"),
+    ).toBe("4 Feb 2026");
   });
 });
 

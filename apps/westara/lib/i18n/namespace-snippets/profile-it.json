@@ -7,7 +7,7 @@
       "google": "Google",
       "apple": "Apple",
       "googleHint": "Solo se questa e-mail è un account Google",
-      "connected": "Attivo",
+      "connected": "Collegato",
       "connect": "Aggiungi",
       "disconnect": "Rimuovi",
       "connecting": "Aggiunta…",
@@ -20,13 +20,14 @@
       },
       "confirmUnlinkTitle": "Rimuovere l’accesso {provider}?",
       "confirmUnlinkDesc": "Può ancora accedere con gli altri metodi.",
-      "confirmUnlink": "Rimuovi"
+      "confirmUnlink": "Rimuovi",
+      "notConnected": "Non collegato"
     },
     "twoFactor": {
       "title": "Autenticazione a due fattori",
-      "hint": "Prova aggiuntiva all’accesso",
+      "hint": "Un codice in più dopo password, link e-mail o Google/Apple. Con una passkey non viene chiesto",
       "hintAria": "Informazioni sull’autenticazione a due fattori",
-      "description": "Dopo password, link e-mail o Google/Apple, Westara chiede un codice da un’app di autenticazione",
+      "description": "Codice dopo e-mail, Google, Apple o password. Con una passkey non serve.",
       "enable": "Attiva",
       "enableDesc": "Google Authenticator, Microsoft Authenticator o 1Password",
       "enabled": "Attiva",
@@ -61,7 +62,9 @@
         "regenerated": "Nuovi codici di recupero pronti",
         "regenerateFailed": "Impossibile creare nuovi codici di recupero"
       },
-      "authenticator": "App di autenticazione"
+      "authenticator": "App di autenticazione",
+      "off": "Disattivata. Codice aggiuntivo facoltativo dopo e-mail, Google, Apple o password. Con una passkey non serve.",
+      "newCodes": "Nuovi codici"
     },
     "defaultCategories": {
       "help": "Come funzionano le categorie personali",
@@ -95,11 +98,11 @@
       "removeConfirm": "Rimuovi categoria"
     },
     "sessions": {
-      "revokeOthersLabel": "Altri dispositivi",
       "revokeOthersTitle": "Disconnettere tutti gli altri dispositivi?",
       "revokeOthersDesc": "Sugli altri dispositivi servirà un nuovo accesso. Questo dispositivo resta connesso.",
       "revokeOthersConfirm": "Disconnetti gli altri",
-      "revokeOthersFailed": "Disconnessione degli altri dispositivi non riuscita."
+      "revokeOthersFailed": "Disconnessione degli altri dispositivi non riuscita.",
+      "loadFailed": "Impossibile caricare le sessioni. Ricarichi la pagina per riprovare."
     },
     "yourData": {
       "title": "I suoi dati",
@@ -158,10 +161,11 @@
       "paletteDefault": "Standard",
       "paletteNames": {
         "espresso": "Espresso",
-        "kakaobohne": "Fava di cacao",
+        "chocolate": "Chocolate",
         "rose": "Rosé",
-        "blau": "Blu",
-        "graphit": "Grafite"
+        "deep-ocean": "Deep Ocean",
+        "graphit": "Grafite",
+        "salbei": "Salbei"
       }
     },
     "preferences": {
@@ -240,7 +244,12 @@
       "newPlaceholder": "Inserisca la nuova e-mail…",
       "currentPassword": "Password attuale",
       "update": "Cambia e-mail",
-      "needPassword": "Imposti una password prima di cambiare l’e-mail"
+      "needPassword": "Imposti una password prima di cambiare l’e-mail",
+      "linkDescription": "Inviamo un link al nuovo indirizzo. L’e-mail attuale resta valida finché non lo apre.",
+      "sendLink": "Invia link",
+      "pending": "Non ancora confermata: {email}. Apra il link che abbiamo inviato lì.",
+      "resend": "Invia di nuovo",
+      "cancelChange": "Annulla la modifica"
     },
     "password": {
       "changeTitle": "Password",
@@ -273,7 +282,9 @@
       "set": "Imposta password",
       "magicLinkDescription": "Accesso con un link. Scelga una nuova password",
       "stepUpHint": "Questo accesso è troppo vecchio per saltare la password attuale.",
-      "stepUpLink": "Richieda un link di accesso"
+      "stepUpLink": "Richieda un link di accesso",
+      "optional": "Non Le serve. Aggiunga qui una password o una passkey quando vuole.",
+      "optionalNoPasskey": "Non Le serve. Aggiunga qui una password quando vuole."
     },
     "advanced": {
       "title": "Avanzate",
@@ -287,15 +298,11 @@
       "descriptionAria": "Informazioni sulle modifiche al budget offline"
     },
     "security": {
-      "title": "Accesso",
-      "description": "Email, password e Google o Apple",
+      "title": "Modi per accedere",
+      "description": "Ognuno di quelli che configura apre il Suo account.",
       "descriptionAria": "Informazioni sull’accesso",
-      "checklistAria": "Elenco di controllo della sicurezza",
-      "passwordSet": "Password impostata",
-      "emailVerified": "E-mail verificata",
+      "passwordSet": "Impostata",
       "passwordMissing": "Password non ancora impostata",
-      "authenticatorOn": "Authenticator attivo",
-      "authenticatorOff": "Authenticator disattivo",
       "alertEmailsOn": "E-mail di avviso attive",
       "alertEmailsTitle": "E-mail di avviso Monitoraggio",
       "alertEmailsDesc": "Riceva gli avvisi attivati a {email}",
@@ -400,6 +407,8 @@
       "emailUpdated": "E-mail di accesso aggiornata",
       "emailUpdatedDesc": "Usi il nuovo indirizzo al prossimo accesso",
       "emailUpdateFailed": "Impossibile aggiornare l’e-mail",
+      "emailLinkSent": "Link inviato",
+      "emailChangeCancelled": "Modifica annullata. L’e-mail resta la stessa.",
       "passwordChanged": "Password cambiata",
       "passwordSet": "Password impostata",
       "passwordUpdateFailed": "Impossibile aggiornare la password",
@@ -435,6 +444,56 @@
       "english": "English",
       "german": "Deutsch",
       "saveFailed": "Impossibile salvare la lingua — riprovi"
+    },
+    "passkeys": {
+      "title": "Passkey",
+      "hint": "Un modo per accedere senza password o link e-mail: con il volto, l’impronta o il PIN del dispositivo. Il dispositivo verifica che sia Lei, quindi non chiediamo il codice di autenticazione. L’e-mail resta sempre un modo per accedere.",
+      "hintAria": "Informazioni sulle passkey",
+      "neverUsed": "Non ancora usata",
+      "addedAt": "Aggiunta {when}",
+      "lastUsed": "Ultimo uso {when}",
+      "add": "Aggiungi passkey",
+      "unsupported": "Questo browser non può creare passkey. Apra Westara in Safari o Chrome, oppure continui ad accedere con la Sua e-mail.",
+      "paused": "Le passkey sono disattivate per ora. Le Sue restano salvate e può accedere con l’e-mail.",
+      "edit": "Modifica",
+      "addTitle": "Aggiungi una passkey",
+      "addDesc": "Il dispositivo chiederà il volto, l’impronta o il PIN. Può darle un nome per riconoscerla in seguito.",
+      "nameOptional": "Nome (facoltativo)",
+      "name": "Nome",
+      "namePlaceholder": "ad es. Il mio telefono",
+      "save": "Salva",
+      "editTitle": "Modifica passkey",
+      "delete": "Elimina passkey",
+      "deleteTitle": "Eliminare questa passkey?",
+      "deleteDesc": "Non permetterà più di accedere al Suo account. Potrebbe restare visibile sul dispositivo finché non la elimina anche lì.",
+      "deleteConfirm": "Elimina",
+      "reauthTitle": "Acceda di nuovo",
+      "reauthDesc": "Per questo, l’accesso deve risalire a non più di 15 minuti fa. La disconnettiamo qui e, dopo l’accesso, tornerà su questa pagina.",
+      "reauthConfirm": "Accedi di nuovo",
+      "confirmTitle": "È Lei?",
+      "confirmDesc": "Il Suo accesso risale a più di 15 minuti fa. Confermi con la Sua passkey per continuare qui. Se invece accede di nuovo, La disconnettiamo e poi torna su questa pagina.",
+      "confirmAction": "Conferma con passkey",
+      "confirmRefused": "Non è stato possibile confermare questa passkey. Riprovi con una passkey di questo account oppure acceda di nuovo.",
+      "confirmRateLimited": "Troppi tentativi. Attenda 15 minuti oppure acceda di nuovo.",
+      "confirmNoAnswer": "Al momento non è stato possibile verificare la passkey. Controlli la connessione e riprovi, oppure acceda di nuovo.",
+      "confirmUnavailable": "Al momento non è possibile confermare con una passkey.",
+      "toasts": {
+        "added": "Passkey aggiunta",
+        "saved": "Nome salvato",
+        "deleted": "Passkey eliminata",
+        "addFailed": "Impossibile aggiungere la passkey. Riprovi.",
+        "saveFailed": "Impossibile salvare il nome. Riprovi.",
+        "deleteFailed": "Impossibile eliminare la passkey. Riprovi.",
+        "exists": "Questo dispositivo ha già una passkey per il Suo account.",
+        "wrongCode": "Il codice non è corretto. Riprovi.",
+        "rateLimited": "Troppi tentativi. Attenda un momento e riprovi.",
+        "limit": "Ha raggiunto il limite di 20 passkey. Ne elimini prima una."
+      },
+      "cancelled": "Nessuna passkey aggiunta. Può riprovare.",
+      "count": "{count, plural, one {# passkey} other {# passkey}}",
+      "none": "Il volto, l’impronta o il PIN del dispositivo",
+      "manage": "Gestisci",
+      "close": "Chiudi"
     }
   }
 }

@@ -162,7 +162,8 @@ export const BUDGET_CATEGORY_HINTS: Record<string, string> = {
   Insurance:
     "Car, home, or liability — plan a steady monthly set-aside; use yearly if you pay once a year.",
   "Health & Medical":
-    "Doctor, pharmacy, and co-pays — flexible month to month.",
+    "Doctors, dentists, pharmacy, medical aids, supplemental health.",
+  "Personal Care": "Drugstore, skincare, cosmetics, haircuts, spa.",
   Donations: "Giving you choose each month — church, charity, sponsorship.",
   "Entertainment & Sport": "Cinema, sport, hobbies — flexible.",
   Entertainment: "Cinema, sport, hobbies — flexible.",
@@ -178,7 +179,7 @@ export const BUDGET_CATEGORY_HINTS: Record<string, string> = {
   Fees: "Bank charges and account service fees — not card bill paydowns.",
   "Account transfer":
     "Credit card settlements, internal moves, and family SEPA — not real spending or income.",
-  Miscellaneous: "Small items — haircut, postage, etc.",
+  Miscellaneous: "Small items: pets, postage, odds and ends.",
   Other: "Not categorized yet — last resort when nothing else fits.",
   "Salary — Full-time": "Net pay from main job — usually the same each month.",
   "Salary — Part-time": "Net pay from reduced hours job.",

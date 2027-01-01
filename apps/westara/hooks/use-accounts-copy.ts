@@ -435,9 +435,6 @@ export function useAccountsCopy() {
           formatMessage(t.raw("table.statementClosing"), { amount, date }),
         statementClosingAmount: (amount: string) =>
           formatMessage(t.raw("table.statementClosingAmount"), { amount }),
-        statementGapLine: (period: string, delta: string) =>
-          formatMessage(t.raw("table.statementGapLine"), { period, delta }),
-        statementGapHint: t("table.statementGapHint"),
         editAccountAria: (name: string) =>
           formatMessage(t.raw("table.editAccountAria"), { name }),
         connectionConnected: t("table.connectionConnected"),

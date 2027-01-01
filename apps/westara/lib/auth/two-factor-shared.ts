@@ -66,10 +66,19 @@ export function isCaptainTwoFactorPendingAllowedPath(path: string): boolean {
   return false;
 }
 
-/** JWT claims when 2FA status is known, or unknown (fail closed). */
+/**
+ * JWT claims when 2FA status is known, or unknown (fail closed).
+ *
+ * `bothFactors`: a passkey sign-in. The server refuses one unless the device
+ * checked the person, so it stands for both factors and no code is asked.
+ */
 export function captainTwoFactorJwtClaimsFromStatus(
   enabled: boolean | "unknown",
+  bothFactors = false,
 ): { twoFactorEnabled: boolean; twoFactorSatisfied: boolean } {
+  if (bothFactors) {
+    return { twoFactorEnabled: enabled !== false, twoFactorSatisfied: true };
+  }
   if (enabled === "unknown") {
     return { twoFactorEnabled: true, twoFactorSatisfied: false };
   }

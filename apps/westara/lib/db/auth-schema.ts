@@ -188,6 +188,13 @@ export const userSettings = pgTable(
       .$type<string[]>()
       .notNull()
       .default([]),
+    /** Step ids put off with „Später“. Null until first stored. */
+    setupSkippedSteps: jsonb("setup_skipped_steps").$type<string[]>(),
+    /** Note before the Solo signup trial ends, closed by this captain. */
+    signupTrialReminderDismissedAt: timestamp(
+      "signup_trial_reminder_dismissed_at",
+      { withTimezone: true },
+    ),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

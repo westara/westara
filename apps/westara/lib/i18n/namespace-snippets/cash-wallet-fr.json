@@ -1,6 +1,11 @@
 {
   "cash": {
     "card": {
+      "addExpense": "Ajouter une dépense en espèces",
+      "recentAria": "Dernières dépenses en espèces",
+      "menuAria": "Options du porte-monnaie",
+      "hide": "Masquer pour l’instant",
+      "hiddenToast": "Porte-monnaie masqué. Vous pouvez le réactiver sous Porte-monnaie.",
       "title": "Espèces",
       "openOther": "{count} retraits à répartir · {amount}",
       "split": "Répartir",
@@ -73,6 +78,10 @@
     },
     "categoryName": "Espèces dépensées",
     "settings": {
+      "home": {
+        "title": "Afficher dans l’aperçu",
+        "body": "La carte du porte-monnaie dans votre aperçu, sur cet appareil. Vos opérations ne changent pas."
+      },
       "autoCategory": {
         "label": "Comptabiliser automatiquement les retraits en « {category} »",
         "helper": "Uniquement pour les retraits en attente, pas encore répartis. Le montant est déduit du porte-monnaie et n'est pas compté deux fois.",
@@ -273,6 +282,21 @@
     },
     "partner": {
       "ownOnly": "Seuls les retraits de vos propres comptes apparaissent ici."
+    },
+    "opening": {
+      "add": "Saisir le solde initial",
+      "hint": "Ce qu’il y avait dans le porte-monnaie à la fin de cette journée. Les dépenses à partir du lendemain sont déduites.",
+      "standAfter": "Solde après : {amount}",
+      "future": "Choisissez aujourd’hui ou un jour antérieur.",
+      "deleted": "Entrée supprimée."
+    },
+    "created": {
+      "hintEmpty": "Indiquez combien d’espèces il contient maintenant, pour que le solde soit juste.",
+      "hintReady": "Votre porte-monnaie est prêt. Il compte désormais dans votre patrimoine.",
+      "name": "Nom",
+      "stand": "Solde",
+      "firstExpense": "Ajouter la première dépense",
+      "open": "Ouvrir le porte-monnaie"
     }
   }
 }

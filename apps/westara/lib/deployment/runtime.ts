@@ -5,6 +5,7 @@ import {
   shouldRegisterAppleProvider,
   shouldRegisterGoogleProvider,
 } from "@/lib/auth/oauth-providers";
+import { resolvePasskeysEnabled } from "@/lib/auth/passkey-switch";
 import {
   getBtcDonationAddress,
   getLightningDonationUri,
@@ -21,6 +22,7 @@ import { isResendConfigured } from "@/lib/email/resend-client";
 import type { CaptainLocale } from "@/lib/i18n/config";
 import {
   policyAppleLoginEnabled,
+  policyCalmOnboardingEnabled,
   policyGoogleLoginEnabled,
   policyStripeSubscriptionsEnabled,
   policyTurnstileEnforced,
@@ -74,6 +76,8 @@ export async function buildDeploymentRuntime(
       shouldRegisterGoogleProvider() && policyGoogleLoginEnabled(),
     appleLoginEnabled:
       shouldRegisterAppleProvider() && policyAppleLoginEnabled(),
+    passkeysEnabled: await resolvePasskeysEnabled(),
+    calmOnboardingEnabled: policyCalmOnboardingEnabled(),
     turnstileEnforced: policyTurnstileEnforced(),
     donationsEnabled: sovereign && isSovereignDonationsAvailable(),
     subscriptionsEnabled: !sovereign && policyStripeSubscriptionsEnabled(),
@@ -90,7 +94,7 @@ export async function buildDeploymentRuntime(
       !sovereign &&
       (isResendConfigured() || process.env.NODE_ENV === "development"),
     /** MCP connector — off unless the env flag says otherwise. */
-    mcpConnectorEnabled: isMcpConnectorEnabled(),
+    mcpConnectorEnabled: await isMcpConnectorEnabled(),
     selfHostTips: sovereign
       ? resolveSelfHostTipAddresses({
           btc: getBtcDonationAddress(),

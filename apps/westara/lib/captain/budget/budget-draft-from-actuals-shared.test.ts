@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { BANK_CSV_ACCOUNT_TRANSFER_CATEGORY } from "@/lib/captain/ai/bank-csv-shared";
 import {
   BUDGET_DRAFT_DEFAULT_OPTIONS,
-  budgetDraftToolbarBadge,
   budgetDraftYearOptions,
   buildBudgetDraftFromActualsPlan,
   computeBudgetDraftProjectedAmount,
@@ -11,7 +10,6 @@ import {
   formatBudgetDraftFromActualsMonthCoverage,
   isBudgetDraftVisibleLine,
   resolveBudgetDraftPlanned,
-  resolveBudgetDraftSourceYear,
   resolveBudgetDraftTargetYear,
   summarizeBudgetDraftFromActualsTotals,
 } from "@/lib/captain/budget/budget-draft-from-actuals-shared";
@@ -997,19 +995,29 @@ describe("buildBudgetDraftFromActualsPlan", () => {
 });
 
 describe("computeBudgetDraftProjectedAmount", () => {
-  it("averages variable samples and can exclude a month", () => {
-    const avg = computeBudgetDraftProjectedAmount(
+  it("averages variable samples over the months that were booked", () => {
+    const samples = [
+      { month: 1, actual: 400 },
+      { month: 2, actual: 500 },
+    ];
+    expect(
+      computeBudgetDraftProjectedAmount(samples, "variable", "average"),
+    ).toEqual({ amount: 450, basisMonthCount: 2 });
+    expect(
+      computeBudgetDraftProjectedAmount(samples, "variable", "average", 12),
+    ).toEqual({ amount: 75, basisMonthCount: 12 });
+  });
+
+  it("takes the newest amount, not the highest month number", () => {
+    const last = computeBudgetDraftProjectedAmount(
       [
-        { month: 1, actual: 400 },
-        { month: 2, actual: 500 },
-        { month: 3, actual: 100 },
+        { year: 2025, month: 12, actual: 900 },
+        { year: 2026, month: 2, actual: 950 },
       ],
-      "variable",
-      "average",
-      3,
+      "fixed",
+      "by_entry_kind",
     );
-    expect(avg.amount).toBe(450);
-    expect(avg.basisMonthCount).toBe(2);
+    expect(last.amount).toBe(950);
   });
 
   it("uses last month for fixed lines under smart mode", () => {
@@ -1058,23 +1066,6 @@ describe("summarizeBudgetDraftFromActualsTotals", () => {
   });
 });
 
-describe("budgetDraftToolbarBadge", () => {
-  it("returns a compact line count for full-year drafts", () => {
-    const badge = budgetDraftToolbarBadge(
-      [
-        row({
-          month: 1,
-          category: "Groceries",
-          planned: 0,
-          actual: 400,
-        }),
-      ],
-      2026,
-    );
-    expect(badge).toMatch(/\d+ lines/);
-  });
-});
-
 describe("resolveBudgetDraftPlanned", () => {
   it("replaces or fills gaps", () => {
     expect(resolveBudgetDraftPlanned("replace", 100, 50)).toBe(100);
@@ -1089,8 +1080,6 @@ describe("budget draft year helpers", () => {
     expect(resolveBudgetDraftTargetYear(2026, 2026)).toBe(2026);
     expect(resolveBudgetDraftTargetYear(2027, 2026)).toBe(2027);
     expect(resolveBudgetDraftTargetYear(2025, 2026)).toBe(2026);
-    expect(resolveBudgetDraftSourceYear(2027, 2026)).toBe(2026);
-    expect(resolveBudgetDraftSourceYear(2026, 2026)).toBe(2026);
   });
 
   it("counts planned months in a year", () => {

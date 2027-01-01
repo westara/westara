@@ -292,6 +292,13 @@ export const DATA_EXPORT_TABLES: readonly DataExportTable[] = [
       "Public §312k intake matched by email. A row can name a household the sender does not own, so the account export does not dump it.",
   },
   { table: "captain_totp", kind: "include", query: ".from(captainTotp)" },
+  // Name and dates. Credential id and public key are left out: they name the
+  // device's key and open nothing for the person who downloads the file.
+  {
+    table: "captain_passkeys",
+    kind: "include",
+    query: ".from(captainPasskeys)",
+  },
   {
     table: "accounts_auth",
     kind: "exclude",

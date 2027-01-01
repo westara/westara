@@ -168,7 +168,8 @@ export async function openBudgetInboxRow(
     await expect(row).toBeVisible({ timeout: 5_000 });
     await row.scrollIntoViewIfNeeded();
     try {
-      await row.click({ timeout: 3_000 });
+      // The row's middle is its category, which opens its own list.
+      await row.click({ timeout: 3_000, position: { x: 12, y: 12 } });
     } catch {
       await row.evaluate((el) => {
         if (el instanceof HTMLElement) el.click();

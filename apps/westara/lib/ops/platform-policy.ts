@@ -120,6 +120,20 @@ export function policyAppleLoginEnabled(): boolean {
   return policyProviderSocialLoginEnabled(flags()?.appleLoginEnabled ?? null);
 }
 
+/** Passkeys are on unless Ops turned them off. No env setting. */
+export function policyPasskeysEnabled(): boolean {
+  return flags()?.passkeysEnabled ?? true;
+}
+
+/**
+ * Calm sign-up and first screens. On unless Ops turned them off, no env setting.
+ * Self-hosted installs have no Ops pages to turn them off, so they keep the
+ * flow they have.
+ */
+export function policyCalmOnboardingEnabled(): boolean {
+  return flags()?.calmOnboardingEnabled ?? getDeploymentMode() === "saas";
+}
+
 /** Either Google or Apple is on (health summary). */
 export function policySocialLoginEnabled(): boolean {
   return policyGoogleLoginEnabled() || policyAppleLoginEnabled();

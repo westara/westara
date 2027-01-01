@@ -1,6 +1,6 @@
 "use client";
 
-import { Anchor, FileDown, Loader2 } from "lucide-react";
+import { Anchor, Loader2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -11,6 +11,7 @@ import {
 } from "@/components/captain/intelligence/ai-generated-label";
 import { IntelligenceMarkdown } from "@/components/captain/intelligence/intelligence-markdown";
 import { ProfileSubsectionLabel } from "@/components/captain/profile-section-card";
+import { ExportPdfButton } from "@/components/captain/reports/export-pdf-button";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -80,6 +81,7 @@ export function HouseholdScenariosPanel({
   const { toastCaptainError } = useCaptainErrorToast();
   const [context, setContext] = useState("");
   const [loading, setLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const isBusy = loading || externalLoading;
 
   const monthOptions = useMemo(
@@ -128,10 +130,28 @@ export function HouseholdScenariosPanel({
     });
   }
 
+  async function exportPdf() {
+    if (!result) return;
+    await withBusy(setExporting, async () => {
+      try {
+        const pdfResult = await exportIntelligencePdf({
+          kind: "budget",
+          captainName,
+          budget: result,
+          locale: uiLocale,
+        });
+        if (pdfResult.ok) toast.success(copy.toasts.scenarioReady);
+        else toast.error(copy.toasts.scenarioFailed);
+      } catch {
+        toast.error(copy.toasts.scenarioFailed);
+      }
+    });
+  }
+
   return (
     <section
       aria-labelledby="household-scenarios-heading"
-      className="space-y-5 rounded-xl border border-border/70 bg-card p-4 shadow-sm sm:p-5 dark:bg-card/40 dark:shadow-none"
+      className="space-y-5 rounded-xl border border-card-line/70 bg-card p-4 shadow-sm sm:p-5 dark:bg-card/40 dark:shadow-none"
     >
       <header className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -393,33 +413,12 @@ export function HouseholdScenariosPanel({
             </div>
           ) : null}
 
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-10 gap-2 border-border/70"
-            onClick={() => {
-              void (async () => {
-                try {
-                  const pdfResult = await exportIntelligencePdf({
-                    kind: "budget",
-                    captainName,
-                    budget: result,
-                    locale: uiLocale,
-                  });
-                  if (pdfResult.ok) {
-                    toast.success(copy.toasts.scenarioReady);
-                  } else {
-                    toast.error(copy.toasts.scenarioFailed);
-                  }
-                } catch {
-                  toast.error(copy.toasts.scenarioFailed);
-                }
-              })();
-            }}
-          >
-            <FileDown className="size-4" aria-hidden />
-            {copy.exportPdf}
-          </Button>
+          <ExportPdfButton
+            variant="card"
+            busy={exporting}
+            onExport={() => void exportPdf()}
+            testId="household-scenario-export-pdf"
+          />
 
           <AiSourceNote
             aiGenerated={isModelGeneratedSource(result.source)}

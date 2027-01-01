@@ -1,5 +1,7 @@
 "use client";
 
+import { useIsSovereignOptional } from "@/hooks/use-no-built-in-ai-source";
+
 /**
  * Parse a statement file and run local categories, then Grok.
  * `/api/analyze-csv` is called once per file, from the parse — not when the
@@ -66,6 +68,7 @@ export function useBankCsvImportAnalyze(input: {
   onDeeperAnalysis?: (result: BudgetIntelligenceResult) => void;
   onDeeperAnalysisError?: () => void;
 }) {
+  const sovereign = useIsSovereignOptional();
   const {
     copy,
     toastCaptainError,
@@ -298,7 +301,9 @@ export function useBankCsvImportAnalyze(input: {
       if (stamped.rememberedTokens.length > 0) {
         setRememberedPayees(new Set(stamped.rememberedTokens));
       }
-      setLoadingMessage(copy.loading.refiningGrok);
+      setLoadingMessage(
+        sovereign ? copy.loading.openingPreview : copy.loading.refiningGrok,
+      );
       setReadProblems(null);
       setIsParsingFile(false);
 
@@ -430,6 +435,7 @@ export function useBankCsvImportAnalyze(input: {
       setReadProblems,
       setRememberedPayees,
       toastCaptainError,
+      sovereign,
     ],
   );
 

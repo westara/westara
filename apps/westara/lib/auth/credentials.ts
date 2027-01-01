@@ -1,16 +1,21 @@
 import { eq, sql } from "drizzle-orm";
 
 import { bootstrapNewCaptainAccount } from "@/lib/auth/bootstrap-new-captain-account";
+import { assertPasswordNotBreached } from "@/lib/auth/breached-password";
 import {
   hashPassword,
   isPasswordStrongEnough,
   verifyPasswordSafe,
 } from "@/lib/auth/password";
 import { invalidateUserTokenVersionCache } from "@/lib/auth/token-version";
-import { deleteOutstandingVerificationTokens } from "@/lib/auth/verification-token-cleanup";
+import {
+  deleteOpenEmailChange,
+  deleteOutstandingVerificationTokens,
+} from "@/lib/auth/verification-token-cleanup";
 import type { CaptainFocus } from "@/lib/captain/core/captain-focus-shared";
 import { withServiceDb, withServiceDbTransaction } from "@/lib/db";
 import { users } from "@/lib/db/auth-schema";
+import { hasLivePendingHouseholdInviteForEmail } from "@/lib/household/invites";
 import type { CaptainLocale } from "@/lib/i18n/config";
 
 export type CaptainAuthUser = {
@@ -66,6 +71,8 @@ export async function registerCaptainAccount(input: {
   locale?: CaptainLocale;
   /** Optional soft intent from sign-up focus chips. */
   captainFocus?: CaptainFocus;
+  /** Optional household invite token when registering from an invite link. */
+  householdInviteToken?: string;
 }): Promise<CaptainAuthUser> {
   const normalized = input.email.trim().toLowerCase();
   const displayName = input.displayName?.trim() ?? "";
@@ -82,6 +89,8 @@ export async function registerCaptainAccount(input: {
   ) {
     throw new Error("WEAK_PASSWORD");
   }
+
+  await assertPasswordNotBreached(input.password);
 
   const passwordHash = await hashPassword(input.password);
 
@@ -117,11 +126,19 @@ export async function registerCaptainAccount(input: {
     return created;
   });
 
+  const skipSignupTrial = input.householdInviteToken
+    ? await hasLivePendingHouseholdInviteForEmail(
+        normalized,
+        input.householdInviteToken,
+      ).catch(() => false)
+    : false;
+
   await bootstrapNewCaptainAccount(user.id, {
     email: normalized,
     displayName,
     locale: input.locale,
     captainFocus: input.captainFocus,
+    skipSignupTrial,
   });
 
   return user;
@@ -142,6 +159,7 @@ export async function setCaptainPassword(
   ) {
     throw new Error("WEAK_PASSWORD");
   }
+  await assertPasswordNotBreached(password);
 
   const passwordHash = await hashPassword(password);
 
@@ -158,6 +176,7 @@ export async function setCaptainPassword(
     const row = result[0];
     if (row) {
       await deleteOutstandingVerificationTokens(db, normalized);
+      await deleteOpenEmailChange(db, row.id);
       const { revokeActiveCaptainSessions } = await import(
         "@/lib/auth/captain-sessions"
       );

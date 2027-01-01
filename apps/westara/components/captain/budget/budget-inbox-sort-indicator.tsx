@@ -1,13 +1,9 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import type { BudgetInboxSortColumn } from "@/lib/captain/budget/budget-inbox-list-shared";
 
-export type SortColumn =
-  | "date"
-  | "payee"
-  | "category"
-  | "importNote"
-  | "amount";
+export type SortColumn = BudgetInboxSortColumn;
 
 export function SortIndicator({
   column,

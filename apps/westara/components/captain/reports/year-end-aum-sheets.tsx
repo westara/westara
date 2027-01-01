@@ -134,7 +134,7 @@ export function SnapshotCta({
       : null;
 
   return (
-    <article className="rounded-xl border border-border/60 bg-card p-5 sm:p-6">
+    <article className="rounded-xl border border-card-line/60 bg-card p-5 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
           <p className="captain-type-label text-[var(--captain-gold-dim)]">
@@ -366,7 +366,6 @@ export function EntrySheet({
                 currencySymbol="€"
                 labelClassName="budget-form-label text-foreground"
                 trimTrailingZeros
-                placeholder="0"
                 value={draft.totalAum}
                 disabled={saving}
                 onChange={(totalAum) => onDraftChange({ ...draft, totalAum })}
@@ -401,7 +400,6 @@ export function EntrySheet({
                     label={sheetCopy.stocksEur}
                     showCurrencyInLabel={false}
                     trimTrailingZeros
-                    placeholder="—"
                     value={draft.stocksEur}
                     disabled={saving}
                     onChange={(stocksEur) =>
@@ -414,7 +412,6 @@ export function EntrySheet({
                     label={sheetCopy.btcEur}
                     showCurrencyInLabel={false}
                     trimTrailingZeros
-                    placeholder="—"
                     value={draft.btcEur}
                     disabled={saving}
                     onChange={(btcEur) => onDraftChange({ ...draft, btcEur })}
@@ -425,7 +422,6 @@ export function EntrySheet({
                     label={cashLabel}
                     showCurrencyInLabel={false}
                     trimTrailingZeros
-                    placeholder="—"
                     value={draft.cashEur}
                     disabled={saving}
                     onChange={(cashEur) => onDraftChange({ ...draft, cashEur })}
@@ -436,7 +432,6 @@ export function EntrySheet({
                     label={sheetCopy.taxRefundEur}
                     showCurrencyInLabel={false}
                     trimTrailingZeros
-                    placeholder="—"
                     value={draft.taxRefundEur}
                     disabled={saving}
                     onChange={(taxRefundEur) =>
@@ -457,7 +452,6 @@ export function EntrySheet({
                     grouping={false}
                     autoComplete="off"
                     spellCheck={false}
-                    placeholder={sheetCopy.btcWeightPlaceholder}
                     value={draft.btcWeightPct}
                     disabled={saving}
                     onChange={(btcWeightPct) =>

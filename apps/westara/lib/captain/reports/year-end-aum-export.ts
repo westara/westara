@@ -1,4 +1,4 @@
-/** Client-safe year-end AUM PDF — pure jsPDF (no DOM capture). */
+/** Client-safe year-end AUM PDF. */
 
 import type {
   YearEndAumRow,
@@ -6,37 +6,44 @@ import type {
   YearEndChartPoint,
 } from "@/lib/captain/reports/aum-report-shared";
 import {
-  type JsPdfDoc,
-  reportPdfAutoTable,
-  reportPdfBlobFromDoc,
-  reportPdfContentWidth,
-  reportPdfDrawFooters,
-  reportPdfDrawHeader,
-  reportPdfDrawHero,
-  reportPdfDrawKpiStrip,
-  reportPdfDrawSectionTitle,
-  reportPdfHairline,
-  reportPdfSetRgb,
-} from "@/lib/captain/reports/pdf/report-pdf-chrome";
+  drawLegend,
+  drawStackedColumns,
+} from "@/lib/captain/reports/pdf/design/pdf-charts";
+import {
+  composeReportPdf,
+  drawChartBlock,
+  drawHero,
+  drawHighlights,
+  drawKpiStrip,
+  drawTable,
+  drawVerdict,
+  pdfToneOf,
+  type ReportPdfFrame,
+} from "@/lib/captain/reports/pdf/design/pdf-components";
+import {
+  fillPdfCopy,
+  loadReportPdfCopy,
+} from "@/lib/captain/reports/pdf/design/pdf-copy";
+import {
+  createPdfFormat,
+  pdfShareOf,
+  yearEndInsights,
+} from "@/lib/captain/reports/pdf/design/pdf-insights";
+import {
+  PDF_FILL_BTC,
+  PDF_FILL_OTHER,
+  type PdfFill,
+  pdfSeriesFill,
+} from "@/lib/captain/reports/pdf/design/pdf-tokens";
 import {
   exportReportPdfBuild,
   reportPdfAttachDebugMeta,
   runReportPdfBuild,
 } from "@/lib/captain/reports/pdf/report-pdf-pipeline";
 import type { ReportPdfResult } from "@/lib/captain/reports/pdf/report-pdf-result-shared";
-import {
-  REPORT_PDF_MARGIN,
-  REPORT_PDF_MUTED,
-  REPORT_PDF_NEGATIVE,
-  REPORT_PDF_PAPER,
-  REPORT_PDF_POSITIVE,
-  REPORT_PDF_SUBTLE,
-  type ReportPdfBuild,
-  type ReportPdfChromeLabels,
-  type ReportPdfKpiItem,
-  reportPdfFormatEur,
-  reportPdfFormatPct,
-  reportPdfFormatSignedEur,
+import type {
+  ReportPdfBuild,
+  ReportPdfChromeLabels,
 } from "@/lib/captain/reports/pdf/report-pdf-shared";
 import {
   firstValidationFailure,
@@ -77,49 +84,6 @@ export type YearEndAumPdfInput = {
   locale: CaptainLocale;
   labels: YearEndAumPdfLabels;
 };
-
-/** Draw multi-year AUM line for the print chart band (instant, no DOM). */
-function drawAumSparkline(
-  doc: JsPdfDoc,
-  series: YearEndChartPoint[],
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-) {
-  const points = series
-    .filter((p) => Number.isFinite(p.totalAum) && p.totalAum > 0)
-    .map((p) => p.totalAum);
-  if (points.length < 2) return;
-
-  const min = Math.min(...points);
-  const max = Math.max(...points);
-  const range = max - min || 1;
-  const first = points[0] ?? 0;
-  const last = points[points.length - 1] ?? first;
-  const color = last >= first ? REPORT_PDF_POSITIVE : REPORT_PDF_NEGATIVE;
-
-  reportPdfSetRgb(doc, "draw", color);
-  doc.setLineWidth(0.6);
-  doc.setLineJoin("round");
-  doc.setLineCap("round");
-
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1];
-    const b = points[i];
-    if (a == null || b == null) continue;
-    const x1 = x + ((i - 1) / (points.length - 1)) * width;
-    const x2 = x + (i / (points.length - 1)) * width;
-    const y1 = y + (1 - (a - min) / range) * height;
-    const y2 = y + (1 - (b - min) / range) * height;
-    doc.line(x1, y1, x2, y2);
-  }
-
-  const lastX = x + width;
-  const lastY = y + (1 - (last - min) / range) * height;
-  reportPdfSetRgb(doc, "fill", color);
-  doc.circle(lastX, lastY, 0.8, "F");
-}
 
 const AUM_LABEL_KEYS = [
   "title",
@@ -169,28 +133,81 @@ export async function buildYearEndAumPdf(
   );
 }
 
+type YearEndPart = {
+  label: string;
+  fill: PdfFill;
+  values: Array<number | null>;
+};
+
+/** Asset classes of the chart and the table; one without any value is left out. */
+function yearEndParts(
+  rows: readonly YearEndAumRow[],
+  labels: YearEndAumPdfLabels,
+  cashLabel: string,
+  otherLabel: string,
+): YearEndPart[] {
+  const parts: YearEndPart[] = [
+    {
+      label: labels.colStocks,
+      fill: pdfSeriesFill(0),
+      values: rows.map((row) => row.stocksEur),
+    },
+    {
+      label: labels.colBtc,
+      fill: PDF_FILL_BTC,
+      values: rows.map((row) => row.btcEur),
+    },
+    {
+      label: cashLabel,
+      fill: pdfSeriesFill(1),
+      values: rows.map((row) => row.cashEur),
+    },
+  ];
+  // Whatever the classes do not explain, so the bars reach the total.
+  const rest = rows.map((row, index) => {
+    const gap =
+      row.totalAum -
+      parts.reduce((sum, part) => sum + (part.values[index] ?? 0), 0);
+    return Math.abs(gap) >= 1 ? gap : null;
+  });
+  return [
+    ...parts,
+    { label: otherLabel, fill: PDF_FILL_OTHER, values: rest },
+  ].filter((part) => part.values.some((value) => value));
+}
+
 async function renderYearEndAumPdf(
   input: YearEndAumPdfInput,
 ): Promise<ReportPdfBuild> {
-  const { jsPDF } = await import("jspdf");
-
   const generatedAt = input.generatedAt ?? new Date();
-  const locale = input.locale;
-  const ccy = input.baseCurrency ?? "EUR";
-  const labels = input.labels;
-  const summary = input.summary;
-  const money = (value: number | null | undefined, precise = false) =>
-    reportPdfFormatEur(value, locale, precise, ccy);
-  const signedMoney = (value: number | null | undefined, precise = false) =>
-    reportPdfFormatSignedEur(value, locale, precise, ccy);
+  const { locale, labels, summary } = input;
+  const fmt = createPdfFormat(locale, input.baseCurrency);
+  const copy = await loadReportPdfCopy(locale);
+  const rows = [...input.rows].sort((a, b) => a.year - b.year);
+  const first = rows[0] ?? null;
+  const last = rows[rows.length - 1] ?? null;
+  const parts = yearEndParts(
+    rows,
+    labels,
+    input.cashLabel ?? labels.colCash,
+    copy.common.other,
+  );
+  const largest = parts
+    .map((part) => ({
+      name: part.label,
+      value: part.values[rows.length - 1] ?? 0,
+    }))
+    .sort((a, b) => b.value - a.value)[0];
+  // Recorded beside the total, never part of it, so it is a column only.
+  const showTaxRefund = rows.some((row) => row.taxRefundEur);
+  const largestPct =
+    largest && last ? pdfShareOf(largest.value, last.totalAum) : null;
 
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const contentWidth = reportPdfContentWidth(doc);
-
-  let y = await reportPdfDrawHeader(doc, {
+  const span = first && last ? `${first.year}-${last.year}` : "";
+  const frame: ReportPdfFrame = {
     title: labels.title,
-    periodLabel: summary.latestYear != null ? String(summary.latestYear) : null,
-    captainName: input.captainName,
+    periodLabel: rows.length > 1 ? span.replace("-", "–") : String(last?.year),
+    context: [input.captainName],
     documentRef:
       summary.latestYear != null
         ? `year-end-aum-${summary.latestYear}`
@@ -198,164 +215,121 @@ async function renderYearEndAumPdf(
     generatedAt,
     locale,
     labels,
-  });
-
-  // Hero — latest AUM
-  y = reportPdfDrawHero(
-    doc,
-    y,
-    labels.heroLabel,
-    money(summary.latestAum),
-    summary.latestYear != null ? `${summary.latestYear}` : null,
-    summary.allTimeGrowthEur,
-  );
-
-  const kpis: ReportPdfKpiItem[] = [
-    {
-      label: labels.allTimeGrowth,
-      value: signedMoney(summary.allTimeGrowthEur),
-      hint:
-        summary.allTimeGrowthPct != null
-          ? reportPdfFormatPct(summary.allTimeGrowthPct, locale)
-          : null,
-      signed: summary.allTimeGrowthEur,
-    },
-    {
-      label: labels.bestYoy,
-      value: reportPdfFormatPct(summary.bestYoyPct, locale),
-      hint: summary.bestYear != null ? String(summary.bestYear) : null,
-      signed: summary.bestYoyPct,
-    },
-    {
-      label: labels.worstYoy,
-      value: reportPdfFormatPct(summary.worstYoyPct, locale),
-      hint: summary.worstYear != null ? String(summary.worstYear) : null,
-      signed: summary.worstYoyPct,
-    },
-  ];
-  y = reportPdfDrawKpiStrip(doc, y, kpis);
-
-  // Table
-  const tableRows = [...input.rows].sort((a, b) => a.year - b.year);
-  y = reportPdfDrawSectionTitle(doc, labels.colTotal, REPORT_PDF_MARGIN, y);
-  reportPdfHairline(
-    doc,
-    REPORT_PDF_MARGIN,
-    y,
-    REPORT_PDF_MARGIN + contentWidth,
-  );
-  y += 3;
-
-  y = await reportPdfAutoTable(doc, {
-    startY: y,
-    head: [
-      [
-        labels.colYear,
-        labels.colStocks,
-        labels.colBtc,
-        input.cashLabel ?? labels.colCash,
-        labels.colTaxRefund,
-        labels.colTotal,
-        labels.colYoy,
-      ],
-    ],
-    body: tableRows.map((row) => [
-      String(row.year),
-      money(row.stocksEur),
-      money(row.btcEur),
-      money(row.cashEur),
-      money(row.taxRefundEur),
-      money(row.totalAum),
-      reportPdfFormatPct(row.yoyChangePct, locale),
-    ]),
-    columnStyles: {
-      0: { halign: "left" },
-      1: { halign: "right" },
-      2: { halign: "right" },
-      3: { halign: "right" },
-      4: { halign: "right" },
-      5: { halign: "right" },
-      6: { halign: "right" },
-    },
-  });
-
-  // Chart band — pure vector sparkline (never blocks on DOM/html2canvas)
-  if (input.chartSeries.length >= 2 && y < 230) {
-    y = reportPdfDrawSectionTitle(doc, labels.chartTitle, REPORT_PDF_MARGIN, y);
-    reportPdfHairline(
-      doc,
-      REPORT_PDF_MARGIN,
-      y,
-      REPORT_PDF_MARGIN + contentWidth,
-    );
-    y += 4;
-    const chartH = 42;
-    reportPdfSetRgb(doc, "fill", REPORT_PDF_PAPER);
-    doc.roundedRect(
-      REPORT_PDF_MARGIN,
-      y,
-      contentWidth,
-      chartH + 6,
-      1.2,
-      1.2,
-      "F",
-    );
-
-    drawAumSparkline(
-      doc,
-      input.chartSeries,
-      REPORT_PDF_MARGIN + 8,
-      y + 6,
-      contentWidth - 16,
-      chartH - 6,
-    );
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
-    reportPdfSetRgb(doc, "text", REPORT_PDF_SUBTLE);
-    const first = input.chartSeries[0]?.year;
-    const last = input.chartSeries[input.chartSeries.length - 1]?.year;
-    if (first && last) {
-      doc.text(String(first), REPORT_PDF_MARGIN + 8, y + chartH + 2);
-      doc.text(
-        String(last),
-        REPORT_PDF_MARGIN + contentWidth - 8,
-        y + chartH + 2,
-        {
-          align: "right",
-        },
-      );
-    }
-    y += chartH + 10;
-  }
-
-  // Exact Dec 31 note
-  const mixed = tableRows.some((r) => !r.isExactDec31);
-  if (mixed) {
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    reportPdfSetRgb(doc, "text", REPORT_PDF_MUTED);
-    doc.text(
-      `${labels.exactDec31} · ${labels.nearYearEnd}`,
-      REPORT_PDF_MARGIN,
-      Math.min(y + 2, 270),
-      { maxWidth: contentWidth },
-    );
-  }
-
-  reportPdfDrawFooters(doc, labels);
-
-  const firstYear = tableRows[0]?.year;
-  const lastYear = tableRows[tableRows.length - 1]?.year;
-  const yearSpan =
-    firstYear != null && lastYear != null
-      ? `${firstYear}-${lastYear}`
-      : generatedAt.toISOString().slice(0, 10);
-  const built = reportPdfBlobFromDoc(doc, `year-end-aum-${yearSpan}.pdf`);
-  return {
-    blob: built.blob,
-    filename: built.filename,
-    byteLength: built.byteLength,
   };
+  const filename = `year-end-aum-${span}.pdf`;
+  return composeReportPdf(frame, filename, async (layout) => {
+    const insights = yearEndInsights(copy.yearEnd, fmt, {
+      first: first ? { year: first.year, total: first.totalAum } : null,
+      last: last ? { year: last.year, total: last.totalAum } : null,
+      growth: summary.allTimeGrowthEur,
+      growthPct: summary.allTimeGrowthPct,
+      largestClass:
+        largest && largestPct != null && parts.length > 1
+          ? { name: largest.name, pct: largestPct }
+          : null,
+    });
+    drawVerdict(layout, insights.verdict);
+    drawHero(layout, {
+      label: labels.heroLabel,
+      value: fmt.money(summary.latestAum),
+      delta:
+        last?.yoyChange != null
+          ? {
+              text: `${fmt.signed(last.yoyChange)} (${fmt.change(last.yoyChangePct)})`,
+              tone: pdfToneOf(last.yoyChange),
+              basis: fillPdfCopy(copy.common.vsYear, {
+                year: rows[rows.length - 2]?.year ?? last.year - 1,
+              }),
+            }
+          : null,
+    });
+    const yearKpi = (
+      label: string,
+      pct: number | null,
+      year: number | null,
+    ) => ({
+      label,
+      value: fmt.change(pct),
+      tone: pdfToneOf(pct),
+      delta:
+        year == null ? null : { text: String(year), tone: "none" as const },
+    });
+    drawKpiStrip(layout, [
+      {
+        label: labels.allTimeGrowth,
+        value: fmt.signed(summary.allTimeGrowthEur),
+        tone: pdfToneOf(summary.allTimeGrowthEur),
+        delta: first
+          ? {
+              text: fmt.change(summary.allTimeGrowthPct),
+              tone: pdfToneOf(summary.allTimeGrowthPct),
+              basis: fillPdfCopy(copy.common.vsYear, { year: first.year }),
+            }
+          : null,
+      },
+      {
+        label: copy.yearEnd.cagr,
+        value: fmt.change(insights.annualGrowthPct),
+        tone: pdfToneOf(insights.annualGrowthPct),
+      },
+      yearKpi(labels.bestYoy, summary.bestYoyPct, summary.bestYear),
+      yearKpi(labels.worstYoy, summary.worstYoyPct, summary.worstYear),
+    ]);
+    drawHighlights(layout, copy.common.highlights, insights.takeaways);
+
+    if (rows.length >= 2) {
+      const legendH = 6;
+      drawChartBlock(layout, labels.chartTitle, 62 + legendH, (area) => {
+        drawStackedColumns(
+          layout.doc,
+          { ...area, h: area.h - legendH },
+          {
+            categories: rows.map((row) => String(row.year)),
+            series: parts.map((part) => ({
+              label: part.label,
+              fill: part.fill,
+              values: part.values.map((value) => value ?? 0),
+            })),
+            totals: rows.map((row) => row.totalAum),
+            axisFormat: fmt.axis,
+            totalFormat: (value) => fmt.money(value),
+          },
+        );
+        drawLegend(layout.doc, area.x, area.y + area.h - 1.5, parts);
+      });
+    }
+
+    await drawTable(layout, {
+      title: labels.colTotal,
+      columns: [
+        { title: labels.colYear, kind: "text", narrow: true },
+        ...parts.map((part) => ({
+          title: part.label,
+          kind: "number" as const,
+        })),
+        { title: labels.colTotal, kind: "number" },
+        ...(showTaxRefund
+          ? [{ title: labels.colTaxRefund, kind: "number" as const }]
+          : []),
+        { title: copy.yearEnd.colChange, kind: "number" },
+        { title: labels.colYoy, kind: "number" },
+      ],
+      rows: rows.map((row, index) => [
+        row.isExactDec31 ? String(row.year) : `${row.year} *`,
+        ...parts.map((part) => fmt.money(part.values[index])),
+        fmt.money(row.totalAum),
+        ...(showTaxRefund ? [fmt.money(row.taxRefundEur)] : []),
+        { text: fmt.signed(row.yoyChange), tone: pdfToneOf(row.yoyChange) },
+        {
+          text: fmt.change(row.yoyChangePct),
+          tone: pdfToneOf(row.yoyChangePct),
+        },
+      ]),
+      note: rows.some((row) => !row.isExactDec31)
+        ? `* ${labels.nearYearEnd}`
+        : null,
+    });
+  });
 }
 
 /** Build + download. Returns structured result for UI/logging. */

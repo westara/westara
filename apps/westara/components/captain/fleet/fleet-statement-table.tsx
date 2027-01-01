@@ -195,7 +195,7 @@ export function FleetStatementTable({
           <button
             type="button"
             data-testid="fleet-statement-add-report"
-            className="captain-focus-ring inline-flex h-8 items-center gap-1 rounded-md border border-border/70 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:bg-muted/50 hover:text-foreground"
+            className="captain-focus-ring inline-flex h-8 items-center gap-1 rounded-full border border-border/70 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:bg-muted/50 hover:text-foreground"
             onClick={(event) => {
               event.stopPropagation();
               onEdit(row.original, "reports", "new");
@@ -209,7 +209,7 @@ export function FleetStatementTable({
             data-testid="fleet-statement-edit-details"
             aria-label={t("statement.editDetails")}
             title={t("statement.editDetails")}
-            className="captain-focus-ring inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+            className="captain-focus-ring inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
             onClick={(event) => {
               event.stopPropagation();
               onEdit(row.original, "details");
@@ -315,7 +315,7 @@ export function FleetStatementTable({
                 <div className="mt-2 flex items-center gap-2 border-t border-border/50 pt-2">
                   <button
                     type="button"
-                    className="captain-focus-ring inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-md border border-border/70 px-3 text-sm font-medium text-foreground hover:bg-muted/40"
+                    className="captain-focus-ring inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full border border-border/70 px-3 text-sm font-medium text-foreground hover:bg-muted/40"
                     onClick={() => onEdit(line, "reports", "new")}
                   >
                     <Plus className="size-4" aria-hidden />
@@ -323,7 +323,7 @@ export function FleetStatementTable({
                   </button>
                   <button
                     type="button"
-                    className="captain-focus-ring inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                    className="captain-focus-ring inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted-foreground hover:bg-muted/40 hover:text-foreground"
                     onClick={() => onEdit(line, "details")}
                   >
                     <Pencil className="size-4" aria-hidden />

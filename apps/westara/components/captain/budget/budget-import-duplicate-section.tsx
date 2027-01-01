@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { CaptainConfirmDialog } from "@/components/captain/captain-confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
 import { useCaptainErrorToast } from "@/hooks/use-captain-error-toast";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
@@ -290,36 +291,25 @@ export function BudgetImportDuplicateSection({
           </p>
         </div>
         {showPeriodToggle ? (
-          <div className="flex gap-1 rounded-md border border-border/70 p-0.5">
-            <button
-              type="button"
-              data-testid="budget-import-twins-range-period"
-              className={cn(
-                "captain-touch captain-focus-ring rounded-sm px-3 captain-type-meta",
-                rangeMode === "period"
-                  ? "bg-muted font-medium text-foreground"
-                  : "text-muted-foreground",
-              )}
-              aria-pressed={rangeMode === "period"}
-              onClick={() => setRangeMode("period")}
-            >
-              {copy.rangePeriod}
-            </button>
-            <button
-              type="button"
-              data-testid="budget-import-twins-range-year"
-              className={cn(
-                "captain-touch captain-focus-ring rounded-sm px-3 captain-type-meta",
-                rangeMode === "year"
-                  ? "bg-muted font-medium text-foreground"
-                  : "text-muted-foreground",
-              )}
-              aria-pressed={rangeMode === "year"}
-              onClick={() => setRangeMode("year")}
-            >
-              {copy.rangeYear}
-            </button>
-          </div>
+          <SegmentedControl
+            size="compact"
+            className="captain-segmented--calm shrink-0"
+            aria-label={copy.importTwinsTitle}
+            options={[
+              {
+                value: "period",
+                label: copy.rangePeriod,
+                data: { testid: "budget-import-twins-range-period" },
+              },
+              {
+                value: "year",
+                label: copy.rangeYear,
+                data: { testid: "budget-import-twins-range-year" },
+              },
+            ]}
+            value={rangeMode}
+            onChange={setRangeMode}
+          />
         ) : null}
       </div>
 

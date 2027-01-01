@@ -25,6 +25,7 @@ import { useBudgetAutopilotCopy } from "@/hooks/use-budget-autopilot-copy";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
 import { useBudgetCustomCategories } from "@/hooks/use-budget-custom-categories";
 import { useBudgetPlatformOverrides } from "@/hooks/use-budget-platform-overrides";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { getCashOverviewClient } from "@/lib/captain/budget/budget-cash-wallet-client-shared";
 import { isCashWithdrawalRuleNeedle } from "@/lib/captain/budget/budget-cash-withdrawal-shared";
 import {
@@ -39,7 +40,6 @@ import {
   parseBudgetMoneyInput,
 } from "@/lib/captain/budget/budget-money-input-shared";
 import {
-  type BudgetRuleFormDefaults,
   budgetRuleFormSaveKey,
   buildBudgetRuleFormDefaults,
 } from "@/lib/captain/budget/budget-rule-form-defaults-shared";
@@ -56,7 +56,6 @@ import {
   BUDGET_RULE_DISPLAY_PAYEE_MAX,
   type BudgetRuleAmountMode,
   type BudgetRuleRow,
-  type BudgetRuleSource,
   type BudgetRuleTestTransaction,
   budgetRuleAmountBounds,
   budgetRuleDisplayPayeePreview,
@@ -77,50 +76,10 @@ export type BudgetRuleFormSavedMeta = {
   changes: BudgetRuleApplyChange[];
 };
 
-type BudgetRuleFormSheetProps = {
-  open: boolean;
-  mode: "create" | "edit";
-  rule?: BudgetRuleRow | null;
-  /** Prefill pattern (already extracted token or raw — will be lowercased). */
-  initialPayee?: string;
-  /** Full bank description for suggestion chips. */
-  sourcePayee?: string;
-  initialCategory?: string;
-  initialFlow?: BudgetFlow;
-  initialAmount?: number | null;
-  initialAmountMin?: number | null;
-  initialAmountMax?: number | null;
-  /** Create default; edit derives from bounds. Prefer `any` from Merken. */
-  initialAmountMode?: BudgetRuleAmountMode;
-  /** Create-only source stored on the new rule. */
-  createSource?: BudgetRuleSource;
-  /** Create-only: Darlehensvertrag this installment rule files. */
-  initialLinkedContractId?: string | null;
-  /** Create-only: show live match count + optional apply-to-past. */
-  showApplyPast?: boolean;
-  /** Parent shows a richer toast (e.g. Merken button with deep-link). */
-  suppressSuccessToast?: boolean;
-  /** Bump on every open so Add does not reuse the last edit's field state. */
-  instanceId?: number;
-  /** Rules-page Add: empty Empfänger, no leftover booking chips. */
-  scratch?: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSaved: (row: BudgetRuleRow, meta?: BudgetRuleFormSavedMeta) => void;
-};
-
-type BudgetRuleFormBodyProps = {
-  mode: "create" | "edit";
-  rule?: BudgetRuleRow | null;
-  defaults: BudgetRuleFormDefaults;
-  scratch: boolean;
-  /** Create prefill. Edit reads the stored rule link. */
-  initialLinkedContractId?: string | null;
-  showApplyPast: boolean;
-  suppressSuccessToast: boolean;
-  createSource?: BudgetRuleSource;
-  onOpenChange: (open: boolean) => void;
-  onSaved: (row: BudgetRuleRow, meta?: BudgetRuleFormSavedMeta) => void;
-};
+import type {
+  BudgetRuleFormBodyProps,
+  BudgetRuleFormSheetProps,
+} from "@/components/captain/budget/budget-rule-form-types";
 
 function BudgetRuleFormBody({
   mode,
@@ -138,6 +97,7 @@ function BudgetRuleFormBody({
   const payeeFieldId = `${formId}-payee`;
   const router = useRouter();
   const budgetCopy = useBudgetCopy();
+  const isMobile = useIsMobile();
   const autopilotCopy = useBudgetAutopilotCopy();
   const [duplicateRuleId, setDuplicateRuleId] = useState<string | null>(null);
   const [duplicateBusy, setDuplicateBusy] = useState(false);
@@ -572,128 +532,148 @@ function BudgetRuleFormBody({
 
       <form
         id={formId}
-        className="budget-sheet-form budget-form-body flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain px-6 py-4 md:px-7 md:py-5"
+        className="budget-sheet-form budget-form-body flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain px-4 py-4 md:px-6 md:py-5"
         onSubmit={handleSubmit}
       >
-        {/* What you decide, in order: who, which category, then the effect. */}
-        <div className="budget-form-stack space-y-5">
+        {/* North Star: Centered Flow Switch + Grouped Hairline Card (Phone) / Edge-to-Edge Hairline Rows (Desktop). */}
+        <div className="budget-form-stack space-y-4">
           {sourceLabel ? (
             <p
-              className="captain-type-meta -mt-1 text-muted-foreground/80"
+              className="captain-type-meta -mt-1 text-center text-muted-foreground/80 md:text-left"
               data-testid="budget-rule-source-label"
             >
               {sourceLabel}
             </p>
           ) : null}
 
-          <div className="budget-form-field">
-            <Label htmlFor={payeeFieldId} className={formLabelClass}>
-              {autopilotCopy.form.payeeLabel}
-            </Label>
-            <Input
-              id={payeeFieldId}
-              data-testid="rule-payee"
-              name={`${formId}-payee`}
-              value={payeeContains}
-              onChange={(e) => setPayeeContains(e.target.value)}
-              onFocus={() => {
-                setPayeeAutofillLock(false);
-                setPayeeFocused(true);
-              }}
-              onBlur={() => setPayeeFocused(false)}
-              readOnly={payeeAutofillLock}
-              className="budget-form-input h-12 w-full px-3 py-0 text-base"
-              placeholder={autopilotCopy.form.payeePlaceholder}
-              autoFocus={mode === "create"}
-              autoComplete="off"
-              spellCheck={false}
-              autoCorrect="off"
-              autoCapitalize="off"
-            />
-            {!scratch && payeeFocused && defaults.suggestions.length > 1 ? (
-              <fieldset className="m-0 flex flex-wrap gap-1.5 border-0 p-0 pt-0.5">
-                <legend className="sr-only">
-                  {autopilotCopy.form.suggestionsAria}
-                </legend>
-                {defaults.suggestions.map((suggestion) => {
-                  const active = payeeToken === suggestion;
-                  return (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      className={cn(
-                        "captain-touch rounded-md border px-2.5 py-1.5 captain-type-meta font-medium transition-colors",
-                        active
-                          ? "border-[var(--captain-gold)]/40 bg-[var(--captain-gold)]/10 text-[var(--captain-gold)]"
-                          : "border-border/50 text-muted-foreground hover:border-border hover:text-foreground",
-                      )}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => setPayeeContains(suggestion)}
-                    >
-                      {suggestion}
-                    </button>
-                  );
-                })}
-              </fieldset>
+          {mode === "create" ? (
+            <div className="flex justify-center pt-0.5">
+              <BudgetFlowSwitch
+                label={autopilotCopy.form.typeLabel}
+                labelClassName="sr-only"
+                value={flow}
+                onChange={handleFlowChange}
+              />
+            </div>
+          ) : null}
+
+          <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/70 md:rounded-none md:border-x-0 md:border-t md:border-b-0 md:bg-transparent">
+            <div className="budget-form-field px-4 py-2.5 md:px-0 md:py-3">
+              <Label htmlFor={payeeFieldId} className={formLabelClass}>
+                {autopilotCopy.form.payeeLabel}
+              </Label>
+              <Input
+                id={payeeFieldId}
+                data-testid="rule-payee"
+                name={`${formId}-payee`}
+                value={payeeContains}
+                onChange={(e) => setPayeeContains(e.target.value)}
+                onFocus={() => {
+                  setPayeeAutofillLock(false);
+                  setPayeeFocused(true);
+                }}
+                onBlur={() => setPayeeFocused(false)}
+                readOnly={payeeAutofillLock}
+                className="budget-form-input h-11 w-full px-3 py-0 text-base"
+                placeholder={autopilotCopy.form.payeePlaceholder}
+                autoFocus={!isMobile && mode === "create"}
+                autoComplete="off"
+                spellCheck={false}
+                autoCorrect="off"
+                autoCapitalize="off"
+              />
+              {!scratch && payeeFocused && defaults.suggestions.length > 1 ? (
+                <fieldset className="m-0 flex flex-wrap gap-1.5 border-0 p-0 pt-0.5">
+                  <legend className="sr-only">
+                    {autopilotCopy.form.suggestionsAria}
+                  </legend>
+                  {defaults.suggestions.map((suggestion) => {
+                    const active = payeeToken === suggestion;
+                    return (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        className={cn(
+                          "captain-touch rounded-md border px-2.5 py-1.5 captain-type-meta font-medium transition-colors",
+                          active
+                            ? "border-[var(--captain-gold)]/40 bg-[var(--captain-gold)]/10 text-[var(--captain-gold)]"
+                            : "border-border/50 text-muted-foreground hover:border-border hover:text-foreground",
+                        )}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => setPayeeContains(suggestion)}
+                      >
+                        {suggestion}
+                      </button>
+                    );
+                  })}
+                </fieldset>
+              ) : null}
+              {showMatchStatus ? (
+                <p
+                  className="budget-form-field__meta"
+                  role="status"
+                  aria-live="polite"
+                >
+                  {matchPreview.loading
+                    ? autopilotCopy.form.matchPreviewLoading
+                    : matchPreview.total > 0
+                      ? autopilotCopy.form.matchPreview(matchPreview.total)
+                      : autopilotCopy.form.matchPreviewEmpty}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="px-4 py-2.5 md:px-0 md:py-3">
+              <BudgetWritableCategoryField
+                id={`${formId}-category`}
+                fieldClassName="budget-form-field"
+                label={autopilotCopy.form.categoryLabel}
+                labelClassName={formLabelClass}
+                ariaLabel={autopilotCopy.form.categoryLabel}
+                className="budget-form-select captain-touch h-11 w-full"
+                category={category}
+                onCategoryChange={setCategory}
+                options={categories}
+                copy={budgetCopy}
+                flow={flow}
+                iconStyle={BUDGET_ACTUALS_CATEGORY_ICON_STYLE}
+                hint={categoryFieldHint}
+              />
+            </div>
+
+            {mode !== "create" ? (
+              <div className="px-4 py-2.5 md:px-0 md:py-3">
+                <BudgetFlowSwitch
+                  label={autopilotCopy.form.typeLabel}
+                  labelClassName={formLabelClass}
+                  value={flow}
+                  onChange={handleFlowChange}
+                  readOnly
+                  readOnlyText={
+                    atmTransfer ? autopilotCopy.chipPortemonnaie : undefined
+                  }
+                />
+              </div>
             ) : null}
-            {showMatchStatus ? (
-              <p
-                className="budget-form-field__meta"
-                role="status"
-                aria-live="polite"
-              >
-                {matchPreview.loading
-                  ? autopilotCopy.form.matchPreviewLoading
-                  : matchPreview.total > 0
-                    ? autopilotCopy.form.matchPreview(matchPreview.total)
-                    : autopilotCopy.form.matchPreviewEmpty}
-              </p>
+
+            {ruleShowsLoanObligation({ category, linkedContractId }) ? (
+              <div className="px-4 py-2.5 md:px-0 md:py-3">
+                <LoanObligationLinks
+                  anchor={{
+                    kind: "rule",
+                    id: mode === "edit" ? (rule?.id ?? null) : null,
+                    payee: payeeContains,
+                    contractId: linkedContractId,
+                    amount:
+                      amountMode === "exact"
+                        ? (parseBudgetMoneyInput(exactAmount) ?? null)
+                        : null,
+                  }}
+                  onContractIdChange={setLinkedContractId}
+                />
+              </div>
             ) : null}
           </div>
-
-          <BudgetWritableCategoryField
-            id={`${formId}-category`}
-            fieldClassName="budget-form-field"
-            label={autopilotCopy.form.categoryLabel}
-            labelClassName={formLabelClass}
-            ariaLabel={autopilotCopy.form.categoryLabel}
-            className="budget-form-select captain-touch h-11 w-full"
-            category={category}
-            onCategoryChange={setCategory}
-            options={categories}
-            copy={budgetCopy}
-            flow={flow}
-            iconStyle={BUDGET_ACTUALS_CATEGORY_ICON_STYLE}
-            hint={categoryFieldHint}
-          />
-
-          {/* Type: a small switch when creating, a fact when editing. */}
-          <BudgetFlowSwitch
-            label={autopilotCopy.form.typeLabel}
-            labelClassName={formLabelClass}
-            value={flow}
-            onChange={handleFlowChange}
-            readOnly={mode !== "create"}
-            readOnlyText={
-              atmTransfer ? autopilotCopy.chipPortemonnaie : undefined
-            }
-          />
-
-          {ruleShowsLoanObligation({ category, linkedContractId }) ? (
-            <LoanObligationLinks
-              anchor={{
-                kind: "rule",
-                id: mode === "edit" ? (rule?.id ?? null) : null,
-                payee: payeeContains,
-                contractId: linkedContractId,
-                amount:
-                  amountMode === "exact"
-                    ? (parseBudgetMoneyInput(exactAmount) ?? null)
-                    : null,
-              }}
-              onContractIdChange={setLinkedContractId}
-            />
-          ) : null}
 
           {showMatchStatus && !matchPreview.loading ? (
             <BudgetRuleFormPreview
@@ -715,15 +695,15 @@ function BudgetRuleFormBody({
           !atmNeedle &&
           matchPreview.total > 0 ? (
             // Decide about past bookings right under the bookings it changes.
-            <label className="flex cursor-pointer items-start gap-3">
-              <input
-                type="checkbox"
-                className="mt-0.5 size-4 shrink-0 rounded border-border accent-[var(--captain-gold)]"
-                checked={applyPast}
-                disabled={matchPreview.loading}
-                onChange={(event) => setApplyPast(event.target.checked)}
-                data-testid="budget-rule-apply-past"
-              />
+            <button
+              type="button"
+              role="switch"
+              aria-checked={applyPast}
+              disabled={matchPreview.loading}
+              data-testid="budget-rule-apply-past"
+              onClick={() => setApplyPast((prev) => !prev)}
+              className="captain-touch captain-focus-ring flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-border/70 bg-card/70 px-3.5 py-2.5 text-left transition-colors hover:bg-muted/30 disabled:opacity-50"
+            >
               <span className="min-w-0 space-y-0.5">
                 <span className="block text-sm font-medium leading-snug text-foreground">
                   {autopilotCopy.form.applyPastLabel(matchPreview.total)}
@@ -732,7 +712,21 @@ function BudgetRuleFormBody({
                   {autopilotCopy.form.applyPastHint}
                 </span>
               </span>
-            </label>
+              <span
+                aria-hidden
+                className={cn(
+                  "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
+                  applyPast ? "bg-[var(--captain-gold)]" : "bg-muted",
+                )}
+              >
+                <span
+                  className={cn(
+                    "inline-block size-4.5 rounded-full bg-white shadow-xs transition-transform",
+                    applyPast ? "translate-x-5.5" : "translate-x-1",
+                  )}
+                />
+              </span>
+            </button>
           ) : null}
 
           <details
@@ -779,7 +773,6 @@ function BudgetRuleFormBody({
                     label={autopilotCopy.form.exactAmount}
                     value={exactAmount}
                     onChange={setExactAmount}
-                    placeholder={autopilotCopy.form.anyPlaceholder}
                     maxFractionDigits={
                       BUDGET_MONEY_INPUT_FORMAT.maxFractionDigits
                     }
@@ -797,7 +790,6 @@ function BudgetRuleFormBody({
                       label={autopilotCopy.form.minAmount}
                       value={amountMin}
                       onChange={setAmountMin}
-                      placeholder={autopilotCopy.form.anyPlaceholder}
                       maxFractionDigits={
                         BUDGET_MONEY_INPUT_FORMAT.maxFractionDigits
                       }
@@ -811,7 +803,6 @@ function BudgetRuleFormBody({
                       label={autopilotCopy.form.maxAmount}
                       value={amountMax}
                       onChange={setAmountMax}
-                      placeholder={autopilotCopy.form.anyPlaceholder}
                       maxFractionDigits={
                         BUDGET_MONEY_INPUT_FORMAT.maxFractionDigits
                       }

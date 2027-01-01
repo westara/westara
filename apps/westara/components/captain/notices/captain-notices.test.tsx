@@ -41,7 +41,7 @@ const family: NoticeDraft = {
 
 function renderNotices() {
   return createElement(CaptainNotices, {
-    surface: "bridge",
+    surface: "budget",
     drafts: [family],
     onHintLink: () => {},
   });
@@ -142,7 +142,7 @@ describe("in-page hints read as one quiet line (2026-12-21)", () => {
     );
   });
 
-  it("keeps bank actions in their own shell with the pill", () => {
+  it("keeps bank actions in their own compact shell with the pill", () => {
     const host = document.createElement("div");
     host.innerHTML = html({
       ...backlog,
@@ -153,6 +153,40 @@ describe("in-page hints read as one quiet line (2026-12-21)", () => {
     });
     const notice = host.querySelector("[data-testid=captain-notice]");
     expect(notice?.querySelector("[data-hint-row]")).toBeNull();
+    expect(notice?.querySelector("[data-action-row]")).not.toBeNull();
+    expect(notice?.className).toContain("captain-action-card");
     expect(notice?.className).not.toContain("captain-hint-card");
+    expect(notice?.className).not.toContain("indigo");
+  });
+
+  it("collapses identical action notices into one bar", () => {
+    const first: NoticeDraft = {
+      ...backlog,
+      id: "account.sync.acc-1",
+      kind: "action",
+      placement: "banner",
+      priority: 80,
+      copyKey: "sync",
+      syncCause: "failed",
+      icon: "refresh",
+      opensAccount: true,
+      accountId: "acc-1",
+    };
+    const second: NoticeDraft = {
+      ...first,
+      id: "account.sync.acc-2",
+      accountId: "acc-2",
+    };
+    const rendered = renderToString(
+      createElement(CaptainNotices, {
+        surface: "accounts",
+        drafts: [first, second],
+      }),
+    );
+    const host = document.createElement("div");
+    host.innerHTML = rendered;
+    expect(host.querySelectorAll("[data-testid=captain-notice]")).toHaveLength(
+      1,
+    );
   });
 });

@@ -53,7 +53,7 @@ export function BudgetSpendMonthStrip({
   return (
     <div className="budget-spend-month-strip" data-budget-month-strip>
       <div className="budget-spend-month-strip__head">
-        <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 captain-type-meta text-muted-foreground">
+        <span className="hidden min-w-0 flex-wrap items-center gap-x-3 gap-y-1 captain-type-meta text-muted-foreground md:flex">
           <span>{spend.monthStripLabel}</span>
           <span className="budget-spend-month-strip__key" aria-hidden>
             <span className="budget-spend-month-strip__key-item">

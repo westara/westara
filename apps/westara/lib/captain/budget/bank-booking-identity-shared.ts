@@ -289,6 +289,22 @@ export function parseBankBookingPayee(payee: string | null | undefined): {
   return { title, memo };
 }
 
+/**
+ * Names of a stored file line that also keeps its purpose. A later import of
+ * the same line compares its short text, so the name has to match alone.
+ */
+export function bankFileRowNames(row: {
+  payee?: string | null;
+  bankPayee?: string | null;
+  importHash?: string | null;
+}): string[] {
+  if (!row.importHash?.trim().startsWith("bankcsv:")) return [];
+  return [row.bankPayee, row.payee].flatMap((text) => {
+    const { title, memo } = parseBankBookingPayee(text);
+    return title && memo ? [title] : [];
+  });
+}
+
 function resolvedBooking(
   title: string,
   memo: string | null,

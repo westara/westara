@@ -320,16 +320,18 @@ export function CommandPalette({
       },
     });
 
-    cmds.push({
-      id: "open-ai",
-      label: t("openAi"),
-      group: t("groupActions"),
-      icon: CaptainGrokIcon,
-      keywords: "ai grok chat assistant ask westara fragen",
-      run: async () => {
-        onOpenAi?.();
-      },
-    });
+    if (onOpenAi) {
+      cmds.push({
+        id: "open-ai",
+        label: t("openAi"),
+        group: t("groupActions"),
+        icon: CaptainGrokIcon,
+        keywords: "ai grok chat assistant ask westara fragen",
+        run: async () => {
+          onOpenAi();
+        },
+      });
+    }
 
     if (!standalone) {
       cmds.push({

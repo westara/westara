@@ -44,7 +44,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useCaptainLocale } from "@/hooks/use-captain-locale";
 import { useCaptainSearchQuery } from "@/hooks/use-captain-search-query";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
 import { useReportsCopy } from "@/hooks/use-reports-copy";
@@ -65,7 +64,6 @@ import {
   buildFleetPositionHref,
   fleetPnlClass,
 } from "@/lib/captain/fleet/fleet-shared";
-import { loadDividendsReportPdf } from "@/lib/captain/reports/dividends-report-pdf-lazy";
 import type {
   DividendReportTotals,
   DividendRow,
@@ -82,8 +80,6 @@ import {
   readDividendColumnPreset,
   writeDividendColumnPreset,
 } from "@/lib/captain/reports/dividends-table-shared";
-import { dividendsReportPdfLabelsFromCopy } from "@/lib/captain/reports/pdf/report-pdf-labels-from-copy";
-import { reportPdfToastForResult } from "@/lib/captain/reports/pdf/report-pdf-ui-shared";
 import {
   REPORTS_AUM_KPI_CARD_CLASS,
   REPORTS_AUM_KPI_STRIP_CLASS,
@@ -95,13 +91,11 @@ import {
   REPORTS_TABLE_SHELL_CLASS,
 } from "@/lib/captain/reports/reports-ui-shared";
 import { toast } from "@/lib/captain/toast/captain-toast";
-import { withBusy } from "@/lib/react/with-busy-shared";
 import { cn } from "@/lib/utils";
 
 type DividendsReportPanelProps = {
   rows: DividendRow[];
   yearSummaries: DividendYearSummary[];
-  baseCurrency?: string;
   totals: DividendReportTotals;
   defaultYear: number;
   accounts: AccountFilterOption[];
@@ -392,22 +386,15 @@ export function DividendsReportPanel({
   totals,
   defaultYear,
   accounts,
-  baseCurrency = "EUR",
 }: DividendsReportPanelProps) {
   const { money } = useFormatBaseMoney();
   const copy = useReportsCopy();
-  const { locale } = useCaptainLocale();
-  const pdfLabels = useMemo(
-    () => dividendsReportPdfLabelsFromCopy(copy),
-    [copy],
-  );
   const [year, setYear] = useState(defaultYear);
   const [accountId, setAccountId] = useState("all");
   const [search, setSearch] = useState("");
   const dividendSearch = useCaptainSearchQuery(search, { onDraft: setSearch });
   const [sortKey, setSortKey] = useState<DividendSortKey>("paymentDate");
   const [sortDesc, setSortDesc] = useState(true);
-  const [exportingPdf, setExportingPdf] = useState(false);
   const [columnPreset, setColumnPreset] = useState<DividendColumnPreset>(
     () => readDividendColumnPreset() ?? "standard",
   );
@@ -522,43 +509,11 @@ export function DividendsReportPanel({
     toast.success(copy.dividends.toasts.exported(sorted.length));
   }, [copy.dividends.toasts, sorted, year]);
 
-  const exportPdf = useCallback(async () => {
-    if (sorted.length === 0) {
-      toast.error(copy.dividends.toasts.nothingToExport);
-      return;
-    }
-    await withBusy(setExportingPdf, async () => {
-      try {
-        const { exportDividendsReportPdf } = await loadDividendsReportPdf();
-        const result = await exportDividendsReportPdf({
-          rows: sorted,
-          year,
-          locale,
-          baseCurrency,
-          labels: pdfLabels,
-        });
-        const toastMsg = reportPdfToastForResult(result, {
-          nothingToExport: copy.dividends.toasts.nothingToExport,
-          pdfDownloaded: copy.dividends.toasts.pdfDownloaded,
-          pdfFailed: copy.dividends.toasts.pdfFailed,
-        });
-        if (toastMsg.type === "success") toast.success(toastMsg.message);
-        else toast.error(toastMsg.message);
-      } catch {
-        toast.error(copy.dividends.toasts.pdfFailed);
-      }
-    });
-  }, [baseCurrency, copy.dividends.toasts, locale, pdfLabels, sorted, year]);
-
   useRegisterReportsExport({
     testIdPrefix: "dividends",
     menuAria: copy.dividends.exportAria,
-    exportingPdf,
     exportEnabled: sorted.length > 0,
     onExportCsv: exportCsv,
-    onExportPdf: () => {
-      void exportPdf();
-    },
   });
 
   if (rows.length === 0) {
@@ -730,7 +685,7 @@ export function DividendsReportPanel({
                     type="button"
                     onClick={() => setYear(y)}
                     className={cn(
-                      "captain-filter-chip rounded-md px-3 py-2 font-medium transition-colors md:px-2.5 md:py-1",
+                      "captain-filter-chip rounded-full px-3 py-2 font-medium transition-colors md:px-2.5 md:py-1",
                       year === y
                         ? CAPTAIN_FILTER_CHIP_ACTIVE_CLASS
                         : CAPTAIN_FILTER_CHIP_IDLE_CLASS,

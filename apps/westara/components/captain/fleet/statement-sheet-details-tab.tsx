@@ -10,8 +10,14 @@ import {
 } from "@/components/captain/fleet/statement-select";
 import {
   cadenceTranslationKey,
+  STATEMENT_NAV_FORMAT,
   type StatementFormFields,
 } from "@/components/captain/fleet/statement-sheet-shared";
+import {
+  MoneyAmountField,
+  moneyCurrencySymbol,
+} from "@/components/captain/money-amount-field";
+import { LocaleNumberInput } from "@/components/ui/german-number-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -27,17 +33,11 @@ export function StatementSheetDetailsTab({
   line,
   advancedOpen,
   setAdvancedOpen,
-  busy,
-  confirmRemove,
-  onDelete,
 }: {
   fields: StatementFormFields;
   line: StatementLine | null;
   advancedOpen: boolean;
   setAdvancedOpen: (value: boolean) => void;
-  busy: boolean;
-  confirmRemove: boolean;
-  onDelete: () => Promise<void>;
 }) {
   const t = useTranslations("fleet");
   const {
@@ -127,21 +127,17 @@ export function StatementSheetDetailsTab({
             isStrategy && "sm:grid-cols-2",
           )}
         >
-          <div className="budget-form-field">
-            <Label htmlFor={ids.cost} className={LABEL_CLASS}>
-              {t("statement.costTotal")} ({valueCurrency})
-            </Label>
-            <Input
-              id={ids.cost}
-              className={cn(INPUT_CLASS, "font-mono tabular-nums")}
-              inputMode="decimal"
-              value={cost}
-              onChange={(event) => {
-                setCostTouched(true);
-                setCost(event.target.value);
-              }}
-            />
-          </div>
+          <MoneyAmountField
+            id={ids.cost}
+            label={t("statement.costTotal")}
+            currencyCode={valueCurrency}
+            currencySymbol={moneyCurrencySymbol(valueCurrency)}
+            value={cost}
+            onChange={(next) => {
+              setCostTouched(true);
+              setCost(next);
+            }}
+          />
           {isStrategy ? (
             <div className="budget-form-field">
               <Label htmlFor={ids.cadence} className={LABEL_CLASS}>
@@ -228,54 +224,33 @@ export function StatementSheetDetailsTab({
                 <Label htmlFor={ids.shares} className={LABEL_CLASS}>
                   {t("statement.shares")}
                 </Label>
-                <Input
+                <LocaleNumberInput
                   id={ids.shares}
-                  className={cn(INPUT_CLASS, "font-mono tabular-nums")}
-                  inputMode="decimal"
+                  className={INPUT_CLASS}
+                  grouping={false}
                   value={shares}
-                  onChange={(event) => {
+                  onChange={(next) => {
                     setSharesTouched(true);
-                    setShares(event.target.value);
+                    setShares(next);
                   }}
                 />
               </div>
-              <div className="budget-form-field">
-                <Label htmlFor={ids.nav} className={LABEL_CLASS}>
-                  {t("statement.nav")} ({valueCurrency})
-                </Label>
-                <Input
-                  id={ids.nav}
-                  className={cn(INPUT_CLASS, "font-mono tabular-nums")}
-                  inputMode="decimal"
-                  value={nav}
-                  onChange={(event) => {
-                    setNavTouched(true);
-                    setNav(event.target.value);
-                  }}
-                />
-              </div>
+              <MoneyAmountField
+                id={ids.nav}
+                label={t("statement.nav")}
+                currencyCode={valueCurrency}
+                currencySymbol={moneyCurrencySymbol(valueCurrency)}
+                {...STATEMENT_NAV_FORMAT}
+                value={nav}
+                onChange={(next) => {
+                  setNavTouched(true);
+                  setNav(next);
+                }}
+              />
             </div>
           </div>
         </div>
       </details>
-
-      {line ? (
-        <div className="space-y-2 border-t border-border/40 pt-4">
-          <button
-            type="button"
-            disabled={busy}
-            className="captain-focus-ring inline-flex min-h-10 items-center text-sm font-medium text-[var(--captain-crimson)] hover:underline disabled:opacity-50"
-            onClick={() => void onDelete()}
-          >
-            {t("statement.remove")}
-          </button>
-          {confirmRemove ? (
-            <p className="captain-type-meta text-muted-foreground">
-              {t("statement.confirmRemove")}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
     </>
   );
 }

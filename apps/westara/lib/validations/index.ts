@@ -84,6 +84,7 @@ export {
   budgetTransactionBulkAssignSchema,
   budgetTransactionBulkCreateSchema,
   budgetTransactionBulkDeleteSchema,
+  budgetTransactionCategorizeSchema,
   budgetTransactionCreateSchema,
   budgetTransactionMoveSchema,
   budgetTransactionPatchSchema,

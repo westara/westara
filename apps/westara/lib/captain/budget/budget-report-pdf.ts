@@ -10,20 +10,37 @@ import {
   topExpenseCategoriesForPdf,
 } from "@/lib/captain/budget/budget-report-pdf-shared";
 import type { BudgetEntryRow } from "@/lib/captain/budget/budget-shared";
-import { monthLabel } from "@/lib/captain/budget/budget-shared";
 import {
-  reportPdfAutoTable,
-  reportPdfBlobFromDoc,
-  reportPdfContentWidth,
-  reportPdfDrawFooters,
-  reportPdfDrawHeader,
-  reportPdfDrawHero,
-  reportPdfDrawKpiStrip,
-  reportPdfDrawRankBars,
-  reportPdfDrawSectionTitle,
-  reportPdfHairline,
-  reportPdfSetRgb,
-} from "@/lib/captain/reports/pdf/report-pdf-chrome";
+  allocationBarHeight,
+  drawAllocationBar,
+  drawGroupedColumns,
+  drawLegend,
+  drawRankBars,
+  PDF_BAR_ROW,
+} from "@/lib/captain/reports/pdf/design/pdf-charts";
+import {
+  composeReportPdf,
+  drawChartBlock,
+  drawHeading,
+  drawHero,
+  drawHighlights,
+  drawKpiStrip,
+  drawTable,
+  drawTruncationNote,
+  drawVerdict,
+  type PdfTableCell,
+  pdfToneOf,
+  type ReportPdfFrame,
+} from "@/lib/captain/reports/pdf/design/pdf-components";
+import { loadReportPdfCopy } from "@/lib/captain/reports/pdf/design/pdf-copy";
+import {
+  budgetPlanInsights,
+  createPdfFormat,
+  pdfSavingsRatePct,
+  pdfShareOf,
+  pdfSharesTo100,
+} from "@/lib/captain/reports/pdf/design/pdf-insights";
+import { pdfSeriesFill } from "@/lib/captain/reports/pdf/design/pdf-tokens";
 import {
   exportReportPdfBuild,
   reportPdfAttachDebugMeta,
@@ -34,15 +51,8 @@ import type {
   ReportPdfResult,
 } from "@/lib/captain/reports/pdf/report-pdf-result-shared";
 import {
-  REPORT_PDF_MARGIN,
-  REPORT_PDF_MUTED,
   type ReportPdfBuild,
   type ReportPdfChromeLabels,
-  type ReportPdfKpiItem,
-  reportPdfFormatEur,
-  reportPdfFormatShowingOf,
-  reportPdfFormatSignedEur,
-  reportPdfLocaleString,
   reportPdfSafeText,
 } from "@/lib/captain/reports/pdf/report-pdf-shared";
 import {
@@ -157,38 +167,6 @@ function kindLabel(
   return labels.kindOneTime;
 }
 
-function flowLabel(
-  flow: BudgetEntryRow["flow"],
-  labels: BudgetReportPdfLabels,
-): string {
-  return flow === "income" ? labels.flowIncome : labels.flowExpense;
-}
-
-const CATEGORY_LABEL_MAX = 28;
-
-/** Helvetica-safe label for rank bars / detail table (ASCII ellipsis). */
-export function truncateBudgetPdfCategoryLabel(
-  raw: string,
-  max = CATEGORY_LABEL_MAX,
-): string {
-  const text = reportPdfSafeText(raw);
-  if (text.length <= max) return text;
-  const ellipsis = "...";
-  if (max <= ellipsis.length) return ellipsis.slice(0, max);
-  return `${text.slice(0, max - ellipsis.length)}${ellipsis}`;
-}
-
-function categoryDisplay(
-  category: string,
-  categoryLabels: Record<string, string>,
-  max = CATEGORY_LABEL_MAX,
-): string {
-  return truncateBudgetPdfCategoryLabel(
-    categoryLabels[category] ?? category,
-    max,
-  );
-}
-
 export async function buildBudgetReportPdf(
   input: BudgetReportPdfInput,
 ): Promise<ReportPdfResult> {
@@ -223,12 +201,10 @@ async function renderBudgetReportPdf(
   ranked: ReturnType<typeof rankBudgetLinesForPdf>,
   ctx: ReturnType<typeof buildBudgetPdfYearContext>,
 ): Promise<ReportPdfBuild> {
-  const { jsPDF } = await import("jspdf");
   const generatedAt = input.generatedAt ?? new Date();
-  const locale = input.locale;
-  const ccy = input.baseCurrency ?? "EUR";
-  const labels = input.labels;
-  const year = input.year;
+  const { locale, labels, year } = input;
+  const fmt = createPdfFormat(locale, input.baseCurrency);
+  const copy = await loadReportPdfCopy(locale);
   const summary = summarizeBudgetYearForPdf(input.rows, year, ctx);
   const monthly = buildBudgetPdfMonthlyPoints(input.rows, year, ctx);
   const topExpenses = topExpenseCategoriesForPdf(
@@ -237,239 +213,215 @@ async function renderBudgetReportPdf(
     undefined,
     ctx,
   );
-  const formatLocale = reportPdfLocaleString(locale);
+  const name = (category: string) =>
+    reportPdfSafeText(input.categoryLabels[category] ?? category);
+  const { incomePlanned, expensePlanned, netPlanned } = summary;
+  const savingsRate = pdfSavingsRatePct(incomePlanned, expensePlanned);
+  const signedCell = (value: number): PdfTableCell => ({
+    text: fmt.signed(value, true),
+    tone: pdfToneOf(value),
+  });
 
-  const money = (value: number | null | undefined, precise = false) =>
-    reportPdfFormatEur(value, locale, precise, ccy);
-  const signedMoney = (value: number | null | undefined, precise = false) =>
-    reportPdfFormatSignedEur(value, locale, precise, ccy);
-  /** Outflows match page KPIs — negative signed euros (storage stays positive). */
-  const expenseMoney = (value: number | null | undefined, precise = false) => {
-    if (value == null || !Number.isFinite(value)) return "—";
-    if (value === 0) return money(0, precise);
-    return signedMoney(-Math.abs(value), precise);
-  };
-
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const contentWidth = reportPdfContentWidth(doc);
-  const filename = budgetReportPdfFilename(year, generatedAt);
-  const documentRef = `budget-plan-${year}`;
-
-  let y = await reportPdfDrawHeader(doc, {
+  const frame: ReportPdfFrame = {
     title: labels.title,
     periodLabel: String(year),
-    captainName: input.captainName,
-    documentRef,
+    context: [input.captainName],
+    documentRef: `budget-plan-${year}`,
     generatedAt,
     locale,
     labels,
-  });
-
-  y = reportPdfDrawHero(
-    doc,
-    y,
-    labels.heroLabel,
-    signedMoney(summary.netPlanned, true),
-    // Magnitudes with a single minus (avoid double-negative with signed expense).
-    `${money(summary.incomePlanned, true)} - ${money(summary.expensePlanned, true)}`,
-    summary.netPlanned,
-  );
-
-  const kpis: ReportPdfKpiItem[] = [
-    {
-      label: labels.income,
-      value: money(summary.incomePlanned, true),
-    },
-    {
-      label: labels.expenses,
-      value: expenseMoney(summary.expensePlanned, true),
-      signed: summary.expensePlanned > 0 ? -summary.expensePlanned : 0,
-    },
-    {
-      label: labels.planLines,
-      value: String(summary.lineCount),
-    },
-    {
-      label: labels.monthsPlanned,
-      value: String(summary.monthsWithPlan),
-    },
-  ];
-  y = reportPdfDrawKpiStrip(doc, y, kpis);
-
-  if (summary.hasActuals) {
-    y = reportPdfDrawSectionTitle(
-      doc,
-      labels.actualsTitle,
-      REPORT_PDF_MARGIN,
-      y,
-    );
-    reportPdfHairline(
-      doc,
-      REPORT_PDF_MARGIN,
-      y,
-      REPORT_PDF_MARGIN + contentWidth,
-    );
-    y += 4;
-    y = reportPdfDrawKpiStrip(doc, y, [
-      {
-        label: labels.incomeActual,
-        value: money(summary.incomeActual, true),
-      },
-      {
-        label: labels.expenseActual,
-        value: expenseMoney(summary.expenseActual, true),
-        signed: summary.expenseActual > 0 ? -summary.expenseActual : 0,
-      },
-      {
-        label: labels.netActual,
-        value: signedMoney(summary.netActual, true),
-        signed: summary.netActual,
-      },
-    ]);
-  }
-
-  const composition = [
-    {
-      label: labels.fixedBills,
-      value: summary.fixedExpense,
-    },
-    {
-      label: labels.flexibleSpending,
-      value: summary.variableExpense,
-    },
-    {
-      label: labels.oneOff,
-      value: summary.oneTimeExpense,
-    },
-  ].filter((part) => part.value > 0);
-
-  if (composition.length > 0) {
-    y = reportPdfDrawSectionTitle(
-      doc,
-      labels.compositionTitle,
-      REPORT_PDF_MARGIN,
-      y,
-    );
-    reportPdfHairline(
-      doc,
-      REPORT_PDF_MARGIN,
-      y,
-      REPORT_PDF_MARGIN + contentWidth,
-    );
-    y += 4;
-    y = reportPdfDrawRankBars(
-      doc,
-      y,
-      composition.map((part) => ({
-        label: part.label,
-        valueLabel: expenseMoney(part.value, true),
-        weight: part.value,
-      })),
-    );
-  }
-
-  if (topExpenses.length > 0) {
-    y = reportPdfDrawSectionTitle(
-      doc,
-      labels.topExpensesTitle,
-      REPORT_PDF_MARGIN,
-      y,
-    );
-    reportPdfHairline(
-      doc,
-      REPORT_PDF_MARGIN,
-      y,
-      REPORT_PDF_MARGIN + contentWidth,
-    );
-    y += 4;
-    y = reportPdfDrawRankBars(
-      doc,
-      y,
-      topExpenses.map((line) => ({
-        label: categoryDisplay(line.category, input.categoryLabels),
-        valueLabel: expenseMoney(line.annualPlanned, true),
-        weight: line.annualPlanned,
-      })),
-    );
-  }
-
-  y = reportPdfDrawSectionTitle(doc, labels.monthlyTitle, REPORT_PDF_MARGIN, y);
-  reportPdfHairline(
-    doc,
-    REPORT_PDF_MARGIN,
-    y,
-    REPORT_PDF_MARGIN + contentWidth,
-  );
-  y += 3;
-
-  y = await reportPdfAutoTable(doc, {
-    startY: y,
-    head: [
-      [labels.colMonth, labels.colIncome, labels.colExpenses, labels.colNet],
-    ],
-    body: monthly.map((point) => [
-      reportPdfSafeText(monthLabel(point.month, formatLocale)),
-      money(point.income, true),
-      expenseMoney(point.expense, true),
-      signedMoney(point.net, true),
-    ]),
-    columnStyles: {
-      0: { halign: "left" },
-      1: { halign: "right" },
-      2: { halign: "right" },
-      3: { halign: "right" },
-    },
-  });
-
-  y = reportPdfDrawSectionTitle(doc, labels.detailTitle, REPORT_PDF_MARGIN, y);
-  reportPdfHairline(
-    doc,
-    REPORT_PDF_MARGIN,
-    y,
-    REPORT_PDF_MARGIN + contentWidth,
-  );
-  y += 3;
-
-  y = await reportPdfAutoTable(doc, {
-    startY: y,
-    head: [
-      [labels.colCategory, labels.colFlow, labels.colKind, labels.colAnnual],
-    ],
-    body: ranked.lines.map((line) => [
-      categoryDisplay(line.category, input.categoryLabels),
-      flowLabel(line.flow, labels),
-      kindLabel(line.entryKind, labels),
-      line.flow === "expense"
-        ? expenseMoney(line.annualPlanned, true)
-        : money(line.annualPlanned, true),
-    ]),
-    columnStyles: {
-      0: { halign: "left" },
-      1: { halign: "left" },
-      2: { halign: "left" },
-      3: { halign: "right" },
-    },
-  });
-
-  if (ranked.truncated) {
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    reportPdfSetRgb(doc, "text", REPORT_PDF_MUTED);
-    doc.text(
-      `${reportPdfFormatShowingOf(ranked.lines.length, ranked.total, labels.showingOf)} · ${labels.truncatedCsvHint}`,
-      REPORT_PDF_MARGIN,
-      Math.min(y + 2, 270),
-      { maxWidth: contentWidth },
-    );
-  }
-
-  reportPdfDrawFooters(doc, labels);
-  const built = reportPdfBlobFromDoc(doc, filename);
-  return {
-    blob: built.blob,
-    filename: built.filename,
-    byteLength: built.byteLength,
   };
+  const filename = budgetReportPdfFilename(year, generatedAt);
+  return composeReportPdf(frame, filename, async (layout) => {
+    const [top] = topExpenses;
+    const insights = budgetPlanInsights(copy.budgetPlan, fmt, {
+      year,
+      income: incomePlanned,
+      expense: expensePlanned,
+      fixed: summary.fixedExpense,
+      top: top
+        ? { category: name(top.category), amount: top.annualPlanned }
+        : null,
+      months: monthly,
+    });
+    drawVerdict(layout, insights.verdict);
+    drawHero(layout, {
+      label: labels.heroLabel,
+      value: fmt.signed(netPlanned, true),
+      delta:
+        savingsRate == null
+          ? null
+          : {
+              text: fmt.share(savingsRate),
+              tone: pdfToneOf(savingsRate),
+              basis: copy.common.ofIncome,
+            },
+    });
+    drawKpiStrip(layout, [
+      { label: labels.income, value: fmt.money(incomePlanned, true) },
+      { label: labels.expenses, value: fmt.money(expensePlanned, true) },
+      { label: labels.planLines, value: String(summary.lineCount) },
+      { label: labels.monthsPlanned, value: String(summary.monthsWithPlan) },
+    ]);
+    drawHighlights(layout, copy.common.highlights, insights.takeaways);
+
+    const incomeFill = pdfSeriesFill(3);
+    const expenseFill = pdfSeriesFill(0);
+    const legendH = 6;
+    drawChartBlock(layout, copy.budgetPlan.chartTitle, 52 + legendH, (area) => {
+      drawGroupedColumns(
+        layout.doc,
+        { ...area, h: area.h - legendH },
+        {
+          categories: monthly.map((point) => fmt.month(point.month)),
+          series: [
+            {
+              label: labels.income,
+              fill: incomeFill,
+              values: monthly.map((point) => point.income),
+            },
+            {
+              label: labels.expenses,
+              fill: expenseFill,
+              values: monthly.map((point) => point.expense),
+            },
+          ],
+          axisFormat: fmt.axis,
+        },
+      );
+      drawLegend(layout.doc, area.x, area.y + area.h - 1.5, [
+        { label: labels.income, fill: incomeFill },
+        { label: labels.expenses, fill: expenseFill },
+      ]);
+    });
+
+    const parts = [
+      { label: labels.fixedBills, value: summary.fixedExpense },
+      { label: labels.flexibleSpending, value: summary.variableExpense },
+      { label: labels.oneOff, value: summary.oneTimeExpense },
+    ].filter((part) => part.value > 0);
+    if (parts.length > 0) {
+      const shares = pdfSharesTo100(parts.map((part) => part.value));
+      const segments = parts.map((part, index) => ({
+        ...part,
+        valueLabel: fmt.money(part.value),
+        shareLabel: fmt.share(shares[index]),
+        fill: pdfSeriesFill(index),
+      }));
+      drawChartBlock(
+        layout,
+        labels.compositionTitle,
+        allocationBarHeight(segments.length),
+        (area) => drawAllocationBar(layout.doc, area, segments),
+      );
+    }
+    if (topExpenses.length > 0) {
+      drawChartBlock(
+        layout,
+        labels.topExpensesTitle,
+        topExpenses.length * PDF_BAR_ROW,
+        (area) =>
+          drawRankBars(
+            layout.doc,
+            area,
+            topExpenses.map((line) => ({
+              label: name(line.category),
+              value: line.annualPlanned,
+              valueLabel: fmt.money(line.annualPlanned, true),
+              shareLabel: fmt.share(
+                pdfShareOf(line.annualPlanned, expensePlanned),
+              ),
+            })),
+            expenseFill,
+          ),
+      );
+    }
+    if (summary.hasActuals) {
+      drawHeading(layout, labels.actualsTitle, 20);
+      drawKpiStrip(layout, [
+        {
+          label: labels.incomeActual,
+          value: fmt.money(summary.incomeActual, true),
+        },
+        {
+          label: labels.expenseActual,
+          value: fmt.money(summary.expenseActual, true),
+        },
+        {
+          label: labels.netActual,
+          value: fmt.signed(summary.netActual, true),
+          tone: pdfToneOf(summary.netActual),
+        },
+      ]);
+    }
+
+    await drawTable(layout, {
+      title: labels.monthlyTitle,
+      columns: [
+        { title: labels.colMonth, kind: "text" },
+        { title: labels.colIncome, kind: "number" },
+        { title: labels.colExpenses, kind: "number" },
+        { title: labels.colNet, kind: "number" },
+      ],
+      rows: monthly.map((point) => [
+        fmt.month(point.month, "long"),
+        fmt.money(point.income, true),
+        fmt.money(point.expense, true),
+        signedCell(point.net),
+      ]),
+      totals: [
+        copy.common.total,
+        fmt.money(incomePlanned, true),
+        fmt.money(expensePlanned, true),
+        signedCell(netPlanned),
+      ],
+    });
+
+    // One list per direction, so each can end in its own total.
+    const flows = [
+      { flow: "income", title: labels.flowIncome, total: incomePlanned },
+      { flow: "expense", title: labels.flowExpense, total: expensePlanned },
+    ] as const;
+    for (const { flow, title, total } of flows) {
+      const lines = ranked.lines.filter((line) => line.flow === flow);
+      const rest =
+        total - lines.reduce((sum, line) => sum + line.annualPlanned, 0);
+      const rows: PdfTableCell[][] = lines.map((line) => [
+        name(line.category),
+        kindLabel(line.entryKind, labels),
+        fmt.money(line.annualPlanned, true),
+        fmt.share(pdfShareOf(line.annualPlanned, total)),
+      ]);
+      if (ranked.truncated && rest >= 0.005) {
+        rows.push([
+          copy.common.other,
+          "",
+          fmt.money(rest, true),
+          fmt.share(pdfShareOf(rest, total)),
+        ]);
+      }
+      await drawTable(layout, {
+        title: `${labels.detailTitle} · ${title}`,
+        columns: [
+          { title: labels.colCategory, kind: "text" },
+          { title: labels.colKind, kind: "text" },
+          { title: labels.colAnnual, kind: "number" },
+          { title: copy.common.share, kind: "number" },
+        ],
+        rows,
+        totals: [copy.common.total, "", fmt.money(total, true), ""],
+      });
+    }
+    drawTruncationNote(
+      layout,
+      {
+        rows: ranked.lines,
+        truncated: ranked.truncated,
+        total: ranked.total,
+      },
+      labels,
+    );
+  });
 }
 
 export async function exportBudgetReportPdf(

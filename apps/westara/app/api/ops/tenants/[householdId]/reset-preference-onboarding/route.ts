@@ -65,7 +65,7 @@ export async function POST(
     if (err instanceof OpsOnboardingReopenError) {
       return Response.json(
         { error: err.message, code: err.code },
-        { status: 404 },
+        { status: err.code === "WIZARD_PARKED" ? 409 : 404 },
       );
     }
     logger.error("ops.tenant_onboarding_preference_reset.failed", {

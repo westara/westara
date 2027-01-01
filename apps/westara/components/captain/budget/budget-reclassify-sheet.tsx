@@ -29,6 +29,7 @@ import type {
 import { toast } from "@/lib/captain/toast/captain-toast";
 
 import { withBusy } from "@/lib/react/with-busy-shared";
+import { cn } from "@/lib/utils";
 
 type BudgetReclassifySheetProps = {
   open: boolean;
@@ -140,98 +141,145 @@ export function BudgetReclassifySheet({
 
       <form
         id={formId}
+        className="flex min-h-0 flex-1 flex-col"
         onSubmit={(e) => {
           e.preventDefault();
           void handleMigrate();
         }}
       >
-        <div className="budget-form-body flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-y-contain px-5 py-4">
-          {/* Rechnungstyp */}
-          <div className="space-y-1.5">
-            <Label htmlFor={`${formId}-kind`} className="budget-form-label">
-              {grid.reclassifySheet?.billType ?? formCopy.billType}
-            </Label>
-            <select
-              id={`${formId}-kind`}
-              className="budget-form-select budget-form-select--compact w-full"
-              value={newKind}
-              onChange={(e) => {
-                const k = e.target.value as BudgetEntryKind;
-                setNewKind(k);
-                if (k === "fixed") {
-                  setNewRecurrence((prev) => prev || "monthly");
-                }
-              }}
-              aria-label={formCopy.billTypeAria}
-            >
-              {BUDGET_ENTRY_KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {budgetCopy.entryKindLabel(k, line.flow)}
-                </option>
-              ))}
-            </select>
-            {mayIncludeRollupMonths ? (
-              <p className="captain-type-meta text-muted-foreground">
-                Months with Istwerte from transactions stay on the variable
-                rollup row; only plan-only months migrate.
-              </p>
-            ) : null}
-          </div>
-
-          {/* Rhythmus (only for fixed) */}
-          {showRecurrence && (
-            <div className="space-y-1.5">
-              <Label htmlFor={`${formId}-rec`} className="budget-form-label">
-                {grid.reclassifySheet?.schedule ?? formCopy.schedule}
-              </Label>
-              <select
-                id={`${formId}-rec`}
-                className="budget-form-select budget-form-select--compact w-full"
-                value={newRecurrence}
-                onChange={(e) =>
-                  setNewRecurrence(e.target.value as BudgetRecurrence)
-                }
-                aria-label={formCopy.scheduleAria}
+        <div className="budget-form-body flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-y-contain px-4 py-4 md:px-6 md:py-5">
+          <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/70 md:rounded-none md:border-x-0 md:border-t md:border-b-0 md:bg-transparent">
+            {/* Rechnungstyp */}
+            <div className="space-y-2 px-4 py-3 md:px-0">
+              <div
+                id={`${formId}-kind-legend`}
+                className="text-xs font-medium text-muted-foreground"
               >
-                {BUDGET_RECURRENCES.map((r) => (
-                  <option key={r} value={r}>
-                    {budgetCopy.recurrenceLabel(r)}
-                  </option>
-                ))}
-              </select>
+                {grid.reclassifySheet?.billType ?? formCopy.billType}
+              </div>
+              <div
+                role="radiogroup"
+                aria-labelledby={`${formId}-kind-legend`}
+                className="grid gap-1 rounded-xl bg-muted/45 p-1"
+                style={{
+                  gridTemplateColumns: `repeat(${BUDGET_ENTRY_KINDS.length}, minmax(0, 1fr))`,
+                }}
+              >
+                {BUDGET_ENTRY_KINDS.map((k) => {
+                  const checked = newKind === k;
+                  return (
+                    <label
+                      key={k}
+                      className={cn(
+                        "captain-touch flex cursor-pointer items-center justify-center rounded-lg px-2 py-2 text-center text-xs font-medium transition-colors",
+                        checked
+                          ? "bg-card text-foreground shadow-xs"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name={`${formId}-kind`}
+                        checked={checked}
+                        onChange={() => {
+                          setNewKind(k);
+                          if (k === "fixed") {
+                            setNewRecurrence((prev) => prev || "monthly");
+                          }
+                        }}
+                        className="sr-only"
+                      />
+                      <span>{budgetCopy.entryKindLabel(k, line.flow)}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              {mayIncludeRollupMonths ? (
+                <p className="captain-type-meta text-muted-foreground">
+                  Months with Istwerte from transactions stay on the variable
+                  rollup row; only plan-only months migrate.
+                </p>
+              ) : null}
             </div>
-          )}
 
-          {/* Scope */}
-          <div className="space-y-1.5">
-            <Label className="budget-form-label">
-              {grid.reclassifySheet?.scopeLegend ?? formCopy.applyScopeLegend}
-            </Label>
-            <div className="space-y-1.5 rounded-md border border-border/50 bg-muted/10 p-3 text-sm">
-              {BUDGET_APPLY_SCOPES.map((s) => {
-                const label =
-                  s === "full_year"
-                    ? "Full year (recommended)"
-                    : s === "rest_of_year"
-                      ? "Rest of year"
-                      : "This month only";
-                return (
-                  <label key={s} className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name="reclass-scope"
-                      checked={scope === s}
-                      onChange={() => setScope(s)}
-                    />
-                    <span>{label}</span>
-                  </label>
-                );
-              })}
+            {/* Rhythmus (only for fixed) */}
+            {showRecurrence ? (
+              <div className="flex min-h-12 items-center justify-between gap-3 px-4 py-2 md:px-0">
+                <Label
+                  htmlFor={`${formId}-rec`}
+                  className="shrink-0 text-xs font-medium text-muted-foreground"
+                >
+                  {grid.reclassifySheet?.schedule ?? formCopy.schedule}
+                </Label>
+                <select
+                  id={`${formId}-rec`}
+                  className="budget-form-select budget-form-select--compact h-9 w-44 shrink-0"
+                  value={newRecurrence}
+                  onChange={(e) =>
+                    setNewRecurrence(e.target.value as BudgetRecurrence)
+                  }
+                  aria-label={formCopy.scheduleAria}
+                >
+                  {BUDGET_RECURRENCES.map((r) => (
+                    <option key={r} value={r}>
+                      {budgetCopy.recurrenceLabel(r)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+
+            {/* Scope */}
+            <div className="space-y-2 px-4 py-3 md:px-0">
+              <div
+                id={`${formId}-scope-legend`}
+                className="text-xs font-medium text-muted-foreground"
+              >
+                {grid.reclassifySheet?.scopeLegend ?? formCopy.applyScopeLegend}
+              </div>
+              <div
+                role="radiogroup"
+                aria-labelledby={`${formId}-scope-legend`}
+                className="grid gap-1 rounded-xl bg-muted/45 p-1"
+                style={{
+                  gridTemplateColumns: `repeat(${BUDGET_APPLY_SCOPES.length}, minmax(0, 1fr))`,
+                }}
+              >
+                {BUDGET_APPLY_SCOPES.map((s) => {
+                  const checked = scope === s;
+                  return (
+                    <label
+                      key={s}
+                      className={cn(
+                        "captain-touch flex cursor-pointer items-center justify-center rounded-lg px-2 py-2 text-center text-xs leading-tight font-medium transition-colors",
+                        checked
+                          ? "bg-card text-foreground shadow-xs"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="reclass-scope"
+                        checked={checked}
+                        onChange={() => setScope(s)}
+                        className="sr-only"
+                      />
+                      <span className="text-pretty">
+                        {formCopy.applyScopeOptionLabel(
+                          s,
+                          scopeAnchorMonth,
+                          year,
+                        )}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
           {/* Callout */}
-          <p className="captain-type-meta leading-snug text-muted-foreground">
+          <p className="px-1 captain-type-meta leading-snug text-muted-foreground md:px-0">
             {grid.reclassifySheet?.callout ??
               "This migrates the planned amounts (and notes) for the chosen scope to the new bill type / schedule. Rollups and actuals are not affected. On conflicts the new classification replaces the value."}
           </p>

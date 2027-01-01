@@ -378,6 +378,18 @@ export function cashWithdrawalLogbookExternalRef(
   return `${CASH_WITHDRAWAL_LOGBOOK_REF_PREFIX}${budgetTransactionId.trim()}`;
 }
 
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** The booking behind an `atm:` reference. Null for any other reference. */
+export function withdrawalBookingId(
+  externalRef: string | null | undefined,
+): string | null {
+  const ref = externalRef?.trim() ?? "";
+  if (!ref.startsWith(CASH_WITHDRAWAL_LOGBOOK_REF_PREFIX)) return null;
+  const id = ref.slice(CASH_WITHDRAWAL_LOGBOOK_REF_PREFIX.length);
+  return UUID.test(id) ? id : null;
+}
+
 /**
  * Manual cash the captain keeps (Petty Cash). Not the Giro the slip is on,
  * and not a balance the bank or a broker already reports.

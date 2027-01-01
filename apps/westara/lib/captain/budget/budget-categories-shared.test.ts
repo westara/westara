@@ -68,6 +68,8 @@ describe("budget-categories-shared", () => {
     expect(usesRecurrenceSchedule("fixed", "monthly")).toBe(true);
     expect(defaultKindForCategory("Health & Medical")).toBe("variable");
     expect(defaultRecurrenceForCategory("Health & Medical")).toBe("monthly");
+    expect(defaultKindForCategory("Personal Care")).toBe("variable");
+    expect(defaultRecurrenceForCategory("Personal Care")).toBe("monthly");
     expect(defaultKindForCategory("Dividends & Interest", "income")).toBe(
       "variable",
     );

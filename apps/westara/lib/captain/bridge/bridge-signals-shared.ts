@@ -46,6 +46,8 @@ export type BridgeSignalsVisibility = {
    */
   activationChecklist: boolean;
   trackingCompleteness: boolean;
+  /** Notes by e-mail: never beside open setup, nor on the first total. */
+  notesPrompt: boolean;
 };
 
 export function resolveBridgeSignalsVisibility(
@@ -89,12 +91,14 @@ export function resolveBridgeSignalsVisibility(
   return {
     activationChecklist,
     trackingCompleteness,
+    notesPrompt: !celebratingFirstTotal && !activationChecklist,
   };
 }
 
 const BRIDGE_SIGNALS_SERVER_DEFAULT: BridgeSignalsVisibility = {
   activationChecklist: false,
   trackingCompleteness: false,
+  notesPrompt: false,
 };
 
 /**
@@ -128,7 +132,7 @@ function bridgeSignalsInputKey(input: BridgeSignalsVisibilityInput): string {
     encodeURIComponent(activationState.confirmedHouseholdName ?? ""),
     encodeURIComponent(onboarding.householdName ?? ""),
     encodeURIComponent(onboarding.suggestedHouseholdName ?? ""),
-    onboarding.hasImportedSpending ? 1 : 0,
+    onboarding.hasRealBooking ? 1 : 0,
     onboarding.hasPortfolio ? 1 : 0,
     onboarding.hasHousehold ? 1 : 0,
     onboarding.hasCashLinked ? 1 : 0,

@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { CaptainAiInsightsIcon } from "@/components/captain/captain-ai-icons";
 import { CaptainHelpTopicLink } from "@/components/captain/captain-help-topic-link";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useBudgetCopy } from "@/hooks/use-budget-copy";
 import { useFamilyWealthCopy } from "@/hooks/use-family-wealth-copy";
 import { useImportCopy } from "@/hooks/use-import-copy";
+import { useIsSovereignOptional } from "@/hooks/use-no-built-in-ai-source";
 import { requestCaptainAiInsights } from "@/lib/captain/ai/ai-insights-shared";
 import {
   dismissBudgetActualsOnboarding,
@@ -24,17 +25,26 @@ type BudgetActualsOnboardingTipProps = {
   bookingCount: number;
 };
 
+const noSubscription = () => () => {};
+
 export function BudgetActualsOnboardingTip({
   year,
   month,
   bookingCount,
 }: BudgetActualsOnboardingTipProps) {
   const copy = useFamilyWealthCopy();
+  const sovereign = useIsSovereignOptional();
   const budgetCopy = useBudgetCopy();
   const importCopy = useImportCopy();
-  const [visible, setVisible] = useState(
-    () => !isBudgetActualsOnboardingDismissed(),
+  // Read after hydration: the server cannot know, and guessing "shown" there
+  // made the page redraw itself for every newcomer.
+  const stored = useSyncExternalStore(
+    noSubscription,
+    isBudgetActualsOnboardingDismissed,
+    () => true,
   );
+  const [closed, setClosed] = useState(false);
+  const visible = !stored && !closed;
 
   if (
     !shouldShowBudgetActualsOnboarding({ dismissed: !visible, bookingCount })
@@ -44,7 +54,7 @@ export function BudgetActualsOnboardingTip({
 
   function dismiss() {
     dismissBudgetActualsOnboarding();
-    setVisible(false);
+    setClosed(true);
   }
 
   return (
@@ -61,16 +71,18 @@ export function BudgetActualsOnboardingTip({
           {copy.actualsOnboarding}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <button
-            type="button"
-            className="captain-touch inline-flex items-center gap-1 captain-type-meta text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
-            onClick={() =>
-              requestCaptainAiInsights({ scope: "budget", year, month })
-            }
-          >
-            <CaptainAiInsightsIcon className="size-3.5" />
-            {copy.actualsOnboardingAskGrok}
-          </button>
+          {sovereign ? null : (
+            <button
+              type="button"
+              className="captain-touch inline-flex items-center gap-1 captain-type-meta text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+              onClick={() =>
+                requestCaptainAiInsights({ scope: "budget", year, month })
+              }
+            >
+              <CaptainAiInsightsIcon className="size-3.5" />
+              {copy.actualsOnboardingAskGrok}
+            </button>
+          )}
           <CaptainHelpTopicLink
             href={BUDGET_BANK_IMPORT_HELP_HREF}
             label={importCopy.quickImport.helpLink}

@@ -109,7 +109,7 @@ describe("product funnel weeks", () => {
   it("does not move the paid week when a later billing update is not a payment", () => {
     const signedUpAt = "2026-01-06T00:00:00.000Z";
     const firstPaid = "2026-01-10T12:00:00.000Z";
-    const laterUpdate = "2026-06-01T00:00:00.000Z";
+    const beforeSignup = "2026-01-05T23:59:59.000Z";
     const query = readFileSync(
       path.join(import.meta.dirname, "funnel-query.ts"),
       "utf8",
@@ -120,6 +120,9 @@ describe("product funnel weeks", () => {
     );
     expect(stripeCase).toContain("hb.first_paid_at");
     expect(stripeCase).not.toContain("updated_at");
+    expect(stripeCase).not.toContain("subscription_status");
+    expect(query).toContain("household_billing_archive");
+    expect(query).toContain("billing_tax_documents");
 
     const stable = buildFunnelWeeks(
       [
@@ -143,11 +146,11 @@ describe("product funnel weeks", () => {
       ],
       NOW,
     );
-    const drifted = buildFunnelWeeks(
+    const preSignup = buildFunnelWeeks(
       [
         fact({
           signedUpAt,
-          paidStartedAt: laterUpdate,
+          paidStartedAt: beforeSignup,
           trialUsedAt: signedUpAt,
           ownerEmail: "ada@westara.io",
         }),
@@ -164,7 +167,7 @@ describe("product funnel weeks", () => {
       unknownWeek.find((row) => row.weekStart === "2026-01-05")?.conversions,
     ).toBe(0);
     expect(
-      drifted.find((row) => row.weekStart === "2026-01-05")?.conversions,
+      preSignup.find((row) => row.weekStart === "2026-01-05")?.conversions,
     ).toBe(0);
     expect(
       stable.every(
@@ -231,10 +234,7 @@ describe("product funnel weeks", () => {
     expect(query).toContain("AS stripe_paid_start_unknown");
     expect(query).toContain("countPaidStartUnknown");
 
-    const paidPredicate = sqlPredicate(query, "AS stripe_paid_at");
     const unknownFlag = sqlPredicate(query, "AS stripe_paid_start_unknown");
-    expect(paidPredicate).toContain("'active'");
-    expect(paidPredicate).toContain("'past_due'");
     for (const predicate of [unknownFlag, unknownSql]) {
       expect(predicate).toContain("hb.subscription_status = 'active'");
       expect(predicate).not.toContain("past_due");
@@ -259,28 +259,37 @@ describe("product funnel weeks", () => {
     expect(csv).toContain("paid_start_unknown,2");
   });
 
-  it("counts a paid start on the trial end and not one millisecond after", () => {
+  it("counts a payment on Day 40 (after the 34-day trial) and churned payers as conversions", () => {
     const signedUpAt = "2026-01-06T00:00:00.000Z";
-    const trialEnd = "2026-02-09T00:00:00.000Z";
-    const after = new Date(Date.parse(trialEnd) + 1).toISOString();
+    const day34 = "2026-02-09T00:00:00.000Z";
+    const day40 = "2026-02-15T12:00:00.000Z";
+    const day60Churned = "2026-03-07T08:00:00.000Z";
     const weeks = buildFunnelWeeks(
       [
         fact({
           signedUpAt,
-          paidStartedAt: trialEnd,
-          ownerEmail: "on-time@westara.io",
+          trialUsedAt: signedUpAt,
+          paidStartedAt: day34,
+          ownerEmail: "in-trial@westara.io",
         }),
         fact({
           signedUpAt,
-          paidStartedAt: after,
-          ownerEmail: "late@westara.io",
+          trialUsedAt: signedUpAt,
+          paidStartedAt: day40,
+          ownerEmail: "day40@westara.io",
+        }),
+        fact({
+          signedUpAt,
+          trialUsedAt: signedUpAt,
+          paidStartedAt: day60Churned,
+          ownerEmail: "churned@westara.io",
         }),
       ],
       NOW,
     );
     const week = weeks.find((row) => row.weekStart === "2026-01-05");
-    expect(week?.signUps).toBe(2);
-    expect(week?.conversions).toBe(1);
+    expect(week?.signUps).toBe(3);
+    expect(week?.conversions).toBe(3);
   });
 
   it("attributes import, return, and conversion to the signup week", () => {

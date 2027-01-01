@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getPublicChangelogSource } from "@captain/marketing-shared/changelog-shared";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import {
   selectCurrentWhatsNewRelease,
@@ -117,6 +117,26 @@ export async function upsertWhatsNewVote(input: {
   } catch {
     throw new Error("Could not save vote");
   }
+}
+
+/** Whether this captain closed one note for good. */
+export async function hasDismissedNotice(
+  userId: string,
+  releaseId: string,
+): Promise<boolean> {
+  const [row] = await withUserDb(userId, (db) =>
+    db
+      .select({ id: whatsNewDismissals.id })
+      .from(whatsNewDismissals)
+      .where(
+        and(
+          eq(whatsNewDismissals.userId, userId),
+          eq(whatsNewDismissals.releaseId, releaseId),
+        ),
+      )
+      .limit(1),
+  );
+  return row != null;
 }
 
 export async function dismissWhatsNewRelease(input: {

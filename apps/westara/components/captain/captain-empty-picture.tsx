@@ -77,7 +77,7 @@ function TintChip({ category }: { category: string }) {
 function CategoryMark({ category }: { category: string }) {
   return (
     <span className="relative shrink-0">
-      <BudgetCategoryTile category={category} tone="saturated" />
+      <BudgetCategoryTile category={category} />
       <AssignedMark />
     </span>
   );

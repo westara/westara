@@ -1,6 +1,17 @@
 "use client";
 
-import { Fragment, useCallback, useState, useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
+import {
+  type ComponentProps,
+  Fragment,
+  useCallback,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  BookingBankDetails,
+  BookingBankDetailsToggle,
+} from "@/components/captain/budget/booking-bank-details";
 import { BookingMerchantMark } from "@/components/captain/budget/booking-merchant-mark";
 import { BudgetImportSourceCell } from "@/components/captain/budget/budget-import-source-cell";
 import { BudgetInboxCategoryCellView } from "@/components/captain/budget/budget-inbox-category-cell";
@@ -8,6 +19,12 @@ import {
   type SortColumn,
   SortIndicator,
 } from "@/components/captain/budget/budget-inbox-sort-indicator";
+import {
+  BudgetRowCategoryPicker,
+  budgetRowCategoryOwnsEvent,
+  budgetRowTakesCategory,
+} from "@/components/captain/budget/budget-row-category-picker";
+import { BudgetRowSettledCategory } from "@/components/captain/budget/budget-row-settled-category";
 import { BudgetContractSuggestedBadge } from "@/components/captain/contracts/budget-contract-suggested-badge";
 import { FormattedAmount } from "@/components/ui/formatted-amount";
 import {
@@ -15,8 +32,14 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import type { BudgetRowCategory } from "@/hooks/use-budget-row-category";
 import { useFormatBaseMoney } from "@/hooks/use-format-base-money";
+import {
+  bookingBankDetails,
+  bookingPurposeSummary,
+} from "@/lib/captain/budget/booking-bank-details-shared";
 import type { BudgetBulkCheckState } from "@/lib/captain/budget/budget-bulk-delete-shared";
+import { isUncategorizedBudgetCategory } from "@/lib/captain/budget/budget-categories-shared";
 import {
   type BudgetImportSourceDisplay,
   budgetTransactionShowsImportProvenance,
@@ -67,6 +90,7 @@ export type BudgetInboxSelection = {
 };
 
 type InboxRowCopy = {
+  bankDetailsAria: (label: string) => string;
   editRowAria: (label: string) => string;
   partsWhisper: (count: number) => string;
   recategorizeHint: string;
@@ -82,6 +106,7 @@ export function BudgetInboxDesktopTable({
   categoryLabel,
   spend,
   inbox,
+  detailLabels,
   sumFormatted,
   sumAmountClass,
   sumIsPartial,
@@ -89,6 +114,8 @@ export function BudgetInboxDesktopTable({
   suggestedContractIds,
   dayGroups = null,
   selection = null,
+  rowCategory = null,
+  settled,
 }: {
   pageRows: BudgetTransactionRow[];
   /**
@@ -104,6 +131,7 @@ export function BudgetInboxDesktopTable({
   categoryLabel: (category: string) => string;
   spend: InboxTableCopy;
   inbox: InboxRowCopy;
+  detailLabels: ComponentProps<typeof BookingBankDetails>["labels"];
   sumFormatted: string;
   sumAmountClass: string;
   sumIsPartial: boolean;
@@ -111,9 +139,23 @@ export function BudgetInboxDesktopTable({
   sumTransferNote?: string | null;
   suggestedContractIds?: ReadonlySet<string>;
   selection?: BudgetInboxSelection | null;
+  /** Set the category in the row. Absent = the row only shows it. */
+  rowCategory?: BudgetRowCategory | null;
+  /** Rows that just got a category and wait for the list to reopen. */
+  settled?: ReadonlyMap<string, unknown>;
 }) {
   const { flowActual, signed, formatLocale } = useFormatBaseMoney();
+  const tReview = useTranslations("budget.review");
   const grouped = dayGroups != null;
+  const [openDetails, setOpenDetails] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const toggleDetails = (id: string) =>
+    setOpenDetails((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   const [shell, setShell] = useState<HTMLDivElement | null>(null);
   // Beside the categories the table is narrow: category moves under the
   // payee and its column goes, so the account line keeps its room.
@@ -135,19 +177,23 @@ export function BudgetInboxDesktopTable({
   );
   const columnCount = (compact ? 4 : 5) + (selection ? 1 : 0);
   const payeeColWidth = budgetInboxPayeeColumnWidth(
-    pageRows.map(
-      (row) =>
-        budgetInboxPayeeDisplay(row.payee, {
-          imported: Boolean(row.importHash?.trim()),
-          bankPayee: row.bankPayee,
-        }).title,
-    ),
+    pageRows.flatMap((row) => {
+      const { title, memo } = budgetInboxPayeeDisplay(row.payee, {
+        imported: Boolean(row.importHash?.trim()),
+        bankPayee: row.bankPayee,
+      });
+      return [title, bookingPurposeSummary(memo) ?? ""];
+    }),
   );
   const categoryColWidth = budgetInboxCategoryColumnWidth(
     pageRows.map((row) => {
       const cell = budgetInboxCategoryCellFromRow(row);
-      return cell.kind === "whisper"
-        ? inbox.partsWhisper(cell.partCount)
+      if (cell.kind === "whisper") return inbox.partsWhisper(cell.partCount);
+      // The row shows the prompt then, which is longer than the name.
+      return rowCategory &&
+        !selection &&
+        isUncategorizedBudgetCategory(cell.category)
+        ? tReview("choose")
         : categoryLabel(cell.category);
     }),
   );
@@ -157,21 +203,43 @@ export function BudgetInboxDesktopTable({
       bankPayee: row.bankPayee,
     });
     const payeeTitle = payee.title || row.payee || "—";
+    const details = bookingBankDetails({
+      title: payeeTitle,
+      memo: payee.memo,
+      payee: row.payee,
+      bankPayee: row.bankPayee,
+    });
+    const purpose = bookingPurposeSummary(payee.memo);
+    const detailsOpen = details != null && openDetails.has(row.id);
+    const detailsId = `budget-inbox-details-${row.id}`;
     const categoryCell = budgetInboxCategoryCellFromRow(row);
     const categoryAria =
       categoryCell.kind === "whisper"
         ? inbox.partsWhisper(categoryCell.partCount)
         : categoryLabel(categoryCell.category);
     const ariaName = payeeTitle !== "—" ? payeeTitle : categoryAria;
-    const dayMeta = formatBudgetInboxDayMeta(row.date);
+    const dayMeta = formatBudgetInboxDayMeta(row.date, formatLocale);
     const isSelected = selection?.selected.has(row.id) ?? false;
     const amountText = flowActual(row.amount, row.flow);
     const activate = (range = false) => {
       if (selection) selection.onToggleRow(row.id, range);
       else onEdit(row);
     };
-    return (
-      <Tooltip key={row.id} trackCursorAxis="x" disableHoverablePopup>
+    const isSettled = settled?.has(row.id) ?? false;
+    const picker =
+      rowCategory && !selection && budgetRowTakesCategory(row) ? (
+        isSettled ? (
+          <BudgetRowSettledCategory
+            row={row}
+            rowCategory={rowCategory}
+            stacked={!compact}
+          />
+        ) : (
+          <BudgetRowCategoryPicker row={row} rowCategory={rowCategory} />
+        )
+      ) : null;
+    const rowElement = (
+      <Tooltip trackCursorAxis="x" disableHoverablePopup>
         <TooltipTrigger
           render={
             <tr
@@ -180,10 +248,16 @@ export function BudgetInboxDesktopTable({
                 budgetTransactionShowsImportProvenance(row.importHash) &&
                   "bg-muted/[0.015]",
                 isSelected && "bg-[var(--captain-gold)]/8",
+                isSettled && "budget-inbox-row--settled",
               )}
-              onClick={(e) => activate(e.shiftKey)}
+              onClick={(e) => {
+                // The picker's list hangs in a portal, so its clicks arrive
+                // here too. They belong to the category, not to the row.
+                if (budgetRowCategoryOwnsEvent(e)) return;
+                activate(e.shiftKey);
+              }}
               onKeyDown={(e) => {
-                if (selection && e.target !== e.currentTarget) return;
+                if (e.target !== e.currentTarget) return;
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   activate();
@@ -245,12 +319,15 @@ export function BudgetInboxDesktopTable({
           </td>
           {compact ? null : (
             <td className="overflow-hidden align-middle px-3.5 py-2.5 sm:px-4 sm:py-3">
-              <BudgetInboxCategoryCellView
-                cell={categoryCell}
-                categoryLabel={categoryLabel}
-                partsWhisper={inbox.partsWhisper}
-                className={BUDGET_INBOX_ROW_LINE_CLASS}
-              />
+              {picker ?? (
+                <BudgetInboxCategoryCellView
+                  cell={categoryCell}
+                  flow={row.flow}
+                  categoryLabel={categoryLabel}
+                  partsWhisper={inbox.partsWhisper}
+                  className={BUDGET_INBOX_ROW_LINE_CLASS}
+                />
+              )}
             </td>
           )}
           <td className="max-w-0 overflow-hidden align-middle px-3.5 py-2.5 sm:px-4 sm:py-3">
@@ -260,6 +337,7 @@ export function BudgetInboxDesktopTable({
                   payee={row.payee}
                   bankPayee={row.bankPayee}
                   category={row.category}
+                  flow={row.flow}
                   fallback="monogram"
                   monogramLabel={payeeTitle}
                 />
@@ -281,16 +359,16 @@ export function BudgetInboxDesktopTable({
                   className="mt-0.5 block min-w-0 truncate pl-10 captain-type-meta text-foreground/75"
                   data-budget-inbox-row-category
                 >
-                  {categoryAria}
+                  {picker ?? categoryAria}
                 </span>
               ) : null}
-              {payee.memo ? (
+              {purpose ? (
                 <span
                   className="mt-0.5 block min-w-0 truncate pl-10 captain-type-meta text-muted-foreground"
-                  title={payee.memo}
+                  title={payee.memo ?? undefined}
                   translate="no"
                 >
-                  {payee.memo}
+                  {purpose}
                 </span>
               ) : null}
             </span>
@@ -316,8 +394,18 @@ export function BudgetInboxDesktopTable({
               <FormattedAmount text={amountText} />
             </span>
           </td>
+          <td className="align-middle py-2.5 pr-1 text-right sm:py-3">
+            {details ? (
+              <BookingBankDetailsToggle
+                open={detailsOpen}
+                controls={detailsId}
+                label={inbox.bankDetailsAria(ariaName)}
+                onToggle={() => toggleDetails(row.id)}
+              />
+            ) : null}
+          </td>
         </TooltipTrigger>
-        {selection ? null : (
+        {selection || picker ? null : (
           <TooltipContent
             variant="panel"
             className="px-2.5 py-1 font-normal text-muted-foreground shadow-none"
@@ -326,6 +414,23 @@ export function BudgetInboxDesktopTable({
           </TooltipContent>
         )}
       </Tooltip>
+    );
+    return (
+      <Fragment key={row.id}>
+        {rowElement}
+        {details && detailsOpen ? (
+          <tr className="border-b border-border/40 bg-muted/[0.04]">
+            <td colSpan={columnCount + 1} className="px-4 pb-4 pt-3 sm:px-6">
+              <BookingBankDetails
+                id={detailsId}
+                details={details}
+                labels={detailLabels}
+                importLabel={row.importNote}
+              />
+            </td>
+          </tr>
+        ) : null}
+      </Fragment>
     );
   };
 
@@ -346,6 +451,7 @@ export function BudgetInboxDesktopTable({
           <col style={{ width: payeeColWidth }} />
           <col />
           <col className="w-[8rem]" />
+          <col className="w-10" />
         </colgroup>
         <thead>
           <tr className="budget-inbox-head captain-type-label group border-b border-border/40 text-left text-muted-foreground">
@@ -511,6 +617,7 @@ export function BudgetInboxDesktopTable({
                 />
               </button>
             </th>
+            <td className="p-0" />
           </tr>
         </thead>
         <tbody>
@@ -535,6 +642,7 @@ export function BudgetInboxDesktopTable({
                           <FormattedAmount text={signed(group.total)} />
                         </span>
                       </td>
+                      <td className="p-0" />
                     </tr>
                     {group.rows.map(renderRow)}
                   </Fragment>
@@ -577,6 +685,7 @@ export function BudgetInboxDesktopTable({
                 <FormattedAmount text={sumFormatted} />
               </span>
             </td>
+            <td className="p-0" />
           </tr>
         </tfoot>
       </table>

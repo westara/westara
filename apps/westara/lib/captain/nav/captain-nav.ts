@@ -1,29 +1,29 @@
 import { buildSettingsBillingHref } from "@captain/billing-shared";
 import type { LucideIcon } from "lucide-react";
 import {
+  ArrowDownUp,
   Calculator,
   CalendarRange,
-  CandlestickChart,
-  ChartColumnIncreasing,
+  ChartNoAxesColumn,
+  ChartPie,
   CreditCard,
+  FileSignature,
   FileSpreadsheet,
+  Gem,
   Gift,
-  HandCoins,
   Heart,
-  Home,
   Landmark,
   LayoutDashboard,
-  ListFilter,
-  NotebookText,
-  Package,
+  ListChecks,
   Plug,
   Radar,
-  Repeat,
+  ReceiptText,
   ShieldCheck,
   Sparkles,
   Target,
   TrendingUp,
   UserRound,
+  UsersRound,
   Wallet,
 } from "lucide-react";
 import type { CaptainNavTranslator } from "@/lib/captain/nav/captain-nav-messages";
@@ -111,7 +111,7 @@ const CAPTAIN_NAV_GROUP_DEFS: CaptainNavGroupDef[] = [
       {
         href: "/bridge/household",
         labelKey: "householdDashboard",
-        icon: Home,
+        icon: UsersRound,
         exact: true,
       },
       { href: "/accounts", labelKey: "accounts", icon: Landmark },
@@ -129,22 +129,22 @@ const CAPTAIN_NAV_GROUP_DEFS: CaptainNavGroupDef[] = [
       {
         href: "/fleet",
         labelKey: "fleet",
-        icon: CandlestickChart,
+        icon: ChartPie,
       },
       {
         href: "/log",
         labelKey: "logbook",
-        icon: NotebookText,
+        icon: ArrowDownUp,
       },
       {
         href: "/accounts?view=illiquid",
         labelKey: "illiquid",
-        icon: Package,
+        icon: Gem,
       },
       {
         href: "/reports",
         labelKey: "reports",
-        icon: ChartColumnIncreasing,
+        icon: ChartNoAxesColumn,
       },
     ],
   },
@@ -155,7 +155,7 @@ const CAPTAIN_NAV_GROUP_DEFS: CaptainNavGroupDef[] = [
       {
         href: "/budget/spend",
         labelKey: "spend",
-        icon: HandCoins,
+        icon: ReceiptText,
         exact: true,
       },
       {
@@ -167,7 +167,7 @@ const CAPTAIN_NAV_GROUP_DEFS: CaptainNavGroupDef[] = [
       {
         href: "/budget/contracts",
         labelKey: "contracts",
-        icon: Repeat,
+        icon: FileSignature,
         exact: true,
       },
       { href: "/budget", labelKey: "budget", icon: CalendarRange, exact: true },
@@ -186,7 +186,7 @@ const CAPTAIN_NAV_GROUP_DEFS: CaptainNavGroupDef[] = [
       {
         href: "/budget/rules",
         labelKey: "rules",
-        icon: ListFilter,
+        icon: ListChecks,
         exact: true,
       },
     ],
@@ -226,7 +226,7 @@ const CAPTAIN_PROFILE_MENU_ITEM_DEFS: CaptainProfileMenuItemDef[] = [
     id: "household",
     href: "/settings/household",
     labelKey: "householdSettings",
-    icon: Home,
+    icon: UsersRound,
   },
   {
     id: "import",
@@ -280,11 +280,11 @@ const CAPTAIN_MOBILE_NAV_ITEM_DEFS: CaptainNavItemDef[] = [
   // straight to the one `/bridge` would open (useBridgeHomeHref).
   { href: "/bridge", labelKey: "home", icon: LayoutDashboard },
   { href: "/accounts", labelKey: "accounts", icon: Landmark },
-  { href: "/fleet", labelKey: "fleet", icon: CandlestickChart },
+  { href: "/fleet", labelKey: "fleet", icon: ChartPie },
   {
     href: "/budget/spend",
     labelKey: "spend",
-    icon: HandCoins,
+    icon: ReceiptText,
     exact: true,
   },
 ];

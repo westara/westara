@@ -109,7 +109,10 @@ test.describe("Budget table refresh after mutations", () => {
       category: "Groceries",
     });
 
-    await gotoCaptain(page, `/budget/spend?year=${year}&month=${month}`);
+    await gotoCaptain(
+      page,
+      `/budget/spend?year=${year}&month=${month}&view=bookings`,
+    );
     await waitForSpendReady(page);
 
     const inbox = captainMain(page).locator("#budget-transactions-inbox");
@@ -147,7 +150,10 @@ test.describe("Budget table refresh after mutations", () => {
       category: "Groceries",
     });
 
-    await gotoCaptain(page, `/budget/spend?year=${year}&month=${month}`);
+    await gotoCaptain(
+      page,
+      `/budget/spend?year=${year}&month=${month}&view=bookings`,
+    );
     await waitForSpendReady(page);
 
     const sheet = await openBudgetInboxRow(page, payee);
@@ -161,12 +167,11 @@ test.describe("Budget table refresh after mutations", () => {
       updatedPayee,
       { timeout: 5_000 },
     );
-    await expect(
-      sheet
-        .locator('[data-testid="budget-tx-account"] option')
-        .filter({ hasText: /\S/ })
-        .first(),
-    ).toBeAttached({ timeout: 10_000 });
+    await expect(sheet.getByTestId("budget-tx-account")).toHaveAttribute(
+      "data-value",
+      /\S+/,
+      { timeout: 10_000 },
+    );
     await clickReact(sheet.getByTestId("budget-tx-save"));
     await expect(sheet).not.toBeVisible({ timeout: 15_000 });
 
@@ -205,7 +210,10 @@ test.describe("Budget table refresh after mutations", () => {
       category: "Groceries",
     });
 
-    await gotoCaptain(page, `/budget/spend?year=${year}&month=${month}`);
+    await gotoCaptain(
+      page,
+      `/budget/spend?year=${year}&month=${month}&view=bookings`,
+    );
     await waitForSpendReady(page);
 
     const sheet = await openBudgetInboxRow(page, payee);
@@ -219,12 +227,11 @@ test.describe("Budget table refresh after mutations", () => {
     await expect(
       sheet.getByRole("textbox", { name: /amount|betrag/i }).first(),
     ).toBeFocused({ timeout: 5_000 });
-    await expect(
-      sheet
-        .locator('[data-testid="budget-tx-account"] option')
-        .filter({ hasText: /\S/ })
-        .first(),
-    ).toBeAttached({ timeout: 10_000 });
+    await expect(sheet.getByTestId("budget-tx-account")).toHaveAttribute(
+      "data-value",
+      /\S+/,
+      { timeout: 10_000 },
+    );
     await clickReact(sheet.getByTestId("budget-tx-save"));
     await expect(sheet).not.toBeVisible({ timeout: 15_000 });
 

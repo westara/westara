@@ -4,7 +4,7 @@
  * Help library + its rendered FAQPage JSON-LD, /plans JSON-LD, and the
  * self-host paragraph in the legal pages.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -24,8 +24,10 @@ import {
   CANON_BANNED_CLAIM_PATTERNS,
   collectCanonHelpStrings,
   collectCanonMessageStrings,
+  collectHelpCopyStrings,
   collectMarketingCopyStrings,
   findCanonBannedClaims,
+  findEuStorageClaims,
   findHelpBannedClaims,
   findMarketingBannedClaims,
 } from "./marketing-banned-claims-shared";
@@ -34,6 +36,7 @@ import {
   getMarketingLanding,
   getMarketingPlansPage,
 } from "./marketing-copy";
+import { renderSecurityVisualHook } from "./phase2/security-visuals";
 import {
   formatPricingComparisonCell,
   getPricingComparisonCell,
@@ -321,9 +324,9 @@ describe("canon v1.6 — bank connection is limited availability, AI data line f
   );
 
   const LEGAL_AI_LINE = {
-    en: "Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
-    de: "Deine Bücher speichern wir in der EU. Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung.",
-    ru: "Ваша домашняя бухгалтерия хранится в ЕС. Когда вы пользуетесь «Спросить Westara», а также автоматически при работе некоторых функций ИИ (например, при распределении новых банковских операций по категориям или для ежедневной сводки по списку наблюдения), мы отправляем данные, нужные для этой задачи, поставщику ИИ в США. Подробности — в нашей политике конфиденциальности.",
+    en: "When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
+    de: "Wenn du Westara fragst, und automatisch bei einigen KI-Funktionen (z. B. beim Kategorisieren neuer Bankbuchungen oder für die tägliche Watchlist-Zusammenfassung), senden wir die dafür nötigen Daten an einen KI-Anbieter in den USA. Details stehen in unserer Datenschutzerklärung.",
+    ru: "Когда вы пользуетесь «Спросить Westara», а также автоматически при работе некоторых функций ИИ (например, при распределении новых банковских операций по категориям или для ежедневной сводки по списку наблюдения), мы отправляем данные, нужные для этой задачи, поставщику ИИ в США. Подробности — в нашей политике конфиденциальности.",
   } as const;
 
   it.each(["en", "de", "ru"] as const)(
@@ -352,10 +355,141 @@ describe("canon v1.6 — bank connection is limited availability, AI data line f
       expect(text).not.toMatch(
         /whole financial life|as a profile|Finanzleben|als Profil|vie financière|vida financiera|vita finanziaria|financiële leven|życie finansowe|vida financeira|økonomiske liv|οικονομική σας ζωή|финансовую жизнь/iu,
       );
-      // Every locale carries the Legal line (EU storage + US AI provider).
-      expect(grok.dpaLine).toMatch(/\b(EU|UE)\b|ΕΕ|ЕС/u);
+      // Every locale names the US AI provider and no storage location (C-02).
+      expect(grok.dpaLine).toMatch(
+        /\bUSA?\b|EE\. UU|États-Unis|Stati Uniti|\bEUA\b|\bVS\b|ΗΠΑ|США/u,
+      );
+      expect(findEuStorageClaims([text])).toEqual([]);
     },
   );
+});
+
+/**
+ * C-02: EU hosting is on hold. No public copy says where the books are
+ * stored, in any locale. Legal text (content/legal and the phase-2 `legal`
+ * block) is exempt; Help keywords are search terms and are skipped.
+ */
+describe("C-02 — no EU storage or hosting claim in public copy", () => {
+  const files = (readdirSync(contentRoot, { recursive: true }) as string[])
+    .map((file) => file.replaceAll("\\", "/"))
+    .filter((file) => file.endsWith(".json") && !file.startsWith("legal/"))
+    .sort();
+
+  it("scans every content bundle", () => {
+    for (const locale of MARKETING_LOCALES) {
+      expect(files).toContain(`help-${locale}.json`);
+      expect(files).toContain(`phase2/${locale}.json`);
+    }
+  });
+
+  it.each(files)("content/%s", (file) => {
+    const raw = JSON.parse(readFileSync(resolve(contentRoot, file), "utf8"));
+    const { legal: _legal, ...copy } = raw as Record<string, unknown>;
+    const scanned = file.startsWith("phase2/") ? copy : raw;
+    expect(findEuStorageClaims(collectHelpCopyStrings(scanned))).toEqual([]);
+  });
+
+  it.each(MARKETING_LOCALES)("%s catalog and /security labels", (locale) => {
+    const labels = ["2", "3", "4", "5", "6", "7", "8"].map((nr) =>
+      renderSecurityVisualHook(nr, locale),
+    );
+    expect(labels[1]).not.toBe("");
+    expect(
+      findEuStorageClaims([
+        ...collectMarketingCopyStrings(MARKETING_LOCALE_CATALOG[locale]),
+        ...labels,
+      ]),
+    ).toEqual([]);
+  });
+
+  it.each([
+    "Your books are stored in the EU.",
+    "Your books are stored in Frankfurt (EU).",
+    "Books stored in the EU",
+    "Who can see your numbers, EU hosting, and export rights.",
+    "EU storage & optional AI",
+    "Encrypted · EU",
+    "Encrypted. <em>In Frankfurt.</em>",
+    "Deine Bücher speichern wir in der EU.",
+    "Bücher in der EU",
+    "Wer deine Zahlen sehen kann, Speicherung in der EU, und wie du exportierst.",
+    "EU-Speicherung & optionale KI",
+    "Gespeichert in Frankfurt (EU)",
+    "Verschlüsselt. <em>In Frankfurt.</em>",
+    "Vi opbevarer dine data i EU.",
+    "Dit regnskab gemmes i EU.",
+    "Dine data gemmer vi i EU.",
+    "Hvem der kan se dine tal, hosting i EU og eksportrettigheder.",
+    "Lagring i EU & valgfri AI",
+    "Αποθηκεύουμε τα δεδομένα σας στην ΕΕ.",
+    "Τα λογιστικά σας αρχεία αποθηκεύονται στην ΕΕ.",
+    "Αποθήκευση στην ΕΕ & προαιρετική ΤΝ",
+    "Φιλοξενείται στη Γερμανία",
+    "Sus datos se almacenan en la UE.",
+    "Su contabilidad se guarda en la UE.",
+    "Quién puede ver sus cifras, alojamiento en la UE y derechos de exportación.",
+    "Protegido en Alemania",
+    "Vos données sont stockées dans l’UE.",
+    "Tes données, nous les enregistrons dans l’UE.",
+    "Qui peut voir vos chiffres, hébergement dans l’UE, et droits d’export.",
+    "Stockage dans l’UE et IA en option",
+    "Chiffré. <em>À Francfort.</em>",
+    "I suoi dati sono conservati nell’UE.",
+    "I suoi dati li registriamo nell’UE.",
+    "Archiviazione nell’UE e IA facoltativa",
+    "Uw gegevens worden opgeslagen in de EU.",
+    "Uw administratie wordt in de EU bewaard.",
+    "Je gegevens slaan we op in de EU.",
+    "Twoje dane przechowujemy w UE.",
+    "Twoje dane zapisujemy w UE.",
+    "Kto widzi Państwa liczby, hosting w UE i prawo do eksportu.",
+    "Guardamos os seus dados na UE.",
+    "Quem pode ver os seus números, alojamento na UE, e direitos de exportação.",
+    "Armazenamento na UE e IA opcional",
+    "Ваши данные мы храним в ЕС.",
+    "Ваша домашняя бухгалтерия хранится в ЕС.",
+    "Кто видит ваши цифры, размещение в ЕС и право на экспорт.",
+    "Зашифровано. <em>Во Франкфурте.</em>",
+  ])("flags %s", (sample) => {
+    expect(findEuStorageClaims([sample])).not.toEqual([]);
+  });
+
+  it.each([
+    "It is built for households in Germany and the EU.",
+    "Westara GbR, based in Frankfurt am Main",
+    "The provider may store it, and it may be processed outside the EU.",
+    "Der Anbieter kann sie speichern, und sie können außerhalb der EU verarbeitet werden.",
+    "El proveedor puede almacenarlos y pueden procesarse fuera de la UE.",
+    "Amazon bought in Frankfurt with a Frankfurt feed is Europe-listed.",
+  ])("allows %s", (sample) => {
+    expect(findEuStorageClaims([sample])).toEqual([]);
+  });
+});
+
+describe("Bank connection is never presented as live in the plans FAQ", () => {
+  it.each(MARKETING_LOCALES)("%s", (locale) => {
+    const P = getMarketingPlansPage(locale);
+    const text = [P.sovereignBlockBody, ...P.faq.map((f) => f.answer)].join(
+      "\n",
+    );
+    expect(text).not.toMatch(
+      /Live[ -]Open[ -]Banking|Живой Open Banking|(?:live|żywy|живой|ζωντανό)[ -]AIS|AIS (?:en vivo|en direct|in diretta|em direto)/iu,
+    );
+  });
+
+  it("leads the finAPI disclosure with the C-13 line", () => {
+    const privacy = (locale: "en" | "de" | "ru") =>
+      getMarketingPlansPage(locale).faq.find((f) => f.id === "privacy")?.answer;
+    expect(privacy("en")).toContain(
+      "Bank connection (read-only) – not yet generally available on the Solo and Family plans. It will not be Westara-blind: the BaFin-supervised account-information provider (finAPI) will see raw bank lines.",
+    );
+    expect(privacy("de")).toContain(
+      "Bankabruf (nur lesend) – in den Tarifen Solo und Familie noch nicht allgemein verfügbar. Er wird nicht Westara-blind sein: der von der BaFin beaufsichtigte Kontoinformationsdienst (finAPI) wird die Rohbuchungen sehen.",
+    );
+    expect(privacy("ru")).toContain(
+      "Подключение к банку (только чтение) – в тарифах Solo и «Семья» пока не общедоступно. Оно не будет «Westara-слепым»",
+    );
+  });
 });
 
 describe("canon v1.4 — legal self-host paragraph", () => {
@@ -496,8 +630,6 @@ describe("canon v1.4 — guard catches each banned claim", () => {
     "Selvhosting fra kildekoden: teknisk opsætning i dag. Et klar-til-brug Docker-image og Start9-pakken er under udvikling.",
     "Własny hosting ze źródeł: dziś to konfiguracja techniczna. Gotowy obraz Docker i pakiet Start9 są w przygotowaniu.",
     "self-hosted from source (technical setup today; a ready-to-run Docker image and the Start9 package are in progress)",
-    "Your books are stored in Frankfurt (EU).",
-    "Encrypted · EU",
     "Encrypted in transit and at rest.",
     "Помощь и обучение",
     "Optional — e.g. Kraken",
@@ -506,7 +638,7 @@ describe("canon v1.4 — guard catches each banned claim", () => {
     "O que significa Eu / pessoa / Todos?",
     "eToro and IBKR Flex, when offered",
     "Not air-gap: live bank, prices, and AI need a network.",
-    "Your books are stored in the EU. When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
+    "When you use Ask Westara, and automatically for some AI features (e.g. sorting new bank transactions or the daily watchlist summary), we send the data needed for that task to an AI provider in the US. Details are in our privacy policy.",
     "Your financial life stays private",
     "A later fetch adds days inside that window that are not stored yet.",
   ];

@@ -53,7 +53,7 @@ export type AiSharedLabels = ReturnType<typeof useAiSharedLabels>;
 
 /** Quiet grey chip (badge tokens, no gold). Shrinks never; wraps never. */
 export const AI_GENERATED_TAG_CLASS =
-  "ai-generated-tag inline-flex h-6 min-h-6 flex-none cursor-pointer items-center rounded-full border border-[color-mix(in_srgb,var(--muted-foreground)_45%,transparent)] px-2 text-[0.6875rem] leading-none font-semibold tracking-[0.08em] whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
+  "ai-generated-tag inline-flex h-6 min-h-6 flex-none cursor-pointer items-center rounded-full border border-[color-mix(in_srgb,var(--muted-foreground)_45%,transparent)] px-2 text-[0.6875rem] leading-none font-semibold tracking-[0.08em] whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const NOTE_CLASS = "captain-type-meta text-pretty text-muted-foreground";
 

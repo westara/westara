@@ -157,6 +157,25 @@ describe("buildOpsAuthReadiness", () => {
     expect(both.detail).toMatch(/google\+apple on/);
   });
 
+  it("names passkeys only while they are off, without raising an alarm", () => {
+    const base = {
+      turnstileConfigured: true,
+      turnstileEnforced: true,
+      registrationOpen: false,
+    };
+    expect(buildOpsAuthReadiness(base)).toMatchObject({
+      passkeysEnabled: true,
+      detail: expect.not.stringContaining("passkeys"),
+    });
+    expect(
+      buildOpsAuthReadiness({ ...base, passkeysEnabled: false }),
+    ).toMatchObject({
+      status: "ok",
+      passkeysEnabled: false,
+      detail: expect.stringContaining("passkeys off"),
+    });
+  });
+
   it("errors when Google is on without secrets", () => {
     const r = buildOpsAuthReadiness({
       turnstileConfigured: true,
